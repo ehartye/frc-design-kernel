@@ -4,10 +4,11 @@ and tracing; the rest is what someone reading only the manual could write, in an
 
 import json
 import re
+from contextvars import ContextVar
 from dataclasses import fields
 from datetime import date
 
-from .base import Band, Checked, Record
+from .base import Band, Checked, Named, Record
 from .field import EventKind, Period, Piece, Thing, Zone
 from .needed import plays
 from .quantities import Quantity
@@ -23,6 +24,8 @@ BLANKS = {
 """A blank as an entry: NOT_STATED is the sources' silence; NOT_ENTERED is the season's own gap (`check` reports
 the needed ones). NOT_APPLICABLE is null: there is nothing to state."""
 UNBOUNDED = {"unbounded": True}
+UNTERMED: ContextVar[list | None] = ContextVar("untermed", default=None)
+"""While answers.untermed() builds a document: the rows it names whose term is not entered."""
 
 
 def blank(b: Blank, reason: str = "") -> dict | None:
@@ -64,6 +67,9 @@ def band(b: Band) -> dict:
 def term(row: object) -> object:
     """The manual's name for a row: its term, or the blank entry that says it has none."""
     t = getattr(row, "term", Blank.NOT_ENTERED)
+    seen = UNTERMED.get()
+    if t is Blank.NOT_ENTERED and seen is not None:
+        seen.append(row)
     return t if isinstance(t, str) else blank(t, "the manual prints no name for it" if t is Blank.NOT_STATED
                                               else "no term entered")
 
@@ -94,8 +100,10 @@ def ref(row: object) -> object:
         return out
     if isinstance(row, (Zone, Piece, Achievement, Award)):
         return {"term": term(row)}
-    if isinstance(row, Record):
+    if isinstance(row, Named):
         return {"term": term(row)}
+    if isinstance(row, Record):  # a row the manual never names (a Dimension a grace follows): by its type
+        return {"type": type(row).__name__}
     return value(row)
 
 

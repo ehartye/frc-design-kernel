@@ -37,9 +37,8 @@ Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award ; NotSta
 ```
 
 Calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`, `Timeline`, `Step`) are typed and
-self-describing too, but are not season rows (`Release` and `Change` are kept only because meanings.json froze them;
-nothing uses them since the release machinery was dropped); so is the model's own list of what
-the answers need (`Need`). Counts: 25 row types, 26 value types, 25 quantity kinds, 46 word lists (214 words), 9 input
+self-describing too, but are not season rows; so is the model's own list of what
+the answers need (`Need`). Counts: 25 row types, 26 value types, 25 quantity kinds, 45 word lists (211 words), 7 input
 types; 305 fields on rows and values; 25 checks.
 
 ## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
@@ -63,6 +62,9 @@ types; 305 fields on rows and values; 25 checks.
 
 ## Why it is shaped this way
 
+- **A meaning never changes; it is removed only together with the type, field or word it describes**, in the same
+  pull request. `meanings.json` holds every meaning; `meanings` (and its test) fails when a kept meaning's text
+  changed, when an entry outlives what it describes, or when a name has no entry.
 - **Meaning in types, not in names or settings.** No setting changes how a field is read; `basis` says
   which value is bounded, `or_meets` lists other ways, the same in every season (the one pairing: a holder
   named in both a Limit's and its condition's `per` is one copy). A Blank says why a value is missing.
@@ -271,8 +273,9 @@ and who moved; the rows count).
 - **The needed facts are the answers' selectors and the rows every manual states, not every fact the answers
   give**: the field's depth and width, each piece's size and total, where a robot starts and the manual's edition are
   needed (a size whose band is Blank.NOT_STATED is the explicit "not stated"); a window, a route or a store the
-  season leaves out is not. Terms are needed for awards, the achievements they pay, pieces, zones, field things and
-  role-bearing parts, not for every state. A selector matches by `when` meeting its
+  season leaves out is not. Terms are needed on every row the answers name (awards, the achievements they pay, pieces,
+  zones, field things, role-bearing parts, and whatever else an answer names: `check` builds the document to find
+  them), not on rows no answer names; so a season `check` passes answers nothing "missing". A selector matches by `when` meeting its
   stage, so a Limit with conditions (only in a zone) answers it too; the answers say the conditions.
 - **An unpaid line is noted, not refused**: a period no award pays may be an intended zero (a target that is off in
   that period), so `score` says so and pays 0. **A dispute or gap on a state** a paid achievement names withholds that

@@ -60,7 +60,8 @@ class RowNeeds(unittest.TestCase):
         self.assertTrue(any("piece.crate" in p.message and "size" in p.message for p in found), found)
         crate = self.s.get("piece.crate")
         face = Thing(id="thing.crate-face", label="crate face", sources=(self.s.get("src.x103"),),
-                     kind=ThingKind.FEATURE, belongs=Belonging.SHARED, copies=Blank.NOT_APPLICABLE, part_of=(crate,))
+                     kind=ThingKind.FEATURE, belongs=Belonging.SHARED, copies=Blank.NOT_APPLICABLE, part_of=(crate,),
+                     term=Blank.NOT_STATED)
         side = replace(self.s.get("dim.crate-side"), id="dim.crate-face", of=face)
         self.assertEqual(needed(plus(without(self.s, "dim.crate-side"), face, side)), [])
 
@@ -88,11 +89,46 @@ class RowNeeds(unittest.TestCase):
 
     def test_paid_achievements_need_a_term(self):
         """Catches an achievement an award pays left without a term: logs written for comparison name achievements
-        by term, so a paid one needs it (or Blank.NOT_STATED). Control: a state no award pays needs none."""
+        by term, so a paid one needs it (or Blank.NOT_STATED). Control: a state no award pays and no answer names
+        (the pin) needs none."""
         found = needed(swap(self.s, "ach.crate-in-bin", term=Blank.NOT_ENTERED))
         self.assertTrue(any(p.row == "Achievement.term" and "ach.crate-in-bin" in p.message for p in found), found)
         self.assertEqual(needed(swap(self.s, "ach.crate-in-bin", term=Blank.NOT_STATED)), [])
-        self.assertEqual(needed(swap(self.s, "ach.surge", term=Blank.NOT_ENTERED)), [])
+        self.assertEqual(needed(swap(self.s, "ach.pin", term=Blank.NOT_ENTERED)), [])
+
+
+def missing_entries(doc, path=""):
+    """Every "missing" entry in an answers document, outside traces, with where it is."""
+    if isinstance(doc, dict):
+        found = [(path, doc["missing"])] if "missing" in doc else []
+        return found + [m for k, v in doc.items() if k != "trace" for m in missing_entries(v, f"{path}.{k}")]
+    if isinstance(doc, list):
+        return [m for i, v in enumerate(doc) for m in missing_entries(v, f"{path}[{i}]")]
+    return []
+
+
+class AnswersNamed(unittest.TestCase):
+    def test_a_clean_season_answers_nothing_missing(self):
+        """Catches an answers document that says "missing" for a season `check` passes: every row the answers
+        name carries a term (printed, or Blank.NOT_STATED), and every needed fact is stated or NotStated. Control:
+        a row the answers name only inside another answer (the threshold an alternative waits on), left without a
+        term, is reported by `check` and shows as missing."""
+        from game_model.answers import answers
+        s = example()
+        self.assertEqual(needed(s), [])
+        self.assertEqual(missing_entries(answers(s)), [])
+        bare = swap(s, "ach.early-start", term=Blank.NOT_ENTERED)
+        found = needed(bare)
+        self.assertTrue(any("ach.early-start" in p.message and "term" in p.message for p in found), found)
+        self.assertTrue(missing_entries(answers(bare)))
+        self.assertEqual(needed(swap(s, "ach.early-start", term=Blank.NOT_STATED)), [])
+
+    def test_rows_the_answers_never_name_need_no_term(self):
+        """Catches the term need reaching rows no answer names (a wire, a state only a rule uses): a season author
+        is asked only for what the answers show. Control: the bin, which the answers name, is reported."""
+        self.assertEqual(needed(swap(example(), "thing.wire", term=Blank.NOT_ENTERED)), [])
+        self.assertEqual(needed(swap(example(), "ach.pin", term=Blank.NOT_ENTERED)), [])
+        self.assertTrue(needed(swap(example(), "thing.bin", term=Blank.NOT_ENTERED)))
 
 
 class Listed(unittest.TestCase):

@@ -46,8 +46,10 @@ WHAT THE ANSWERS NEED (`check`: needed, term, one-form; `explain Need` lists it 
   - Rows every manual states: a MANUAL Document with its edition (version), location and sha256; the
     Game's evidence_cutoff; the field's DEPTH and WIDTH; each piece's size and total Supply; a Requirement
     placing the robot at Stage.MATCH_START. A size the manual leaves out is a Band of Blank.NOT_STATED.
-  - The manual's own name, `term`, on each award, the achievement it pays, piece, zone, field thing and
-    role-bearing part (Blank.NOT_STATED when it prints none); two rows of one type never share one.
+  - The manual's own name, `term`, on every row the answers name: each award, the achievement it pays,
+    piece, zone, field thing and role-bearing part, and any other row an answer names (a state a threshold
+    counts, a place a condition names, a feature a size is of). Blank.NOT_STATED when the manual prints
+    none; two rows of one type never share one. A clean season answers nothing "missing".
   - Award.credit_event: what credits an occurrence to its period (`explain CreditEvent`).
   - One form per fact: the field's long size is a DEPTH; the robot's height a HEIGHT.
 
@@ -343,9 +345,11 @@ LEARNING MORE (no season needed): `guide` (this), `types` (--fields: every type'
   on one screen), `explain NAME`, `patterns [WORD]`, `example`, `checks`.
 
 CHANGING THE MODEL (tooling agent, with the requester's approval)
-  A new game mechanic gets a new type or a new word; an old meaning never changes. Add it,
-  then run `meanings`: it fails if any old type, field or word meaning changed, and
-  `meanings --update` records the new ones. Raise MODEL_VERSION in catalog.py.
+  A new game mechanic gets a new type or a new word; a meaning never changes, and it is removed only
+  together with the type, field or word it describes, in the same pull request. Add it, then run
+  `meanings`: it fails if any kept type, field or word meaning changed, and `meanings --update` records
+  the new ones and removes those of removed ones. Raise MODEL_VERSION in catalog.py, and regenerate the
+  committed snapshots.
 
 RULES OF READING THAT NEVER CHANGE
   - Every Limit and Requirement applies on its own; a list of conditions must all hold (an AnyOf in it:

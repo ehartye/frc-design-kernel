@@ -155,7 +155,7 @@ def scoring(s: Season) -> dict:
         out.append({"term": term(aw), "achievement": {"term": term(a), "actor": a.actor.name, "kind": _kind(a)},
                     "pieces": _unique([p for x in named_in(a) for p in pieces_of(x)]), "targets": _targets(a), "periods": times(aw.during),
                     "value": value(aw.value), "each_beyond": value(aw.each_beyond), "levels": value(aw.levels),
-                    "credit_event": value(aw.credit_event), "threshold": _threshold(a),
+                    "credit_event": value(aw.credit_event) if aw.during else None, "threshold": _threshold(a),
                     "result": a.test.name if isinstance(a.test, Result) else None, "trace": trace(aw, a)})
     return {"awards": ordered(out)}
 

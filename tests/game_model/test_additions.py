@@ -112,8 +112,7 @@ class Explained(unittest.TestCase):
     def test_explain_new_words_and_rows(self):
         """Catches a new word list or row type the tool cannot explain."""
         for name, word in (("PartRole", "BUMPERS"), ("CreditEvent", "SENSED"), ("NotStated", "reason"),
-                           ("Cap.each_copy_of", "copy"), ("Happened.copy", "copy"), ("Thing.roles", "PartRole"),
-                           ("Release.recut_from", "re-cut")):
+                           ("Cap.each_copy_of", "copy"), ("Happened.copy", "copy"), ("Thing.roles", "PartRole")):
             self.assertIn(word, run(["explain", name]), name)
         self.assertIn("No type", run(["explain", "PartRoles"]))  # control
 
