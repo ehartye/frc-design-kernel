@@ -20,14 +20,16 @@ _WORDS = {t.__name__: t for t in WORD_TYPES}
 _QUANTITIES = {t.__name__: t for t in QUANTITY_TYPES}
 
 
-def check_version(where: object, version: object, reader: int, kind: str, remedy: str) -> str | None:
-    """The one place that decides whether a file of rows written under model `version` may be read by a reader of
-    model version `reader` (releases and snapshots both ask): the reason it may not, or None. Today only the exact
-    version is read; there is no migration, so `remedy` says how to write the file again under this version."""
-    if version == reader:
+def check_data_format(where: object, written_in: object, reader: int, kind: str, remedy: str) -> str | None:
+    """The one check of a season's data format (releases and snapshots both call it): a release or snapshot records
+    the model format it was written in (MODEL_VERSION when written), and data of any other format is not read. It
+    checks the data, never gates what the library does. Returns the refusal, naming both formats and the remedy
+    (re-cut the data from its season.py with this library; there is no migration), or None to read it."""
+    if written_in == reader:
         return None
-    return (f"{where} was written as a {kind} with game_model model version {version}; this reader is model version "
-            f"{reader}. A {kind} is read only by the version it was written with: {remedy}")
+    return (f"{where}: {kind} data written in game_model model format {written_in} (model version {written_in}); "
+            f"this library reads data of model format {reader} only. That is a check of the data, not of the "
+            f"library: re-cut it from its season.py with this library ({remedy})")
 
 
 def register_value_types(*types: type) -> None:

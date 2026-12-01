@@ -112,7 +112,7 @@ class Snapshot(unittest.TestCase):
             with self.assertRaises(error) as caught:
                 (snapshots.read_snapshot if key is None else read_release)(other)
             words = str(caught.exception)
-            self.assertRegex(words, rf"model format {V - 1}b.*model format {V}b")
+            self.assertRegex(words, rf"model format {V - 1}\b.*model format {V}\b")
             self.assertIn("re-cut it from its season.py", words)
             self.assertIn(remedy, words)
             self.assertIn("data", words)

@@ -290,8 +290,9 @@ WRITING AND RELEASING (tooling agent)
                              `si` in its base unit and exact `num`/`den`). Later releases add
                              `--changes CHANGES.json`, the author's list of every change (`explain
                              Change`); it is the record, never worked out by comparing releases.
-                             A release (and a snapshot) is read only by the MODEL_VERSION it was written
-                             with; after a model change, `release ... --number N+1 --recut` re-cuts it
+                             A release (and a snapshot) is data in the model format (MODEL_VERSION) it was
+                             written in; data of another format is refused (a check of the data, not of the
+                             library). After a model change, `release ... --number N+1 --recut` re-cuts it
                              (no changes listed; the previous approval carries over)
   snapshot FILE --out PATH   the season's rows as JSON with the model version: not a release (no number,
                              no approval); `load` and every command read it where the manual is not present

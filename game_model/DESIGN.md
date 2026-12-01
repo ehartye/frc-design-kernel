@@ -149,10 +149,13 @@ types; 305 fields on rows and values; 25 checks.
   rebuild the season under each reading and report every result, marked DISPUTED (the requester's decision);
   with no typed reading they refuse. One source read two ways, or one that only adds a condition, is no Dispute.
 - **Releases** freeze JSON with a hash, never reuse an id; the author lists each change (row, field, source).
-- **A release is read only by the model version it was cut with**, and every reader refuses another version,
-  naming both; there is no migration. After a model change every release is re-cut from its season file as the
-  next number (`make_release(recut=True)`): it lists no changes, says "model version N to N+1, no rule content
-  changed" (`Release.summary`) and carries the previous approval. Cutting reads a previous release of another version
+- **A season release or snapshot is data**: it records the model format it was written in (the MODEL_VERSION it was
+  cut with), and reading data of another format is refused, naming both formats, with the remedy to re-cut it from
+  its source (`release --recut`, `snapshot`); there is no migration. That is a check of the data
+  (`serial.check_data_format`), not a gate on the library's own version. A change to the model re-cuts the committed
+  seasons' releases and snapshots in the same pull request. After a model change every release is re-cut from its
+  season file as the next number (`make_release(recut=True)`): it lists no changes, says "model version N to N+1,
+  no rule content changed" (`Release.summary`) and carries the previous approval. Cutting reads a previous release of another version
   only as raw JSON: its ids for the change list, and every earlier raw change list for withdrawn ids.
 - **Answers select by part role, measure and stage, never by id or label.** A Thing lists the roles it plays
   (`PartRole`); the robot's kind plays ROBOT, and a whole less some parts plays what its whole plays. The needed facts
@@ -208,7 +211,7 @@ never reads rows. Its form:
 when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
 (`game_model.batch.score_logs`). A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
 is the rows with a format marker and the model version: not a release, read by `load`; releases and snapshots
-share one version rule, `serial.check_version`.
+share one data-format check, `serial.check_data_format`.
 
 ## Tools
 

@@ -31,6 +31,10 @@ Short rules for people and coding agents who change this library. The reasons ar
 - The library is in the **settling** period: breaking changes are allowed and expected.
 - Do not add compatibility shims, deprecation paths or version gates during settling.
 - Never make the library read back its own version to allow or refuse work. Version and commit are information only.
+- A season release or snapshot is data: it records the model format it was written in, and reading data of another
+  format is refused, with the remedy to re-cut it from its source. That is a check of the data, not a gate on the
+  library's own version. A change to the model re-cuts the committed seasons' releases and snapshots in the same pull
+  request.
 - Consumers install from `main` and do not pin. Do not tell a consumer to pin.
 
 ## Tests

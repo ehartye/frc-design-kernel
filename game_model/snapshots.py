@@ -1,7 +1,7 @@
 """Snapshots: a season's rows as JSON (`season_to_json`) with a format marker and the model version they were written
 with. A snapshot is not a release: it has no number, author or approval, and lets a reader without the manual (CI)
-load the season. It is read only by its own model version (the rule is serial.check_version, shared with releases)
-and is written again from the season file after a model change. `python -m game_model snapshot FILE --out PATH`."""
+load the season. It is data: it records the model format it was written in, and data of another format is not read
+(serial.check_data_format, shared with releases); after a model change it is re-cut from its season file. `python -m game_model snapshot FILE --out PATH`."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ from pathlib import Path
 from .catalog import MODEL_VERSION
 from .release import read_release
 from .season import Season, SeasonError
-from .serial import check_version, season_from_json, season_to_json
+from .serial import check_data_format, season_from_json, season_to_json
 
 FORMAT = "game_model snapshot"
 
@@ -35,13 +35,13 @@ def write_snapshot(season: Season, path: str | Path) -> Path:
 
 
 def read_snapshot(path: str | Path) -> Season:
-    """A snapshot's rows. Refuses another format and a snapshot of any model version but this one."""
+    """A snapshot's rows. Refuses a file that is not a snapshot, and a snapshot of another model format."""
     path = Path(path)
     body = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(body, dict) or body.get("format") != FORMAT:
         raise SnapshotError(f"{path} is not a game_model snapshot")
-    refused = check_version(path, body.get("model_version"), MODEL_VERSION, "snapshot",
-                            "write it again from its season file with this version (`snapshot`)")
+    refused = check_data_format(path, body.get("model_version"), MODEL_VERSION, "snapshot",
+                                "`snapshot SEASON.py --out PATH`")
     if refused:
         raise SnapshotError(refused)
     try:
