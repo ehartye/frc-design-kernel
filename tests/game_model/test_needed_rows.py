@@ -95,6 +95,40 @@ class RowNeeds(unittest.TestCase):
         self.assertEqual(needed(swap(self.s, "ach.surge", term=Blank.NOT_ENTERED)), [])
 
 
+def missing_entries(doc, path=""):
+    """Every "missing" entry in an answers document, outside traces, with where it is."""
+    if isinstance(doc, dict):
+        found = [(path, doc["missing"])] if "missing" in doc else []
+        return found + [m for k, v in doc.items() if k != "trace" for m in missing_entries(v, f"{path}.{k}")]
+    if isinstance(doc, list):
+        return [m for i, v in enumerate(doc) for m in missing_entries(v, f"{path}[{i}]")]
+    return []
+
+
+class AnswersNamed(unittest.TestCase):
+    def test_a_clean_season_answers_nothing_missing(self):
+        """Catches an answers document that says "missing" for a season `check` passes: every row the answers
+        name carries a term (printed, or Blank.NOT_STATED), and every needed fact is stated or NotStated. Control:
+        a row the answers name only inside another answer (the threshold an alternative waits on), left without a
+        term, is reported by `check` and shows as missing."""
+        from game_model.answers import answers
+        s = example()
+        self.assertEqual(needed(s), [])
+        self.assertEqual(missing_entries(answers(s)), [])
+        bare = swap(s, "ach.early-start", term=Blank.NOT_ENTERED)
+        found = needed(bare)
+        self.assertTrue(any("ach.early-start" in p.message and "term" in p.message for p in found), found)
+        self.assertTrue(missing_entries(answers(bare)))
+        self.assertEqual(needed(swap(s, "ach.early-start", term=Blank.NOT_STATED)), [])
+
+    def test_rows_the_answers_never_name_need_no_term(self):
+        """Catches the term need reaching rows no answer names (a wire, a state only a rule uses): a season author
+        is asked only for what the answers show. Control: the bin, which the answers name, is reported."""
+        self.assertEqual(needed(swap(example(), "thing.wire", term=Blank.NOT_ENTERED)), [])
+        self.assertEqual(needed(swap(example(), "ach.pin", term=Blank.NOT_ENTERED)), [])
+        self.assertTrue(needed(swap(example(), "thing.bin", term=Blank.NOT_ENTERED)))
+
+
 class Listed(unittest.TestCase):
     def test_explain_lists_the_row_needs(self):
         """Catches a needed fact `check` asks for that `explain Need` does not show the season's author."""

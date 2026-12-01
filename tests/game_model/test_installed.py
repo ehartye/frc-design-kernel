@@ -148,6 +148,14 @@ class Packaging(unittest.TestCase):
                       for p in (ROOT / top).rglob("__init__.py"))
         self.assertEqual(sorted(set(tool["packages"]) - {installed.SEASON_DATA}), code)
 
+    def test_license_is_an_spdx_string(self):
+        """Catches the deprecated TOML-table license (a later setuptools stops building it): the project's
+        license is an SPDX expression string, and the license file is named. Control: the file exists."""
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        self.assertEqual(project["license"], "MIT")
+        self.assertEqual(project["license-files"], ["LICENSE"])
+        self.assertTrue((ROOT / "LICENSE").is_file())
+
     def test_ci_runs_installed_seasons_from_another_folder(self):
         """Catches CI that never reads the installed season data from outside the checkout."""
         ci = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
