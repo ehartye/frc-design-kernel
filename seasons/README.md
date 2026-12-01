@@ -27,6 +27,8 @@ python -m game_model todo seasons/YEAR/season/season.py --manual seasons/YEAR/ma
 ```
 
 Each season was `check`-clean, with no numbered rule left not entered, when it was added.
+A season changes only by a kernel pull request that lists every amended row with its manual source; `check`,
+`todo --manual` and the statement check stay clean.
 
 ## The source manuals
 

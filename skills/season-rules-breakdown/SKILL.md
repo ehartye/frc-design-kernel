@@ -1,7 +1,7 @@
 ---
 name: season-rules-breakdown
 description: Breaks one robotics-competition game manual down into a game_model season file, pass by pass, so that two agents reading the same manual write the same rows. Covers what to take stock of first, the order of passes, how to split one provision into its parts, how to treat definitions, notes, tables, figures, cross-references, exceptions and defaults, how fine to split, and how to check the work as you go and at the end.
-when_to_use: Use when starting a new season's rules, describing or entering a game manual in game_model, turning a rulebook into rows, filling in or finishing a season file, or reviewing a season before release. Trigger phrases include "new season", "describe the manual", "enter the rules", "break down the manual", "write the season file", "rulebook to data model".
+when_to_use: Use when starting a new season's rules, describing or entering a game manual in game_model, turning a rulebook into rows, filling in or finishing a season file, or reviewing a season before it ships in a kernel pull request. Trigger phrases include "new season", "describe the manual", "enter the rules", "break down the manual", "write the season file", "rulebook to data model".
 ---
 
 # Breaking a game manual down into a season
@@ -319,9 +319,10 @@ second reading of the manual shows your hand answer was wrong (then log it).
 answered (fixed, or a reading line); `todo --manual` NOT_ENTERED 0, NAMED_ONLY 0, NO_SOURCE 0; the statement check
 with `--manual` clean, UNTRACED, UNQUOTED and DEMAND_UNSTATED 0 included (`--only KIND` lists one kind in full)
 (each listed item has its statements, or one OUT_NOT_A_RULE statement whose quote holds a piece of each background
-paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; every Gap re-read against
-`patterns` (keep one only if no row can hold the meaning and nobody needs to calculate with it); the reading log
-complete. Then report. A release (`guide`, WRITING AND RELEASING) follows only the requester's approval.
+paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; every Gap re-read against `patterns`
+(keep one only if no row can hold the meaning and nobody needs to calculate with it); the reading log complete. Then
+report. A season ships with the kernel, and changes later, only by a kernel pull request that lists every amended
+row with its manual source, opened on the requester's approval.
 
 ## Step 6. Splitting one provision into its parts
 
