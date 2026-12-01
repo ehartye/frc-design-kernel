@@ -1,0 +1,98 @@
+"""What the answers select, as the reconciliation of the real seasons against their manuals found it must: every
+mass limit on the robot or its parts, starting rules that place the robot on the field (not in a zone each robot
+carries with it), and a part with a role of its own that never stands in for the whole robot."""
+
+import unittest
+
+from game_model import *
+from game_model.answers import answers
+from game_model.needed import lacking, plays
+
+from .helpers import example, plus
+from .test_answers import without
+
+
+def limit(ident, subject, most, when=(Stage.INSPECTION,), least=Unbounded.UNBOUNDED, basis=Basis.MEASURED,
+          excludes=()):
+    s = example()
+    return Limit(id=ident, label=ident, sources=(s.get("src.x110"),), subject=subject, measure=Measure.MASS,
+                 basis=basis, per=(Per.EACH_ITEM,), least=least, most=most, edges=Edges.ALLOWED, or_meets=(),
+                 reference=Blank.NOT_APPLICABLE, excludes=excludes, when=when, conditions=(),
+                 judged_by=Judge.INSPECTORS, allowance=(), consequences=())
+
+
+def thing(ident, kind, part_of=(), members=(), roles=(), leaves_out=(), term=Blank.NOT_STATED):
+    s = example()
+    return Thing(id=ident, label=ident, term=term, sources=(s.get("src.x110"),), kind=kind,
+                 belongs=Belonging.EACH_ROBOT, copies=Count(1), part_of=part_of, members=members, roles=roles,
+                 leaves_out=leaves_out)
+
+
+class MassLimits(unittest.TestCase):
+    def test_every_mass_limit_on_the_robot_side(self):
+        """Catches mass limits left out of the answers because their subject plays no part role: a limit on a
+        robot part with no role (a battery's stated weight), and on a group of the robot and its spare mechanisms
+        (everything brought to inspection), are listed with the robot's own. Control: a mass limit on a field
+        thing is not a robot mass limit."""
+        s = example()
+        robot = s.get("thing.robot")
+        cell = thing("thing.cell", ThingKind.ROBOT_PART, part_of=(robot,))
+        spare = thing("thing.spare", ThingKind.ROBOT_PART, part_of=(robot,))
+        brought = thing("thing.brought", ThingKind.GROUPING, members=(robot, spare))
+        perch = s.get("thing.perch")
+        season = plus(s, cell, spare, brought,
+                      limit("limit.cell-mass", cell, Mass(6), when=(Stage.ALWAYS,), least=Mass(5),
+                            basis=Basis.STATED_BY_MAKER),
+                      limit("limit.brought-mass", brought, Mass(70)),
+                      limit("limit.perch-mass", perch, Mass(200)))
+        mass = answers(season)["limits"]["mass"]
+        rows = sorted(r for e in mass for r in e["trace"]["rows"])
+        self.assertEqual(rows, ["limit.brought-mass", "limit.cell-mass", "limit.mass"])
+
+
+class StartingRules(unittest.TestCase):
+    def test_a_zone_each_robot_carries_is_not_where_it_starts(self):
+        """Catches a rule on the robot's own outline at the start (its frame within the bumper zone, a zone each
+        robot carries with it) answered as where a robot starts, or counted by `check` as the starting rule.
+        Control: the example's rule placing the robot in its start zone is answered, and a season with only the
+        carried-zone rule is reported as lacking where a robot starts."""
+        s = example()
+        robot = s.get("thing.robot")
+        carried = Zone(id="zone.carried", label="band around the robot", term=Blank.NOT_STATED,
+                       sources=(s.get("src.x108"),), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ROBOT,
+                       copies=Count(1), top=Blank.NOT_STATED, tape=Blank.NOT_APPLICABLE, part_of=())
+        within = Requirement(id="req.within-band", label="robot within its band", sources=(s.get("src.x108"),),
+                             actor=robot, must=Must.MUST, involves=(), excludes=(),
+                             demands=(InZone(robot=Tested.ACTOR, part=robot, test=ZoneTest.ENTIRELY_IN,
+                                             zones=(Copy(of=carried, side=Side.OWN),)),),
+                             when=(Stage.MATCH_START,), conditions=(), judged_by=Judge.INSPECTORS, allowance=(),
+                             consequences=())
+        season = plus(s, carried, within)
+        starting = [r for e in answers(season)["field"]["starting"] for r in e["trace"]["rows"]]
+        self.assertEqual(starting, ["req.start-position"])  # control: the start zone rule stays
+        only_carried = without(season, "req.start-position")
+        self.assertIn("where a robot starts", " ".join(m for _, m in lacking(only_carried)))
+        self.assertNotIn("where a robot starts", " ".join(m for _, m in lacking(season)))  # control
+
+
+class RolesOfTheirOwn(unittest.TestCase):
+    def test_a_part_with_its_own_role_never_plays_the_robot(self):
+        """Catches a part that plays a role of its own (a frame perimeter that leaves out minor protrusions)
+        answered as the whole robot because it leaves something out. Control: a part with no role of its own that
+        leaves out the bumpers still plays the robot."""
+        s = example()
+        robot = s.get("thing.robot")
+        nub = thing("thing.nub", ThingKind.ROBOT_PART, part_of=(robot,))
+        outline = thing("thing.outline", ThingKind.ROBOT_PART, part_of=(robot,), roles=(PartRole.PERIMETER,),
+                        leaves_out=(nub,), term="outline")
+        season = without(plus(s, nub, outline), *(r.id for r in s.of_type(NotStated)
+                                                   if r.role is PartRole.PERIMETER))
+        self.assertTrue(plays(outline, PartRole.PERIMETER))
+        self.assertFalse(plays(outline, PartRole.ROBOT))
+        robot_role = next(e for e in answers(season)["limits"]["roles"] if e["role"] == "ROBOT")
+        self.assertNotIn("thing.outline", robot_role["trace"]["rows"])
+        self.assertTrue(plays(s.get("thing.robot-less-bumpers"), PartRole.ROBOT))  # control
+
+
+if __name__ == "__main__":
+    unittest.main()
