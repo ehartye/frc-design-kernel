@@ -321,8 +321,9 @@ with `--manual` clean, UNTRACED, UNQUOTED and DEMAND_UNSTATED 0 included (`--onl
 (each listed item has its statements, or one OUT_NOT_A_RULE statement whose quote holds a piece of each background
 paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; every Gap re-read against `patterns`
 (keep one only if no row can hold the meaning and nobody needs to calculate with it); the reading log complete. Then
-report. A season ships with the kernel, and changes later, only by a kernel pull request that lists every amended
-row with its manual source, opened on the requester's approval.
+report. On the requester's approval the season ships with the kernel: `python -m game_model snapshot FILE --out
+seasons/NAME/snapshot.json` (refused unless `check` passes and every source is entered; `guide`, WRITING A SEASON),
+in a kernel pull request that lists every amended row with its manual source, as does every later change.
 
 ## Step 6. Splitting one provision into its parts
 
@@ -428,8 +429,7 @@ Two careful readers still differ unless they share conventions. Use these exactl
 - **Python names** in the season file never reuse a package word (`RED`, `BLUE`, `Count`, `Side`): prefix them
   (`PEN_RED`, `ZONE_START`). A comment holds a reading, never a meaning a field could hold.
 - **Owners** come from the Pass 2 ledger, decided once.
-- **Terms, roles, crediting, one form per fact**: as `references/needed-facts.md` says (the glossary term as
-  printed or the scoring row's own cell; DEPTH, HEIGHT and MATCH_START for the field, the robot, the start).
+- **Terms, roles, crediting, one form per fact**: as `references/needed-facts.md` says.
 - **Kinds of event**: one EventKind per kind the manual names (`event.<short>`), plus `event.other` for the
   rest only when the general value has no kind of its own (`patterns kind of event`; a log at an ordinary event
   names it, as a log naming no kind gets no number for such a value). A threshold's `at_least` is the value the manual
