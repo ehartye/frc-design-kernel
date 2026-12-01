@@ -222,9 +222,11 @@ and who moved; the rows count).
   unkept rows) never fail a season: ten earlier seasons that loaded clean carry them.
 - **A zone's heights are written twice by design** (its `top`, and the two Limits `robot` checks; never also a
   Dimension: `check` repeated-height); a merged cell over bands writes its value once per band, as printed.
-- **The needed facts are the answers' selectors, not every fact the answers give**: a field size, a period or a
-  supply the season leaves out is answered "not stated" without `check` asking for it. Terms are needed for awards,
-  pieces, zones, field things and role-bearing parts, not for every state. A selector matches by `when` meeting its
+- **The needed facts are the answers' selectors and the rows every manual states, not every fact the answers
+  give**: the field's depth and width, each piece's size and total, where a robot starts and the manual's edition are
+  needed (a size whose band is Blank.NOT_STATED is the explicit "not stated"); a window, a route or a store the
+  season leaves out is not. Terms are needed for awards, the achievements they pay, pieces, zones, field things and
+  role-bearing parts, not for every state. A selector matches by `when` meeting its
   stage, so a Limit with conditions (only in a zone) answers it too; the answers say the conditions.
 - **An unpaid line is noted, not refused**: a period no award pays may be an intended zero (a target that is off in
   that period), so `score` says so and pays 0. **A dispute or gap on a state** a paid achievement names withholds that

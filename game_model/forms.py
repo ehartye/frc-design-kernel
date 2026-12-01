@@ -17,7 +17,9 @@ from .vocab_select import PartRole
 CHECKS = {
     "needed": "The season states every fact the answers need (`explain Need`): each part role and each measure of a "
               "role at its stage, or a NotStated row with its reason; every needed field entered (any value but "
-              "Blank.NOT_ENTERED); a part role for each part a robot mass limit leaves out. A NotStated row names a "
+              "Blank.NOT_ENTERED); the rows every manual states (a manual and its edition, the field's depth and width, "
+              "each piece's size and total, where a robot starts: `explain Need`); a part role for each part a robot "
+              "mass limit leaves out. A NotStated row names a "
               "needed selector that the season does not state. The starting configuration is Stage.MATCH_START: a "
               "Limit at INSPECTION does not state a starting size.",
     "term": "No two rows of one type share a term (the manual's name), compared without case or spacing; two awards "
