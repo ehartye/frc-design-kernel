@@ -1,0 +1,36 @@
+"""The list of every type in the model, and the model's version."""
+
+from .base import Band, Document, Source
+from .field import EventKind, Game, Period, Piece, Thing, Zone
+from .pieces import Route, Supply
+from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dispute, Every, Excuse, Exclusive, Gap, InZone, Limit,
+                    Measured,
+                    Requirement, Sanction, Tier, Touches, Waive)
+from .ceilings import Cap, Penalty
+from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, InState, Observed,
+                      OtherThreshold, Pause, PointsAtLeast, ThisState)
+from .season import set_type_order
+from .sizes import Dimension, Location
+from .stores import Store, Use
+from .vocab import Word
+
+MODEL_VERSION = 25
+"""Bumped when a type or field is added. Old meanings never change once a release uses them.
+Versions 2 to 25 each reshaped the one before while no season had been released on it;
+from the first season release on, meanings.json only grows."""
+
+ROW_TYPES: tuple[type, ...] = (
+    Document, Source, Game, Period, EventKind, Thing, Zone, Piece, Supply, Route, Dimension, Location,
+    Achievement, Award, Cap, Store, Penalty, AddsUp, Limit, Requirement, Exclusive, CostOnRules, Gap, Dispute,
+)
+"""Every kind of season row, in the order a season usually writes them."""
+set_type_order(ROW_TYPES)
+
+VALUE_TYPES: tuple[type, ...] = (
+    Band, Copy, Observed, Pause, CountAtLeast, PointsAtLeast, OtherThreshold, CountedUntil, CheckedAt,
+    Use, InZone, Touches, ThisState, Measured, InState, AnyOf, Causes, Bound, Excuse, AllOf, Tier, Sanction, Every, Deem, Cancel, Waive,
+)
+"""Values that live inside rows and have no id of their own."""
+
+WORD_TYPES: tuple[type, ...] = tuple(sorted(Word.__subclasses__(), key=lambda c: c.__name__))
+"""Every closed word list (enum)."""

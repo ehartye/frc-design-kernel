@@ -1,0 +1,200 @@
+# game_model: design
+
+A season is a list of typed rows. Every row type has one fixed meaning in every season, and the code prints it
+(`python -m game_model explain NAME`). The game's own words sit only in `label` and in source quotes; no
+calculation reads them (a test swaps every label for "x"). Rows are frozen dataclasses, type-checked when written.
+
+## How the types connect
+
+```
+Document <- Source <- (every fact row names its sources)
+Game, Period, EventKind ........... match clock (phases tile it, pauses too; windows); kinds of event (`events`)
+Thing, Zone, Piece ................ what rules name; part_of builds wholes and FEATUREs; a GROUPING lists members;
+  a part may be its whole less some parts (leaves_out: "the robot excluding its bumpers")
+  Supply (totals, shares, defaults), Route (from, through, to), Dimension (sizes; numbers in definitions), Location
+Achievement <- Award <- Cap ....... what is achieved or what state holds (robot, person, piece, field ELEMENT, a
+  robot PART's copy, alliance), worth match points, ranking points or OtherCredit (robot, alliance), ceilings;
+  Observed.conditions = a rule's condition kinds, on the one in it (ThisState: others in it) ; its time: when =
+  only then | decided_at = fixed at a moment | ever_in = from its first moment there to the end ; begun_by = what
+  starts an occurrence that then runs on its conditions ; pauses = Pause(on_any, resumed_by, mover, ends_after |
+  ends_after_held: the pause's length | how long its cause holds) ; ended_by = what stops it for good ;
+  Measured.groups = once per holder | per SET | per RUN ; Award.each_beyond = paid per item past a number ;
+  InState(Copy(robot state, side)) = a robot of that side in it acts on it ; in a state between two robots the
+  other one is Tested.OTHER_ROBOT ; in a piece or part state the robot bare is that robot (a part's: its own) ;
+  test = Observed | CountAtLeast(-> Achievements or Awards, `each`) | PointsAtLeast(-> Awards) | Result, +
+  OtherThresholds ; CheckedAt (at, or any moment) ; Store(fills, most, used_by: Use) ; Penalty <- AddsUp
+Limit(basis, per, only, or_meets: Bound(only: members)...), Requirement(among: kinds | pieces, involves, excludes)
+  -> Tier(when, alternatives: trigger words, demand facts, AllOf(parts) for "and"; REPLACE|ADD, officials' choice)
+  -> Sanction | Deem | Cancel | Waive; allowance = a quality | Excuse(all_of qualities) ; conditions = InZone |
+  Touches(things incl. piece, robot, element states, ACTOR when OTHER_ROBOT is tested; excludes, via, within;
+  support: a touch, some, all, or hanging) | Measured | InState | AnyOf(cases) for "or" ; GRACE -> the end's Dimension
+  demands (enough to break a MUST_NOT; a judged act has none) = InZone | Touches | InState | Causes(state, within)
+Copy(row, OWN|OPPONENT|ANY|SAME_COPY) .. whose copy, at every reference to a row that has one per owner, or
+  to a SHARED piece's state whose definition names sides (read from the other side); a piece state's robot bare = that robot
+Exclusive (costliest) ; CostOnRules(rules or all -> Tiers) ; Gap -> rows ; Dispute -> one field (+ other reading)
+```
+
+Releases (`Release`, `Change`) and calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`,
+`Timeline`, `Step`) are typed and self-describing too, but are not season rows. Counts: 24 row types, 26 value
+types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields on rows and values; 22 checks.
+
+## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
+
+| Type | Holds | Needed by |
+|---|---|---|
+| Document, Source | official document (date may be Blank); one citable rule/section/table/glossary entry, quote, page, coverage | T5, A2, D1; every cited rule |
+| Game, Period, EventKind | alliances, robots, match end, momentary/continuous; phases (a pause is a NO_CONTROL phase) and windows; kinds of event a value or rule differs at | D2, A1; match timing, pauses, values per kind of event |
+| Thing | structures, field designs, markings, targets, robot, parts (and circuits), roles and body parts, GROUPINGs, FEATUREs; a whole less some of its parts | P2; field and robot sections, circuit tables, "the robot (excluding bumpers)" in every manual |
+| Zone, Piece | volume or plane, per alliance or shared, height, edge tape; shape, firmness, groups | D1; field areas, piece definitions |
+| Supply | a total, a share of totals, the default when teams choose nothing; the place as a Copy | A4; setup and staging |
+| Route, Dimension, Location | piece movement and the openings it passes through; one stated measure (also numbers inside a definition, what a place holds); positions | P1, P2, D1, D2; feeding pieces, field drawings |
+| Achievement, Award, Cap | observed state or event (scored or not; of robots, people, pieces, field elements, part copies), what defines it (states, place, contact, an element's setting touched, a count it has, another robot's state acting on it), when it is itself (only then, fixed at a moment, or from a moment on), what begins it, how it pauses and resumes (who must move, how long), what ends it for good, how many times a count makes it hold (per holder, set or run), held at a moment or at any moment, one alliance only; thresholds over achievements or awards, result; value per period, credit grace; ceilings | A3; scoring tables, defined states, pin counts, exemptions |
+| Store | items an alliance or robot collects and later spends: what fills it, its most at once, what uses how many | A3; actions bought with stored pieces |
+| Penalty, AddsUp | points to opponent and effect; one kind that adds up within a match into another, per team or alliance, per match level | penalty tables, card sections |
+| Limit | a bound on one measure (versions and ID numbers too), maker-stated or set; per holder or combination; other ways to meet it, each item any one, some (its own bounds too) for only some members of a group (allowed numbers per kind); a measuring tolerance; all Limits apply, so a further threshold on one amount is a second Limit | C2, D3; construction rules, pieces held, allowed ports by protocol, escalating costs |
+| Requirement | a judged rule; `demands` holds positions, contact, states or effects (Causes); `excludes` its exceptions; ONLY_THESE allow-lists over the kinds in `among` (or what the actor holds or does), only-legal and forbidden routes | D3; play conduct, allow-lists of one kind of part |
+| Exclusive, CostOnRules | rules where one action is charged only the costliest; a cost one rule puts on many (any rule, or a list) | notes on overlapping rules; cards for any repeat, build rules at setup |
+| Gap, Dispute | a rule no type can hold; two sources disagreeing on one field, with the overruled value typed | T4; A5 |
+
+## Why it is shaped this way
+
+- **Meaning in types, not in names or settings.** No setting changes how a field is read; `basis` says
+  which value is bounded, `or_meets` lists other ways, the same in every season (the one pairing: a holder
+  named in both a Limit's and its condition's `per` is one copy). A Blank says why a value is missing.
+- **Numbers.** Exact fractions in one base unit per kind, written in the manual's unit (`Length(52, "in")`).
+  Kinds never mix; moments, gauges, versions and ID numbers do not add; text and floats are refused. A version
+  packs into one ordered number, so "or later" is a bound. JSON adds a plain number for other languages.
+- **Few general types.** Conditions are four kinds; a cost is tiers of four effects; geometry is FEATUREs plus
+  distances; a GROUPING lists its `members` (rows already written), so a group a later rule names is written
+  there; `part_of` names only wholes. Unnamed places and times are rows. Every state is an Achievement of
+  whoever or whatever is in it, defined by a rule's own condition kinds and its time, never words; an element's
+  state is in Touches when that element is touched, else InState (enforced). Intent is an excuse. No game nouns.
+- **Whose copy sits at the reference, never on the row around it.** One rule can name several per-owner
+  things with different owners (pieces of either side, in the opponent's half). So every field that points at
+  such a row takes a `Copy(row, side)`, the side seen from the one the row is about; a row the field is about
+  (actor, a condition's part, `part_of`) is bare. There is no default to remember. A definition is written
+  once, from its owner's side ("scored in a bin: not touching a robot of that alliance"); a rule reading it
+  from the other side names `Copy(state, OPPONENT)` even when the pieces are SHARED, never a mirrored state.
+  Inside a piece state the robot bare is that robot itself (the one the row using it is about); elsewhere a
+  robot is always a Copy, so "its alliance's robots" and "that robot" never look alike.
+- **Scope by what a rule governs, never by its section.** What the robot is (parts, sizes, settings, cost, who
+  made its parts and when) is in; what teams do with it at an event (pit hours, inspection procedure) is out,
+  wherever printed: the model has no event schedule, so such a rule would have no honest place.
+- **Context is a typed field, never an assumption.** A value that differs by kind of event lists its kinds; points
+  needing a state or a time name it. A log leaving the context out gets no number; one paying without it, refused.
+- **Effects are not contact, and neither is support.** "May not cause, eject, damage, prevent" is a `Causes` on
+  the state brought about; "supported by", "resting on" is Touches.support (weight borne): a robot brushing a
+  piece does not hold it up, a piece leaning on a wall rests on the floor; "suspended from" is HANGING (standing
+  on the carpet is not), and the obeying robot holding up another tests the other (OTHER_ROBOT on ACTOR).
+- **Facts join with "or" and "and" whatever their kinds.** A list of conditions means all; a tier's alternatives
+  mean any. AnyOf puts one "or" inside the first (a place reached by touching it, or by resting on a piece
+  that does), AllOf one "and" inside the second ("strategic and again later"), as Excuse does for allowances.
+  A grace that follows only one of a state's ends names that end's Dimension (`reference`); with none, every end.
+- **A typed rule is never wider than its words.** A MUST_NOT's demands are enough to break it; a state's
+  conditions are only what it needs. An act officials judge ("grab") keeps its contact as a condition, so no
+  row makes driving on the carpet a foul; the statement's closed `demand` word lets a check see the difference.
+- **A count that goes up and down is a Store**; **a count over some periods counts their Awards**; **"both,
+  each" is EACH_ALLIANCE**; **one number on each of several counts is `each`** (`check` repeated-threshold);
+  **penalties adding up within a match, from any rules, are a row (AddsUp)**; `score` converts.
+- **The same copy is said with `per`, twice.** A Limit per a holder (a controller, a circuit, a side) with
+  a Measured condition per the same holder tests that copy ("a wire on a circuit whose breaker is over 30 A");
+  a part's own state is held copy by copy (an exemption: that state in `excludes`; on a holder: a COUNT of it
+  per that holder). `robot` judges copy by copy and never fails on worst cases that may sit on different copies.
+- **A cost on many rules is stated once** (`CostOnRules`: "any rule", or a list). Its tiers are read among
+  themselves and given on top of each rule's own; copied onto every rule, one fact would look like hundreds.
+- **One test for labels.** A label names a row and never narrows a rule; each qualifier has a field, or it is a roadblock.
+  "All of it but one part" is such a qualifier: a part of the whole with `leaves_out`, so contact, sizes and
+  `applies` see every other part, and the part left out is never caught by its place (bumpers sit outside the frame).
+- **An allow-list says which kind it ranges over** (`among`, a Thing for the kind), because the actor is who
+  obeys, not what is listed: two lists on one robot then never forbid each other's items, and an item of the
+  kind that no row names is forbidden. `check` refuses a robot's list of parts with no kind.
+- **A definition may name others in itself** (ThisState: "another robot that itself qualifies"), a fixed point
+  rows state once. **A state fixed at a moment** (`decided_at`: "started in the side station") holds after the
+  one in it moves, so the rule using it binds exactly when it is broken.
+- **A state's time is one of three, and its user decides which.** "Only then" (`when`) is for a state used in
+  its own time; "fixed at a moment" (`decided_at`) for where it started; "from its first moment on" (`ever_in`)
+  for a state another state names after its time ("a partner pushed in violation of rule N", the perch checked
+  later; `check` dead-at-check). A restart is its TIME_BETWEEN, an end for good `ended_by`: one state, one
+  count. "Pinned" is the pin read from the other side (InState of Copy(pin, OPPONENT)), never a mirrored state.
+- **A state between two robots names the other one** (Tested.OTHER_ROBOT): its conditions on each robot, what
+  its contact touches, a size's reference ("apart from each other"); Copy(robot, OPPONENT) there would be the
+  nearest opponent, which a third robot decides wrongly (`check` pair-reference). TRAVEL runs from its start.
+- **Every Limit applies on its own, so thresholds stack**: a further number with its own cost is a second
+  Limit, both charged; `check` flags a looser Limit in fewer circumstances at the same cost ("unless in Z").
+- **A cost's tiers follow the manual's own joining word.** "Plus", "and", "an additional" give a cost as well
+  (ADD); a cost named alone replaces (REPLACE); a cost from the start and one repeating over time are one tier.
+  The manuals' penalty tables read "plus" this way, so no check second-guesses a same-kind ADD.
+- **One place for "how many it holds or controls"**: a COUNT of the piece state that says so, never a measure
+  whose meaning is a manual's definition of control. **Points per counted item past a number**: the Award's
+  `each_beyond`, the log saying how many were counted (in words, three robots read two ways). **Copies around
+  the whole**: ANGULAR_SPACING (the nearest two), as copies in a line have SPACING. A field thing is never part
+  of a robot (a number on its bumpers is a ROBOT_PART, so `robot` reaches it).
+- **What starts a timed state can differ from what keeps it** (`begun_by`); **a pause can carry its own end**: a
+  plain "pauses while" is a condition held False; a pause the manual gives a resumption ("until the pinning robot
+  moves back", "a re-pin within 3 s"), a mover or an end is a Pause, one per criterion. Its end times what the
+  words time: the pause (`ends_after`: "wait 3 s") or its cause (`ends_after_held`: "apart for more than 3 s"),
+  which differ when the other robot closes the gap. `timeline` runs worked cases through the rows.
+- **Groups are counted by the rows** (Measured.groups SETS, RUNS): the log lists the copies, `score` counts.
+- **Officials' judgments stay judgments, but typed.** Achievements arrive in a log (one a Deem gave names the rule,
+  `deemed_by`, and needs none of the states its definition does); Requirements are NEEDS_JUDGMENT;
+  "if contact" is a typed tier alternative, "the official's choice" a flag, both given only when told (`--holds N`).
+- **Conflicts** (my policy, from the manuals' own statements of authority): update over manual; rule text over
+  blue box, headline, figure or metric conversion; manual over answer; then the later issue (of one document's
+  passages, by revision marks). Otherwise UNRESOLVED, and the model settles nothing: the Dispute types the other
+  reading (`overruled_value`, of the disputed field's own type, valid in the row), and `score`, `robot` and `cost`
+  rebuild the season under each reading and report every result, marked DISPUTED (the requester's decision);
+  with no typed reading they refuse. One source read two ways, or one that only adds a condition, is no Dispute.
+- **Releases** freeze JSON with a hash, never reuse an id; the author lists each change (row, field, source).
+## Tools
+
+Write: `example`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
+table rows with their page, `<br>` entries and merged cells filled; the statement check reads the same text),
+`check` (22 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
+`release`, `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
+never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`.
+Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
+by copy; by event), `cost`, `timeline` (one timed state through a worked case: the caller says which facts hold
+and who moved; the rows count).
+
+## What I am unsure of
+
+- **Relations stay in words** unless the manual names positions or settings; **a Store's order is not checked**;
+  **the same copy reaches one holder deep** (a load on a controller on a circuit needs a holder for the
+  pair); claims must name copies, or tied rules stay CANNOT_TELL where worst cases would fail.
+- **CostOnRules lists are the writer's**: a rule added later must join "every build rule", and nothing checks
+  it; "any rule" (empty) includes the rule that states it, so its own card shows twice in `cost`.
+- **`Causes` does not say how**; **`applies` draws lines by judgment** (a size rule binds parts, play rules
+  do not); **which case of an AnyOf held** is not logged (the state is); **how many copies a robot touches**
+  is a COUNT of its contact state (one per copy touched, and per copy of a `within` zone), a meaning nothing
+  calculates; **`Observed.when`** must never repeat an Award's credit periods (nothing checks it).
+- **`via` over-includes** (a chain of any length); **robot checks ignore InZone and InState conditions**; `score`
+  reads states from the log by presence, not timing (durations, counts within a state, graces are only typed).
+- **A part state relates parts in its words**; **a piece state reads its Copies from whichever row uses it**;
+  **`each_beyond` reads one COUNT**; **one OtherCredit kind per season**; EventKinds sorted by level and place;
+  `limit-shadowed` trusts differing costs; two authors agreeing on FEATUREs, unnamed states and table rows is reading.
+- **Reading a state from the other side flips every side inside it**, "that robot" too (then an opponent
+  robot); a piece state naming the robot bare, used by an alliance's row, has no "that robot" (unchecked).
+  A table with no entry for every kind puts `only` on the Limit's own bounds too. Scope by what a rule governs is a judgment at the edges (who built the robot: in).
+- **A disqualification's effect is a word's meaning** (in a playoff the alliance loses; when both are, only the
+  first, named by the log): a season that differs needs a new word; carried-in cards are the log's to list.
+- **An item is of an allow-list's kind only by being listed**: `applies` binds a named Thing to the list when it
+  is the kind, on the list, or part of the kind; a Thing for an unlisted item of that kind is not linked to it
+  (nothing says "is a kind of"). **ThisState is a fixed point nothing calculates** (officials decide who
+  qualifies). **`decided_at` is one moment**: "left the zone it started in" needs a state per zone copy.
+- **Time inside states is followed for one state at a time** (`timeline`, from facts the caller judges); `score`
+  still reads states from the log by presence. Which time a pause's end names (ends_after or ends_after_held)
+  is the writer's reading of the words; a "mover" is the caller's call per step. Dead-at-check sees only
+  Awards' CheckedAt moments. **Support is judged like contact**: nothing works out who bears whose weight.
+- **The pairing in a state between two robots is a reading rule, not a calculation**: nothing simulates
+  positions, so "toward the same robot" is a printed meaning; a state between two robots used in two others is
+  read toward each one's robot. **Disputed readings are worked from the same log**: a log lists states by
+  presence, so a reading that changes a state's definition gives the same numbers unless the log is written
+  under it (`score` says so). **`quotes` reads the converter's format** (a bold key starting a paragraph, a
+  heading ending it, page markers for pages): a rule whose key is not printed that way is missed, and
+  `todo --manual` cannot list it either. **A whole less some parts placed by a Dimension** is left to the design
+  by `applies` (which parts sit outside the frame is a claim, not a row).
+- **ADD or REPLACE, and JUDGED or CONTACT, are the writer's reading of one word**: the checks compare rows with
+  that reading, never with the verb. **A state declared once** is the log's to list. **Notes** (empty holder,
+  unkept rows) never fail a season: ten earlier seasons that loaded clean carry them.
+- **A zone's heights are written twice by design** (its `top`, and the two Limits `robot` checks; never also a
+  Dimension: `check` repeated-height); a merged cell over bands writes its value once per band, as printed.
