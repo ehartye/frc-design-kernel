@@ -1239,7 +1239,8 @@ between runs. The record is committed, and the extraction runs again when the ma
   axis it runs along with its sign; `offsetMm` is then added, in millimetres. The example reads field x = 4000 − X,
   y = Z + 1500, z = Y − 10. Axes that use one CAD axis twice, or that mirror the field, are refused: no CAD file needs a
   mirror, and one would swap left and right. A half turn that swaps the two ends is a rigid transform and is not
-  refused here; the orientation check against an asymmetric reference catches it (section 17).
+  refused here; it is for the orientation check against an asymmetric reference, which belongs to `game_model`'s
+  reading of the record.
 - **`planToleranceMm`** (default 1) is how far a plan outline may stand outside the shape, to give it few corners.
 - **`items`** are keyed by `of` (a `Thing` or `Zone` id of the season), `alliance` (`blue`, `red` or `none`) and `copy`
   (1 or more, as in `Location`). A key may be used once. Each item has exactly one of `shape`, `point` or `pose`, and
@@ -1252,13 +1253,15 @@ sub-assembly placed twice do, each also gets its place in the file's assembly tr
 [1.10.1]`. A pattern matches the name with or without that place, so `*/Bin body` matches both copies. `within`
 then keeps only the parts whose middle lies inside the given ranges of field x, y and z, in metres, which is how two
 copies of one sub-assembly are told apart. A pattern that matches no part is refused, with the closest names; so is a
-choice that keeps no part. Every pattern is checked before anything slow is measured.
+region that leaves out every matched part that has a solid, even when an empty part also matches. Every pattern is checked before anything slow is measured.
 
 **Shapes.** A shape item's pieces are made one of four ways:
 
 - `{"parts": [...]}`: one piece holding every chosen part.
 - `{"parts": [...], "cutAt": [h, ...]}`: the chosen solids are cut by level planes at each height (metres), and the
   solids in each level band make one piece. This is how an arm and the open space under it become separate pieces.
+  A solid whose cuts would lose material (the splitter can, on an imported part) is kept uncut as one piece, marked
+  `"rough": true`.
 - `{"parts": [...], "split": "convex"}`, with or without `cutAt`: after any cuts, each solid is split into convex
   pieces at its own faces (`kernel/split.py`). A piece the split cannot make convex is still written, marked
   `"rough": true`: its outline and band still hold it.
@@ -1283,7 +1286,8 @@ positive). A face looking straight up or down has heading 0.
 every part in the file. A part an item names whose solids enclose no volume is listed there too (volumes are worked
 out only for named parts, because doing it for every part of a whole field takes minutes). An item names its empty
 parts in its source's `skippedParts`; an item whose every part is empty is not written and is listed under
-`skipped.items`, to be authored instead.
+`skipped.items`, to be authored instead. So is a configuration whose every part is empty, with its `configuration`
+name, while the item keeps its other configurations.
 
 **The record**, the same bytes every run for the same file and map:
 
@@ -1311,7 +1315,7 @@ runs counter-clockwise from its lowest corner. Lengths are rounded to 0.01 mm an
 so a committed record reads easily in a review.
 
 **What it does not do.** It does not check the item keys against a season, compare sizes with the manual, or check
-which way the field faces: `game_model` reads the record and does those (section 17). It does not write openings,
+which way the field faces: those belong to `game_model`, which reads the record. It does not write openings,
 tape zones or clearance volumes, which CAD cannot give; they are authored. The extraction's output is merged with the
 authored items into the committed record.
 

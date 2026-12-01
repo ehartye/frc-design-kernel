@@ -156,6 +156,20 @@ class Extraction(unittest.TestCase):
         self.assertIn("author", RECORD["skipped"]["items"][0]["reason"])
         self.assertNotIn("LAMP", [i["of"] for i in RECORD["items"]])
 
+    def test_a_configuration_whose_parts_are_all_empty_is_listed_as_skipped(self):
+        """Catches a configuration dropped silently from a moving structure because its only part is empty. The main
+        run's GATE, whose two configurations both have solids, is the control: nothing of it is skipped."""
+        data = field_yard.yard_map(sha256(STEP))
+        data["items"][4]["shape"]["configurations"]["dark"] = {"parts": ["*/Lamp"]}
+        out = Path(FOLDER.name) / "dark.json"
+        self.assertEqual(run("--cad", STEP, "--map", write_map(FOLDER.name, "dark-map.json", data), "--out", out)[0], 0)
+        record = json.loads(out.read_text(encoding="utf-8"))
+        gate = next(i for i in record["items"] if i["of"] == "GATE")
+        self.assertEqual(sorted(gate["configurations"]), ["lowered", "raised"])
+        self.assertIn({"of": "GATE", "alliance": "none", "copy": 1, "configuration": "dark",
+                       "reason": "every part it names was read as empty, so it must be authored instead"}, record["skipped"]["items"])
+        self.assertNotIn("GATE", [row["of"] for row in RECORD["skipped"]["items"]])
+
     def test_parts_no_item_names_are_counted(self):
         """Catches parts left out of every item going unnoticed: the yard's crate is named by no item."""
         self.assertEqual(RECORD["unmappedParts"], 1)
@@ -245,6 +259,21 @@ class MapRefusals(unittest.TestCase):
         """Catches a region that leaves an item with nothing in it."""
         self.assertIn("within", self.refused(lambda d: d["items"][1]["shape"].update(within={"x": [20, 30]}), "nowhere"))
 
+    def test_a_region_that_leaves_out_every_solid_part_is_refused_even_beside_an_empty_one(self):
+        """Catches a wrong region reported as an empty item: the patterns match a part with a solid and an empty part,
+        and the region keeps neither, so the item would wrongly read as one to author. The main run's LAMP item, whose
+        only part is empty and which has no region, is the control that an all-empty item is still skipped."""
+        def change(d):
+            d["items"][-1]["shape"] = {"parts": ["*/Lamp", "*/Crate"], "within": {"x": [20, 30]}}
+        self.assertIn("within", self.refused(change, "region-beside-empty"))
+
+    def test_a_missing_cad_file_is_refused_with_a_message(self):
+        """Catches a missing CAD file ending in a traceback instead of an error line."""
+        out = Path(FOLDER.name) / "no-cad.json"
+        code, _, err = run("--cad", Path(FOLDER.name) / "absent.step", "--map", MAP, "--out", out)
+        self.assertEqual(code, 1)
+        self.assertTrue(err.startswith("Error: ") and "absent.step" in err, err)
+
     def test_a_part_in_two_shape_items_is_refused(self):
         """Catches one solid counted as two structures, which would double a collision piece."""
         err = self.refused(lambda d: d["items"].append({"of": "EXTRA", "alliance": "none", "copy": 1, "shape": {"parts": ["*/Rail"]}}),
@@ -267,6 +296,23 @@ class MapRefusals(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("map", err)
         self.assertEqual(json.loads(MAP.read_text(encoding="utf-8"))["schema"], "frc-design-kernel/field-cad-map@1")
+
+
+class LevelCuts(unittest.TestCase):
+    def test_a_cut_that_loses_material_is_not_used(self):
+        """Catches a level cut that drops part of a solid (the splitter can, on an imported part) giving pieces that no
+        longer hold it: the cut is refused, and the caller keeps the solid whole."""
+        from unittest import mock
+        from frc_design_kernel.kernel import shapes
+        block = shapes.box((0, 0, 0), (100, 100, 100))
+        real = footprint.cut
+        with mock.patch.object(footprint, "cut", lambda shape, normal, at: real(shape, normal, at)[:1]):
+            self.assertIsNone(footprint.sliced(block, [50]))
+
+    def test_a_good_cut_gives_both_levels(self):
+        """Control: an ordinary cut keeps all the material, in two pieces."""
+        from frc_design_kernel.kernel import shapes
+        self.assertEqual(len(footprint.sliced(shapes.box((0, 0, 0), (100, 100, 100)), [50])), 2)
 
 
 class Outline(unittest.TestCase):

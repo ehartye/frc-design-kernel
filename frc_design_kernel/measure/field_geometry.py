@@ -32,6 +32,7 @@ from . import field_map
 SCHEMA = "frc-design-kernel/field-geometry@1"
 NO_VOLUME_MM3 = 1e-6
 PLACES_M, PLACES_DEG = 5, 3
+AUTHOR = "every part it names was read as empty, so it must be authored instead"
 BIG_FACE_SHARE = 0.5        # a pose's front face is among the flat faces at least this share of the largest one's area
 
 
@@ -133,7 +134,7 @@ def select(chosen, parts, where):
     lost = sorted(n for n in hits if not parts[n].solids())
     kept = [n for n in hits if parts[n].solids() and all(low <= parts[n].centre()["xyz".index(axis)] <= high
                                                          for axis, (low, high) in chosen["within"].items())]
-    if not kept and not lost:
+    if not kept and len(lost) < len(hits):     # parts with solids matched, and the region left out every one
         spans = ", ".join(f"{axis} {low / 1000:g} to {high / 1000:g} m" for axis, (low, high) in chosen["within"].items())
         raise DesignError(where, f"keeps no part within {spans}", "Widen the region, or check where the parts stand")
     return sorted(kept), lost
@@ -153,10 +154,13 @@ def piece(solids, tolerance_mm, rough=False):
 
 def grouped_pieces(how, solids, tolerance_mm):
     """The pieces of solids cut at the stated heights, then each split at its own faces or each level band taken whole."""
+    found, whole = [], []
     if how["cutAtMm"]:
-        solids = [part for s in solids for part in footprint.sliced(s, how["cutAtMm"])]
+        levels = [(s, footprint.sliced(s, how["cutAtMm"])) for s in solids]
+        whole = [s for s, cut in levels if cut is None]       # a cut that lost material: kept uncut, and said so
+        solids = [part for _, cut in levels if cut is not None for part in cut]
+        found = [piece([s], tolerance_mm, True) for s in whole]
     if how["split"] == "convex":
-        found = []
         for solid in solids:
             done, rough, _ = convex_pieces(solid)
             found += [piece([p], tolerance_mm) for p in done] + [piece([p], tolerance_mm, True) for p in rough]
@@ -167,7 +171,7 @@ def grouped_pieces(how, solids, tolerance_mm):
         box = props.bounds(solid)
         middle = (box[2] + box[5]) / 2
         bands.setdefault(next(k for k in range(len(levels) - 1) if levels[k] <= middle < levels[k + 1]), []).append(solid)
-    return [piece(bands[k], tolerance_mm) for k in sorted(bands)]
+    return found + [piece(bands[k], tolerance_mm) for k in sorted(bands)]
 
 
 def shape_of(how, parts, where, tolerance_mm, claim):
@@ -232,15 +236,16 @@ class Claims:
 
 
 def item_record(entry, parts, tolerance_mm, claims):
-    """(the record of one map item, or None when every part it names is empty)."""
+    """(the record of one map item, or None when every part it names is empty; the names of its configurations whose
+    every part is empty)."""
     head = {"of": entry["of"], "alliance": entry["alliance"], "copy": entry["copy"], "kind": entry["kind"]}
     if entry["kind"] == "shape":
-        made, lost = {}, {}
+        made = {}
         for name, how in entry["configurations"].items():
             where = entry["where"] + (f" configuration {name}" if name else "")
-            made[name], lost[name] = shape_of(how, parts, where, tolerance_mm, claims.for_item(entry["where"], name))
+            made[name], _ = shape_of(how, parts, where, tolerance_mm, claims.for_item(entry["where"], name))
         if all(v is None for v in made.values()):
-            return None
+            return None, []
         if None in entry["configurations"]:
             head.update(made[None])
         else:
@@ -248,18 +253,21 @@ def item_record(entry, parts, tolerance_mm, claims):
     else:
         names, lost = select(entry["select"], parts, entry["where"])
         if not names:
-            return None
+            return None, []
         head["source"] = {"cadParts": names, **({"skippedParts": lost} if lost else {})}
         head.update(point_of(entry, parts, names) if entry["kind"] == "point" else pose_of(entry, parts, names, entry["where"]))
     if "note" in entry:
         head["note"] = entry["note"]
-    return head
+    return head, [name for name, found in made.items() if found is None] if entry["kind"] == "shape" else []
 
 
 def extract(cad_path, map_path, meter=silent):
     """The field-geometry record for a CAD file and its map. meter hears (items done, items in all)."""
     plan = field_map.read(map_path)
-    found, wanted = digest(cad_path), plan["cad"]["sha256"].lower()
+    try:
+        found, wanted = digest(cad_path), plan["cad"]["sha256"].lower()
+    except OSError as problem:
+        raise DesignError(str(cad_path), f"the CAD file cannot be read ({problem.strerror or problem})", "Give the path of the STEP file") from None
     if found != wanted:
         raise DesignError(str(Path(cad_path).name), f"has the SHA-256 {found}, but the map is for the file with {wanted}",
                           "Use the CAD file the map was written for, or update the map's cad block after checking every item")
@@ -272,16 +280,17 @@ def extract(cad_path, map_path, meter=silent):
             matching(chosen, parts, where)
     claims, items, dropped, used = Claims(), [], [], set()
     for done, entry in enumerate(plan["items"], 1):
-        record = item_record(entry, parts, plan["planToleranceMm"], claims)
+        record, empty = item_record(entry, parts, plan["planToleranceMm"], claims)
+        key = {"of": entry["of"], "alliance": entry["alliance"], "copy": entry["copy"]}
+        dropped += [{**key, **({"configuration": name} if name else {}), "reason": AUTHOR} for name in empty]
         if record is None:
-            dropped.append({"of": entry["of"], "alliance": entry["alliance"], "copy": entry["copy"],
-                            "reason": "every part it names was read as empty, so it must be authored instead"})
+            dropped.append({**key, "reason": AUTHOR})
         else:
             items.append(record)
             sources = [c["source"] for c in record["configurations"].values()] if "configurations" in record else [record["source"]]
             used.update(n for s in sources for n in s["cadParts"])
         meter(done, len(plan["items"]))
-    order = lambda row: (row["of"], row["alliance"], row["copy"])
+    order = lambda row: (row["of"], row["alliance"], row["copy"], row.get("configuration", ""))
     skipped = [{"part": name, "reason": part.reason} for name, part in sorted(parts.items()) if part.reason]
     return {"schema": SCHEMA, "generator": generator(), "map": Path(map_path).name, "cad": plan["cad"], "transform": plan["transform"],
             "units": {"length": "m", "angle": "deg"}, "planToleranceMm": plan["planToleranceMm"],

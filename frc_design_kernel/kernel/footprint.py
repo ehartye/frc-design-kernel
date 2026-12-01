@@ -3,7 +3,7 @@
     footprint(shapes, tolerance_mm) -> (outline [[x, y], ...], [bottom, top])
     convex_outline(points) -> [[x, y], ...]
     widened(outline, tolerance_mm) -> [[x, y], ...]
-    sliced(shape, heights_mm) -> [solid, ...]
+    sliced(shape, heights_mm) -> [solid, ...], or None when the cuts lose material
     rough_box(shapes) -> [xmin, ymin, zmin, xmax, ymax, zmax]
     flat_faces(shape) -> [(area, centre [x, y, z], outward normal [x, y, z]), ...]
 
@@ -27,8 +27,8 @@ from OCP.GProp import GProp_GProps
 
 from .between import faces
 from .mesh import triangles
-from .props import bounds
-from .split import cut, outward
+from .props import bounds, volume
+from .split import LOST, cut, outward
 
 MESH_MM = 0.2           # how far a mesh triangle may stray from a round face
 MESH_RAD = 0.5          # the mesher's angular deflection: coarse enough that a round face gives few corners to reduce
@@ -140,11 +140,13 @@ def rough_box(shapes):
 
 
 def sliced(shape, heights_mm):
-    """The solids a shape is cut into by level planes at each height, lowest first within each cut."""
+    """The solids a shape is cut into by level planes at each height; None when the cuts lose material (the splitter
+    can, on an imported part), so the caller keeps the shape whole."""
     pieces = [shape]
     for height in sorted(heights_mm):
         pieces = [part for piece in pieces for part in (cut(piece, (0.0, 0.0, 1.0), height) or [piece])]
-    return pieces
+    whole = volume(shape)
+    return pieces if abs(sum(volume(p) for p in pieces) - whole) <= LOST * max(whole, 1.0) + 1e-3 else None
 
 
 def flat_faces(shape):
