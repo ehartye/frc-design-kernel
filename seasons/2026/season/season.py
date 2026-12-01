@@ -21,8 +21,16 @@ BLOCKS = blocks(MD)
 
 # READING: the manual prints no version mark and no issue date (it was "presented at the 2026 FIRST Robotics
 # Competition Kickoff on Saturday, January 10, 2026", which is not an issue date): version "", issued NOT_STATED.
+# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
+# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
 MANUAL = Document(id="doc.manual", label="2026 FIRST Robotics Competition Game Manual (REBUILT)", kind=DocKind.MANUAL,
-                  version="", issued=Blank.NOT_STATED)
+                  version="", issued=Blank.NOT_STATED, location=Blank.NOT_STATED,
+                  sha256="5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139")
+# READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (UPRIGHTS, BUMPER) when the row
+# is what the term names; a part or a space the manual names in ordinary words ("HUB top opening", "space above the
+# LOW RUNG") is NOT_STATED. The FIELD ("a carpeted area") and the ROBOT STARTING LINE (a line the BUMPERS must
+# overlap) name the place as well as the thing: their Zones carry the term too. An award carries its row's own cell
+# of Table 6-4.
 
 # ======================================================================================================
 # PASS 3. Sources and scope
@@ -261,10 +269,10 @@ FS, MS, MK, FT, GR = (ThingKind.FIXED_STRUCTURE, ThingKind.MOVING_STRUCTURE, Thi
 IN = "in"
 
 
-def thing(ident, label, sources, kind, belongs, copies, part_of=(), members=(), leaves_out=()) -> Thing:
+def thing(ident, label, sources, kind, belongs, copies, part_of=(), members=(), leaves_out=(), **kw) -> Thing:
     return Thing(id=ident, label=label, sources=tuple(sources), kind=kind, belongs=belongs,
                  copies=copies if not isinstance(copies, int) else Count(copies), part_of=tuple(part_of),
-                 members=tuple(members), leaves_out=tuple(leaves_out))
+                 members=tuple(members), leaves_out=tuple(leaves_out), **kw)
 
 
 def nominal(q) -> Band:
@@ -287,37 +295,46 @@ L = lambda x: Length(Fraction(str(x)), IN)  # noqa: E731  a length printed in in
 # ---- the FIELD (5.2) and what bounds it
 # READING: 5.1 says the manual's dimensions are nominal with no tolerances implied: every field size is
 # Exactness.NOMINAL; those printed "approximately" are APPROXIMATE.
-T_FIELD = thing("thing.field", "FIELD", (SEC["5.2"], GLO["FIELD"]), ThingKind.FIELD, SH, 1)
+T_FIELD = thing("thing.field", "FIELD", (SEC["5.2"], GLO["FIELD"]), ThingKind.FIELD, SH, 1, term="FIELD")
 D_FIELD_W = dim("dim.field-width", "FIELD width", (SEC["5.2"], GLO["FIELD"]), T_FIELD, Measure.WIDTH, approx(L(317.7)))
 D_FIELD_D = dim("dim.field-length", "FIELD length", (SEC["5.2"], GLO["FIELD"]), T_FIELD, Measure.DEPTH, approx(L(651.2)))
-T_CARPET = thing("thing.carpet", "FIELD carpet", (SEC["5.2"],), FS, SH, 1, (T_FIELD,))
+T_CARPET = thing("thing.carpet", "FIELD carpet", (SEC["5.2"],), FS, SH, 1, (T_FIELD,), term=Blank.NOT_STATED)
 # READING: guardrails "form the long edges of the FIELD" and bound it; the manual does not make them part of the
 # FIELD, so part_of is empty (G409: "anything outside the FIELD").
-T_GUARDRAIL = thing("thing.guardrail", "guardrail", (SEC["5.2"],), FS, SH, 2)
+T_GUARDRAIL = thing("thing.guardrail", "guardrail", (SEC["5.2"],), FS, SH, 2, term=Blank.NOT_STATED)
 D_GUARDRAIL_H = dim("dim.guardrail-height", "guardrail height", (SEC["5.2"],), T_GUARDRAIL, Measure.HEIGHT, nominal(L(20.0)))
-T_GATE = thing("thing.gate", "gate in the guardrail", (SEC["5.2"],), MS, SH, 4, (T_GUARDRAIL,))
+T_GATE = thing("thing.gate", "gate in the guardrail", (SEC["5.2"],), MS, SH, 4, (T_GUARDRAIL,), term=Blank.NOT_STATED)
 D_GATE_W = dim("dim.gate-width", "gate passthrough, when open", (SEC["5.2"],), T_GATE, Measure.WIDTH, nominal(L(38.0)))
 
 # ---- ALLIANCE WALL (5.9): 3 DRIVER STATIONS, an OUTPOST, a TOWER WALL
-T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (SEC["5.9"], GLO["ALLIANCE WALL"]), FS, EA, 1)
+T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (SEC["5.9"], GLO["ALLIANCE WALL"]), FS, EA, 1,
+                        term="ALLIANCE WALL")
 T_WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (SEC["5.3"],), FT, EA, 1,
                     (T_ALLIANCE_WALL,))
 # READING: each team operates from the DRIVER STATION it is assigned ("the team's assigned DRIVER STATION", 6.3.2;
 # "the DRIVER STATION to which they are assigned", G421-B): EACH_TEAM, one copy (3 per ALLIANCE WALL).
 T_DS = thing("thing.driver-station", "DRIVER STATION", (SEC["5.9.1"], GLO["DRIVER STATION"], SEC["5.9"]), FS, ET, 1,
-             (T_ALLIANCE_WALL,))
-T_DS_BASE = thing("thing.driver-station-base", "DRIVER STATION diamond plate base", (SEC["5.9.1"],), FS, ET, 1, (T_DS,))
+             (T_ALLIANCE_WALL,), term="DRIVER STATION")
+T_DS_BASE = thing("thing.driver-station-base", "DRIVER STATION diamond plate base", (SEC["5.9.1"],), FS, ET, 1, (T_DS,),
+                  term=Blank.NOT_STATED)
 T_DS_WINDOW = thing("thing.driver-station-window", "DRIVER STATION transparent plastic sheet", (SEC["5.9.1"], SRC["G202"]),
-                    FS, ET, 1, (T_DS,))
-T_DS_SHELF = thing("thing.driver-station-shelf", "DRIVER STATION shelf", (SEC["5.9.1"],), FS, ET, 1, (T_DS,))
+                    FS, ET, 1, (T_DS,), term=Blank.NOT_STATED)
+T_DS_SHELF = thing("thing.driver-station-shelf", "DRIVER STATION shelf", (SEC["5.9.1"],), FS, ET, 1, (T_DS,),
+                   term=Blank.NOT_STATED)
 T_DS_LOOP = thing("thing.driver-station-loop-tape", "hook-and-loop tape strip on the shelf", (SEC["5.9.1"],), FS, ET, 1,
-                  (T_DS_SHELF,))
-T_DS_CLIP = thing("thing.driver-station-shelf-clip", "shelf clip tab", (SEC["5.9.1"],), FS, ET, 2, (T_DS_SHELF,))
-T_DS_PANEL = thing("thing.driver-station-sponsor-panel", "sponsor panel", (SEC["5.9.1"],), FS, ET, 1, (T_DS,))
-T_ESTOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (SEC["5.9.1"],), FS, ET, 1, (T_DS_SHELF,))
-T_ASTOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (SEC["5.9.1"],), FS, ET, 1, (T_DS_SHELF,))
-T_DS_OUTLET = thing("thing.driver-station-outlet", "120VAC NEMA 5-15R power outlet", (SEC["5.9.1"],), FS, ET, 1, (T_DS_SHELF,))
-T_DS_ETHERNET = thing("thing.driver-station-ethernet", "Ethernet cable to the FMS", (SEC["5.9.1"],), FS, ET, 1, (T_DS,))
+                  (T_DS_SHELF,), term=Blank.NOT_STATED)
+T_DS_CLIP = thing("thing.driver-station-shelf-clip", "shelf clip tab", (SEC["5.9.1"],), FS, ET, 2, (T_DS_SHELF,),
+                  term=Blank.NOT_STATED)
+T_DS_PANEL = thing("thing.driver-station-sponsor-panel", "sponsor panel", (SEC["5.9.1"],), FS, ET, 1, (T_DS,),
+                   term=Blank.NOT_STATED)
+T_ESTOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (SEC["5.9.1"],), FS, ET, 1, (T_DS_SHELF,),
+                term=Blank.NOT_STATED)
+T_ASTOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (SEC["5.9.1"],), FS, ET, 1, (T_DS_SHELF,),
+                term=Blank.NOT_STATED)
+T_DS_OUTLET = thing("thing.driver-station-outlet", "120VAC NEMA 5-15R power outlet", (SEC["5.9.1"],), FS, ET, 1, (T_DS_SHELF,),
+                    term=Blank.NOT_STATED)
+T_DS_ETHERNET = thing("thing.driver-station-ethernet", "Ethernet cable to the FMS", (SEC["5.9.1"],), FS, ET, 1, (T_DS,),
+                      term=Blank.NOT_STATED)
 DS_DIMS = (
     dim("dim.driver-station-base-height", "diamond plate base", (SEC["5.9.1"],), T_DS_BASE, Measure.HEIGHT, nominal(L(36.8))),
     dim("dim.driver-station-window-height", "transparent plastic sheet", (SEC["5.9.1"],), T_DS_WINDOW, Measure.HEIGHT,
@@ -343,18 +360,23 @@ DS_DIMS = (
 # show what the 17.6in or the 1in measure, so they are not entered (the text's clip tab is 1.0in by 2.0in).
 
 # ---- OUTPOST (5.9.2), part of the ALLIANCE WALL
-T_OUTPOST = thing("thing.outpost", "OUTPOST", (SEC["5.9.2"], GLO["OUTPOST"], SEC["5.9"]), FS, EA, 1, (T_ALLIANCE_WALL,))
+T_OUTPOST = thing("thing.outpost", "OUTPOST", (SEC["5.9.2"], GLO["OUTPOST"], SEC["5.9"]), FS, EA, 1, (T_ALLIANCE_WALL,),
+                  term="OUTPOST")
 T_OUTPOST_FACE = thing("thing.outpost-field-wall", "FIELD-facing wall of the OUTPOST", (SEC["5.9.2"],), FT, EA, 1, (T_OUTPOST,))
-T_CHUTE = thing("thing.chute", "CHUTE", (SEC["5.9.2"], GLO["CHUTE"]), FS, EA, 1, (T_OUTPOST,))
-T_CHUTE_OPENING = thing("thing.chute-opening", "OUTPOST upper opening", (SEC["5.9.2"],), FS, EA, 1, (T_CHUTE,))
-T_CHUTE_DOOR = thing("thing.chute-door", "CHUTE DOOR", (SEC["5.9.2"], GLO["CHUTE DOOR"]), MS, EA, 1, (T_CHUTE,))
+T_CHUTE = thing("thing.chute", "CHUTE", (SEC["5.9.2"], GLO["CHUTE"]), FS, EA, 1, (T_OUTPOST,), term="CHUTE")
+T_CHUTE_OPENING = thing("thing.chute-opening", "OUTPOST upper opening", (SEC["5.9.2"],), FS, EA, 1, (T_CHUTE,),
+                        term=Blank.NOT_STATED)
+T_CHUTE_DOOR = thing("thing.chute-door", "CHUTE DOOR", (SEC["5.9.2"], GLO["CHUTE DOOR"]), MS, EA, 1, (T_CHUTE,),
+                     term="CHUTE DOOR")
 T_OUTPOST_LOW = thing("thing.outpost-bottom-opening", "opening at the base of the OUTPOST", (SEC["5.9.2"],), FS, EA, 1,
-                      (T_OUTPOST,))
+                      (T_OUTPOST,), term=Blank.NOT_STATED)
 T_OUTPOST_PIPE = thing("thing.outpost-bottom-opening-divider", "vertical pipe dividing the base opening", (SEC["5.9.2"],),
-                       FS, EA, 1, (T_OUTPOST_LOW,))
-T_CORRAL = thing("thing.corral", "CORRAL", (SEC["5.9.2"], GLO["CORRAL"]), FS, EA, 1, (T_OUTPOST,))
-T_CHUTE_TAPE = thing("thing.chute-tape-line", "CHUTE ALLIANCE-colored tape line", (SEC["5.9.2"],), MK, EA, 1, (T_CHUTE,))
-T_CORRAL_TAPE = thing("thing.corral-tape-line", "CORRAL ALLIANCE-colored tape line", (SEC["5.9.2"],), MK, EA, 1, (T_CORRAL,))
+                       FS, EA, 1, (T_OUTPOST_LOW,), term=Blank.NOT_STATED)
+T_CORRAL = thing("thing.corral", "CORRAL", (SEC["5.9.2"], GLO["CORRAL"]), FS, EA, 1, (T_OUTPOST,), term="CORRAL")
+T_CHUTE_TAPE = thing("thing.chute-tape-line", "CHUTE ALLIANCE-colored tape line", (SEC["5.9.2"],), MK, EA, 1, (T_CHUTE,),
+                     term=Blank.NOT_STATED)
+T_CORRAL_TAPE = thing("thing.corral-tape-line", "CORRAL ALLIANCE-colored tape line", (SEC["5.9.2"],), MK, EA, 1, (T_CORRAL,),
+                      term=Blank.NOT_STATED)
 T_CHUTE_TAPE_EDGE = thing("thing.chute-tape-near-edge", "near edge of the CHUTE tape line", (SEC["5.9.2"],), FT, EA, 1,
                           (T_CHUTE_TAPE,))
 T_CORRAL_TAPE_EDGE = thing("thing.corral-tape-near-edge", "near edge of the CORRAL tape", (SEC["5.9.2"],), FT, EA, 1,
@@ -388,13 +410,15 @@ OUTPOST_DIMS = (
 )
 
 # ---- HUB (5.4)
-T_HUB = thing("thing.hub", "HUB", (SEC["5.4"], GLO["HUB"]), FS, EA, 1, (T_FIELD,))
-T_HUB_OPENING = thing("thing.hub-opening", "HUB top opening", (SEC["5.4"], SEC["6.5.1"]), FS, EA, 1, (T_HUB,))
+T_HUB = thing("thing.hub", "HUB", (SEC["5.4"], GLO["HUB"]), FS, EA, 1, (T_FIELD,), term="HUB")
+T_HUB_OPENING = thing("thing.hub-opening", "HUB top opening", (SEC["5.4"], SEC["6.5.1"]), FS, EA, 1, (T_HUB,),
+                      term=Blank.NOT_STATED)
 T_HUB_OPENING_FRONT = thing("thing.hub-opening-front-edge", "front edge of the HUB opening", (SEC["5.4"],), FT, EA, 1,
                             (T_HUB_OPENING,))
-T_HUB_SENSORS = thing("thing.hub-sensor-array", "HUB sensor array", (SEC["6.5.1"],), FS, EA, 1, (T_HUB,))
-T_HUB_EXIT = thing("thing.hub-exit", "HUB exit", (SEC["5.4"],), FS, EA, 4, (T_HUB,))
-T_HUB_NET = thing("thing.hub-net", "HUB net structure", (SEC["5.4"],), FS, EA, 1, (T_HUB,))
+T_HUB_SENSORS = thing("thing.hub-sensor-array", "HUB sensor array", (SEC["6.5.1"],), FS, EA, 1, (T_HUB,),
+                      term=Blank.NOT_STATED)
+T_HUB_EXIT = thing("thing.hub-exit", "HUB exit", (SEC["5.4"],), FS, EA, 4, (T_HUB,), term=Blank.NOT_STATED)
+T_HUB_NET = thing("thing.hub-net", "HUB net structure", (SEC["5.4"],), FS, EA, 1, (T_HUB,), term=Blank.NOT_STATED)
 HUB_DIMS = (
     dim("dim.hub-width", "HUB", (SEC["5.4"], GLO["HUB"]), T_HUB, Measure.WIDTH, nominal(L(47))),
     dim("dim.hub-depth", "HUB", (SEC["5.4"], GLO["HUB"]), T_HUB, Measure.DEPTH, nominal(L(47))),
@@ -407,13 +431,15 @@ HUB_DIMS = (
 
 # ---- BUMP (5.5), TRENCH (5.6), DEPOT (5.7)
 # READING: 4 BUMPS and 4 TRENCHES, ALLIANCE colored, 2 on either side of each alliance's HUB: each alliance's, 2 copies.
-T_BUMP = thing("thing.bump", "BUMP", (SEC["5.5"], GLO["BUMP"], SEC["5.2"]), FS, EA, 2, (T_FIELD,))
-T_BUMP_RAMP = thing("thing.bump-ramp", "BUMP ramp", (SEC["5.5"],), FS, EA, 4, (T_BUMP,))
-T_TRENCH = thing("thing.trench", "TRENCH", (SEC["5.6"], GLO["TRENCH"], SEC["5.2"]), FS, EA, 2, (T_FIELD,))
-T_TRENCH_ARM = thing("thing.trench-arm", "TRENCH arm", (SEC["5.6"],), FS, EA, 2, (T_TRENCH,))
+T_BUMP = thing("thing.bump", "BUMP", (SEC["5.5"], GLO["BUMP"], SEC["5.2"]), FS, EA, 2, (T_FIELD,), term="BUMP")
+T_BUMP_RAMP = thing("thing.bump-ramp", "BUMP ramp", (SEC["5.5"],), FS, EA, 4, (T_BUMP,), term=Blank.NOT_STATED)
+T_TRENCH = thing("thing.trench", "TRENCH", (SEC["5.6"], GLO["TRENCH"], SEC["5.2"]), FS, EA, 2, (T_FIELD,),
+                 term="TRENCH")
+T_TRENCH_ARM = thing("thing.trench-arm", "TRENCH arm", (SEC["5.6"],), FS, EA, 2, (T_TRENCH,), term=Blank.NOT_STATED)
 Z_UNDER_TRENCH = Zone(id="zone.under-trench-arm", label="space underneath a TRENCH arm", sources=(SEC["5.6"],),
-                      form=ZoneForm.VOLUME, belongs=EA, copies=Count(2), top=L(22.25), tape=NA, part_of=(T_FIELD,))
-T_DEPOT = thing("thing.depot", "DEPOT", (SEC["5.7"], GLO["DEPOT"], SEC["5.2"]), FS, EA, 1, (T_FIELD,))
+                      form=ZoneForm.VOLUME, belongs=EA, copies=Count(2), top=L(22.25), tape=NA, part_of=(T_FIELD,),
+                         term=Blank.NOT_STATED)
+T_DEPOT = thing("thing.depot", "DEPOT", (SEC["5.7"], GLO["DEPOT"], SEC["5.2"]), FS, EA, 1, (T_FIELD,), term="DEPOT")
 FIELD_DIMS = (
     dim("dim.bump-width", "BUMP", (SEC["5.5"], GLO["BUMP"]), T_BUMP, Measure.WIDTH, nominal(L(73.0))),
     dim("dim.bump-depth", "BUMP", (SEC["5.5"], GLO["BUMP"]), T_BUMP, Measure.DEPTH, nominal(L(44.4))),
@@ -431,23 +457,27 @@ FIELD_DIMS = (
 )
 # READING: the DEPOT barriers are "3.0in wide, 1.0in tall"; with the hook fastener the height is "approximately
 # 1.125in". The 1.0in bare height is the barrier's own height.
-T_DEPOT_BARRIER = thing("thing.depot-barrier", "DEPOT steel barrier", (SEC["5.7"],), FS, EA, NS, (T_DEPOT,))
+T_DEPOT_BARRIER = thing("thing.depot-barrier", "DEPOT steel barrier", (SEC["5.7"],), FS, EA, NS, (T_DEPOT,),
+                        term=Blank.NOT_STATED)
 D_DEPOT_BARRIER = (dim("dim.depot-barrier-width", "DEPOT steel barrier", (SEC["5.7"],), T_DEPOT_BARRIER, Measure.WIDTH,
                        nominal(L(3.0))),
                    dim("dim.depot-barrier-height", "DEPOT steel barrier", (SEC["5.7"],), T_DEPOT_BARRIER, Measure.HEIGHT,
                        nominal(L(1.0))))
 
 # ---- TOWER (5.8)
-T_TOWER = thing("thing.tower", "TOWER", (SEC["5.8"], GLO["TOWER"]), FS, EA, 1)
+T_TOWER = thing("thing.tower", "TOWER", (SEC["5.8"], GLO["TOWER"]), FS, EA, 1, term="TOWER")
 T_TOWER_WALL = thing("thing.tower-wall", "TOWER WALL", (SEC["5.8"], GLO["TOWER WALL"], SEC["5.9"]), FS, EA, 1,
-                     (T_TOWER, T_ALLIANCE_WALL))
-T_TOWER_BASE = thing("thing.tower-base", "TOWER BASE", (SEC["5.8"], GLO["TOWER BASE"]), FS, EA, 1, (T_TOWER,))
-T_UPRIGHT = thing("thing.upright", "UPRIGHT", (SEC["5.8"], GLO["UPRIGHTS"]), FS, EA, 2, (T_TOWER,))
-T_RUNG_LOW = thing("thing.rung-low", "LOW RUNG", (SEC["5.8"], GLO["LOW RUNG"]), FS, EA, 1, (T_TOWER,))
-T_RUNG_MID = thing("thing.rung-mid", "MID RUNG", (SEC["5.8"], GLO["MID RUNG"]), FS, EA, 1, (T_TOWER,))
-T_RUNG_HIGH = thing("thing.rung-high", "HIGH RUNG", (SEC["5.8"], GLO["HIGH RUNG"]), FS, EA, 1, (T_TOWER,))
+                     (T_TOWER, T_ALLIANCE_WALL), term="TOWER WALL")
+T_TOWER_BASE = thing("thing.tower-base", "TOWER BASE", (SEC["5.8"], GLO["TOWER BASE"]), FS, EA, 1, (T_TOWER,),
+                     term="TOWER BASE")
+T_UPRIGHT = thing("thing.upright", "UPRIGHT", (SEC["5.8"], GLO["UPRIGHTS"]), FS, EA, 2, (T_TOWER,), term="UPRIGHTS")
+T_RUNG_LOW = thing("thing.rung-low", "LOW RUNG", (SEC["5.8"], GLO["LOW RUNG"]), FS, EA, 1, (T_TOWER,), term="LOW RUNG")
+T_RUNG_MID = thing("thing.rung-mid", "MID RUNG", (SEC["5.8"], GLO["MID RUNG"]), FS, EA, 1, (T_TOWER,), term="MID RUNG")
+T_RUNG_HIGH = thing("thing.rung-high", "HIGH RUNG", (SEC["5.8"], GLO["HIGH RUNG"]), FS, EA, 1, (T_TOWER,),
+                    term="HIGH RUNG")
 T_RUNGS = thing("thing.rungs", "RUNGS", (SEC["5.8"], GLO["RUNG"]), GR, EA, 3, members=(T_RUNG_LOW, T_RUNG_MID, T_RUNG_HIGH))
-T_TOWER_SUPPORT = thing("thing.tower-support-structure", "TOWER supporting structures", (SEC["5.8"],), FS, EA, NS, (T_TOWER,))
+T_TOWER_SUPPORT = thing("thing.tower-support-structure", "TOWER supporting structures", (SEC["5.8"],), FS, EA, NS, (T_TOWER,),
+                        term=Blank.NOT_STATED)
 RUNG_CENTERS = {}
 for _t, _h in ((T_RUNG_LOW, 27.0), (T_RUNG_MID, 45.0), (T_RUNG_HIGH, 63.0)):
     _c = thing(f"{_t.id}-center", f"center of the {_t.label}", (SEC["5.8"],), FT, EA, 1, (_t,))
@@ -482,20 +512,22 @@ TOWER_DIMS = (
 # READING: 5.3: "Unless otherwise specified, the tape ... is 2.0in": one WIDTH on the group of tape lines.
 Z_ALLIANCE_AREA = Zone(id="zone.alliance-area", label="ALLIANCE AREA", sources=(SEC["5.3"], GLO["ALLIANCE AREA"]),
                        form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED,
-                       part_of=())
+                       part_of=(), term="ALLIANCE AREA")
 Z_ALLIANCE_ZONE = Zone(id="zone.alliance-zone", label="ALLIANCE ZONE", sources=(SEC["5.3"], GLO["ALLIANCE ZONE"]),
                        form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED,
-                       part_of=(T_FIELD,))
+                       part_of=(T_FIELD,), term="ALLIANCE ZONE")
 Z_NEUTRAL = Zone(id="zone.neutral-zone", label="NEUTRAL ZONE", sources=(SEC["5.3"], GLO["NEUTRAL ZONE"]),
                  form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED,
-                 part_of=(T_FIELD,))
+                 part_of=(T_FIELD,), term="NEUTRAL ZONE")
 Z_OUTPOST_AREA = Zone(id="zone.outpost-area", label="OUTPOST AREA", sources=(SEC["5.3"], GLO["OUTPOST AREA"]),
-                      form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NS, part_of=())
-T_CENTER_LINE = thing("thing.center-line", "CENTER LINE", (SEC["5.3"], GLO["CENTER LINE"]), MK, SH, 1, (Z_NEUTRAL,))
+                      form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NS, part_of=(),
+                         term="OUTPOST AREA")
+T_CENTER_LINE = thing("thing.center-line", "CENTER LINE", (SEC["5.3"], GLO["CENTER LINE"]), MK, SH, 1, (Z_NEUTRAL,),
+                      term="CENTER LINE")
 T_ROBOT_LINE = thing("thing.robot-starting-line", "ROBOT STARTING LINE", (SEC["5.3"], GLO["ROBOT STARTING LINE"]), MK,
-                     EA, 1, (Z_ALLIANCE_ZONE,))
+                     EA, 1, (Z_ALLIANCE_ZONE,), term="ROBOT STARTING LINE")
 T_HUMAN_LINE = thing("thing.human-starting-line", "HUMAN STARTING LINE", (SEC["5.3"], GLO["HUMAN STARTING LINE"]), MK,
-                     EA, 1, (Z_ALLIANCE_AREA,))
+                     EA, 1, (Z_ALLIANCE_AREA,), term="HUMAN STARTING LINE")
 T_HUMAN_LINE_EDGE = thing("thing.human-starting-line-near-edge", "near edge of the HUMAN STARTING LINE tape", (SEC["5.3"],),
                           FT, EA, 1, (T_HUMAN_LINE,))
 T_TAPE_LINES = thing("thing.field-tape-lines", "tape marking lines and zones", (SEC["5.3"],), GR, SH, NA,
@@ -526,7 +558,7 @@ ZONE_DIMS = (
 
 # ---- FUEL (5.10, 5.10.1)
 FUEL = Piece(id="piece.fuel", label="FUEL", sources=(SEC["5.10"], SEC["5.10.1"], GLO["FUEL"], GLO["SCORING ELEMENT"]),
-             shape=Shape.BALL, firmness=Firmness.FLEXIBLE, belongs=SH)
+             shape=Shape.BALL, firmness=Firmness.FLEXIBLE, belongs=SH, term="FUEL")
 # READING: FUEL is a "high density foam ball": FLEXIBLE (foam). Its weight is printed as "between 0.448-0.500lb".
 D_FUEL_DIAMETER = dim("dim.fuel-diameter", "FUEL", (SEC["5.10.1"], GLO["FUEL"]), FUEL, Measure.DIAMETER, nominal(L(5.91)))
 D_FUEL_MASS = dim("dim.fuel-mass", "FUEL weight", (SEC["5.10.1"],), FUEL, Measure.MASS,
@@ -535,19 +567,22 @@ D_FUEL_MASS = dim("dim.fuel-mass", "FUEL weight", (SEC["5.10.1"],), FUEL, Measur
 
 # ---- AprilTags (5.11): one SENSING_TARGET Thing per kind of position, each alliance's; which copy carries which
 # official ID, and which way it faces, is a Location (copy = the ID).
-T_TAG_HUB = thing("thing.apriltag-hub", "HUB AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 8, (T_HUB,))
+T_TAG_HUB = thing("thing.apriltag-hub", "HUB AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 8, (T_HUB,),
+                  term=Blank.NOT_STATED)
 T_TAG_TOWER = thing("thing.apriltag-tower-wall", "TOWER WALL AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 2,
-                    (T_TOWER_WALL,))
+                    (T_TOWER_WALL,), term=Blank.NOT_STATED)
 T_TAG_OUTPOST = thing("thing.apriltag-outpost", "OUTPOST AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 2,
-                      (T_OUTPOST,))
+                      (T_OUTPOST,), term=Blank.NOT_STATED)
 T_TAG_TRENCH = thing("thing.apriltag-trench", "TRENCH AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 4,
-                     (T_TRENCH_ARM,))
+                     (T_TRENCH_ARM,), term=Blank.NOT_STATED)
 T_TAGS = thing("thing.apriltags", "AprilTags", (SEC["5.11"],), GR, EA, 16,
                members=(T_TAG_HUB, T_TAG_TOWER, T_TAG_OUTPOST, T_TAG_TRENCH))
-T_TAG_PANEL = thing("thing.apriltag-panel", "AprilTag polycarbonate panel", (SEC["5.11"],), FS, EA, 16, ())
+T_TAG_PANEL = thing("thing.apriltag-panel", "AprilTag polycarbonate panel", (SEC["5.11"],), FS, EA, 16, (),
+                    term=Blank.NOT_STATED)
 T_TAG_PANEL_BOTTOM = thing("thing.apriltag-panel-bottom", "bottom edge of the AprilTag panel", (SEC["5.11"],), FT, EA, 16,
                            (T_TAG_PANEL,))
-T_TAG_BLACK = thing("thing.apriltag-black-square", "black square of the tag pattern", (SEC["5.11"],), MK, EA, 16, ())
+T_TAG_BLACK = thing("thing.apriltag-black-square", "black square of the tag pattern", (SEC["5.11"],), MK, EA, 16, (),
+                    term=Blank.NOT_STATED)
 TAG_DIMS = [
     dim("dim.apriltag-size", "AprilTag square", (SEC["5.11"],), T_TAGS, Measure.WIDTH, nominal(L(8.125))),
     dim("dim.apriltag-panel-size", "AprilTag panel square", (SEC["5.11"],), T_TAG_PANEL, Measure.WIDTH, nominal(L(10.5))),
@@ -595,8 +630,9 @@ T_DRIVE_TEAM = thing("thing.drive-team", "DRIVE TEAM", (SEC["6.2"], GLO["DRIVE T
                      members=(T_COACH, T_TECHNICIAN, T_DRIVER, T_HUMAN_PLAYER))
 T_DRIVERS_HP = thing("thing.drivers-and-human-players", "DRIVERS and HUMAN PLAYERS", (TAB["Table 6-1"],), GR, ET, NA,
                      members=(T_DRIVER, T_HUMAN_PLAYER))
+# READING (amended): roles: OPERATOR_CONSOLE (I103 weighs it apart from the ROBOT).
 T_CONSOLE = thing("thing.operator-console", "OPERATOR CONSOLE", (SRC["R902"], GLO["OPERATOR CONSOLE"]),
-                  ThingKind.TEAM_EQUIPMENT, ET, 1)
+                  ThingKind.TEAM_EQUIPMENT, ET, 1, term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
 
 
 def role_limit(ident, label, sources, subject, most) -> Limit:
@@ -617,8 +653,10 @@ ROLE_LIMITS = (
 )
 
 # ---- the ROBOT, its BUMPERS, and the holders robot tables count items on (Pass 5: holders before items)
-T_ROBOT = thing("thing.robot", "ROBOT", (SEC["8"], GLO["ROBOT"], GLO["LINEUP"]), ThingKind.ROBOT, EA, 3)
-T_BUMPERS = thing("thing.bumpers", "BUMPERS", (SEC["8"], SEC["8.4"], GLO["BUMPER"]), ThingKind.ROBOT_PART, ER, NA, (T_ROBOT,))
+T_ROBOT = thing("thing.robot", "ROBOT", (SEC["8"], GLO["ROBOT"], GLO["LINEUP"]), ThingKind.ROBOT, EA, 3, term="ROBOT")
+# READING (amended): roles: BUMPERS. term: the glossary prints BUMPER.
+T_BUMPERS = thing("thing.bumpers", "BUMPERS", (SEC["8"], SEC["8.4"], GLO["BUMPER"]), ThingKind.ROBOT_PART, ER, NA, (T_ROBOT,),
+                  term="BUMPER", roles=(PartRole.BUMPERS,))
 T_ROBOT_NO_BUMPERS = thing("thing.robot-excluding-bumpers", "ROBOT (excluding BUMPERS)", (SRC["R101"],),
                            ThingKind.ROBOT_PART, ER, 1, (T_ROBOT,), leaves_out=(T_BUMPERS,))
 # Power distribution (8.6): the PD, its protected connector pairs (each a branch circuit with 1 breaker or fuse),
@@ -685,8 +723,9 @@ SUP_NEUTRAL = Supply(id="supply.neutral-zone", label="remaining FUEL in the NEUT
 # READING: the NEUTRAL ZONE count follows from how many FUEL the teams preload ("360 to 408, depending on how many are
 # preloaded"): TEAMS_CHOOSE, as the teams' preload decides it.
 T_NZ_BOX = thing("thing.neutral-zone-bounding-box", "NEUTRAL ZONE staging bounding box", (SEC["6.3.4.1"],), MS, SH, 1,
-                 (Z_NEUTRAL,))
-T_NZ_DIVIDER = thing("thing.neutral-zone-divider", "bounding box divider", (SEC["6.3.4.1"],), MS, SH, 1, (T_NZ_BOX,))
+                 (Z_NEUTRAL,), term=Blank.NOT_STATED)
+T_NZ_DIVIDER = thing("thing.neutral-zone-divider", "bounding box divider", (SEC["6.3.4.1"],), MS, SH, 1, (T_NZ_BOX,),
+                     term=Blank.NOT_STATED)
 NZ_DIMS = (
     dim("dim.neutral-zone-box-width", "bounding box", (SEC["6.3.4.1"],), T_NZ_BOX, Measure.WIDTH, approx(L(206.0))),
     dim("dim.neutral-zone-box-depth", "bounding box", (SEC["6.3.4.1"],), T_NZ_BOX, Measure.DEPTH, approx(L(72.0))),
@@ -703,8 +742,8 @@ OFF, FMS, INSP = Judge.OFFICIALS, Judge.FIELD_SYSTEM, Judge.INSPECTORS
 ACT, OTHER = Tested.ACTOR, Tested.OTHER_ROBOT
 
 
-def ach(ident, label, sources, actor, test) -> Achievement:
-    return Achievement(id=ident, label=label, sources=tuple(sources), actor=actor, test=test)
+def ach(ident, label, sources, actor, test, **kw) -> Achievement:
+    return Achievement(id=ident, label=label, sources=tuple(sources), actor=actor, test=test, **kw)
 
 
 def touches(part, things, *, who=ACT, excludes=(), via=(), within=(), touching=True, support=Support.CONTACT) -> Touches:
@@ -743,24 +782,30 @@ ACH_FUEL_TRAILED = ach("ach.fuel-scored-not-auto-leader", "FUEL scored in its HU
                        OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv, conditions=(holds(ACH_AUTO_LEADER, False),)))
 
 
-def award(ident, label, sources, achievement, value, during, assessed, levels=BOTH_LEVELS) -> Award:
+def award(ident, label, sources, achievement, value, during, assessed, levels=BOTH_LEVELS, **kw) -> Award:
     return Award(id=ident, label=label, sources=tuple(sources), achievement=achievement, value=value,
-                 during=tuple(during), assessed=assessed, levels=tuple(levels))
+                 during=tuple(during), assessed=assessed, levels=tuple(levels), **kw)
 
 
 # READING: 6.5 A and B: FUEL is assessed up to 3 s after 0:00 following AUTO (until 23) and following TELEOP
 # (until 166); and "for 3 seconds after the HUB deactivates": one Award per case of the AUTO result, over that case's
 # active windows (`patterns active`); each counts until its last active window's end plus 3 s, and a match log credits
 # each FUEL to the window the sources credit it to (FUEL sensed within 3 s of a deactivation to the window that ended).
+# READING (amended): credit_event SENSED: 6.5.1 "A FUEL is scored in the HUB once it passes through the top
+# opening of the HUB and through the sensor array". term: the row's own cell of Table 6-4, shared by the four cases.
 _FUEL_SRC = (TAB["Table 6-4"], SEC["6.5"], SEC["6.4.1"], TAB["Table 6-3"], SEC["6.5.3"])
 AW_FUEL_AUTO = award("award.fuel-auto", "FUEL scored in an active HUB (AUTO)", _FUEL_SRC, ACH_FUEL, Points(1),
-                     (P_AUTO,), CountedUntil(until=Instant(23)))
+                     (P_AUTO,), CountedUntil(until=Instant(23)),
+                     term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
 AW_FUEL_BOTH = award("award.fuel-teleop-both-active", "FUEL scored in an active HUB (TRANSITION SHIFT, END GAME)", _FUEL_SRC,
-                     ACH_FUEL, Points(1), (W_TRANSITION, W_ENDGAME), CountedUntil(until=Instant(166)))
+                     ACH_FUEL, Points(1), (W_TRANSITION, W_ENDGAME), CountedUntil(until=Instant(166)),
+                     term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
 AW_FUEL_LED = award("award.fuel-teleop-auto-leader", "FUEL scored in an active HUB (SHIFTS 2 and 4)", _FUEL_SRC, ACH_FUEL_LED,
-                    Points(1), (W_SHIFT2, W_SHIFT4), CountedUntil(until=Instant(136)))
+                    Points(1), (W_SHIFT2, W_SHIFT4), CountedUntil(until=Instant(136)),
+                    term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
 AW_FUEL_TRAILED = award("award.fuel-teleop-not-auto-leader", "FUEL scored in an active HUB (SHIFTS 1 and 3)", _FUEL_SRC,
-                        ACH_FUEL_TRAILED, Points(1), (W_SHIFT1, W_SHIFT3), CountedUntil(until=Instant(111)))
+                        ACH_FUEL_TRAILED, Points(1), (W_SHIFT1, W_SHIFT3), CountedUntil(until=Instant(111)),
+                        term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
 FUEL_AWARDS = (AW_FUEL_AUTO, AW_FUEL_BOTH, AW_FUEL_LED, AW_FUEL_TRAILED)
 
 # ---- 6.5.2 ROBOT Scoring Criteria: TOWER LEVELS
@@ -769,9 +814,11 @@ T_BUMPER_COVER = thing("thing.bumper-cover", "BUMPER cover", (SEC["6.5.2"], SRC[
 # READING: "BUMPER covers are completely above the LOW RUNG" (`patterns above`): a Zone for the space above the RUNG,
 # its bottom 0 above the RUNG itself (the manual names no top surface: reading), and the covers ENTIRELY_IN it.
 Z_ABOVE_LOW = Zone(id="zone.above-low-rung", label="space above the LOW RUNG", sources=(SEC["6.5.2"],), form=ZoneForm.VOLUME,
-                   belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NA, part_of=(T_TOWER,))
+                   belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NA, part_of=(T_TOWER,),
+                      term=Blank.NOT_STATED)
 Z_ABOVE_MID = Zone(id="zone.above-mid-rung", label="space above the MID RUNG", sources=(SEC["6.5.2"],), form=ZoneForm.VOLUME,
-                   belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NA, part_of=(T_TOWER,))
+                   belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NA, part_of=(T_TOWER,),
+                      term=Blank.NOT_STATED)
 D_ABOVE = (dim("dim.above-low-rung-bottom", "bottom of the space above the LOW RUNG", (SEC["6.5.2"],), Z_ABOVE_LOW,
                Measure.BOTTOM_ABOVE, Band(nominal=L(0), least=NS, most=NS, exactness=Exactness.EXACT), own(T_RUNG_LOW)),
            dim("dim.above-mid-rung-bottom", "bottom of the space above the MID RUNG", (SEC["6.5.2"],), Z_ABOVE_MID,
@@ -796,17 +843,20 @@ ACH_LEVEL3 = ach("ach.tower-level-3", "LEVEL 3", (SEC["6.5.2"], GLO["LEVEL"]), A
 # READING: 6.5 C: AUTO TOWER points are assessed "after the ARENA timer displays 0:00 following AUTO" (20 s);
 # D: TELEOP TOWER points "3 seconds after the ARENA timer displays 0:00 following TELEOP, or when all ROBOTS have
 # come to rest ..., whichever happens first": CheckedAt the latest moment, 166 s.
+# READING (amended): credit_event CHECKED: 6.5 C and D assess TOWER points after the ARENA timer displays 0:00 (a
+# state found at its check). term: the row's own cell of Table 6-4 ("Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)").
 _TOWER_SRC = (TAB["Table 6-4"], SEC["6.5.2"], SEC["6.5"])
 AT_AUTO_TOWER = CheckedAt(at=Instant(20), reached_by=NA)
 AT_TELEOP_TOWER = CheckedAt(at=Instant(166), reached_by=NA)
 AW_L1_AUTO = award("award.tower-level-1-auto", "ROBOT at LEVEL 1 (AUTO)", _TOWER_SRC, ACH_LEVEL1, Points(15), (P_AUTO,),
-                   AT_AUTO_TOWER)
+                   AT_AUTO_TOWER, term="Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)", credit_event=CreditEvent.CHECKED)
 AW_L1_TELEOP = award("award.tower-level-1-teleop", "ROBOT at LEVEL 1 (TELEOP)", _TOWER_SRC, ACH_LEVEL1, Points(10),
-                     (P_TELEOP,), AT_TELEOP_TOWER)
+                     (P_TELEOP,), AT_TELEOP_TOWER,
+                     term="Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)", credit_event=CreditEvent.CHECKED)
 AW_L2 = award("award.tower-level-2", "ROBOT at LEVEL 2 (TELEOP)", _TOWER_SRC, ACH_LEVEL2, Points(20), (P_TELEOP,),
-              AT_TELEOP_TOWER)
+              AT_TELEOP_TOWER, term="Each ROBOT at LEVEL 2", credit_event=CreditEvent.CHECKED)
 AW_L3 = award("award.tower-level-3", "ROBOT at LEVEL 3 (TELEOP)", _TOWER_SRC, ACH_LEVEL3, Points(30), (P_TELEOP,),
-              AT_TELEOP_TOWER)
+              AT_TELEOP_TOWER, term="Each ROBOT at LEVEL 3", credit_event=CreditEvent.CHECKED)
 TOWER_AWARDS = (AW_L1_AUTO, AW_L1_TELEOP, AW_L2, AW_L3)
 CAP_AUTO_TOWER = Cap(id="cap.tower-auto-two-robots", label="2 ROBOTS max in AUTO", sources=(TAB["Table 6-4"],),
                      over=(AW_L1_AUTO,), per=CapScope.EACH_ALLIANCE, most=Count(2))
@@ -828,14 +878,18 @@ ACH_SUPERCHARGED = ach("ach.supercharged-rp", "SUPERCHARGED RP", _RP_SRC + (GLO[
 ACH_TRAVERSAL = ach("ach.traversal-rp", "TRAVERSAL RP", _RP_SRC + (GLO["TRAVERSAL RP"], GLO["BONUS RP"]), Actor.ALLIANCE,
                     PointsAtLeast(sums=TOWER_AWARDS, at_least=Points(50)))
 AT_END = CheckedAt(at=Instant(166), reached_by=NA)
-AW_ENERGIZED = award("award.energized-rp", "ENERGIZED RP", _RP_SRC, ACH_ENERGIZED, RankingPoints(1), (), AT_END, QUAL)
+AW_ENERGIZED = award("award.energized-rp", "ENERGIZED RP", _RP_SRC, ACH_ENERGIZED, RankingPoints(1), (), AT_END, QUAL,
+                     term="ENERGIZED RP", credit_event=Blank.NOT_APPLICABLE)
 AW_SUPERCHARGED = award("award.supercharged-rp", "SUPERCHARGED RP", _RP_SRC, ACH_SUPERCHARGED, RankingPoints(1), (), AT_END,
-                        QUAL)
-AW_TRAVERSAL = award("award.traversal-rp", "TRAVERSAL RP", _RP_SRC, ACH_TRAVERSAL, RankingPoints(1), (), AT_END, QUAL)
+                        QUAL, term="SUPERCHARGED RP", credit_event=Blank.NOT_APPLICABLE)
+AW_TRAVERSAL = award("award.traversal-rp", "TRAVERSAL RP", _RP_SRC, ACH_TRAVERSAL, RankingPoints(1), (), AT_END, QUAL,
+                     term="TRAVERSAL RP", credit_event=Blank.NOT_APPLICABLE)
 ACH_WIN = ach("ach.win", "Win", (TAB["Table 6-4"],), Actor.ALLIANCE, Result.WIN)
 ACH_TIE = ach("ach.tie", "Tie", (TAB["Table 6-4"],), Actor.ALLIANCE, Result.TIE)
-AW_WIN = award("award.win", "Win", (TAB["Table 6-4"],), ACH_WIN, RankingPoints(3), (), AT_END, QUAL)
-AW_TIE = award("award.tie", "Tie", (TAB["Table 6-4"],), ACH_TIE, RankingPoints(1), (), AT_END, QUAL)
+AW_WIN = award("award.win", "Win", (TAB["Table 6-4"],), ACH_WIN, RankingPoints(3), (), AT_END, QUAL,
+               term="Win", credit_event=Blank.NOT_APPLICABLE)
+AW_TIE = award("award.tie", "Tie", (TAB["Table 6-4"],), ACH_TIE, RankingPoints(1), (), AT_END, QUAL,
+               term="Tie", credit_event=Blank.NOT_APPLICABLE)
 BONUS_RP = (ACH_ENERGIZED, ACH_SUPERCHARGED, ACH_TRAVERSAL)
 
 
@@ -878,7 +932,7 @@ WARN_THEN_YELLOW = (tier(give(PEN_VERBAL)), tier(give(PEN_YELLOW), if_any=(LATER
 # are the DRIVE TEAM (6.3.1); a GROUPING of the roles, so the rules bind each role.
 T_TEAM_MEMBER = T_DRIVE_TEAM
 Z_FIELD = Zone(id="zone.field-space", label="the FIELD (the space over the carpeted area)", sources=(SEC["5.2"], SRC["G101"]),
-               form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=NS, tape=NA, part_of=(T_FIELD,))
+               form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=NS, tape=NA, part_of=(T_FIELD,), term="FIELD")
 G101 = req("req.g101", "Humans, remain outside the FIELD", (SRC["G101"],), T_TEAM_MEMBER, MUST_NOT,
            demands=(in_zone(T_TEAM_MEMBER, ZoneTest.PARTLY_IN, (Z_FIELD,)),), consequences=WARN_THEN_YELLOW)
 
@@ -984,7 +1038,7 @@ G303_COST = (tier(give(PEN_HELD), at=(MATCH_START,)),
              tier(give(PEN_DISABLED), if_any=(Trigger.NOT_QUICK_FIX,), at=(MATCH_START,)))
 Z_ROBOT_LINE = Zone(id="zone.robot-starting-line", label="ROBOT STARTING LINE (the space over its tape)",
                     sources=(SRC["G303"], SEC["5.3"]), form=ZoneForm.VOLUME, belongs=EA, copies=Count(1),
-                    top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED, part_of=(T_ROBOT_LINE,))
+                    top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED, part_of=(T_ROBOT_LINE,), term="ROBOT STARTING LINE")
 G303_A = req("req.g303-a", "ROBOT poses a hazard at MATCH start", (SRC["G303"],), T_ROBOT, MUST_NOT, when=(MATCH_START,),
              consequences=G303_COST)
 G303_D = req("req.g303-d", "BUMPERS overlap their ROBOT STARTING LINE", (SRC["G303"],), T_ROBOT, MUST, when=(MATCH_START,),
@@ -1018,12 +1072,13 @@ G303_I = limit("limit.g303-i", "supports not more than 8 FUEL at MATCH start", (
 AUTO_SRC = (SEC["7.4.1"],)
 Z_BEHIND_HSL = Zone(id="zone.behind-human-starting-line", label="ALLIANCE AREA behind the HUMAN STARTING LINE",
                     sources=(SRC["G401"],), form=ZoneForm.VOLUME, belongs=EA, copies=Count(1),
-                    top=Unbounded.UNBOUNDED, tape=NS, part_of=(Z_ALLIANCE_AREA,))
+                    top=Unbounded.UNBOUNDED, tape=NS, part_of=(Z_ALLIANCE_AREA,), term=Blank.NOT_STATED)
 Z_FRONT_HSL = Zone(id="zone.front-of-human-starting-line", label="in front of the HUMAN STARTING LINE", sources=(SRC["G401"],),
-                   form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NS, part_of=())
+                   form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NS, part_of=(),
+                      term=Blank.NOT_STATED)
 Z_TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN area near the FIELD",
                    sources=(SRC["G401"], SRC["G421"]), form=ZoneForm.VOLUME, belongs=SH, copies=NS, top=NS, tape=NS,
-                   part_of=())
+                   part_of=(), term=Blank.NOT_STATED)
 # READING: 6.3.1 stages HUMAN PLAYERS in their OUTPOST AREAS or behind the HUMAN STARTING LINE, DRIVERS and DRIVE
 # COACHES behind it, TECHNICIANS in the event-designated area. "Remain in their staged areas" binds where each
 # started (`patterns started`): a person state per area, decided at the MATCH start.
@@ -1073,7 +1128,7 @@ G402 = req("req.g402", "Let the ROBOT do its thing (AUTO)", (SRC["G402"],) + AUT
 # READING: the far side of the CENTER LINE leaves the line's tape out (BUMPERS over the tape are not yet across).
 Z_HALF = Zone(id="zone.robot-starting-line-side-of-center-line", label="side of the CENTER LINE of its ROBOT STARTING LINE",
               sources=(SRC["G403"],), form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED,
-              tape=Tape.EXCLUDED, part_of=(T_FIELD,))
+              tape=Tape.EXCLUDED, part_of=(T_FIELD,), term=Blank.NOT_STATED)
 ACH_ACROSS = ach("ach.completely-across-center-line", "completely across the CENTER LINE", (SRC["G403"],), Actor.ROBOT,
                  OBS(nature=STATE, judged_by=OFF, conditions=(in_zone(T_BUMPERS, ZoneTest.ENTIRELY_IN, (opp(Z_HALF),)),)))
 G403 = req("req.g403", "Limited AUTO opponent interaction", (SRC["G403"],) + AUTO_SRC, T_ROBOT, MUST_NOT, when=(P_AUTO,),
@@ -1086,11 +1141,11 @@ G403_CONTACT = req("req.g403-contact", "contact with an opponent ROBOT while com
 G404 = req("req.g404", "ROBOTS: use SCORING ELEMENTS as directed", (SRC["G404"],), T_ROBOT, MUST_NOT,
            involves=(FUEL, T_FIELD_ELEMENTS), consequences=(tier(give(PEN_MAJOR)),))
 Z_OUTSIDE = Zone(id="zone.outside-field", label="the space outside the FIELD", sources=(SRC["G405"], SRC["G409"], SEC["6.8"]),
-                 form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=NS, tape=NA, part_of=())
+                 form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=NS, tape=NA, part_of=(), term=Blank.NOT_STATED)
 Z_CORRAL = Zone(id="zone.corral", label="inside the CORRAL", sources=(SRC["G409"], SEC["5.9.2"], SRC["G405"]), form=ZoneForm.VOLUME,
-                belongs=EA, copies=Count(1), top=NS, tape=NA, part_of=(T_CORRAL,))
+                belongs=EA, copies=Count(1), top=NS, tape=NA, part_of=(T_CORRAL,), term=Blank.NOT_STATED)
 Z_CHUTE = Zone(id="zone.chute", label="inside the CHUTE", sources=(SRC["G409"], SEC["5.9.2"]), form=ZoneForm.VOLUME,
-               belongs=EA, copies=Count(1), top=NS, tape=NA, part_of=(T_CHUTE,))
+               belongs=EA, copies=Count(1), top=NS, tape=NA, part_of=(T_CHUTE,), term=Blank.NOT_STATED)
 # READING: FUEL leaving the FIELD "other than through the opening at the base of the OUTPOST" (G405, 6.8): through
 # that opening FUEL goes into the CORRAL, so the state is FUEL outside the FIELD and not in a CORRAL.
 ACH_FUEL_OUT = ach("ach.fuel-left-field", "FUEL left the FIELD, not into a CORRAL", (SRC["G405"], SEC["6.8"]), Actor.PIECE,
@@ -1159,12 +1214,15 @@ T_BUMPER_BACKING = thing("thing.bumper-backing", "BUMPER backing", (SRC["R402"],
                          (T_BUMPERS,))
 T_BUMPER_MOUNT = thing("thing.bumper-fastening-system", "BUMPER fastening system (mounting)", (SRC["R402"], SRC["G415"]),
                        ThingKind.ROBOT_PART, ER, NA, (T_BUMPERS,))
+# READING (amended): roles: PERIMETER (the outline R104 bounds and R102, R105 measure from).
 T_PERIMETER = thing("thing.robot-perimeter", "ROBOT PERIMETER", (SRC["R101"], GLO["ROBOT PERIMETER"], SRC["G409"]),
-                    ThingKind.ROBOT_PART, ER, 1, (T_ROBOT_NO_BUMPERS,))
+                    ThingKind.ROBOT_PART, ER, 1, (T_ROBOT_NO_BUMPERS,),
+                    term="ROBOT PERIMETER", roles=(PartRole.PERIMETER,))
 T_PERIMETER_CORNER = thing("thing.robot-perimeter-corner", "corner of the ROBOT PERIMETER", (SRC["G409"], SRC["R401"]),
                            ThingKind.ROBOT_PART, ER, NA, (T_PERIMETER,))
 Z_BUMPER_ZONE = Zone(id="zone.bumper-zone", label="BUMPER ZONE", sources=(SRC["R405"], GLO["BUMPER ZONE"], SRC["G409"]),
-                     form=ZoneForm.VOLUME, belongs=ER, copies=Count(1), top=L(5.75), tape=NA, part_of=(T_ROBOT,))
+                     form=ZoneForm.VOLUME, belongs=ER, copies=Count(1), top=L(5.75), tape=NA, part_of=(T_ROBOT,),
+                        term="BUMPER ZONE")
 D_BUMPER_ZONE = dim("dim.bumper-zone-bottom", "BUMPER ZONE from 2.5in", (SRC["R405"], GLO["BUMPER ZONE"]), Z_BUMPER_ZONE,
                     Measure.BOTTOM_ABOVE, Band(nominal=L(2.5), least=NS, most=NS, exactness=Exactness.EXACT),
                     Datum.FLAT_FLOOR)
@@ -1250,7 +1308,7 @@ D_BEYOND_SIDE = dim("dim.beyond-perimeter-side", "beyond that side", (SRC["R106"
                     Band(nominal=NS, least=L(0), most=NS, exactness=Exactness.EXACT), own(T_PERIM_SIDE))
 Z_SIDE_PROJ = Zone(id="zone.perimeter-side-projection", label="projection of that side of the ROBOT PERIMETER",
                    sources=(SRC["R106"],), form=ZoneForm.VOLUME, belongs=ER, copies=NA, top=Unbounded.UNBOUNDED, tape=NA,
-                   part_of=(T_PERIM_SIDE,))
+                   part_of=(T_PERIM_SIDE,), term=Blank.NOT_STATED)
 T_FLEX = thing("thing.flex-within-1-5in", "extension from flex of ROBOT components within 1.5in of the ROBOT PERIMETER",
                (SRC["G413"],), ThingKind.ROBOT_PART, ER, NA, (T_BEYOND_PERIM,))
 D_FLEX = dim("dim.flex-within-1-5in", "within 1.5in of the ROBOT PERIMETER", (SRC["G413"],), T_FLEX, Measure.EXTENSION,
@@ -1299,11 +1357,13 @@ T_REST = thing("thing.robot-excluding-bumpers-and-inside", "ROBOT excluding BUMP
                (SRC["G415"],), ThingKind.ROBOT_PART, ER, 1, (T_ROBOT,), leaves_out=(T_BUMPERS, T_INSIDE_PERIM))
 Z_PERIM_PROJ = Zone(id="zone.robot-perimeter-projection", label="vertical projection of the ROBOT PERIMETER",
                     sources=(SRC["G415"],), form=ZoneForm.VOLUME, belongs=ER, copies=Count(1), top=Unbounded.UNBOUNDED,
-                    tape=NA, part_of=(T_ROBOT,))
+                    tape=NA, part_of=(T_ROBOT,), term=Blank.NOT_STATED)
 Z_BUMPER_OPENING = Zone(id="zone.bumper-opening", label="inside an opening of its BUMPERS", sources=(SRC["G415"],),
-                        form=ZoneForm.VOLUME, belongs=ER, copies=NA, top=NS, tape=NA, part_of=(T_ROBOT,))
+                        form=ZoneForm.VOLUME, belongs=ER, copies=NA, top=NS, tape=NA, part_of=(T_ROBOT,),
+                           term=Blank.NOT_STATED)
 Z_ABOVE_OPENING = Zone(id="zone.above-bumper-opening", label="space above the BUMPER opening", sources=(SRC["G415"],),
-                       form=ZoneForm.VOLUME, belongs=ER, copies=NA, top=Unbounded.UNBOUNDED, tape=NA, part_of=(T_ROBOT,))
+                       form=ZoneForm.VOLUME, belongs=ER, copies=NA, top=Unbounded.UNBOUNDED, tape=NA, part_of=(T_ROBOT,),
+                          term=Blank.NOT_STATED)
 G415_COST = (tier(give(PEN_MAJOR), give(PEN_YELLOW)),
              tier(give(PEN_MAJOR), give(PEN_RED), if_any=(Trigger.OPPONENT_CANNOT_DRIVE,)))
 _OUT_OF_ZONE = in_zone(T_BUMPERS, ZoneTest.NOT_IN, (own(Z_ALLIANCE_ZONE),))
@@ -1418,10 +1478,10 @@ G422 = req("req.g422", "DRIVE COACHES and other teams: hands off the controls", 
            consequences=(tier(give(PEN_MAJOR)), tier(give(PEN_RED), if_any=(Trigger.LONGER_THAN_MOMENTARY,), combine=ADD)))
 Z_CHUTE_PLANE = Zone(id="zone.chute-tape-plane", label="CHUTE ALLIANCE-colored tape line (plane)", sources=(SRC["G423"],),
                      form=ZoneForm.PLANE, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.EXCLUDED,
-                     part_of=(T_CHUTE_TAPE,))
+                     part_of=(T_CHUTE_TAPE,), term=Blank.NOT_STATED)
 Z_CORRAL_PLANE = Zone(id="zone.corral-tape-plane", label="CORRAL ALLIANCE-colored tape line (plane)", sources=(SRC["G423"],),
                       form=ZoneForm.PLANE, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.EXCLUDED,
-                      part_of=(T_CORRAL_TAPE,))
+                      part_of=(T_CORRAL_TAPE,), term=Blank.NOT_STATED)
 ACH_DOOR_OPEN = ach("ach.chute-door-open", "CHUTE DOOR open", (SRC["G423"],), Actor.ELEMENT,
                     OBS(nature=STATE, judged_by=OFF, involves=(T_CHUTE_DOOR,)))
 G423_A = limit("limit.g423-a", "reach into the CHUTE beyond the tape line while the CHUTE DOOR is open", (SRC["G423"],),
@@ -1479,23 +1539,31 @@ R101 = req("req.r101", "ROBOT PERIMETER must be fixed", (SRC["R101"],), T_ROBOT_
            conditions=(holds(ACH_START_CONFIG),), when=(INSPECTION,), judged_by=INSP)
 # READING: R102's "minor protrusions such as bolt heads, fastener ends, rivets, cable ties" are R101's minor
 # protrusions (no greater than 0.25in): one Thing, already left out of what extends beyond the perimeter.
+# READING (amended): R102's STARTING CONFIGURATION is "the physical configuration in which a ROBOT starts a MATCH": the
+# bound holds at MATCH_START as well as at inspection (one form for the starting configuration: Stage.MATCH_START).
 R102 = limit("limit.r102", "STARTING CONFIGURATION - no overhang", (SRC["R102"],), T_BEYOND_PERIM, Measure.EXTENSION, most=L(0),
-             reference=own(T_PERIMETER), conditions=(holds(ACH_START_CONFIG),))
-T_BATTERY = thing("thing.robot-battery", "ROBOT battery", (SRC["R601"], SRC["R103"]), RP, ER, 1, (T_ROBOT,))
+             reference=own(T_PERIMETER), conditions=(holds(ACH_START_CONFIG),), when=(INSPECTION, MATCH_START))
+# READING (amended): roles: BATTERY, BATTERY_CONNECTOR and LOCATION_TAG for the three parts R103 B and C leave out
+# of the ROBOT weight; the manual prints no defined term for them (term NOT_STATED).
+T_BATTERY = thing("thing.robot-battery", "ROBOT battery", (SRC["R601"], SRC["R103"]), RP, ER, 1, (T_ROBOT,),
+                  term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
 T_APP_PAIR = thing("thing.anderson-sb-connector-pair", "pair of Anderson Power Products 2-pole SB connectors",
                    (SRC["R609"], SRC["R103"]), RP, ER, 1, (T_ROBOT,))
 T_APP_BATT_HALF = thing("thing.anderson-battery-half", "battery's half of the Anderson quick connect pair (wire, lugs, bolts, insulation)",
-                        (SRC["R103"],), RP, ER, 1, (T_APP_PAIR,))
+                        (SRC["R103"],), RP, ER, 1, (T_APP_PAIR,),
+                        term=Blank.NOT_STATED, roles=(PartRole.BATTERY_CONNECTOR,))
 T_LOC_TAG = thing("thing.event-location-tag", "tag for location detection systems provided by the event", (SRC["R103"], SRC["R707"]),
-                  RP, ER, NA, (T_ROBOT,))
+                  RP, ER, NA, (T_ROBOT,), term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 # READING: R402-D lets removable BUMPER fasteners count as part of either the BUMPERS or the ROBOT for weight: part of
 # the BUMPERS (the whole the sentence names first); a claim counts them as the team does.
 T_BUMPER_FASTENER = thing("thing.bumper-removable-fastener", "removable BUMPER fasteners (bolts, locking pins, quick release pins)",
                           (SRC["R402"],), RP, ER, NA, (T_BUMPER_MOUNT,))
 R103 = limit("limit.r103", "ROBOT weight limit", (SRC["R103"],), T_ROBOT, Measure.MASS, most=Mass(Fraction("115.0"), "lb"),
              excludes=(T_BUMPERS, T_BATTERY, T_APP_BATT_HALF, T_LOC_TAG))
+# READING (amended): R104 "A ROBOT'S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 110.0in": at
+# MATCH_START as well as at inspection, as R102.
 R104 = limit("limit.r104", "STARTING CONFIGURATION - max size (ROBOT PERIMETER)", (SRC["R104"],), T_PERIMETER, Measure.PERIMETER,
-             most=L(110.0), conditions=(holds(ACH_START_CONFIG),))
+             most=L(110.0), conditions=(holds(ACH_START_CONFIG),), when=(INSPECTION, MATCH_START))
 R105 = limit("limit.r105", "ROBOT horizontal extension limit", (SRC["R105"],), T_ROBOT, Measure.EXTENSION, most=L(12),
              reference=own(T_PERIMETER))
 R106 = (limit("limit.r106", "Horizontal extension - one direction at a time", (SRC["R106"],), T_BEYOND_SIDE, Measure.COUNT,
@@ -1504,7 +1572,10 @@ R106 = (limit("limit.r106", "Horizontal extension - one direction at a time", (S
               Measure.EXTENSION, most=L(0), per=(Per.EACH_ITEM, T_PERIM_SIDE), reference=own(Z_SIDE_PROJ)))
 # READING: R104's "may not be more than 30in tall" in the STARTING CONFIGURATION is inside R107's 30.0in at all times,
 # at the same cost (none): one Limit citing both (`patterns same bound`).
-R107 = limit("limit.r107", "ROBOT vertical extension limit", (SRC["R107"], SRC["R104"]), T_ROBOT, Measure.HEIGHT, most=L(30.0))
+# READING (amended): R104's "may not be more than 30in tall" is the STARTING CONFIGURATION's, so this Limit holds at
+# MATCH_START too (R107 holds at all times; G413 bounds it during play).
+R107 = limit("limit.r107", "ROBOT vertical extension limit", (SRC["R107"], SRC["R104"]), T_ROBOT, Measure.HEIGHT, most=L(30.0),
+             when=(INSPECTION, MATCH_START))
 R108 = (limit("limit.r108-bottom", "ROBOT extension floor interaction (bottom)", (SRC["R108"],) + _BZ_SRC, T_BUMPER_PADDING,
               Measure.BOTTOM_ABOVE, most=L(2.5), reference=Datum.FLAT_FLOOR, when=PLAY, judged_by=OFF,
               conditions=(touches(T_EXTENSION, _FLOOR_ITEMS),)),
