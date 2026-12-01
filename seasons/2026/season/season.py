@@ -1544,9 +1544,10 @@ R101 = req("req.r101", "ROBOT PERIMETER must be fixed", (SRC["R101"],), T_ROBOT_
 # READING: R102's "minor protrusions such as bolt heads, fastener ends, rivets, cable ties" are R101's minor
 # protrusions (no greater than 0.25in): one Thing, already left out of what extends beyond the perimeter.
 # READING (amended): R102's STARTING CONFIGURATION is "the physical configuration in which a ROBOT starts a MATCH": the
-# bound holds at MATCH_START as well as at inspection (one form for the starting configuration: Stage.MATCH_START).
+# bound holds at MATCH_START (one form for the starting configuration: Stage.MATCH_START); G303's cost on every ROBOT
+# rule still covers it.
 R102 = limit("limit.r102", "STARTING CONFIGURATION - no overhang", (SRC["R102"],), T_BEYOND_PERIM, Measure.EXTENSION, most=L(0),
-             reference=own(T_PERIMETER), conditions=(holds(ACH_START_CONFIG),), when=(INSPECTION, MATCH_START))
+             reference=own(T_PERIMETER), conditions=(holds(ACH_START_CONFIG),), when=(MATCH_START,))
 # READING (amended): roles: BATTERY, BATTERY_CONNECTOR and LOCATION_TAG for the three parts R103 B and C leave out
 # of the ROBOT weight; the manual prints no defined term for them (term NOT_STATED).
 T_BATTERY = thing("thing.robot-battery", "ROBOT battery", (SRC["R601"], SRC["R103"]), RP, ER, 1, (T_ROBOT,),
@@ -1565,9 +1566,9 @@ T_BUMPER_FASTENER = thing("thing.bumper-removable-fastener", "removable BUMPER f
 R103 = limit("limit.r103", "ROBOT weight limit", (SRC["R103"],), T_ROBOT, Measure.MASS, most=Mass(Fraction("115.0"), "lb"),
              excludes=(T_BUMPERS, T_BATTERY, T_APP_BATT_HALF, T_LOC_TAG))
 # READING (amended): R104 "A ROBOT'S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 110.0in": at
-# MATCH_START as well as at inspection, as R102.
+# MATCH_START, as R102.
 R104 = limit("limit.r104", "STARTING CONFIGURATION - max size (ROBOT PERIMETER)", (SRC["R104"],), T_PERIMETER, Measure.PERIMETER,
-             most=L(110.0), conditions=(holds(ACH_START_CONFIG),), when=(INSPECTION, MATCH_START))
+             most=L(110.0), conditions=(holds(ACH_START_CONFIG),), when=(MATCH_START,))
 R105 = limit("limit.r105", "ROBOT horizontal extension limit", (SRC["R105"],), T_ROBOT, Measure.EXTENSION, most=L(12),
              reference=own(T_PERIMETER))
 R106 = (limit("limit.r106", "Horizontal extension - one direction at a time", (SRC["R106"],), T_BEYOND_SIDE, Measure.COUNT,

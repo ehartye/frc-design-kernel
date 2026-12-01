@@ -57,13 +57,14 @@ Limit of that measure whose subject plays the role and whose `when` meets the st
 
 - **One form per fact** (`check` one-form and needed): the field's long size is a DEPTH, its other a WIDTH; the
   robot's height is a HEIGHT (measured as if resting on a flat floor), never a TOP_ABOVE the floor; a bound on
-  the starting configuration holds at Stage.MATCH_START (add INSPECTION when the rule is also checked there); an
-  extension beyond the perimeter is measured from the perimeter Thing (`reference` a Copy of it), never from a
+  the starting configuration holds at Stage.MATCH_START (a bound that also holds at all times is one Limit, the
+  wider, citing both rules: `patterns same bound`); an extension beyond the perimeter is measured from the perimeter Thing (`reference` a Copy of it), never from a
   Zone of its projection.
 - **A size the manual never bounds** (no height limit once play starts) is a NotStated row (`explain
-  NotStated`): its reason in plain words, what bounds it instead and where you looked. Cite no source, or the
-  section that shows the absence with a statement naming the row; never only a numbered rule, which `todo` then
-  counts NAMED_ONLY.
+  NotStated`): its reason in plain words, what bounds it instead and where you looked (search the whole manual,
+  not one section: "tall", "height", "above the floor", "extend"). Cite no source. A NotStated row citing only a
+  numbered rule leaves that rule NAMED_ONLY in `todo`, and one citing a section is UNTRACED in the statement check
+  until a statement names it.
 
 ## Crediting events (Pass 6)
 
