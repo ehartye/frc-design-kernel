@@ -6,19 +6,22 @@ Short rules for people and coding agents who change this library. The reasons ar
 
 - No module over **600 lines**. No function over **120 lines**. No circular imports. Tests enforce all three.
 - Aim far below the ceilings. One small module does one job.
-- The only dependency is `cadquery-ocp`. Everything else is the standard library. MuJoCo is an optional extra:
+- The only dependency is `cadquery-ocp`. Everything else is the standard library. `game_model` uses the standard
+  library only. The manual converter in `skills/season-rules-breakdown/` has its own dependencies and is not installed. MuJoCo is an optional extra:
   only `trials/mujoco_run.py` may import it, and nothing may need it unless a trial names that engine.
 - Contact forces are the library's own law in every engine. Never map a material's spring onto an engine's native
   soft contact. An added engine goes into `ENGINES` in `tests/trial_cases.py` and must pass the whole calibration
   set, the squeeze case included; an engine that runs pieces in 3D also goes into `ENGINES_3D` and must seat the
   standing seating case (DESIGN.md section 16).
-- Scope is **build, measure, try**, and **read a game's rules** as data. Reading rules answers what they say, never
-  whether a design meets them. Do not add guidelines, pass or fail verdicts, receipts, review pages, publishing or CI
-  policy. Tools that judge a design own those.
+- Scope is **build, measure, try**, and **read a game's rules** as data (`game_model`). Reading rules gives result
+  words for stated facts (a score, a cost, whether a stated claim meets a limit), never whether a design may go forward.
+  Do not add guidelines, go-forward verdicts, receipts, review pages, publishing or CI policy. Tools that judge a design
+  own those.
 
 ## Keep it neutral
 
-- No game, season, team or project names. No paths from anyone's machine. No mention of any agent plugin.
+- No game, season, team or project names, except inside `seasons/`, which holds real seasons written in the rules
+  model. Nothing outside `seasons/` reads it. No paths from anyone's machine. No mention of any agent plugin.
 - Fixtures and examples are invented. They must not copy a real robot or field.
 - Do not import a consumer project, and do not write code that only one consumer needs.
 
@@ -34,7 +37,7 @@ Short rules for people and coding agents who change this library. The reasons ar
 - Every test names **the failure it catches** in its docstring.
 - Every kind of check has a **control**: a test showing the check can fail.
 - Keep the suite fast: about a minute for everything.
-- Run: `python -m unittest discover -s tests -t .`
+- Run: `python -m unittest discover -s tests -t .` (the library and `game_model`; the converter's tests are in its skill folder).
 
 ## The escape hatch
 

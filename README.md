@@ -13,9 +13,9 @@ The library does four things and nothing else:
 | **Build** | Turns one design source (a JSON file, or a top file and one file per subsystem) into named solids, poses, motions, a STEP file and a manifest. | Here now |
 | **Measure** | Clearance along a motion with a proof that nothing was missed, what touches what, mass and centre of mass. | Here now |
 | **Try** | Physics trials described as data: one round piece in a plane, with a control, brackets and a half-step repeat. | Here now (planar) |
-| **Read rules** | A game's complete rules, written once as data in a project's folder: values, places, times and counts, and answers about them. | Here now |
+| **Read rules** | A season's rules as typed rows (`game_model`), checked, with answers about them: a match's score, what a violation costs, whether stated robot claims meet a limit. | Here now |
 
-It builds, measures, tries and reads. It does not judge. Clearance guidelines, pass or fail criteria, review pages and publishing
+It builds, measures, tries and reads. It never says whether a design may go forward. Clearance guidelines, pass or fail criteria, review pages and publishing
 belong to the tools that use it. The full design is in [DESIGN.md](DESIGN.md).
 
 ## The two periods
@@ -146,19 +146,18 @@ python -m frc_design_kernel piece-geometry pieces.json --out geometry.json
 volume, symmetry, a convex hull that holds the whole piece, and any hole straight through it. See
 [DESIGN.md](DESIGN.md) section 12.6c.
 
-To ask a game's rules, which a project keeps as a dated folder of JSON files:
+To read a game's rules, write the season as typed rows with `game_model` and ask it:
 
 ```
-python -m frc_design_kernel rules find R92 --rules examples/rules/2031-03-14
-python -m frc_design_kernel rules get limits.reach.far --unit in --rules examples/rules/2031-03-14
-python -m frc_design_kernel rules get barn.at --alliance red --rules examples/rules/2031-03-14
-python -m frc_design_kernel rules check --rules examples/rules/2031-03-14
-python -m frc_design_kernel rules means limits.reach.far
+python -m game_model guide                       # the model, where each kind of rule goes, and every command
+python -m game_model example > my_season.py      # a complete invented season to copy
+python -m game_model check my_season.py          # every problem, row by row and across rows
+python -m game_model todo my_season.py --manual manual/manual.md   # what the manual has that is not entered yet
 ```
 
-`find` prints a rule in full by its code, its ID or words of it. `get` prints one value with its source and what it
-means. `check` prints every fault of a folder. `means` prints what any name of the format means; the format itself is
-`frc_design_kernel/rules/fields.json`. The example is invented. See [DESIGN.md](DESIGN.md) section 17.
+The method for a whole manual, starting from its PDF, is the skill
+[skills/season-rules-breakdown/SKILL.md](skills/season-rules-breakdown/SKILL.md). Five real seasons written this way
+are in [seasons/](seasons/README.md). See [DESIGN.md](DESIGN.md) section 17.
 
 Building and measuring from Python:
 

@@ -20,8 +20,9 @@ def machine_paths(root):
 
 class Neutral(unittest.TestCase):
     def test_no_machine_paths(self):
-        """Catches a path from someone's computer leaking into the code, the docs or a generated STEP file."""
-        self.assertEqual(machine_paths(ROOT / "frc_design_kernel") + machine_paths(ROOT / "examples") + machine_paths(ROOT / "tests")
+        """Catches a path from someone's computer leaking into the code, the docs, a season or a generated STEP file."""
+        self.assertEqual([f for folder in ("frc_design_kernel", "game_model", "skills", "seasons", "examples", "tests")
+                          for f in machine_paths(ROOT / folder)]
                          + [f for f in machine_paths(ROOT) if "/" not in f], [])
 
     def test_a_machine_path_is_caught(self):

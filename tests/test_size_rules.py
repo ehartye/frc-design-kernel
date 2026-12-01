@@ -4,7 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parent.parent / "frc_design_kernel"
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = ROOT / "frc_design_kernel"
+PACKAGES = (PACKAGE, ROOT / "game_model")
 MAX_MODULE_LINES = 600
 MAX_FUNCTION_LINES = 120
 
@@ -78,19 +80,20 @@ def write_tree(folder, files):
 class SizeRules(unittest.TestCase):
     def test_no_module_is_over_the_ceiling(self):
         """Catches a module that has grown into a monolith (over 600 lines)."""
-        self.assertEqual(long_modules(PACKAGE), [])
+        self.assertEqual([m for p in PACKAGES for m in long_modules(p)], [])
 
     def test_no_function_is_over_the_ceiling(self):
         """Catches a function that has grown past 120 lines."""
-        self.assertEqual(long_functions(PACKAGE), [])
+        self.assertEqual([f for p in PACKAGES for f in long_functions(p)], [])
 
     def test_no_circular_imports(self):
         """Catches two or more modules that import each other in a circle."""
-        self.assertEqual(cycles(import_graph(PACKAGE)), [])
+        self.assertEqual([c for p in PACKAGES for c in cycles(import_graph(p))], [])
 
     def test_the_package_is_seen(self):
         """Catches the rules silently scanning an empty or wrong folder."""
         self.assertIn("frc_design_kernel.errors", import_graph(PACKAGE))
+        self.assertIn("game_model.rules", import_graph(ROOT / "game_model"))
 
 
 class SizeRuleControls(unittest.TestCase):
