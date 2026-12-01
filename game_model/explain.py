@@ -10,7 +10,7 @@ from .base import Record
 from .comply import Claim
 from .release import Change, Release
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
-from .needed import FIELD_NEEDS, NEEDS, Need
+from .needed import FIELD_NEEDS, NEEDS, ROW_NEEDS, Need
 from .timeline import Step, Timeline
 from .quantities import QUANTITY_TYPES, Quantity, show_number
 from .typecheck import hints, type_name
@@ -114,6 +114,7 @@ def needed_list() -> list[str]:
         ref = "" if isinstance(n.reference, Blank) else f", from {n.reference.name}"
         out.append(f"  {n.what}: {sel}{ref}" + (" (or a part of it)" if n.parts else ""))
     out += [f"  {t.__name__}.{f}: entered for {words}" for t, f, _, words in FIELD_NEEDS]
+    out += [f"  {what}" for what, _ in ROW_NEEDS]
     return out
 
 

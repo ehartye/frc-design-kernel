@@ -180,7 +180,7 @@ class Terms(unittest.TestCase):
 
 class OneForm(unittest.TestCase):
     def setUp(self):
-        self.s = example()
+        self.s = without(example(), "dim.field-depth")  # the example's own field depth; each test adds one
 
     def size(self, measure):
         return Dimension(id="dim.field-long", label="field", sources=(self.s.get("src.x102"),),
@@ -191,7 +191,8 @@ class OneForm(unittest.TestCase):
     def test_field_length_uses_depth(self):
         """Catches the field's long size written as LENGTH (criterion 5); Measure.DEPTH is the field's long
         direction. Control: the same size as DEPTH."""
-        self.assertEqual([p.check for p in validate(plus(self.s, self.size(Measure.LENGTH)))], ["one-form"])
+        # the LENGTH is the wrong form, and leaves the needed depth unstated
+        self.assertEqual([p.check for p in validate(plus(self.s, self.size(Measure.LENGTH)))], ["needed", "one-form"])
         self.assertEqual(validate(plus(self.s, self.size(Measure.DEPTH))), [])  # control
 
     def test_robot_height_is_height(self):
