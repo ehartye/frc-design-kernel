@@ -20,6 +20,16 @@ _WORDS = {t.__name__: t for t in WORD_TYPES}
 _QUANTITIES = {t.__name__: t for t in QUANTITY_TYPES}
 
 
+def check_version(where: object, version: object, reader: int, kind: str, remedy: str) -> str | None:
+    """The one place that decides whether a file of rows written under model `version` may be read by a reader of
+    model version `reader` (releases and snapshots both ask): the reason it may not, or None. Today only the exact
+    version is read; there is no migration, so `remedy` says how to write the file again under this version."""
+    if version == reader:
+        return None
+    return (f"{where} was written as a {kind} with game_model model version {version}; this reader is model version "
+            f"{reader}. A {kind} is read only by the version it was written with: {remedy}")
+
+
 def register_value_types(*types: type) -> None:
     """Let `decode` rebuild these value types too (used for release records)."""
     _VALUES.update({t.__name__: t for t in types})

@@ -11,7 +11,7 @@ from .catalog import MODEL_VERSION
 from .base import Checked, Source, record
 from .coverage import report, unfinished
 from .season import Season, SeasonError
-from .serial import decode, encode, register_value_types, season_from_json, season_to_json
+from .serial import check_version, decode, encode, register_value_types, season_from_json, season_to_json
 from .validate import validate
 from .vocab import Blank
 from .vocab_docs import ChangeKind
@@ -173,11 +173,11 @@ def read_release(path: str | Path) -> tuple[Release, Season]:
     """A release's identity and its rows. Refuses a file whose rows were edited after release, and a release of
     any model version but this one (there is no migration: re-cut it from its season file)."""
     body = raw_release(path)
-    version = body["release"].get("model_version")
-    if version != MODEL_VERSION:
-        raise ReleaseError(f"{path} was cut with game_model model version {version}; this reader is model version "
-                           f"{MODEL_VERSION}. A release is read only by the version it was cut with: re-cut it from "
-                           f"its season file (the next release number) with the version that will read it")
+    refused = check_version(path, body["release"].get("model_version"), MODEL_VERSION, "release",
+                            "re-cut it from its season file (the next release number) with the version that will "
+                            "read it")
+    if refused:
+        raise ReleaseError(refused)
     meta = decode(body["release"], "release", lambda *_: None)
     try:
         season = season_from_json(body["rows"])

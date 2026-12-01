@@ -41,7 +41,8 @@ class Snapshot(unittest.TestCase):
         path = self.snap()
         body = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual((body["format"], body["model_version"]), ("game_model snapshot", V))
-        self.assertEqual(season_to_json(load(str(path))), season_to_json(example()))
+        by_id = lambda s: {r["id"]: r for r in season_to_json(s)}  # noqa: E731  (a Season orders rows as it gathers)
+        self.assertEqual(by_id(load(str(path))), by_id(example()))
         self.assertIn("No cross-row problems", run(["check", str(path)]))
         self.assertEqual(json.loads(run(["answers", str(path), "--json"]))["clock"],
                          json.loads(run(["answers", "example", "--json"]))["clock"])
@@ -74,20 +75,23 @@ class Snapshot(unittest.TestCase):
 
     def test_one_version_check_for_releases_and_snapshots(self):
         """Catches the version rule written twice (it may change, and must change in one place): releases and
-        snapshots both ask serial.check_version. Control: with that one function told to accept, both read."""
+        snapshots both call serial.check_version, the same function. Control: with that function told to accept
+        where each reader calls it, a release of another version reads."""
+        self.assertIs(release_module.check_version, serial.check_version)
+        self.assertIs(snapshots.check_version, serial.check_version)
         path = self.snap()
         rel = make_release(example(), name="ex", number=1, author="a", approved_by="b", issued=date(2000, 2, 1),
                            listed=[], folder=self.folder)
-        with mock.patch.object(serial, "check_version", wraps=serial.check_version) as check:
+        with mock.patch.object(snapshots, "check_version", wraps=serial.check_version) as a,                 mock.patch.object(release_module, "check_version", wraps=serial.check_version) as b:
             snapshots.read_snapshot(path)
             read_release(rel)
-        self.assertEqual([c.args[1] for c in check.call_args_list], [V, V])
+        self.assertEqual([c.args[1] for c in a.call_args_list + b.call_args_list], [V, V])
         body = json.loads(rel.read_text(encoding="utf-8"))
         body["release"]["model_version"] = V + 1
         rel.write_text(json.dumps(body), encoding="utf-8")
         with self.assertRaises(ReleaseError):
             read_release(rel)
-        with mock.patch.object(serial, "check_version"):
+        with mock.patch.object(release_module, "check_version", return_value=None):
             self.assertEqual(read_release(rel)[0].model_version, V + 1)  # control: the one function decides
 
     def test_a_snapshot_is_not_a_release(self):

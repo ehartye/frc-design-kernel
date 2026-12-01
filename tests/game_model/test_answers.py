@@ -40,8 +40,8 @@ def stated_envelope() -> Season:
     U = Unbounded.UNBOUNDED
     rows = (frame,
             limit("limit.start-perimeter", frame, Measure.PERIMETER, U, Length(4), (Stage.MATCH_START,)),
-            limit("limit.start-reach", robot, Measure.EXTENSION, U, Length(0), (Stage.MATCH_START,), frame),
-            limit("limit.reach", robot, Measure.EXTENSION, U, Length(Fraction(3, 10)), (Stage.WHOLE_MATCH,), frame),
+            limit("limit.start-reach", robot, Measure.EXTENSION, U, Length(0), (Stage.MATCH_START,), Copy(of=frame, side=Side.OWN)),
+            limit("limit.reach", robot, Measure.EXTENSION, U, Length(Fraction(3, 10)), (Stage.WHOLE_MATCH,), Copy(of=frame, side=Side.OWN)),
             limit("limit.start-height", robot, Measure.HEIGHT, U, Length(1), (Stage.MATCH_START,)),
             limit("limit.bumper-top", bumpers, Measure.TOP_ABOVE, U, Length(Fraction(1, 5)), (Stage.WHOLE_MATCH,),
                   Datum.FLAT_FLOOR),

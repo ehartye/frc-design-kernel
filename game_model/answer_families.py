@@ -1,0 +1,178 @@
+"""The answers families that read the robot's envelope, scoring, pieces and the field. Each selects rows by part role,
+measure, stage, row type and kind, never by a row's id or label (answers.py assembles the document)."""
+
+from .answer_values import band, canon, ordered, plain, ref, term, times, trace, value
+from .field import FIELD_SIDE, Piece, Thing, Zone
+from .needed import NEEDS, answering, not_stated, plays
+from .pieces import Route, Supply
+from .rules import Limit, Requirement
+from .scoring import Achievement, Award, CountAtLeast, Observed, PointsAtLeast, unwrap
+from .season import Season
+from .sizes import Dimension
+from .stores import Store
+from .vocab import Actor, Blank, Measure, Per, Result, Stage, ThingKind
+from .vocab_select import PartRole
+
+MISSING = ("no row states it and no NotStated row says the sources give none; `check` reports it")
+
+
+def limit_entry(x: Limit) -> dict:
+    """One Limit: its subject, both bounds (Unbounded explicit), how it is measured, when, where it holds and what
+    it leaves out."""
+    return {"subject": ref(x.subject), "measure": x.measure.name, "basis": x.basis.name, "per": value(x.per),
+            "least": value(x.least), "most": value(x.most), "edges": x.edges.name,
+            "or_meets": ordered(plain(b)["bound"] for b in x.or_meets),
+            "reference": value(x.reference), "tolerance": value(x.tolerance), "excludes": value(x.excludes),
+            "when": times(x.when), "events": value(x.events), "conditions": value(x.conditions), "trace": trace(x)}
+
+
+def _need(s: Season, n) -> dict:
+    head = {"what": n.what, "role": n.role.name, "measure": value(n.measure), "stage": value(n.stage),
+            "reference": value(n.reference), "parts": n.parts}
+    rows = answering(s, n)
+    if rows:
+        if isinstance(n.measure, Blank):
+            return {**head, "played_by": ordered(ref(t) for t in rows), "trace": trace(*rows)}
+        return {**head, "limits": ordered(limit_entry(x) for x in rows)}
+    said = not_stated(s, n)
+    if said is not None:
+        return {**head, "not_stated": said.reason, "trace": trace(said)}
+    return {**head, "missing": MISSING}
+
+
+def _piece_count(s: Season, x: Limit) -> bool:
+    """A count of pieces (a kind, a group of kinds, or a piece state) for each robot."""
+    subject = unwrap(x.subject)
+    piece = isinstance(subject, Piece) or (isinstance(subject, Achievement) and subject.actor is Actor.PIECE) or (
+        isinstance(subject, Thing) and subject.kind is ThingKind.GROUPING
+        and all(isinstance(m, Piece) for m in subject.members))
+    return x.measure is Measure.COUNT and piece and Per.EACH_ROBOT in x.per
+
+
+def pieces_of(row: object, seen: frozenset = frozenset()) -> list:
+    """The kinds of piece a row names: a piece, a group's members, a piece state's pieces (and its states')."""
+    row = unwrap(row)
+    if isinstance(row, Piece):
+        return [ref(row)]
+    if isinstance(row, Thing) and row.kind is ThingKind.GROUPING:
+        return [p for m in row.members for p in pieces_of(m, seen)]
+    if isinstance(row, Achievement) and isinstance(row.test, Observed) and row.id not in seen:
+        return [p for x in row.test.involves for p in pieces_of(x, seen | {row.id})]
+    return []
+
+
+def _unique(items: list) -> list:
+    return ordered({canon(i): i for i in items}.values())
+
+
+def limits(s: Season) -> dict:
+    """The robot's envelope by part role: each needed selector with its Limits, its NotStated reason, or 'missing';
+    every mass limit on a part role with what it leaves out; every limit on the pieces a robot may hold."""
+    role_needs = [n for n in NEEDS if isinstance(n.measure, Blank)]
+    measured = [n for n in NEEDS if not isinstance(n.measure, Blank)]
+    mass = [x for x in s.of_type(Limit) if x.measure is Measure.MASS and any(plays(x.subject, r) for r in PartRole)]
+    counts = [x for x in s.of_type(Limit) if _piece_count(s, x)]
+    return {"roles": [_need(s, n) for n in role_needs], "envelope": [_need(s, n) for n in measured],
+            "mass": ordered(limit_entry(x) for x in mass),
+            "piece_counts": ordered({**limit_entry(x), "pieces": _unique(pieces_of(x.subject))} for x in counts)}
+
+
+def _kind(a: Achievement) -> str:
+    t = a.test
+    if isinstance(t, Observed):
+        return t.nature.name
+    if isinstance(t, Result):
+        return "RESULT"
+    return "COUNT_THRESHOLD" if isinstance(t, CountAtLeast) else "POINTS_THRESHOLD"
+
+
+def _threshold(a: Achievement) -> dict | None:
+    t = a.test
+    if not isinstance(t, (CountAtLeast, PointsAtLeast)):
+        return None
+    out = {"at_least": value(t.at_least), "instead": ordered(
+        {"at_least": value(o.at_least), "if_reached": value(o.if_reached), "events": value(o.events)}
+        for o in t.instead)}
+    if isinstance(t, CountAtLeast):
+        out.update(counts=value(t.counts), whose=t.whose.name, each=t.each)
+    else:
+        out.update(sums=value(t.sums))
+    return out
+
+
+def _targets(a: Achievement) -> list:
+    """The field things and zones an observed achievement involves, with whose copy."""
+    if not isinstance(a.test, Observed):
+        return []
+    return ordered(ref(x) for x in a.test.involves if isinstance(unwrap(x), (Thing, Zone))
+                   and not plays(unwrap(x), PartRole.ROBOT))
+
+
+def scoring(s: Season) -> dict:
+    """What planning and display need of each award: its term, its achievement (term, who, what kind), pieces,
+    target things, credit periods, value, match levels and thresholds by event. How officials time or cap it is
+    `score`'s and the referee's, not answered here."""
+    out = []
+    for aw in s.of_type(Award):
+        a = aw.achievement
+        out.append({"term": term(aw), "achievement": {"term": term(a), "actor": a.actor.name, "kind": _kind(a)},
+                    "pieces": _unique(pieces_of(a)), "targets": _targets(a), "periods": times(aw.during),
+                    "value": value(aw.value), "each_beyond": value(aw.each_beyond), "levels": value(aw.levels),
+                    "credit_event": value(aw.credit_event), "threshold": _threshold(a),
+                    "result": a.test.name if isinstance(a.test, Result) else None, "trace": trace(aw, a)})
+    return {"awards": ordered(out)}
+
+
+def sizes_of(s: Season, rows: set[int]) -> list:
+    """Dimensions of these rows, or of a FEATURE that is part of one of them."""
+    def about(d: Dimension) -> bool:
+        of = unwrap(d.of)
+        return id(of) in rows or (isinstance(of, Thing) and of.kind is ThingKind.FEATURE
+                                  and any(id(w) in rows for w in of.part_of))
+    return ordered({"of": ref(d.of), "measure": d.measure.name, "value": band(d.value),
+                    "reference": value(d.reference), "trace": trace(d)} for d in s.of_type(Dimension) if about(d))
+
+
+def _supply_key(x: Supply) -> dict:
+    return {"pieces": _unique(pieces_of(x.piece)), "at": ref(x.at), "whose": x.whose.name}
+
+
+def supply(s: Season) -> dict:
+    """Pieces with shape, firmness and sizes; where they start (totals, shares, preloads); routes; stores; and the
+    stated capacities (HOLDS) of things."""
+    pieces = ordered({"term": term(p), "shape": p.shape.name, "firmness": p.firmness.name, "belongs": p.belongs.name,
+                      "sizes": sizes_of(s, {id(p)}), "trace": trace(p)} for p in s.of_type(Piece))
+    supplies = ordered({**_supply_key(x), "least": value(x.least), "most": value(x.most), "chosen": x.chosen.name,
+                        "total": not x.share_of, "preload": plays(unwrap(x.at), PartRole.ROBOT),
+                        "share_of": ordered(_supply_key(t) for t in x.share_of), "events": value(x.events),
+                        "trace": trace(x)} for x in s.of_type(Supply))
+    routes = ordered({"pieces": _unique([p for x in r.pieces for p in pieces_of(x)]), "from": ref(r.from_place),
+                      "to": ref(r.to_place), "through": value(r.through), "moved_by": ref(r.moved_by),
+                      "during": times(r.during), "takes": value(r.takes), "trace": trace(r)} for r in s.of_type(Route))
+    stores = ordered({"holder": x.holder.name, "most": value(x.most), "fills": value(x.fills),
+                      "used_by": ordered({"achievement": ref(u.achievement), "count": value(u.count)}
+                                         for u in x.used_by), "trace": trace(x)} for x in s.of_type(Store))
+    holds = ordered({"of": ref(d.of), "holds": band(d.value), "trace": trace(d)}
+                    for d in s.of_type(Dimension) if d.measure is Measure.HOLDS)
+    return {"pieces": pieces, "supplies": supplies, "routes": routes, "stores": stores, "capacities": holds}
+
+
+def field(s: Season) -> dict:
+    """The field's stated size; field things and zones with their copies and stated sizes, heights and clearances;
+    zone form and tape; and the rules that place a robot at the start of the match."""
+    fields_ = {id(t) for t in s.of_type(Thing) if t.kind is ThingKind.FIELD}
+    size = {m.name.lower(): [d for d in sizes_of(s, fields_) if d["measure"] == m.name]
+            for m in (Measure.DEPTH, Measure.WIDTH)}
+    size = {k: v or {"missing": MISSING} for k, v in size.items()}
+    things = ordered({"term": term(t), "kind": t.kind.name, "belongs": t.belongs.name, "copies": value(t.copies),
+                      "part_of": value(t.part_of), "members": value(t.members), "sizes": sizes_of(s, {id(t)}),
+                      "trace": trace(t)} for t in s.of_type(Thing) if t.kind in FIELD_SIDE)
+    zones = ordered({"term": term(z), "form": z.form.name, "belongs": z.belongs.name, "copies": value(z.copies),
+                     "top": value(z.top), "tape": value(z.tape), "part_of": value(z.part_of),
+                     "sizes": sizes_of(s, {id(z)}), "trace": trace(z)} for z in s.of_type(Zone))
+    starting = ordered({"who": ref(r.actor), "must": r.must.name, "demands": value(r.demands),
+                        "conditions": value(r.conditions), "when": times(r.when), "trace": trace(r)}
+                       for r in s.of_type(Requirement) if Stage.MATCH_START in r.when
+                       and plays(r.actor, PartRole.ROBOT))
+    return {"size": size, "things": things, "zones": zones, "starting": starting}
+
