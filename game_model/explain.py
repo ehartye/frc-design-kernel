@@ -166,7 +166,7 @@ def signatures() -> str:
     """Every row, value and input type as one line of its fields (a default after '='), then every word list
     with its words: the whole format at a glance; `explain NAME` gives each meaning."""
     lines = []
-    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES):
+    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES, *MODEL_TYPES):
         parts = [f.name + ("" if f.default is MISSING else f"={_short(f.default)}") for f in fields(t)]
         lines.append(f"{t.__name__}({', '.join(parts)})")
     lines += [f"{w.__name__}: {' '.join(m.name for m in w)}" for w in WORD_TYPES]
@@ -183,6 +183,7 @@ def type_index() -> str:
               ("Value types (live inside rows)", VALUE_TYPES),
               ("Quantities (exact amounts with units)", QUANTITY_TYPES),
               ("Inputs and releases (not season rows)", INPUT_TYPES),
+              ("The model's own lists (`explain Need`)", MODEL_TYPES),
               ("Word lists (closed choices)", WORD_TYPES))
     lines = []
     for title, members in groups:

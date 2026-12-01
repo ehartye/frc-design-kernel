@@ -8,6 +8,10 @@ from .base import Checked, record
 from .vocab import Alliance, Blank, MatchLevel
 
 
+class LogError(ValueError):
+    """The match log does not fit the season."""
+
+
 @record
 class Happened(Checked):
     """One line of a match log: an achievement and how many times it happened or held."""

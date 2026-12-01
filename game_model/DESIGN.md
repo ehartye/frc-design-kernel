@@ -32,11 +32,14 @@ Limit(basis, per, only, or_meets: Bound(only: members)...), Requirement(among: k
 Copy(row, OWN|OPPONENT|ANY|SAME_COPY) .. whose copy, at every reference to a row that has one per owner, or
   to a SHARED piece's state whose definition names sides (read from the other side); a piece state's robot bare = that robot
 Exclusive (costliest) ; CostOnRules(rules or all -> Tiers) ; Gap -> rows ; Dispute -> one field (+ other reading)
+Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award ; NotStated(role, measure, stage, reason)
+  answers a needed selector (needed.py: NEEDS, FIELD_NEEDS) ; Award.credit_event ; Cap.each_copy_of -> Happened.copy
 ```
 
 Releases (`Release`, `Change`) and calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`,
-`Timeline`, `Step`) are typed and self-describing too, but are not season rows. Counts: 24 row types, 26 value
-types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields on rows and values; 22 checks.
+`Timeline`, `Step`) are typed and self-describing too, but are not season rows; so is the model's own list of what
+the answers need (`Need`). Counts: 25 row types, 26 value types, 25 quantity kinds, 46 word lists (214 words), 9 input
+types; 305 fields on rows and values; 25 checks.
 
 ## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
 
@@ -55,6 +58,7 @@ types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields o
 | Requirement | a judged rule; `demands` holds positions, contact, states or effects (Causes); `excludes` its exceptions; ONLY_THESE allow-lists over the kinds in `among` (or what the actor holds or does), only-legal and forbidden routes | D3; play conduct, allow-lists of one kind of part |
 | Exclusive, CostOnRules | rules where one action is charged only the costliest; a cost one rule puts on many (any rule, or a list) | notes on overlapping rules; cards for any repeat, build rules at setup |
 | Gap, Dispute | a rule no type can hold; two sources disagreeing on one field, with the overruled value typed | T4; A5 |
+| NotStated | a needed selector (a part role, or a measure of a role at a stage) the sources state nothing for, with the reason and the source that shows it | the answers; `check` needed |
 
 ## Why it is shaped this way
 
@@ -145,11 +149,31 @@ types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields o
   rebuild the season under each reading and report every result, marked DISPUTED (the requester's decision);
   with no typed reading they refuse. One source read two ways, or one that only adds a condition, is no Dispute.
 - **Releases** freeze JSON with a hash, never reuse an id; the author lists each change (row, field, source).
+- **A release is read only by the model version it was cut with**, and every reader refuses another version,
+  naming both; there is no migration. After a model change every release is re-cut from its season file as the
+  next number (`make_release(recut=True)`): it lists no changes, says "model version N to N+1, no rule content
+  changed" (`Release.summary`) and carries the previous approval. Cutting reads a previous release of another version
+  only as raw JSON: its ids for the change list, and every earlier raw change list for withdrawn ids.
+- **Answers select by part role, measure and stage, never by id or label.** A Thing lists the roles it plays
+  (`PartRole`); the robot's kind plays ROBOT, and a whole less some parts plays what its whole plays. The needed facts
+  are part of the model (needed.py): each selector (`explain Need`) and each field the answers read. `check` reports
+  a season that neither states one nor says, in a NotStated row with its reason, that its sources do not; `release`
+  refuses it. A role not stated covers every size of it or measured from it. The forms the seasons wrote two ways
+  have one: the starting configuration is Stage.MATCH_START (a Limit at INSPECTION states no starting size); the
+  field's long size is a DEPTH; the robot's height a HEIGHT, never a TOP_ABOVE from the flat floor; each role is played
+  by one Thing (`check` one-form).
+- **The manual's own name is the identity across authors** (`term`): two rows of one type never share one, an award's
+  term with its credit periods (a table row paid in two periods is two awards of one term).
+- **What credits an occurrence to a period is a word** (`CreditEvent`, settled from the scoring rules of the manuals
+  read so far: the field's sensor, the piece entering, a state first reached and held to its check, a state found at
+  its check); none of them credits by release, so no word does.
+- **A ceiling in each copy of a target** (`Cap.each_copy_of`, a Count): the log names the copy of each line
+  (`Happened.copy`) and `score` keeps the most valuable occurrences per copy, noting what it cut.
 ## Tools
 
 Write: `example`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
 table rows with their page, `<br>` entries and merged cells filled; the statement check reads the same text),
-`check` (22 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
+`check` (25 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
 `release`, `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
 never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`.
 Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
@@ -198,3 +222,10 @@ and who moved; the rows count).
   unkept rows) never fail a season: ten earlier seasons that loaded clean carry them.
 - **A zone's heights are written twice by design** (its `top`, and the two Limits `robot` checks; never also a
   Dimension: `check` repeated-height); a merged cell over bands writes its value once per band, as printed.
+- **The needed facts are the answers' selectors, not every fact the answers give**: a field size, a period or a
+  supply the season leaves out is answered "not stated" without `check` asking for it. Terms are needed for awards,
+  pieces, zones, field things and role-bearing parts, not for every state. A selector matches by `when` meeting its
+  stage, so a Limit with conditions (only in a zone) answers it too; the answers say the conditions.
+- **An unpaid line is noted, not refused**: a period no award pays may be an intended zero (a target that is off in
+  that period), so `score` says so and pays 0. **A dispute or gap on a state** a paid achievement names withholds that
+  award's totals in the bare call; the readings settle it.
