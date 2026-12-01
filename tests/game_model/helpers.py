@@ -38,9 +38,10 @@ def plus(season: Season, *rows) -> Season:
     return Season(list(season) + list(rows))
 
 
-def happened(ach: str, period: str | None, count: int = 1, robot: int | None = None) -> Happened:
+def happened(ach: str, period: str | None, count: int = 1, robot: int | None = None,
+             copy: int | None = None) -> Happened:
     return Happened(achievement=ach, period=NA if period is None else period, robot=NA if robot is None else robot,
-                    count=count)
+                    count=count, **({} if copy is None else {"copy": copy}))
 
 
 def log(blue: list, red: list, red_penalties: tuple = (), blue_penalties: tuple = (),
