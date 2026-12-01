@@ -5,7 +5,7 @@ from collections import defaultdict
 
 from .base import Named
 from .field import Thing
-from .needed import FIELD_NEEDS, NEEDS, NotStated, answering, not_stated, plays, selects
+from .needed import NEEDS, NotStated, answering, lacking, not_stated, plays, selects
 from .problem import Problem
 from .rules import Limit
 from .scoring import Award, unwrap
@@ -39,11 +39,7 @@ def needed(s: Season) -> list[Problem]:
             out.append(Problem("needed", "(season)", f"{n.what}: no row states it ({what}"
                                + (f", from {n.reference.name}" if isinstance(n.reference, PartRole) else "")
                                + "); write it, or a NotStated row with the reason the sources give none"))
-    for row_type, name, which, words in FIELD_NEEDS:
-        missing = [r.id for r in s.of_type(row_type) if which(r) and getattr(r, name) is Blank.NOT_ENTERED]
-        if missing:
-            out.append(Problem("needed", f"{row_type.__name__}.{name}", f"{len(missing)} not entered ({words}): "
-                               + ", ".join(missing[:8]) + (" ..." if len(missing) > 8 else "")))
+    out += [Problem("needed", where, message) for where, message in lacking(s)]
     for lim in s.of_type(Limit):
         if lim.measure is Measure.MASS and _holds_robot(lim.subject):
             bare = [x.id for x in map(unwrap, lim.excludes) if isinstance(x, Thing) and not x.roles

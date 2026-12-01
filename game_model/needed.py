@@ -6,9 +6,11 @@ from dataclasses import field
 
 from .base import Checked, Document, Record, Source, record
 from .field import FIELD_SIDE, Game, Piece, Thing, Zone, times_meet
-from .rules import Limit
-from .scoring import Award, unwrap
+from .pieces import Supply
+from .rules import Limit, Requirement
+from .scoring import Achievement, Award, InZone, unwrap
 from .season import Season
+from .sizes import Dimension
 from .typecheck import FieldError
 from .vocab import Blank, Measure, Stage, ThingKind
 from .vocab_docs import DocKind
@@ -87,23 +89,88 @@ NEEDS: tuple[Need, ...] = (
 """Every selector the answers need. A new one is added here, never by a season."""
 
 
-def _named(row: Thing) -> bool:
+def _named(row: Thing, s: Season) -> bool:
     return row.kind in FIELD_SIDE or row.kind is ThingKind.ROBOT or bool(row.roles)
 
 
+def _paid(row: Achievement, s: Season) -> bool:
+    return any(a.achievement is row for a in s.of_type(Award))
+
+
 FIELD_NEEDS: tuple[tuple[type, str, object, str], ...] = (
-    (Document, "location", lambda r: r.kind is DocKind.MANUAL, "each MANUAL document"),
-    (Document, "sha256", lambda r: r.kind is DocKind.MANUAL, "each MANUAL document"),
-    (Game, "evidence_cutoff", lambda r: True, "the Game row"),
-    (Award, "credit_event", lambda r: bool(r.during), "each award with credit periods"),
-    (Award, "term", lambda r: True, "each award"),
-    (Piece, "term", lambda r: True, "each kind of piece"),
-    (Zone, "term", lambda r: True, "each zone"),
+    (Document, "location", lambda r, s: r.kind is DocKind.MANUAL, "each MANUAL document"),
+    (Document, "sha256", lambda r, s: r.kind is DocKind.MANUAL, "each MANUAL document"),
+    (Game, "evidence_cutoff", lambda r, s: True, "the Game row"),
+    (Award, "credit_event", lambda r, s: bool(r.during), "each award with credit periods"),
+    (Award, "term", lambda r, s: True, "each award"),
+    (Achievement, "term", _paid, "each achievement an award pays"),
+    (Piece, "term", lambda r, s: True, "each kind of piece"),
+    (Zone, "term", lambda r, s: True, "each zone"),
     (Thing, "term", _named, "each field thing (field, structure, marking, target), the robot, and each Thing with "
                             "a role"),
 )
-"""Fields the answers read, by row type, field and which rows: each must be entered (any value but
-Blank.NOT_ENTERED; Blank.NOT_STATED is the explicit answer that the sources give none)."""
+"""Fields the answers read, by row type, field and which rows (a test of the row and its season): each must be
+entered (any value but Blank.NOT_ENTERED; Blank.NOT_STATED is the explicit answer that the sources give none)."""
+
+
+def _of_piece(of: object, piece: Piece) -> bool:
+    """A row is the piece, a part of it (a FEATURE part_of it), or a group it is a member of."""
+    of = unwrap(of)
+    return of is piece or piece in getattr(of, "part_of", ()) or piece in getattr(of, "members", ())
+
+
+def _field_size(measure: Measure):
+    def lacking(s: Season) -> list[str]:
+        sized = any(d.measure is measure and isinstance(unwrap(d.of), Thing) and unwrap(d.of).kind is ThingKind.FIELD
+                    for d in s.of_type(Dimension))
+        return [] if sized else ["(season)"]
+    return lacking
+
+
+def _manuals(s: Season) -> list[Document]:
+    return [d for d in s.of_type(Document) if d.kind is DocKind.MANUAL]
+
+
+def _starts(s: Season) -> list[str]:
+    placed = any(Stage.MATCH_START in r.when and plays(r.actor, PartRole.ROBOT)
+                 and any(isinstance(d, InZone) for d in r.demands) for r in s.of_type(Requirement))
+    return [] if placed else ["(season)"]
+
+
+ROW_NEEDS: tuple[tuple[str, object], ...] = (
+    ("a manual: a Document of kind MANUAL", lambda s: [] if _manuals(s) else ["(season)"]),
+    ("the manual's edition: Document.version as printed ('not printed' when it prints none), never empty",
+     lambda s: [d.id for d in _manuals(s) if not d.version.strip()]),
+    ("the field's depth: a DEPTH Dimension of the FIELD Thing (its band Blank.NOT_STATED when the sources give "
+     "none)", _field_size(Measure.DEPTH)),
+    ("the field's width: a WIDTH Dimension of the FIELD Thing", _field_size(Measure.WIDTH)),
+    ("each kind of piece's size: a Dimension of it, of a part of it, or of a group it is in",
+     lambda s: [p.id for p in s.of_type(Piece) if not any(_of_piece(d.of, p) for d in s.of_type(Dimension))]),
+    ("each kind of piece's total: a Supply of it (or of a group it is in) drawn from no other (share_of empty)",
+     lambda s: [p.id for p in s.of_type(Piece)
+                if not any(not x.share_of and _of_piece(x.piece, p) for x in s.of_type(Supply))]),
+    ("where a robot starts: a Requirement on the robot at Stage.MATCH_START whose demands place it in a zone "
+     "(InZone)", _starts),
+)
+"""Rows the answers read that no part role selects: (what, a test of the season giving what lacks them: row ids,
+or '(season)'). `check` reports each that lacks any."""
+
+
+def lacking(season: Season) -> list[tuple[str, str]]:
+    """(where, message) for each needed field left not entered and each needed row missing, as `check` reports
+    them under `needed`."""
+    out = []
+    for row_type, name, which, words in FIELD_NEEDS:
+        missing = [r.id for r in season.of_type(row_type) if which(r, season) and getattr(r, name) is Blank.NOT_ENTERED]
+        if missing:
+            out.append((f"{row_type.__name__}.{name}", f"{len(missing)} not entered ({words}): "
+                        + ", ".join(missing[:8]) + (" ..." if len(missing) > 8 else "")))
+    for what, test in ROW_NEEDS:
+        missing = test(season)
+        if missing:
+            out.append(("(season)", f"{what}: missing" + ("" if missing == ["(season)"] else
+                                                          " for " + ", ".join(missing[:8]))))
+    return out
 
 
 def plays(row: object, role: PartRole, parts: bool = False) -> bool:

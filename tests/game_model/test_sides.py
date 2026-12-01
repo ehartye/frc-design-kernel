@@ -57,6 +57,13 @@ class SharedPieceStates(unittest.TestCase):
             touches(self.ball, (own(self.robot),), touching=False)))
         self.on_floor = state("ach.ball-on-floor", Actor.PIECE, (self.ball,),
                               (touches(self.ball, (s.get("thing.floor"),)),))
+        # the needed facts of a kind of piece: its size and its total
+        self.s = plus(s, Dimension(id="dim.ball-diameter", label="ball", sources=(src,), of=self.ball,
+                                   measure=Measure.DIAMETER, reference=Blank.NOT_APPLICABLE,
+                                   value=Band(nominal=Length(1), least=Blank.NOT_STATED, most=Blank.NOT_STATED,
+                                              exactness=Exactness.NOMINAL)),
+                      Supply(id="supply.balls", label="balls", sources=(src,), piece=self.ball, at=s.get("thing.field"),
+                             whose=Belonging.SHARED, least=Count(4), most=Count(4), chosen=Choice.FIXED, share_of=()))
 
     def test_opponent_view_of_a_side_relative_state(self):
         no_touch = rule("req.ball-hands-off", (touches(self.robot, (opp(self.scored),)),))
