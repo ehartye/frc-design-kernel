@@ -1,0 +1,81 @@
+# What every season must say: names, roles, crediting, the document
+
+`check` reports a season that leaves out a fact the answers read (`explain Need` lists them; its `needed`, `term`
+and `one-form` checks). This file says how to write each one so that two authors write the same row. SKILL.md
+points here from Passes 3 to 6.
+
+## The document and the cutoff (Passes 3 and 4)
+
+- **`Document.location`**: the address its publisher gives, as the brief or the manual itself records it. When
+  none is recorded anywhere you may read, Blank.NOT_STATED and a reading line saying so; never an address from
+  memory.
+- **`Document.sha256`**: the digest of the exact PDF you were given (the brief's, or `sha256sum MANUAL.pdf`), so a
+  reader can tell that file from another edition.
+- **`Game.evidence_cutoff`**: the last issue date of the documents you read (the manual, and any update or
+  answer the brief hands you), as the brief or those documents state it. Never worked out from another date the
+  manual prints: the day it was presented is not an issue date. When nothing states one, Blank.NOT_STATED with a
+  reading line.
+
+## Terms (Passes 5 and 6)
+
+`term` is the name the manual prints for a row (`explain Thing.term`), so two authors' rows can be matched where
+a rule number cannot tell them apart.
+
+- A Thing, Zone, Piece or GROUPING whose row IS what a capitalised term names takes that term, copied as the
+  glossary prints it (singular or plural as printed, not as your label has it), or as the section that defines
+  it in capitals prints it.
+- A part, a space or a region the manual names only in ordinary words ("the top opening of the goal", "the space
+  above the bar", "the vertical projection of the perimeter") is Blank.NOT_STATED. So is each copy or position
+  you wrote as a row of its own when the manual's term names them all; the GROUPING of them, if there is one,
+  carries the term.
+- One row of a type owns a term (`check` term). A Zone and a Thing may share one when the term names a place as
+  well as the thing that marks or bounds it (the field as "a carpeted area"; a line robots must overlap).
+- An Award takes its scoring table row's own cell: the first cell of that row that is not merged over other
+  rows, as printed. A cell that runs on into its criterion ("BONUS - at least 4 ...") is cut before the dash; a
+  footnote mark is dropped. Awards split from one row by period or by case share the term: their credit periods
+  tell them apart.
+- Write the rule you used in one reading line near the Document row, and a reading line at each row where you
+  chose (a Zone sharing a Thing's term, a level name printed only in a table).
+
+## Part roles (Pass 5)
+
+`explain PartRole` lists the words. Give a role to the one Thing that plays it:
+
+- the outline the rules call the robot's or the frame's perimeter (PERIMETER), the bumpers (BUMPERS), the battery
+  (BATTERY), and every part a robot mass limit leaves out (BATTERY_CONNECTOR, LOCATION_TAG, OPERATOR_CONSOLE);
+- one Thing per role: where a weight rule leaves out an assembly (the battery with its leads and its half of the
+  connector), the assembly plays BATTERY, not the bare battery inside it;
+- the robot itself plays ROBOT by its kind; never list it.
+
+A row with a role needs a term too (Blank.NOT_STATED when the manual prints none for it).
+
+## Sizes of a role (Passes 5 and 7)
+
+The needed list asks for the starting perimeter and height, the height in play, the extension beyond the
+perimeter at the start and in play, the bumpers' top and bottom heights in play, and the robot's mass. Each is a
+Limit of that measure whose subject plays the role and whose `when` meets the stage.
+
+- **One form per fact** (`check` one-form and needed): the field's long size is a DEPTH, its other a WIDTH; the
+  robot's height is a HEIGHT (measured as if resting on a flat floor), never a TOP_ABOVE the floor; a bound on
+  the starting configuration holds at Stage.MATCH_START (add INSPECTION when the rule is also checked there); an
+  extension beyond the perimeter is measured from the perimeter Thing (`reference` a Copy of it), never from a
+  Zone of its projection.
+- **A size the manual never bounds** (no height limit once play starts) is a NotStated row (`explain
+  NotStated`): its reason in plain words, what bounds it instead and where you looked. Cite no source, or the
+  section that shows the absence with a statement naming the row; never only a numbered rule, which `todo` then
+  counts NAMED_ONLY.
+
+## Crediting events (Pass 6)
+
+Each Award with credit periods takes `credit_event` from the words that say when an occurrence counts
+(`explain CreditEvent`):
+
+| The words | Word |
+|---|---|
+| a piece counted as it passes a sensor ("through the sensor array") | SENSED |
+| "scored if it enters ...", no sensor named | ENTERED |
+| a state kept once reached: "at any point during", or points removed if it is undone and restored if reached again | REACHED |
+| a state assessed at a moment after the period ("at the end of", "N s after the timer shows 0") | CHECKED |
+| a threshold or result (no `during`) | Blank.NOT_APPLICABLE |
+
+Write the passage you read it from in a reading line at the Award.
