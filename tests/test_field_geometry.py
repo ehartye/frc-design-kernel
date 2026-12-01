@@ -276,9 +276,9 @@ class Outline(unittest.TestCase):
 
     def test_a_dense_round_outline_is_reduced_and_still_holds_the_shape(self):
         """Catches an outline left with hundreds of corners, one cut inside the shape it stands for, or one grown more than
-        the tolerance."""
+        the tolerance. No outline round a 100 mm circle stays within 1 mm of it with fewer than 23 corners."""
         found = footprint.widened(footprint.convex_outline(self.CIRCLE), 1.0)
-        self.assertLess(len(found), 20)
+        self.assertLess(len(found), 40)
         for point in self.CIRCLE:       # every original corner is inside or on the reduced outline
             for a, b in zip(found, found[1:] + found[:1]):
                 self.assertGreaterEqual((b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]), -1e-6)
