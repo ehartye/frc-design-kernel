@@ -494,9 +494,9 @@ TERMINAL = thing("thing.terminal", "TERMINAL", (S5_1, glossary("TERMINAL")), FIE
 CARGO_LINE = thing("thing.cargo-line", "CARGO LINE", (S5_2, glossary("CARGO LINE")), ThingKind.MARKING, EA, Count(1),
                    part_of=(FIELD,), term="CARGO LINE")
 CARGO_LINE_START = thing("thing.cargo-line-start", "start of the CARGO LINE", (S5_2,), ThingKind.FEATURE, EA, Count(1),
-                         part_of=(CARGO_LINE,))
+                         part_of=(CARGO_LINE,), term=Blank.NOT_STATED)
 WALL_TERMINAL_CORNER = thing("thing.terminal-wall-intersection", "intersection of the TERMINAL and the ALLIANCE WALL",
-                             (S5_2,), ThingKind.FEATURE, EA, Count(1), part_of=(ALLIANCE_WALL,))
+                             (S5_2,), ThingKind.FEATURE, EA, Count(1), part_of=(ALLIANCE_WALL,), term=Blank.NOT_STATED)
 CARGO_RING = thing("thing.cargo-ring", "CARGO RING", (S5_1, S5_2, glossary("CARGO RING")), ThingKind.MARKING, SH, Count(14),
                    part_of=(FIELD,), term="CARGO RING")
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2, glossary("CENTER LINE")), ThingKind.MARKING, SH,
@@ -520,7 +520,7 @@ TERMINAL_AREA = zone("zone.terminal-area", "TERMINAL AREA", (S5_2, glossary("TER
 # READING: 6.1.3 "the TERMINAL AREA furthest from their ALLIANCE AREA": each alliance's copy is the one nearest it
 # (EACH_ALLIANCE); the furthest is Copy(terminal area, OPPONENT). It lies behind the TERMINAL, outside the FIELD.
 TERMINAL_AREA_BACK = thing("thing.terminal-area-back", "back of the TERMINAL AREA", (S5_2,), ThingKind.FEATURE, EA,
-                           Count(1), part_of=(TERMINAL_AREA,))
+                           Count(1), part_of=(TERMINAL_AREA,), term=Blank.NOT_STATED)
 TERMINAL_STARTING_LINE = thing("thing.terminal-starting-line", "TERMINAL STARTING LINE",
                                (S5_2, glossary("TERMINAL STARTING LINE")), ThingKind.MARKING, EA, Count(1),
                                term="TERMINAL STARTING LINE")
@@ -531,7 +531,7 @@ DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_6_1, glossa
 DS_PLATE = thing("thing.ds-diamond-plate", "DRIVER STATION diamond plate base", (S5_2, S5_6_1), FIELD_KINDS, ET, Count(1),
                  part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_PLATE_BACK = thing("thing.ds-diamond-plate-back", "back of the DRIVER STATION diamond plate panel", (S5_2,),
-                      ThingKind.FEATURE, ET, Count(1), part_of=(DS_PLATE,))
+                      ThingKind.FEATURE, ET, Count(1), part_of=(DS_PLATE,), term=Blank.NOT_STATED)
 ZONE_DIMS = [
     dim("dim.tape-width", "tape 2 in.", (S5_2,), TAPE, Measure.WIDTH, Length(2, "in")),
     dim("dim.alliance-area-width", "ALLIANCE AREA 30 ft. wide", (S5_2,), ALLIANCE_AREA, Measure.WIDTH, ftin(30)),
@@ -661,11 +661,11 @@ UPPER_HUB = thing("thing.upper-hub", "UPPER HUB", (S5_3, glossary("UPPER HUB")),
 LOWER_HUB = thing("thing.lower-hub", "LOWER HUB", (S5_3, glossary("LOWER HUB")), FIELD_KINDS, SH, Count(1),
                   part_of=(HUB,), term="LOWER HUB")
 UPPER_HUB_OPENING = thing("thing.upper-hub-opening", "opening of the UPPER HUB", (S5_3_1,), ThingKind.FEATURE, SH,
-                          Count(1), part_of=(UPPER_HUB,))
+                          Count(1), part_of=(UPPER_HUB,), term=Blank.NOT_STATED)
 LOWER_HUB_OPENING = thing("thing.lower-hub-opening", "opening of the LOWER HUB", (S5_3_1,), ThingKind.FEATURE, SH,
-                          Count(1), part_of=(LOWER_HUB,))
+                          Count(1), part_of=(LOWER_HUB,), term=Blank.NOT_STATED)
 LOWER_HUB_CENTER = thing("thing.lower-hub-center", "center of the LOWER HUB", (S5_3_2,), ThingKind.FEATURE, SH,
-                         Count(1), part_of=(LOWER_HUB,))
+                         Count(1), part_of=(LOWER_HUB,), term=Blank.NOT_STATED)
 UPPER_EXIT = thing("thing.upper-exit", "UPPER EXIT", (S5_3, glossary("UPPER EXIT")), FIELD_KINDS, SH, Count(4),
                    part_of=(HUB,), term="UPPER EXIT")
 LOWER_EXIT = thing("thing.lower-exit", "LOWER EXIT", (S5_3, glossary("LOWER EXIT")), FIELD_KINDS, SH, Count(4),
@@ -673,7 +673,7 @@ LOWER_EXIT = thing("thing.lower-exit", "LOWER EXIT", (S5_3, glossary("LOWER EXIT
 FENDER = thing("thing.fender", "fender", (S5_3, S5_3_2), FIELD_KINDS, SH, Count(4), part_of=(HUB,),
                term=Blank.NOT_STATED)
 FENDER_FACE = thing("thing.fender-outward-face", "outward face of a fender", (S5_3_2,), ThingKind.FEATURE, SH,
-                    Count(4), part_of=(FENDER,))
+                    Count(4), part_of=(FENDER,), term=Blank.NOT_STATED)
 HUB_LEG = thing("thing.hub-leg", "HUB leg", (S5_3,), FIELD_KINDS, SH, Count(4), part_of=(HUB,), term=Blank.NOT_STATED)
 HUB_HEIGHT_TAPE = thing("thing.hub-height-tape", "black tape marking the maximum ROBOT height on each HUB leg", (S5_3,),
                         ThingKind.MARKING, SH, Count(4), part_of=(HUB_LEG,), term=Blank.NOT_STATED)
@@ -682,7 +682,7 @@ AGITATOR = thing("thing.agitator", "agitator", (S5_3,), ThingKind.MOVING_STRUCTU
 CHAIN_WEB = thing("thing.lower-hub-chain-web", "web of #2 black plastic chain", (S5_3_1,), FIELD_KINDS, SH, Count(1),
                   part_of=(LOWER_HUB,), term=Blank.NOT_STATED)
 LOWER_HUB_RIM = thing("thing.lower-hub-rim", "rim of the LOWER HUB opening", (S5_3_1,), ThingKind.FEATURE, SH, Count(1),
-                      part_of=(LOWER_HUB,))
+                      part_of=(LOWER_HUB,), term=Blank.NOT_STATED)
 HUB_DIMS = [
     dim("dim.hub-width", "HUB 8 ft. 11 in. wide", (S5_3,), HUB, Measure.WIDTH, ftin(8, 11)),
     dim("dim.hub-depth", "HUB 8 ft. 11 in. deep", (S5_3,), HUB, Measure.DEPTH, ftin(8, 11)),
@@ -830,11 +830,12 @@ LOW_RUNG, MID_RUNG, HIGH_RUNG, TRAV_RUNG = RUNGS
 RUNG = thing("thing.rungs", "RUNG", (S5_4_2, glossary("RUNG")), ThingKind.GROUPING, EA, Count(4), members=RUNGS,
              term="RUNG")
 RUNG_CENTER = [thing(f"thing.{k}-rung-center", f"center of the {k.upper()} RUNG", (S5_4_2,), ThingKind.FEATURE, EA,
-                     Count(1), part_of=(r,)) for k, r in zip(("low", "mid", "high", "traversal"), RUNGS)]
+                     Count(1), part_of=(r,), term=Blank.NOT_STATED)
+               for k, r in zip(("low", "mid", "high", "traversal"), RUNGS)]
 LAUNCH_PAD = thing("thing.launch-pad", "LAUNCH PAD", (S5_4, S5_4_4, glossary("LAUNCH PAD")), FIELD_KINDS, EA, Count(2),
                    part_of=(HANGAR,), term="LAUNCH PAD")
 TRUSS_BASE_TOP = thing("thing.truss-base-top", "top of the truss base", (S5_4_4,), ThingKind.FEATURE, EA, Count(4),
-                       part_of=(BASEPLATE,))
+                       part_of=(BASEPLATE,), term=Blank.NOT_STATED)
 HANGAR_DIMS = [
     dim("dim.hangar-height-tape", "bottom edge of the tape 5 ft. 6 in. above floor protection carpet", (S5_4,),
         HANGAR_HEIGHT_TAPE, Measure.BOTTOM_ABOVE, ftin(5, 6), own(FLOOR_PROTECTION)),
@@ -972,11 +973,11 @@ T6_4 = table_source("Table 6-4", "Table 6-4")
 COACH = thing("thing.coach", "COACH", (S6_6, T6_4, glossary("COACH")), ThingKind.PERSON, ET, Count(1))
 DRIVER = thing("thing.driver", "DRIVER", (S6_6, T6_4, glossary("DRIVER")), ThingKind.PERSON, ET, NS)
 HUMAN_PLAYER = thing("thing.human-player", "HUMAN PLAYER", (S6_6, T6_4, glossary("HUMAN PLAYER")), ThingKind.PERSON, ET,
-                     NS)
+                     NS, term="HUMAN PLAYER")
 TECHNICIAN = thing("thing.technician", "TECHNICIAN", (S6_6, T6_4, glossary("TECHNICIAN")), ThingKind.PERSON, ET,
                    Count(1))
 DRIVE_TEAM = thing("thing.drive-team", "DRIVE TEAM", (S6_6, glossary("DRIVE TEAM")), ThingKind.GROUPING, ET, NS,
-                   members=(COACH, DRIVER, HUMAN_PLAYER, TECHNICIAN))
+                   members=(COACH, DRIVER, HUMAN_PLAYER, TECHNICIAN), term="DRIVE TEAM")
 DRIVERS_AND_HPS = thing("thing.drivers-and-human-players", "DRIVER and HUMAN PLAYER", (T6_4,), ThingKind.GROUPING, ET,
                         NS, members=(DRIVER, HUMAN_PLAYER))
 # READING: Table 6-4's "3" is one cell merged over the DRIVER and HUMAN PLAYER rows: at most 3 of the two roles
@@ -1054,23 +1055,24 @@ EXTERIOR_RAMP = thing("thing.terminal-exterior-ramp", "exterior ramp", (S5_5,), 
                       part_of=(TERMINAL_RAMP,), term=Blank.NOT_STATED)
 GUARD = thing("thing.guard", "GUARD", (S5_5, glossary("GUARD")), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,),
               term="GUARD")
-GUARD_OPENING = thing("thing.guard-opening", "GUARD opening", (S5_5,), ThingKind.FEATURE, EA, Count(1), part_of=(GUARD,))
+GUARD_OPENING = thing("thing.guard-opening", "GUARD opening", (S5_5,), ThingKind.FEATURE, EA, Count(1), part_of=(GUARD,),
+                      term=Blank.NOT_STATED)
 CHUTE = thing("thing.chute", "CHUTE", (S5_5, glossary("CHUTE")), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,),
               term="CHUTE")
 CHUTE_ANGLE = thing("thing.chute-angle", "CHUTE aluminum angle", (S5_5,), FIELD_KINDS, EA, NS, part_of=(CHUTE,),
                     term=Blank.NOT_STATED)
 CHUTE_FIELD_EDGE = thing("thing.chute-field-side", "top of the CHUTE plastic, FIELD side", (S5_5,), ThingKind.FEATURE,
-                         EA, Count(1), part_of=(CHUTE,))
+                         EA, Count(1), part_of=(CHUTE,), term=Blank.NOT_STATED)
 CHUTE_HP_EDGE = thing("thing.chute-human-player-side", "top of the CHUTE plastic, HUMAN PLAYER side", (S5_5,),
-                      ThingKind.FEATURE, EA, Count(1), part_of=(CHUTE,))
+                      ThingKind.FEATURE, EA, Count(1), part_of=(CHUTE,), term=Blank.NOT_STATED)
 CHUTE_CUSHION = thing("thing.chute-foam-cushion", "black foam cushion on the high edge of the CHUTE", (S5_5,),
                       FIELD_KINDS, EA, Count(1), part_of=(CHUTE,), term=Blank.NOT_STATED)
 RETENTION_CHAIN = thing("thing.retention-chain", "retention chain", (S5_5,), FIELD_KINDS, EA, Count(1),
                         part_of=(TERMINAL,), term=Blank.NOT_STATED)
 TERMINAL_OPENING = thing("thing.cargo-delivery-opening", "CARGO delivery opening", (S5_5,), ThingKind.FEATURE, EA,
-                         Count(5), part_of=(TERMINAL,))
+                         Count(5), part_of=(TERMINAL,), term=Blank.NOT_STATED)
 TERMINAL_HP_SIDE = thing("thing.terminal-human-player-side", "HUMAN PLAYER side of the TERMINAL", (S5_5,),
-                         ThingKind.FEATURE, EA, Count(1), part_of=(TERMINAL,))
+                         ThingKind.FEATURE, EA, Count(1), part_of=(TERMINAL,), term=Blank.NOT_STATED)
 PURPLE_PLANE = zone("zone.purple-plane", "PURPLE PLANE", (S5_5, glossary("PURPLE PLANE")), EA, Count(1), NS, NS,
                     part_of=(TERMINAL,), form=ZoneForm.PLANE, term="PURPLE PLANE")
 TERMINAL_HOLD = zone("zone.terminal-cargo-space", "space between the PURPLE PLANE and the retention chain", (S5_5,), EA,
@@ -1350,7 +1352,8 @@ ST += [
 S6_7 = section("6.7", 48, "CARGO that leaves the FIELD, other than via the TERMINAL, are placed back into the FIELD "
                "approximately at the point of exit by FIELD STAFF (REFEREES, FIRST Technical Advisors (FTAs), or other "
                "staff working around the FIELD) at the earliest safe opportunity.")
-FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (S6_7, glossary("FIELD STAFF")), ThingKind.PERSON, SH, NS)
+FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (S6_7, glossary("FIELD STAFF")), ThingKind.PERSON, SH, NS,
+                    term="FIELD STAFF")
 OUTSIDE_FIELD = zone("zone.outside-field", "outside the FIELD", (S6_7, G102), SH, Count(1), NS, NS,
                      term=Blank.NOT_STATED)
 # READING: 6.7/G102 "outside the FIELD" is a place: a Zone for the space outside (guide), not `excludes` of the FIELD.
@@ -1423,7 +1426,7 @@ S9 = section("9", 67, "A ROBOT is an electromechanical assembly built by the FIR
 BUMPERS = thing("thing.bumpers", "BUMPERS", (S9, glossary("BUMPER")), ThingKind.ROBOT_PART, ER, Count(1),
                 part_of=(ROBOT,), term="BUMPER", roles=(PartRole.BUMPERS,))
 ROBOT_NO_BUMPERS = thing("thing.robot-excluding-bumpers", "ROBOT (excluding BUMPERS)", (R101, R103), ThingKind.ROBOT_PART,
-                         ER, Count(1), part_of=(ROBOT,), leaves_out=(BUMPERS,))
+                         ER, Count(1), part_of=(ROBOT,), leaves_out=(BUMPERS,), term=Blank.NOT_STATED)
 FRAME_PERIMETER = thing("thing.frame-perimeter", "FRAME PERIMETER", (R101, glossary("FRAME PERIMETER")),
                         ThingKind.ROBOT_PART, ER, Count(1), part_of=(ROBOT_NO_BUMPERS,),
                         term="FRAME PERIMETER", roles=(PartRole.PERIMETER,))
@@ -1438,7 +1441,8 @@ OUTSIDE_FP_PLACE = dim("dim.outside-frame-perimeter", "beyond the FRAME PERIMETE
                        own(FRAME_PERIMETER))
 OUTSIDE_FP_NO_BUMPERS = thing("thing.outside-frame-perimeter-except-bumpers",
                               "COMPONENT outside its FRAME PERIMETER (except its BUMPERS)", (G204,),
-                              ThingKind.ROBOT_PART, ER, NS, part_of=(ROBOT,), leaves_out=(BUMPERS,))
+                              ThingKind.ROBOT_PART, ER, NS, part_of=(ROBOT,), leaves_out=(BUMPERS,),
+                              term=Blank.NOT_STATED)
 OUTSIDE_FP_NO_BUMPERS_PLACE = dim("dim.outside-frame-perimeter-except-bumpers", "beyond the FRAME PERIMETER", (G204,),
                                   OUTSIDE_FP_NO_BUMPERS, Measure.EXTENSION,
                                   Band(nominal=NS, least=Length(0), most=NS, exactness=Exactness.EXACT),
@@ -1550,14 +1554,14 @@ HUB_RINGS = thing("thing.hub-cargo-rings", "CARGO RINGS around the HUB", (S5_2, 
 # CARGO RINGS get their own Things because 6.1.1 stages different CARGO on each (the ring in front of a TERMINAL is the
 # alliance's whose TERMINAL it is).
 RAMP_EDGE = thing("thing.terminal-ramp-edge", "edge of the TERMINAL ramp", (S6_1_1,), ThingKind.FEATURE, EA, Count(1),
-                  part_of=(TERMINAL_RAMP,))
+                  part_of=(TERMINAL_RAMP,), term=Blank.NOT_STATED)
 TARMAC_OUTSIDE_EDGE = thing("thing.tarmac-outside-edge", "outside edge of a TARMAC", (S6_1_1,), ThingKind.FEATURE, EA,
-                            Count(2), part_of=(TARMAC_1, TARMAC_2))
+                            Count(2), part_of=(TARMAC_1, TARMAC_2), term=Blank.NOT_STATED)
 STAGING_CIRCLE = thing("thing.cargo-staging-circle", "circle centered around the HUB on which CARGO is placed",
-                       (S6_1_1,), ThingKind.FEATURE, SH, Count(1), part_of=(FIELD,))
+                       (S6_1_1,), ThingKind.FEATURE, SH, Count(1), part_of=(FIELD,), term=Blank.NOT_STATED)
 FULLY_SUPPORTED = state("ach.cargo-fully-supported-by-robot", "CARGO fully supported by that ROBOT", (S6_1_1, H309),
                         Actor.PIECE, involves=(CARGO,),
-                        conditions=(touches(A, CARGO, (ROBOT,), support=Support.ALL),))
+                        conditions=(touches(A, CARGO, (ROBOT,), support=Support.ALL),), term=Blank.NOT_STATED)
 # READING: 6.1.1-A "such that the CARGO is fully supported by their ROBOT": a piece state (that robot bare); the Supply
 # says only where pre-loaded CARGO start; H309-E bounds how many such CARGO a placed robot holds.
 CARGO_TOTAL = Supply(id="supply.cargo", label="22 CARGO, 11 red and 11 blue", sources=(S6_1_1,), piece=CARGO, at=FIELD,
@@ -1686,7 +1690,7 @@ for _k, _ach, (_auto, _tele) in (("lower", SCORED_LOWER, (2, 1)), ("upper", SCOR
 # count: CountedUntil; the grace past TELEOP's start is settled by the log's credit (guide), not by the clock.
 QUINTET = Achievement(id="ach.quintet", label="QUINTET", sources=(T6_1, glossary("QUINTET")), actor=Actor.ALLIANCE,
                       test=CountAtLeast(counts=(CARGO_AWARDS[("lower", "auto")], CARGO_AWARDS[("upper", "auto")]),
-                                        at_least=Count(5), whose=Whose.OWN))
+                                        at_least=Count(5), whose=Whose.OWN), term="QUINTET")
 CARGO_BONUS = Achievement(id="ach.cargo-bonus", label="CARGO BONUS", sources=(T6_1, glossary("CARGO BONUS")),
                           actor=Actor.ALLIANCE,
                           test=CountAtLeast(counts=(SCORED_LOWER, SCORED_UPPER), at_least=Count(20), whose=Whose.OWN,
@@ -1924,7 +1928,7 @@ CARGO_KEPT_IN_EXIT = state("ach.cargo-kept-in-lower-exit", "ROBOT preventing a C
                                part_of=(LOWER_EXIT,), term=Blank.NOT_STATED)),))
 CONTROL = state("ach.control", "CONTROL", (GL_CONTROL, G403), Actor.PIECE, involves=(CARGO,), conditions=(AnyOf(cases=(
     touches(A, CARGO, (ROBOT,), via=(any_copy(CARGO),), support=Support.ALL),
-    in_state(A, CARGO_TRAVELS), in_state(A, CARGO_HELD_AGAINST), in_state(A, CARGO_KEPT_IN_EXIT))),))
+    in_state(A, CARGO_TRAVELS), in_state(A, CARGO_HELD_AGAINST), in_state(A, CARGO_KEPT_IN_EXIT))),), term="CONTROL")
 # READING: CONTROL "the state of a CARGO if any of the following are true: A ... fully supported by the ROBOT, B ...
 # travels with the ROBOT, C ... holding CARGO against a FIELD element ..., D ... preventing a CARGO from leaving a LOWER
 # EXIT": one piece state, one AnyOf (`patterns alternatives`): A typed (support ALL by that robot, "directly or
@@ -2173,7 +2177,7 @@ PIN_CONTACT = touches(A, ROBOT, (O,), via=(any_copy(CARGO), any_copy(ROBOT)))
 PIN = state("ach.pin", "PIN", (G202, glossary("PIN")), Actor.ROBOT, involves=(opponent(ROBOT),), begun_by=(PIN_CONTACT,),
             pauses=(Pause(on_any=(in_state(A, PIN_APART), in_state(A, PIN_MOVED), in_state(O, PIN_MOVED)),
                           resumed_by=(PIN_CONTACT,), mover=NA, ends_after=Duration(3)),),
-            ended_by=(in_state(A, ThisState(side=Side.OPPONENT)),))
+            ended_by=(in_state(A, ThisState(side=Side.OPPONENT)),), term="PIN")
 # READING: G202 PINNING "by contact, either direct or transitive (such as against a FIELD element)": the pinner's
 # contact with the pinned robot, directly or through CARGO or other ROBOTS (via); the FIELD element is what the pinned
 # robot is held against. "considered PINNED until ... 6 ft. ... from each other, either ROBOT has moved 6 ft. ..., or the
@@ -2578,7 +2582,7 @@ OVER_TWO_LONG = state("ach.control-more-than-2-cargo-longer-than-momentary",
                       conditions=(in_state(A, OVER_TWO), Measured(subject=OVER_TWO, measure=Measure.DURATION,
                                                                   basis=Basis.MEASURED, per=(Per.EACH_ROBOT,),
                                                                   least=Duration(3), most=Unbounded.UNBOUNDED,
-                                                                  edges=Edges.BREAKS)))
+                                                                  edges=Edges.BREAKS)), term=Blank.NOT_STATED)
 FIVE = state("ach.control-5-cargo", "simultaneous CONTROL of 5 CARGO", (G403,), Actor.ROBOT,
              conditions=(Measured(subject=CONTROL, measure=Measure.COUNT, basis=Basis.MEASURED, per=(Per.EACH_ROBOT,),
                                   least=Count(5), most=Unbounded.UNBOUNDED, edges=Edges.ALLOWED),))
@@ -2625,7 +2629,7 @@ add_rows("st.6.5-2", "ach.control-more-than-2-cargo-longer-than-momentary")
 
 # G404 Don't hoard opposing CARGO
 RESTRICTED = state("ach.cargo-access-restricted", "CARGO the ROBOT restricts access to", (G404,), Actor.PIECE,
-                   involves=(CARGO,))
+                   involves=(CARGO,), term=Blank.NOT_STATED)
 LIMIT_G404 = limit("limit.g404", "Don't hoard opposing CARGO", (G404,), opponent(RESTRICTED), Measure.COUNT,
                    most=Count(3), per=(Per.EACH_ROBOT,), when=(BEFORE_FINAL30,), conditions=(in_state(A, PIN, False),),
                    costs=(tier(give(FOUL)), tier(give(TECH, Every(interval=Duration(5))), combine=Combine.ADD)))
@@ -3476,7 +3480,7 @@ ST += [
 
 # ---- 9.1 General ROBOT design
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets ...)",
-                        (R101, R102))
+                        (R101, R102), term=Blank.NOT_STATED)
 MINOR_PROTRUSION_SIZE = dim("dim.minor-protrusion", "no greater than ¼ in.", (R101,), MINOR_PROTRUSION,
                             Measure.EXTENSION, Band(nominal=NS, least=NS, most=Length(Fraction(1, 4), "in"),
                                                     exactness=Exactness.EXACT), own(FRAME_PERIMETER))

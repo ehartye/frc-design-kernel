@@ -461,7 +461,7 @@ GATE = thing("thing.gate", "gate in the guardrail", (S5_1,), MS, SH, Count(4), (
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_1, S5_6), FS, EA, part_of=(FIELD,),
                       term="ALLIANCE WALL")
 WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (S5_2,), F.FEATURE, EA,
-                  part_of=(ALLIANCE_WALL,))
+                  part_of=(ALLIANCE_WALL,), term=Blank.NOT_STATED)
 AMP = thing("thing.amp", "AMP", (S5_1, S5_3), FS, EA, part_of=(FIELD,), term="AMP")
 SPEAKER = thing("thing.speaker", "SPEAKER", (S5_1, S5_6_1), FS, EA, part_of=(FIELD,), term="SPEAKER")
 SOURCE = thing("thing.source", "SOURCE", (S5_1, S5_4), FS, EA, part_of=(FIELD,), term="SOURCE")
@@ -498,7 +498,7 @@ CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2,), MK, SH, part_of
 COACH_LINE = thing("thing.coach-line", "COACH LINE", (S5_2,), MK, EA, part_of=(ALLIANCE_AREA,), term="COACH LINE")
 STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2,), MK, EA, term="STARTING LINE")
 STARTING_LINE_EDGE = thing("thing.starting-line-near-edge", "near edge of the STARTING LINE tape", (S5_2,), F.FEATURE, EA,
-                           part_of=(STARTING_LINE,))
+                           part_of=(STARTING_LINE,), term=Blank.NOT_STATED)
 WING_LINE = thing("thing.wing-line", "ALLIANCE colored line that spans the width of the FIELD", (S5_2,), MK, EA,
                   part_of=(FIELD,), term=Blank.NOT_STATED)
 SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER", (S5_2, FIG6_2), MK, EA, Count(3),
@@ -546,7 +546,7 @@ SOURCE_OPENING = thing("thing.source-opening", "opening in the SOURCE wall", (S5
                        term=Blank.NOT_STATED)
 CHUTE = thing("thing.chute", "CHUTE", (S5_4,), FS, EA, part_of=(SOURCE,), term="CHUTE")
 CHUTE_TOP = thing("thing.chute-source-area-opening", "bottom edge of the CHUTE's SOURCE AREA opening", (S5_4,),
-                  F.FEATURE, EA, part_of=(CHUTE,))
+                  F.FEATURE, EA, part_of=(CHUTE,), term=Blank.NOT_STATED)
 S("st.5.3-1", "5.3", qt("5.3", "An AMP is a structure used by ROBOTS to pass NOTES to the ALLIANCE AREA.", "There is 1 AMP per ALLIANCE."),
   "IS", AMP, "is", rows=[AMP])
 S("st.5.3-2", "5.3", qt("5.3", "Each AMP has a vertical pocket that is 3⅞ in. deep", "from the closest ALLIANCE WALL."),
@@ -573,7 +573,7 @@ POS = (("left", "STAGE Left"), ("right", "STAGE Right"), ("center", "Center STAG
 # manual's MICROPHONE names them all, so no single row owns it).
 CHAIN = {k: thing(f"thing.chain-{k}", f"{n} chain", (S5_5, FIG5_9), MS, EA, part_of=(STAGE,), term=Blank.NOT_STATED)
          for k, n in POS}
-CHAINS = group("thing.chains", "STAGE chains", (S5_5,), tuple(CHAIN.values()), EA)
+CHAINS = group("thing.chains", "STAGE chains", (S5_5,), tuple(CHAIN.values()), EA, term=Blank.NOT_STATED)
 FACE = {k: thing(f"thing.core-face-{k}", f"{n} chain-facing core surface and nearest flap", (S5_5, S6_5_2), FS, EA,
                  part_of=(CORE,), term=Blank.NOT_STATED) for k, n in POS}
 MIC = {k: thing(f"thing.microphone-{k}", f"MICROPHONE above the {n} TRAP", (S5_5,), FS, EA, part_of=(CORE,),
@@ -643,11 +643,11 @@ S("st.5.6.2-3", "5.6.2", qt("5.6.2", "1 Autonomous Stop (A-Stop) button: located
 APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,), term=Blank.NOT_STATED)
          for k, n, ids, c, w in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL), ("speaker", "SPEAKER", "3, 4, 7, 8", 2, ALLIANCE_WALL),
                                  ("amp", "AMP", "5, 6", 1, AMP), ("stage", "STAGE", "11-16", 3, CORE))}
-APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA)
+APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA, term=Blank.NOT_STATED)
 SOURCE_CENTER = thing("thing.source-vertical-center", "vertical center of the SOURCE", (S5_8,), F.FEATURE, EA,
-                      part_of=(SOURCE,))
+                      part_of=(SOURCE,), term=Blank.NOT_STATED)
 SPEAKER_CENTER = thing("thing.speaker-vertical-center", "vertical center of the SPEAKER ALLIANCE WALL plastic", (S5_8,),
-                       F.FEATURE, EA, part_of=(ALLIANCE_WALL,))
+                       F.FEATURE, EA, part_of=(ALLIANCE_WALL,), term=Blank.NOT_STATED)
 S("st.5.8-1", "5.8", qt("5.8", "AprilTags are 8⅛ in. (~20 cm) square targets", "positioned as shown in Figure 5-19."), "IS",
   APRILTAGS, "is", rows=[APRILTAGS, *APRIL.values(), "dim.apriltag-width"])
 S("st.5.8-2", "5.8", qt("5.8", "All markers are from the 36h11 tag family, IDs 1-16.", "they are repaired with gaffers tape."),
@@ -758,8 +758,10 @@ HIGH_NOTE = Piece(id="piece.high-note", label="HIGH NOTE", sources=(S5_7,), shap
 # HIGH NOTE's too, written once. The edges the diameters are measured on are an edge of either kind (part_of both,
 # copy by copy), and the thickness is of the GAME PIECE ("a NOTE or a HIGH NOTE", glossary), a GROUPING of the two.
 # The weight is the NOTE's only: the HIGH NOTE's tape may change it.
-NOTE_INNER = thing("thing.note-inside", "NOTE inside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE))
-NOTE_OUTER = thing("thing.note-outside", "NOTE outside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE))
+NOTE_INNER = thing("thing.note-inside", "NOTE inside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE),
+                   term=Blank.NOT_STATED)
+NOTE_OUTER = thing("thing.note-outside", "NOTE outside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE),
+                   term=Blank.NOT_STATED)
 NOTE_KINDS = thing("thing.game-piece", "NOTE or HIGH NOTE", (S5_7,), F.GROUPING, SH, Blank.NOT_APPLICABLE,
                    members=(NOTE, HIGH_NOTE), term="GAME PIECE")
 GAME_PIECES = (NOTE, anyc(HIGH_NOTE))
@@ -821,7 +823,7 @@ P = F.PERSON
 COACH = thing("thing.coach", "COACH", (T6_1,), P, ET)
 TECHNICIAN = thing("thing.technician", "TECHNICIAN", (T6_1,), P, ET)
 DRIVER = thing("thing.driver", "DRIVER", (T6_1,), P, ET, Blank.NOT_APPLICABLE)
-HUMAN_PLAYER = thing("thing.human-player", "HUMAN PLAYER", (T6_1,), P, ET, Blank.NOT_APPLICABLE)
+HUMAN_PLAYER = thing("thing.human-player", "HUMAN PLAYER", (T6_1,), P, ET, Blank.NOT_APPLICABLE, term="HUMAN PLAYER")
 DRIVERS_AND_HPS = group("thing.drivers-and-human-players", "DRIVERS and HUMAN PLAYERS", (T6_1,), (DRIVER, HUMAN_PLAYER), ET)
 DRIVE_TEAM = group("thing.drive-team", "DRIVE TEAM member", (S6_2, T6_1), (COACH, TECHNICIAN, DRIVER, HUMAN_PLAYER), ET)
 OTHER_MEMBER = thing("thing.other-team-member", "team member not on the DRIVE TEAM", (G103,), P, ET,
@@ -865,11 +867,11 @@ G_BUMPER, G_FRAME, G_BUMPER_ZONE = gloss("BUMPER"), gloss("FRAME PERIMETER"), gl
 # READING (amended): roles: BUMPERS (term: the glossary prints BUMPER) and PERIMETER (the FRAME PERIMETER).
 BUMPERS = part("thing.bumpers", "BUMPERS", (S8, G_BUMPER), (ROBOT,), Count(1), term="BUMPER", roles=(PartRole.BUMPERS,))
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets)",
-                        (R101, R102), (ROBOT,))
+                        (R101, R102), (ROBOT,), term=Blank.NOT_STATED)
 FRAME = part("thing.frame-perimeter", "FRAME PERIMETER", (G_FRAME, R101), (ROBOT,), Count(1), leaves_out=(MINOR_PROTRUSION,),
              term="FRAME PERIMETER", roles=(PartRole.PERIMETER,))
 ROBOT_LESS_BUMPERS = part("thing.robot-less-bumpers", "ROBOT, BUMPERS excluded", (R101, S6_5_2), (ROBOT,), Count(1),
-                          leaves_out=(BUMPERS,))
+                          leaves_out=(BUMPERS,), term=Blank.NOT_STATED)
 BUMPER_ZONE = zone("zone.bumper-zone", "BUMPER ZONE", (G_BUMPER_ZONE, R402), Belonging.EACH_ROBOT, top=inch(Fraction(15, 2)),
                    tape=Blank.NOT_APPLICABLE, term="BUMPER ZONE")
 FRAME_PROJECTION = zone("zone.frame-perimeter-projection", "vertical projection of the FRAME PERIMETER", (R102, G417),
@@ -986,11 +988,13 @@ AMP_SIZES = (AMP_TIME,
              dim("dim.amplified-extension", "3-second extension on the end of the nominal AMPLIFICATION time", (S6_5_3,),
                  AMPLIFIED, Measure.GRACE, band(Duration(3), most=Duration(3), exactness=Exactness.EXACT), AMP_TIME))
 AMPLIFY = ach("ach.amplify", "AMP button pressed (AMPLIFY)", (S6_5_3,), Actor.ALLIANCE,
-              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(AMP_BUTTON),)))
+              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(AMP_BUTTON),)), term=Blank.NOT_STATED)
 COOP_PRESS = ach("ach.coopertition-press", "NOTE used for Coopertition (Coopertition button pressed)", (S6_5_5,),
-                 Actor.ALLIANCE, obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(COOP_BUTTON),), when=(COOP_WINDOW,)))
+                 Actor.ALLIANCE, obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(COOP_BUTTON),), when=(COOP_WINDOW,)),
+                 term=Blank.NOT_STATED)
 BANKED = ach("ach.amp-note-banked", "AMP NOTE toward AMPLIFICATION or Coopertition", (S6_5_3,), Actor.ALLIANCE,
-             obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP)), conditions=(instate(AMPLIFIED, False),)))
+             obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP)), conditions=(instate(AMPLIFIED, False),)),
+             term=Blank.NOT_STATED)
 BANK = Store(id="store.amp-bank", label="NOTES banked toward AMPLIFICATION or Coopertition", sources=(S6_5_3, S6_5_5),
              holder=Actor.ALLIANCE, fills=(BANKED,), most=Count(2),
              used_by=(Use(achievement=AMPLIFY, count=Count(2)), Use(achievement=COOP_PRESS, count=Count(1))))
@@ -1056,10 +1060,10 @@ A_MELODY = award("award.melody", "MELODY", MELODY, RankingPoints(1), (), STAGE_C
                  term="MELODY", credit_event=Blank.NOT_APPLICABLE)
 STAGE10 = ach("ach.ensemble-stage-points", "at least 10 STAGE points", (T6_2, S6_5_6), Actor.ALLIANCE, PointsAtLeast(
     sums=(A_PARK, A_ONSTAGE, A_SPOTLIT, A_HARMONY, A_TRAP), at_least=Points(10), instead=(
-        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)))
+        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)), term=Blank.NOT_STATED)
 TWO_ON = ach("ach.ensemble-onstage-robots", "at least 2 ONSTAGE ROBOTS", (T6_2, S6_5_6), Actor.ALLIANCE, CountAtLeast(
     counts=(A_ONSTAGE, A_SPOTLIT), at_least=Count(2), whose=Whose.OWN, instead=(
-        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)))
+        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)), term=Blank.NOT_STATED)
 ENSEMBLE = ach("ach.ensemble", "ENSEMBLE", (T6_2, gloss("ENSEMBLE")), Actor.ALLIANCE,
                CountAtLeast(counts=(STAGE10, TWO_ON), at_least=Count(2), whose=Whose.OWN), term="ENSEMBLE")
 A_ENSEMBLE = award("award.ensemble", "ENSEMBLE", ENSEMBLE, RankingPoints(1), (), STAGE_CHECK, QUAL,
@@ -1412,7 +1416,8 @@ FIELD_VOLUME = zone("zone.field", "the FIELD (the volume above the carpeted area
                     term="FIELD")
 TEAM_ITEM = thing("thing.team-provided-item", "team-provided item (equipment)", (G303,), F.TEAM_EQUIPMENT, ET, Blank.NOT_APPLICABLE)
 FULLY_SOLELY = ach("ach.note-fully-supported-by-robot", "NOTE fully and solely supported by the ROBOT", (G303, S6_3_4),
-                   Actor.PIECE, obs(involves=(NOTE,), conditions=(touches(NOTE, (ROBOT,), support=Support.ALL),)))
+                   Actor.PIECE, obs(involves=(NOTE,), conditions=(touches(NOTE, (ROBOT,), support=Support.ALL),)),
+                   term=Blank.NOT_STATED)
 G303_COST = (tier(give(PEN_HELD), at=(Stage.MATCH_START,)),
              tier(give(PEN_DISABLED), if_any=(Trigger.NOT_QUICK_FIX,), at=(Stage.MATCH_START,)))
 V_G303 = ("STATED", "Violation: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If it is not a quick remedy, DISABLED")
@@ -1509,7 +1514,7 @@ S("st.g402-1", "G402", qt("G402", "In AUTO, a DRIVE TEAM member may not directly
 CONTROLLED_T = ach("ach.note-controlled-transitively", "NOTE in CONTROL of the ROBOT, directly or transitively", (G403, G409),
                    Actor.PIECE, obs(involves=(NOTE,), conditions=(AnyOf(cases=(
                        touches(NOTE, (ROBOT,), support=Support.ALL, via=(NOTE, anyc(HIGH_NOTE))),
-                       instate(STUCK), instate(HERDED), instate(CONTROLLED))),)))
+                       instate(STUCK), instate(HERDED), instate(CONTROLLED))),)), term=Blank.NOT_STATED)
 LIM_G403 = limit("limit.g403", "CONTROL of at most 1 NOTE in AUTO", (G403, S7_4_1), CONTROLLED_T, Measure.COUNT, most=Count(1),
                  per=(Per.EACH_ROBOT,), when=AUTO_ONLY, consequences=(tier(give(PEN_TECH, Times.PER_ITEM_OVER_LIMIT)),))
 S("st.g403-1", "G403", qt("G403", "In AUTO, a ROBOT may not CONTROL more than 1 NOTE at a time, either directly or transitively through other objects."),
@@ -1613,7 +1618,8 @@ S("st.g408-4", "G408", qt("G408", "If a ROBOT scores a HIGH NOTE on a MICROPHONE
 # READING: G408's three effects are each forbidden alone ("leave ..., score ..., or enter"): one row each.
 
 LEAVING_SZ = ach("ach.leaving-source-zone", "leaving its SOURCE ZONE", (G409,), Actor.ROBOT,
-                 obs(Nature.EVENT, conditions=(inzone(ROBOT, ZoneTest.PARTLY_IN, (own(SOURCE_ZONE),)),)))
+                 obs(Nature.EVENT, conditions=(inzone(ROBOT, ZoneTest.PARTLY_IN, (own(SOURCE_ZONE),)),)),
+                 term=Blank.NOT_STATED)
 CONTROLS_2 = ach("ach.controls-2-or-more-notes", "CONTROL of 2 or more NOTES", (G409,), Actor.ROBOT, obs(conditions=(
     measured(CONTROLLED_T, Measure.COUNT, least=Count(2), per=(Per.EACH_ROBOT,)),)))
 CONTROLS_3 = ach("ach.controls-3-or-more-notes", "simultaneous CONTROL of 3 or more NOTES", (G409,), Actor.ROBOT, obs(conditions=(

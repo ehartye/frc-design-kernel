@@ -388,7 +388,7 @@ HSL = thing("thing.human-starting-line", "HUMAN STARTING LINE", (S52,), ThingKin
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S56,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
                       Count(1), (), term="ALLIANCE WALL")
 WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (S52,), ThingKind.FEATURE,
-                  Belonging.EACH_ALLIANCE, Count(1), (ALLIANCE_WALL,))
+                  Belonging.EACH_ALLIANCE, Count(1), (ALLIANCE_WALL,), term=Blank.NOT_STATED)
 REEF = thing("thing.reef", "REEF", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,),
              term="REEF")
 ZONE_DIMS = (
@@ -439,9 +439,9 @@ REEF_BASE = thing("thing.reef-base", "REEF base", (S53,), ThingKind.FIXED_STRUCT
 BRANCH = {lv: thing(f"thing.branch-l{lv}", f"L{lv} BRANCH", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
                     Count(12), (PIPE,), term=f"L{lv} BRANCH") for lv in (2, 3, 4)}
 BRANCH_TOP = {lv: thing(f"thing.branch-l{lv}-top", f"highest point of an L{lv} BRANCH", (S53,), ThingKind.FEATURE,
-                        Belonging.EACH_ALLIANCE, Count(12), (BRANCH[lv],)) for lv in (2, 3, 4)}
+                        Belonging.EACH_ALLIANCE, Count(12), (BRANCH[lv],), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
 TROUGH_EDGE = thing("thing.trough-front-edge", "front edge of the trough", (S53,), ThingKind.FEATURE,
-                    Belonging.EACH_ALLIANCE, Count(1), (TROUGH,))
+                    Belonging.EACH_ALLIANCE, Count(1), (TROUGH,), term=Blank.NOT_STATED)
 REEF_DIMS = (
     dim("dim.reef-size", "REEF", (S53,), REEF, Measure.WIDTH, nominal=ft(5, Fraction(11, 2))),
     dim("dim.reef-from-wall", "REEF from the ALLIANCE WALL", (S53,), REEF, Measure.DISTANCE, nominal=ft(12),
@@ -498,7 +498,8 @@ ANCHOR = thing("thing.anchor", "ANCHOR", (S541,), ThingKind.MOVING_STRUCTURE, Be
                term="ANCHOR")
 NET = thing("thing.net", "NET", (S542, S54), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (BARGE,),
             term="NET")
-NET_LOW = thing("thing.net-lowest-point", "lowest point of the NET", (S542,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Count(1), (NET,))
+NET_LOW = thing("thing.net-lowest-point", "lowest point of the NET", (S542,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Count(1), (NET,),
+                term=Blank.NOT_STATED)
 ABOVE_NET = Zone(id="zone.above-net", label="above the NET and within its perimeter", sources=(S542,),
                  form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NA, part_of=(NET,),
                     term=Blank.NOT_STATED)
@@ -546,7 +547,7 @@ S("st.5.4.2-2", "5.4.2", "It is suspended from the top of the BARGE such that it
 PROCESSOR = thing("thing.processor", "PROCESSOR", (S55,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,),
                   term="PROCESSOR")
 PROC_OPENING = thing("thing.processor-opening", "PROCESSOR opening", (S55,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
-                     Count(1), (PROCESSOR,))
+                     Count(1), (PROCESSOR,), term=Blank.NOT_STATED)
 PROC_HOLDER = thing("thing.processor-algae-holder", "ALGAE holder on top of the PROCESSOR", (S55, R("G435")),
                     ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (PROCESSOR,), term=Blank.NOT_STATED)
 PROC_RAMP_END = thing("thing.processor-exit-ramp-end", "end of the PROCESSOR exit ramp", (R("G435"),), ThingKind.FIXED_STRUCTURE,
@@ -603,7 +604,7 @@ S("st.5.6.1-6", "5.6.1", "1 team sign: located at the top of each DRIVER STATION
 CORAL_STATION = thing("thing.coral-station", "CORAL STATION", (S562,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(2), (),
                       term="CORAL STATION")
 CS_OPENING = thing("thing.coral-station-opening", "CORAL STATION opening", (S562,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
-                   Count(2), (CORAL_STATION,))
+                   Count(2), (CORAL_STATION,), term=Blank.NOT_STATED)
 CHUTE = Zone(id="zone.chute", label="CHUTE", sources=(S562,), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE,
              copies=Count(2), top=NS, tape=NA, part_of=(), term="CHUTE")
 CS_DIMS = (
@@ -660,7 +661,8 @@ TAGS = {k: thing(f"thing.apriltag-{k}", f"{k} AprilTag", (S58,), ThingKind.SENSI
 TAG_PANEL = {k: thing(f"thing.apriltag-{k}-panel", f"{k} AprilTag panel", (S58,), ThingKind.FIXED_STRUCTURE,
                       Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
              for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
-TAG_GROUP = thing("thing.apriltag", "AprilTag", (S58,), ThingKind.GROUPING, Belonging.SHARED, NA, (), members=tuple(TAGS.values()))
+TAG_GROUP = thing("thing.apriltag", "AprilTag", (S58,), ThingKind.GROUPING, Belonging.SHARED, NA, (), members=tuple(TAGS.values()),
+                  term=Blank.NOT_STATED)
 TAG_DIMS = (
     dim("dim.apriltag-size", "AprilTag", (S58,), TAG_GROUP, Measure.WIDTH, nominal=inch(Fraction(65, 8))),
     dim("dim.apriltag-panel-coral-station", "CORAL STATION tag panel bottom", (S58,), TAG_PANEL["coral-station"],
@@ -712,15 +714,16 @@ S("st.gloss-perimeter", "Glossary ROBOT PERIMETER", GLOSS["ROBOT PERIMETER"]["qu
   rows=ids(PERIMETER))
 
 T61, T61T = table_source("Table 6-1")
-DRIVER = thing("thing.driver", "DRIVER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM)
-HP = thing("thing.human-player", "HUMAN PLAYER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM)
+DRIVER = thing("thing.driver", "DRIVER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM, term="DRIVER")
+HP = thing("thing.human-player", "HUMAN PLAYER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM, term="HUMAN PLAYER")
 COACH = thing("thing.coach", "COACH", (T61,), ThingKind.PERSON, Belonging.EACH_TEAM, Count(1))
 TECH = thing("thing.technician", "TECHNICIAN", (T61,), ThingKind.PERSON, Belonging.EACH_TEAM, Count(1))
 DRIVE_TEAM = thing("thing.drive-team", "DRIVE TEAM", (S62,), ThingKind.GROUPING, Belonging.EACH_TEAM, NA, (),
                    members=(DRIVER, HP, COACH, TECH))
 STUDENT_ROLES = thing("thing.drivers-and-human-players", "DRIVERS and HUMAN PLAYERS", (T61,), ThingKind.GROUPING,
                       Belonging.EACH_TEAM, NA, (), members=(DRIVER, HP))
-FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (gloss("FIELD STAFF"),), ThingKind.PERSON, Belonging.SHARED)
+FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (gloss("FIELD STAFF"),), ThingKind.PERSON, Belonging.SHARED,
+                    term="FIELD STAFF")
 OC = thing("thing.operator-console", "OPERATOR CONSOLE", (gloss("OPERATOR CONSOLE"),), ThingKind.TEAM_EQUIPMENT,
            Belonging.EACH_TEAM, Count(1), term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
 DT_LIMITS = (
@@ -1042,19 +1045,20 @@ LEFT_PLAYING = state("ach.leave-not-bypassed", "LEAVE and not BYPASSED", (T62,),
                      conditions=(ins(LEAVE), ins(BYPASSED, False)))
 ALL_LEFT = Achievement(id="ach.all-playing-robots-leave", label="all non-BYPASSED ROBOTS LEAVE", sources=(T62,),
                        actor=Actor.ALLIANCE, test=CountAtLeast(counts=(LEFT_PLAYING, BYPASSED), at_least=Count(3),
-                                                              whose=Whose.OWN))
+                                                              whose=Whose.OWN), term=Blank.NOT_STATED)
 CORAL_IN_AUTO = state("ach.coral-scored-in-auto", "CORAL scored in AUTO", (T62, S651), Actor.ALLIANCE,
                       decided_at=Instant(18), conditions=(AnyOf(cases=tuple(ins(SCORED[lv]) for lv in (1, 2, 3, 4))),))
 AUTO_CORAL_1 = Achievement(id="ach.auto-coral-1", label="at least 1 CORAL scored in AUTO", sources=(T62,),
                            actor=Actor.ALLIANCE, test=CountAtLeast(counts=(CORAL_IN_AUTO,), at_least=Count(1),
-                                                                  whose=Whose.OWN))
+                                                                  whose=Whose.OWN), term=Blank.NOT_STATED)
 AUTO_RP = Achievement(id="ach.auto-rp", label="AUTO RP", sources=(T62,), actor=Actor.ALLIANCE,
                       test=CountAtLeast(counts=(ALL_LEFT, AUTO_CORAL_1), at_least=Count(2), whose=Whose.OWN),
                          term="AUTO RP")
 LEVEL_7 = Achievement(id="ach.coral-level-7", label="7 CORAL scored on a level", sources=(T62,), actor=Actor.ALLIANCE,
                       test=CountAtLeast(counts=tuple(SCORED[lv] for lv in (1, 2, 3, 4)), at_least=Count(7),
                                         whose=Whose.OWN, each=True, instead=(
-                                            OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)))
+                                            OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)),
+                         term=Blank.NOT_STATED)
 CORAL_RP = Achievement(id="ach.coral-rp", label="CORAL RP", sources=(T62, S653), actor=Actor.ALLIANCE,
                        test=CountAtLeast(counts=(LEVEL_7,), at_least=Count(4), whose=Whose.OWN, instead=(
                            OtherThreshold(at_least=Count(3), if_reached=(COOP,), events=()),
@@ -1144,7 +1148,7 @@ WARN_THEN_YELLOW = (tier(give(VERBAL, whom=Whom.VIOLATING_ALLIANCE)),
 # READING: "VERBAL WARNING. YELLOW CARD if subsequent violations during the event": the card named alone replaces
 # the warning (a cost of the same kind, a warning); subsequent at the event = LATER_OFFENSE (`patterns subsequent`).
 ARENA = thing("thing.arena", "ARENA elements", (S5, R("G103")), ThingKind.GROUPING, Belonging.SHARED, NA, (),
-              members=(FIELD, ALLIANCE_WALL, CORAL_STATION, PROC_AREA, ALLIANCE_AREA))
+              members=(FIELD, ALLIANCE_WALL, CORAL_STATION, PROC_AREA, ALLIANCE_AREA), term="ARENA")
 ARENA_DEFORMED = state("ach.arena-element-deformed", "ARENA element that does not return to its original shape",
                        (R("G103"),), Actor.ELEMENT, involves=(ARENA,), nature=Nature.EVENT)
 ARENA_DAMAGED = state("ach.arena-element-damaged", "ARENA element damaged", (R("G103"),), Actor.ELEMENT,
@@ -1342,15 +1346,16 @@ _g303c = ("STATED", "Violation: If fix is a quick remedy, the MATCH won’t star
 ROBOT_HAZARD = state("ach.robot-hazard", "ROBOT posing a hazard to humans, FIELD elements, or other ROBOTS", (R("G303"),),
                      Actor.ROBOT)
 STARTING_CONFIG = state("ach.starting-configuration", "in its STARTING CONFIGURATION", (R("G303"), gloss("STARTING CONFIGURATION")),
-                        Actor.ROBOT, decided_at=Instant(0))
+                        Actor.ROBOT, decided_at=Instant(0), term="STARTING CONFIGURATION")
 TEAM_ITEM = thing("thing.team-item", "team-provided item", (R("G303"),), ThingKind.TEAM_EQUIPMENT,
                   Belonging.EACH_TEAM)
 TEAM_ITEM_ON_FIELD = state("ach.team-item-on-field", "team-provided item left on the FIELD", (R("G303"),), Actor.PART,
                            involves=(TEAM_ITEM,), conditions=(inzone(A, TEAM_ITEM, ZoneTest.NOT_ENTIRELY_IN, OUTSIDE),))
 CORAL_HELD = state("ach.coral-fully-supported", "CORAL fully and solely supported by that ROBOT", (R("G303"), S6341),
-                   Actor.PIECE, involves=(CORAL,), conditions=(touch(A, CORAL, (ROBOT,), support=Support.ALL),))
+                   Actor.PIECE, involves=(CORAL,), conditions=(touch(A, CORAL, (ROBOT,), support=Support.ALL),),
+                   term=Blank.NOT_STATED)
 ROBOT_LESS_BUMPERS = part("thing.robot-less-bumpers", "ROBOT, BUMPERS excluded", (R("R101"),), (ROBOT,),
-                          Count(1), leaves_out=(BUMPERS,))
+                          Count(1), leaves_out=(BUMPERS,), term=Blank.NOT_STATED)
 G303 = {
     "a": req("req.g303-a", "MATCH start: no hazard to humans, FIELD elements, or other ROBOTS", (R("G303"),), ROBOT,
              Must.MUST_NOT, demands=(ins(ROBOT_HAZARD),), when=(Stage.MATCH_START,), cost=G303_COST),
@@ -1590,11 +1595,12 @@ S("st.g408-4", "G408", "SCORING ELEMENTS are expected to undergo a reasonable am
   "IS", "ach.scoring-element-damaged", "what damage is (judged)", rows=ids(SE_DAMAGED))
 
 CORAL_CONTROLLED = state("ach.coral-controlled", "CORAL the ROBOT CONTROLS", (R("G409"),), Actor.PIECE, involves=(CORAL,),
-                         conditions=(ins(CONTROLLED),))
+                         conditions=(ins(CONTROLLED),), term=Blank.NOT_STATED)
 ALGAE_CONTROLLED = state("ach.algae-controlled", "ALGAE the ROBOT CONTROLS", (R("G409"),), Actor.PIECE, involves=(ALGAE,),
-                         conditions=(ins(CONTROLLED),))
+                         conditions=(ins(CONTROLLED),), term=Blank.NOT_STATED)
 PUSHING_L1 = state("ach.scored-l1-coral-pushed", "scored CORAL on level 1 pushed while attempting to score other CORAL",
-                   (R("G409"),), Actor.PIECE, involves=(CORAL,), conditions=(ins(CORAL_ON_TROUGH), touch(A, CORAL, (ROBOT,))))
+                   (R("G409"),), Actor.PIECE, involves=(CORAL,), conditions=(ins(CORAL_ON_TROUGH), touch(A, CORAL, (ROBOT,))),
+                   term=Blank.NOT_STATED)
 _g409 = (tier(Sanction(penalty=MINOR, times=Times.PER_ITEM_OVER_LIMIT, whom=Whom.VIOLATING_ROBOT)),
          tier(give(YELLOW), if_any=(Trigger.OTHER_STATED,), stated="excessive", combine=Combine.ADD))
 G409 = (limit("limit.g409-coral", "CONTROL more than 1 CORAL", (R("G409"),), CORAL_CONTROLLED, Measure.COUNT, most=Count(1),
@@ -1890,7 +1896,7 @@ S("st.g421-1", "G421", "No more than 1 ROBOT may be on the opponent’s side of 
 # ---------------------------------------------------------------- 7.4.4 Opponent Interaction (G422-G428)
 S744 = section("7.4.4", 70, "Note, G422, G423, G424 are mutually exclusive. A single ROBOT to ROBOT interaction which violates more than 1 of these rules results in the most punitive penalty, and only the most punitive penalty, being assessed.")
 OUTSIDE_PARTS = part("thing.parts-outside-perimeter", "COMPONENTS outside the ROBOT PERIMETER, BUMPERS excluded", (R("G422"),),
-                     (ROBOT,), leaves_out=(BUMPERS,))
+                     (ROBOT,), leaves_out=(BUMPERS,), term=Blank.NOT_STATED)
 OUTSIDE_PARTS_DIM = dim("dim.parts-outside-perimeter", "beyond the ROBOT PERIMETER", (R("G422"),), OUTSIDE_PARTS,
                         Measure.EXTENSION, least=Length(0), exact=EXACT, reference=own(PERIMETER))
 G422 = req("req.g422", "initiating contact inside an opponent's ROBOT PERIMETER with a COMPONENT outside its own",
@@ -2267,7 +2273,7 @@ S("st.r618-holders", "R618", "Only 1 wire shall be connected to each terminal on
 # ---------------------------------------------------------------- 8.1 General ROBOT Design (R101-R105)
 INSP = (Stage.INSPECTION,)
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets ...)",
-                        (R("R101"), R("R102")), (ROBOT,))
+                        (R("R101"), R("R102")), (ROBOT,), term=Blank.NOT_STATED)
 PROTRUSION_DIM = dim("dim.minor-protrusion", "minor protrusions no greater than 1/4 in.", (R("R101"),), MINOR_PROTRUSION,
                      Measure.EXTENSION, most=inch(Fraction(1, 4)), exact=EXACT, reference=own(PERIMETER))
 PERIM_ARTICULATED = state("ach.perimeter-element-articulated", "ROBOT PERIMETER element that is articulated or not fixed",
@@ -2293,7 +2299,7 @@ S("st.r101-4", "R101", "To determine the ROBOT PERIMETER, wrap a piece of string
   "IS", "thing.robot-perimeter", "how it is found", object=["thing.robot-perimeter"], rows=ids(R101[0]))
 
 ROBOT_CORE = part("thing.robot-less-bumpers-and-protrusions", "ROBOT, BUMPERS and minor protrusions excluded", (R("R102"),),
-                  (ROBOT,), Count(1), leaves_out=(BUMPERS, MINOR_PROTRUSION))
+                  (ROBOT,), Count(1), leaves_out=(BUMPERS, MINOR_PROTRUSION), term=Blank.NOT_STATED)
 R102 = limit("limit.r102", "STARTING CONFIGURATION: no overhang beyond the ROBOT PERIMETER", (R("R102"),), ROBOT_CORE,
              Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),))
 G303_R102 = limit("limit.g303-g-overhang", "MATCH start: no overhang beyond the ROBOT PERIMETER", (R("G303"), R("R102")),
