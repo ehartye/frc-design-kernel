@@ -169,13 +169,51 @@ types; 305 fields on rows and values; 25 checks.
   its check); none of them credits by release, so no word does.
 - **A ceiling in each copy of a target** (`Cap.each_copy_of`, a Count): the log names the copy of each line
   (`Happened.copy`) and `score` keeps the most valuable occurrences per copy, noting what it cut.
+## The answers document
+
+`answers FILE --json` (`game_model.answers.answers(season)`) is every rules fact a design tool reads, so a caller
+never reads rows. Its form:
+
+- **Top:** `"format": "game_model answers"`, `"answers_version"` (the document's own version, apart from
+  MODEL_VERSION), `"model_version"`, `"identity"` (the release's name, or null for a season file or snapshot), and
+  one object per family: `season`, `clock`, `limits`, `scoring`, `supply`, `field`.
+- **Selection:** by part role (`plays`), measure and stage through the needed-facts list (`needed.py`), and by
+  row type and kind (a FIELD Thing, a PHASE, a MANUAL Document). No answers code names a row id.
+- **Values:** an amount is `{"q", "si", "num", "den", "base", "shown"}` (exact: si = num/den); a word its name; a
+  date ISO; Unbounded `{"unbounded": true}`; Blank.NOT_STATED `{"not_stated": reason}`; Blank.NOT_ENTERED
+  `{"missing": reason}`; Blank.NOT_APPLICABLE null. A needed fact with a NotStated row is `"not_stated"` with the
+  row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
+- **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of`, a whole less some parts
+  `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
+  `{"kind", "start", "end"}`, a kind of event its label (it has no term). A condition is `{its kind: its fields}`
+  with rows so named. Lists are in content order, so the order rows were written in never shows.
+- **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
+  `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
+- **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff); clock
+  (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
+  limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
+  `when`, conditions and exclusions; `mass`: every mass limit on a part role with what it leaves out, by role;
+  `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor
+  and kind, pieces, targets, credit periods, value, each_beyond, levels, credit event, threshold with its
+  alternatives by event; no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape,
+  firmness and sizes; supplies with total, preload and what they are shares of; routes; stores; HOLDS
+  capacities); field (the field's depth and width, field things and zones with copies, form, tape and sizes, and
+  the rules placing a robot at the start).
+
+`score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
+when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
+(`game_model.batch.score_logs`). A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
+is the rows with a format marker and the model version: not a release, read by `load`; releases and snapshots
+share one version rule, `serial.check_version`.
+
 ## Tools
 
-Write: `example`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
+Write: `example`, `snapshot`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
 table rows with their page, `<br>` entries and merged cells filled; the statement check reads the same text),
 `check` (25 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
 `release`, `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
-never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`.
+never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`,
+`answers`.
 Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
 by copy; by event), `cost`, `timeline` (one timed state through a worked case: the caller says which facts hold
 and who moved; the rows count).
