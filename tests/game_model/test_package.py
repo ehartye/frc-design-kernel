@@ -115,7 +115,7 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn("line 2", r.stderr)
 
-    def test_score_robot_and_release_from_files(self):  # in-process: the entry point is tested above
+    def test_score_robot_and_snapshot_from_files(self):  # in-process: the entry point is tested above
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "log.json"
             log.write_text(json.dumps({"level": "PLAYOFF", "alliances": [
@@ -137,10 +137,9 @@ class CommandLine(unittest.TestCase):
                         if "limit.wire-gauge" in x)
             self.assertIn("FAIL", line)
             self.assertIn("copy by copy", line)
-            out = run(["release", "example", "--name", "ex", "--number", "1", "--author", "a",
-                       "--approved-by", "b", "--out", d, "--issued", "2000-01-02"])
+            out = run(["snapshot", "example", "--out", str(Path(d) / "snapshot.json")])
             self.assertIn("wrote", out)
-            self.assertIn("ach.on-perch", run(["show", str(Path(d) / "ex@1.json"), "ach.on-perch"]))
+            self.assertIn("ach.on-perch", run(["show", str(Path(d) / "snapshot.json"), "ach.on-perch"]))
 
 
 if __name__ == "__main__":

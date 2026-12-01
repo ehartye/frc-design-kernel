@@ -37,8 +37,8 @@ class Season:
     """All rows of one season, indexed by id and by type."""
 
     def __init__(self, rows: list[Record]) -> None:
-        self.release = None
-        """The Release this season was read from, or None for a season file not yet released."""
+        self.name: str | None = None
+        """The installed season this was read from (`--season NAME`), or None for a season file or snapshot file."""
         self.settled: frozenset[str] = frozenset()
         """Ids of unresolved Disputes this copy is one reading of (game_model.readings): calculations use it."""
         self.unkept: list[Record] = []

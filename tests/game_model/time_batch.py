@@ -3,7 +3,7 @@ log, as a caller would run it (load, dispute readings built once, every log scor
 
     python tests/game_model/time_batch.py SEASON LOG [--copies 1000] [--budget 10]
 
-SEASON is a season file, snapshot or release; LOG one match log (JSON). A season file needs the season's PYTHONPATH,
+SEASON is a season file or snapshot; LOG one match log (JSON). A season file needs the season's PYTHONPATH,
 which the run passes on. Prints the time and exits 1 when it is over the budget or any line was not scored."""
 
 import argparse

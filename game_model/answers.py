@@ -48,11 +48,10 @@ def clock(s: Season) -> dict:
 
 
 def answers(season: Season) -> dict:
-    """The answers document for a season (a season file, a snapshot or a release): its format, its own version, the
-    model version, the season's identity and one section per family."""
-    release = season.release.name if season.release else None
+    """The answers document for a season (a season file, a snapshot, or an installed season): its format, its own
+    version, the model version, the season's identity and one section per family."""
     doc = {"format": "game_model answers", "answers_version": ANSWERS_VERSION, "model_version": MODEL_VERSION,
-           "identity": {"release": release}, "season": season_family(season), "clock": clock(season),
+           "identity": {"season": season.name}, "season": season_family(season), "clock": clock(season),
            "limits": limits(season), "scoring": scoring(season), "supply": supply(season), "field": field(season)}
     mark_unsettled(season, doc)
     return doc

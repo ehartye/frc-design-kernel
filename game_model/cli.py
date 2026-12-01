@@ -5,7 +5,6 @@ import json
 import sys
 import traceback
 from dataclasses import fields, replace
-from datetime import date
 from pathlib import Path
 
 from .answers import answers, answers_text
@@ -13,20 +12,19 @@ from .applies import applies_text
 from .batch import resolve_roles, robot_json, score_logs
 from .base import Record, Source
 from .comply import STATUSES, all_tiers, check_robot, cost, read_claims, times_named
-from .coverage import STATUS, read_manual, report, rule_texts
+from .coverage import STATUS, read_manual, report, rule_texts, unfinished
 from .explain import all_meanings, changed_meanings, explain_type, signatures, type_index
 from .guide import GUIDE
 from .manualtext import find_table, tables
 from .patterns import patterns_text
 from .quantities import Duration
 from .readings import each_reading
-from .release import ReleaseError, changes_since, make_release, raw_release, release_path
-from .serial import decode
+from .installed import NotInstalled, load_installed, names
 from .rules import Dispute, Gap, Limit, Requirement
 from .ceilings import Penalty
 from .score import LogError, read_log, score
 from .season import Season, load_season_file
-from .snapshots import read_json_season, write_snapshot
+from .snapshots import read_snapshot, write_snapshot
 from .timeline import fact_list, follow, read_timeline
 from .validate import CHECKS, NOTES, notes, validate
 from .vocab import Blank, Trigger
@@ -38,12 +36,24 @@ class Stop(Exception):
     """A user error to print without a traceback."""
 
 
+INSTALLED = "installed-season:"
+"""How `--season NAME` reaches `load` in place of FILE (run() puts it there)."""
+FILE_HELP = ("the season: a season file (.py), a snapshot (.json) or `example`; or, in its place, --season NAME, a "
+             "season installed with the kernel (`seasons` lists them)")
+
+
 def load(path: str) -> Season:
-    """A season from a season file (.py), a snapshot or release (.json), or the word 'example'."""
+    """A season from a season file (.py), a snapshot (.json), an installed season (`--season NAME`), or the word
+    'example'."""
+    if path.startswith(INSTALLED):
+        try:
+            return load_installed(path[len(INSTALLED):])
+        except (NotInstalled, ValueError) as e:
+            raise Stop(f"--season: {e}") from None
     p = EXAMPLE if path == "example" else Path(path)
     try:
         if p.suffix == ".json":
-            return read_json_season(p)
+            return read_snapshot(p)
         return load_season_file(p)
     except Exception as e:  # any error in a season file is the author's to fix: show where it is
         frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename) == p.resolve()]
@@ -89,10 +99,8 @@ def trace_row(season: Season, row: Record) -> str:
     if isinstance(row, Source):
         lines += [f"  cited by {r.id} ({type(r).__name__})" for r in season.citing(row)]
     lines += [f"  pointed at by {r.id}.{name}" for r, name in season.referrers(row.id) if name != "sources"]
-    if season.release:
-        lines.append(f"  release {season.release.name}")
-        lines += [f"  changed in this release: {c.kind.name} {c.field_name!r}" for c in season.release.changes
-                  if c.row == row.id]
+    if season.name:
+        lines.append(f"  installed season {season.name}")
     return "\n".join(lines)
 
 
@@ -300,18 +308,6 @@ def cmd_timeline(a) -> str:
         raise Stop(f"timeline: {e}") from None
 
 
-def cmd_release(a) -> str:
-    season = load(a.file)
-    listed = json.loads(Path(a.changes).read_text(encoding="utf-8")) if a.changes else []
-    try:
-        out = make_release(season, name=a.name, number=a.number, author=a.author, approved_by=a.approved_by,
-                           issued=date.fromisoformat(a.issued) if a.issued else date.today(), listed=listed,
-                           folder=a.out, manual_text=manual_text(a.manual), recut=a.recut)
-    except ReleaseError as e:
-        raise Stop(str(e)) from None
-    return f"wrote {out}"
-
-
 MEANINGS = Path(__file__).with_name("meanings.json")
 
 
@@ -331,26 +327,27 @@ def cmd_meanings(a) -> str:
                                                                + ", ".join(new) if new else ".")
 
 
-def cmd_changes(a) -> str:
-    try:
-        top = raw_release(a.release)["release"]
-        metas = [decode(raw_release(release_path(Path(a.release).parent, top["season"], n))["release"], "release",
-                        lambda *_: None) for n in range(a.since + 1, top["number"] + 1)]
-        items = changes_since(a.release, a.since)
-    except ReleaseError as e:
-        raise Stop(str(e)) from None
-    heads = [f"{m.name}: {m.summary}" for m in metas]
-    return "\n".join(heads + [f"{rel}: {c.kind.name} {c.row} {c.field_name!r} before {was} after {now} "
-                              f"(sources {', '.join(c.sources)})" for rel, c, was, now in items])
-
-
 def cmd_answers(a) -> str:
     doc = answers(load(a.file))
     return json.dumps(doc, indent=1, ensure_ascii=False) if a.json else answers_text(doc)
 
 
 def cmd_snapshot(a) -> str:
-    return f"wrote {write_snapshot(load(a.file), a.out)} (UTF-8, LF)"
+    """Write the season's snapshot, the kernel's season data: only from a season `check` passes, with every source
+    entered (and, with --manual, every numbered rule of the manual)."""
+    season = load(a.file)
+    problems = [str(p) for p in validate(season)]
+    problems += [f"{s.key}: {s.status}" for s in unfinished(report(season, manual_text(a.manual)))]
+    if problems:
+        raise Stop("snapshot refused; the season is not clean (`check`, `todo`):\n  " + "\n  ".join(problems))
+    return f"wrote {write_snapshot(season, a.out)} (UTF-8, LF)"
+
+
+def cmd_seasons(a) -> str:
+    try:
+        return "\n".join(names())
+    except NotInstalled as e:
+        raise Stop(str(e)) from None
 
 
 def parser() -> argparse.ArgumentParser:
@@ -366,7 +363,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("patterns", help="manual phrasings and where they go").add_argument("words", nargs="*")
     for name, h in (("check", "run every check"), ("list", "list rows")):
         s = sub.add_parser(name, help=h)
-        s.add_argument("file")
+        s.add_argument("file", help=FILE_HELP)
         if name == "list":
             s.add_argument("--type")
     s = sub.add_parser("quotes", help="every numbered rule's words and PDF page from the converted manual "
@@ -377,31 +374,34 @@ def parser() -> argparse.ArgumentParser:
                                      "at <br>), values with merged cells filled in, and its exact quote")
     s.add_argument("manual"), s.add_argument("name", nargs="?"), s.add_argument("--out", help="write JSON, UTF-8")
     s = sub.add_parser("todo", help="sources not yet entered")
-    s.add_argument("file"), s.add_argument("--manual"), s.add_argument("--all", action="store_true")
+    s.add_argument("file", help=FILE_HELP), s.add_argument("--manual"), s.add_argument("--all", action="store_true")
     for name in ("show", "trace"):
         s = sub.add_parser(name, help=f"{name} one row")
-        s.add_argument("file"), s.add_argument("id")
+        s.add_argument("file", help=FILE_HELP), s.add_argument("id")
     s = sub.add_parser("applies", help="every rule bearing on a thing, zone or piece, sorted by how")
-    s.add_argument("file"), s.add_argument("id")
+    s.add_argument("file", help=FILE_HELP), s.add_argument("id")
     s = sub.add_parser("find", help="search rows")
-    s.add_argument("file"), s.add_argument("words", nargs="+"), s.add_argument("--type")
+    s.add_argument("file", help=FILE_HELP), s.add_argument("words", nargs="+"), s.add_argument("--type")
     s = sub.add_parser("score", help="score a match log, or many: a .jsonl file holds one log per line, all scored "
                                       "in one process with the season and its dispute readings built once")
-    s.add_argument("file"), s.add_argument("log"), s.add_argument("--json", action="store_true",
+    s.add_argument("file", help=FILE_HELP), s.add_argument("log"), s.add_argument("--json", action="store_true",
                                                                   help="as data (JSON Lines for a .jsonl file)")
     s = sub.add_parser("robot", help="check robot claims (a subject, reference or excluded part may name a part "
                                      "role: ROBOT, BUMPERS, PERIMETER...)")
-    s.add_argument("file"), s.add_argument("claims"), s.add_argument("--json", action="store_true", help="as data")
+    s.add_argument("file", help=FILE_HELP), s.add_argument("claims"), s.add_argument("--json", action="store_true", help="as data")
     s.add_argument("--event", nargs="*", action="extend", default=[],
                    help="ids of the EventKind rows the robot will play at; rules held only at others do not apply")
     s = sub.add_parser("answers", help="every rules fact a design tool reads, by part role, measure and stage; the "
                                        "form is in DESIGN.md")
-    s.add_argument("file"), s.add_argument("--json", action="store_true", help="the versioned JSON document")
-    s = sub.add_parser("snapshot", help="write a season's rows as a snapshot (JSON with the model version; not a "
-                                        "release: no approval), which `load` and every command read")
-    s.add_argument("file"), s.add_argument("--out", required=True)
+    s.add_argument("file", help=FILE_HELP), s.add_argument("--json", action="store_true", help="the versioned JSON document")
+    s = sub.add_parser("snapshot", help="write a season's snapshot, the kernel's season data (its rows as JSON with "
+                                        "the model format), refused unless `check` passes; `load` and every "
+                                        "command read it")
+    s.add_argument("file", help=FILE_HELP), s.add_argument("--out", required=True)
+    s.add_argument("--manual", help="the converted manual: also refuse a numbered rule with no Source row")
+    sub.add_parser("seasons", help="the seasons installed with the kernel, for --season NAME")
     s = sub.add_parser("cost", help="what breaking a rule costs")
-    s.add_argument("file"), s.add_argument("rule")
+    s.add_argument("file", help=FILE_HELP), s.add_argument("rule")
     s.add_argument("--if", dest="triggers", nargs="*", action="extend", default=[], choices=[t.name for t in Trigger])
     s.add_argument("--items", type=int, default=0), s.add_argument("--over", type=int, default=0)
     s.add_argument("--seconds", type=int, default=0)
@@ -414,26 +414,30 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("timeline", help="follow one timed state through a worked case: with no case, the facts a "
                                         "case names; with CASE.json, each occurrence's count and every DURATION "
                                         "Limit on the state broken or not (`explain Timeline`)")
-    s.add_argument("file"), s.add_argument("state"), s.add_argument("case", nargs="?")
-    s = sub.add_parser("release", help="write an approved release")
-    s.add_argument("file")
-    for opt in ("--name", "--author", "--out"):
-        s.add_argument(opt, required=True)
-    s.add_argument("--approved-by", default="", help="who approved the facts (a re-cut carries the previous one's)")
-    s.add_argument("--number", type=int, required=True), s.add_argument("--changes"), s.add_argument("--manual")
-    s.add_argument("--issued")
-    s.add_argument("--recut", action="store_true", help="after a model change: the next number, no changes listed, "
-                                                       "the previous release's approval")
-    s = sub.add_parser("changes", help="each release's summary, then the changes listed since a release")
-    s.add_argument("release"), s.add_argument("--since", type=int, default=0)
+    s.add_argument("file", help=FILE_HELP), s.add_argument("state"), s.add_argument("case", nargs="?")
     sub.add_parser("meanings", help="check that no old meaning changed (tooling agent)").add_argument(
         "--update", action="store_true", help="add new meanings to the snapshot after approval")
     return p
 
 
+def installed_season(argv: list[str]) -> list[str]:
+    """argv with `--season NAME` (or --season=NAME) moved into FILE's place, right after the command, so every
+    command that takes a season FILE takes an installed season the same way."""
+    out, name, i = [], None, 0
+    while i < len(argv):
+        if argv[i] == "--season" and i + 1 < len(argv):
+            name, i = argv[i + 1], i + 2
+        elif argv[i].startswith("--season="):
+            name, i = argv[i].split("=", 1)[1], i + 1
+        else:
+            out.append(argv[i])
+            i += 1
+    return out if name is None or not out else [out[0], INSTALLED + name, *out[1:]]
+
+
 def run(argv: list[str]) -> str:
     """Run one command and return its text."""
-    a = parser().parse_args(argv)
+    a = parser().parse_args(installed_season(argv))
     if a.cmd == "guide":
         return GUIDE
     if a.cmd == "types":
@@ -458,7 +462,7 @@ def run(argv: list[str]) -> str:
             raise Stop(e.args[0]) from None
         return (show_row if a.cmd == "show" else trace_row)(season, row)
     handlers = {"check": cmd_check, "todo": cmd_todo, "list": cmd_list, "find": cmd_find, "score": cmd_score,
-                "robot": cmd_robot, "cost": cmd_cost, "release": cmd_release, "changes": cmd_changes,
+                "robot": cmd_robot, "cost": cmd_cost, "seasons": cmd_seasons,
                 "meanings": cmd_meanings, "quotes": cmd_quotes, "table": cmd_table, "timeline": cmd_timeline,
                 "answers": cmd_answers, "snapshot": cmd_snapshot}
     return handlers[a.cmd](a)
