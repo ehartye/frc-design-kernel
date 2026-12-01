@@ -6,15 +6,21 @@ points here from Passes 3 to 6.
 
 ## The document and the cutoff (Passes 3 and 4)
 
-- **`Document.location`**: the address its publisher gives, as the brief or the manual itself records it. When
-  none is recorded anywhere you may read, Blank.NOT_STATED and a reading line saying so; never an address from
-  memory.
+- **`Document.location`**: the address its publisher gives for the manual, as the brief records it. The publisher
+  may replace the file there with later editions: a reading line says the address may now serve a later edition
+  than the copy you read. When no address is recorded anywhere you may read, Blank.NOT_STATED and a reading line;
+  never an address from memory.
 - **`Document.sha256`**: the digest of the exact PDF you were given (the brief's, or `sha256sum MANUAL.pdf`), so a
   reader can tell that file from another edition.
-- **`Game.evidence_cutoff`**: the last issue date of the documents you read (the manual, and any update or
-  answer the brief hands you), as the brief or those documents state it. Never worked out from another date the
-  manual prints: the day it was presented is not an issue date. When nothing states one, Blank.NOT_STATED with a
-  reading line.
+- **`Document.version`**: the edition or revision mark the manual prints (title page, running headers), copied as
+  printed; "not printed" when it prints none. Never empty, never a mark you made up.
+- **`Document.issued` and `Game.evidence_cutoff`**: the issue date the document prints. A manual that prints none
+  takes the creation date its own PDF metadata records, as the brief gives it (after Pass 0 the PDF is not reopened),
+  with a reading line: "no issue date printed; the date is the PDF's own creation date (document metadata) of the
+  copy whose SHA-256 is recorded". The cutoff is the last such date of the documents you read (the manual, and any
+  update or answer the brief hands you). Never a date the text mentions for another purpose: the day the game
+  was presented describes the first edition, not necessarily the copy you hold. With no date at all,
+  Blank.NOT_STATED and a reading line.
 
 ## Terms (Passes 5 and 6)
 
@@ -61,15 +67,23 @@ perimeter at the start and in play, the bumpers' top and bottom heights in play,
 Limit of that measure whose subject plays the role and whose `when` meets the stage.
 
 - **One form per fact** (`check` one-form and needed): the field's long size is a DEPTH, its other a WIDTH; the
-  robot's height is a HEIGHT (measured as if resting on a flat floor), never a TOP_ABOVE the floor; a bound on
-  the starting configuration holds at Stage.MATCH_START (a bound that also holds at all times is one Limit, the
-  wider, citing both rules: `patterns same bound`); an extension beyond the perimeter is measured from the perimeter Thing (`reference` a Copy of it), never from a
-  Zone of its projection.
+  robot's height is a HEIGHT (measured as if resting on a flat floor), never a TOP_ABOVE the floor; a bound on the
+  starting configuration holds at Stage.MATCH_START (a bound that also holds at all times is one Limit, the wider,
+  citing both rules: `patterns same bound`); an extension beyond the perimeter is measured from the perimeter
+  Thing (`reference` a Copy of it), never from a Zone of its projection.
 - **A size the manual never bounds** (no height limit once play starts) is a NotStated row (`explain
   NotStated`): its reason in plain words, what bounds it instead and where you looked (search the whole manual,
   not one section: "tall", "height", "above the floor", "extend"). Cite no source. A NotStated row citing only a
   numbered rule leaves that rule NAMED_ONLY in `todo`, and one citing a section is UNTRACED in the statement check
   until a statement names it.
+
+## Other rows every season needs (Passes 5 and 7)
+
+`explain Need` lists them: a DEPTH and a WIDTH Dimension of the FIELD Thing; each kind of piece's size (a Dimension
+of it, of a part of it, or of a group it is in: "the same size as X" is X's Dimensions on edges both kinds share, or
+on a GROUPING of both, never the number written twice) and its total (a Supply drawn from no other); and where a
+robot starts (a Requirement on the robot at Stage.MATCH_START whose demands place it in a zone). A size the manual
+does not give is a Dimension whose Band is all Blank.NOT_STATED, with a reading line.
 
 ## Crediting events (Pass 6)
 

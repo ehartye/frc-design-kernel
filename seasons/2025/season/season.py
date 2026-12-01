@@ -16,10 +16,15 @@ ROOT = HERE.parent
 Q = json.loads((HERE / "quotes.json").read_text(encoding="utf-8"))
 MD = read_manual(ROOT / "manual" / "manual.md")
 
-# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
-# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
-BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE), Kickoff release", kind=DocKind.MANUAL,
-                version="Kickoff", issued=date(2025, 1, 4), location=Blank.NOT_STATED,
+# READING (amended): issued: no issue date printed; the date is the PDF's own creation date (document metadata) of
+# the copy whose SHA-256 is in seasons/README.md (a late-season edition, not the one presented at the start of the
+# season). version "not printed": the title page prints no edition or revision mark (running headers and footers
+# are not in the converted manual, so a mark printed only there was not read). location: the official address
+# FIRST publishes the manual at; FIRST replaces the file there with later editions, so it may now serve a later
+# edition than the hashed copy. sha256: the digest of that copy, as seasons/README.md lists it.
+BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE)", kind=DocKind.MANUAL,
+                version="not printed", issued=date(2025, 4, 8),
+                location="https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf",
                 sha256="dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523")
 # READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (BUMPER) when the row is what
 # the term names, and the level names 5.3 prints ("L2 BRANCH"); a part or a space the manual names in ordinary words
@@ -211,12 +216,11 @@ S64 = section("6.4", 46, "The first phase of each MATCH is 15 seconds long and c
 S68 = section("6.8", 55, "MOMENTARY describes durations that are fewer than approximately 3 seconds. ... CONTINUOUS describes durations that are more than approximately 10 seconds. ... REPEATED describes actions that happen more than once within a MATCH.")
 S62 = section("6.2", 41, "A DRIVE TEAM is a set of up to 5 people from the same FIRST Robotics Competition team responsible for team performance for a specific MATCH.")
 
-# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
-# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
-# keeps its digest only). The date it was presented is not an issue date.
+# READING (amended): evidence_cutoff: no issue date printed; the date is the PDF's own creation date (document
+# metadata) of the copy whose SHA-256 is in seasons/README.md, the one document these rows were read from.
 GAME = Game(id="game", label="MATCH", sources=(S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(3), match_end=Instant(153), momentary_under=Duration(3),
-            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            continuous_over=Duration(10), evidence_cutoff=date(2025, 4, 8))
 # READING: 6.4 a 3-second delay between AUTO and TELEOP: a PHASE with no control; the match clock counts it, so
 # TELEOP runs 18-153 s and the MATCH ends at 153 s (2:30 of play plus the delay).
 AUTO = Period(id="period.auto", label="AUTO", sources=(S64,), kind=PeriodKind.PHASE, start=Instant(0), end=Instant(15),

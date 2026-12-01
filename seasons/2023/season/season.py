@@ -30,10 +30,15 @@ def S(*a, **k) -> None:
 # =====================================================================================================
 # Pass 3. Sources and scope
 # =====================================================================================================
-# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
-# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
+# READING (amended): issued: no issue date printed; the date is the PDF's own creation date (document metadata) of
+# the copy whose SHA-256 is in seasons/README.md (a late-season edition, not the one presented at the start of the
+# season). version "not printed": the title page prints no edition or revision mark (running headers and footers
+# are not in the converted manual, so a mark printed only there was not read). location: the official address
+# FIRST publishes the manual at; FIRST replaces the file there with later editions, so it may now serve a later
+# edition than the hashed copy. sha256: the digest of that copy, as seasons/README.md lists it.
 MANUAL = Document(id="doc.manual", label="2023 FIRST Robotics Competition Game Manual (CHARGED UP)",
-                  kind=DocKind.MANUAL, version="not printed", issued=Blank.NOT_STATED, location=Blank.NOT_STATED,
+                  kind=DocKind.MANUAL, version="not printed", issued=date(2023, 4, 11),
+                  location="https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf",
                   sha256="b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8")
 # READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (BUMPER, FMS, HYBRID NODE) or
 # a term section 5 defines in capitals (SUBSTATION AREA, CO-OP GRID, the PORTALS) when the row is what the term
@@ -327,12 +332,11 @@ def tq(caption: str, n: int) -> str:
 # =====================================================================================================
 # Pass 4. Clock and penalties
 # =====================================================================================================
-# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
-# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
-# keeps its digest only). The date it was presented is not an issue date.
+# READING (amended): evidence_cutoff: no issue date printed; the date is the PDF's own creation date (document
+# metadata) of the copy whose SHA-256 is in seasons/README.md, the one document these rows were read from.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, S6_7, gloss("MATCH")), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(153),
-            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=date(2023, 4, 11))
 # READING 6.2/6.3: AUTO is 15 s, then a 3 s delay "for scoring purposes" (no control), then TELEOP's 2:15; the
 # clock counts the delay, so TELEOP runs 18-153 s and ENDGAME (its final 30 s) 123-153 s.
 AUTO = Period(id="period.auto", label="AUTO", sources=(S6_2, T5_3, gloss("AUTO")), kind=PeriodKind.PHASE,

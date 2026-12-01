@@ -20,12 +20,16 @@ QUOTES = json.loads((HERE / "quotes.json").read_text(encoding="utf-8"))
 BLOCKS = blocks(MD)
 
 # READING: the manual prints no version mark and no issue date (it was "presented at the 2026 FIRST Robotics
-# Competition Kickoff on Saturday, January 10, 2026", which is not an issue date): issued NOT_STATED.
-# READING (amended): version "not printed" (the edition as printed; the manual prints none), as 2023's Document says.
-# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
-# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
+# Competition Kickoff on Saturday, January 10, 2026", which is not an issue date).
+# READING (amended): issued: no issue date printed; the date is the PDF's own creation date (document metadata) of
+# the copy whose SHA-256 is in seasons/README.md (a late-season edition, not the one presented at the start of the
+# season). version "not printed": the title page prints no edition or revision mark (running headers and footers
+# are not in the converted manual, so a mark printed only there was not read). location: the official address
+# FIRST publishes the manual at; FIRST replaces the file there with later editions, so it may now serve a later
+# edition than the hashed copy. sha256: the digest of that copy, as seasons/README.md lists it.
 MANUAL = Document(id="doc.manual", label="2026 FIRST Robotics Competition Game Manual (REBUILT)", kind=DocKind.MANUAL,
-                  version="not printed", issued=Blank.NOT_STATED, location=Blank.NOT_STATED,
+                  version="not printed", issued=date(2026, 5, 7),
+                  location="https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf",
                   sha256="5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139")
 # READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (UPRIGHTS, BUMPER) when the row
 # is what the term names; a part or a space the manual names in ordinary words ("HUB top opening", "space above the
@@ -177,12 +181,11 @@ GLO = _Glossary()
 # 20-23 (no control), TELEOP 23-163. The timer values of Table 6-2 count down within each period.
 # READING: teams_per_alliance is 4 ("an ALLIANCE is a cooperative of up to 4 FIRST Robotics Competition teams");
 # 3 robots per alliance play ("LINEUP: the 3 teams participating in the MATCH", 3 DRIVER STATIONS per ALLIANCE WALL).
-# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
-# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
-# keeps its digest only). The date it was presented is not an issue date.
+# READING (amended): evidence_cutoff: no issue date printed; the date is the PDF's own creation date (document
+# metadata) of the copy whose SHA-256 is in seasons/README.md, the one document these rows were read from.
 GAME = Game(id="game", label="REBUILT MATCH", sources=(SEC["6"], SEC["6.1"], SEC["6.4"], SEC["6.8"], GLO["LINEUP"]),
             alliances=Count(2), robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(163),
-            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=date(2026, 5, 7))
 P_AUTO = Period(id="period.auto", label="AUTO", sources=(SEC["6.4"], TAB["Table 6-2"]), kind=PeriodKind.PHASE,
                 start=Instant(0), end=Instant(20), control=Control.AUTONOMOUS)
 P_DELAY = Period(id="period.auto-teleop-delay", label="3-second delay between AUTO and TELEOP", sources=(SEC["6.4"],),

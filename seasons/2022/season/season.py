@@ -19,17 +19,20 @@ MANUAL_MD = (ROOT / "manual" / "manual.md").read_text(encoding="utf-8")
 # =====================================================================================================================
 # Pass 3. Sources and scope
 # =====================================================================================================================
-MANUAL = Document(id="doc.manual", label="2022 FRC Game Manual (RAPID REACT)", kind=DocKind.MANUAL, version="2022",
-                  issued=date(2022, 1, 8), location=Blank.NOT_STATED,
+# READING (amended): issued: no issue date printed; the date is the PDF's own creation date (document metadata) of
+# the copy whose SHA-256 is in seasons/README.md (a late-season edition, not the one presented at the start of the
+# season). version "not printed": the title page prints no edition or revision mark (running headers and footers
+# are not in the converted manual, so a mark printed only there was not read). location: the official address
+# FIRST publishes the manual at; FIRST replaces the file there with later editions, so it may now serve a later
+# edition than the hashed copy. sha256: the digest of that copy, as seasons/README.md lists it.
+MANUAL = Document(id="doc.manual", label="2022 FRC Game Manual (RAPID REACT)", kind=DocKind.MANUAL,
+                  version="not printed", issued=date(2022, 4, 12),
+                  location="https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf",
                   sha256="44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad")
-# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
-# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
 # READING (amended): terms. A Thing, Zone, Piece or GROUPING carries the glossary term as printed (BUMPER, TARMAC,
 # RUNG) when the row is what the term names; the FIELD ("a carpeted area") names its Zone too. A part, a space, or
 # one copy of several written as its own row (TARMAC 1, TARMAC 2) is NOT_STATED. An award carries its row's own cell
 # of Table 6-1.
-# READING: issued date: the manual names the Q&A opening (January 12, 2022) and Kickoff; no issue date is printed.
-# January 8, 2022 (Kickoff) is used; nothing reads it.
 
 OUT_EVENT_RULES = {
     # READING: H101 conduct (civility); its cost "will be discussed": OUT_EVENT.
@@ -169,12 +172,11 @@ S11_2_1 = section("11.2.1", 110, "Per Section 6.5 Rule Violations, YELLOW CARDS 
                   "their entire ALLIANCE. If 2 YELLOW CARDS are accrued by an ALLIANCE, the entire ALLIANCE is issued "
                   "a RED CARD. A RED CARD results in DISQUALIFICATION and the ALLIANCE loses the MATCH.")
 
-# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
-# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
-# keeps its digest only). The date it was presented is not an issue date.
+# READING (amended): evidence_cutoff: no issue date printed; the date is the PDF's own creation date (document
+# metadata) of the copy whose SHA-256 is in seasons/README.md, the one document these rows were read from.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, GL_MATCH), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(150),
-            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=date(2022, 4, 12))
 # READING: 6 "an ALLIANCE is a cooperative of up to 4 ... teams": teams_per_alliance 4; 3 ROBOTS play (6.1.2 places
 # DRIVER STATION 1-3 robots; the LINEUP glossary entry names 3 teams).
 # READING: 6.2/6.3/Table 5-1: AUTO 0:15 then TELEOP 2:15; no pause between them is stated: match end 150 s.
