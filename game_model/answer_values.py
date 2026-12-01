@@ -120,11 +120,18 @@ def plain(v: Checked) -> dict:
     return {_snake(type(v).__name__): {f.name: value(getattr(v, f.name)) for f in fields(v)}}
 
 
-def canon(x: object) -> str:
-    """The content of an answer as one string, its trace left out: what lists are ordered by."""
+def untraced(x: object) -> object:
+    """An answer with every trace left out, at any depth."""
     if isinstance(x, dict):
-        x = {k: v for k, v in x.items() if k != "trace"}
-    return json.dumps(x, sort_keys=True, ensure_ascii=False)
+        return {k: untraced(v) for k, v in x.items() if k != "trace"}
+    if isinstance(x, list):
+        return [untraced(v) for v in x]
+    return x
+
+
+def canon(x: object) -> str:
+    """The content of an answer as one string, its traces left out: what lists are ordered by."""
+    return json.dumps(untraced(x), sort_keys=True, ensure_ascii=False)
 
 
 def ordered(items) -> list:

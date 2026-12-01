@@ -6,11 +6,12 @@ from .field import FIELD_SIDE, Piece, Thing, Zone
 from .needed import NEEDS, answering, not_stated, plays
 from .pieces import Route, Supply
 from .rules import Limit, Requirement
-from .scoring import Achievement, Award, CountAtLeast, Observed, PointsAtLeast, unwrap
+from .scoring import (Achievement, AnyOf, Award, CountAtLeast, InState, InZone, Measured, Observed,
+                      PointsAtLeast, Touches, unwrap)
 from .season import Season
 from .sizes import Dimension
 from .stores import Store
-from .vocab import Actor, Blank, Measure, Per, Result, Stage, ThingKind
+from .vocab import Actor, Blank, Measure, Nature, Per, Result, Stage, Tested, ThingKind
 from .vocab_select import PartRole
 
 MISSING = ("no row states it and no NotStated row says the sources give none; `check` reports it")
@@ -100,12 +101,48 @@ def _threshold(a: Achievement) -> dict | None:
     return out
 
 
-def _targets(a: Achievement) -> list:
-    """The field things and zones an observed achievement involves, with whose copy."""
-    if not isinstance(a.test, Observed):
+def named_in(a: Achievement, seen: frozenset = frozenset()) -> list:
+    """What an observed achievement is about, as written (a Copy keeps its side): what it involves, the zones it
+    must be in or out of, what it touches (not what it must touch none of) and where, what it counts; and the same
+    of the states it names that way (an element's setting, a piece in a slot). A state built on another state of
+    its own (InState: 'in the climbing state, and ...') reaches that state's places too; an event's InState is a
+    condition on who scores ('while its alliance surges'), not a place, and is not followed."""
+    if not isinstance(a.test, Observed) or a.id in seen:
         return []
-    return ordered(ref(x) for x in a.test.involves if isinstance(unwrap(x), (Thing, Zone))
-                   and not plays(unwrap(x), PartRole.ROBOT))
+    seen, out = seen | {a.id}, list(a.test.involves)
+    stack = list(a.test.conditions) + list(a.test.begun_by)
+    while stack:
+        c = stack.pop()
+        if isinstance(c, AnyOf):
+            stack.extend(c.cases)
+        elif isinstance(c, InState) and a.test.nature is Nature.STATE and c.robot is Tested.ACTOR:
+            out.append(c.state)
+        elif isinstance(c, InZone):
+            out.extend(c.zones)
+        elif isinstance(c, Touches) and c.touching:
+            out.extend(x for x in (*c.things, *c.within) if isinstance(unwrap(x), (Thing, Zone, Piece, Achievement)))
+        elif isinstance(c, Measured):
+            out.append(c.subject)
+    found = []
+    for x in out:
+        row = unwrap(x)
+        found.extend(named_in(row, seen) if isinstance(row, Achievement) else [x])
+    return found
+
+
+def field_side(row: object) -> bool:
+    """A zone, a field thing, or a group of them."""
+    row = unwrap(row)
+    if isinstance(row, Zone):
+        return True
+    if not isinstance(row, Thing):
+        return False
+    return row.kind in FIELD_SIDE or (row.kind is ThingKind.GROUPING and all(field_side(m) for m in row.members))
+
+
+def _targets(a: Achievement) -> list:
+    """The field things and zones an achievement is about (named_in), with whose copy."""
+    return _unique([ref(x) for x in named_in(a) if field_side(x)])
 
 
 def scoring(s: Season) -> dict:
@@ -116,7 +153,7 @@ def scoring(s: Season) -> dict:
     for aw in s.of_type(Award):
         a = aw.achievement
         out.append({"term": term(aw), "achievement": {"term": term(a), "actor": a.actor.name, "kind": _kind(a)},
-                    "pieces": _unique(pieces_of(a)), "targets": _targets(a), "periods": times(aw.during),
+                    "pieces": _unique([p for x in named_in(a) for p in pieces_of(x)]), "targets": _targets(a), "periods": times(aw.during),
                     "value": value(aw.value), "each_beyond": value(aw.each_beyond), "levels": value(aw.levels),
                     "credit_event": value(aw.credit_event), "threshold": _threshold(a),
                     "result": a.test.name if isinstance(a.test, Result) else None, "trace": trace(aw, a)})
@@ -159,20 +196,20 @@ def supply(s: Season) -> dict:
 
 def field(s: Season) -> dict:
     """The field's stated size; field things and zones with their copies and stated sizes, heights and clearances;
-    zone form and tape; and the rules that place a robot at the start of the match."""
+    zone form and tape; and the rules that place a robot in a zone at the start of the match."""
     fields_ = {id(t) for t in s.of_type(Thing) if t.kind is ThingKind.FIELD}
     size = {m.name.lower(): [d for d in sizes_of(s, fields_) if d["measure"] == m.name]
             for m in (Measure.DEPTH, Measure.WIDTH)}
     size = {k: v or {"missing": MISSING} for k, v in size.items()}
     things = ordered({"term": term(t), "kind": t.kind.name, "belongs": t.belongs.name, "copies": value(t.copies),
                       "part_of": value(t.part_of), "members": value(t.members), "sizes": sizes_of(s, {id(t)}),
-                      "trace": trace(t)} for t in s.of_type(Thing) if t.kind in FIELD_SIDE)
+                      "trace": trace(t)} for t in s.of_type(Thing) if field_side(t))
     zones = ordered({"term": term(z), "form": z.form.name, "belongs": z.belongs.name, "copies": value(z.copies),
                      "top": value(z.top), "tape": value(z.tape), "part_of": value(z.part_of),
                      "sizes": sizes_of(s, {id(z)}), "trace": trace(z)} for z in s.of_type(Zone))
     starting = ordered({"who": ref(r.actor), "must": r.must.name, "demands": value(r.demands),
                         "conditions": value(r.conditions), "when": times(r.when), "trace": trace(r)}
                        for r in s.of_type(Requirement) if Stage.MATCH_START in r.when
-                       and plays(r.actor, PartRole.ROBOT))
+                       and plays(r.actor, PartRole.ROBOT) and any(isinstance(d, InZone) for d in r.demands))
     return {"size": size, "things": things, "zones": zones, "starting": starting}
 

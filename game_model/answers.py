@@ -11,8 +11,10 @@ from .base import Document
 from .catalog import MODEL_VERSION
 from .quantities import QUANTITY_TYPES
 from .field import Game, Period
+from .rules import Dispute, Gap
 from .season import Season
 from .vocab import PeriodKind
+from .vocab_docs import Treatment
 
 ANSWERS_VERSION = 1
 """The answers document's own version: it changes when the document's form changes, apart from MODEL_VERSION."""
@@ -49,9 +51,34 @@ def answers(season: Season) -> dict:
     """The answers document for a season (a season file, a snapshot or a release): its format, its own version, the
     model version, the season's identity and one section per family."""
     release = season.release.name if season.release else None
-    return {"format": "game_model answers", "answers_version": ANSWERS_VERSION, "model_version": MODEL_VERSION,
-            "identity": {"release": release}, "season": season_family(season), "clock": clock(season),
-            "limits": limits(season), "scoring": scoring(season), "supply": supply(season), "field": field(season)}
+    doc = {"format": "game_model answers", "answers_version": ANSWERS_VERSION, "model_version": MODEL_VERSION,
+           "identity": {"release": release}, "season": season_family(season), "clock": clock(season),
+           "limits": limits(season), "scoring": scoring(season), "supply": supply(season), "field": field(season)}
+    mark_unsettled(season, doc)
+    return doc
+
+
+def mark_unsettled(season: Season, doc: object) -> None:
+    """Add "unsettled" (GAP, DISPUTE) to each answer whose own rows a Gap touches or an unresolved Dispute is about,
+    so no caller takes it as settled; the gap's or dispute's id and words go in its trace."""
+    why: dict[str, list[tuple[str, str]]] = {}
+    for g in season.of_type(Gap):
+        for r in g.touches:
+            why.setdefault(r.id, []).append(("GAP", f"{g.id}: {g.missing}"))
+    for d in season.of_type(Dispute):
+        if d.treatment is Treatment.UNRESOLVED:
+            why.setdefault(d.about.id, []).append(("DISPUTE", f"{d.id}: {d.field_name}, {d.overruled_says}"))
+    stack = [doc]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, list):
+            stack.extend(x)
+        elif isinstance(x, dict):
+            stack.extend(x.values())
+            found = [w for r in (x.get("trace") or {}).get("rows", ()) for w in why.get(r, ())]
+            if found:
+                x["unsettled"] = sorted({k for k, _ in found})
+                x["trace"]["unsettled"] = sorted({w for _, w in found})
 
 
 def answers_text(doc: dict) -> str:
