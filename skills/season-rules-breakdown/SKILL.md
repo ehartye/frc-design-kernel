@@ -115,7 +115,10 @@ season) with:
 - **Who owns what**, decided once: SHARED, each alliance's, each team's or each robot's (`explain Belonging`).
   For anything an alliance has several of (stations, consoles), search the rules for "to which they are
   assigned", "their", "of that team": then each TEAM owns one. Three readers in one round got this wrong
-  first, and nothing refused it.
+  first, and nothing refused it. People of any team of one's alliance ("a member of its alliance", "its
+  partners" said of people) are a GROUPING of the per-team roles that belongs EACH_ALLIANCE, named
+  Copy(it, OWN): on a row that belongs EACH_TEAM, Side.OWN means that team only, and no side means "the other
+  teams of my alliance" (`patterns partner`).
 - **States, places and parts** the rules define or test, with their time (only then, fixed at a moment,
   from a moment on, ended for good), the groups the rules name, and wholes less some parts.
 - **The clock, the scoring table, the penalty table**, the words that join each escalation ("plus", "and"
@@ -169,12 +172,16 @@ what you tried.
 ### Pass 3. Sources and scope
 
 Write the Document row and one Source per numbered rule (in or out of scope), plus one per section, table,
-figure or glossary entry a row will cite. `python -m game_model quotes manual/manual.md --out
-season/quotes.json` gives every numbered rule's words and PDF page (from the page markers; markup removed, its
-boxes, items and tables included; the same text the statement check reads), in UTF-8: write the Sources by a
-loop over it, never with a reader of your own; `references/statement_kit.py` writes the ledger the same way.
-A table, a glossary entry or a table cited as a Source takes its words and page from `table` (a glossary row's
-page is that row's own).
+figure or glossary entry a row will cite. The Document's `location` is the address its publisher gives, as the
+brief or the manual itself records it; when none is recorded, Blank.NOT_STATED and a reading line saying so (never
+an address from memory). Its `sha256` is the digest of the exact PDF you were given (the brief's, or
+`sha256sum MANUAL.pdf`), so a reader can tell that file from another edition.
+
+`python -m game_model quotes manual/manual.md --out season/quotes.json` gives every numbered rule's words and PDF
+page (from the page markers; markup removed, its boxes, items and tables included; the same text the statement
+check reads), in UTF-8: write the Sources by a loop over it, never with a reader of your own;
+`references/statement_kit.py` writes the ledger the same way. A table, a glossary entry or a table cited as a
+Source takes its words and page from `table` (a glossary row's page is that row's own).
 Quote the words exactly; keep the key as printed. A very long rule: quote every sentence a row needs and its
 box, marking each cut with "...", never a paraphrase. Words printed only on a figure (a label, a number) are
 read from its PNG and quoted with read_from IMAGE. Mark out-of-scope sources now (`explain Coverage`), each with its `# READING:` reason. A box or note inside an
@@ -187,8 +194,11 @@ ledger.
 
 Game, the Periods (phases tile the clock; a pause or a delay between phases is a phase with no
 control; named stretches with values of their own are windows), every Penalty kind, and every EventKind from
-the ledger. Write these first even if the manual states them late. A Penalty row citing the rule that names
-it does not enter that rule: `todo` shows it NAMED_ONLY until its demand is written.
+the ledger. Write these first even if the manual states them late. `Game.evidence_cutoff` is the last issue date
+of the documents you read (the manual, and any update or answer the brief hands you), as the brief or those
+documents state it: never worked out from another date the manual prints (the day it was presented is not an
+issue date). When nothing states one, Blank.NOT_STATED with a reading line. A Penalty row citing the rule that
+names it does not enter that rule: `todo` shows it NAMED_ONLY until its demand is written.
 
 **Done when** `check` shows no `phases`, `control` or `one-game` problem, and the last phase ends at
 `Game.match_end` counting every pause.
@@ -207,6 +217,18 @@ controller") is written here, from your ledger, even when the rule that defines 
 only at earlier rows, so a load written in Pass 7 needs its holder already made (cite both rules). Read every
 table that counts per holder first (a breaker table two sections on counts the same devices): each item is
 `part_of` every holder it may sit on, or nothing counts it (`patterns per breaker`).
+
+Give each row its `term` as you write it (the rule is under "Keeping two authors consistent"), and each robot
+part a rule sizes, places or weighs apart its part role (`explain PartRole`): the outline the rules call the
+robot's or frame's perimeter, the bumpers, the battery, and every part a robot mass limit leaves out (the
+battery's connector half, an event's tracking tag, the operator console). One Thing plays each role: where a
+weight rule leaves out an assembly (the battery with its leads and connector half), the assembly plays the role,
+not the bare battery inside it. `check`'s needed list (`explain Need`) names every role and every size of a role
+the answers ask of a season (the starting perimeter and height, the height in play, the extension beyond the
+perimeter at the start and in play, the bumpers' heights, the robot's mass). A size the manual never bounds
+(no height limit once play starts) is a NotStated row (`explain NotStated`) with its reason in plain words
+(what bounds it instead, where you looked): cite no source, or the section that shows the absence with a
+statement naming the row; never only a numbered rule, which `todo` then counts NAMED_ONLY.
 
 **Done when** every noun in the ledger has a row (or a written reason it needs none), and `check` is clean
 with no `empty-holder` note.
@@ -252,6 +274,13 @@ that use it from the other side name Copy(state, OPPONENT), never a mirrored cop
 the Awards and Caps when you reach the scoring table, which usually comes after the states it values; a
 state's value never waits in a quote. A footnote "may increase" beside numbers the table states leaves the
 numbers as they are (`patterns may increase`).
+
+Each Award with credit periods takes its `credit_event` from the words that say when an occurrence counts
+(`explain CreditEvent`): a piece counted as it passes a sensor ("through the sensor array") is SENSED; "scored
+if it enters ..." with no sensor, ENTERED; a state kept once reached ("at any point during", or points removed
+if it is undone and restored if it is reached again), REACHED; a state assessed at a moment after the period
+("at the end of", "N s after the timer shows 0"), CHECKED. A threshold or result (no `during`) is
+Blank.NOT_APPLICABLE. Write the passage you read it from in a reading line at the Award.
 
 **Done when** you wrote a match log by hand from the scoring table (a few of every scoring action, one of
 each threshold written so far, the states they need, an award a rule's Deem gives listed with `deemed_by`, and
@@ -309,7 +338,8 @@ second reading of the manual shows your hand answer was wrong (then log it).
 
 ### Pass 10. Finish
 
-`check` clean and every note it prints answered (fixed, or a reading line); `todo --manual` NOT_ENTERED 0,
+`check` clean (its `needed`, `term` and `one-form` checks included: every needed fact stated or a NotStated
+row with its reason) and every note it prints answered (fixed, or a reading line); `todo --manual` NOT_ENTERED 0,
 NAMED_ONLY 0, NO_SOURCE 0; the statement check with `--manual` clean, UNTRACED, UNQUOTED and DEMAND_UNSTATED 0
 included (`--only KIND` lists one kind in full) (each listed item has its statements, or one OUT_NOT_A_RULE statement
 whose quote holds a piece of each background paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; every Gap re-read against `patterns` (keep one only if no row can hold the meaning
@@ -324,7 +354,11 @@ then has a row field; `guide` and `patterns` say which.
 1. **Who or what** must obey, or is measured? (actor; subject; a group the rule names)
 2. **Which kind of demand?** A number a program could check (Limit), or a judgment (Requirement); "only
    these" (an allow-list: of which kind of item? that kind is `among`, the statement's `among` too; a member
-   allowed only in one act is that state on the list); a state that must or
+   allowed only in one act is that state on the list; one kind has one allow-list, since each forbids whatever
+   it does not list: "shall not be modified, except as follows" on a kind another rule already allow-lists by
+   model, as the motors, is not a second allow-list of change states over that kind but `patterns modified`, a
+   MUST_NOT whose exempt parts are `excludes`, the kinds of work it allows left in the quote, statement `demand`
+   JUDGED); a state that must or
    must not hold; an effect brought about, not contact (on a piece, a robot, or a field element, shared or
    not: an element state). Lettered acts under "may not" are each forbidden: one row per item. The
    statement's `demand` says what the WORDS forbid: CONTACT only for touching itself ("may not touch"), SUPPORT
@@ -417,6 +451,25 @@ Two careful readers still differ unless they share conventions. Use these exactl
 - **Python names** in the season file never reuse a package word (`RED`, `BLUE`, `Count`, `Side`): prefix them
   (`PEN_RED`, `ZONE_START`). A comment holds a reading, never a meaning a field could hold.
 - **Owners** come from the Pass 2 ledger, decided once.
+- **Terms** (`explain Thing.term`): the name the manual prints for the row, so two authors' rows match.
+  - A Thing, Zone, Piece or GROUPING whose row IS what a capitalised term names takes that term, copied as the
+    glossary prints it (singular or plural as printed, not as your label has it), or as the section that
+    defines it in capitals prints it.
+  - A part, a space or a region the manual names only in ordinary words ("the top opening of the goal", "the
+    space above the bar", "the vertical projection of the perimeter") is Blank.NOT_STATED; so is each copy or
+    position you wrote as its own row when the manual's term names them all (the GROUPING of them, if any,
+    carries the term).
+  - One row of a type owns a term. A Zone and a Thing may share one when the term names a place as well as the
+    thing that marks or bounds it (the field as "a carpeted area"; a line robots must overlap).
+  - An Award takes its scoring table row's own cell: the first cell of that row that is not merged over other
+    rows, as printed; a cell that runs on into its criterion ("BONUS - at least 4 ...") is cut before the dash,
+    and a footnote mark is dropped. Awards split from one row by period or by case share the term; their
+    credit periods tell them apart.
+- **One form per fact** (`check` one-form and needed): the field's long size is a DEPTH, its other a WIDTH; the
+  robot's height is a HEIGHT (measured as if resting on a flat floor), never a TOP_ABOVE the floor; a bound on
+  the starting configuration holds at Stage.MATCH_START (add INSPECTION when the rule is also checked there); an
+  extension beyond the perimeter is measured from the perimeter Thing (`reference` Copy of it), not from a Zone
+  of its projection.
 - **Kinds of event**: one EventKind per kind the manual names (`event.<short>`), plus `event.other` for the
   rest only when the general value has no kind of its own (`patterns kind of event`; a log at an ordinary event
   names it, as a log naming no kind gets no number for such a value). A threshold's `at_least` is the value the manual
@@ -451,10 +504,17 @@ A second author should be able to read your ledger and log and predict your rows
    each row, the same points once per position), it is the wrong way: search `patterns same number`,
    `patterns case`, `patterns setting`, `patterns port`; a field holds it once. This rule wins over any pattern
    that seems to ask for one row per position or per kind: positions are for values or pairings that differ by
-   position. A pattern that still makes you write a number twice is a GUIDANCE finding: report it. Two
-   repeats are not convention but the manual's own: a value a table states for each of several bands (a
-   merged cell over rows with different conditions: one Limit per band, `patterns merged`), and a zone's
-   heights as the two Limits `robot` checks (`patterns within`).
+   position. Four repeats are the forms themselves, not findings; write the pattern's name in a reading line
+   at the second row and go on:
+   - a value a table states for each of several bands (a merged cell over rows with different conditions: one
+     Limit per band, `patterns merged`);
+   - a zone's heights as the two Limits `robot` checks (`patterns within`);
+   - an award's value once per case of the state that decides which periods pay it (the scoring event once
+     per case, an Award per paying period of each case, one threshold counting them all: `patterns active`);
+   - one bound that two rules state at different times or with different costs, a build rule and a rule at
+     the start or in play (one Limit per rule, each with its own time and cost: `patterns same bound`).
+   Any other number a pattern makes you write twice is a GUIDANCE finding: report it with the pattern's
+   words.
 4. If a part still has no field, do not hide it in a label or a quote: log it as a finding. A Gap is only for
    a rule nobody needs to calculate or check with; a rule a reader needs is a roadblock to report. A pattern
    that sends a qualifier to words for a rule readers calculate with (points, a threshold) is a finding too.

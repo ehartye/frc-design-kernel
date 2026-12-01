@@ -19,7 +19,11 @@ The ledger is done when every item below has its entries (or "none in this manua
   its PNG.
 - **The glossary terms** and the field, piece and robot sections' named things and areas, each term with its
   definition as manual.md gives it (often a table: `table manual/manual.md Glossary`, one row per term, each
-  with its own page).
+  with its own page). Copy each term as printed (singular or plural): it becomes the `term` of the one row it
+  names (SKILL.md, "Keeping two authors consistent").
+- **The document itself**: the address its publisher gives, if the brief or the manual records one, the PDF's
+  SHA-256, and the issue date of every document you were given (for `Game.evidence_cutoff`). Each one not
+  recorded anywhere you may read: "not stated" (`explain Document`).
 - **Section sentences that bind many rules** ("the rules in this section apply ...", "unless otherwise noted",
   "these rules hold whenever the robot is at the event": `when` ALWAYS) and **sentences on how numbers are read** ("sizes in
   this section are nominal", "measured with a tolerance of ...": `patterns tolerance`).
@@ -38,6 +42,10 @@ The ledger is done when every item below has its entries (or "none in this manua
   "of that team", "its own": then each TEAM owns one (EACH_TEAM, 1 copy), not the alliance three. Three
   readers in one round wrote such a station EACH_ALLIANCE first; nothing refused it, and "the station they are
   assigned to" then meant any of three (`patterns assigned`).
+- **People of any team of one's alliance** ("a member of its alliance", "its partners" said of people): the
+  roles belong to each team, and on such a row Side.OWN is that team only, so write a GROUPING of the roles that
+  belongs EACH_ALLIANCE and name Copy(it, OWN) (`patterns partner`). Found by one reader in the last round by
+  reasoning about `belongs`; nothing pointed to it.
 - **Groups the rules name** ("robots and consoles", "a team member", "the parts in this table") and the rule
   that names each: a GROUPING, so a rule on the group binds each member (a "team member" Thing would not bind
   the drivers).
@@ -111,7 +119,13 @@ The ledger is done when every item below has its entries (or "none in this manua
 ## Clock, scoring, context
 
 - **The match timeline**: phases, pauses, windows, grace times (the clock counts any pause).
-- **The scoring table and the penalty table.**
+- **The scoring table and the penalty table.** For each scoring row, its own cell (the `term` of its Awards)
+  and the words that say when an occurrence counts: through a sensor, on entering, kept once reached, or
+  assessed after the period (`explain CreditEvent`).
+- **The robot envelope** (`explain Need`): the part roles (`explain PartRole`: the perimeter, the bumpers, the
+  battery and every part a weight rule leaves out) and, for each size the needed list asks (starting perimeter
+  and height, height in play, extension beyond the perimeter at the start and in play, the bumpers' heights,
+  the mass), the rule that bounds it, or "none" with where you looked: it becomes a NotStated row.
 - **Context the values depend on**: kinds of event the manual gives other numbers or rules for ("at
   championship events", "events held in ..."; `patterns kind of event`), plus one for every other event when
   the general column has no name of its own (a match log at an ordinary event must name it), and states that
@@ -142,6 +156,10 @@ The ledger is done when every item below has its entries (or "none in this manua
   printed.
 - **Allow-lists of one kind of item** ("only motor kinds M1 and M2", "only these controllers"): write down the
   kind each ranges over; it becomes a Thing in the Requirement's `among` (`patterns only`).
+  One kind has one allow-list. "Shall not be modified, except as follows" on a kind that already has one (the
+  motors, the control devices) is `patterns modified`: a MUST_NOT, the exempt parts its `excludes`, the kinds
+  of work allowed in the quote. A second allow-list of change states over the same kind would forbid every
+  listed model (each list forbids what it does not list); `check` accepts both, so nothing else will say so.
 - **Loads a table allows on several holder kinds** ("Yes" under two controller kinds): the load is part_of
   each (`patterns several kinds of holder`).
 - **Every table that counts per holder** ("per breaker", "per channel", "per controller"), wherever it is printed:

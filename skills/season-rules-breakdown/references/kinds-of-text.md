@@ -70,6 +70,11 @@ description, `~~struck~~` words are deleted.
 | Allowed numbers per kind ("A/B 2100-2110; A 2200") | one Limit on a GROUPING of kinds; `Bound.only` | `patterns port` |
 | What teams do with the robot at an event, printed among robot rules (pit hours, re-inspection) | OUT_EVENT, with its reason | `patterns pit` |
 | "Only these X" (an allow-list of one kind of item) | the kind in `among`; the actor who obeys | `patterns only` |
+| "Shall not be modified, except as follows" on a kind another rule allow-lists | a MUST_NOT; exempt parts in `excludes`; kinds of work in the quote; never a second allow-list on that kind | `patterns modified` |
+| People of any team of one's alliance ("a member of its alliance", "its partners") | a GROUPING of the per-team roles, EACH_ALLIANCE, named Copy(it, OWN) | `patterns partner` |
+| The manual's own name for a thing, place, piece or scoring row | `term`: the glossary term as printed, or the scoring row's own cell; Blank.NOT_STATED for parts and spaces named in ordinary words | `explain Thing.term` |
+| When a scoring occurrence counts ("through the sensor array", "if it enters", "at any point during", "assessed after 0") | `Award.credit_event` | `explain CreditEvent` |
+| A size of the robot the manual never bounds (no height limit in play) | a NotStated row with its reason; no numbered rule as its only source | `explain NotStated`, `explain Need` |
 | "Another robot that itself qualifies" | ThisState in the state's own list | `patterns itself` |
 | "The area in which they started", "waiting behind the line at the start" | a state with `decided_at` | `patterns started` |
 | A table cell merged over several rows, or past a page break | a GROUPING for rows naming things; one Limit per band | `patterns merged` |
