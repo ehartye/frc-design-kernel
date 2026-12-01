@@ -648,7 +648,7 @@ SINGLE_SUB = thing("thing.single-substation", "SINGLE SUBSTATION", (S5_1, S5_6_1
 DOUBLE_SUB = thing("thing.double-substation", "DOUBLE SUBSTATION", (S5_1, S5_6_2, gloss("DOUBLE SUBSTATION")),
                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, term="DOUBLE SUBSTATION")
 SUBSTATION = thing("thing.substation", "SUBSTATION", (S5_6, gloss("SUBSTATION")), ThingKind.GROUPING,
-                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(SINGLE_SUB, DOUBLE_SUB))
+                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(SINGLE_SUB, DOUBLE_SUB), term="SUBSTATION")
 BARRIER = thing("thing.barrier", "BARRIER", (S5_1, S5_3, gloss("BARRIER")), ThingKind.FIXED_STRUCTURE,
                 Belonging.EACH_ALLIANCE, 1, (FIELD,), term="BARRIER")
 fact("st.5.1-20", "5.1", para("3 red GRIDS and 3 blue GRIDS")[1], "thing.grids", ["thing.grids"],
@@ -831,7 +831,7 @@ GRID_OUTER = thing("thing.grid-outer", "outer GRID", (S5_5,), ThingKind.FIXED_ST
 GRID_COOP = thing("thing.grid-coop", "CO-OP GRID", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1,
                   (GRIDS,), term="CO-OP GRID")
 GRID = thing("thing.grid", "GRID", (S5_5, gloss("GRID")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
-             Blank.NOT_APPLICABLE, members=(GRID_OUTER, GRID_COOP))
+             Blank.NOT_APPLICABLE, members=(GRID_OUTER, GRID_COOP), term="GRID")
 GRID_FRONT = thing("thing.grid-front-face", "front face of the GRID (its ALLIANCE-colored tape front plane)", (S5_5,),
                    ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 1, (GRIDS,))
 GRIDS_SPACE = zone("zone.grids", "space of the GRIDS", (T6_1, S5_5), Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED,
@@ -862,7 +862,7 @@ ROW_BOTTOM, ROW_MIDDLE, ROW_TOP = (thing(f"thing.row-{n}", f"{n} ROW", (S5_5, gl
                                          Belonging.EACH_ALLIANCE, 1, (GRIDS,), term=Blank.NOT_STATED)
                                    for n in ("bottom", "middle", "top"))
 ROWS = thing("thing.row", "ROW", (S5_5, gloss("ROW")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
-             Blank.NOT_APPLICABLE, members=(ROW_BOTTOM, ROW_MIDDLE, ROW_TOP))
+             Blank.NOT_APPLICABLE, members=(ROW_BOTTOM, ROW_MIDDLE, ROW_TOP), term="ROW")
 NODE_BOTTOM = thing("thing.node-bottom", "HYBRID NODE (bottom ROW NODE)", (S5_5,), ThingKind.FIXED_STRUCTURE,
                     Belonging.EACH_ALLIANCE, 9, (ROW_BOTTOM, GRID_OUTER, GRID_COOP), term="HYBRID NODE")
 NODE_MIDDLE = thing("thing.node-middle", "middle ROW NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
@@ -870,19 +870,21 @@ NODE_MIDDLE = thing("thing.node-middle", "middle ROW NODE", (S5_5,), ThingKind.F
 NODE_TOP = thing("thing.node-top", "top ROW NODE", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9,
                  (ROW_TOP, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
 NODE = thing("thing.node", "NODE", (S5_5, gloss("NODE")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
-             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP))
+             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP), term="NODE")
 CONE_NODE_MID = thing("thing.cone-node-middle", "middle ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
                       Belonging.EACH_ALLIANCE, 6, (NODE_MIDDLE,), term=Blank.NOT_STATED)
 CONE_NODE_TOP = thing("thing.cone-node-top", "top ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
                       Belonging.EACH_ALLIANCE, 6, (NODE_TOP,), term=Blank.NOT_STATED)
 CONE_NODE = thing("thing.cone-node", "CONE NODE", (S5_5, gloss("CONE NODE")), ThingKind.GROUPING,
-                  Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CONE_NODE_MID, CONE_NODE_TOP))
+                  Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CONE_NODE_MID, CONE_NODE_TOP),
+                  term="CONE NODE")
 CUBE_NODE_MID = thing("thing.cube-node-middle", "middle ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
                       Belonging.EACH_ALLIANCE, 3, (NODE_MIDDLE,), term=Blank.NOT_STATED)
 CUBE_NODE_TOP = thing("thing.cube-node-top", "top ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
                       Belonging.EACH_ALLIANCE, 3, (NODE_TOP,), term=Blank.NOT_STATED)
 CUBE_NODE = thing("thing.cube-node", "CUBE NODE", (S5_5, gloss("CUBE NODE")), ThingKind.GROUPING,
-                  Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CUBE_NODE_MID, CUBE_NODE_TOP))
+                  Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CUBE_NODE_MID, CUBE_NODE_TOP),
+                  term="CUBE NODE")
 fact("st.5.5-7", "5.5", para("Each GRID contains 9")[1], "thing.grid", ["thing.node"], measure="COUNT",
      number=num("9", "9", "items"))
 fact("st.5.5-8", "5.5", para("3 HYBRID NODES")[1], "thing.grid", ["thing.node-bottom"], measure="COUNT",
@@ -1138,7 +1140,7 @@ CONE = Piece(id="piece.cone", label="CONE", sources=(S5_8, S5_8_1, gloss("CONE")
 CUBE = Piece(id="piece.cube", label="CUBE", sources=(S5_8, S5_8_2, gloss("CUBE")), shape=Shape.CUBE,
              firmness=Firmness.INFLATED, belongs=Belonging.SHARED, term="CUBE")
 GAME_PIECE = thing("thing.game-piece", "GAME PIECES", (S5_8, gloss("GAME PIECES")), ThingKind.GROUPING,
-                   Belonging.SHARED, Blank.NOT_APPLICABLE, members=(CONE, CUBE))
+                   Belonging.SHARED, Blank.NOT_APPLICABLE, members=(CONE, CUBE), term="GAME PIECES")
 fact("st.5.8-1", "5.8", para("There are 2 types of GAME PIECES")[1], "thing.game-piece",
      ["thing.game-piece", "piece.cone", "piece.cube"])
 CONE_BASE = thing("thing.cone-base", "CONE square base", (S5_8_1,), ThingKind.FEATURE, Belonging.SHARED, 1, (CONE,))

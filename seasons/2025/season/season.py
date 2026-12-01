@@ -616,7 +616,7 @@ CORAL = Piece(id="piece.coral", label="CORAL", sources=(S571,), shape=Shape.CYLI
 ALGAE = Piece(id="piece.algae", label="ALGAE", sources=(S572,), shape=Shape.BALL, firmness=Firmness.INFLATED,
               belongs=Belonging.SHARED, term="ALGAE")
 SCORING_ELEMENT = thing("thing.scoring-element", "SCORING ELEMENT", (S57, gloss("SCORING ELEMENT")), ThingKind.GROUPING,
-                        Belonging.SHARED, NA, (), members=(CORAL, ALGAE))
+                        Belonging.SHARED, NA, (), members=(CORAL, ALGAE), term="SCORING ELEMENT")
 CORAL_INNER = thing("thing.coral-inside", "CORAL inside surface", (S571,), ThingKind.FEATURE, Belonging.SHARED, NA, ())
 CORAL_OUTER = thing("thing.coral-outside", "CORAL outside surface", (S571,), ThingKind.FEATURE, Belonging.SHARED, NA, ())
 PIECE_DIMS = (

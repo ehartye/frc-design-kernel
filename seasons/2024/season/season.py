@@ -500,7 +500,7 @@ SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER"
                    (WING,), term=Blank.NOT_STATED)
 SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2), MK, SH, Count(5),
                      (FIELD,), term=Blank.NOT_STATED)
-SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH)
+SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH, term="SPIKE MARK")
 S("st.5.2-1", "5.2", qt("5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2-in.",
                         "or comparable gaffers tape."), "IS", TAPE, "is", measure="WIDTH", number=num("2", "2", "in"),
   rows=[TAPE, "dim.field-tape-width"])
@@ -574,7 +574,7 @@ FACE = {k: thing(f"thing.core-face-{k}", f"{n} chain-facing core surface and nea
 MIC = {k: thing(f"thing.microphone-{k}", f"MICROPHONE above the {n} TRAP", (S5_5,), FS, EA, part_of=(CORE,),
                 term=Blank.NOT_STATED)
        for k, n in POS}
-MICS = group("thing.microphones", "MICROPHONES", (S5_5,), tuple(MIC.values()), EA)
+MICS = group("thing.microphones", "MICROPHONES", (S5_5,), tuple(MIC.values()), EA, term="MICROPHONE")
 TRAP = thing("thing.trap", "TRAP", (S5_5,), FS, EA, Count(3), (CORE,), term="TRAP")
 TRAP_OPENING = thing("thing.trap-opening", "opening to a TRAP, covered by a flap", (S5_5,), FS, EA, Count(3), (CORE,),
                      term=Blank.NOT_STATED)

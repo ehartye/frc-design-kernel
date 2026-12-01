@@ -475,7 +475,8 @@ T_RUNG_LOW = thing("thing.rung-low", "LOW RUNG", (SEC["5.8"], GLO["LOW RUNG"]), 
 T_RUNG_MID = thing("thing.rung-mid", "MID RUNG", (SEC["5.8"], GLO["MID RUNG"]), FS, EA, 1, (T_TOWER,), term="MID RUNG")
 T_RUNG_HIGH = thing("thing.rung-high", "HIGH RUNG", (SEC["5.8"], GLO["HIGH RUNG"]), FS, EA, 1, (T_TOWER,),
                     term="HIGH RUNG")
-T_RUNGS = thing("thing.rungs", "RUNGS", (SEC["5.8"], GLO["RUNG"]), GR, EA, 3, members=(T_RUNG_LOW, T_RUNG_MID, T_RUNG_HIGH))
+T_RUNGS = thing("thing.rungs", "RUNGS", (SEC["5.8"], GLO["RUNG"]), GR, EA, 3, members=(T_RUNG_LOW, T_RUNG_MID, T_RUNG_HIGH),
+                term="RUNG")
 T_TOWER_SUPPORT = thing("thing.tower-support-structure", "TOWER supporting structures", (SEC["5.8"],), FS, EA, NS, (T_TOWER,),
                         term=Blank.NOT_STATED)
 RUNG_CENTERS = {}
