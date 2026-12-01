@@ -16,8 +16,14 @@ ROOT = HERE.parent
 Q = json.loads((HERE / "quotes.json").read_text(encoding="utf-8"))
 MD = read_manual(ROOT / "manual" / "manual.md")
 
+# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
+# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
 BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE), Kickoff release", kind=DocKind.MANUAL,
-                version="Kickoff", issued=date(2025, 1, 4))
+                version="Kickoff", issued=date(2025, 1, 4), location=Blank.NOT_STATED,
+                sha256="dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523")
+# READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (BUMPER) when the row is what
+# the term names, and the level names 5.3 prints ("L2 BRANCH"); a part or a space the manual names in ordinary words
+# ("REEF base", "space of an L2 BRANCH", "trough (L1)") is NOT_STATED. An award carries its row's own cell of Table 6-2.
 
 # ---------------------------------------------------------------- statements (written beside their rows)
 ST: list[dict] = []
@@ -323,15 +329,21 @@ S("st.5-1", "5", "Illustrations included in this section are for a general visua
 S("st.5-2", "5", "The ARENA includes all elements of the game infrastructure that are required to play REEFSCAPE ... The ARENA is modular and assembled, used, disassembled, and shipped many times during the competition season. ... Please refer to the official drawings for exact dimensions",
   "IS", "doc.manual", "background", scope="OUT_NOT_A_RULE")
 NOM, APPROX, EXACT = Exactness.NOMINAL, Exactness.APPROXIMATE, Exactness.EXACT
-FIELD = thing("thing.field", "FIELD", (S51,), ThingKind.FIELD, Belonging.SHARED, Count(1))
-CARPET = thing("thing.carpet", "FIELD carpet", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,))
-GUARDRAIL = thing("thing.guardrail", "guardrail", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(2), (FIELD,))
-GATE = thing("thing.gate", "gate", (S51,), ThingKind.MOVING_STRUCTURE, Belonging.SHARED, Count(4), (GUARDRAIL,))
+FIELD = thing("thing.field", "FIELD", (S51,), ThingKind.FIELD, Belonging.SHARED, Count(1), term="FIELD")
+CARPET = thing("thing.carpet", "FIELD carpet", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,),
+               term=Blank.NOT_STATED)
+GUARDRAIL = thing("thing.guardrail", "guardrail", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(2), (FIELD,),
+                  term=Blank.NOT_STATED)
+GATE = thing("thing.gate", "gate", (S51,), ThingKind.MOVING_STRUCTURE, Belonging.SHARED, Count(4), (GUARDRAIL,),
+             term=Blank.NOT_STATED)
 OUTSIDE = Zone(id="zone.outside-field", label="outside the FIELD", sources=(S51, R("G413")), form=ZoneForm.VOLUME,
-               belongs=Belonging.SHARED, copies=Count(1), top=UNB, tape=NA, part_of=())
+               belongs=Belonging.SHARED, copies=Count(1), top=UNB, tape=NA, part_of=(), term=Blank.NOT_STATED)
 FIELD_DIMS = (
     dim("dim.field-width", "FIELD width", (S51,), FIELD, Measure.WIDTH, nominal=ft(26, 5), exact=APPROX),
-    dim("dim.field-length", "FIELD length", (S51,), FIELD, Measure.LENGTH, nominal=ft(57, Fraction(55, 8)), exact=APPROX),
+    # READING (amended): the FIELD's long size is its DEPTH (one form: Measure.DEPTH, the x of the field frame); 5.1
+    # prints the two sizes without naming them.
+    dim("dim.field-length", "FIELD depth (its long size)", (S51,), FIELD, Measure.DEPTH, nominal=ft(57, Fraction(55, 8)),
+        exact=APPROX),
     dim("dim.guardrail-height", "guardrail height", (S51,), GUARDRAIL, Measure.HEIGHT, nominal=ft(1, 8)),
     dim("dim.gate-width", "gate passthrough when open", (S51,), GATE, Measure.WIDTH, nominal=ft(3, 2)))
 S("st.5.1-1", "5.1", "Each FIELD for REEFSCAPE is an approximately 26 ft. 5 in. ... carpeted area bounded by inward facing surfaces of the ALLIANCE WALLS, CORAL STATIONS, PROCESSORS and PROCESSOR openings, and guardrails.",
@@ -344,25 +356,33 @@ S("st.5.1-4", "5.1", "The FIELD is populated with and surrounded by the followin
   "IS", "thing.field", "background", scope="OUT_NOT_A_RULE")
 
 ALLIANCE_AREA = Zone(id="zone.alliance-area", label="ALLIANCE AREA", sources=(S52,), form=ZoneForm.VOLUME,
-                     belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=())
+                     belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(),
+                        term="ALLIANCE AREA")
 BARGE_ZONE = Zone(id="zone.barge-zone", label="BARGE ZONE", sources=(S52,), form=ZoneForm.VOLUME,
-                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,))
+                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,),
+                     term="BARGE ZONE")
 CS_AREA = Zone(id="zone.coral-station-area", label="CORAL STATION AREA", sources=(S52,), form=ZoneForm.VOLUME,
-               belongs=Belonging.EACH_ALLIANCE, copies=Count(2), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,))
+               belongs=Belonging.EACH_ALLIANCE, copies=Count(2), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,),
+                  term="CORAL STATION AREA")
 PROC_AREA = Zone(id="zone.processor-area", label="PROCESSOR AREA", sources=(S52,), form=ZoneForm.VOLUME,
-                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=())
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(),
+                    term="PROCESSOR AREA")
 REEF_ZONE = Zone(id="zone.reef-zone", label="REEF ZONE", sources=(S52,), form=ZoneForm.VOLUME,
-                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,))
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,),
+                    term="REEF ZONE")
 START_LINE = Zone(id="zone.robot-starting-line", label="ROBOT STARTING LINE", sources=(S52,), form=ZoneForm.VOLUME,
-                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,))
-CORAL_MARK = thing("thing.coral-mark", "CORAL MARK", (S52,), ThingKind.MARKING, Belonging.EACH_ALLIANCE, Count(3), (FIELD,))
+                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,),
+                     term="ROBOT STARTING LINE")
+CORAL_MARK = thing("thing.coral-mark", "CORAL MARK", (S52,), ThingKind.MARKING, Belonging.EACH_ALLIANCE, Count(3), (FIELD,),
+                   term="CORAL MARK")
 HSL = thing("thing.human-starting-line", "HUMAN STARTING LINE", (S52,), ThingKind.MARKING, Belonging.EACH_ALLIANCE,
-            Count(1), ())
+            Count(1), (), term="HUMAN STARTING LINE")
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S56,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                      Count(1), ())
+                      Count(1), (), term="ALLIANCE WALL")
 WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (S52,), ThingKind.FEATURE,
                   Belonging.EACH_ALLIANCE, Count(1), (ALLIANCE_WALL,))
-REEF = thing("thing.reef", "REEF", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,))
+REEF = thing("thing.reef", "REEF", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,),
+             term="REEF")
 ZONE_DIMS = (
     dim("dim.alliance-area-width", "ALLIANCE AREA width", (S52,), ALLIANCE_AREA, Measure.WIDTH, nominal=ft(30)),
     dim("dim.alliance-area-depth", "ALLIANCE AREA depth", (S52,), ALLIANCE_AREA, Measure.DEPTH, nominal=ft(13, Fraction(67, 8))),
@@ -401,11 +421,15 @@ for _n, (_s, _q, _subj, _m, _num, _rows) in enumerate(_zq, 1):
 S("st.5.2-9", "5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2 in. (~51 mm) 3M™ Premium Matte Cloth (Gaffers) Tape (GT2)",
   "IS", "zone.barge-zone", "tape width", scope="OUT_NOT_A_RULE")
 
-TROUGH = thing("thing.trough", "trough (L1)", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,))
-PIPE = thing("thing.reef-pipe", "REEF vertical pipe", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(12), (REEF,))
-REEF_BASE = thing("thing.reef-base", "REEF base", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,))
+TROUGH = thing("thing.trough", "trough (L1)", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,),
+               term=Blank.NOT_STATED)
+PIPE = thing("thing.reef-pipe", "REEF vertical pipe", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(12), (REEF,),
+             term=Blank.NOT_STATED)
+REEF_BASE = thing("thing.reef-base", "REEF base", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,),
+                  term=Blank.NOT_STATED)
+# READING (amended): term: 5.3 and Table 6-2 print each level's BRANCHES as "L2 BRANCH", "L3 BRANCH", "L4 BRANCH".
 BRANCH = {lv: thing(f"thing.branch-l{lv}", f"L{lv} BRANCH", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                    Count(12), (PIPE,)) for lv in (2, 3, 4)}
+                    Count(12), (PIPE,), term=f"L{lv} BRANCH") for lv in (2, 3, 4)}
 BRANCH_TOP = {lv: thing(f"thing.branch-l{lv}-top", f"highest point of an L{lv} BRANCH", (S53,), ThingKind.FEATURE,
                         Belonging.EACH_ALLIANCE, Count(12), (BRANCH[lv],)) for lv in (2, 3, 4)}
 TROUGH_EDGE = thing("thing.trough-front-edge", "front edge of the trough", (S53,), ThingKind.FEATURE,
@@ -451,17 +475,25 @@ S("st.5.3-8", "5.3", "Each REEF has 4 levels to score on: Level 1 (L1), Level 2 
   "thing.reef", "has levels", measure="COUNT", number=num("4", "4", "items"),
   rows=ids(TROUGH, BRANCH[2], BRANCH[3], BRANCH[4]))
 
-BARGE = thing("thing.barge", "BARGE", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,))
-TRUSS = thing("thing.barge-truss", "BARGE horizontal truss", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (BARGE,))
-CAGE = thing("thing.cage", "CAGE", (S541, S54), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,))
+BARGE = thing("thing.barge", "BARGE", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,),
+              term="BARGE")
+TRUSS = thing("thing.barge-truss", "BARGE horizontal truss", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (BARGE,),
+              term=Blank.NOT_STATED)
+CAGE = thing("thing.cage", "CAGE", (S541, S54), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,),
+             term="CAGE")
 CAGE_BOTTOM = thing("thing.cage-bottom", "bottom of the CAGE", (S541,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Count(3), (CAGE,))
-CHAIN = thing("thing.cage-chain", "deep CAGE chain", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,))
-CHAIN_LINK = thing("thing.cage-chain-link", "chain link", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, NA, (CHAIN,))
-ANCHOR = thing("thing.anchor", "ANCHOR", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,))
-NET = thing("thing.net", "NET", (S542, S54), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (BARGE,))
+CHAIN = thing("thing.cage-chain", "deep CAGE chain", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,),
+              term=Blank.NOT_STATED)
+CHAIN_LINK = thing("thing.cage-chain-link", "chain link", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, NA, (CHAIN,),
+                   term=Blank.NOT_STATED)
+ANCHOR = thing("thing.anchor", "ANCHOR", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,),
+               term="ANCHOR")
+NET = thing("thing.net", "NET", (S542, S54), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (BARGE,),
+            term="NET")
 NET_LOW = thing("thing.net-lowest-point", "lowest point of the NET", (S542,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Count(1), (NET,))
 ABOVE_NET = Zone(id="zone.above-net", label="above the NET and within its perimeter", sources=(S542,),
-                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NA, part_of=(NET,))
+                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NA, part_of=(NET,),
+                    term=Blank.NOT_STATED)
 BARGE_DIMS = (
     dim("dim.barge-width", "BARGE width", (S54,), BARGE, Measure.WIDTH, nominal=ft(29, 2)),
     dim("dim.barge-depth", "BARGE depth", (S54,), BARGE, Measure.DEPTH, nominal=ft(3, 8)),
@@ -503,13 +535,14 @@ S("st.5.4.2-1", "5.4.2", "The NET is ¼ in. (~6 mm) knit polyester mesh, 4 ft. (
 S("st.5.4.2-2", "5.4.2", "It is suspended from the top of the BARGE such that its lowest point hangs 6 ft. 4 in. (~193 cm) above the FIELD carpet. There is a NET for the Blue ALLIANCE and for the Red ALLIANCE.",
   "IS", "thing.net", "lowest point", measure="BOTTOM_ABOVE", number=num("76", "76", "in"), rows=ids(NET_LOW, BARGE_DIMS[8]))
 
-PROCESSOR = thing("thing.processor", "PROCESSOR", (S55,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,))
+PROCESSOR = thing("thing.processor", "PROCESSOR", (S55,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,),
+                  term="PROCESSOR")
 PROC_OPENING = thing("thing.processor-opening", "PROCESSOR opening", (S55,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
                      Count(1), (PROCESSOR,))
 PROC_HOLDER = thing("thing.processor-algae-holder", "ALGAE holder on top of the PROCESSOR", (S55, R("G435")),
-                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (PROCESSOR,))
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (PROCESSOR,), term=Blank.NOT_STATED)
 PROC_RAMP_END = thing("thing.processor-exit-ramp-end", "end of the PROCESSOR exit ramp", (R("G435"),), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, Count(1), (PROCESSOR,))
+                      Belonging.EACH_ALLIANCE, Count(1), (PROCESSOR,), term=Blank.NOT_STATED)
 PROC_DIMS = (
     dim("dim.processor-opening-width", "PROCESSOR opening width", (S55,), PROC_OPENING, Measure.WIDTH, nominal=ft(2, 4)),
     dim("dim.processor-opening-height", "PROCESSOR opening height", (S55,), PROC_OPENING, Measure.HEIGHT, nominal=ft(1, 8)),
@@ -520,19 +553,23 @@ S("st.5.5-1", "5.5", "Each PROCESSOR has a rectangular opening through which ROB
 S("st.5.5-2", "5.5", "The PROCESSOR is integrated into the guardrail near the ALLIANCE’S REEF ZONE and adjacent to the opponent’s PROCESSOR AREA.",
   "IS", "thing.processor", "location (background)", scope="OUT_NOT_A_RULE")
 
-DS = thing("thing.driver-station", "DRIVER STATION", (S561, S56), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (ALLIANCE_WALL,))
+DS = thing("thing.driver-station", "DRIVER STATION", (S561, S56), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (ALLIANCE_WALL,),
+           term="DRIVER STATION")
 DS_SHELF = thing("thing.driver-station-shelf", "DRIVER STATION shelf", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM,
-                 Count(1), (DS,))
+                 Count(1), (DS,), term=Blank.NOT_STATED)
 DS_WINDOW = thing("thing.driver-station-window", "DRIVER STATION plastic window", (S561, R("G202")), ThingKind.FIXED_STRUCTURE,
-                  Belonging.EACH_TEAM, Count(1), (DS,))
+                  Belonging.EACH_TEAM, Count(1), (DS,), term=Blank.NOT_STATED)
 LOOP_TAPE = thing("thing.shelf-loop-tape", "hook-and-loop tape on the shelf", (S561,), ThingKind.FIXED_STRUCTURE,
-                  Belonging.EACH_TEAM, Count(1), (DS_SHELF,))
-ESTOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,))
-ASTOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,))
+                  Belonging.EACH_TEAM, Count(1), (DS_SHELF,), term=Blank.NOT_STATED)
+ESTOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,),
+              term=Blank.NOT_STATED)
+ASTOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,),
+              term=Blank.NOT_STATED)
 DS_ETHERNET = thing("thing.ds-ethernet-cable", "DRIVER STATION Ethernet cable", (S561,), ThingKind.FIXED_STRUCTURE,
-                    Belonging.EACH_TEAM, Count(1), (DS,))
+                    Belonging.EACH_TEAM, Count(1), (DS,), term=Blank.NOT_STATED)
 DS_ZONE = Zone(id="zone.driver-station", label="DRIVER STATION (space behind it)", sources=(S561, R("G429")),
-               form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,))
+               form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,),
+                  term=Blank.NOT_STATED)
 DS_DIMS = (
     dim("dim.ds-base-height", "diamond plate base", (S561,), DS, Measure.HEIGHT, nominal=ft(3, Fraction(3, 4))),
     dim("dim.ds-window-height", "transparent plastic sheet", (S561,), DS_WINDOW, Measure.HEIGHT, nominal=ft(3, 6)),
@@ -555,11 +592,12 @@ S("st.5.6.1-5", "5.6.1", "1 Ethernet cable: attaches to the Ethernet port of the
 S("st.5.6.1-6", "5.6.1", "1 team sign: located at the top of each DRIVER STATION.",
   "IS", "thing.driver-station", "field equipment (no rule tests it)", scope="OUT_NOT_A_RULE")
 
-CORAL_STATION = thing("thing.coral-station", "CORAL STATION", (S562,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(2), ())
+CORAL_STATION = thing("thing.coral-station", "CORAL STATION", (S562,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(2), (),
+                      term="CORAL STATION")
 CS_OPENING = thing("thing.coral-station-opening", "CORAL STATION opening", (S562,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
                    Count(2), (CORAL_STATION,))
 CHUTE = Zone(id="zone.chute", label="CHUTE", sources=(S562,), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE,
-             copies=Count(2), top=NS, tape=NA, part_of=())
+             copies=Count(2), top=NS, tape=NA, part_of=(), term="CHUTE")
 CS_DIMS = (
     dim("dim.coral-station-opening-width", "opening width", (S562,), CS_OPENING, Measure.WIDTH, nominal=ft(6, 4)),
     dim("dim.coral-station-opening-height", "opening height", (S562,), CS_OPENING, Measure.HEIGHT, nominal=inch(7)),
@@ -574,9 +612,9 @@ S("st.5.6.2-3", "5.6.2", "A 55° sloped tunnel, called the CHUTE, leads to the o
   "slope", measure="ANGLE", number=num("55", "55", "deg"), rows=ids(CHUTE, CS_DIMS[3]))
 
 CORAL = Piece(id="piece.coral", label="CORAL", sources=(S571,), shape=Shape.CYLINDER, firmness=Firmness.RIGID,
-              belongs=Belonging.SHARED)
+              belongs=Belonging.SHARED, term="CORAL")
 ALGAE = Piece(id="piece.algae", label="ALGAE", sources=(S572,), shape=Shape.BALL, firmness=Firmness.INFLATED,
-              belongs=Belonging.SHARED)
+              belongs=Belonging.SHARED, term="ALGAE")
 SCORING_ELEMENT = thing("thing.scoring-element", "SCORING ELEMENT", (S57, gloss("SCORING ELEMENT")), ThingKind.GROUPING,
                         Belonging.SHARED, NA, (), members=(CORAL, ALGAE))
 CORAL_INNER = thing("thing.coral-inside", "CORAL inside surface", (S571,), ThingKind.FEATURE, Belonging.SHARED, NA, ())
@@ -609,9 +647,11 @@ S("st.5.7.2-2", "5.7.2", "At events, ALGAE will be inflated using a sizing gauge
   "IS", "piece.algae", "diameter at events", measure="DIAMETER", number=num("16", "16.5", "in"), rows=ids(PIECE_DIMS[4]))
 
 TAGS = {k: thing(f"thing.apriltag-{k}", f"{k} AprilTag", (S58,), ThingKind.SENSING_TARGET,
-                 Belonging.SHARED, Count(c), ()) for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
+                 Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
+        for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
 TAG_PANEL = {k: thing(f"thing.apriltag-{k}-panel", f"{k} AprilTag panel", (S58,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.SHARED, Count(c), ()) for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
+                      Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
+             for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
 TAG_GROUP = thing("thing.apriltag", "AprilTag", (S58,), ThingKind.GROUPING, Belonging.SHARED, NA, (), members=tuple(TAGS.values()))
 TAG_DIMS = (
     dim("dim.apriltag-size", "AprilTag", (S58,), TAG_GROUP, Measure.WIDTH, nominal=inch(Fraction(65, 8))),
@@ -648,12 +688,14 @@ S("st.5.8-7", "5.8", "All markers are from the 36h11 tag family, IDs 1-22. ... E
 
 # ---- the robot and its people (glossary, 6.2, section 8 introduction)
 S8 = section("8", 75, "A ROBOT is an electromechanical assembly built by the FIRST Robotics Competition team to play the current season’s game and includes all the basic systems required to be an active participant in the game –power, communications, control, BUMPERS, and movement about the FIELD. A BUMPER is a protective assembly designed to attach to the exterior of the ROBOT and constructed as specified in section 8.4 BUMPER Rules.")
-ROBOT = thing("thing.robot", "ROBOT", (S8,), ThingKind.ROBOT, Belonging.EACH_ALLIANCE, Count(3))
-BUMPERS = part("thing.bumpers", "BUMPERS", (S8,), (ROBOT,))
-PERIMETER = part("thing.robot-perimeter", "ROBOT PERIMETER", (gloss("ROBOT PERIMETER"),), (ROBOT,), Count(1))
+ROBOT = thing("thing.robot", "ROBOT", (S8,), ThingKind.ROBOT, Belonging.EACH_ALLIANCE, Count(3), term="ROBOT")
+# READING (amended): roles: BUMPERS (term: the glossary prints BUMPER), PERIMETER, and OPERATOR_CONSOLE below.
+BUMPERS = part("thing.bumpers", "BUMPERS", (S8,), (ROBOT,), term="BUMPER", roles=(PartRole.BUMPERS,))
+PERIMETER = part("thing.robot-perimeter", "ROBOT PERIMETER", (gloss("ROBOT PERIMETER"),), (ROBOT,), Count(1),
+                 term="ROBOT PERIMETER", roles=(PartRole.PERIMETER,))
 PERIMETER_ZONE = Zone(id="zone.robot-perimeter-projection", label="vertical projection of the ROBOT PERIMETER",
                       sources=(R("G422"), R("R105")), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ROBOT, copies=Count(1),
-                      top=UNB, tape=NA, part_of=(ROBOT,))
+                      top=UNB, tape=NA, part_of=(ROBOT,), term=Blank.NOT_STATED)
 S("st.8-1", "8", "A ROBOT is an electromechanical assembly built by the FIRST Robotics Competition team to play the current season’s game",
   "IS", "thing.robot", "is", rows=ids(ROBOT))
 S("st.8-2", "8", "A BUMPER is a protective assembly designed to attach to the exterior of the ROBOT", "IS", "thing.bumpers",
@@ -672,7 +714,7 @@ STUDENT_ROLES = thing("thing.drivers-and-human-players", "DRIVERS and HUMAN PLAY
                       Belonging.EACH_TEAM, NA, (), members=(DRIVER, HP))
 FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (gloss("FIELD STAFF"),), ThingKind.PERSON, Belonging.SHARED)
 OC = thing("thing.operator-console", "OPERATOR CONSOLE", (gloss("OPERATOR CONSOLE"),), ThingKind.TEAM_EQUIPMENT,
-           Belonging.EACH_TEAM, Count(1))
+           Belonging.EACH_TEAM, Count(1), term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
 DT_LIMITS = (
     limit("limit.table-6-1-coach", "COACH per DRIVE TEAM", (T61,), COACH, Measure.COUNT, most=Count(1), per=(Per.EACH_TEAM,),
           when=(Stage.MATCH_START,), judged=Judge.OFFICIALS),
@@ -800,7 +842,7 @@ S("st.6.5-1", "6.5", "ALLIANCES are rewarded for accomplishing various actions t
 # -- 6.5.1 pieces
 BRANCH_SPACE = {lv: Zone(id=f"zone.branch-l{lv}-space", label=f"space of an L{lv} BRANCH", sources=(S651,),
                          form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(12), top=NS, tape=NA,
-                         part_of=(BRANCH[lv],)) for lv in (2, 3, 4)}
+                         part_of=(BRANCH[lv],), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
 # READING: 6.5.1 "the BRANCH is inside the volume of the CORAL": the CORAL partly in the BRANCH's own space
 # (`patterns inside`: an element inside a piece).
 CORAL_ON_BRANCH = {lv: state(f"ach.coral-scored-l{lv}", f"CORAL scored on an L{lv} BRANCH", (S651,), Actor.PIECE,
@@ -933,38 +975,56 @@ for _it, _q, _obj, _rows in (("A", "SCORING ELEMENTS,", ["piece.coral", "piece.a
       holds="EVER_IN" if _it == "C" else "WHILE", rows=_rows)
 
 # -- awards (Table 6-2), thresholds, coopertition
+# READING (amended): term: each award carries its row's own cell of Table 6-2 (the CORAL, ALGAE and BARGE cells span
+# several rows, so the second cell; "Coopertition Bonus" and the RPs are cut at their dash). credit_event: CORAL on a
+# BRANCH or in the trough and ALGAE in the NET are states kept until the check ("If a CORAL scored in AUTO gets
+# removed ... the AUTO points are removed", 6.5.1): REACHED; ALGAE in the PROCESSOR "once it has passed through the
+# opening of the PROCESSOR and by the sensor array": SENSED; LEAVE "at the end of AUTO", PARK "at the end of the
+# MATCH" and CAGE points (6.5 C) are found at their check: CHECKED.
+_CORAL_TERM = {1: "CORAL scored in trough (L1)", 2: "CORAL scored on L2 BRANCH", 3: "CORAL scored on L3 BRANCH",
+               4: "CORAL scored on L4 BRANCH"}
 AWARDS = {}
 for _lv, (_a, _t) in {1: (3, 2), 2: (4, 3), 3: (6, 4), 4: (7, 5)}.items():
     AWARDS[f"coral-l{_lv}-auto"] = Award(id=f"award.coral-l{_lv}-auto", label=f"CORAL L{_lv}, AUTO", sources=(T62, S65, S651),
                                          achievement=SCORED[_lv], value=Points(_a), during=(AUTO,), assessed=AUTO_HOLD,
-                                         levels=BOTH)
+                                         levels=BOTH, term=_CORAL_TERM[_lv], credit_event=CreditEvent.REACHED)
     AWARDS[f"coral-l{_lv}-teleop"] = Award(id=f"award.coral-l{_lv}-teleop", label=f"CORAL L{_lv}, TELEOP",
                                            sources=(T62, S65, S651), achievement=SCORED[_lv], value=Points(_t),
-                                           during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                                           during=(TELEOP,), assessed=END_HOLD, levels=BOTH, term=_CORAL_TERM[_lv],
+                                           credit_event=CreditEvent.REACHED)
 AWARDS["leave"] = Award(id="award.leave", label="LEAVE", sources=(T62, S652), achievement=LEAVE, value=Points(3),
-                        during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=NA), levels=BOTH)
+                        during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=NA), levels=BOTH,
+                           term="LEAVE", credit_event=CreditEvent.CHECKED)
 AWARDS["processor-auto"] = Award(id="award.processor-auto", label="ALGAE in PROCESSOR, AUTO", sources=(T62, S65),
                                  achievement=IN_PROCESSOR, value=Points(6), during=(AUTO,),
-                                 assessed=CountedUntil(until=Instant(18)), levels=BOTH)
+                                 assessed=CountedUntil(until=Instant(18)), levels=BOTH,
+                                    term="scored in PROCESSOR", credit_event=CreditEvent.SENSED)
 AWARDS["processor-teleop"] = Award(id="award.processor-teleop", label="ALGAE in PROCESSOR, TELEOP", sources=(T62, S65),
                                    achievement=IN_PROCESSOR, value=Points(6), during=(TELEOP,),
-                                   assessed=CountedUntil(until=Instant(156)), levels=BOTH)
+                                   assessed=CountedUntil(until=Instant(156)), levels=BOTH,
+                                      term="scored in PROCESSOR", credit_event=CreditEvent.SENSED)
 AWARDS["net-auto"] = Award(id="award.net-auto", label="ALGAE in NET, AUTO", sources=(T62, S65), achievement=NET_SCORED,
-                           value=Points(4), during=(AUTO,), assessed=AUTO_HOLD, levels=BOTH)
+                           value=Points(4), during=(AUTO,), assessed=AUTO_HOLD, levels=BOTH,
+                              term="scored in NET", credit_event=CreditEvent.REACHED)
 AWARDS["net-teleop"] = Award(id="award.net-teleop", label="ALGAE in NET, TELEOP", sources=(T62, S65),
-                             achievement=NET_SCORED, value=Points(4), during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                             achievement=NET_SCORED, value=Points(4), during=(TELEOP,), assessed=END_HOLD, levels=BOTH,
+                                term="scored in NET", credit_event=CreditEvent.REACHED)
 AWARDS["park"] = Award(id="award.park", label="PARK in the BARGE ZONE", sources=(T62, S652), achievement=PARK,
-                       value=Points(2), during=(TELEOP,), assessed=CheckedAt(at=Instant(153), reached_by=NA), levels=BOTH)
+                       value=Points(2), during=(TELEOP,), assessed=CheckedAt(at=Instant(153), reached_by=NA), levels=BOTH,
+                          term="PARK in the BARGE ZONE", credit_event=CreditEvent.CHECKED)
 AWARDS["shallow"] = Award(id="award.shallow-cage", label="off-the-ground via shallow CAGE", sources=(T62, S65),
-                          achievement=ON_SHALLOW, value=Points(6), during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                          achievement=ON_SHALLOW, value=Points(6), during=(TELEOP,), assessed=END_HOLD, levels=BOTH,
+                             term="off-the-ground via shallow CAGE", credit_event=CreditEvent.CHECKED)
 AWARDS["deep"] = Award(id="award.deep-cage", label="off-the-ground via deep CAGE", sources=(T62, S65),
-                       achievement=ON_DEEP, value=Points(12), during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                       achievement=ON_DEEP, value=Points(12), during=(TELEOP,), assessed=END_HOLD, levels=BOTH,
+                          term="off-the-ground via deep CAGE", credit_event=CreditEvent.CHECKED)
 # READING: Table 6-2 a CORAL in the NET of AUTO points is held at the end (6.5: "assessed and updated throughout");
 # the AUTO credit needs the state by 18 s (reached_by), the check waits for 156 s because play can undo it.
 COOP = Achievement(id="ach.coopertition", label="Coopertition Bonus", sources=(T62, S653), actor=Actor.ALLIANCE,
                    test=CountAtLeast(counts=(IN_PROCESSOR,), at_least=Count(2), whose=Whose.EACH_ALLIANCE))
 COOP_AWARD = Award(id="award.coopertition", label="Coopertition Point", sources=(T62, S653), achievement=COOP,
-                   value=OtherCredit(1), during=(), assessed=END_HOLD, levels=QUAL)
+                   value=OtherCredit(1), during=(), assessed=END_HOLD, levels=QUAL,
+                      term="Coopertition Bonus", credit_event=Blank.NOT_APPLICABLE)
 BYPASSED = state("ach.bypassed", "BYPASSED", (gloss("BYPASSED"), T62), Actor.ROBOT, decided_at=Instant(0))
 LEFT_PLAYING = state("ach.leave-not-bypassed", "LEAVE and not BYPASSED", (T62,), Actor.ROBOT,
                      conditions=(ins(LEAVE), ins(BYPASSED, False)))
@@ -994,15 +1054,18 @@ WIN = Achievement(id="ach.win", label="Win", sources=(T62,), actor=Actor.ALLIANC
 TIE = Achievement(id="ach.tie", label="Tie", sources=(T62,), actor=Actor.ALLIANCE, test=Result.TIE)
 RP_AWARDS = {
     "auto-rp": Award(id="award.auto-rp", label="AUTO RP", sources=(T62,), achievement=AUTO_RP, value=RankingPoints(1),
-                     during=(), assessed=CheckedAt(at=Instant(18), reached_by=NA), levels=QUAL),
+                     during=(), assessed=CheckedAt(at=Instant(18), reached_by=NA), levels=QUAL,
+                        term="AUTO RP", credit_event=Blank.NOT_APPLICABLE),
     "coral-rp": Award(id="award.coral-rp", label="CORAL RP", sources=(T62,), achievement=CORAL_RP,
-                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL),
+                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL,
+                         term="CORAL RP", credit_event=Blank.NOT_APPLICABLE),
     "barge-rp": Award(id="award.barge-rp", label="BARGE RP", sources=(T62,), achievement=BARGE_RP,
-                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL),
+                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL,
+                         term="BARGE RP", credit_event=Blank.NOT_APPLICABLE),
     "win": Award(id="award.win", label="Win", sources=(T62,), achievement=WIN, value=RankingPoints(3), during=(),
-                 assessed=END_HOLD, levels=QUAL),
+                 assessed=END_HOLD, levels=QUAL, term="Win", credit_event=Blank.NOT_APPLICABLE),
     "tie": Award(id="award.tie", label="Tie", sources=(T62,), achievement=TIE, value=RankingPoints(1), during=(),
-                 assessed=END_HOLD, levels=QUAL)}
+                 assessed=END_HOLD, levels=QUAL, term="Tie", credit_event=Blank.NOT_APPLICABLE)}
 _t62rows = T62T["rows"]
 _t62map = {
     "LEAVE": ("EARNS", "ach.leave", num("3", "3", "match points"), ids(AWARDS["leave"])),
@@ -1371,11 +1434,13 @@ S741 = section("7.4.1", 65, "The AUTO period is the first 15 seconds of the MATC
 S631 = section("6.3.1", 43, "DRIVE TEAMS prepare for a MATCH by staging in the appropriate areas, according to their role on the DRIVE TEAM, and by identifying themselves accordingly. ... 1 HUMAN PLAYER must be staged in their PROCESSOR AREA, ... any number of HUMAN PLAYERS are staged in their CORAL STATION AREAS, ... HUMAN PLAYERS not included in C or D, DRIVERS, and COACHES are in their ALLIANCE AREA and behind the HUMAN STARTING LINE, ... TECHNICIANS are in the event-designated area near the FIELD,")
 BEHIND_HSL = Zone(id="zone.behind-human-starting-line", label="ALLIANCE AREA behind the HUMAN STARTING LINE", sources=(S631, S52, R("G401")),
                   form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NS,
-                  part_of=(ALLIANCE_AREA,))
+                  part_of=(ALLIANCE_AREA,), term=Blank.NOT_STATED)
 FRONT_HSL = Zone(id="zone.in-front-of-human-starting-line", label="in front of the HUMAN STARTING LINE", sources=(R("G401"),),
-                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NS, part_of=())
+                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NS, part_of=(),
+                    term=Blank.NOT_STATED)
 TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN area near the FIELD", sources=(S631, R("G401")),
-                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=NS, tape=NS, part_of=())
+                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=NS, tape=NS, part_of=(),
+                    term=Blank.NOT_STATED)
 STAGED = {
     "behind-hsl": state("ach.staged-behind-human-starting-line", "staged behind the HUMAN STARTING LINE", (S631, R("G401")),
                         Actor.PERSON, decided_at=Instant(0),
@@ -1436,7 +1501,7 @@ S("st.g402-2", "G402", "A HUMAN PLAYER feeding CORAL to a ROBOT is an exception 
 
 SIDE = Zone(id="zone.alliance-side-beyond-barge", label="ALLIANCE's side of the FIELD beyond its BARGE ZONE (containing its REEF)",
             sources=(R("G403"), R("G421")), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1),
-            top=UNB, tape=NS, part_of=(FIELD,))
+            top=UNB, tape=NS, part_of=(FIELD,), term=Blank.NOT_STATED)
 G403 = req("req.g403", "in AUTO no contact with an opponent while completely across the BARGE ZONE", (R("G403"), S741), ROBOT,
            Must.MUST_NOT, involves=(), demands=(touch(A, ROBOT, (opp(ROBOT),), via=(CONTROLLED, opp(CONTROLLED))),),
            conditions=(inzone(A, BUMPERS, ZoneTest.ENTIRELY_IN, opp(SIDE)),), when=(AUTO,), judged=Judge.OFFICIALS,
@@ -1611,7 +1676,7 @@ S("st.g412-3", "G412", "A CORAL is considered launched if it is shot into the ai
 # ---------------------------------------------------------------- 7.4.3 ROBOT (G413-G421)
 GL_BZ = gloss("BUMPER ZONE")
 BUMPER_ZONE = Zone(id="zone.bumper-zone", label="BUMPER ZONE", sources=(GL_BZ, R("R405")), form=ZoneForm.VOLUME,
-                   belongs=Belonging.EACH_ROBOT, copies=Count(1), top=NA, tape=NA, part_of=(ROBOT,))
+                   belongs=Belonging.EACH_ROBOT, copies=Count(1), top=NA, tape=NA, part_of=(ROBOT,), term="BUMPER ZONE")
 BZ_DIMS = (dim("dim.bumper-zone-bottom", "BUMPER ZONE bottom", (GL_BZ, R("R405")), BUMPER_ZONE, Measure.BOTTOM_ABOVE,
                nominal=inch(Fraction(5, 2)), reference=Datum.FLAT_FLOOR),
            dim("dim.bumper-zone-top", "BUMPER ZONE top", (GL_BZ, R("R405")), BUMPER_ZONE, Measure.TOP_ABOVE,
@@ -2230,14 +2295,18 @@ S("st.g303-g-3", "G303", "G. it’s confined to its STARTING CONFIGURATION (refe
 S("st.r102-2", "R102", "If a ROBOT is designed as intended and each side is pushed up against a vertical wall (in STARTING CONFIGURATION and with BUMPERS removed), only the ROBOT PERIMETER (or minor protrusions) will be in contact with the wall. ... If a ROBOT uses interchangeable MECHANISMS per I103, Teams should be prepared to show compliance with this rule and R105 in all configurations.",
   "IS", "limit.r102", "how it is checked (Pass 9 scenario)", rows=ids(R102))
 
-BATTERY = part("thing.robot-battery", "ROBOT battery", (R("R103"), R("R601")), (ROBOT,), Count(1))
-BATTERY_CONNECTOR = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R("R103"),), (BATTERY,))
+# READING (amended): roles: BATTERY, BATTERY_CONNECTOR (R103 B names the battery's half of the Anderson pair with it;
+# here a part of the battery) and LOCATION_TAG (R103 C); the manual prints no defined term for them.
+BATTERY = part("thing.robot-battery", "ROBOT battery", (R("R103"), R("R601")), (ROBOT,), Count(1),
+               term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+BATTERY_CONNECTOR = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R("R103"),), (BATTERY,),
+                         term=Blank.NOT_STATED, roles=(PartRole.BATTERY_CONNECTOR,))
 BATTERY_LEADS = part("thing.battery-leads", "battery cable, up to 12 in. per leg, with lugs, bolts and insulation", (R("R103"),),
                      (BATTERY,))
 BATTERY_LEADS_DIM = dim("dim.battery-leads-length", "no more than 12 in. of cable per leg", (R("R103"),), BATTERY_LEADS,
                         Measure.LENGTH, most=inch(12), exact=EXACT)
 LOCATION_TAG = part("thing.event-location-tag", "tag used for location detection systems provided by the event", (R("R103"), R("R707")),
-                    (ROBOT,))
+                    (ROBOT,), term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 R103 = limit("limit.r103", "ROBOT weight", (R("R103"),), ROBOT, Measure.MASS, most=Mass(115, "lb"),
              excludes=(BUMPERS, BATTERY, LOCATION_TAG))
 # READING: R103 B "battery and its associated half of the Anderson ... (including no more than 12 in. of cable per
@@ -2277,6 +2346,15 @@ S("st.r105-2", "R105", "Teams should expect to have to demonstrate a ROBOT’S a
   "IS", "limit.r105", "how shown (inspection procedure)", scope="OUT_EVENT")
 S("st.r105-3", "R105", "See section 7.4.3 ROBOT for height and extension restrictions for various areas of the FIELD.", "IS",
   "limit.r105", "pointer (G415)", scope="OUT_NOT_A_RULE")
+# READING (amended): no rule bounds the ROBOT's height during the MATCH. R104 bounds it only in the STARTING
+# CONFIGURATION (and G303-G at MATCH start); R105 and G415 bound only the extension beyond the ROBOT PERIMETER, and
+# 7.4.3, which R105 points to for "height and extension restrictions", states no height. No source: no one place
+# shows the absence.
+NS_HEIGHT_IN_PLAY = NotStated(id="notstated.height-in-play", label="ROBOT height during the MATCH", role=PartRole.ROBOT,
+                              measure=Measure.HEIGHT, stage=Stage.WHOLE_MATCH,
+                              reason="The manual bounds the ROBOT's height only in its STARTING CONFIGURATION (R104, "
+                                     "G303-G); R105, G415 and section 7.4.3 bound extension beyond the ROBOT PERIMETER "
+                                     "and state no height during the MATCH.")
 
 # ---------------------------------------------------------------- 8.2 ROBOT Safety & Damage Prevention (R201-R206)
 TRACTION = part("thing.traction-device", "traction device", (R("R201"),), (ROBOT,))
