@@ -60,7 +60,8 @@ class RowNeeds(unittest.TestCase):
         self.assertTrue(any("piece.crate" in p.message and "size" in p.message for p in found), found)
         crate = self.s.get("piece.crate")
         face = Thing(id="thing.crate-face", label="crate face", sources=(self.s.get("src.x103"),),
-                     kind=ThingKind.FEATURE, belongs=Belonging.SHARED, copies=Blank.NOT_APPLICABLE, part_of=(crate,))
+                     kind=ThingKind.FEATURE, belongs=Belonging.SHARED, copies=Blank.NOT_APPLICABLE, part_of=(crate,),
+                     term=Blank.NOT_STATED)
         side = replace(self.s.get("dim.crate-side"), id="dim.crate-face", of=face)
         self.assertEqual(needed(plus(without(self.s, "dim.crate-side"), face, side)), [])
 
@@ -88,11 +89,12 @@ class RowNeeds(unittest.TestCase):
 
     def test_paid_achievements_need_a_term(self):
         """Catches an achievement an award pays left without a term: logs written for comparison name achievements
-        by term, so a paid one needs it (or Blank.NOT_STATED). Control: a state no award pays needs none."""
+        by term, so a paid one needs it (or Blank.NOT_STATED). Control: a state no award pays and no answer names
+        (the pin) needs none."""
         found = needed(swap(self.s, "ach.crate-in-bin", term=Blank.NOT_ENTERED))
         self.assertTrue(any(p.row == "Achievement.term" and "ach.crate-in-bin" in p.message for p in found), found)
         self.assertEqual(needed(swap(self.s, "ach.crate-in-bin", term=Blank.NOT_STATED)), [])
-        self.assertEqual(needed(swap(self.s, "ach.surge", term=Blank.NOT_ENTERED)), [])
+        self.assertEqual(needed(swap(self.s, "ach.pin", term=Blank.NOT_ENTERED)), [])
 
 
 def missing_entries(doc, path=""):

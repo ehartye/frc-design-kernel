@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "frc-design-kernel"
 version = "0.1.0"
 description = "Build, measure and try a preliminary robot design from one data file, and read a game's rules as typed rows."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.14"
 dependencies = ["cadquery-ocp>=8.0.1"]
 

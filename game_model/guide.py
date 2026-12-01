@@ -46,8 +46,10 @@ WHAT THE ANSWERS NEED (`check`: needed, term, one-form; `explain Need` lists it 
   - Rows every manual states: a MANUAL Document with its edition (version), location and sha256; the
     Game's evidence_cutoff; the field's DEPTH and WIDTH; each piece's size and total Supply; a Requirement
     placing the robot at Stage.MATCH_START. A size the manual leaves out is a Band of Blank.NOT_STATED.
-  - The manual's own name, `term`, on each award, the achievement it pays, piece, zone, field thing and
-    role-bearing part (Blank.NOT_STATED when it prints none); two rows of one type never share one.
+  - The manual's own name, `term`, on every row the answers name: each award, the achievement it pays,
+    piece, zone, field thing and role-bearing part, and any other row an answer names (a state a threshold
+    counts, a place a condition names, a feature a size is of). Blank.NOT_STATED when the manual prints
+    none; two rows of one type never share one. A clean season answers nothing "missing".
   - Award.credit_event: what credits an occurrence to its period (`explain CreditEvent`).
   - One form per fact: the field's long size is a DEPTH; the robot's height a HEIGHT.
 

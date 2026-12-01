@@ -111,6 +111,10 @@ FIELD_NEEDS: tuple[tuple[type, str, object, str], ...] = (
 )
 """Fields the answers read, by row type, field and which rows (a test of the row and its season): each must be
 entered (any value but Blank.NOT_ENTERED; Blank.NOT_STATED is the explicit answer that the sources give none)."""
+ANSWERS_TERM = ("every other row the answers name needs a term too: a state a threshold counts or waits on, a place a "
+                "condition names, a feature a size is of, a role's Thing; Blank.NOT_STATED when the manual prints "
+                "none")
+"""The term need beyond FIELD_NEEDS: whatever the answers document names (forms.needed finds it by building it)."""
 
 
 def _of_piece(of: object, piece: Piece) -> bool:

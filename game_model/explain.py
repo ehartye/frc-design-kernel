@@ -9,7 +9,7 @@ from .catalog import ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from .base import Record
 from .comply import Claim
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
-from .needed import FIELD_NEEDS, NEEDS, ROW_NEEDS, Need
+from .needed import ANSWERS_TERM, FIELD_NEEDS, NEEDS, ROW_NEEDS, Need
 from .timeline import Step, Timeline
 from .quantities import QUANTITY_TYPES, Quantity, show_number
 from .typecheck import hints, type_name
@@ -114,6 +114,7 @@ def needed_list() -> list[str]:
         out.append(f"  {n.what}: {sel}{ref}" + (" (or a part of it)" if n.parts else ""))
     out += [f"  {t.__name__}.{f}: entered for {words}" for t, f, _, words in FIELD_NEEDS]
     out += [f"  {what}" for what, _ in ROW_NEEDS]
+    out.append(f"  term: {ANSWERS_TERM}")
     return out
 
 

@@ -6,7 +6,7 @@ envelope, scoring, pieces and field."""
 from fractions import Fraction
 
 from .answer_families import MISSING, field, limits, scoring, supply
-from .answer_values import ordered, period, trace, value
+from .answer_values import UNTERMED, ordered, period, trace, value
 from .base import Document
 from .catalog import MODEL_VERSION
 from .quantities import QUANTITY_TYPES
@@ -55,6 +55,17 @@ def answers(season: Season) -> dict:
            "limits": limits(season), "scoring": scoring(season), "supply": supply(season), "field": field(season)}
     mark_unsettled(season, doc)
     return doc
+
+
+def untermed(season: Season) -> list:
+    """The rows the answers document names whose term is not entered, each once, in the order first named: what
+    `check` asks a term for (a printed term, or Blank.NOT_STATED), so that a clean season answers nothing missing."""
+    token = UNTERMED.set([])
+    try:
+        answers(season)
+        return list({id(r): r for r in UNTERMED.get()}.values())
+    finally:
+        UNTERMED.reset(token)
 
 
 def mark_unsettled(season: Season, doc: object) -> None:
