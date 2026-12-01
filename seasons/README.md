@@ -27,3 +27,21 @@ python -m game_model todo seasons/YEAR/season/season.py --manual seasons/YEAR/ma
 ```
 
 Each season was `check`-clean, with no numbered rule left not entered, when it was added.
+
+## The source manuals
+
+Each season was written from the official game manual whose PDF has this SHA-256. A season's `Document` row names
+the manual as its tester read it. Convert that same file: another edition (a later team update) may move pages or
+change a rule, and `todo` then reports what differs.
+
+| Season | Pages | SHA-256 of the PDF |
+|---|---|---|
+| 2022 | 136 | `44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad` |
+| 2023 | 142 | `b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8` |
+| 2024 | 153 | `1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94` |
+| 2025 | 164 | `dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523` |
+| 2026 | 166 | `5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139` |
+
+A season loads the converter's text and tables. Figure descriptions are written by an agent after converting (the
+skill's describe step); a season loads and checks the same without them. This was tried on one season with a fresh
+conversion.

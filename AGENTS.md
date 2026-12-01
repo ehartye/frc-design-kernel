@@ -21,7 +21,8 @@ Short rules for people and coding agents who change this library. The reasons ar
 ## Keep it neutral
 
 - No game, season, team or project names, except inside `seasons/`, which holds real seasons written in the rules
-  model. Nothing outside `seasons/` reads it. No paths from anyone's machine. No mention of any agent plugin.
+  model, and in the word list of `tests/game_model/test_package.py`, which names them to keep them out of the
+  package, its docs and the skill. Nothing outside `seasons/` reads it. No paths from anyone's machine. No mention of any agent plugin.
 - Fixtures and examples are invented. They must not copy a real robot or field.
 - Do not import a consumer project, and do not write code that only one consumer needs.
 
