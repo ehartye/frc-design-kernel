@@ -49,6 +49,9 @@ class Season:
             if old is not None and old is not row:
                 raise SeasonError(f"two different rows use id {row.id!r}: a {type(old).__name__} and a {type(row).__name__}")
             self.rows[row.id] = row
+        self._types: dict[type, list[Record]] = defaultdict(list)
+        for row in self.rows.values():
+            self._types[type(row)].append(row)
         self._referrers: dict[str, list[tuple[Record, str]]] = defaultdict(list)
         for row in self.rows.values():
             for name, target in row_references(row):
@@ -69,7 +72,7 @@ class Season:
 
     def of_type[T](self, cls: type[T]) -> list[T]:
         """All rows of one type, in the order they were written."""
-        return [r for r in self.rows.values() if type(r) is cls]
+        return list(self._types.get(cls, ()))
 
     def referrers(self, row_id: str) -> list[tuple[Record, str]]:
         """Rows that point at this row, with the field that points."""
