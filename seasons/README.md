@@ -20,6 +20,8 @@ A season reads its converted manual when it loads. The manuals are not in this r
 official game manual with the skill's first step into `YEAR/manual/` (git ignores that folder), then:
 
 ```
+# Each season imports the skill's statement helpers; put them on the path first.
+export PYTHONPATH=skills/season-rules-breakdown/references        # PowerShell: $env:PYTHONPATH = "skills/season-rules-breakdown/references"
 python -m game_model check seasons/YEAR/season/season.py
 python -m game_model todo seasons/YEAR/season/season.py --manual seasons/YEAR/manual/manual.md
 ```

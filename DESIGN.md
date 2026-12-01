@@ -1717,6 +1717,8 @@ loads, to loop over the manual's tables instead of typing them again. The manual
 season's official manual with the skill's first step into that folder (it is ignored by git), then:
 
 ```
+# Each season imports the skill's statement helpers; put them on the path first.
+export PYTHONPATH=skills/season-rules-breakdown/references        # PowerShell: $env:PYTHONPATH = "skills/season-rules-breakdown/references"
 python -m game_model check seasons/YEAR/season/season.py
 python -m game_model todo seasons/YEAR/season/season.py --manual seasons/YEAR/manual/manual.md
 ```
