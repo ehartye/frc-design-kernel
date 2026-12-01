@@ -19,6 +19,7 @@ from .release import read_release
 from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dispute, Every, Exclusive, Excuse, Gap, InState,
                     InZone, Limit, Measured, Requirement, Sanction, Tier, Touches, Waive, rule_rows)
 from .ceilings import Cap, Penalty
+from .needed import NotStated
 from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, Observed, OtherThreshold,
                       Pause, PointsAtLeast, ThisState)
 from . import statecheck  # noqa: F401  (adds the checks on a state's own definition)
@@ -27,6 +28,7 @@ from .sizes import Dimension, Location
 from .stores import Store, Use
 from .vocab import *  # noqa: F403  (every word list)
 from .vocab_docs import *  # noqa: F403
+from .vocab_select import *  # noqa: F403
 
 
 def load(path: str) -> Season:

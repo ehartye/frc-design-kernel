@@ -10,17 +10,21 @@ from .base import Record
 from .comply import Claim
 from .release import Change, Release
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
+from .needed import FIELD_NEEDS, NEEDS, Need
 from .timeline import Step, Timeline
 from .quantities import QUANTITY_TYPES, Quantity, show_number
 from .typecheck import hints, type_name
 from .measures import MEASURE_QUANTITY
-from .vocab import Word
+from .vocab import Blank, Word
 
 INPUT_TYPES: tuple[type, ...] = (MatchLog, AllianceLog, Happened, PenaltyGiven, Claim, Timeline, Step, Release, Change)
 """What calculators read (logs, claims) and what releases hold. These are not season rows."""
 
+MODEL_TYPES: tuple[type, ...] = (Need,)
+"""Types of the model's own lists (what the answers need from every season), not of seasons or inputs."""
+
 ALL_TYPES: dict[str, type] = {t.__name__: t for t in (*ROW_TYPES, *VALUE_TYPES, *WORD_TYPES, *QUANTITY_TYPES,
-                                                      *INPUT_TYPES)}
+                                                      *INPUT_TYPES, *MODEL_TYPES)}
 
 
 def meaning(cls: type) -> str:
@@ -90,12 +94,27 @@ def explain_type(name: str) -> str:
         lines.append(f"Write: {name}({example}). Read: .si (exact, in {cls.base}), .value_in(unit), float(x).")
         return "\n".join(lines)
     kind = ("Row type (has id and label)" if issubclass(cls, Record) else
-            "Input or release type (not a season row)" if cls in INPUT_TYPES else "Value type (lives inside a row)")
+            "Input or release type (not a season row)" if cls in INPUT_TYPES else
+            "The model's own list (not a season row)" if cls in MODEL_TYPES else "Value type (lives inside a row)")
     lines.append(f"{kind}. Fields:")
     for fname, tname, unit, doc in field_docs(cls):
         lines.append(f"  {fname}: {tname}\n      unit: {unit}\n      {doc}")
     lines.append(f"Write: {name}({', '.join(f'{f.name}=...' for f in fields(cls))})")
+    if cls is Need:
+        lines += needed_list()
     return "\n".join(lines)
+
+
+def needed_list() -> list[str]:
+    """The needed selectors and fields, one line each, as `explain Need` prints them."""
+    out = ["What the answers need from every season (`check` reports what is missing; a NotStated row says that a "
+           "selector is not stated):"]
+    for n in NEEDS:
+        sel = n.role.name if isinstance(n.measure, Blank) else f"{n.measure.name} of {n.role.name} at {n.stage.name}"
+        ref = "" if isinstance(n.reference, Blank) else f", from {n.reference.name}"
+        out.append(f"  {n.what}: {sel}{ref}" + (" (or a part of it)" if n.parts else ""))
+    out += [f"  {t.__name__}.{f}: entered for {words}" for t, f, _, words in FIELD_NEEDS]
+    return out
 
 
 def explain_field(type_name_: str, field_name: str) -> str:

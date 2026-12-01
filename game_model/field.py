@@ -1,11 +1,13 @@
 """Rows for the match, the field, its zones and the game pieces. Where pieces start and move: pieces.py."""
 
 from dataclasses import field
+from datetime import date
 
-from .base import Checked, Fact, record
+from .base import Checked, Fact, Named, record
 from .quantities import Count, Duration, Instant, Length
 from .typecheck import FieldError
 from .vocab import Belonging, Blank, Control, Firmness, PeriodKind, Shape, Side, Stage, Tape, ThingKind, Unbounded, ZoneForm
+from .vocab_select import PartRole
 
 
 @record
@@ -17,6 +19,11 @@ class Game(Fact):
     match_end: Instant = field(doc="When the last phase ends, in seconds on the match clock (counting any pause).")
     momentary_under: Duration = field(doc="A violation shorter than about this long is 'momentary', in seconds.")
     continuous_over: Duration = field(doc="A violation longer than about this long is 'continuous', in seconds.")
+    evidence_cutoff: date | Blank = field(
+        doc="The season's evidence cutoff: the last issue date of the documents its rows were read from (the "
+            "manual, updates and answers issued up to this day; later ones are not in it). Set by the season's "
+            "author, never guessed from a document's date. Blank.NOT_ENTERED (the default) until someone enters it.",
+        default=Blank.NOT_ENTERED)
 
 
 @record
@@ -110,7 +117,7 @@ def times_meet(a: tuple[Period | Stage, ...], b: tuple[Period | Stage, ...]) -> 
 
 
 @record
-class Thing(Fact):
+class Thing(Named):
     """A physical thing, role or group that rules name: a field structure, a floor marking, a sensing
     target, the robot or one of its parts, team equipment, a person's role, a group, or a feature (a point,
     edge or face that a size is measured from)."""
@@ -136,10 +143,16 @@ class Thing(Fact):
             "by where it is (a Dimension EXTENSION places it: 'parts outside the frame, except its bumpers') leaves "
             "them out of that place too. Each is part_of this thing's whole, directly or through parts between. "
             "Empty (the default): it leaves nothing out.", default=())
+    roles: tuple[PartRole, ...] = field(
+        doc="The parts it plays on the robot, the same words in every season (`explain PartRole`), so a question "
+            "names the part, never a row id: the frame's outline plays PERIMETER, the bumpers BUMPERS. Only for a "
+            "ROBOT_PART, TEAM_EQUIPMENT, FEATURE or GROUPING; one Thing per role in a season; ROBOT is never listed "
+            "(the Thing of kind ROBOT plays it). Empty (the default): it plays none.", default=())
 
     def __post_init__(self) -> None:
         Fact.__post_init__(self)
         check_wholes(self)
+        check_roles(self)
         if (self.kind is ThingKind.GROUPING) != bool(self.members):
             raise FieldError(f"Thing {self.id!r}: a GROUPING lists at least one member in `members`, and only a "
                              f"GROUPING has members (a part names its whole in part_of). For 'anything except X' "
@@ -172,6 +185,24 @@ def under(row: object, whole_ids: set[str]) -> bool:
     return False
 
 
+ROLE_KINDS = (ThingKind.ROBOT_PART, ThingKind.TEAM_EQUIPMENT, ThingKind.FEATURE, ThingKind.GROUPING)
+"""Kinds of Thing that may play a part role (Thing.roles)."""
+
+
+def check_roles(row: Thing) -> None:
+    """Roles name a robot's parts or team equipment, once each; the whole robot is its kind."""
+    if not row.roles:
+        return
+    if PartRole.ROBOT in row.roles:
+        raise FieldError(f"Thing {row.id!r}, field roles: ROBOT is never listed; the Thing of kind ROBOT plays it, "
+                         f"and a part that is the whole less some parts (leaves_out) plays it through its whole")
+    if row.kind not in ROLE_KINDS:
+        raise FieldError(f"Thing {row.id!r}, field roles: a {row.kind.name} plays no part role; roles are for a "
+                         f"{', '.join(k.name for k in ROLE_KINDS)}")
+    if len(set(row.roles)) != len(row.roles):
+        raise FieldError(f"Thing {row.id!r}, field roles: each role once")
+
+
 def check_leaves_out(row: Thing) -> None:
     """A thing that leaves parts out is part of a whole, and each part it leaves out is part of that whole."""
     if not row.leaves_out:
@@ -195,7 +226,7 @@ def check_wholes(row: Thing | Zone) -> None:
 
 
 @record
-class Zone(Fact):
+class Zone(Named):
     """A space or virtual boundary that rules refer to, such as a starting area or a plane robots may
     not reach past. Rules test whether a robot is in it."""
     form: ZoneForm = field(doc="A volume (being in it matters) or a plane (reaching past it matters).")
@@ -216,7 +247,7 @@ class Zone(Fact):
 
 
 @record
-class Piece(Fact):
+class Piece(Named):
     """A kind of game piece: an object robots and people move to score."""
     shape: Shape = field(doc="Rough shape. Dimension rows give the sizes.")
     firmness: Firmness = field(doc="How it holds its shape. Soft or inflated pieces vary in size.")

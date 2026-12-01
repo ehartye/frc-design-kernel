@@ -3,10 +3,11 @@
 from dataclasses import field
 
 from .base import Fact, record
+from .field import Thing, Zone
 from .quantities import Count, OtherCredit, Points, RankingPoints
 from .scoring import Award
 from .typecheck import FieldError
-from .vocab import CapScope, PenaltyEffect
+from .vocab import Blank, CapScope, PenaltyEffect
 
 
 @record
@@ -19,11 +20,21 @@ class Cap(Fact):
     most: Count | Points | RankingPoints | OtherCredit = field(
         doc="The largest total: a number of occurrences (items), match points, ranking points or other credit. "
             "Reaching it is allowed.")
+    each_copy_of: Thing | Zone | Blank = field(
+        doc="For a ceiling that holds in each copy of a target on its own ('at most 1 piece in each of an alliance's "
+            "3 slots'): that Thing or Zone. The ceiling, a Count, then holds for each copy, for each holder `per` "
+            "names; a match log gives the copy number (1 up to the copies its owner has) on every line it reads "
+            "(Happened.copy), and `score` keeps the most valuable occurrences in each copy. Blank.NOT_APPLICABLE "
+            "(the default): one ceiling over all copies.", default=Blank.NOT_APPLICABLE)
 
     def __post_init__(self) -> None:
         Fact.__post_init__(self)
         if not self.over:
             raise FieldError(f"Cap {self.id!r}: name at least one award")
+        if not isinstance(self.each_copy_of, Blank) and (not isinstance(self.most, Count) or any(
+                not isinstance(a.each_beyond, Blank) for a in self.over)):
+            raise FieldError(f"Cap {self.id!r}: a ceiling in each copy is a Count of occurrences, over awards paid once "
+                             f"per occurrence (no each_beyond)")
         if not isinstance(self.most, Count):
             wrong = [a.id for a in self.over if type(a.value) is not type(self.most)]
             if wrong:

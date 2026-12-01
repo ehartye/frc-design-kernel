@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from .base import Source
 from .field import EventKind, Period, Piece, Thing, Zone
+from .needed import NotStated
 from .manualtext import page_text, read_manual, rule_numbers_in, rule_texts  # noqa: F401  (the readers' one place)
 from .pieces import Route
 from .sizes import Dimension, Location
@@ -14,10 +15,10 @@ from .scoring import Achievement
 from .season import Season
 from .vocab_docs import Coverage, SourceKind
 
-NAMING = (Thing, Zone, Piece, Period, EventKind, Achievement, Penalty, Dimension, Location, Route)
+NAMING = (Thing, Zone, Piece, Period, EventKind, Achievement, Penalty, Dimension, Location, Route, NotStated)
 """Rows that name, define or size what rules speak of (a Penalty names a kind of penalty; a Route names a way
-pieces move, which a rule allows or forbids). A numbered rule cited only by these is NAMED_ONLY: its demand,
-bound or cost is not written yet."""
+pieces move, which a rule allows or forbids; a NotStated row shows that a fact is absent). A numbered rule cited only
+by these is NAMED_ONLY: its demand, bound or cost is not written yet."""
 
 STATUS = {
     "ENTERED": "In scope, and fact rows cite it.",
@@ -25,7 +26,7 @@ STATUS = {
     "OUTSIDE": "Marked out of scope; its coverage word says which kind (the writer's reading log says why).",
     "NOT_ENTERED": "In scope, but no fact row cites it yet.",
     "NAMED_ONLY": "A numbered rule cited only by rows that name or size what rules speak of (Thing, Zone, Piece, "
-                  "Period, EventKind, Achievement, Penalty, Dimension, Location, Route); what it demands, bounds, scores or "
+                  "Period, EventKind, Achievement, Penalty, Dimension, Location, Route, NotStated); what it demands, bounds, scores or "
                   "costs is not entered yet.",
     "NO_SOURCE": "The manual has this rule number, but the season has no Source row for it.",
 }

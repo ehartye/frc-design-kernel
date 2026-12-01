@@ -48,10 +48,10 @@ class SharedPieceStates(unittest.TestCase):
         src = s.get("src.x142")
         self.robot = s.get("thing.robot")
         self.ball = Piece(id="piece.ball", label="ball", sources=(src,), shape=Shape.BALL, firmness=Firmness.RIGID,
-                          belongs=Belonging.SHARED)
+                          belongs=Belonging.SHARED, term=Blank.NOT_STATED)
         self.inside = Zone(id="zone.bin-inside", label="inside the bin", sources=(src,), form=ZoneForm.VOLUME,
                            belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=Blank.NOT_STATED,
-                           tape=Blank.NOT_STATED, part_of=(s.get("thing.bin"),))
+                           tape=Blank.NOT_STATED, part_of=(s.get("thing.bin"),), term=Blank.NOT_STATED)
         self.scored = state("ach.ball-scored", Actor.PIECE, (self.ball,), (
             InZone(robot=Tested.ACTOR, part=self.ball, test=ZoneTest.ENTIRELY_IN, zones=(own(self.inside),)),
             touches(self.ball, (own(self.robot),), touching=False)))

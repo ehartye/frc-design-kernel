@@ -9,7 +9,7 @@ from .rules import AddsUp, Deem, Dispute, Gap
 from .ceilings import Cap, Penalty
 from .measures import groups_made
 from .scoring import Achievement, Award, Copy, CountAtLeast, InState, Measured, Observed, PointsAtLeast, counted_by
-from .season import Season
+from .season import Season, references
 from .stores import Store
 from .vocab import (Actor, Alliance, Blank, CapScope, Groups, MatchLevel, PenaltyEffect, Per, Result, Side, Whose)
 from .vocab_docs import Treatment
@@ -90,6 +90,10 @@ class _Scorer:
         self.capped: dict[tuple[Alliance, str], list[tuple[int | None, int]]] = {}
         self.cap_lines: dict[Alliance, dict[str, tuple[str, object]]] = {}
         self.store_notes: dict[Alliance, list[str]] = {a: [] for a in Alliance}
+        self.copied: dict[tuple[Alliance, str], list[tuple[str | None, int | None, int, int]]] = {}
+        self.copy_kept: dict[tuple[Alliance, str], list[tuple[int | None, int]]] = {}
+        self.per_copy = {aw.achievement.id: cap for cap in season.of_type(Cap) if not isinstance(cap.each_copy_of, Blank)
+                         for aw in cap.over}
         self._read_log()
         self._add_up()
 
@@ -121,6 +125,8 @@ class _Scorer:
                     self._check_deem(ach, period, h.deemed_by)
                 occ.setdefault(ach.id, []).append((period, robot, h.count))
                 self.items.setdefault((a.alliance, ach.id), []).append((period, robot, h.count, self._counted(ach, h)))
+                self._copy(a.alliance, ach, h, period, robot)
+                self._unpaid(a.alliance, ach, period)
             self.pens[a.alliance] = []
             for p in a.penalties:
                 pen = self._row(p.penalty, Penalty)
@@ -163,6 +169,31 @@ class _Scorer:
             raise LogError(f"{ach.id}: counted {h.counted}, but the state holds only for a count its Measured "
                            f"condition allows ({count.least!r} to {count.most!r})")
         return h.counted
+
+    def _copy(self, a: Alliance, ach: Achievement, h: Happened, period: str | None, robot: int | None) -> None:
+        """Happened.copy: given, within the copies, exactly for an achievement a ceiling in each copy covers."""
+        cap = self.per_copy.get(ach.id)
+        if cap is None or isinstance(h.copy, Blank):
+            if cap is not None or not isinstance(h.copy, Blank):
+                raise LogError(f"{ach.id}: " + (f"{cap.id} holds in each copy of {cap.each_copy_of.id}; give the copy "
+                                                f"each line is in (Happened.copy)" if cap else
+                                                "`copy` is only for an achievement a ceiling in each copy covers "
+                                                "(Cap.each_copy_of)"))
+            return
+        most = cap.each_copy_of.copies
+        if h.copy < 1 or (isinstance(most, Count) and h.copy > most.si):
+            raise LogError(f"{ach.id}: copy {h.copy} of {cap.each_copy_of.id}, which has copies 1 to {most!r} per owner")
+        self.copied.setdefault((a, ach.id), []).append((period, robot, h.count, h.copy))
+
+    def _unpaid(self, a: Alliance, ach: Achievement, period: str | None) -> None:
+        """A note for a line credited to a period that none of its achievement's awards pays at this match level."""
+        awards = [aw for aw in self.s.of_type(Award) if aw.achievement is ach and aw.during]
+        if period is None or not awards or any(self.log.level in aw.levels and period in {p.id for p in aw.during}
+                                               for aw in awards):
+            return
+        paying = sorted({p.id for aw in awards if self.log.level in aw.levels for p in aw.during})
+        self.store_notes[a].append(f"{ach.id} under {period}: no award pays it in that period at this match level "
+                                   f"(its awards pay in {', '.join(paying) or 'none at this level'}), so it earns 0")
 
     def _check_deem(self, ach: Achievement, period: str | None, rule_id: str) -> None:
         """A deemed occurrence (Happened.deemed_by) needs a rule whose tiers deem an Award of it for that period."""
@@ -311,28 +342,48 @@ class _Scorer:
         key = (a, award.id)
         if key not in self.capped:
             self.capped[key] = self.instances(a, award)
-            for cap in self.s.of_type(Cap):
+            for cap in sorted(self.s.of_type(Cap), key=lambda c: isinstance(c.each_copy_of, Blank)):
                 if isinstance(cap.most, Count) and award in cap.over:
                     self._apply_count_cap(a, cap)
         return self.capped[key]
 
     def _apply_count_cap(self, a: Alliance, cap: Cap) -> None:
-        units = []
+        units, each_copy = [], not isinstance(cap.each_copy_of, Blank)
         for aw in sorted(cap.over, key=lambda x: -x.value.si):
+            if each_copy:
+                units += [(aw.id, r, c) for r, c in self._copy_units(a, aw)]
+                continue
             got = self.capped.get((a, aw.id))
             got = self.instances(a, aw) if got is None else got
-            units += [(aw.id, r) for r, n in got for _ in range(n)]
+            units += [(aw.id, r, None) for r, n in got for _ in range(n)]
         if units:
             self._touch(cap)
         limit, kept, used = cap.most.si, {}, {}
-        for aw_id, r in units:
-            scope = r if cap.per is CapScope.EACH_ROBOT else None
-            if used.get(scope, 0) < limit:
-                used[scope] = used.get(scope, 0) + 1
-                kept.setdefault(aw_id, {}).setdefault(r, 0)
-                kept[aw_id][r] += 1
+        for aw_id, r, c in units:
+            scope = (r if cap.per is CapScope.EACH_ROBOT else None, c)
+            used[scope] = used.get(scope, 0) + 1
+            if used[scope] <= limit:
+                kept.setdefault(aw_id, []).append((r, c))
         for aw in cap.over:
-            self.capped[(a, aw.id)] = [(r, n) for r, n in kept.get(aw.id, {}).items()]
+            got = kept.get(aw.id, [])
+            self.capped[(a, aw.id)] = [(r, sum(1 for x, _ in got if x == r)) for r in dict.fromkeys(x for x, _ in got)]
+            if each_copy:
+                self.copy_kept[(a, aw.id)] = got
+        for (r, c), n in used.items():
+            if each_copy and n > limit:
+                self.store_notes[a].append(f"{cap.id}: copy {c} of {cap.each_copy_of.id} holds {n}"
+                                           + (f" for robot {r}" if r else "") + f"; {int(limit)} paid (Cap.each_copy_of)")
+
+    def _copy_units(self, a: Alliance, award: Award) -> list[tuple[int | None, int]]:
+        """(robot, copy) for each occurrence an award pays, by the log's copies; after an earlier ceiling in each
+        copy, what it kept."""
+        if (a, award.id) in self.copy_kept:
+            return self.copy_kept[(a, award.id)]
+        if self.log.level not in award.levels:
+            return []
+        wanted = {p.id for p in award.during}
+        return [(r, c) for per, r, n, c in self.copied.get((a, award.achievement.id), []) if per in wanted
+                for _ in range(n)]
 
     def amount(self, a: Alliance, award: Award):
         total = sum(n for _, n in self.paid(a, award))
@@ -466,7 +517,8 @@ def _holder(robot: int | None) -> str:
 
 
 def unscorable(season: Season, bad_ids: set[str]) -> set[str]:
-    """These rows, and every threshold that counts, sums or waits on one of them (through awards too)."""
+    """These rows, every threshold that counts, sums or waits on one of them (through awards too), and every
+    observed achievement whose definition names one of them (a state it needs)."""
     bad, changed = set(bad_ids), True
     while changed:
         changed = False
@@ -476,6 +528,8 @@ def unscorable(season: Season, bad_ids: set[str]) -> set[str]:
                 deps = {x.id for o in t.instead for x in o.if_reached}
                 items = t.sums if isinstance(t, PointsAtLeast) else t.counts
                 deps |= {y for x in items for y in ((x.id, x.achievement.id) if isinstance(x, Award) else (x.id,))}
+            elif isinstance(t, Observed):  # the states its definition names: a paid state needs them
+                deps = {x.id for x in references(t) if isinstance(x, Achievement)}
             if ach.id not in bad and deps & bad:
                 bad.add(ach.id)
                 changed = True

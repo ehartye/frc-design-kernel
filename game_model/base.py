@@ -11,6 +11,7 @@ from .vocab import Blank, Exactness
 from .vocab_docs import Coverage, DocKind, SourceKind
 
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_.\-]{0,79}$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
 MADE: list[list] = []
 """While a season file runs (season.load_season_file), the rows it makes, so rows it does not keep can be noted."""
 
@@ -50,6 +51,10 @@ class Record(Checked):
             raise FieldError(f"{type(self).__name__} {self.id!r} label: one line of 1-100 characters (this one has "
                              f"{len(self.label)}); shorten it to the official word or a short name and keep the "
                              f"full words in the cited Source's quote")
+        term = getattr(self, "term", None)
+        if isinstance(term, str) and (not term.strip() or "\n" in term or len(term) > 100):
+            raise FieldError(f"{type(self).__name__} {self.id!r} term: the name the manual prints, one line of 1-100 "
+                             f"characters, or a Blank (Blank.NOT_STATED when the manual names none)")
         if MADE:
             MADE[-1].append(self)
 
@@ -62,6 +67,22 @@ class Document(Record):
                              "(for example the range of section revision marks).")
     issued: date | Blank = field(doc="The issue date printed on the document, or Blank.NOT_STATED when it prints "
                                      "none. Never guess it from another date.")
+    location: str | Blank = field(
+        doc="Where the document is published, as one address with no spaces: the URL its publisher gives, or a "
+            "path relative to the season's folder for a copy that has none. Blank.NOT_STATED when no address can be "
+            "given; Blank.NOT_ENTERED (the default) until someone enters it.", default=Blank.NOT_ENTERED)
+    sha256: str | Blank = field(
+        doc="The SHA-256 digest of the exact file read (the published file, as downloaded), 64 lowercase hex "
+            "digits, so a reader can tell that file from another edition. Blank.NOT_STATED when no file was read; "
+            "Blank.NOT_ENTERED (the default) until someone enters it.", default=Blank.NOT_ENTERED)
+
+    def __post_init__(self) -> None:
+        Record.__post_init__(self)
+        if isinstance(self.sha256, str) and not SHA256.match(self.sha256):
+            raise FieldError(f"Document {self.id!r} sha256: 64 lowercase hex digits (the file's SHA-256), or a Blank")
+        if isinstance(self.location, str) and (not self.location or any(c.isspace() for c in self.location)):
+            raise FieldError(f"Document {self.id!r} location: one address (a URL or relative path) with no spaces, "
+                             f"or a Blank")
 
 
 @record
@@ -92,6 +113,18 @@ class Fact(Record):
         Record.__post_init__(self)
         if not self.sources:
             raise FieldError(f"{type(self).__name__} {self.id!r}: name at least one source")
+
+
+@record
+class Named(Fact):
+    """A fact row the manual may print a name for (its term), which identifies it across authors."""
+    term: str | Blank = field(
+        doc="The name the manual prints for it: its defined, capitalised term ('FRAME PERIMETER'), or for an award "
+            "the row label of its scoring table, as printed, one line. Two rows of one type never share a term (an "
+            "award's term with its credit periods): it is how two authors' rows of one season are matched, where a "
+            "rule number cannot tell them apart. Blank.NOT_STATED when the manual prints no name for it; "
+            "Blank.NOT_ENTERED (the default) until someone enters it. For people and matching only: no calculation "
+            "reads it.", default=Blank.NOT_ENTERED)
 
 
 @record

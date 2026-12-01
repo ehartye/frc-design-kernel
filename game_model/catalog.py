@@ -7,6 +7,7 @@ from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dis
                     Measured,
                     Requirement, Sanction, Tier, Touches, Waive)
 from .ceilings import Cap, Penalty
+from .needed import NotStated
 from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, InState, Observed,
                       OtherThreshold, Pause, PointsAtLeast, ThisState)
 from .season import set_type_order
@@ -14,14 +15,17 @@ from .sizes import Dimension, Location
 from .stores import Store, Use
 from .vocab import Word
 
-MODEL_VERSION = 25
+MODEL_VERSION = 26
 """Bumped when a type or field is added. Old meanings never change once a release uses them.
 Versions 2 to 25 each reshaped the one before while no season had been released on it;
-from the first season release on, meanings.json only grows."""
+from the first season release on, meanings.json only grows. Version 26 added part roles, terms, NotStated, the
+needed facts, the crediting event, the per-copy ceiling and the document's location and digest. A release is read
+only by the version it was cut with (release.py)."""
 
 ROW_TYPES: tuple[type, ...] = (
     Document, Source, Game, Period, EventKind, Thing, Zone, Piece, Supply, Route, Dimension, Location,
     Achievement, Award, Cap, Store, Penalty, AddsUp, Limit, Requirement, Exclusive, CostOnRules, Gap, Dispute,
+    NotStated,
 )
 """Every kind of season row, in the order a season usually writes them."""
 set_type_order(ROW_TYPES)

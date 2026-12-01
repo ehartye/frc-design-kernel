@@ -32,6 +32,10 @@ class Happened(Checked):
             "was given. `score` counts it like any other, checks that the rule deems an Award of this achievement "
             "credited to this period, and does not ask for the states the achievement needs (the robot was not "
             "in them). Blank.NOT_APPLICABLE (the default): it happened.", default=Blank.NOT_APPLICABLE)
+    copy: int | Blank = field(
+        doc="For an achievement a ceiling in each copy covers (Cap.each_copy_of): which copy of that Thing or Zone "
+            "these occurrences are in, numbered 1 up to the copies its owner has; one line per copy. In JSON the key "
+            "\"copy\". Blank.NOT_APPLICABLE (the default) otherwise.", default=Blank.NOT_APPLICABLE)
 
 
 @record
@@ -85,7 +89,7 @@ def read_log(path: str | Path) -> MatchLog:
                     happened=tuple(Happened(achievement=h["achievement"], period=opt(h.get("period")),
                                             robot=opt(h.get("robot")), count=h.get("count", 1),
                                             counted=opt(h.get("counted")), copies=tuple(h.get("copies", ())),
-                                            deemed_by=opt(h.get("deemed_by")))
+                                            deemed_by=opt(h.get("deemed_by")), copy=opt(h.get("copy")))
                                    for h in a.get("happened", [])),
                     penalties=tuple(PenaltyGiven(penalty=p["penalty"], robot=opt(p.get("robot")), count=p.get("count", 1))
                                     for p in a.get("penalties", [])))
