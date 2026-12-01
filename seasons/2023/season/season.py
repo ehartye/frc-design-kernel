@@ -30,8 +30,15 @@ def S(*a, **k) -> None:
 # =====================================================================================================
 # Pass 3. Sources and scope
 # =====================================================================================================
+# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
+# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
 MANUAL = Document(id="doc.manual", label="2023 FIRST Robotics Competition Game Manual (CHARGED UP)",
-                  kind=DocKind.MANUAL, version="not printed", issued=Blank.NOT_STATED)
+                  kind=DocKind.MANUAL, version="not printed", issued=Blank.NOT_STATED, location=Blank.NOT_STATED,
+                  sha256="b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8")
+# READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (BUMPER, FMS, HYBRID NODE) or
+# a term section 5 defines in capitals (SUBSTATION AREA, CO-OP GRID, the PORTALS) when the row is what the term
+# names; the FIELD ("a carpeted area") names its Zone too. A part, a space, or one ROW's NODES of a kind ("middle ROW
+# CUBE NODE") is NOT_STATED. An award carries its row's own cell of Table 6-2.
 
 OUT = {
     # READING: H101 governs conduct at the event (civility); its only cost is a talk with the team.
@@ -143,10 +150,10 @@ def thing(ident, label, sources, kind, belongs, copies, part_of=(), **kw) -> Thi
                  copies=Count(copies) if isinstance(copies, int) else copies, part_of=tuple(part_of), **kw)
 
 
-def zone(ident, label, sources, belongs, copies, top, tape, part_of=(), form=ZoneForm.VOLUME) -> Zone:
+def zone(ident, label, sources, belongs, copies, top, tape, part_of=(), form=ZoneForm.VOLUME, **kw) -> Zone:
     return Zone(id=ident, label=label, sources=tuple(sources), form=form, belongs=belongs,
                 copies=Count(copies) if isinstance(copies, int) else copies, top=top, tape=tape,
-                part_of=tuple(part_of))
+                part_of=tuple(part_of), **kw)
 
 
 def state(ident, label, sources, actor, *conditions, involves=(), judge=Judge.OFFICIALS, nature=Nature.STATE,
@@ -486,27 +493,31 @@ def fact(stid, key, quote, subject, rows, **kw) -> None:
 _p = {k: para(k)[1] for k in (
     "Each FIELD for CHARGED UP is", "Guardrails form the long edges", "There are 2 versions of guardrails",
     "Runs of black HDPE cable protectors", "The surface of the FIELD is low pile carpet")}
-FIELD = thing("thing.field", "FIELD", (S5_1, gloss("FIELD")), ThingKind.FIELD, Belonging.SHARED, 1)
+FIELD = thing("thing.field", "FIELD", (S5_1, gloss("FIELD")), ThingKind.FIELD, Belonging.SHARED, 1, term="FIELD")
 FIELD_TRAD = thing("thing.field-design-traditional", "traditional FIELD design", (S5_1,), ThingKind.FIELD,
-                   Belonging.SHARED, 1, (FIELD,))
+                   Belonging.SHARED, 1, (FIELD,), term=Blank.NOT_STATED)
 FIELD_AM = thing("thing.field-design-andymark", "AndyMark FIELD design", (S5_1,), ThingKind.FIELD, Belonging.SHARED,
-                 1, (FIELD,))
+                 1, (FIELD,), term=Blank.NOT_STATED)
 OUTSIDE_FIELD = zone("zone.outside-field", "outside the FIELD", (S5_1, SRC["G102"]), Belonging.SHARED, 1,
-                     Unbounded.UNBOUNDED, Blank.NOT_APPLICABLE)
-CARPET = thing("thing.carpet", "FIELD carpet", (S5_1,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, 1, (FIELD,))
+                     Unbounded.UNBOUNDED, Blank.NOT_APPLICABLE, term=Blank.NOT_STATED)
+CARPET = thing("thing.carpet", "FIELD carpet", (S5_1,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, 1, (FIELD,),
+               term=Blank.NOT_STATED)
 GUARDRAIL = thing("thing.guardrail", "guardrail", (S5_1,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED,
-                  Blank.NOT_STATED, (FIELD,))
+                  Blank.NOT_STATED, (FIELD,), term=Blank.NOT_STATED)
 GUARDRAIL_TRAD = thing("thing.guardrail-traditional", "guardrail (traditional design)", (S5_1,),
-                       ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Blank.NOT_STATED, (GUARDRAIL, FIELD_TRAD))
+                       ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Blank.NOT_STATED, (GUARDRAIL, FIELD_TRAD),
+                       term=Blank.NOT_STATED)
 GUARDRAIL_AM = thing("thing.guardrail-andymark", "guardrail (AndyMark design)", (S5_1,), ThingKind.FIXED_STRUCTURE,
-                     Belonging.SHARED, Blank.NOT_STATED, (GUARDRAIL, FIELD_AM))
-GATE = thing("thing.gate", "gate", (S5_1,), ThingKind.MOVING_STRUCTURE, Belonging.SHARED, 4, (GUARDRAIL,))
+                     Belonging.SHARED, Blank.NOT_STATED, (GUARDRAIL, FIELD_AM), term=Blank.NOT_STATED)
+GATE = thing("thing.gate", "gate", (S5_1,), ThingKind.MOVING_STRUCTURE, Belonging.SHARED, 4, (GUARDRAIL,),
+             term=Blank.NOT_STATED)
 CABLE_RUN = thing("thing.cable-protector-run", "cable protector run", (S5_1,), ThingKind.FIXED_STRUCTURE,
-                  Belonging.EACH_ALLIANCE, 1, (FIELD,))
+                  Belonging.EACH_ALLIANCE, 1, (FIELD,), term=Blank.NOT_STATED)
 CABLE_FLOOR = thing("thing.cable-protector-floor-segment", "cable protector floor segment", (S5_1,),
-                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CABLE_RUN,))
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CABLE_RUN,),
+                    term=Blank.NOT_STATED)
 CABLE_EXIT = thing("thing.cable-protector-exit-segment", "cable protector exit segment", (S5_1,),
-                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (CABLE_RUN,))
+                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (CABLE_RUN,), term=Blank.NOT_STATED)
 fact("st.5.1-1", "5.1", words(_p["Each FIELD for CHARGED UP is"], "Each FIELD for CHARGED UP is an approximately",
                               "carpeted area"), "thing.field",
      ["thing.field", "dim.field-width", "dim.field-length", "thing.carpet"])
@@ -571,22 +582,22 @@ CABLE_DIMS = (
 
 # ---- 5.7 ALLIANCE WALL and DRIVER STATIONS come first: the field is bounded by them
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_7, gloss("ALLIANCE WALL")), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 1, (FIELD,))
+                      Belonging.EACH_ALLIANCE, 1, (FIELD,), term="ALLIANCE WALL")
 # READING 5.7.1/H307: each team uses the DRIVER STATION "to which the team is assigned": EACH_TEAM, 1 copy.
 DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_7_1, gloss("DRIVER STATION")),
-                       ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (ALLIANCE_WALL,))
+                       ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (ALLIANCE_WALL,), term="DRIVER STATION")
 DS_WINDOW = thing("thing.driver-station-window", "DRIVER STATION transparent plastic sheet (window)", (S5_7_1,),
-                  ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DRIVER_STATION,))
+                  ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_SHELF = thing("thing.driver-station-shelf", "DRIVER STATION aluminum shelf", (S5_7_1,), ThingKind.FIXED_STRUCTURE,
-                 Belonging.EACH_TEAM, 1, (DRIVER_STATION,))
+                 Belonging.EACH_TEAM, 1, (DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_LOOP_TAPE = thing("thing.driver-station-hook-and-loop", "DRIVER STATION hook-and-loop tape", (S5_7_1,),
-                     ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DS_SHELF,))
+                     ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DS_SHELF,), term=Blank.NOT_STATED)
 DS_OUTLET = thing("thing.driver-station-power-outlet", "DRIVER STATION 120VAC power outlet", (S5_7_1,),
-                  ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DS_SHELF,))
+                  ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DS_SHELF,), term=Blank.NOT_STATED)
 DS_ETHERNET = thing("thing.driver-station-ethernet-cable", "DRIVER STATION Ethernet cable", (S5_7_1,),
-                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DRIVER_STATION,))
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_ESTOP = thing("thing.driver-station-e-stop", "DRIVER STATION Emergency Stop (E-Stop) button", (S5_7_1,),
-                 ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DS_SHELF,))
+                 ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (DS_SHELF,), term=Blank.NOT_STATED)
 _p571 = para("A DRIVER STATION is 1 of 3 assemblies")[1]
 fact("st.5.7-1", "5.7", para("The ALLIANCE WALL separates ROBOTS")[1], "thing.alliance-wall",
      ["thing.alliance-wall"], object=["thing.driver-station"])
@@ -627,19 +638,19 @@ fact("st.5.7.1-9", "5.7.1", para("1 Emergency Stop (E-Stop) button")[1], "thing.
 
 # ---- 5.1 elements, 5.2 areas and zones
 GRIDS = thing("thing.grids", "set of GRIDS", (S5_1, S5_5), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1,
-              (FIELD,))
+              (FIELD,), term=Blank.NOT_STATED)
 CHARGE_STATION = thing("thing.charge-station", "CHARGE STATION", (S5_1, S5_4, gloss("CHARGE STATION")),
-                       ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (FIELD,))
+                       ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (FIELD,), term="CHARGE STATION")
 # READING 5.1: the SUBSTATIONS stand outside the guardrail/ALLIANCE WALL line; only the surfaces the FIELD
 # definition names bound the FIELD, so the SUBSTATIONS are not part_of the FIELD.
 SINGLE_SUB = thing("thing.single-substation", "SINGLE SUBSTATION", (S5_1, S5_6_1, gloss("SINGLE SUBSTATION")),
-                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1)
+                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, term="SINGLE SUBSTATION")
 DOUBLE_SUB = thing("thing.double-substation", "DOUBLE SUBSTATION", (S5_1, S5_6_2, gloss("DOUBLE SUBSTATION")),
-                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1)
+                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, term="DOUBLE SUBSTATION")
 SUBSTATION = thing("thing.substation", "SUBSTATION", (S5_6, gloss("SUBSTATION")), ThingKind.GROUPING,
                    Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(SINGLE_SUB, DOUBLE_SUB))
 BARRIER = thing("thing.barrier", "BARRIER", (S5_1, S5_3, gloss("BARRIER")), ThingKind.FIXED_STRUCTURE,
-                Belonging.EACH_ALLIANCE, 1, (FIELD,))
+                Belonging.EACH_ALLIANCE, 1, (FIELD,), term="BARRIER")
 fact("st.5.1-20", "5.1", para("3 red GRIDS and 3 blue GRIDS")[1], "thing.grids", ["thing.grids"],
      object=["thing.alliance-wall"])
 fact("st.5.1-21", "5.1", para("1 red CHARGE STATION and 1 blue CHARGE STATION")[1], "thing.charge-station",
@@ -657,29 +668,29 @@ fact("st.5.1-25", "5.1", para("The FIELD is populated with")[1], "thing.field", 
      scope="OUT_NOT_A_RULE")
 
 TAPE = thing("thing.field-tape", "tape used to mark lines and zones", (S5_2,), ThingKind.MARKING, Belonging.SHARED,
-             Blank.NOT_STATED, (FIELD,))
+             Blank.NOT_STATED, (FIELD,), term=Blank.NOT_STATED)
 D("st.5.2-1", "5.2", words(para("FIELD areas, zones, and markings of consequence")[1], "Unless otherwise specified"),
   "dim.field-tape-width", "line and zone tape width", (S5_2,), TAPE, Measure.WIDTH, nominal_len(inch(2)),
   least="2", most="2")
 ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2, gloss("ALLIANCE AREA")), Belonging.EACH_ALLIANCE, 1,
-                     Unbounded.UNBOUNDED, Tape.INCLUDED)
+                     Unbounded.UNBOUNDED, Tape.INCLUDED, term="ALLIANCE AREA")
 COMMUNITY = zone("zone.community", "COMMUNITY", (S5_2, gloss("COMMUNITY")), Belonging.EACH_ALLIANCE, 1,
-                 Unbounded.UNBOUNDED, Tape.INCLUDED, (FIELD,))
+                 Unbounded.UNBOUNDED, Tape.INCLUDED, (FIELD,), term="COMMUNITY")
 LOADING_ZONE = zone("zone.loading-zone", "LOADING ZONE", (S5_2, gloss("LOADING ZONE")), Belonging.EACH_ALLIANCE, 1,
-                    Unbounded.UNBOUNDED, Tape.INCLUDED, (FIELD,))
+                    Unbounded.UNBOUNDED, Tape.INCLUDED, (FIELD,), term="LOADING ZONE")
 SUBSTATION_AREA = zone("zone.substation-area", "SUBSTATION AREA", (S5_2,), Belonging.EACH_ALLIANCE, 1,
-                       Unbounded.UNBOUNDED, Tape.INCLUDED)
+                       Unbounded.UNBOUNDED, Tape.INCLUDED, term="SUBSTATION AREA")
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2, gloss("CENTER LINE")), ThingKind.MARKING,
-                    Belonging.SHARED, 1, (FIELD,))
+                    Belonging.SHARED, 1, (FIELD,), term="CENTER LINE")
 STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2, gloss("STARTING LINE")), ThingKind.MARKING,
-                      Belonging.EACH_ALLIANCE, 1)
+                      Belonging.EACH_ALLIANCE, 1, term="STARTING LINE")
 STAGING_MARK = thing("thing.staging-mark", "STAGING MARK", (S5_2, gloss("STAGING MARK")), ThingKind.MARKING,
-                     Belonging.EACH_ALLIANCE, 4, (FIELD,))
+                     Belonging.EACH_ALLIANCE, 4, (FIELD,), term="STAGING MARK")
 # READING 6.1.1-B-a: the default staging names the 2 outer and the 2 inner marks: positions of the same marks.
 MARK_OUTER = thing("thing.staging-mark-outer", "outer STAGING MARK", (S6_1_1,), ThingKind.MARKING,
-                   Belonging.EACH_ALLIANCE, 2, (STAGING_MARK,))
+                   Belonging.EACH_ALLIANCE, 2, (STAGING_MARK,), term=Blank.NOT_STATED)
 MARK_INNER = thing("thing.staging-mark-inner", "inner STAGING MARK", (S6_1_1,), ThingKind.MARKING,
-                   Belonging.EACH_ALLIANCE, 2, (STAGING_MARK,))
+                   Belonging.EACH_ALLIANCE, 2, (STAGING_MARK,), term=Blank.NOT_STATED)
 GRID_TAPE_FAR_EDGE = thing("thing.grid-tape-far-edge", "far edge of the GRID tape line", (S5_2, S5_4),
                            ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 1, (GRIDS,))
 WALL_FACE = thing("thing.alliance-wall-face", "face of the ALLIANCE WALL", (S5_2,), ThingKind.FEATURE,
@@ -726,9 +737,9 @@ D("st.5.2-12", "5.2", _sl, "dim.starting-line-from-wall", "STARTING LINE from th
 # ---- 5.3 BARRIER
 _ba = para("A BARRIER is a 7 ft. 4 in.")[1]
 BARRIER_BASE = thing("thing.barrier-base", "BARRIER base", (S5_3,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                     1, (BARRIER,))
+                     1, (BARRIER,), term=Blank.NOT_STATED)
 BARRIER_WALL = thing("thing.barrier-wall", "BARRIER polycarbonate wall", (S5_3,), ThingKind.FIXED_STRUCTURE,
-                     Belonging.EACH_ALLIANCE, 1, (BARRIER,))
+                     Belonging.EACH_ALLIANCE, 1, (BARRIER,), term=Blank.NOT_STATED)
 D("st.5.3-1", "5.3", words(_ba, "A BARRIER is a 7 ft. 4 in.", "adjacent LOADING ZONE."), "dim.barrier-length",
   "BARRIER length", (S5_3, gloss("BARRIER")), BARRIER, Measure.LENGTH, nominal_len(ft(7, 4)), least="88", most="88")
 for _i, (_s, _e, _of, _m, _v, _n) in enumerate((
@@ -749,17 +760,17 @@ _cs3 = para("Polycarbonate ramps are located")[1]
 CS_CENTER = thing("thing.charge-station-center", "center of the CHARGE STATION", (S5_4,), ThingKind.FEATURE,
                   Belonging.EACH_ALLIANCE, 1, (CHARGE_STATION,))
 CS_TOP = thing("thing.charge-station-top", "CHARGE STATION main pivoting frame (top surface)", (S5_4,),
-               ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (CHARGE_STATION,))
+               ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (CHARGE_STATION,), term=Blank.NOT_STATED)
 CS_RAMP = thing("thing.charge-station-ramp", "CHARGE STATION lead-in ramp", (S5_4,), ThingKind.MOVING_STRUCTURE,
-                Belonging.EACH_ALLIANCE, 2, (CHARGE_STATION,))
+                Belonging.EACH_ALLIANCE, 2, (CHARGE_STATION,), term=Blank.NOT_STATED)
 CS_SUPPORT = thing("thing.charge-station-support", "CHARGE STATION support structure (base frame)", (S5_4,),
-                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (CHARGE_STATION,))
+                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (CHARGE_STATION,), term=Blank.NOT_STATED)
 CS_HINGE = thing("thing.charge-station-hinge", "CHARGE STATION double hinge", (S5_4,), ThingKind.FIXED_STRUCTURE,
-                 Belonging.EACH_ALLIANCE, 4, (CHARGE_STATION,))
+                 Belonging.EACH_ALLIANCE, 4, (CHARGE_STATION,), term=Blank.NOT_STATED)
 CS_GUARD = thing("thing.charge-station-guard", "CHARGE STATION short-edge guard", (S5_4,), ThingKind.FIXED_STRUCTURE,
-                 Belonging.EACH_ALLIANCE, 2, (CHARGE_STATION,))
+                 Belonging.EACH_ALLIANCE, 2, (CHARGE_STATION,), term=Blank.NOT_STATED)
 CS_LIGHTS = thing("thing.charge-station-lights", "CHARGE STATION lights", (S5_4_1,), ThingKind.SENSING_TARGET,
-                  Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CHARGE_STATION,))
+                  Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CHARGE_STATION,), term=Blank.NOT_STATED)
 D("st.5.4-1", "5.4", words(_cs1, "A CHARGE STATION is an 8 ft. 1¼ in. (~247 cm) wide"), "dim.charge-station-width",
   "CHARGE STATION width", (S5_4, gloss("CHARGE STATION")), CHARGE_STATION, Measure.WIDTH,
   nominal_len(ft(8, Fraction(5, 4))), least="97 1/4", most="97 1/4")
@@ -816,15 +827,15 @@ _g4 = para("A HYBRID NODE is a 1 ft. 4 in.")[1]
 _g5 = para("Each CUBE NODE is a polycarbonate shelf")[1]
 _g6 = para("Each CONE NODE is a 1¼ in.")[1]
 GRID_OUTER = thing("thing.grid-outer", "outer GRID", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 2,
-                   (GRIDS,))
+                   (GRIDS,), term=Blank.NOT_STATED)
 GRID_COOP = thing("thing.grid-coop", "CO-OP GRID", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1,
-                  (GRIDS,))
+                  (GRIDS,), term="CO-OP GRID")
 GRID = thing("thing.grid", "GRID", (S5_5, gloss("GRID")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
              Blank.NOT_APPLICABLE, members=(GRID_OUTER, GRID_COOP))
 GRID_FRONT = thing("thing.grid-front-face", "front face of the GRID (its ALLIANCE-colored tape front plane)", (S5_5,),
                    ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 1, (GRIDS,))
 GRIDS_SPACE = zone("zone.grids", "space of the GRIDS", (T6_1, S5_5), Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED,
-                   Tape.INCLUDED, (GRIDS,))
+                   Tape.INCLUDED, (GRIDS,), term=Blank.NOT_STATED)
 fact("st.5.5-1", "5.5", words(_g1, "A collection of 3 GRIDS", "adjacent to the guardrail and BARRIER."), "thing.grids",
      ["thing.grid-outer", "thing.grid-coop"], measure="COUNT", number=num("3", "3", "items"))
 KEPT.extend(dim(f"dim.grids-{m.name.lower()}", f"full assembly of GRIDS {m.name.lower()}", (S5_5,) + NOM, GRIDS, m,
@@ -848,27 +859,28 @@ fact("st.5.5-5", "5.5", words(_g2, "Outer GRIDS are 6 ft. 3 in.", "(~191 cm) wid
      ["dim.grid-outer-width"])
 fact("st.5.5-6", "5.5", words(_g2, "The CO-OP GRID is 5 ft. 6 in."), "thing.grid-coop", ["dim.grid-coop-width"])
 ROW_BOTTOM, ROW_MIDDLE, ROW_TOP = (thing(f"thing.row-{n}", f"{n} ROW", (S5_5, gloss("ROW")), ThingKind.FIXED_STRUCTURE,
-                                         Belonging.EACH_ALLIANCE, 1, (GRIDS,)) for n in ("bottom", "middle", "top"))
+                                         Belonging.EACH_ALLIANCE, 1, (GRIDS,), term=Blank.NOT_STATED)
+                                   for n in ("bottom", "middle", "top"))
 ROWS = thing("thing.row", "ROW", (S5_5, gloss("ROW")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
              Blank.NOT_APPLICABLE, members=(ROW_BOTTOM, ROW_MIDDLE, ROW_TOP))
 NODE_BOTTOM = thing("thing.node-bottom", "HYBRID NODE (bottom ROW NODE)", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                    Belonging.EACH_ALLIANCE, 9, (ROW_BOTTOM, GRID_OUTER, GRID_COOP))
+                    Belonging.EACH_ALLIANCE, 9, (ROW_BOTTOM, GRID_OUTER, GRID_COOP), term="HYBRID NODE")
 NODE_MIDDLE = thing("thing.node-middle", "middle ROW NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                    Belonging.EACH_ALLIANCE, 9, (ROW_MIDDLE, GRID_OUTER, GRID_COOP))
+                    Belonging.EACH_ALLIANCE, 9, (ROW_MIDDLE, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
 NODE_TOP = thing("thing.node-top", "top ROW NODE", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9,
-                 (ROW_TOP, GRID_OUTER, GRID_COOP))
+                 (ROW_TOP, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
 NODE = thing("thing.node", "NODE", (S5_5, gloss("NODE")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
              Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP))
 CONE_NODE_MID = thing("thing.cone-node-middle", "middle ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 6, (NODE_MIDDLE,))
+                      Belonging.EACH_ALLIANCE, 6, (NODE_MIDDLE,), term=Blank.NOT_STATED)
 CONE_NODE_TOP = thing("thing.cone-node-top", "top ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 6, (NODE_TOP,))
+                      Belonging.EACH_ALLIANCE, 6, (NODE_TOP,), term=Blank.NOT_STATED)
 CONE_NODE = thing("thing.cone-node", "CONE NODE", (S5_5, gloss("CONE NODE")), ThingKind.GROUPING,
                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CONE_NODE_MID, CONE_NODE_TOP))
 CUBE_NODE_MID = thing("thing.cube-node-middle", "middle ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 3, (NODE_MIDDLE,))
+                      Belonging.EACH_ALLIANCE, 3, (NODE_MIDDLE,), term=Blank.NOT_STATED)
 CUBE_NODE_TOP = thing("thing.cube-node-top", "top ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 3, (NODE_TOP,))
+                      Belonging.EACH_ALLIANCE, 3, (NODE_TOP,), term=Blank.NOT_STATED)
 CUBE_NODE = thing("thing.cube-node", "CUBE NODE", (S5_5, gloss("CUBE NODE")), ThingKind.GROUPING,
                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CUBE_NODE_MID, CUBE_NODE_TOP))
 fact("st.5.5-7", "5.5", para("Each GRID contains 9")[1], "thing.grid", ["thing.node"], measure="COUNT",
@@ -893,11 +905,12 @@ fact("st.5.5-14", "5.5", words(_g3, "The middle ROW and top ROW each consist of 
 # READING 5.5: two widths of HYBRID NODE (the 2 outermost and the rest): the carpeted surfaces are zones of their
 # own, so each width is stated once; together they are the 9 HYBRID NODE surfaces of the bottom ROW.
 HYBRID_OUTER = zone("zone.hybrid-node-outermost", "outermost HYBRID NODE carpeted surface", (S5_5,),
-                    Belonging.EACH_ALLIANCE, 2, Blank.NOT_STATED, Blank.NOT_STATED, (NODE_BOTTOM,))
+                    Belonging.EACH_ALLIANCE, 2, Blank.NOT_STATED, Blank.NOT_STATED, (NODE_BOTTOM,),
+                    term=Blank.NOT_STATED)
 HYBRID_INNER = zone("zone.hybrid-node-other", "other HYBRID NODE carpeted surface", (S5_5,), Belonging.EACH_ALLIANCE,
-                    7, Blank.NOT_STATED, Blank.NOT_STATED, (NODE_BOTTOM,))
+                    7, Blank.NOT_STATED, Blank.NOT_STATED, (NODE_BOTTOM,), term=Blank.NOT_STATED)
 HYBRID_DIVIDER = thing("thing.hybrid-node-divider", "HYBRID NODE divider", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                       Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (ROW_BOTTOM,))
+                       Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (ROW_BOTTOM,), term=Blank.NOT_STATED)
 KEPT.extend((dim("dim.hybrid-node-depth-outermost", "HYBRID NODE depth", (S5_5, gloss("HYBRID NODE")) + NOM,
                  HYBRID_OUTER, Measure.DEPTH, nominal_len(ft(1, 4))),
              dim("dim.hybrid-node-depth-other", "HYBRID NODE depth", (S5_5, gloss("HYBRID NODE")) + NOM, HYBRID_INNER,
@@ -918,9 +931,9 @@ fact("st.5.5-17", "5.5", words(_g4, "HYBRID NODES have 5 in. (~13 cm) tall divid
 S("st.5.5-18", "5.5", words(_g4, "A guardrail or BARRIER runs coincident"), "IS", "thing.grids", "limits access",
   scope="OUT_NOT_A_RULE")
 CUBE_WALL = thing("thing.cube-node-wall", "CUBE NODE vertical wall", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                  Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CUBE_NODE_MID, CUBE_NODE_TOP))
+                  Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CUBE_NODE_MID, CUBE_NODE_TOP), term=Blank.NOT_STATED)
 CUBE_REAR_TOP = thing("thing.cube-node-top-rear-wall", "angled rear wall of the top ROW CUBE NODE", (S5_5,),
-                      ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 3, (CUBE_NODE_TOP,))
+                      ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 3, (CUBE_NODE_TOP,), term=Blank.NOT_STATED)
 KEPT.extend((dim("dim.cube-node-width", "CUBE NODE shelf width", (S5_5, gloss("CUBE NODE")) + NOM, CUBE_NODE,
                  Measure.WIDTH, nominal_len(ft(1, Fraction(25, 4)))),
              dim("dim.cube-node-depth", "CUBE NODE shelf depth", (S5_5, gloss("CUBE NODE")) + NOM, CUBE_NODE,
@@ -946,11 +959,12 @@ fact("st.5.5-21", "5.5", words(_g5, "The distance from the FIELD carpet to the t
      ["dim.cube-node-middle-wall-top", "dim.cube-node-top-wall-top", "dim.cube-node-middle-from-front",
       "dim.cube-node-top-from-front"], object=["thing.grid-front-face"])
 CONE_NODE_PLUG = thing("thing.cone-node-plug", "CONE NODE plug", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                       Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CONE_NODE_MID, CONE_NODE_TOP))
+                       Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CONE_NODE_MID, CONE_NODE_TOP), term=Blank.NOT_STATED)
 CONE_FIN = thing("thing.cone-node-fin", "polycarbonate fin between CONE NODES", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                 Belonging.EACH_ALLIANCE, 6, (GRIDS,))
+                 Belonging.EACH_ALLIANCE, 6, (GRIDS,), term=Blank.NOT_STATED)
 CONE_SLOPE = thing("thing.cone-node-surface", "textured plastic surface beneath the CONE NODES", (S5_5,),
-                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (GRIDS,))
+                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (GRIDS,),
+                   term=Blank.NOT_STATED)
 KEPT.extend((dim("dim.cone-node-diameter", "CONE NODE outer diameter (1 1/4 in. Schedule 40 pipe)",
                  (S5_5, gloss("CONE NODE")) + NOM, CONE_NODE, Measure.DIAMETER, nominal_len(inch(Fraction(166, 100)))),
              dim("dim.cone-node-angle", "CONE NODES perpendicular to carpet", (S5_5,) + NOM, CONE_NODE,
@@ -987,9 +1001,11 @@ _ds3 = para("The DOUBLE SUBSTATION PORTAL is the volume")[1]
 _ds4 = para("Sliding shelves made of")[1]
 _ds5 = para("Each DOUBLE SUBSTATION is located between")[1]
 PORTAL_SINGLE = zone("zone.portal-single", "SINGLE SUBSTATION PORTAL", (S5_6, S5_6_1, gloss("PORTAL")),
-                     Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (SINGLE_SUB,))
+                     Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (SINGLE_SUB,),
+                     term="SINGLE SUBSTATION PORTAL")
 PORTAL_DOUBLE = zone("zone.portal-double", "DOUBLE SUBSTATION PORTAL", (S5_6, S5_6_2, gloss("PORTAL")),
-                     Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (DOUBLE_SUB,))
+                     Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (DOUBLE_SUB,),
+                     term="DOUBLE SUBSTATION PORTAL")
 fact("st.5.6-1", "5.6", _su1, "thing.substation", ["thing.substation"], object=["zone.substation-area"])
 fact("st.5.6-2", "5.6", _su2, "thing.substation", ["zone.portal-single", "zone.portal-double"])
 fact("st.5.6-3", "5.6", words(_su3, "Each ALLIANCE’S DOUBLE SUBSTATION is attached", "ALLIANCE WALL."),
@@ -1003,13 +1019,14 @@ SS_FACE_T = thing("thing.single-substation-face-traditional", "FIELD-facing wall
 SS_FACE_A = thing("thing.single-substation-face-andymark", "FIELD-facing wall of the SINGLE SUBSTATION (AndyMark)",
                   (S5_6_1,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 1, (SINGLE_SUB, FIELD_AM))
 SS_CHUTE = thing("thing.single-substation-chute", "SINGLE SUBSTATION chute assembly", (S5_6_1,),
-                 ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (SINGLE_SUB,))
+                 ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (SINGLE_SUB,), term=Blank.NOT_STATED)
 SS_OPENING = thing("thing.single-substation-chute-opening", "FIELD-side opening of the chute", (S5_6_1,),
                    ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 1, (SS_CHUTE,))
 SS_FLAP = thing("thing.single-substation-flap", "SINGLE SUBSTATION flap", (S5_6_1,), ThingKind.MOVING_STRUCTURE,
-                Belonging.EACH_ALLIANCE, 1, (SINGLE_SUB,))
+                Belonging.EACH_ALLIANCE, 1, (SINGLE_SUB,), term=Blank.NOT_STATED)
 SS_PANELS = thing("thing.single-substation-wire-panels", "SINGLE SUBSTATION wire panels", (S5_6_1,),
-                  ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (SINGLE_SUB,))
+                  ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (SINGLE_SUB,),
+                  term=Blank.NOT_STATED)
 KEPT.extend((
     dim("dim.single-substation-width", "SINGLE SUBSTATION width", (S5_6_1,) + NOM, SINGLE_SUB, Measure.WIDTH,
         nominal_len(ft(8, Fraction(77, 8)))),
@@ -1041,13 +1058,13 @@ fact("st.5.6.1-4", "5.6.1", words(_ss, "The FIELD-side opening of the chute is",
 fact("st.5.6.1-5", "5.6.1", words(_ss, "Each SINGLE SUBSTATION includes a flap"), "thing.single-substation",
      ["thing.single-substation-flap", "zone.portal-single"])
 DS_GRATE = thing("thing.double-substation-grate", "DOUBLE SUBSTATION grate", (S5_6_2,), ThingKind.FIXED_STRUCTURE,
-                 Belonging.EACH_ALLIANCE, 1, (DOUBLE_SUB,))
+                 Belonging.EACH_ALLIANCE, 1, (DOUBLE_SUB,), term=Blank.NOT_STATED)
 DS_PIPE = thing("thing.double-substation-grate-pipe", "grate pipe", (S5_6_2,), ThingKind.FIXED_STRUCTURE,
-                Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (DS_GRATE,))
+                Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (DS_GRATE,), term=Blank.NOT_STATED)
 DS_RAMP = thing("thing.double-substation-ramp", "DOUBLE SUBSTATION ramp", (S5_6_2,), ThingKind.FIXED_STRUCTURE,
-                Belonging.EACH_ALLIANCE, 1, (DOUBLE_SUB,))
+                Belonging.EACH_ALLIANCE, 1, (DOUBLE_SUB,), term=Blank.NOT_STATED)
 DS_SLIDE = thing("thing.double-substation-shelf", "DOUBLE SUBSTATION sliding output shelf", (S5_6_2,),
-                 ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 2, (DOUBLE_SUB,))
+                 ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 2, (DOUBLE_SUB,), term=Blank.NOT_STATED)
 DS_PORTAL_EDGE_T = thing("thing.double-substation-portal-edge-traditional", "edge of the DOUBLE SUBSTATION PORTAL "
                          "(traditional)", (S5_6_2,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 1,
                          (DOUBLE_SUB, FIELD_TRAD))
@@ -1117,9 +1134,9 @@ fact("st.5.6.2-10", "5.6.2", words(_ds5, "The distance from the edge of the PORT
 _cone = para("Each CONE is a yellow")[1]
 _cube = para("Each CUBE is made of purple PVC fabric")[1]
 CONE = Piece(id="piece.cone", label="CONE", sources=(S5_8, S5_8_1, gloss("CONE")), shape=Shape.CONE,
-             firmness=Firmness.FLEXIBLE, belongs=Belonging.SHARED)
+             firmness=Firmness.FLEXIBLE, belongs=Belonging.SHARED, term="CONE")
 CUBE = Piece(id="piece.cube", label="CUBE", sources=(S5_8, S5_8_2, gloss("CUBE")), shape=Shape.CUBE,
-             firmness=Firmness.INFLATED, belongs=Belonging.SHARED)
+             firmness=Firmness.INFLATED, belongs=Belonging.SHARED, term="CUBE")
 GAME_PIECE = thing("thing.game-piece", "GAME PIECES", (S5_8, gloss("GAME PIECES")), ThingKind.GROUPING,
                    Belonging.SHARED, Blank.NOT_APPLICABLE, members=(CONE, CUBE))
 fact("st.5.8-1", "5.8", para("There are 2 types of GAME PIECES")[1], "thing.game-piece",
@@ -1166,7 +1183,7 @@ S("st.5.8.2-5", "5.8.2", words(_cube, "The inflatable cube is a modified version
 S("st.5.8.2-6", "5.8.2", para("Note that Flaghouse part number 17810 is not identical")[1], "IS", "piece.cube", "is not",
   scope="OUT_NOT_A_RULE")
 HOLDER = thing("thing.game-piece-holder", "GAME PIECE holder (container)", (S5_8_3,), ThingKind.FIXED_STRUCTURE,
-               Belonging.EACH_ALLIANCE, Blank.NOT_STATED)
+               Belonging.EACH_ALLIANCE, Blank.NOT_STATED, term=Blank.NOT_STATED)
 fact("st.5.8.3-1", "5.8.3", para("GAME PIECES that begin the MATCH in the SUBSTATION AREA")[1],
      "thing.game-piece-holder", ["thing.game-piece-holder"], object=["zone.substation-area"])
 
@@ -1174,7 +1191,7 @@ CONE_TOTAL = Supply(id="supply.cones", label="CONES", sources=(S6_1_1,), piece=C
                     least=Count(54), most=Count(54), chosen=Choice.FIXED, share_of=())
 CUBE_TOTAL = Supply(id="supply.cubes", label="CUBES", sources=(S6_1_1,), piece=CUBE, at=FIELD, whose=Belonging.SHARED,
                     least=Count(44), most=Count(44), chosen=Choice.FIXED, share_of=())
-ROBOT = thing("thing.robot", "ROBOT", (S9, gloss("ROBOT")), ThingKind.ROBOT, Belonging.EACH_ALLIANCE, 3)
+ROBOT = thing("thing.robot", "ROBOT", (S9, gloss("ROBOT")), ThingKind.ROBOT, Belonging.EACH_ALLIANCE, 3, term="ROBOT")
 PRELOAD = Supply(id="supply.preload", label="preload 1 CONE or 1 CUBE in each ROBOT", sources=(S6_1_1,),
                  piece=GAME_PIECE, at=own(ROBOT), whose=Belonging.EACH_ROBOT, least=Count(0), most=Count(1),
                  chosen=Choice.TEAMS_CHOOSE, share_of=(CONE_TOTAL, CUBE_TOTAL))
@@ -1216,18 +1233,21 @@ _at1 = para("AprilTags are 8 in. (~20 cm) square targets")[1]
 _at2 = para("All markers are from the 16h5 tag family")[1]
 _at3 = para("GRID AprilTags are centered on the width")[1]
 REFLECTIVE = thing("thing.reflective-tape", "reflective tape vision target", (S5_9, S5_9_1), ThingKind.SENSING_TARGET,
-                   Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CONE_NODE_MID, CONE_NODE_TOP))
+                   Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CONE_NODE_MID, CONE_NODE_TOP), term=Blank.NOT_STATED)
 REFLECTIVE_MID = thing("thing.reflective-tape-middle", "reflective tape on a middle ROW CONE NODE", (S5_9_1,),
-                       ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 6, (CONE_NODE_MID, REFLECTIVE))
+                       ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 6, (CONE_NODE_MID, REFLECTIVE),
+                       term=Blank.NOT_STATED)
 REFLECTIVE_TOP = thing("thing.reflective-tape-top", "reflective tape on a top ROW CONE NODE", (S5_9_1,),
-                       ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 6, (CONE_NODE_TOP, REFLECTIVE))
-APRILTAG = thing("thing.apriltag", "AprilTag", (S5_9, S5_9_2), ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 4)
+                       ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 6, (CONE_NODE_TOP, REFLECTIVE),
+                       term=Blank.NOT_STATED)
+APRILTAG = thing("thing.apriltag", "AprilTag", (S5_9, S5_9_2), ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 4,
+                 term=Blank.NOT_STATED)
 APRILTAG_GRID = thing("thing.apriltag-grid", "GRID AprilTag", (S5_9_2,), ThingKind.SENSING_TARGET,
-                      Belonging.EACH_ALLIANCE, 3, (APRILTAG, GRID_OUTER, GRID_COOP))
+                      Belonging.EACH_ALLIANCE, 3, (APRILTAG, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
 APRILTAG_DS = thing("thing.apriltag-double-substation", "DOUBLE SUBSTATION AprilTag", (S5_9_2,),
-                    ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 1, (APRILTAG, DOUBLE_SUB))
+                    ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 1, (APRILTAG, DOUBLE_SUB), term=Blank.NOT_STATED)
 APRILTAG_PANEL = thing("thing.apriltag-panel", "AprilTag polycarbonate panel", (S5_9_2,), ThingKind.FIXED_STRUCTURE,
-                       Belonging.EACH_ALLIANCE, 4, (APRILTAG,))
+                       Belonging.EACH_ALLIANCE, 4, (APRILTAG,), term=Blank.NOT_STATED)
 APRILTAG_SQUARE = thing("thing.apriltag-black-square", "central black square region of the AprilTag", (S5_9_2,),
                         ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 4, (APRILTAG,))
 VISION = thing("thing.vision-target", "vision targets", (S5_9,), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
@@ -1288,9 +1308,9 @@ for _al, _ids in ((Alliance.BLUE, ((APRILTAG_GRID, 6), (APRILTAG_GRID, 7), (APRI
 S("st.5.9.2-6", "5.9.2", "Tag ID 6 Tag ID 7 Tag ID 8 Tag ID 5 Tag ID 3 Tag ID 2 Tag ID 1 Tag ID 4", "IS",
   "thing.apriltag", "carries ID", read_from="IMAGE", rows=[f"loc.apriltag-{i}" for i in range(1, 9)])
 FMS = thing("thing.fms", "FIELD Management System (FMS)", (S5_10, gloss("FMS")), ThingKind.FIXED_STRUCTURE,
-            Belonging.SHARED, 1)
+            Belonging.SHARED, 1, term="FMS")
 FMS_SENSORS = thing("thing.fms-sensors", "FMS sensors (automated scoring hardware)", (S5_10,),
-                    ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Blank.NOT_STATED, (FMS,))
+                    ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Blank.NOT_STATED, (FMS,), term=Blank.NOT_STATED)
 _fms = para("The FIELD Management System (FMS) is all electronics")[1]
 fact("st.5.10-1", "5.10", _fms, "thing.fms", ["thing.fms", "thing.fms-sensors"])
 ARENA = thing("thing.arena", "ARENA elements", (S5, gloss("ARENA")), ThingKind.GROUPING, Belonging.SHARED,
@@ -1365,14 +1385,17 @@ for _i, (_role, _lim, _n) in enumerate(((COACH, "limit.coach-count", "1"), (TECH
 # ---- the ROBOT and its basic parts (section 9; R101, R402; G-rules name them)
 _s9a = para("The rules listed below explicitly address legal parts")[1]
 _s9b = para("ROBOTS are made up of COMPONENTS and MECHANISMS")[1]
+# READING (amended): roles: BUMPERS (term: the glossary prints BUMPER), PERIMETER (the FRAME PERIMETER), and
+# OPERATOR_CONSOLE below.
 BUMPERS = thing("thing.bumpers", "BUMPERS", (S9, gloss("BUMPER")), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1,
-                (ROBOT,))
+                (ROBOT,), term="BUMPER", roles=(PartRole.BUMPERS,))
 FRAME_PERIMETER = thing("thing.frame-perimeter", "FRAME PERIMETER", (SRC["R101"], gloss("FRAME PERIMETER")),
-                        ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,))
+                        ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,),
+                        term="FRAME PERIMETER", roles=(PartRole.PERIMETER,))
 ROBOT_LESS_BUMPERS = thing("thing.robot-less-bumpers", "ROBOT (excluding BUMPERS)", (SRC["R101"],),
                            ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,), leaves_out=(BUMPERS,))
 BUMPER_ZONE = zone("zone.bumper-zone", "BUMPER ZONE", (SRC["R402"], gloss("BUMPER ZONE")), Belonging.EACH_ROBOT, 1,
-                   inch(Fraction(15, 2)), Blank.NOT_APPLICABLE, (ROBOT,))
+                   inch(Fraction(15, 2)), Blank.NOT_APPLICABLE, (ROBOT,), term="BUMPER ZONE")
 COMPONENT = thing("thing.component", "COMPONENT", (S9, gloss("COMPONENT")), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT,
                   Blank.NOT_APPLICABLE, (ROBOT,))
 MECHANISM = thing("thing.mechanism", "MECHANISM", (S9, gloss("MECHANISM")), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT,
@@ -1386,7 +1409,8 @@ fact("st.9-4", "9", words(_s9b, "ROBOTS are made up of COMPONENTS and MECHANISMS
      "thing.component", ["thing.component"])
 fact("st.9-5", "9", words(_s9b, "A MECHANISM is an assembly of COMPONENTS"), "thing.mechanism", ["thing.mechanism"])
 OPERATOR_CONSOLE = thing("thing.operator-console", "OPERATOR CONSOLE", (SRC["R902"], gloss("OPERATOR CONSOLE")),
-                         ThingKind.TEAM_EQUIPMENT, Belonging.EACH_TEAM, 1)
+                         ThingKind.TEAM_EQUIPMENT, Belonging.EACH_TEAM, 1,
+                         term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
 # Places parts are picked out by (G204, G205, G109): what lies outside the FRAME PERIMETER less the BUMPERS; the
 # vertical projection of a ROBOT's FRAME PERIMETER; the opening of its BUMPERS and the space above that opening.
 BEYOND_FP = thing("thing.beyond-frame-perimeter", "parts outside the FRAME PERIMETER (except BUMPERS)",
@@ -1395,11 +1419,12 @@ BEYOND_FP = thing("thing.beyond-frame-perimeter", "parts outside the FRAME PERIM
 INSIDE_FP = thing("thing.inside-frame-perimeter", "BUMPERS and COMPONENTS inside the FRAME PERIMETER", (SRC["G205"],),
                   ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,), leaves_out=(BEYOND_FP,))
 FP_PROJECTION = zone("zone.frame-perimeter-projection", "vertical projection of the FRAME PERIMETER", (SRC["G204"],),
-                     Belonging.EACH_ROBOT, 1, Unbounded.UNBOUNDED, Blank.NOT_APPLICABLE, (ROBOT,))
+                     Belonging.EACH_ROBOT, 1, Unbounded.UNBOUNDED, Blank.NOT_APPLICABLE, (ROBOT,),
+                     term=Blank.NOT_STATED)
 BUMPER_OPENING = zone("zone.bumper-opening", "opening of its BUMPERS", (SRC["G204"],), Belonging.EACH_ROBOT,
-                      Blank.NOT_STATED, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (ROBOT,))
+                      Blank.NOT_STATED, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (ROBOT,), term=Blank.NOT_STATED)
 ABOVE_OPENING = zone("zone.above-bumper-opening", "space above the BUMPER opening", (SRC["G204"],), Belonging.EACH_ROBOT,
-                     Blank.NOT_STATED, Unbounded.UNBOUNDED, Blank.NOT_APPLICABLE, (ROBOT,))
+                     Blank.NOT_STATED, Unbounded.UNBOUNDED, Blank.NOT_APPLICABLE, (ROBOT,), term=Blank.NOT_STATED)
 KEPT.append(dim("dim.beyond-frame-perimeter", "outside the FRAME PERIMETER", (SRC["G204"],), BEYOND_FP,
                 Measure.EXTENSION, band(least=Length(0)), own(FRAME_PERIMETER)))
 
@@ -1455,7 +1480,8 @@ SCORED_BOTTOM = state("ach.piece-scored-bottom", "bottom ROW scoring criteria", 
                       inzone(GAME_PIECE, ZoneTest.ENTIRELY_IN, own(GRIDS_SPACE)),
                       count(FLOOR_IN_HYBRID, (Per.EACH_ITEM,), 1, 1), involves=(GAME_PIECE,))
 CONE_NODE_TOP_SPACE = zone("zone.cone-node-top-end", "top of a CONE NODE", (T6_1,), Belonging.EACH_ALLIANCE,
-                           Blank.NOT_APPLICABLE, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (CONE_NODE_MID, CONE_NODE_TOP))
+                           Blank.NOT_APPLICABLE, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (CONE_NODE_MID, CONE_NODE_TOP),
+                           term=Blank.NOT_STATED)
 SCORED_CONE = state("ach.cone-scored-on-cone-node", "CONE scoring criteria (middle or top ROW)", (T6_1,), Actor.PIECE,
                     inzone(CONE, ZoneTest.PARTLY_IN, own(CONE_NODE_TOP_SPACE)), involves=(CONE,))
 CUBE_ON_SHELF = state("ach.cube-supported-by-cube-node", "CUBE at least partially supported by a CUBE NODE", (T6_1,),
@@ -1502,11 +1528,16 @@ for _i, (_node, _name, _a, _t) in enumerate(((NODE_BOTTOM, "bottom", 3, 2), (NOD
     _ach = state(f"ach.piece-{_name}-row", f"GAME PIECE scored on a {_name} ROW", (T6_2, S6_4_1), Actor.ALLIANCE,
                  count(NODE_FILLED, (Per.EACH_ALLIANCE, _node), least=1))
     ROW_STATES[_name] = _ach
+    # READING (amended): term: the row's own cell of Table 6-2 ("scored on a bottom ROW"; GAME PIECES spans the three
+    # rows). credit_event REACHED: "If a GAME PIECE scored in AUTO gets removed from its NODE during TELEOP, the AUTO
+    # points are removed. If a GAME PIECE is scored in that NODE again, the AUTO points ... are restored" (6.4).
     ROW_AWARDS += [Award(id=f"award.piece-{_name}-auto", label=f"GAME PIECES {_name} ROW (AUTO)", sources=(T6_2, S6_4),
-                         achievement=_ach, value=Points(_a), during=(AUTO,), assessed=PIECE_AUTO, levels=BOTH),
+                         achievement=_ach, value=Points(_a), during=(AUTO,), assessed=PIECE_AUTO, levels=BOTH,
+                         term=f"scored on a {_name} ROW", credit_event=CreditEvent.REACHED),
                    Award(id=f"award.piece-{_name}-teleop", label=f"GAME PIECES {_name} ROW (TELEOP)",
                          sources=(T6_2, S6_4), achievement=_ach, value=Points(_t), during=(TELEOP,),
-                         assessed=END_TELEOP, levels=BOTH)]
+                         assessed=END_TELEOP, levels=BOTH, term=f"scored on a {_name} ROW",
+                         credit_event=CreditEvent.REACHED)]
     S(f"st.table-6-2-{_i}", "Table 6-2", tq("Table 6-2", _i), "EARNS", _ach.id, "earn", measure="",
       number=num(str(_t), str(_a), "match points"), when=["period.auto", "period.teleop"],
       object=[_node.id + ":OWN", "ach.node-holding-scored-piece"], groups="WHOLE",
@@ -1515,8 +1546,10 @@ S("st.6.4.1-2", "6.4.1", _p641["ALLIANCES earn points by scoring GAME PIECES"], 
   object=["thing.node:OWN", "thing.row"], rows=["ach.piece-bottom-row", "ach.piece-middle-row", "ach.piece-top-row"])
 LINK = state("ach.link", "LINK", (S6_4_1, gloss("LINK"), T6_2), Actor.ALLIANCE,
              count(NODE_FILLED, (Per.EACH_ALLIANCE, ROWS), least=3, groups=Groups.RUNS))
+# READING (amended): credit_event CHECKED for LINK and SUPERCHARGED NODE: counted from the GRIDS as they stand when
+# GAME PIECES are last assessed (6.4 D), whenever each piece was scored.
 LINK_AWARD = Award(id="award.link", label="LINK", sources=(T6_2, S6_4), achievement=LINK, value=Points(5), during=(TELEOP,),
-                   assessed=END_TELEOP, levels=BOTH)
+                   assessed=END_TELEOP, levels=BOTH, term="LINK", credit_event=CreditEvent.CHECKED)
 S("st.6.4.1-3", "6.4.1", _p641["An ALLIANCE earns 1 LINK"], "IS", "ach.link", "earns 1 LINK", measure="COUNT",
   number=num("3", None, "items"), object=["ach.node-holding-scored-piece", "thing.row"], groups="RUNS",
   conditions=[("AMOUNT", "3 adjacent NODES in a ROW contains a scored GAME PIECE")], rows=["ach.link"])
@@ -1528,7 +1561,7 @@ SUPERCHARGED = state("ach.supercharged-node", "SUPERCHARGED NODE", (S6_4_1, T6_2
                      count(SCORED, (Per.EACH_ALLIANCE, NODE), least=2), instate(GRIDS_COMPLETE))
 SUPERCHARGED_AWARD = Award(id="award.supercharged-node", label="SUPERCHARGED NODE", sources=(T6_2, S6_4),
                            achievement=SUPERCHARGED, value=Points(3), during=(TELEOP,), assessed=END_TELEOP,
-                           levels=BOTH)
+                           levels=BOTH, term="SUPERCHARGED NODE", credit_event=CreditEvent.CHECKED)
 _p4 = _p641["If all ALLIANCE’S NODES are populated"]
 S("st.6.4.1-4", "6.4.1", words(_p4, "If all ALLIANCE’S NODES are populated", "NODES may become SUPERCHARGED."), "IS",
   "ach.grids-complete", "is complete", measure="COUNT", number=num(None, "0", "items"),
@@ -1563,7 +1596,7 @@ SUSTAINABILITY = Achievement(id="ach.sustainability-bonus", label="SUSTAINABILIT
                                  instead=(OtherThreshold(at_least=Count(5), if_reached=(COOPERTITION,), events=()),)))
 SUSTAINABILITY_AWARD = Award(id="award.sustainability-bonus", label="SUSTAINABILITY BONUS", sources=(T6_2,),
                              achievement=SUSTAINABILITY, value=RankingPoints(1), during=(), assessed=END_TELEOP,
-                             levels=QUAL)
+                             levels=QUAL, term="SUSTAINABILITY BONUS", credit_event=Blank.NOT_APPLICABLE)
 S("st.table-6-2-10", "Table 6-2", tq("Table 6-2", 10), "EARNS", "ach.sustainability-bonus", "earn",
   measure="COUNT", number=num("6", None, "items"), rows=["ach.sustainability-bonus", "award.sustainability-bonus"],
   object=["award.link"])
@@ -1578,9 +1611,11 @@ S("st.coopertition-bonus-1", "COOPERTITION BONUS", gquote("COOPERTITION BONUS"),
 # ---- MOBILITY
 MOBILITY = state("ach.mobility", "MOBILITY", (T6_2, gloss("MOBILITY")), Actor.ROBOT,
                  inzone(BUMPERS, ZoneTest.NOT_IN, own(COMMUNITY)))
+# READING (amended): credit_event REACHED: MOBILITY is earned by leaving the COMMUNITY "at any point during AUTO".
 MOBILITY_AWARD = Award(id="award.mobility", label="MOBILITY", sources=(T6_2,), achievement=MOBILITY, value=Points(3),
                        during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=Blank.NOT_APPLICABLE,
-                                                          any_moment=True), levels=BOTH)
+                                                          any_moment=True), levels=BOTH,
+                          term="MOBILITY", credit_event=CreditEvent.REACHED)
 S("st.table-6-2-1", "Table 6-2", tq("Table 6-2", 1), "EARNS", "ach.mobility", "earn",
   number=num("3", "3", "match points"), when=["period.auto"], holds="WHILE",
   conditions=[("PLACE", "BUMPERS have completely left its COMMUNITY"), ("TIME", "at any point during AUTO")],
@@ -1622,8 +1657,11 @@ DOCKED_ONLY = state("ach.docked-not-engaged", "DOCKED and not ENGAGED", (T6_2, S
                     instate(DOCKED), instate(ENGAGED, False))
 DOCKED_ENGAGED = state("ach.docked-and-engaged", "DOCKED and ENGAGED", (T6_2, S6_4_2), Actor.ROBOT,
                        instate(DOCKED), instate(ENGAGED))
+# READING (amended): term: the row's own cell of Table 6-2 ("DOCKED and not ENGAGED", "DOCKED and ENGAGED").
+# credit_event CHECKED: CHARGE STATION scoring is assessed 3 seconds after 0 following AUTO and TELEOP (6.4 A, C).
 CS_AWARDS = [Award(id=i, label=lab, sources=(T6_2, S6_4), achievement=a, value=Points(v), during=(p,),
-                   assessed=AFTER_AUTO if p is AUTO else END_TELEOP, levels=BOTH)
+                   assessed=AFTER_AUTO if p is AUTO else END_TELEOP, levels=BOTH, term=a.label,
+                   credit_event=CreditEvent.CHECKED)
              for i, lab, a, v, p in (("award.docked-auto", "DOCKED and not ENGAGED (AUTO)", DOCKED_ONLY, 8, AUTO),
                                      ("award.engaged-auto", "DOCKED and ENGAGED (AUTO)", DOCKED_ENGAGED, 12, AUTO),
                                      ("award.docked-teleop", "DOCKED and not ENGAGED (TELEOP)", DOCKED_ONLY, 6, TELEOP),
@@ -1660,8 +1698,9 @@ for _i, _aw, _lo, _hi in ((6, (0, 2), "6", "8"), (7, (1, 3), "10", "12")):
       object=["cap.charge-station-teleop-robot"] if _i == 7 else [])
 PARK = state("ach.park", "PARK", (T6_2, gloss("PARK")), Actor.ROBOT,
              inzone(BUMPERS, ZoneTest.ENTIRELY_IN, own(COMMUNITY)), instate(DOCKED, False))
+# READING (amended): credit_event CHECKED: PARKING is assessed 3 seconds after 0 following TELEOP (6.4 C).
 PARK_AWARD = Award(id="award.park", label="PARK", sources=(T6_2, S6_4), achievement=PARK, value=Points(2),
-                   during=(TELEOP,), assessed=END_TELEOP, levels=BOTH)
+                   during=(TELEOP,), assessed=END_TELEOP, levels=BOTH, term="PARK", credit_event=CreditEvent.CHECKED)
 S("st.table-6-2-8", "Table 6-2", tq("Table 6-2", 8), "EARNS", "ach.park", "earn", number=num("2", "2", "match points"),
   when=["period.teleop"], holds="WHILE", conditions=[("PLACE", "BUMPERS are completely contained within its COMMUNITY"),
                                                      ("STATE", "does not meet the criteria for DOCKED")],
@@ -1672,7 +1711,8 @@ S("st.park-1", "PARK", gquote("PARK"), "IS", "ach.park", "is PARK", holds="WHILE
 ACTIVATION = Achievement(id="ach.activation-bonus", label="ACTIVATION BONUS", sources=(T6_2, gloss("ACTIVATION BONUS")),
                          actor=Actor.ALLIANCE, test=PointsAtLeast(sums=tuple(CS_AWARDS), at_least=Points(26)))
 ACTIVATION_AWARD = Award(id="award.activation-bonus", label="ACTIVATION BONUS", sources=(T6_2,),
-                         achievement=ACTIVATION, value=RankingPoints(1), during=(), assessed=END_TELEOP, levels=QUAL)
+                         achievement=ACTIVATION, value=RankingPoints(1), during=(), assessed=END_TELEOP, levels=QUAL,
+                            term="ACTIVATION BONUS", credit_event=Blank.NOT_APPLICABLE)
 S("st.table-6-2-12", "Table 6-2", tq("Table 6-2", 12), "EARNS", "ach.activation-bonus", "earn",
   number=num("26", None, "match points"), rows=["ach.activation-bonus", "award.activation-bonus"],
   object=[a.id for a in CS_AWARDS])
@@ -1681,7 +1721,8 @@ S("st.activation-bonus-1", "ACTIVATION BONUS", gquote("ACTIVATION BONUS"), "IS",
 WIN = Achievement(id="ach.win", label="Win", sources=(T6_2,), actor=Actor.ALLIANCE, test=Result.WIN)
 TIE = Achievement(id="ach.tie", label="Tie", sources=(T6_2,), actor=Actor.ALLIANCE, test=Result.TIE)
 RESULT_AWARDS = [Award(id=f"award.{a.label.lower()}", label=a.label, sources=(T6_2,), achievement=a,
-                       value=RankingPoints(v), during=(), assessed=END_TELEOP, levels=QUAL)
+                       value=RankingPoints(v), during=(), assessed=END_TELEOP, levels=QUAL, term=a.label,
+                       credit_event=Blank.NOT_APPLICABLE)
                  for a, v in ((WIN, 2), (TIE, 1))]
 S("st.table-6-2-13", "Table 6-2", tq("Table 6-2", 13), "EARNS", "ach.tie", "earn", number=num("1", "1", "ranking points"),
   rows=["ach.tie", "award.tie"])
@@ -1877,7 +1918,7 @@ BEYOND_SIDE = thing("thing.beyond-frame-perimeter-side", "what lies beyond a FRA
                     ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_STATED, (FP_SIDE, BEYOND_FP))
 SIDE_PROJECTION = zone("zone.frame-perimeter-side-projection", "projection of that side of the FRAME PERIMETER",
                        (G["G109"],), Belonging.EACH_ROBOT, Blank.NOT_STATED, Unbounded.UNBOUNDED, Blank.NOT_APPLICABLE,
-                       (FP_SIDE,))
+                       (FP_SIDE,), term=Blank.NOT_STATED)
 KEPT.append(dim("dim.beyond-frame-perimeter-side", "beyond that side", (G["G109"],), BEYOND_SIDE, Measure.EXTENSION,
                 band(least=Length(0)), own(FP_SIDE)))
 SWEEPING = state("ach.mechanism-moving-to-adjacent-side", "MECHANISM moving from 1 FRAME PERIMETER side to an adjacent side",
@@ -2213,7 +2254,7 @@ S("st.g301-3", "G301", rq("G301", "GAME PIECES are expected to undergo a reasona
   object=["thing.game-piece"], rows=["req.g301-g-robot", "req.g301-g-console"])
 
 HALF = zone("zone.alliance-side", "ALLIANCE's side of the FIELD (its ALLIANCE WALL to the CENTER LINE)", (G["G302"],),
-            Belonging.EACH_ALLIANCE, 1, Unbounded.UNBOUNDED, Blank.NOT_STATED, (FIELD,))
+            Belonging.EACH_ALLIANCE, 1, Unbounded.UNBOUNDED, Blank.NOT_STATED, (FIELD,), term=Blank.NOT_STATED)
 G302 = req("req.g302", "Stay on your side before TELEOP", (G["G302"],), ROBOT, involves=(opp(HALF),),
            demands=(inzone(ROBOT, ZoneTest.PARTLY_IN, opp(HALF)),), when=BEFORE_TELEOP,
            tiers=(tier(give(FOUL)), tier(give(TECH_FOUL), if_any=(touches(ROBOT, (opp(ROBOT),)),)),
@@ -2288,7 +2329,8 @@ S("st.g305-1", "G305", rq("G305", "Teams may not interfere with automated scorin
   rows=["req.g305", "thing.team", "ach.scoring-hardware-interfered"])
 
 CS_INTERIOR = zone("zone.charge-station-interior", "volume inside the CHARGE STATION (its ramps and top surface)",
-                   (G["G306"],), Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (CHARGE_STATION,))
+                   (G["G306"],), Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (CHARGE_STATION,),
+                   term=Blank.NOT_STATED)
 G306 = req("req.g306", "Don't jam the CHARGE STATION", (G["G306"],), ROBOT,
            demands=(inzone(ROBOT, ZoneTest.PARTLY_IN, anyc(CS_INTERIOR)),), allowance=(Allowance.UNINTENDED,),
            tiers=(tier(give(RED_CARD)),))
@@ -2495,7 +2537,7 @@ S("st.h201-5", "H201", rq("H201", "The Head REFEREE may assign a YELLOW or RED C
 
 # ---- 8.3 Before/After the MATCH (in scope: H302, H303, H307-H311)
 FIELD_SPACE = zone("zone.field", "space of the FIELD", (H["H302"],), Belonging.SHARED, 1, Unbounded.UNBOUNDED,
-                   Blank.NOT_APPLICABLE, (FIELD,))
+                   Blank.NOT_APPLICABLE, (FIELD,), term="FIELD")
 TETHER = thing("thing.tether", "tether (wired or wireless connection to energize or control the ROBOT)", (H["H302"],),
                ThingKind.TEAM_EQUIPMENT, Belonging.EACH_TEAM, Blank.NOT_STATED)
 H302 = req("req.h302", "Teams may not enable their ROBOTS on the FIELD", (H["H302"],), TEAM,
@@ -2628,7 +2670,7 @@ for _n, _q, _d, _rows in (("i", "I. do not connect or attach to the OPERATOR CON
       when=["MATCH_START", "WHOLE_MATCH"], consequence=("STATED", "MATCH will not start ... YELLOW CARD."), rows=_rows)
 
 DS_SPACE = zone("zone.driver-station-space", "in the DRIVER STATION", (H["H307"],), Belonging.EACH_TEAM, 1,
-                Blank.NOT_STATED, Blank.NOT_APPLICABLE, (DRIVER_STATION,))
+                Blank.NOT_STATED, Blank.NOT_APPLICABLE, (DRIVER_STATION,), term=Blank.NOT_STATED)
 H307 = req("req.h307", "Plug in to/be in your DRIVER STATION", (H["H307"],), OPERATOR_CONSOLE, must=Must.MUST,
            demands=(inzone(OPERATOR_CONSOLE, ZoneTest.PARTLY_IN, own(DS_SPACE)),),
            when=(Stage.MATCH_START, Stage.WHOLE_MATCH),
@@ -2700,11 +2742,11 @@ S("st.h309-2", "H309", rx("H309", "and, at the discretion of the Head REFEREE, m
   rq("H309", "If a ROBOT is BYPASSED prior to the start of the MATCH"), "IS", "", "re-inspection", scope="OUT_EVENT")
 
 BEHIND_LINE = zone("zone.behind-starting-line", "behind the STARTING LINE", (H["H310"], S6_1_3), Belonging.EACH_ALLIANCE,
-                   1, Unbounded.UNBOUNDED, Blank.NOT_STATED)
+                   1, Unbounded.UNBOUNDED, Blank.NOT_STATED, term=Blank.NOT_STATED)
 IN_FRONT_LINE = zone("zone.in-front-of-starting-line", "in front of the STARTING LINE", (H["H401"],),
-                     Belonging.EACH_ALLIANCE, 1, Unbounded.UNBOUNDED, Blank.NOT_STATED)
+                     Belonging.EACH_ALLIANCE, 1, Unbounded.UNBOUNDED, Blank.NOT_STATED, term=Blank.NOT_STATED)
 TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD (TECHNICIAN space)",
-                 (H["H310"], S6_1_3), Belonging.SHARED, 1, Blank.NOT_STATED, Blank.NOT_STATED)
+                 (H["H310"], S6_1_3), Belonging.SHARED, 1, Blank.NOT_STATED, Blank.NOT_STATED, term=Blank.NOT_STATED)
 HP_IN_SA = state("ach.human-player-in-substation-area", "HUMAN PLAYER in its SUBSTATION AREA behind the STARTING LINE",
                  (H["H310"],), Actor.PERSON, inzone(HUMAN_PLAYER, ZoneTest.ENTIRELY_IN, own(SUBSTATION_AREA)),
                  inzone(HUMAN_PLAYER, ZoneTest.ENTIRELY_IN, own(BEHIND_LINE)))
@@ -2947,19 +2989,24 @@ S("st.r101-4", "R101", rq("R101", "Minor protrusions no greater than ¼ in.", "n
   number=num(None, "1/4", "in"), rows=["thing.minor-protrusion", "dim.minor-protrusion"])
 S("st.r101-5", "R101", rq("R101", "To determine the FRAME PERIMETER, wrap a piece of string"), "IS",
   "thing.frame-perimeter", "taut string", rows=["thing.frame-perimeter"])
+# READING (amended): R102's extension "outside the vertical projection of the FRAME PERIMETER" is measured from the
+# FRAME PERIMETER itself (one form: an extension beyond the perimeter names the perimeter, as R105 does).
 R102 = rlim("limit.r102", "STARTING CONFIGURATION: no overhang", (R["R102"],), ROBOT_LESS_BUMPERS, Measure.EXTENSION,
-            most=Length(0), reference=own(FP_PROJECTION), excludes=(MINOR_PROTRUSION,), when=START)
+            most=Length(0), reference=own(FRAME_PERIMETER), excludes=(MINOR_PROTRUSION,), when=START)
 S("st.r102-1", "R102", rq("R102", "In the STARTING CONFIGURATION", "rivets, cable ties, etc."), "MUST",
   "thing.robot-less-bumpers", "extend outside", measure="EXTENSION", number=num(None, "0", "in"), when=["MATCH_START"],
-  object=["zone.frame-perimeter-projection"],
+  object=["thing.frame-perimeter"],
   exceptions=[("LEFT_OUT", "its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties")],
   rows=["limit.r102"])
 S("st.r102-2", "R102", rq("R102", "If a ROBOT is designed as intended", "minor in extension from the FRAME PERIMETER and cross-sectional area."),
   "IS", "thing.minor-protrusion", "minor", rows=["thing.minor-protrusion"])
 S("st.r102-3", "R102", rq("R102", "If a ROBOT uses interchangeable MECHANISMS per I103"), "IS", "limit.r102",
   "show compliance at inspection", scope="OUT_EVENT")
+# READING (amended): roles: BATTERY on the battery with its half of the Anderson pair, LOCATION_TAG on the tag: the
+# two parts R103 B and C leave out of the ROBOT weight; no defined term for them.
 BATTERY_ASSEMBLY = thing("thing.battery-assembly", "ROBOT battery and its half of the Anderson quick connect pair",
-                         (R["R103"],), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,))
+                         (R["R103"],), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,),
+                         term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
 BATTERY = thing("thing.battery", "ROBOT battery", (R["R103"], R["R601"]), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT,
                 Blank.NOT_STATED, (BATTERY_ASSEMBLY,))
 BATTERY_LEG = thing("thing.battery-assembly-cable-leg", "cable leg of the battery's Anderson connector half", (R["R103"],),
@@ -2967,7 +3014,8 @@ BATTERY_LEG = thing("thing.battery-assembly-cable-leg", "cable leg of the batter
 KEPT.append(dim("dim.battery-assembly-cable-leg", "no more than 12 in. of cable per leg", (R["R103"],), BATTERY_LEG,
                 Measure.LENGTH, band(most=inch(12))))
 LOCATION_TAG = thing("thing.location-tag", "tag used for location detection systems (provided by the event)",
-                     (R["R103"], R["R707"]), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_STATED, (ROBOT,))
+                     (R["R103"], R["R707"]), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_STATED, (ROBOT,),
+                     term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 R103 = rlim("limit.r103", "ROBOT weight limit", (R["R103"],), ROBOT, Measure.MASS, most=Mass(125, "lb"),
             per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG))
 S("st.r103-1", "R103", rq("R103", "The ROBOT weight must not exceed 125 lbs.", "(see I103)."), "MUST", "thing.robot",
@@ -4354,7 +4402,7 @@ S("st.r705-1", "R705", rq("R705", "The roboRIO, Driver Station Software, and wir
   "thing.robot", "configure for the team number", demand=["JUDGED"], when=INSPW,
   rows=["req.r705", "thing.driver-station-software"])
 ARENA_NET = thing("thing.arena-ethernet-network", "ARENA Ethernet network", (R["R706"], gloss("ARENA")), ThingKind.FIELD,
-                  Belonging.SHARED, 1)
+                  Belonging.SHARED, 1, term=Blank.NOT_STATED)
 R706 = rreq("req.r706", "all signals originate from the OPERATOR CONSOLE, through the ARENA Ethernet network",
             (R["R706"],), ROBOT, must=Must.MUST, involves=(own(OPERATOR_CONSOLE), ARENA_NET), when=PLAY)
 S("st.r706-1", "R706", rq("R706", "All signals must originate from the OPERATOR CONSOLE"), "MUST", "thing.robot",
