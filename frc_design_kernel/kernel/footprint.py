@@ -4,6 +4,7 @@
     convex_outline(points) -> [[x, y], ...]
     widened(outline, tolerance_mm) -> [[x, y], ...]
     sliced(shape, heights_mm) -> [solid, ...]
+    rough_box(shapes) -> [xmin, ymin, zmin, xmax, ymax, zmax]
     flat_faces(shape) -> [(area, centre [x, y, z], outward normal [x, y, z]), ...]
 
 The outline is the convex hull of the shapes' mesh corners seen from above. Those corners lie on the true surfaces,
@@ -17,7 +18,9 @@ The heights are those of the box fitted to the shapes' true surfaces.
 """
 import math
 
+from OCP.Bnd import Bnd_Box
 from OCP.BRepAdaptor import BRepAdaptor_Surface
+from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepGProp import BRepGProp
 from OCP.GeomAbs import GeomAbs_Plane
 from OCP.GProp import GProp_GProps
@@ -125,6 +128,15 @@ def footprint(shapes, tolerance_mm):
         box = bounds(shape)
         low, high = min(low, box[2]), max(high, box[5])
     return widened(convex_outline(corners), tolerance_mm), [low, high]
+
+
+def rough_box(shapes):
+    """A quick box round shapes: it holds them, but may stand a little off a curved face (it is built from the curves'
+    control points). Enough to tell where a part stands; props.bounds fits the true surfaces, far more slowly."""
+    box = Bnd_Box()
+    for shape in shapes:
+        BRepBndLib.Add_s(shape, box, False)
+    return [*box.CornerMin().Coord(), *box.CornerMax().Coord()]
 
 
 def sliced(shape, heights_mm):

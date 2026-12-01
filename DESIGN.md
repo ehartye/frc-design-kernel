@@ -63,7 +63,7 @@ library that a robot project and a tooling plugin can both import.
 frc_design_kernel/
   __init__.py        the public functions: load, build, export
   __main__.py        python -m frc_design_kernel
-  cli.py             the validate, build, measure, screen, try and piece-geometry commands
+  cli.py             the validate, build, measure, screen, try, piece-geometry and field-geometry commands
   workers.py         worker processes: answers as they finish, and a count from inside each task
   errors.py          DesignError: where, what is wrong, how to fix it
   version.py         library version and commit, for information
@@ -99,11 +99,12 @@ frc_design_kernel/
     section.py       a solid cut by a plane: its outline as segments and arcs
     split.py         a solid with no construction to read, split into convex pieces at its own faces
     transform.py     apply a rigid transform to a shape
-    step_read.py     STEP file to named solids
+    step_read.py     STEP file to named solids, or to every part with the names of the assemblies holding it
     step_write.py    named solids to a STEP file
     quiet.py         stop the kernel's own console chatter
     mesh.py          a solid as triangles, for drawing or for a physics engine
     hull.py          a convex hull grown to contain a solid; the faces of the hull of any points
+    footprint.py     what a solid covers seen from above: a convex outline with few corners, and its heights
 
   builder/           the build layer (named builder so the build() function keeps its name)
     shape.py         a shape entry to one solid
@@ -130,6 +131,8 @@ frc_design_kernel/
     symmetry.py      what kind of shape a solid is, read from its faces
     compression.py   how deep a solid presses into a ball or ring
     piece_geometry.py  each piece's shape measured on its own: bounds, symmetry, hull, bore
+    field_map.py     the map from a field's CAD parts to field items, read and checked
+    field_geometry.py  a field's CAD file to field items: convex pieces with height bands, points and poses
     run.py           a bench: one loaded design to measure, alone or with worker processes, and where the work is
     jobs.py          the kinds of measuring job: fields, file names, how each is answered
     records.py       jobs measured on a bench, each answer kept as its own file or returned
@@ -1193,6 +1196,124 @@ a disc with a hole drilled off its centre is not a body of revolution (`general`
   corners, and the trimming planes add more along every sharp edge.
 - One solid per shape, and no mass, inertia or orientation. Whether a piece can be delivered is for the tool that
   reads the record.
+
+### 12.6d Field geometry from a field's CAD file
+
+```
+python -m frc_design_kernel field-geometry --cad FIELD.step --map cad.json --out geometry.json
+```
+
+turns a field's official CAD file into the field items a game's rules name: structures as convex pieces with height
+bands, and points and poses. A map, written by hand and reviewed, says which CAD parts make which item. The record is
+in the field frame of `game_model` (section 17): origin at the middle of the carpet, on the carpet, +x toward the blue
+end, +y to the left of +x seen from above, z up, in metres; a heading is in degrees from +x toward +y. Nothing is kept
+between runs. The record is committed, and the extraction runs again when the map or the CAD file changes.
+
+**The map** (`cad.json`) has four parts, and every key in it is checked, so a misspelt key is refused:
+
+```json
+{"schema": "frc-design-kernel/field-cad-map@1",
+ "cad": {"url": "https://...", "file": "field.step", "sha256": "...", "variant": "welded", "units": "in",
+         "axes": "Y up; origin at the field's middle", "apVersion": "AP214", "limits": ["..."]},
+ "transform": {"axes": ["-X", "+Z", "+Y"], "offsetMm": [4000, 1500, -10]},
+ "planToleranceMm": 1.0,
+ "notes": ["why each choice was made"],
+ "items": [
+  {"of": "RAIL", "alliance": "none", "copy": 1, "shape": {"parts": ["*/Rail"]}},
+  {"of": "BIN", "alliance": "blue", "copy": 1, "note": "...",
+   "shape": {"parts": ["*/Bin body"], "within": {"x": [0, 10]}, "cutAt": [1.0], "split": "whole"}},
+  {"of": "BENCH", "alliance": "none", "copy": 1, "shape": {"pieces": [{"parts": ["*/Seat"]}, {"parts": ["*/Back"]}]}},
+  {"of": "GATE", "alliance": "none", "copy": 1,
+   "shape": {"configurations": {"lowered": {"parts": ["*/Gate down"]}, "raised": {"parts": ["*/Gate up"]}}}},
+  {"of": "SPOT", "alliance": "red", "copy": 1, "point": {"parts": ["*/Spot"], "at": "top"}},
+  {"of": "SIGN", "alliance": "red", "copy": 2, "pose": {"parts": ["*/Sign"], "facing": [1, 0, 0]}}]}
+```
+
+- **`cad`** names the file the map is for: where it is downloaded (`url`), the STEP file's name inside the zip
+  (`file`), its SHA-256 (`sha256`, of the STEP file as it comes out of the zip), the field `variant`, and the `units`,
+  `axes` and `apVersion` (`null` when not known) the file uses. `limits` lists known differences from other field
+  variants or from later drawings. Only `sha256` is acted on: the file is refused before it is read when its hash
+  differs, and the error names both hashes. The rest is information. In particular every STEP file is read in
+  millimetres whatever unit it was written in, so `units` is never applied.
+- **`transform`** turns the file's frame into the field frame. `axes` gives, for the field's x, y and z in turn, the CAD
+  axis it runs along with its sign; `offsetMm` is then added, in millimetres. The example reads field x = 4000 − X,
+  y = Z + 1500, z = Y − 10. Axes that use one CAD axis twice, or that mirror the field, are refused: no CAD file needs a
+  mirror, and one would swap left and right. A half turn that swaps the two ends is a rigid transform and is not
+  refused here; the orientation check against an asymmetric reference catches it (section 17).
+- **`planToleranceMm`** (default 1) is how far a plan outline may stand outside the shape, to give it few corners.
+- **`items`** are keyed by `of` (a `Thing` or `Zone` id of the season), `alliance` (`blue`, `red` or `none`) and `copy`
+  (1 or more, as in `Location`). A key may be used once. Each item has exactly one of `shape`, `point` or `pose`, and
+  may have a `note`.
+
+**Choosing parts.** `parts` is a list of patterns. A part is named by its own name after the names of the assemblies
+that hold it, joined by `/`, such as `Yard/Bin/Bin body`. `*` stands for any run of characters, `/` included;
+everything else, `[` and `]` too, stands for itself. When two parts would share a name, as the copies of a
+sub-assembly placed twice do, each also gets its place in the file's assembly tree, as in `Yard/Bin/Bin body
+[1.10.1]`. A pattern matches the name with or without that place, so `*/Bin body` matches both copies. `within`
+then keeps only the parts whose middle lies inside the given ranges of field x, y and z, in metres, which is how two
+copies of one sub-assembly are told apart. A pattern that matches no part is refused, with the closest names; so is a
+choice that keeps no part. Every pattern is checked before anything slow is measured.
+
+**Shapes.** A shape item's pieces are made one of four ways:
+
+- `{"parts": [...]}`: one piece holding every chosen part.
+- `{"parts": [...], "cutAt": [h, ...]}`: the chosen solids are cut by level planes at each height (metres), and the
+  solids in each level band make one piece. This is how an arm and the open space under it become separate pieces.
+- `{"parts": [...], "split": "convex"}`, with or without `cutAt`: after any cuts, each solid is split into convex
+  pieces at its own faces (`kernel/split.py`). A piece the split cannot make convex is still written, marked
+  `"rough": true`: its outline and band still hold it.
+- `{"pieces": [{"parts": [...], "within": {...}}, ...]}`: each listed group of parts makes one piece.
+
+`{"configurations": {"lowered": shape, "raised": shape}}` gives a moving structure one shape per state the season
+names. A part may make only one shape item, and only one piece in each of its configurations; a part named twice is
+refused. Points and poses may reuse any part.
+
+A piece is the convex outline of its solids seen from above, and the heights it spans. The outline is the convex hull
+of the solids' mesh corners, which is exact for flat faces and within 0.2 mm inside a round face. Its corners are
+then reduced: a side is taken away by running its neighbours on until they meet, while the new corner stays within
+`planToleranceMm` of the hull. So the outline holds the whole hull and has few corners. The band is from the box
+fitted to the solids' true surfaces.
+
+**Points and poses.** A point is the middle of the box fitted round the chosen parts, at its `centre` (the default),
+`top` or `bottom`. A pose is the flat face of the chosen parts that looks most nearly along `facing` (a direction in
+the field frame), among the faces at least half the area of the largest: its centre, its heading and its pitch (up is
+positive). A face looking straight up or down has heading 0.
+
+**Empty parts.** A part the CAD kernel reads as holding no solid is listed under `skipped.parts`, with the reason, for
+every part in the file. A part an item names whose solids enclose no volume is listed there too (volumes are worked
+out only for named parts, because doing it for every part of a whole field takes minutes). An item names its empty
+parts in its source's `skippedParts`; an item whose every part is empty is not written and is listed under
+`skipped.items`, to be authored instead.
+
+**The record**, the same bytes every run for the same file and map:
+
+```json
+{"schema": "frc-design-kernel/field-geometry@1",
+ "generator": {"library": "frc-design-kernel", "version": "0.1.0", "commit": "..."},
+ "map": "cad.json", "cad": {...}, "transform": {...}, "units": {"length": "m", "angle": "deg"}, "planToleranceMm": 1.0,
+ "items": [
+  {"of": "BIN", "alliance": "blue", "copy": 1, "kind": "shape", "source": {"cadParts": ["Yard/Bin/Bin body [1.10.1]"]},
+   "pieces": [{"plan": [[2.4, 0.6], [2.6, 0.6], [2.6, 0.8], [2.4, 0.8]], "band": [0.0, 1.0]},
+              {"plan": [[2.4, 0.6], [3.1, 0.6], [3.1, 0.8], [2.4, 0.8]], "band": [1.0, 1.1]}], "note": "..."},
+  {"of": "GATE", "alliance": "none", "copy": 1, "kind": "shape",
+   "configurations": {"lowered": {"source": {...}, "pieces": [...]}, "raised": {"source": {...}, "pieces": [...]}}},
+  {"of": "SIGN", "alliance": "red", "copy": 2, "kind": "pose", "source": {...}, "at": [-1.49593, 1.00235, 0.80171],
+   "heading": 30.0, "pitch": 20.0},
+  {"of": "SPOT", "alliance": "red", "copy": 1, "kind": "point", "source": {...}, "at": [1.05, -0.25, 0.002]}],
+ "skipped": {"parts": [{"part": "Yard/Lamp", "reason": "it holds no solid, only 1 face"}],
+             "items": [{"of": "LAMP", "alliance": "blue", "copy": 1, "reason": "every part it names was read as empty, ..."}]},
+ "unmappedParts": 1}
+```
+
+Items are in order of `of`, `alliance` and `copy`; pieces in order of their band, then their outline. Each outline
+runs counter-clockwise from its lowest corner. Lengths are rounded to 0.01 mm and angles to 0.001 degrees.
+`unmappedParts` counts parts with a solid that no item names. The record's text puts each list of numbers on one line,
+so a committed record reads easily in a review.
+
+**What it does not do.** It does not check the item keys against a season, compare sizes with the manual, or check
+which way the field faces: `game_model` reads the record and does those (section 17). It does not write openings,
+tape zones or clearance volumes, which CAD cannot give; they are authored. The extraction's output is merged with the
+authored items into the committed record.
 
 ### 12.6 What the measure layer leaves out
 

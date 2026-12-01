@@ -3,11 +3,12 @@
     extract(cad_path, map_path, meter) -> the record (DESIGN.md section 12.6d)
 
 The STEP file's SHA-256 is checked against the map before the file is read, and a file that differs is refused,
-naming both. Every part is then read and moved into the field frame (field_map). A part is named by its own name after
-those of the assemblies holding it, joined by "/" ("Yard/Bin/Bin body"); where two parts would share a name, each
-gets its place in the file's assembly tree as well ("Yard/Bin/Bin body [1.10.1]"). A part the CAD kernel reads as
-holding no solid, or only solids with no volume, is listed under "skipped" with the reason, and an item whose every
-part is skipped is listed there too, to be authored instead. Nothing is kept between runs: the record is committed,
+naming both. Every part is then read, and every pattern of the map checked, before anything slow is measured. A part
+is named by its own name after those of the assemblies holding it, joined by "/" ("Yard/Bin/Bin body"); where two
+parts would share a name, each gets its place in the file's assembly tree as well ("Yard/Bin/Bin body [1.10.1]").
+Only the parts an item names are moved into the field frame (field_map) and measured. Every part the CAD kernel reads
+as holding no solid, and every named part whose solids enclose no volume, is listed under "skipped" with the reason;
+an item whose every part is skipped is listed there too, to be authored instead. Nothing is kept between runs: the record is committed,
 and the extraction runs again only when the map or the CAD file changes.
 
 Lengths are millimetres inside and metres in the record, rounded to 0.01 mm; angles are degrees.
@@ -43,13 +44,39 @@ def digest(path):
 
 
 class Part:
-    """One part of the CAD file in the field frame: its solids and the box round them, in millimetres."""
+    """One part of the CAD file, in the field frame once its solids are asked for. Lengths in millimetres.
 
-    def __init__(self, name, solids):
-        self.name, self.solids = name, solids
-        boxes = [props.bounds(s) for s in solids]
-        self.box = [min(b[k] for b in boxes) for k in range(3)] + [max(b[k] for b in boxes) for k in range(3, 6)]
-        self.centre = [(self.box[k] + self.box[k + 3]) / 2 for k in range(3)]
+    Whether it holds any solid is known when the file is read. Its solids' volumes and fitted box, which take minutes
+    over a whole field, are worked out only for the parts an item names; reason then says why any solid was left out.
+    """
+
+    def __init__(self, name, path, shape, transform):
+        self.name, self.path, self.shape, self.transform = name, path, shape, transform
+        self.held = not shape.IsNull() and bool(props.solids(shape))
+        self.reason, self._solids, self._box = None if self.held else emptiness(shape), None, None
+
+    def solids(self):
+        if self._solids is None:
+            raw = props.solids(self.shape) if self.held else []
+            full = [s for s in raw if abs(props.volume(s)) > NO_VOLUME_MM3]
+            if raw and not full:
+                self.reason = "its solids enclose no volume"
+            elif len(full) < len(raw):
+                self.reason = f"{len(raw) - len(full)} of its {len(raw)} solids enclose no volume; the rest are used"
+            self._solids = [moved(s, self.transform) for s in full]
+        return self._solids
+
+    def centre(self):
+        """The middle of a quick box round its solids: enough to tell where it stands."""
+        box = footprint.rough_box(self.solids())
+        return [(box[k] + box[k + 3]) / 2 for k in range(3)]
+
+    def box(self):
+        """The box fitted to its solids' true surfaces."""
+        if self._box is None:
+            boxes = [props.bounds(s) for s in self.solids()]
+            self._box = [min(b[k] for b in boxes) for k in range(3)] + [max(b[k] for b in boxes) for k in range(3, 6)]
+        return self._box
 
 
 def emptiness(shape):
@@ -61,42 +88,51 @@ def emptiness(shape):
 
 
 def read_parts(path, transform):
-    """({name: Part} for parts with a solid; [{"part", "reason"}] for the rest, sorted by name; {name: its path without
-    the place in the tree} for every part)."""
+    """{name: Part} for every part of the STEP file, in the file's order."""
     found = leaves(path)
     paths = ["/".join(name or "(no name)" for name in names) for names, _, _ in found]
     counts = {}
     for name in paths:
         counts[name] = counts.get(name, 0) + 1
-    parts, skipped, plain = {}, [], {}
+    parts = {}
     for path_name, (_, occurrence, shape) in zip(paths, found):
         name = path_name if counts[path_name] == 1 else f"{path_name} [{occurrence}]"
-        plain[name] = path_name
-        solids = [] if shape.IsNull() else props.solids(shape)
-        full = [s for s in solids if abs(props.volume(s)) > NO_VOLUME_MM3]
-        if not full:
-            skipped.append({"part": name, "reason": "its solids enclose no volume" if solids else emptiness(shape)})
-            continue
-        if len(full) < len(solids):
-            skipped.append({"part": name, "reason": f"{len(solids) - len(full)} of its {len(solids)} solids enclose no volume; the rest are used"})
-        parts[name] = Part(name, [moved(s, transform) for s in full])
-    return parts, sorted(skipped, key=lambda row: row["part"]), plain
+        parts[name] = Part(name, path_name, shape, transform)
+    return parts
 
 
-def select(chosen, parts, plain, where):
-    """(sorted names of the readable parts a selector keeps, sorted names of the empty parts its patterns match).
-
-    A pattern matches a part by its path alone ("Yard/Bin/Bin body") or by its whole name, place included."""
-    names, hits = sorted(plain), set()
+def matching(chosen, parts, where):
+    """The names of the parts a selector's patterns match; refuses a pattern that matches none."""
+    names, hits = sorted(parts), set()
     for text, expression in chosen["parts"]:
-        matched = [n for n in names if expression.fullmatch(plain[n]) or expression.fullmatch(n)]
+        matched = [n for n in names if expression.fullmatch(parts[n].path) or expression.fullmatch(n)]
         if not matched:
             close = difflib.get_close_matches(text.replace("*", ""), names, 3, 0.4)
             raise DesignError(where, f'the pattern "{text}" matches no part', f"Close names: {', '.join(close)}" if close else "Check the part names")
         hits.update(matched)
-    kept = [n for n in hits if n in parts and all(low <= parts[n].centre["xyz".index(axis)] <= high
-                                                  for axis, (low, high) in chosen["within"].items())]
-    lost = sorted(n for n in hits if n not in parts)
+    return hits
+
+
+def selectors(entry):
+    """(selector, where) for every selector of a map item."""
+    if entry["kind"] != "shape":
+        return [(entry["select"], entry["where"])]
+    found = []
+    for name, how in entry["configurations"].items():
+        where = entry["where"] + (f" configuration {name}" if name else "")
+        found += [(s, f"{where}.pieces[{i}]") for i, s in enumerate(how["listed"])] if "listed" in how else [(how["grouped"], where)]
+    return found
+
+
+def select(chosen, parts, where):
+    """(sorted names of the parts with solids a selector keeps, sorted names of the empty parts its patterns match).
+
+    A pattern matches a part by its path alone ("Yard/Bin/Bin body") or by its whole name, place included. An empty
+    part has no place, so a region cannot leave it out."""
+    hits = matching(chosen, parts, where)
+    lost = sorted(n for n in hits if not parts[n].solids())
+    kept = [n for n in hits if parts[n].solids() and all(low <= parts[n].centre()["xyz".index(axis)] <= high
+                                                         for axis, (low, high) in chosen["within"].items())]
     if not kept and not lost:
         spans = ", ".join(f"{axis} {low / 1000:g} to {high / 1000:g} m" for axis, (low, high) in chosen["within"].items())
         raise DesignError(where, f"keeps no part within {spans}", "Widen the region, or check where the parts stand")
@@ -134,19 +170,19 @@ def grouped_pieces(how, solids, tolerance_mm):
     return [piece(bands[k], tolerance_mm) for k in sorted(bands)]
 
 
-def shape_of(how, parts, plain, where, tolerance_mm, claim):
+def shape_of(how, parts, where, tolerance_mm, claim):
     """({"source", "pieces"} for one configuration, or None when every part it names is empty; the empty part names)."""
     if "listed" in how:
-        chosen = [select(s, parts, plain, f"{where}.pieces[{i}]") for i, s in enumerate(how["listed"])]
+        chosen = [select(s, parts, f"{where}.pieces[{i}]") for i, s in enumerate(how["listed"])]
         names = [n for kept, _ in chosen for n in kept]
         lost = sorted({n for _, l in chosen for n in l})
         for i, (kept, _) in enumerate(chosen):
             claim(kept, i)
-        pieces = [piece([s for n in kept for s in parts[n].solids], tolerance_mm) for kept, _ in chosen if kept]
+        pieces = [piece([s for n in kept for s in parts[n].solids()], tolerance_mm) for kept, _ in chosen if kept]
     else:
-        names, lost = select(how["grouped"], parts, plain, where)
+        names, lost = select(how["grouped"], parts, where)
         claim(names, 0)
-        pieces = grouped_pieces(how, [s for n in names for s in parts[n].solids], tolerance_mm) if names else []
+        pieces = grouped_pieces(how, [s for n in names for s in parts[n].solids()], tolerance_mm) if names else []
     if not pieces:
         return None, lost
     pieces.sort(key=lambda p: (p["band"], p["plan"]))
@@ -157,7 +193,7 @@ def shape_of(how, parts, plain, where, tolerance_mm, claim):
 
 
 def point_of(spec, parts, names):
-    box = [min(parts[n].box[k] for n in names) for k in range(3)] + [max(parts[n].box[k] for n in names) for k in range(3, 6)]
+    box = [min(parts[n].box()[k] for n in names) for k in range(3)] + [max(parts[n].box()[k] for n in names) for k in range(3, 6)]
     middle = [(box[k] + box[k + 3]) / 2 for k in range(3)]
     middle[2] = {"centre": middle[2], "top": box[5], "bottom": box[2]}[spec["at"]]
     return {"at": [metres(v) for v in middle]}
@@ -165,7 +201,7 @@ def point_of(spec, parts, names):
 
 def pose_of(spec, parts, names, where):
     """The pose of the big flat face looking most nearly along the map's facing: its centre, heading and pitch."""
-    faces = [face for n in names for s in parts[n].solids for face in footprint.flat_faces(s)]
+    faces = [face for n in names for s in parts[n].solids() for face in footprint.flat_faces(s)]
     if not faces:
         raise DesignError(where, "names parts with no flat face to take a facing from", "Name the part whose front face is flat")
     largest = max(area for area, _, _ in faces)
@@ -195,14 +231,14 @@ class Claims:
         return claim
 
 
-def item_record(entry, parts, plain, tolerance_mm, claims):
+def item_record(entry, parts, tolerance_mm, claims):
     """(the record of one map item, or None when every part it names is empty)."""
     head = {"of": entry["of"], "alliance": entry["alliance"], "copy": entry["copy"], "kind": entry["kind"]}
     if entry["kind"] == "shape":
         made, lost = {}, {}
         for name, how in entry["configurations"].items():
             where = entry["where"] + (f" configuration {name}" if name else "")
-            made[name], lost[name] = shape_of(how, parts, plain, where, tolerance_mm, claims.for_item(entry["where"], name))
+            made[name], lost[name] = shape_of(how, parts, where, tolerance_mm, claims.for_item(entry["where"], name))
         if all(v is None for v in made.values()):
             return None
         if None in entry["configurations"]:
@@ -210,7 +246,7 @@ def item_record(entry, parts, plain, tolerance_mm, claims):
         else:
             head["configurations"] = {name: found for name, found in made.items() if found is not None}
     else:
-        names, lost = select(entry["select"], parts, plain, entry["where"])
+        names, lost = select(entry["select"], parts, entry["where"])
         if not names:
             return None
         head["source"] = {"cadParts": names, **({"skippedParts": lost} if lost else {})}
@@ -228,12 +264,15 @@ def extract(cad_path, map_path, meter=silent):
         raise DesignError(str(Path(cad_path).name), f"has the SHA-256 {found}, but the map is for the file with {wanted}",
                           "Use the CAD file the map was written for, or update the map's cad block after checking every item")
     try:
-        parts, skipped, plain = read_parts(cad_path, plan["matrix"])
+        parts = read_parts(cad_path, plan["matrix"])
     except ValueError as problem:
         raise DesignError(str(Path(cad_path).name), str(problem), "Give a STEP file the CAD kernel can read") from None
+    for entry in plan["items"]:         # every pattern is checked before anything slow is measured
+        for chosen, where in selectors(entry):
+            matching(chosen, parts, where)
     claims, items, dropped, used = Claims(), [], [], set()
     for done, entry in enumerate(plan["items"], 1):
-        record = item_record(entry, parts, plain, plan["planToleranceMm"], claims)
+        record = item_record(entry, parts, plan["planToleranceMm"], claims)
         if record is None:
             dropped.append({"of": entry["of"], "alliance": entry["alliance"], "copy": entry["copy"],
                             "reason": "every part it names was read as empty, so it must be authored instead"})
@@ -243,10 +282,11 @@ def extract(cad_path, map_path, meter=silent):
             used.update(n for s in sources for n in s["cadParts"])
         meter(done, len(plan["items"]))
     order = lambda row: (row["of"], row["alliance"], row["copy"])
+    skipped = [{"part": name, "reason": part.reason} for name, part in sorted(parts.items()) if part.reason]
     return {"schema": SCHEMA, "generator": generator(), "map": Path(map_path).name, "cad": plan["cad"], "transform": plan["transform"],
             "units": {"length": "m", "angle": "deg"}, "planToleranceMm": plan["planToleranceMm"],
             "items": sorted(items, key=order), "skipped": {"parts": skipped, "items": sorted(dropped, key=order)},
-            "unmappedParts": len(set(parts) - used)}
+            "unmappedParts": sum(1 for name, part in parts.items() if part.held and name not in used)}
 
 
 def _numbers(value):
