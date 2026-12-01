@@ -266,6 +266,31 @@ class StatesAndUnsettled(unittest.TestCase):
         self.assertNotIn("posts", [t["term"] for t in by_term["on perch"]["targets"]])  # touching none of: no target
         self.assertEqual([t["term"] for t in by_term["full bin"]["targets"]], [])  # control: a threshold has none
 
+    def test_a_state_built_on_a_state_reaches_its_place(self):
+        """Catches a climb defined as 'in the climbing state, and ...' answering no target: a state's InState is
+        followed to the place that state names. Control: an event's InState (a crate scored while perched) is a
+        condition on who scores, not a place, so it adds no target."""
+        s = example()
+        x105, perched, main = s.get("src.x105"), s.get("ach.on-perch"), s.get("period.main")
+        steady = Achievement(id="ach.steady", label="steady on perch", term="steady", sources=(x105,),
+                             actor=Actor.ROBOT, test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS,
+                                                              involves=(), conditions=(
+                                 InState(robot=Tested.ACTOR, state=perched, holds=True),)))
+        while_up = Achievement(id="ach.crate-while-perched", label="crate while perched", term="perched crate",
+                               sources=(x105,), actor=Actor.ROBOT, test=Observed(
+                                   nature=Nature.EVENT, judged_by=Judge.OFFICIALS, involves=(Copy(
+                                       of=s.get("piece.crate"), side=Side.ANY), Copy(of=s.get("thing.bin"),
+                                                                                     side=Side.OWN)),
+                                   conditions=(InState(robot=Tested.ACTOR, state=perched, holds=True),)))
+        pay = [Award(id=f"award.{a.id[4:]}", label=a.label, term=a.term, sources=(x105,), achievement=a,
+                     value=Points(1), during=(main,), levels=(MatchLevel.QUALIFICATION,), credit_event=e,
+                     assessed=k) for a, e, k in (
+            (steady, CreditEvent.CHECKED, CheckedAt(at=Instant(120), reached_by=Blank.NOT_APPLICABLE)),
+            (while_up, CreditEvent.SENSED, CountedUntil(until=Instant(120))))]
+        awards = {a["term"]: a for a in answers(plus(s, *pay))["scoring"]["awards"] if isinstance(a["term"], str)}
+        self.assertIn("perch", [t["term"] for t in awards["steady"]["targets"]])
+        self.assertEqual([t["term"] for t in awards["perched crate"]["targets"]], ["bin"])  # control
+
     def test_gaps_and_open_disputes_are_marked(self):
         """Catches a fact a Gap or an unresolved Dispute touches answered as if settled: the example's perch award
         (a Gap: points that grow with height) and a disputed mass limit are marked. Control: an award no gap
