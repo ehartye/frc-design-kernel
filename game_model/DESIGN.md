@@ -201,14 +201,14 @@ never reads rows. Its form:
 - **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff); clock
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
-  `when`, conditions and exclusions; `mass`: every mass limit on a part role with what it leaves out, by role;
+  `when`, conditions and exclusions; `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
   `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor
   and kind, pieces and targets (what it involves, the zones and things its conditions name, and the places of a
   state it is built on), credit periods, value, each_beyond, levels, credit event, threshold with its
   alternatives by event; no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape,
   firmness and sizes; supplies with total, preload and what they are shares of; routes; stores; HOLDS
   capacities); field (the field's depth and width, field things, their groups and zones with copies, form, tape
-  and sizes, and the rules placing a robot in a zone at the start).
+  and sizes, and the rules placing a robot in a zone of the field at the start, never in a zone each robot carries).
 
 `score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
 when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once

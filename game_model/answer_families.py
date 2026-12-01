@@ -3,7 +3,7 @@ measure, stage, row type and kind, never by a row's id or label (answers.py asse
 
 from .answer_values import band, canon, ordered, plain, ref, term, times, trace, value
 from .field import FIELD_SIDE, Piece, Thing, Zone
-from .needed import NEEDS, answering, not_stated, plays
+from .needed import NEEDS, answering, not_stated, places_robot, plays
 from .pieces import Route, Supply
 from .rules import Limit, Requirement
 from .scoring import (Achievement, AnyOf, Award, CountAtLeast, InState, InZone, Measured, Observed,
@@ -66,12 +66,21 @@ def _unique(items: list) -> list:
     return ordered({canon(i): i for i in items}.values())
 
 
+def robot_side(row: object) -> bool:
+    """The robot, a part of it, or a group with the robot or a part of it among its members (what is brought to
+    inspection)."""
+    row = unwrap(row)
+    return isinstance(row, Thing) and (row.kind in (ThingKind.ROBOT, ThingKind.ROBOT_PART) or (
+        row.kind is ThingKind.GROUPING and any(robot_side(m) for m in row.members)))
+
+
 def limits(s: Season) -> dict:
     """The robot's envelope by part role: each needed selector with its Limits, its NotStated reason, or 'missing';
-    every mass limit on a part role with what it leaves out; every limit on the pieces a robot may hold."""
+    every mass limit on the robot or its parts with what it leaves out; every limit on the pieces a robot may
+    hold."""
     role_needs = [n for n in NEEDS if isinstance(n.measure, Blank)]
     measured = [n for n in NEEDS if not isinstance(n.measure, Blank)]
-    mass = [x for x in s.of_type(Limit) if x.measure is Measure.MASS and any(plays(x.subject, r) for r in PartRole)]
+    mass = [x for x in s.of_type(Limit) if x.measure is Measure.MASS and robot_side(x.subject)]
     counts = [x for x in s.of_type(Limit) if _piece_count(s, x)]
     return {"roles": [_need(s, n) for n in role_needs], "envelope": [_need(s, n) for n in measured],
             "mass": ordered(limit_entry(x) for x in mass),
@@ -209,7 +218,6 @@ def field(s: Season) -> dict:
                      "sizes": sizes_of(s, {id(z)}), "trace": trace(z)} for z in s.of_type(Zone))
     starting = ordered({"who": ref(r.actor), "must": r.must.name, "demands": value(r.demands),
                         "conditions": value(r.conditions), "when": times(r.when), "trace": trace(r)}
-                       for r in s.of_type(Requirement) if Stage.MATCH_START in r.when
-                       and plays(r.actor, PartRole.ROBOT) and any(isinstance(d, InZone) for d in r.demands))
+                       for r in s.of_type(Requirement) if places_robot(r))
     return {"size": size, "things": things, "zones": zones, "starting": starting}
 

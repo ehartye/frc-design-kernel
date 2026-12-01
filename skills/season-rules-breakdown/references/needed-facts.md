@@ -82,7 +82,8 @@ Limit of that measure whose subject plays the role and whose `when` meets the st
 `explain Need` lists them: a DEPTH and a WIDTH Dimension of the FIELD Thing; each kind of piece's size (a Dimension
 of it, of a part of it, or of a group it is in: "the same size as X" is X's Dimensions on edges both kinds share, or
 on a GROUPING of both, never the number written twice) and its total (a Supply drawn from no other); and where a
-robot starts (a Requirement on the robot at Stage.MATCH_START whose demands place it in a zone). A size the manual
+robot starts (a Requirement on the robot at Stage.MATCH_START whose demands place it in a zone of the field, not
+in a zone each robot carries such as its bumper band). A size the manual
 does not give is a Dimension whose Band is all Blank.NOT_STATED, with a reading line.
 
 ## Crediting events (Pass 6)

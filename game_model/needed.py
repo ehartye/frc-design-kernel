@@ -12,7 +12,7 @@ from .scoring import Achievement, Award, InZone, unwrap
 from .season import Season
 from .sizes import Dimension
 from .typecheck import FieldError
-from .vocab import Blank, Measure, Stage, ThingKind
+from .vocab import Belonging, Blank, Measure, Stage, ThingKind
 from .vocab_docs import DocKind
 from .vocab_select import PartRole
 
@@ -135,10 +135,16 @@ def _manuals(s: Season) -> list[Document]:
     return [d for d in s.of_type(Document) if d.kind is DocKind.MANUAL]
 
 
+def places_robot(r: Requirement) -> bool:
+    """A rule on the robot at the match start that places it in a zone of the field: an InZone demand naming a zone
+    that is not one each robot carries with it (a band around its own outline places it nowhere on the field)."""
+    return Stage.MATCH_START in r.when and plays(r.actor, PartRole.ROBOT) and any(
+        isinstance(d, InZone) and any(unwrap(z).belongs is not Belonging.EACH_ROBOT for z in d.zones)
+        for d in r.demands)
+
+
 def _starts(s: Season) -> list[str]:
-    placed = any(Stage.MATCH_START in r.when and plays(r.actor, PartRole.ROBOT)
-                 and any(isinstance(d, InZone) for d in r.demands) for r in s.of_type(Requirement))
-    return [] if placed else ["(season)"]
+    return [] if any(places_robot(r) for r in s.of_type(Requirement)) else ["(season)"]
 
 
 ROW_NEEDS: tuple[tuple[str, object], ...] = (
@@ -153,8 +159,8 @@ ROW_NEEDS: tuple[tuple[str, object], ...] = (
     ("each kind of piece's total: a Supply of it (or of a group it is in) drawn from no other (share_of empty)",
      lambda s: [p.id for p in s.of_type(Piece)
                 if not any(not x.share_of and _of_piece(x.piece, p) for x in s.of_type(Supply))]),
-    ("where a robot starts: a Requirement on the robot at Stage.MATCH_START whose demands place it in a zone "
-     "(InZone)", _starts),
+    ("where a robot starts: a Requirement on the robot at Stage.MATCH_START whose demands place it in a zone of "
+     "the field (InZone; not a zone each robot carries, such as a band around its own outline)", _starts),
 )
 """Rows the answers read that no part role selects: (what, a test of the season giving what lacks them: row ids,
 or '(season)'). `check` reports each that lacks any."""
@@ -179,13 +185,14 @@ def lacking(season: Season) -> list[tuple[str, str]]:
 
 def plays(row: object, role: PartRole, parts: bool = False) -> bool:
     """Whether a row (bare or through a Copy) plays a part role: the robot's kind plays ROBOT, a Thing its listed
-    roles, a whole less some parts what its whole plays, and with `parts` a part of a Thing that plays it."""
+    roles, a whole less some parts what its whole plays (unless it lists a role of its own: a perimeter that leaves
+    out minor protrusions is the perimeter, not the robot), and with `parts` a part of a Thing that plays it."""
     row = unwrap(row)
     if not isinstance(row, Thing):
         return False
     if role in row.roles or (role is PartRole.ROBOT and row.kind is ThingKind.ROBOT):
         return True
-    if row.leaves_out and any(plays(w, role) for w in row.part_of):
+    if row.leaves_out and not row.roles and any(plays(w, role) for w in row.part_of):
         return True
     return parts and any(plays(w, role, True) for w in row.part_of)
 
