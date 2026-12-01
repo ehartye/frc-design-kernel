@@ -32,6 +32,11 @@ jobs:
           python -m frc_design_kernel screen "$GITHUB_WORKSPACE/examples/lifter/design.json" --out out
           python -m game_model example > example_season.py
           python -m game_model check example_season.py
+          python -m game_model seasons
+          for season in $(python -m game_model seasons); do
+            python -m game_model check --season "$season"
+            python -m game_model answers --season "$season" --json > "answers-$season.json"
+          done
 
   tests-mujoco:
     runs-on: ubuntu-latest

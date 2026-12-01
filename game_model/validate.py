@@ -1,6 +1,6 @@
 """Checks that look across rows. Checks on a single row run when the row is written (see typecheck).
 Loops between rows cannot be written: rows are frozen and point only at rows that already exist,
-and reading a release refuses a loop."""
+and reading a snapshot refuses a loop."""
 
 from dataclasses import fields
 

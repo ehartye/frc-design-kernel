@@ -22,7 +22,8 @@ To describe a whole manual, follow `skills/season-rules-breakdown/SKILL.md` (pas
    worked from the manual; `score`, `cost` and `robot` answer the other hand-worked questions. Answers must match.
 7. `python -m game_model answers my_season.py` shows what design tools will read (`--json` for the document);
    each "missing" entry is a fact the season neither states nor says, in a NotStated row, that the manual leaves
-   out. `snapshot my_season.py --out snapshot.json` writes the rows for readers without the manual.
+   out. `snapshot my_season.py --out seasons/NAME/snapshot.json` writes the season's data (refused unless `check`
+   passes); committed, it ships with the kernel and every command reads it with `--season NAME`.
 
 Read only `manual/manual.md` (the skill's Pass 0 converts a PDF): a page is its `<!-- page N -->` marker,
 `~~words~~` are deleted, a `> **Box**` is the box beside a rule, a figure an image (open it). Judge scope by what

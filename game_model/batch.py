@@ -43,7 +43,7 @@ def _alliance(season: Season, a: AllianceScore) -> dict:
 def match_json(season: Season, m: MatchScore) -> dict:
     """One scored match as data: complete or not (and the rows that cannot be scored), totals not told, and each
     alliance's totals, lines, thresholds reached and notes."""
-    return {"release": m.release, "level": m.level.name, "complete": not m.incomplete,
+    return {"season": m.season, "level": m.level.name, "complete": not m.incomplete,
             "incomplete": list(m.incomplete), "untold": list(m.untold),
             "alliances": {a.name: _alliance(season, r) for a, r in m.alliances.items()}}
 

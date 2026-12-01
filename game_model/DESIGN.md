@@ -36,8 +36,9 @@ Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award ; NotSta
   answers a needed selector (needed.py: NEEDS, FIELD_NEEDS) ; Award.credit_event ; Cap.each_copy_of -> Happened.copy
 ```
 
-Releases (`Release`, `Change`) and calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`,
-`Timeline`, `Step`) are typed and self-describing too, but are not season rows; so is the model's own list of what
+Calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`, `Timeline`, `Step`) are typed and
+self-describing too, but are not season rows (`Release` and `Change` are kept only because meanings.json froze them;
+nothing uses them since the release machinery was dropped); so is the model's own list of what
 the answers need (`Need`). Counts: 25 row types, 26 value types, 25 quantity kinds, 46 word lists (214 words), 9 input
 types; 305 fields on rows and values; 25 checks.
 
@@ -148,19 +149,19 @@ types; 305 fields on rows and values; 25 checks.
   reading (`overruled_value`, of the disputed field's own type, valid in the row), and `score`, `robot` and `cost`
   rebuild the season under each reading and report every result, marked DISPUTED (the requester's decision);
   with no typed reading they refuse. One source read two ways, or one that only adds a condition, is no Dispute.
-- **Releases** freeze JSON with a hash, never reuse an id; the author lists each change (row, field, source).
-- **A season release or snapshot is data**: it records the model format it was written in (the MODEL_VERSION it was
-  cut with), and reading data of another format is refused, naming both formats, with the remedy to re-cut it from
-  its source (`release --recut`, `snapshot`); there is no migration. That is a check of the data
-  (`serial.check_data_format`), not a gate on the library's own version. A change to the model re-cuts the committed
-  seasons' releases and snapshots in the same pull request. After a model change every release is re-cut from its
-  season file as the next number (`make_release(recut=True)`): it lists no changes, says "model version N to N+1,
-  no rule content changed" (`Release.summary`) and carries the previous approval. Cutting reads a previous release of another version
-  only as raw JSON: its ids for the change list, and every earlier raw change list for withdrawn ids.
+- **Season data belongs to the kernel**: each season's snapshot (`seasons/NAME/snapshot.json`, written by
+  `snapshot` only from a season `check` passes, with every source entered) is data that records the model format it
+  was written in; reading another format is refused, naming both formats, with the remedy to regenerate it from the
+  season's source (its season.py); there is no migration. That is a check of the data
+  (`snapshots.check_data_format`), not a gate on the library's own version. A change to the model regenerates the
+  committed snapshots in the same pull request. The snapshots ship inside the installed package (the data package
+  `game_model_seasons`, mapped from `seasons/`); every command takes `--season NAME` in place of a season FILE, and
+  projects hold no rules files. A rule change is an ordinary kernel pull request that lists each amended row with its
+  source; there are no numbered releases.
 - **Answers select by part role, measure and stage, never by id or label.** A Thing lists the roles it plays
   (`PartRole`); the robot's kind plays ROBOT, and a whole less some parts plays what its whole plays. The needed facts
   are part of the model (needed.py): each selector (`explain Need`) and each field the answers read. `check` reports
-  a season that neither states one nor says, in a NotStated row with its reason, that its sources do not; `release`
+  a season that neither states one nor says, in a NotStated row with its reason, that its sources do not; `snapshot`
   refuses it. A role not stated covers every size of it or measured from it. The forms the seasons wrote two ways
   have one: the starting configuration is Stage.MATCH_START (a Limit at INSPECTION states no starting size); the
   field's long size is a DEPTH; the robot's height a HEIGHT, never a TOP_ABOVE from the flat floor; each role is played
@@ -178,7 +179,7 @@ types; 305 fields on rows and values; 25 checks.
 never reads rows. Its form:
 
 - **Top:** `"format": "game_model answers"`, `"answers_version"` (the document's own version, apart from
-  MODEL_VERSION), `"model_version"`, `"identity"` (the release's name, or null for a season file or snapshot), and
+  MODEL_VERSION), `"model_version"`, `"identity"` (the installed season's name, or null for a season file or snapshot file), and
   one object per family: `season`, `clock`, `limits`, `scoring`, `supply`, `field`.
 - **Selection:** by part role (`plays`), measure and stage through the needed-facts list (`needed.py`), and by
   row type and kind (a FIELD Thing, a PHASE, a MANUAL Document). No answers code names a row id.
@@ -210,17 +211,17 @@ never reads rows. Its form:
 `score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
 when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
 (`game_model.batch.score_logs`). A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
-is the rows with a format marker and the model version: not a release, read by `load`; releases and snapshots
-share one data-format check, `serial.check_data_format`.
+is the rows with a format marker and the model format: the kernel's season data, read by `load` and `--season`, with
+one data-format check, `snapshots.check_data_format`.
 
 ## Tools
 
 Write: `example`, `snapshot`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
 table rows with their page, `<br>` entries and merged cells filled; the statement check reads the same text),
 `check` (25 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
-`release`, `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
-never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`,
-`answers`.
+`meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
+never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `answers`,
+`seasons`.
 Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
 by copy; by event), `cost`, `timeline` (one timed state through a worked case: the caller says which facts hold
 and who moved; the rows count).

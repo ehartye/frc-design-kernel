@@ -16,11 +16,11 @@ from .stores import Store, Use
 from .vocab import Word
 
 MODEL_VERSION = 26
-"""Bumped when a type or field is added. Old meanings never change once a release uses them.
+"""Bumped when a type or field is added. Old meanings never change once season data uses them.
 Versions 2 to 25 each reshaped the one before while no season had been released on it;
-from the first season release on, meanings.json only grows. Version 26 added part roles, terms, NotStated, the
-needed facts, the crediting event, the per-copy ceiling and the document's location and digest. A release is read
-only by the version it was cut with (release.py)."""
+from then on, meanings.json only grows. Version 26 added part roles, terms, NotStated, the
+needed facts, the crediting event, the per-copy ceiling and the document's location and digest. A season's snapshot is
+read only in the model format it was written in (snapshots.check_data_format), and regenerated after a change."""
 
 ROW_TYPES: tuple[type, ...] = (
     Document, Source, Game, Period, EventKind, Thing, Zone, Piece, Supply, Route, Dimension, Location,

@@ -1,5 +1,5 @@
 """What the answers need from every season: selectors by part role, measure and stage, and fields that must be
-entered. `check` and `release` read this list, and so does the answers code; a season states each fact or says,
+entered. `check` and `snapshot` read this list, and so does the answers code; a season states each fact or says,
 in a NotStated row, that its sources state none."""
 
 from dataclasses import field

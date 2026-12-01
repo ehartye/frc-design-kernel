@@ -1,21 +1,33 @@
-"""Snapshots: a season's rows as JSON (`season_to_json`) with a format marker and the model version they were written
-with. A snapshot is not a release: it has no number, author or approval, and lets a reader without the manual (CI)
-load the season. It is data: it records the model format it was written in, and data of another format is not read
-(serial.check_data_format, shared with releases); after a model change it is re-cut from its season file. `python -m game_model snapshot FILE --out PATH`."""
+"""Snapshots: the kernel's season data. A season's rows as JSON (`season_to_json`) with a format marker and the model
+format (MODEL_VERSION) they were written in, written only from a season `check` passes, and shipped inside the
+installed package (installed.py, `--season NAME`). Data of another model format is not read: that is a check of the
+data, never a gate on the library, and the remedy is to regenerate the snapshot from its season.py
+(`python -m game_model snapshot SEASON.py --out PATH`); a model change regenerates the committed snapshots."""
 
 import json
 from pathlib import Path
 
 from .catalog import MODEL_VERSION
-from .release import read_release
 from .season import Season, SeasonError
-from .serial import check_data_format, season_from_json, season_to_json
+from .serial import season_from_json, season_to_json
 
 FORMAT = "game_model snapshot"
+REMEDY = "regenerate it from season.py with this library (`python -m game_model snapshot SEASON.py --out PATH`)"
 
 
 class SnapshotError(ValueError):
     """A snapshot cannot be read."""
+
+
+def check_data_format(where: object, written_in: object, reader: int) -> str | None:
+    """The one check of season data's format: a snapshot records the model format it was written in, and data of
+    any other format is not read. It checks the data, never gates what the library does. Returns the refusal,
+    naming both formats and the remedy (there is no migration), or None to read it."""
+    if written_in == reader:
+        return None
+    return (f"{where}: season data written in game_model model format {written_in} (model version {written_in}); "
+            f"this library reads data of model format {reader} only. That is a check of the data, not of the "
+            f"library: {REMEDY}")
 
 
 def snapshot_text(season: Season) -> str:
@@ -34,28 +46,20 @@ def write_snapshot(season: Season, path: str | Path) -> Path:
     return path
 
 
-def read_snapshot(path: str | Path) -> Season:
-    """A snapshot's rows. Refuses a file that is not a snapshot, and a snapshot of another model format."""
-    path = Path(path)
-    body = json.loads(path.read_text(encoding="utf-8"))
+def snapshot_from_text(text: str, where: object) -> Season:
+    """A snapshot's rows from its text. Refuses text that is not a snapshot, and data of another model format."""
+    body = json.loads(text)
     if not isinstance(body, dict) or body.get("format") != FORMAT:
-        raise SnapshotError(f"{path} is not a game_model snapshot")
-    refused = check_data_format(path, body.get("model_version"), MODEL_VERSION, "snapshot",
-                                "`snapshot SEASON.py --out PATH`")
+        raise SnapshotError(f"{where} is not a game_model snapshot")
+    refused = check_data_format(where, body.get("model_version"), MODEL_VERSION)
     if refused:
         raise SnapshotError(refused)
     try:
         return season_from_json(body["rows"])
     except SeasonError as e:
-        raise SnapshotError(f"{path}: {e}") from e
+        raise SnapshotError(f"{where}: {e}") from e
 
 
-def read_json_season(path: str | Path) -> Season:
-    """A season from a .json file: a snapshot, or a release (its identity in `.release`), by its format marker."""
-    try:
-        marker = json.loads(Path(path).read_text(encoding="utf-8")).get("format")
-    except AttributeError:
-        marker = None
-    if marker == FORMAT:
-        return read_snapshot(path)
-    return read_release(path)[1]
+def read_snapshot(path: str | Path) -> Season:
+    """A snapshot file's rows (`snapshot_from_text`)."""
+    return snapshot_from_text(Path(path).read_text(encoding="utf-8"), path)

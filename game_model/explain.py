@@ -8,7 +8,7 @@ from dataclasses import MISSING, fields, is_dataclass
 from .catalog import ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from .base import Record
 from .comply import Claim
-from .release import Change, Release
+from .release_types import Change, Release
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
 from .needed import FIELD_NEEDS, NEEDS, ROW_NEEDS, Need
 from .timeline import Step, Timeline
@@ -18,7 +18,7 @@ from .measures import MEASURE_QUANTITY
 from .vocab import Blank, Word
 
 INPUT_TYPES: tuple[type, ...] = (MatchLog, AllianceLog, Happened, PenaltyGiven, Claim, Timeline, Step, Release, Change)
-"""What calculators read (logs, claims) and what releases hold. These are not season rows."""
+"""What calculators read (logs, claims), and the release types meanings.json froze (unused). Not season rows."""
 
 MODEL_TYPES: tuple[type, ...] = (Need,)
 """Types of the model's own lists (what the answers need from every season), not of seasons or inputs."""

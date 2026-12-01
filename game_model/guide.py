@@ -227,7 +227,7 @@ WHERE A RULE GOES (decide in this order; `patterns` lists phrasings)
     other values are OtherThresholds in `instead` (the last that applies wins); a Supply, Limit or
     Requirement that differs is one row per value, each with its `events`.
     "May increase" with no number printed for those events: Blank.NOT_STATED there; beside a number printed
-    for those very events, that number stands (a later change is a later release).
+    for those very events, that number stands (a later change is a later amendment of the season).
   - A credit that is neither match nor ranking points ("each team earns 1 assist credit")?  OtherCredit.
   - An area or time the rule describes without naming ("the far side of the line", "the final 20
     seconds")?  A Zone or WINDOW of its own, citing the rule. "The copy nearest its alliance": the
@@ -276,7 +276,7 @@ WHERE A RULE GOES (decide in this order; `patterns` lists phrasings)
     changes. A Gap is a cost to every reader: calculations that use those rows refuse to give a number.
     A rule a reader needs to calculate or check is never a Gap: find its place, or report a roadblock.
 
-WRITING AND RELEASING (tooling agent)
+WRITING A SEASON (tooling agent)
   quotes manual/manual.md --out season/quotes.json
                              every numbered rule's words and PDF page from the converted manual, markup
                              removed (tables as cell text, struck-out words dropped), written in UTF-8
@@ -285,19 +285,20 @@ WRITING AND RELEASING (tooling agent)
                              its exact quote. Loop over it; never write a table reader of your own
   check FILE                 every cross-row check (`checks` lists them)
   todo FILE --manual manual/manual.md   numbered rules not yet entered, and those with no Source row
-  release FILE --name N --number 1 --author A --approved-by B --out DIR
-                             writes an approved, frozen release (JSON; each amount has a plain number
-                             `si` in its base unit and exact `num`/`den`). Later releases add
-                             `--changes CHANGES.json`, the author's list of every change (`explain
-                             Change`); it is the record, never worked out by comparing releases.
-                             A release (and a snapshot) is data in the model format (MODEL_VERSION) it was
-                             written in; data of another format is refused (a check of the data, not of the
-                             library). After a model change, `release ... --number N+1 --recut` re-cuts it
-                             (no changes listed; the previous approval carries over)
-  snapshot FILE --out PATH   the season's rows as JSON with the model version: not a release (no number,
-                             no approval); `load` and every command read it where the manual is not present
+  snapshot FILE --out seasons/NAME/snapshot.json [--manual manual/manual.md]
+                             the season's data: its rows as JSON (each amount has a plain number `si`
+                             in its base unit and exact `num`/`den`) with the model format
+                             (MODEL_VERSION) it was written in; refused unless `check` passes and every
+                             source is entered. Season data belongs to the kernel: committed snapshots
+                             ship inside the installed package (`seasons`, `--season NAME`). Data of
+                             another format is refused, with the remedy to regenerate it from season.py
+                             (a check of the data, not of the library); a model change regenerates the
+                             committed snapshots in the same pull request. A rule change is an ordinary
+                             kernel pull request that lists each amended row with its source
 
-READING A SEASON (project agents; FILE is a season .py, or a snapshot or release .json)
+READING A SEASON (project agents; FILE is a season .py or a snapshot .json, or in its place --season NAME,
+  a season installed with the kernel)
+  seasons                    the seasons installed with the kernel, for --season NAME
   answers FILE [--json]      every rules fact a design tool reads, as one versioned document: season,
                              clock, limits (by part role), scoring, supply, field. Things are named by
                              term and role, never by id; "not_stated" carries the reason, "missing" says
@@ -328,14 +329,13 @@ READING A SEASON (project agents; FILE is a season .py, or a snapshot or release
   timeline FILE STATE [CASE.json]  one timed state through a worked case: with no case, the facts a case
                     names; with one, each occurrence's count and when each DURATION Limit on it breaks (`explain
                     Timeline`). The case's facts (places, contact, who moved) are the caller's to judge
-  changes RELEASE.json [--since N]   each release's summary (a re-cut: "model version N to N+1, no rule
-                             content changed"), then every listed change since release N, before and after
 
 USING IT FROM PYTHON
-  import game_model as gm; season = gm.load("FILE")        # .py season, or .json snapshot or release
+  import game_model as gm; season = gm.load("FILE")        # .py season or .json snapshot
+  from game_model.installed import load_installed; load_installed("NAME")   # a season installed with the kernel
   from game_model.answers import answers; answers(season)    # the answers document, as a dict
   from game_model.batch import score_logs; score_logs(season, logs)   # many logs, readings built once
-  season.of_type(gm.Award); season.get("award.x"); season.referrers("ach.y"); season.release
+  season.of_type(gm.Award); season.get("award.x"); season.referrers("ach.y"); season.name
   from game_model.score import score; from game_model.comply import check_robot, cost
   Amounts: x.si is the exact value in the base unit; float(x); x.value_in("in").
 

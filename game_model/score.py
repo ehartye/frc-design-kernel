@@ -38,10 +38,10 @@ class AllianceScore:
 
 @dataclass
 class MatchScore:
-    """A match result, or the reasons it is incomplete. Always names the release it used. When the rows that
+    """A match result, or the reasons it is incomplete. Always names the season it used. When the rows that
     cannot be scored touch only ranking points or other credit, the match points and results stand and `untold`
     names the totals that are not given."""
-    release: str
+    season: str
     level: MatchLevel
     alliances: dict[Alliance, AllianceScore]
     incomplete: list[str]
@@ -50,8 +50,8 @@ class MatchScore:
     def text(self) -> str:
         """The result in plain words."""
         if self.incomplete and not self.alliances:
-            return f"Release {self.release}: INCOMPLETE. These rows cannot be scored yet:\n  " + "\n  ".join(self.incomplete)
-        out = [f"Release {self.release}, {self.level.name.lower()} match."]
+            return f"Season {self.season}: INCOMPLETE. These rows cannot be scored yet:\n  " + "\n  ".join(self.incomplete)
+        out = [f"Season {self.season}, {self.level.name.lower()} match."]
         if self.untold:
             out.append(f"INCOMPLETE for {' and '.join(self.untold)}; match points stand. These rows cannot be scored "
                        f"yet:\n  " + "\n  ".join(self.incomplete))
@@ -498,7 +498,7 @@ def score(season: Season, log: MatchLog) -> MatchScore:
     that has something to limit. A gap on awards the log never earns does not stop the score."""
     sc = _Scorer(season, log)
     results = {a: sc.alliance(a) for a in Alliance}
-    name = season.release.name if season.release else "(unreleased season file)"
+    name = season.name or "(season file)"
     if sc.incomplete:
         notes = []
         for rid in sorted(sc.incomplete):

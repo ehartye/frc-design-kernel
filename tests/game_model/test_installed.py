@@ -1,4 +1,4 @@
-"""Season data belongs to the kernel (owner, 2026-12-01): each season's snapshot ships inside the installed package and
+"""Season data belongs to the kernel (the owner's decision): each season's snapshot ships inside the installed package and
 every command reads it with `--season NAME`; a snapshot is written only from a season `check` passes, and data of
 another model format is refused with the remedy to regenerate it. The release machinery is gone."""
 
@@ -110,7 +110,7 @@ class SnapshotsAreCheckedData(unittest.TestCase):
 
 class ReleasesGone(unittest.TestCase):
     def test_release_machinery_is_gone(self):
-        """Catches the release machinery left behind after the owner dropped it (2026-12-01): no `release` or
+        """Catches the release machinery left behind after the owner dropped it: no `release` or
         `changes` command, no release reader. Control: `snapshot` is still a command."""
         self.assertNotIn("release", commands())
         self.assertNotIn("changes", commands())

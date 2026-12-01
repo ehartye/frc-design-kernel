@@ -17,9 +17,18 @@ mujoco = ["mujoco>=3.2"]
 [project.urls]
 Source = "https://github.com/ehartye/frc-design-kernel"
 
-[tool.setuptools.packages.find]
-include = ["frc_design_kernel*", "game_model*"]
+[tool.setuptools]
+# Every code package by name (a test checks the list against the folders), and the kernel's season data: the data
+# package game_model_seasons is the repository's seasons/ folder, shipping each season's snapshot and field
+# geometry, never its season.py, manual or notes (`python -m game_model seasons`, `--season NAME`).
+packages = ["frc_design_kernel", "frc_design_kernel.builder", "frc_design_kernel.kernel", "frc_design_kernel.measure",
+            "frc_design_kernel.motion", "frc_design_kernel.source", "frc_design_kernel.trials", "game_model",
+            "game_model_seasons"]
+
+[tool.setuptools.package-dir]
+game_model_seasons = "seasons"
 
 [tool.setuptools.package-data]
 frc_design_kernel = ["source/*.json"]
 game_model = ["meanings.json"]
+game_model_seasons = ["*/snapshot.json", "*/field/geometry.json"]

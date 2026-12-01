@@ -9,7 +9,8 @@ from pathlib import Path
 
 from game_model import *
 from game_model.needed import FIELD_NEEDS, NEEDS, answering, not_stated, plays
-from game_model.release import ReleaseError, make_release
+from game_model.cli import Stop, run
+from game_model.snapshots import snapshot_text
 from game_model.typecheck import FieldError
 from game_model.validate import CHECKS, validate
 
@@ -24,9 +25,11 @@ def without(season, *ids):
     return Season([r for r in season if r.id not in ids])
 
 
-def release(season, folder):
-    return make_release(season, name="ex", number=1, author="tooling agent", approved_by="requester",
-                        issued=date(2000, 2, 1), listed=[], folder=folder)
+def snapshot(season, folder):
+    """Write the season's snapshot (refused unless the season is clean), through a snapshot file of its rows."""
+    source = Path(folder) / "source.json"
+    source.write_bytes(snapshot_text(season).encode("utf-8"))
+    return run(["snapshot", str(source), "--out", str(Path(folder) / "out.json")])
 
 
 def need(role, measure=Blank.NOT_APPLICABLE, stage=Blank.NOT_APPLICABLE):
@@ -50,14 +53,14 @@ class NeededFacts(unittest.TestCase):
         self.s = example()
 
     def test_checks_are_listed(self):
-        """Catches a new check that `checks` and the release refusal would not name."""
+        """Catches a new check that `checks` and the snapshot refusal would not name."""
         for name in ("needed", "term", "one-form"):
             self.assertIn(name, CHECKS)
         self.assertNotIn("needs", CHECKS)  # control: the listing is not of every word
 
     def test_missing_role_is_reported_and_refused(self):
         """Catches a forgotten part role (criterion 4): no Thing plays the perimeter and no NotStated row says the
-        rules name none, so the season is reported by `check` and refused by `release`. Control: the example, which
+        rules name none, so the season is reported by `check` and refused by `snapshot`. Control: the example, which
         says so in a NotStated row, passes both."""
         said = [n.id for n in self.s.of_type(NotStated) if n.role is PartRole.PERIMETER
                 and n.measure is Blank.NOT_APPLICABLE]
@@ -66,9 +69,9 @@ class NeededFacts(unittest.TestCase):
         gone = without(self.s, *said)
         self.assertTrue(any("PERIMETER" in p.message for p in problems(gone, "needed")), validate(gone))
         with tempfile.TemporaryDirectory() as d:
-            with self.assertRaisesRegex(ReleaseError, r"\[needed\]"):
-                release(gone, Path(d))
-            self.assertTrue(release(self.s, Path(d)).is_file())  # control
+            with self.assertRaisesRegex(Stop, r"\[needed\]"):
+                snapshot(gone, d)
+            self.assertIn("wrote", snapshot(self.s, d))  # control
 
     def test_a_role_played_then_needs_its_measures(self):
         """Catches a selector that is satisfied by the role alone: once a part plays the perimeter, its starting
