@@ -20,7 +20,14 @@ MANUAL_MD = (ROOT / "manual" / "manual.md").read_text(encoding="utf-8")
 # Pass 3. Sources and scope
 # =====================================================================================================================
 MANUAL = Document(id="doc.manual", label="2022 FRC Game Manual (RAPID REACT)", kind=DocKind.MANUAL, version="2022",
-                  issued=date(2022, 1, 8))
+                  issued=date(2022, 1, 8), location=Blank.NOT_STATED,
+                  sha256="44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad")
+# READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
+# sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
+# READING (amended): terms. A Thing, Zone, Piece or GROUPING carries the glossary term as printed (BUMPER, TARMAC,
+# RUNG) when the row is what the term names; the FIELD ("a carpeted area") names its Zone too. A part, a space, or
+# one copy of several written as its own row (TARMAC 1, TARMAC 2) is NOT_STATED. An award carries its row's own cell
+# of Table 6-1.
 # READING: issued date: the manual names the Q&A opening (January 12, 2022) and Kickoff; no issue date is printed.
 # January 8, 2022 (Kickoff) is used; nothing reads it.
 
@@ -306,14 +313,14 @@ def ftin(ft, inches=0) -> Length:
     return Length(Fraction(ft) * 12 + Fraction(inches), "in")
 
 
-def thing(ident, label, srcs, kind, belongs, copies, part_of=(), members=(), leaves_out=()) -> Thing:
+def thing(ident, label, srcs, kind, belongs, copies, part_of=(), members=(), leaves_out=(), **kw) -> Thing:
     return Thing(id=ident, label=label, sources=tuple(srcs), kind=kind, belongs=belongs, copies=copies,
-                 part_of=tuple(part_of), members=tuple(members), leaves_out=tuple(leaves_out))
+                 part_of=tuple(part_of), members=tuple(members), leaves_out=tuple(leaves_out), **kw)
 
 
-def zone(ident, label, srcs, belongs, copies, top, tape, part_of=(), form=ZoneForm.VOLUME) -> Zone:
+def zone(ident, label, srcs, belongs, copies, top, tape, part_of=(), form=ZoneForm.VOLUME, **kw) -> Zone:
     return Zone(id=ident, label=label, sources=tuple(srcs), form=form, belongs=belongs, copies=copies, top=top,
-                tape=tape, part_of=tuple(part_of))
+                tape=tape, part_of=tuple(part_of), **kw)
 
 
 def nominal(v) -> Band:
@@ -383,19 +390,21 @@ S5_1 = section("5.1", 19, "Each FIELD for RAPID REACT is a 27 ft. (~823 cm) by 5
                "guardrail ... The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide. ... The total length of "
                "the cable protector run is 10 ft. 10⅝ in. (~332 cm).")
 GL_FIELD = glossary("FIELD")
-ARENA = thing("thing.arena", "ARENA", (S5,), ThingKind.FIELD, SH, Count(1))
-FIELD = thing("thing.field", "FIELD", (S5_1, GL_FIELD), ThingKind.FIELD, SH, Count(1), part_of=(ARENA,))
-CARPET = thing("thing.carpet", "FIELD carpet", (S5_1,), FIELD_KINDS, SH, Count(1), part_of=(FIELD,))
-GUARDRAIL = thing("thing.guardrail", "guardrail", (S5_1,), FIELD_KINDS, SH, Count(2), part_of=(FIELD,))
+ARENA = thing("thing.arena", "ARENA", (S5,), ThingKind.FIELD, SH, Count(1), term="ARENA")
+FIELD = thing("thing.field", "FIELD", (S5_1, GL_FIELD), ThingKind.FIELD, SH, Count(1), part_of=(ARENA,), term="FIELD")
+CARPET = thing("thing.carpet", "FIELD carpet", (S5_1,), FIELD_KINDS, SH, Count(1), part_of=(FIELD,),
+               term=Blank.NOT_STATED)
+GUARDRAIL = thing("thing.guardrail", "guardrail", (S5_1,), FIELD_KINDS, SH, Count(2), part_of=(FIELD,),
+                  term=Blank.NOT_STATED)
 # READING: 5.1 the FIELD is bound by and includes the guardrails' inward- and upward-facing surfaces: guardrails are
 # part_of the FIELD; "Guardrails form the long edges": 2 copies.
-GATE = thing("thing.gate", "gate", (S5_1,), FIELD_KINDS, SH, Count(4), part_of=(GUARDRAIL,))
+GATE = thing("thing.gate", "gate", (S5_1,), FIELD_KINDS, SH, Count(4), part_of=(GUARDRAIL,), term=Blank.NOT_STATED)
 CABLE_PROTECTOR = thing("thing.cable-protector", "cable protector run", (S5_1,), FIELD_KINDS, SH, Count(1),
-                        part_of=(FIELD,))
+                        part_of=(FIELD,), term=Blank.NOT_STATED)
 CP_FLOOR = thing("thing.cable-protector-floor-segment", "cable protector floor segment", (S5_1,), FIELD_KINDS, SH,
-                 NS, part_of=(CABLE_PROTECTOR,))
+                 NS, part_of=(CABLE_PROTECTOR,), term=Blank.NOT_STATED)
 CP_EXIT = thing("thing.cable-protector-exit-segment", "cable protector exit segment", (S5_1,), FIELD_KINDS, SH,
-                Count(1), part_of=(CABLE_PROTECTOR,))
+                Count(1), part_of=(CABLE_PROTECTOR,), term=Blank.NOT_STATED)
 FIELD_DIMS = [
     dim("dim.field-width", "FIELD 27 ft.", (S5_1, GL_FIELD), FIELD, Measure.WIDTH, ftin(27)),
     dim("dim.field-depth", "FIELD 54 ft.", (S5_1, GL_FIELD), FIELD, Measure.DEPTH, ftin(54)),
@@ -463,55 +472,59 @@ S5_6_1 = section("5.6.1", 35, "A DRIVER STATION is 1 of 3 assigned positions in 
                  "(~175 cm) wide and 1 ft. ¼ in. (~31 cm) deep. There is a 4 ft. 6 in. (~137 cm) long by 2 in. "
                  "(nominal) wide strip of hook-and-loop tape (“loop” side) along the center of the support shelf that "
                  "may be used to secure the OPERATOR CONSOLE to the shelf.")
-TAPE = thing("thing.field-tape", "tape marking lines and zones", (S5_2,), ThingKind.MARKING, SH, NS, part_of=(FIELD,))
+TAPE = thing("thing.field-tape", "tape marking lines and zones", (S5_2,), ThingKind.MARKING, SH, NS, part_of=(FIELD,),
+             term=Blank.NOT_STATED)
 ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2, glossary("ALLIANCE AREA")), EA, Count(1),
-                     Unbounded.UNBOUNDED, Tape.INCLUDED)
+                     Unbounded.UNBOUNDED, Tape.INCLUDED, term="ALLIANCE AREA")
 # READING: 5.2 the ALLIANCE AREA lies outside the FIELD (beyond the ALLIANCE WALL): not part_of the FIELD. "It includes
 # neither the TERMINAL AREA nor the TERMINAL": they are separate zones and things, not part_of it.
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_6, glossary("ALLIANCE WALL")), FIELD_KINDS, EA,
-                      Count(1), part_of=(ARENA,))
+                      Count(1), part_of=(ARENA,), term="ALLIANCE WALL")
 TERMINAL = thing("thing.terminal", "TERMINAL", (S5_1, glossary("TERMINAL")), FIELD_KINDS, EA, Count(1),
-                 part_of=(ARENA,))
+                 part_of=(ARENA,), term="TERMINAL")
 # READING: 5.5 "Each TERMINAL is shared between ALLIANCES"; 6.1.1 "the TERMINAL closest to its ALLIANCE AREA": the
 # TERMINAL belongs EACH_ALLIANCE (the copy nearest each alliance), either alliance may use either (rules about using
 # any TERMINAL name Copy(terminal, ANY)). The FIELD includes only the TERMINALS' front faces: TERMINAL is part_of the
 # ARENA, not the FIELD.
 CARGO_LINE = thing("thing.cargo-line", "CARGO LINE", (S5_2, glossary("CARGO LINE")), ThingKind.MARKING, EA, Count(1),
-                   part_of=(FIELD,))
+                   part_of=(FIELD,), term="CARGO LINE")
 CARGO_LINE_START = thing("thing.cargo-line-start", "start of the CARGO LINE", (S5_2,), ThingKind.FEATURE, EA, Count(1),
                          part_of=(CARGO_LINE,))
 WALL_TERMINAL_CORNER = thing("thing.terminal-wall-intersection", "intersection of the TERMINAL and the ALLIANCE WALL",
                              (S5_2,), ThingKind.FEATURE, EA, Count(1), part_of=(ALLIANCE_WALL,))
 CARGO_RING = thing("thing.cargo-ring", "CARGO RING", (S5_1, S5_2, glossary("CARGO RING")), ThingKind.MARKING, SH, Count(14),
-                   part_of=(FIELD,))
+                   part_of=(FIELD,), term="CARGO RING")
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2, glossary("CENTER LINE")), ThingKind.MARKING, SH,
-                    Count(1), part_of=(FIELD,))
+                    Count(1), part_of=(FIELD,), term="CENTER LINE")
 HANGAR_ZONE = zone("zone.hangar-zone", "HANGAR ZONE", (S5_2, glossary("HANGAR ZONE")), EA, Count(1),
-                   Unbounded.UNBOUNDED, Tape.INCLUDED, part_of=(FIELD,))
+                   Unbounded.UNBOUNDED, Tape.INCLUDED, part_of=(FIELD,), term="HANGAR ZONE")
 SHADOW_LINE = thing("thing.shadow-line", "SHADOW LINE", (S5_2, glossary("SHADOW LINE")), ThingKind.MARKING, EA,
-                    Count(1), part_of=(FIELD,))
+                    Count(1), part_of=(FIELD,), term="SHADOW LINE")
 STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2, glossary("STARTING LINE")), ThingKind.MARKING,
-                      EA, Count(1), part_of=(FIELD,))
+                      EA, Count(1), part_of=(FIELD,), term="STARTING LINE")
 TARMAC_1, TARMAC_2 = TARMACS = [zone(f"zone.tarmac-{k}", f"TARMAC {k}", (S5_2,), EA, Count(1), Unbounded.UNBOUNDED,
-                                     Tape.INCLUDED, part_of=(FIELD,)) for k in (1, 2)]
+                                     Tape.INCLUDED, part_of=(FIELD,), term=Blank.NOT_STATED) for k in (1, 2)]
+# READING (amended): term NOT_STATED on each TARMAC copy (the manual does not number them); the GROUPING below carries
+# the glossary's TARMAC.
 # READING: 5.2 TARMAC "1 of 4 (2 per ALLIANCE)"; Table 6-1 TAXI tests "the TARMAC from which it started": one Zone per
 # copy (numbered 1, 2 in no stated order), their sizes on the GROUPING.
 TARMAC = thing("thing.tarmacs", "TARMAC", (S5_2, glossary("TARMAC")), ThingKind.GROUPING, EA, Count(2),
-               members=TARMACS)
+               members=TARMACS, term="TARMAC")
 TERMINAL_AREA = zone("zone.terminal-area", "TERMINAL AREA", (S5_2, glossary("TERMINAL AREA")), EA, Count(1),
-                     Unbounded.UNBOUNDED, Tape.INCLUDED)
+                     Unbounded.UNBOUNDED, Tape.INCLUDED, term="TERMINAL AREA")
 # READING: 6.1.3 "the TERMINAL AREA furthest from their ALLIANCE AREA": each alliance's copy is the one nearest it
 # (EACH_ALLIANCE); the furthest is Copy(terminal area, OPPONENT). It lies behind the TERMINAL, outside the FIELD.
 TERMINAL_AREA_BACK = thing("thing.terminal-area-back", "back of the TERMINAL AREA", (S5_2,), ThingKind.FEATURE, EA,
                            Count(1), part_of=(TERMINAL_AREA,))
 TERMINAL_STARTING_LINE = thing("thing.terminal-starting-line", "TERMINAL STARTING LINE",
-                               (S5_2, glossary("TERMINAL STARTING LINE")), ThingKind.MARKING, EA, Count(1))
+                               (S5_2, glossary("TERMINAL STARTING LINE")), ThingKind.MARKING, EA, Count(1),
+                               term="TERMINAL STARTING LINE")
 DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_6_1, glossary("DRIVER STATION")), FIELD_KINDS, ET,
-                       Count(1), part_of=(ALLIANCE_WALL,))
+                       Count(1), part_of=(ALLIANCE_WALL,), term="DRIVER STATION")
 # READING: DRIVER STATION "1 of 3 assigned positions ... from where a DRIVE TEAM operates their ROBOT"; H307 "the DRIVER
 # STATION to which the team is assigned": each TEAM owns one (EACH_TEAM).
 DS_PLATE = thing("thing.ds-diamond-plate", "DRIVER STATION diamond plate base", (S5_2, S5_6_1), FIELD_KINDS, ET, Count(1),
-                 part_of=(DRIVER_STATION,))
+                 part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_PLATE_BACK = thing("thing.ds-diamond-plate-back", "back of the DRIVER STATION diamond plate panel", (S5_2,),
                       ThingKind.FEATURE, ET, Count(1), part_of=(DS_PLATE,))
 ZONE_DIMS = [
@@ -637,11 +650,11 @@ S5_3_2 = section("5.3.2", 27, "Fenders are 3 ft. 10⅛ in. (~117 cm) wide by 1 f
                  "LOWER HUB by 1 in. (~3 cm). The shortest horizontal distance between the outward face of a fender and "
                  "the opening of the LOWER HUB is 3⅞ in. (~10 cm). The shortest horizontal distance between the outward "
                  "face of a fender and center of the LOWER HUB is 2 ft. 9⅞ in. (~86 cm).")
-HUB = thing("thing.hub", "HUB", (S5_1, S5_3, glossary("HUB")), FIELD_KINDS, SH, Count(1), part_of=(FIELD,))
+HUB = thing("thing.hub", "HUB", (S5_1, S5_3, glossary("HUB")), FIELD_KINDS, SH, Count(1), part_of=(FIELD,), term="HUB")
 UPPER_HUB = thing("thing.upper-hub", "UPPER HUB", (S5_3, glossary("UPPER HUB")), FIELD_KINDS, SH, Count(1),
-                  part_of=(HUB,))
+                  part_of=(HUB,), term="UPPER HUB")
 LOWER_HUB = thing("thing.lower-hub", "LOWER HUB", (S5_3, glossary("LOWER HUB")), FIELD_KINDS, SH, Count(1),
-                  part_of=(HUB,))
+                  part_of=(HUB,), term="LOWER HUB")
 UPPER_HUB_OPENING = thing("thing.upper-hub-opening", "opening of the UPPER HUB", (S5_3_1,), ThingKind.FEATURE, SH,
                           Count(1), part_of=(UPPER_HUB,))
 LOWER_HUB_OPENING = thing("thing.lower-hub-opening", "opening of the LOWER HUB", (S5_3_1,), ThingKind.FEATURE, SH,
@@ -649,18 +662,20 @@ LOWER_HUB_OPENING = thing("thing.lower-hub-opening", "opening of the LOWER HUB",
 LOWER_HUB_CENTER = thing("thing.lower-hub-center", "center of the LOWER HUB", (S5_3_2,), ThingKind.FEATURE, SH,
                          Count(1), part_of=(LOWER_HUB,))
 UPPER_EXIT = thing("thing.upper-exit", "UPPER EXIT", (S5_3, glossary("UPPER EXIT")), FIELD_KINDS, SH, Count(4),
-                   part_of=(HUB,))
+                   part_of=(HUB,), term="UPPER EXIT")
 LOWER_EXIT = thing("thing.lower-exit", "LOWER EXIT", (S5_3, glossary("LOWER EXIT")), FIELD_KINDS, SH, Count(4),
-                   part_of=(HUB,))
-FENDER = thing("thing.fender", "fender", (S5_3, S5_3_2), FIELD_KINDS, SH, Count(4), part_of=(HUB,))
+                   part_of=(HUB,), term="LOWER EXIT")
+FENDER = thing("thing.fender", "fender", (S5_3, S5_3_2), FIELD_KINDS, SH, Count(4), part_of=(HUB,),
+               term=Blank.NOT_STATED)
 FENDER_FACE = thing("thing.fender-outward-face", "outward face of a fender", (S5_3_2,), ThingKind.FEATURE, SH,
                     Count(4), part_of=(FENDER,))
-HUB_LEG = thing("thing.hub-leg", "HUB leg", (S5_3,), FIELD_KINDS, SH, Count(4), part_of=(HUB,))
+HUB_LEG = thing("thing.hub-leg", "HUB leg", (S5_3,), FIELD_KINDS, SH, Count(4), part_of=(HUB,), term=Blank.NOT_STATED)
 HUB_HEIGHT_TAPE = thing("thing.hub-height-tape", "black tape marking the maximum ROBOT height on each HUB leg", (S5_3,),
-                        ThingKind.MARKING, SH, Count(4), part_of=(HUB_LEG,))
-AGITATOR = thing("thing.agitator", "agitator", (S5_3,), ThingKind.MOVING_STRUCTURE, SH, Count(1), part_of=(HUB,))
+                        ThingKind.MARKING, SH, Count(4), part_of=(HUB_LEG,), term=Blank.NOT_STATED)
+AGITATOR = thing("thing.agitator", "agitator", (S5_3,), ThingKind.MOVING_STRUCTURE, SH, Count(1), part_of=(HUB,),
+                 term=Blank.NOT_STATED)
 CHAIN_WEB = thing("thing.lower-hub-chain-web", "web of #2 black plastic chain", (S5_3_1,), FIELD_KINDS, SH, Count(1),
-                  part_of=(LOWER_HUB,))
+                  part_of=(LOWER_HUB,), term=Blank.NOT_STATED)
 LOWER_HUB_RIM = thing("thing.lower-hub-rim", "rim of the LOWER HUB opening", (S5_3_1,), ThingKind.FEATURE, SH, Count(1),
                       part_of=(LOWER_HUB,))
 HUB_DIMS = [
@@ -695,7 +710,7 @@ HUB_RETURN_UPPER = Route(id="route.upper-hub-return", label="CARGO dropped into 
                              "oversized tennis balls called CARGO, custom modified for FIRST by Flaghouse. CARGO is 9½ in. "
                              "(~24 cm) in diameter, weighs 9½ oz. (~270 g), and has a fuzz surface. CARGO is inflated to "
                              "3½ psi. ±½ psi."), glossary("CARGO")), shape=Shape.BALL, firmness=Firmness.INFLATED,
-                             belongs=EA),), from_place=UPPER_HUB, to_place=FIELD, through=(UPPER_EXIT,),
+                             belongs=EA, term="CARGO"),), from_place=UPPER_HUB, to_place=FIELD, through=(UPPER_EXIT,),
                          moved_by=AGITATOR, during=MATCH, takes=approx(Duration(7)))
 CARGO = CARGO_PIECE
 HUB_RETURN_LOWER = Route(id="route.lower-hub-return", label="CARGO dropped into the LOWER HUB reenters play",
@@ -787,27 +802,32 @@ S5_4_3 = section("5.4.3", 30, "A layer of ⅛ in. (~3 mm) thick hardboard is ins
 S5_4_4 = section("5.4.4", 31, "LAUNCH PADS are mounted to the 2 truss legs closest to the HUB such that they are flush "
                  "to the top of the truss base. Each LAUNCH PAD is a piece of ¼ in. (~6 mm) thick, 1 ft. 5¼ in. (~44 "
                  "cm) tall, and 10 in. (~25 cm) wide HDPE of the corresponding ALLIANCE color.")
-HANGAR = thing("thing.hangar", "HANGAR", (S5_1, S5_4, glossary("HANGAR")), FIELD_KINDS, EA, Count(1), part_of=(FIELD,))
+HANGAR = thing("thing.hangar", "HANGAR", (S5_1, S5_4, glossary("HANGAR")), FIELD_KINDS, EA, Count(1), part_of=(FIELD,),
+               term="HANGAR")
 HANGAR_WALL = thing("thing.hangar-wall", "HANGAR WALL", (S5_4, glossary("HANGAR WALL")), FIELD_KINDS, EA, Count(1),
-                    part_of=(ALLIANCE_WALL,))
-TRUSS = thing("thing.truss", "truss structure", (S5_4, S5_4_1), FIELD_KINDS, EA, Count(1), part_of=(HANGAR,))
-TRUSS_LEG = thing("thing.truss-leg", "HANGAR truss leg", (S5_4_1,), FIELD_KINDS, EA, Count(4), part_of=(TRUSS,))
+                    part_of=(ALLIANCE_WALL,), term="HANGAR WALL")
+TRUSS = thing("thing.truss", "truss structure", (S5_4, S5_4_1), FIELD_KINDS, EA, Count(1), part_of=(HANGAR,),
+              term=Blank.NOT_STATED)
+TRUSS_LEG = thing("thing.truss-leg", "HANGAR truss leg", (S5_4_1,), FIELD_KINDS, EA, Count(4), part_of=(TRUSS,),
+                  term=Blank.NOT_STATED)
 BASEPLATE = thing("thing.hangar-baseplate", "HANGAR base (baseplate)", (S5_4, S5_4_1), FIELD_KINDS, EA, Count(4),
-                  part_of=(HANGAR,))
-BRACKETS = thing("thing.rung-brackets", "RUNG mounting brackets", (S5_4,), FIELD_KINDS, EA, NS, part_of=(HANGAR,))
+                  part_of=(HANGAR,), term=Blank.NOT_STATED)
+BRACKETS = thing("thing.rung-brackets", "RUNG mounting brackets", (S5_4,), FIELD_KINDS, EA, NS, part_of=(HANGAR,),
+                 term=Blank.NOT_STATED)
 FLOOR_PROTECTION = thing("thing.floor-protection", "floor protection", (S5_4, S5_4_3), FIELD_KINDS, EA, Count(1),
-                         part_of=(HANGAR,))
+                         part_of=(HANGAR,), term=Blank.NOT_STATED)
 HANGAR_HEIGHT_TAPE = thing("thing.hangar-height-tape", "black tape marking the maximum ROBOT height on the truss",
-                           (S5_4,), ThingKind.MARKING, EA, Count(2), part_of=(TRUSS,))
+                           (S5_4,), ThingKind.MARKING, EA, Count(2), part_of=(TRUSS,), term=Blank.NOT_STATED)
 GL_RUNGS = {k: glossary(f"{k.upper()} RUNG") for k in ("low", "mid", "high", "traversal")}
 RUNGS = [thing(f"thing.{k}-rung", f"{k.upper()} RUNG", (S5_4_2, GL_RUNGS[k]), FIELD_KINDS, EA, Count(1),
-               part_of=(HANGAR,)) for k in ("low", "mid", "high", "traversal")]
+               part_of=(HANGAR,), term=f"{k.upper()} RUNG") for k in ("low", "mid", "high", "traversal")]
 LOW_RUNG, MID_RUNG, HIGH_RUNG, TRAV_RUNG = RUNGS
-RUNG = thing("thing.rungs", "RUNG", (S5_4_2, glossary("RUNG")), ThingKind.GROUPING, EA, Count(4), members=RUNGS)
+RUNG = thing("thing.rungs", "RUNG", (S5_4_2, glossary("RUNG")), ThingKind.GROUPING, EA, Count(4), members=RUNGS,
+             term="RUNG")
 RUNG_CENTER = [thing(f"thing.{k}-rung-center", f"center of the {k.upper()} RUNG", (S5_4_2,), ThingKind.FEATURE, EA,
                      Count(1), part_of=(r,)) for k, r in zip(("low", "mid", "high", "traversal"), RUNGS)]
 LAUNCH_PAD = thing("thing.launch-pad", "LAUNCH PAD", (S5_4, S5_4_4, glossary("LAUNCH PAD")), FIELD_KINDS, EA, Count(2),
-                   part_of=(HANGAR,))
+                   part_of=(HANGAR,), term="LAUNCH PAD")
 TRUSS_BASE_TOP = thing("thing.truss-base-top", "top of the truss base", (S5_4_4,), ThingKind.FEATURE, EA, Count(4),
                        part_of=(BASEPLATE,))
 HANGAR_DIMS = [
@@ -1023,29 +1043,33 @@ S5_5 = section("5.5", 32, "One TERMINAL is in each of the 2 FIELD corners opposi
                "(excluding the ends of the ramp) and is a maximum of 5 ft. 1¾ in. (~157 cm) tall. A 2¾ in. (~7 cm) tall "
                "ramp leads to the 1 ft. 5¼ in. (~44 cm) wide, 1 ft. (~30 cm) tall openings.")
 F5_21 = section("Figure 5-21", 32, "1 ft. 5 ¾ in. (~44 cm)", SourceKind.FIGURE)
-TERMINAL_RAMP = thing("thing.terminal-ramp", "TERMINAL ramp", (S5_5,), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,))
+TERMINAL_RAMP = thing("thing.terminal-ramp", "TERMINAL ramp", (S5_5,), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,),
+                      term=Blank.NOT_STATED)
 EXTERIOR_RAMP = thing("thing.terminal-exterior-ramp", "exterior ramp", (S5_5,), FIELD_KINDS, EA, Count(1),
-                      part_of=(TERMINAL_RAMP,))
-GUARD = thing("thing.guard", "GUARD", (S5_5, glossary("GUARD")), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,))
+                      part_of=(TERMINAL_RAMP,), term=Blank.NOT_STATED)
+GUARD = thing("thing.guard", "GUARD", (S5_5, glossary("GUARD")), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,),
+              term="GUARD")
 GUARD_OPENING = thing("thing.guard-opening", "GUARD opening", (S5_5,), ThingKind.FEATURE, EA, Count(1), part_of=(GUARD,))
-CHUTE = thing("thing.chute", "CHUTE", (S5_5, glossary("CHUTE")), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,))
-CHUTE_ANGLE = thing("thing.chute-angle", "CHUTE aluminum angle", (S5_5,), FIELD_KINDS, EA, NS, part_of=(CHUTE,))
+CHUTE = thing("thing.chute", "CHUTE", (S5_5, glossary("CHUTE")), FIELD_KINDS, EA, Count(1), part_of=(TERMINAL,),
+              term="CHUTE")
+CHUTE_ANGLE = thing("thing.chute-angle", "CHUTE aluminum angle", (S5_5,), FIELD_KINDS, EA, NS, part_of=(CHUTE,),
+                    term=Blank.NOT_STATED)
 CHUTE_FIELD_EDGE = thing("thing.chute-field-side", "top of the CHUTE plastic, FIELD side", (S5_5,), ThingKind.FEATURE,
                          EA, Count(1), part_of=(CHUTE,))
 CHUTE_HP_EDGE = thing("thing.chute-human-player-side", "top of the CHUTE plastic, HUMAN PLAYER side", (S5_5,),
                       ThingKind.FEATURE, EA, Count(1), part_of=(CHUTE,))
 CHUTE_CUSHION = thing("thing.chute-foam-cushion", "black foam cushion on the high edge of the CHUTE", (S5_5,),
-                      FIELD_KINDS, EA, Count(1), part_of=(CHUTE,))
+                      FIELD_KINDS, EA, Count(1), part_of=(CHUTE,), term=Blank.NOT_STATED)
 RETENTION_CHAIN = thing("thing.retention-chain", "retention chain", (S5_5,), FIELD_KINDS, EA, Count(1),
-                        part_of=(TERMINAL,))
+                        part_of=(TERMINAL,), term=Blank.NOT_STATED)
 TERMINAL_OPENING = thing("thing.cargo-delivery-opening", "CARGO delivery opening", (S5_5,), ThingKind.FEATURE, EA,
                          Count(5), part_of=(TERMINAL,))
 TERMINAL_HP_SIDE = thing("thing.terminal-human-player-side", "HUMAN PLAYER side of the TERMINAL", (S5_5,),
                          ThingKind.FEATURE, EA, Count(1), part_of=(TERMINAL,))
 PURPLE_PLANE = zone("zone.purple-plane", "PURPLE PLANE", (S5_5, glossary("PURPLE PLANE")), EA, Count(1), NS, NS,
-                    part_of=(TERMINAL,), form=ZoneForm.PLANE)
+                    part_of=(TERMINAL,), form=ZoneForm.PLANE, term="PURPLE PLANE")
 TERMINAL_HOLD = zone("zone.terminal-cargo-space", "space between the PURPLE PLANE and the retention chain", (S5_5,), EA,
-                     Count(1), NS, NS, part_of=(TERMINAL,))
+                     Count(1), NS, NS, part_of=(TERMINAL,), term=Blank.NOT_STATED)
 TERMINAL_DIMS = [
     dim("dim.terminal-holds", "approximately 10 CARGO", (S5_5,), TERMINAL_HOLD, Measure.HOLDS, approx(Count(10))),
     dim("dim.terminal-depth", "TERMINAL 4 ft. deep", (S5_5,), TERMINAL, Measure.DEPTH, ftin(4)),
@@ -1087,7 +1111,7 @@ OPENING_DISPUTE = Dispute(id="dispute.terminal-opening-width", label="TERMINAL o
 TO_TERMINAL = Route(id="route.field-to-terminal-area", label="CARGO pushed through an opening rolls into the TERMINAL AREA",
                     sources=(S5_5,), pieces=(CARGO,), from_place=FIELD, to_place=own(TERMINAL_AREA),
                     through=(any_copy(TERMINAL_OPENING),), moved_by=thing("thing.robot", "ROBOT", (S5_5, glossary("ROBOT")),
-                                                                         ThingKind.ROBOT, EA, Count(3)),
+                                                                         ThingKind.ROBOT, EA, Count(3), term="ROBOT"),
                     during=MATCH, takes=NS)
 ROBOT = TO_TERMINAL.moved_by
 # READING: 5.5 "openings through which ROBOTS may transfer CARGO to HUMAN PLAYERS ... Once pushed through any opening, a
@@ -1155,26 +1179,27 @@ ST += [
 S5_6_2 = section("5.6.2", 37, "A HANGAR WALL is a 2 ft. 9 ⅝ in. (~85 cm) wide by 6 ft. 5¾ in. (~197 cm) tall structure "
                  "located between DRIVER STATION 1 and the guardrail.")
 DS_WINDOW = thing("thing.ds-window", "DRIVER STATION transparent plastic sheet (window)", (S5_6_1,), FIELD_KINDS, ET,
-                  Count(1), part_of=(DRIVER_STATION,))
+                  Count(1), part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_SHELF = thing("thing.ds-shelf", "DRIVER STATION shelf", (S5_6_1,), FIELD_KINDS, ET, Count(1),
-                 part_of=(DRIVER_STATION,))
+                 part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_LOOP_TAPE = thing("thing.ds-hook-and-loop", "DRIVER STATION hook-and-loop tape", (S5_6_1,), FIELD_KINDS, ET,
-                     Count(1), part_of=(DS_SHELF,))
+                     Count(1), part_of=(DS_SHELF,), term=Blank.NOT_STATED)
 DS_ETHERNET = thing("thing.ds-ethernet-cable", "DRIVER STATION Ethernet cable", (S5_6_1,), FIELD_KINDS, ET, Count(1),
-                    part_of=(DRIVER_STATION,))
+                    part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_OUTLET = thing("thing.ds-power-outlet", "DRIVER STATION power outlet", (S5_6_1,), FIELD_KINDS, ET, Count(1),
-                  part_of=(DS_SHELF,))
+                  part_of=(DS_SHELF,), term=Blank.NOT_STATED)
 DS_OUTLET_BREAKER = thing("thing.ds-outlet-breaker", "outlet's circuit breaker", (S5_6_1,), FIELD_KINDS, ET, Count(1),
-                          part_of=(DS_OUTLET,))
+                          part_of=(DS_OUTLET,), term=Blank.NOT_STATED)
 DS_ESTOP = thing("thing.ds-e-stop", "Emergency Stop (E-Stop) button", (S5_6_1,), FIELD_KINDS, ET, Count(1),
-                 part_of=(DS_SHELF,))
-DS_SIGN = thing("thing.ds-team-sign", "team sign", (S5_6_1,), FIELD_KINDS, ET, Count(1), part_of=(DRIVER_STATION,))
+                 part_of=(DS_SHELF,), term=Blank.NOT_STATED)
+DS_SIGN = thing("thing.ds-team-sign", "team sign", (S5_6_1,), FIELD_KINDS, ET, Count(1), part_of=(DRIVER_STATION,),
+                term=Blank.NOT_STATED)
 DS_LED_STACK = thing("thing.ds-led-stack", "team LED stack", (S5_6_1,), FIELD_KINDS, ET, Count(1),
-                     part_of=(DRIVER_STATION,))
+                     part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_LED_STRING = thing("thing.ds-led-string", "DRIVER STATION LED string", (S5_6_1,), FIELD_KINDS, ET, Count(1),
-                      part_of=(DRIVER_STATION,))
+                      part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_TIMER = thing("thing.ds-timer", "timer (DRIVER STATION 2 only)", (S5_6_1,), FIELD_KINDS, EA, Count(1),
-                 part_of=(ALLIANCE_WALL,))
+                 part_of=(ALLIANCE_WALL,), term=Blank.NOT_STATED)
 WALL_DIMS = [
     dim("dim.ds-plate-height", "diamond plate base 3 ft. ¾ in. tall", (S5_6_1,), DS_PLATE, Measure.HEIGHT,
         ftin(3, Fraction(3, 4))),
@@ -1284,9 +1309,9 @@ S5_8 = section("5.8", 38, "The UPPER HUB is marked with a single 360° vision ta
                "carpet to the top of the target assembly is 8 ft. 8 in. (~264 cm); the distance from FIELD carpet to "
                "the bottom of the vision tape is 8 ft. 5⅝ in. (~258 cm).")
 VISION_TARGET = thing("thing.vision-target", "vision target", (S5_8,), ThingKind.SENSING_TARGET, SH, Count(1),
-                      part_of=(UPPER_HUB,))
+                      part_of=(UPPER_HUB,), term=Blank.NOT_STATED)
 VISION_STRIP = thing("thing.vision-tape-strip", "reflective strip", (S5_8,), ThingKind.SENSING_TARGET, SH, Count(16),
-                     part_of=(VISION_TARGET,))
+                     part_of=(VISION_TARGET,), term=Blank.NOT_STATED)
 VISION_DIMS = [
     dim("dim.vision-strip-length", "strips 5 in. long", (S5_8,), VISION_STRIP, Measure.LENGTH, Length(5, "in")),
     dim("dim.vision-strip-width", "strips 2 in. wide", (S5_8,), VISION_STRIP, Measure.WIDTH, Length(2, "in")),
@@ -1321,7 +1346,8 @@ S6_7 = section("6.7", 48, "CARGO that leaves the FIELD, other than via the TERMI
                "approximately at the point of exit by FIELD STAFF (REFEREES, FIRST Technical Advisors (FTAs), or other "
                "staff working around the FIELD) at the earliest safe opportunity.")
 FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (S6_7, glossary("FIELD STAFF")), ThingKind.PERSON, SH, NS)
-OUTSIDE_FIELD = zone("zone.outside-field", "outside the FIELD", (S6_7, G102), SH, Count(1), NS, NS)
+OUTSIDE_FIELD = zone("zone.outside-field", "outside the FIELD", (S6_7, G102), SH, Count(1), NS, NS,
+                     term=Blank.NOT_STATED)
 # READING: 6.7/G102 "outside the FIELD" is a place: a Zone for the space outside (guide), not `excludes` of the FIELD.
 LEFT_FIELD = Achievement(id="ach.cargo-left-field-not-via-terminal", label="CARGO that left the FIELD, other than via the TERMINAL",
                          sources=(S6_7, G401), actor=Actor.PIECE,
@@ -1361,7 +1387,7 @@ FIELD_DIMENSIONS_NOMINAL = False  # end of Pass 5a
 # =====================================================================================================================
 # ---- zones named only by rules (written here so the rules can point at them)
 FIELD_HALF = zone("zone.alliance-side-of-field", "side of the CENTER LINE holding its ALLIANCE'S TARMACS", (G210,), EA,
-                  Count(1), Unbounded.UNBOUNDED, NS, part_of=(FIELD,))
+                  Count(1), Unbounded.UNBOUNDED, NS, part_of=(FIELD,), term=Blank.NOT_STATED)
 # READING: G210 "the opposite side of the FIELD (i.e. on the other side of the CENTER LINE from its ALLIANCE'S
 # TARMACS)": each alliance's half (the side of its TARMACS); the opposite side is Copy(half, OPPONENT).
 TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD", (S6_1_3 := section(
@@ -1369,15 +1395,16 @@ TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD",
     "AREA ... the HUMAN PLAYER in the TERMINAL AREA furthest from their ALLIANCE AREA stages behind the TERMINAL "
     "STARTING LINE, ... DRIVERS, COACHES, and any additional HUMAN PLAYERS stage inside their ALLIANCE AREA and behind "
     "the STARTING LINE, and ... TECHNICIANS stage in the event-designated area near the FIELD."), H310, H502), EA,
-                 Count(1), NS, NS)
+                 Count(1), NS, NS, term=Blank.NOT_STATED)
 BEHIND_LINE = zone("zone.behind-starting-line", "inside the ALLIANCE AREA behind the STARTING LINE", (S6_1_3, H310,
-                   H401), EA, Count(1), Unbounded.UNBOUNDED, NS, part_of=(ALLIANCE_AREA,))
+                   H401), EA, Count(1), Unbounded.UNBOUNDED, NS, part_of=(ALLIANCE_AREA,), term=Blank.NOT_STATED)
 BEHIND_TERMINAL_LINE = zone("zone.behind-terminal-starting-line", "TERMINAL AREA behind the TERMINAL STARTING LINE",
-                            (S6_1_3, H310, H401), EA, Count(1), Unbounded.UNBOUNDED, NS, part_of=(TERMINAL_AREA,))
+                            (S6_1_3, H310, H401), EA, Count(1), Unbounded.UNBOUNDED, NS, part_of=(TERMINAL_AREA,),
+                            term=Blank.NOT_STATED)
 IN_FRONT_OF_LINE = zone("zone.in-front-of-starting-line", "in front of the STARTING LINE", (H401,), EA, Count(1),
-                        Unbounded.UNBOUNDED, NS)
+                        Unbounded.UNBOUNDED, NS, term=Blank.NOT_STATED)
 IN_FRONT_OF_TERMINAL_LINE = zone("zone.in-front-of-terminal-starting-line", "in front of the TERMINAL STARTING LINE",
-                                 (H401,), EA, Count(1), Unbounded.UNBOUNDED, NS)
+                                 (H401,), EA, Count(1), Unbounded.UNBOUNDED, NS, term=Blank.NOT_STATED)
 # READING: H401 "in front of those lines": the space on the FIELD side of each line (each alliance's own lines); the
 # zone holds the line's own tape? not stated (tape NOT_STATED).
 
@@ -1386,12 +1413,15 @@ S9 = section("9", 67, "A ROBOT is an electromechanical assembly built by the FIR
              "the current season’s game and includes all the basic systems required to be an active participant in the "
              "game –power, communications, control, BUMPERS, and movement about the FIELD. A BUMPER is a protective "
              "assembly designed to attach to the exterior of the ROBOT and constructed as specified in BUMPER Rules.")
+# READING (amended): roles: BUMPERS (term: the glossary prints BUMPER), PERIMETER (the FRAME PERIMETER), and
+# OPERATOR_CONSOLE at its row.
 BUMPERS = thing("thing.bumpers", "BUMPERS", (S9, glossary("BUMPER")), ThingKind.ROBOT_PART, ER, Count(1),
-                part_of=(ROBOT,))
+                part_of=(ROBOT,), term="BUMPER", roles=(PartRole.BUMPERS,))
 ROBOT_NO_BUMPERS = thing("thing.robot-excluding-bumpers", "ROBOT (excluding BUMPERS)", (R101, R103), ThingKind.ROBOT_PART,
                          ER, Count(1), part_of=(ROBOT,), leaves_out=(BUMPERS,))
 FRAME_PERIMETER = thing("thing.frame-perimeter", "FRAME PERIMETER", (R101, glossary("FRAME PERIMETER")),
-                        ThingKind.ROBOT_PART, ER, Count(1), part_of=(ROBOT_NO_BUMPERS,))
+                        ThingKind.ROBOT_PART, ER, Count(1), part_of=(ROBOT_NO_BUMPERS,),
+                        term="FRAME PERIMETER", roles=(PartRole.PERIMETER,))
 FP_CORNER = thing("thing.frame-perimeter-corner", "outside corner of the FRAME PERIMETER", (R401,), ThingKind.ROBOT_PART,
                   ER, NS, part_of=(FRAME_PERIMETER,))
 FP_SIDE = thing("thing.frame-perimeter-side", "FRAME PERIMETER side", (R401,), ThingKind.ROBOT_PART, ER, NS,
@@ -1413,12 +1443,13 @@ INSIDE_FP = thing("thing.inside-frame-perimeter", "COMPONENTS inside the ROBOT'S
 INSIDE_FP_PLACE = dim("dim.inside-frame-perimeter", "inside the FRAME PERIMETER", (G205,), INSIDE_FP, Measure.EXTENSION,
                       Band(nominal=NS, least=NS, most=Length(0), exactness=Exactness.EXACT), own(FRAME_PERIMETER))
 BUMPER_ZONE = zone("zone.bumper-zone", "BUMPER ZONE", (R402, glossary("BUMPER ZONE")), ER, Count(1),
-                   Length(Fraction(15, 2), "in"), NA)
+                   Length(Fraction(15, 2), "in"), NA, term="BUMPER ZONE")
 FP_PROJECTION = zone("zone.frame-perimeter-projection", "vertical projection of the FRAME PERIMETER", (G204, G205), ER,
-                     Count(1), Unbounded.UNBOUNDED, NA)
-BUMPER_OPENING = zone("zone.bumper-opening", "an opening of its BUMPERS", (G204, G205), ER, NS, NS, NA)
+                     Count(1), Unbounded.UNBOUNDED, NA, term=Blank.NOT_STATED)
+BUMPER_OPENING = zone("zone.bumper-opening", "an opening of its BUMPERS", (G204, G205), ER, NS, NS, NA,
+                      term=Blank.NOT_STATED)
 ABOVE_BUMPER_OPENING = zone("zone.above-bumper-opening", "the space above the BUMPER opening", (G204,), ER, NS,
-                            Unbounded.UNBOUNDED, NA)
+                            Unbounded.UNBOUNDED, NA, term=Blank.NOT_STATED)
 # READING: G204/G205 "inside the vertical projection of that opponent ROBOT'S FRAME PERIMETER", "an opening of their
 # BUMPERS", "the space above the BUMPER opening": robot-owned Zones, named from the other side as Copy(zone, OPPONENT).
 ST += [
@@ -1438,9 +1469,9 @@ S9_6 = section("9.6", 87, "In order to maintain safety, the rules in this sectio
 RP = ThingKind.ROBOT_PART
 
 
-def part(ident, label, srcs, part_of=(ROBOT,), copies=NS, members=(), leaves_out=()) -> Thing:
+def part(ident, label, srcs, part_of=(ROBOT,), copies=NS, members=(), leaves_out=(), **kw) -> Thing:
     kind = ThingKind.GROUPING if members else RP
-    return thing(ident, label, srcs, kind, ER, copies, () if members else part_of, members, leaves_out)
+    return thing(ident, label, srcs, kind, ER, copies, () if members else part_of, members, leaves_out, **kw)
 
 
 PD_DEVICE = part("thing.power-distribution-device", "power distribution device (PDP/PDH)", (R609, R610), copies=Count(1))
@@ -1505,11 +1536,11 @@ S6_1_1 = section("6.1.1", 41, "22 CARGO, 11 red and 11 blue, are staged for each
 S6_1_2 = section("6.1.2", 42, "Each DRIVE TEAM stages their ROBOT such that its BUMPERS are fully contained within 1 of "
                  "its TARMACS.")
 CARGO_STAGING_ZONE = zone("zone.cargo-line-staging", "between the ALLIANCE WALL and the adjacent CARGO LINE", (S6_1_1,),
-                          EA, Count(1), NS, NS, part_of=(FIELD,))
+                          EA, Count(1), NS, NS, part_of=(FIELD,), term=Blank.NOT_STATED)
 TERMINAL_RING = thing("thing.terminal-cargo-ring", "CARGO RING in front of the TERMINAL", (S5_2, S6_1_1),
-                      ThingKind.MARKING, EA, Count(1), part_of=(FIELD,))
+                      ThingKind.MARKING, EA, Count(1), part_of=(FIELD,), term=Blank.NOT_STATED)
 HUB_RINGS = thing("thing.hub-cargo-rings", "CARGO RINGS around the HUB", (S5_2, S6_1_1), ThingKind.MARKING, SH,
-                  Count(12), part_of=(FIELD,))
+                  Count(12), part_of=(FIELD,), term=Blank.NOT_STATED)
 # READING: 5.2 "12 rings are placed around the HUB, and 1 ring is in front of each TERMINAL": the two sets of the 14
 # CARGO RINGS get their own Things because 6.1.1 stages different CARGO on each (the ring in front of a TERMINAL is the
 # alliance's whose TERMINAL it is).
@@ -1615,12 +1646,15 @@ STILL_IN = [state(f"ach.still-in-start-tarmac-{k}", f"BUMPERS still partly in TA
             for k, s, z in zip((1, 2), STARTED_IN, TARMACS)]
 TAXI = state("ach.taxi", "TAXI", (T6_1, GL_TAXI), Actor.ROBOT,
              conditions=tuple(in_state(A, s, False) for s in STILL_IN))
+# READING (amended): credit_event REACHED: TAXI is earned once the BUMPERS have left the TARMAC "at any point during
+# AUTO" (Table 6-1). term: the glossary's TAXI, the row's own cell of Table 6-1.
 TAXI_AWARD = Award(id="award.taxi", label="TAXI", sources=(T6_1, S6_4), achievement=TAXI, value=Points(2),
-                   during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=NA, any_moment=True), levels=BOTH)
+                   during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=NA, any_moment=True), levels=BOTH,
+                      term="TAXI", credit_event=CreditEvent.REACHED)
 
 # ---- CARGO scored: each ALLIANCE color CARGO (Copy OWN) through a HUB's top opening and the sensor array
 SENSOR_ARRAY = thing("thing.hub-sensor-array", "sensor array", (S6_4_1,), ThingKind.SENSING_TARGET, SH, NS,
-                     part_of=(HUB,))
+                     part_of=(HUB,), term=Blank.NOT_STATED)
 SCORED_LOWER, SCORED_UPPER = SCORED = [
     state(f"ach.cargo-{k}-hub", f"ALLIANCE color CARGO scored in the {k.upper()} HUB", (T6_1, S6_4_1), Actor.ALLIANCE,
           nature=Nature.EVENT, judged=Judge.FIELD_SYSTEM, involves=(own(CARGO), opening, SENSOR_ARRAY))
@@ -1629,14 +1663,19 @@ SCORED_LOWER, SCORED_UPPER = SCORED = [
 # array": an alliance EVENT of its own-color CARGO (Copy OWN) through that opening and the array, judged by the field
 # system. "Points ... assigned based on when the CARGO passed through the sensor array" is the match log's credit: each
 # occurrence is listed under the period it passed the array in.
+# READING (amended): term: the row's own cell of Table 6-1 ("each ALLIANCE color CARGO scored in the LOWER HUB"; CARGO
+# spans both rows). credit_event SENSED: "assigned based on when the CARGO passed through the sensor array" (6.4.1).
 CARGO_AWARDS = {}
 for _k, _ach, (_auto, _tele) in (("lower", SCORED_LOWER, (2, 1)), ("upper", SCORED_UPPER, (4, 2))):
+    _term = f"each ALLIANCE color CARGO scored in the {_k.upper()} HUB"
     CARGO_AWARDS[(_k, "auto")] = Award(id=f"award.cargo-{_k}-auto", label=f"CARGO in the {_k.upper()} HUB, AUTO",
                                        sources=(T6_1, S6_4), achievement=_ach, value=Points(_auto), during=(AUTO,),
-                                       assessed=CountedUntil(until=Instant(20)), levels=BOTH)
+                                       assessed=CountedUntil(until=Instant(20)), levels=BOTH, term=_term,
+                                       credit_event=CreditEvent.SENSED)
     CARGO_AWARDS[(_k, "teleop")] = Award(id=f"award.cargo-{_k}-teleop", label=f"CARGO in the {_k.upper()} HUB, TELEOP",
                                          sources=(T6_1, S6_4), achievement=_ach, value=Points(_tele),
-                                         during=(TELEOP,), assessed=CountedUntil(until=Instant(160)), levels=BOTH)
+                                         during=(TELEOP,), assessed=CountedUntil(until=Instant(160)), levels=BOTH,
+                                         term=_term, credit_event=CreditEvent.SENSED)
 # READING: 6.4 A/B: CARGO scored up to 5 s after AUTO's 0 (until 20 s) and 10 s after TELEOP's (until 160 s) still
 # count: CountedUntil; the grace past TELEOP's start is settled by the log's credit (guide), not by the clock.
 QUINTET = Achievement(id="ach.quintet", label="QUINTET", sources=(T6_1, glossary("QUINTET")), actor=Actor.ALLIANCE,
@@ -1649,7 +1688,8 @@ CARGO_BONUS = Achievement(id="ach.cargo-bonus", label="CARGO BONUS", sources=(T6
                                                                     events=()),)))
 END_CHECK = CheckedAt(at=Instant(160), reached_by=NA)
 CARGO_BONUS_AWARD = Award(id="award.cargo-bonus", label="CARGO BONUS", sources=(T6_1, S6_4_1),
-                          achievement=CARGO_BONUS, value=RankingPoints(1), during=(), assessed=END_CHECK, levels=QUAL)
+                          achievement=CARGO_BONUS, value=RankingPoints(1), during=(), assessed=END_CHECK, levels=QUAL,
+                             term="CARGO BONUS", credit_event=Blank.NOT_APPLICABLE)
 
 # ---- HANGAR: the declared state "awarded per G208", the union (the only-contacting list), one case per RUNG
 G208_AWARDED = state("ach.awarded-hangar-per-g208", "awarded TRAVERSAL RUNG HANGAR points per G208", (S6_4_1, G208),
@@ -1677,22 +1717,28 @@ for _n, _r in enumerate(RUNGS):
 HANGAR_CHECK = CheckedAt(at=Instant(155), reached_by=NA)
 # READING: 6.4-C "5 seconds after the ARENA timer displays 0, or when all ROBOTS have come to rest ..., whichever
 # happens first": CheckedAt the latest moment, 155 s (explain CheckedAt).
+# READING (amended): term: the row's own cell of Table 6-1 (LOW RUNG ... TRAVERSAL RUNG; "HANGAR (per ROBOT)" spans
+# the four rows). credit_event CHECKED: "assessment of HANGAR points is made 5 seconds after the ARENA timer displays
+# 0" (6.4 C).
 HANGAR_AWARDS = [Award(id=f"award.{_a.id.split('.')[1]}", label=_a.label, sources=(T6_1, S6_4), achievement=_a,
-                       value=Points(_p), during=(TELEOP,), assessed=HANGAR_CHECK, levels=BOTH)
-                 for _a, _p in zip(HANGAR_LEVELS, (4, 6, 10, 15))]
+                       value=Points(_p), during=(TELEOP,), assessed=HANGAR_CHECK, levels=BOTH, term=_t,
+                       credit_event=CreditEvent.CHECKED)
+                 for _a, _p, _t in zip(HANGAR_LEVELS, (4, 6, 10, 15),
+                                       ("LOW RUNG", "MID RUNG", "HIGH RUNG", "TRAVERSAL RUNG"))]
 HANGAR_LOW_AWARD, HANGAR_MID_AWARD, HANGAR_HIGH_AWARD, HANGAR_TRAV_AWARD = HANGAR_AWARDS
 HANGAR_CAP = Cap(id="cap.hangar-single-rung", label="points for a single RUNG", sources=(S6_4_1,),
                  over=tuple(HANGAR_AWARDS), per=CapScope.EACH_ROBOT, most=Count(1))
 HANGAR_BONUS = Achievement(id="ach.hangar-bonus", label="HANGAR BONUS", sources=(T6_1, glossary("HANGAR BONUS")),
                            actor=Actor.ALLIANCE, test=PointsAtLeast(sums=tuple(HANGAR_AWARDS), at_least=Points(16)))
 HANGAR_BONUS_AWARD = Award(id="award.hangar-bonus", label="HANGAR BONUS", sources=(T6_1, S6_4_1), achievement=HANGAR_BONUS,
-                           value=RankingPoints(1), during=(), assessed=END_CHECK, levels=QUAL)
+                           value=RankingPoints(1), during=(), assessed=END_CHECK, levels=QUAL,
+                              term="HANGAR BONUS", credit_event=Blank.NOT_APPLICABLE)
 WIN = Achievement(id="ach.win", label="Win", sources=(T6_1,), actor=Actor.ALLIANCE, test=Result.WIN)
 TIE = Achievement(id="ach.tie", label="Tie", sources=(T6_1,), actor=Actor.ALLIANCE, test=Result.TIE)
 WIN_AWARD = Award(id="award.win", label="Win", sources=(T6_1,), achievement=WIN, value=RankingPoints(2), during=(),
-                  assessed=END_CHECK, levels=QUAL)
+                  assessed=END_CHECK, levels=QUAL, term="Win", credit_event=Blank.NOT_APPLICABLE)
 TIE_AWARD = Award(id="award.tie", label="Tie", sources=(T6_1,), achievement=TIE, value=RankingPoints(1), during=(),
-                  assessed=END_CHECK, levels=QUAL)
+                  assessed=END_CHECK, levels=QUAL, term="Tie", credit_event=Blank.NOT_APPLICABLE)
 RP_CAP = Cap(id="cap.ranking-points", label="up to 4 Ranking Points per Qualification MATCH", sources=(S6_4_1,),
              over=(CARGO_BONUS_AWARD, HANGAR_BONUS_AWARD, WIN_AWARD, TIE_AWARD), per=CapScope.EACH_ALLIANCE,
              most=RankingPoints(4))
@@ -1834,7 +1880,7 @@ def cost_words(key: str) -> tuple:
 
 
 S7 = (G101,)  # section 7 has no section sentence of its own
-ZONE_FIELD = zone("zone.field", "on the FIELD", (G105,), SH, Count(1), NS, NS)
+ZONE_FIELD = zone("zone.field", "on the FIELD", (G105,), SH, Count(1), NS, NS, term="FIELD")
 # READING: G105 "leave parts on the FIELD": the FIELD as a place (Causes.within takes a Zone).
 
 # ---- G101 Dangerous ROBOTS
@@ -1867,7 +1913,7 @@ CARGO_KEPT_IN_EXIT = state("ach.cargo-kept-in-lower-exit", "ROBOT preventing a C
                            (GL_CONTROL, G403), Actor.PIECE, involves=(CARGO,),
                            conditions=(in_zone(A, CARGO, ZoneTest.PARTLY_IN, zone_lower_exit := zone(
                                "zone.lower-exit", "LOWER EXIT tunnel", (GL_CONTROL, G302), SH, Count(4), NS, NS,
-                               part_of=(LOWER_EXIT,))),))
+                               part_of=(LOWER_EXIT,), term=Blank.NOT_STATED)),))
 CONTROL = state("ach.control", "CONTROL", (GL_CONTROL, G403), Actor.PIECE, involves=(CARGO,), conditions=(AnyOf(cases=(
     touches(A, CARGO, (ROBOT,), via=(any_copy(CARGO),), support=Support.ALL),
     in_state(A, CARGO_TRAVELS), in_state(A, CARGO_HELD_AGAINST), in_state(A, CARGO_KEPT_IN_EXIT))),))
@@ -1878,7 +1924,7 @@ CONTROL = state("ach.control", "CONTROL", (GL_CONTROL, G403), Actor.PIECE, invol
 # contact; D the CARGO in a LOWER EXIT's tunnel).
 G102_DEMAND_ROWS = dict(involves=(OUTSIDE_FIELD,), when=MATCH, costs=(tier(give(DISABLED)),))
 TERMINAL_SPACE = zone("zone.terminal-space", "inside the TERMINAL", (G102,), EA, Count(1), NS, NS,
-                      part_of=(OUTSIDE_FIELD,))
+                      part_of=(OUTSIDE_FIELD,), term=Blank.NOT_STATED)
 REQ_G102 = req("req.g102", "ROBOTS, stay on the FIELD during the MATCH", (G102,), ROBOT, Must.MUST_NOT,
                demands=(touches(A, ROBOT, (), excludes=(any_copy(TERMINAL_SPACE), any_copy(CHUTE)),
                                 via=(any_copy(CONTROL),), within=(OUTSIDE_FIELD,)),), **G102_DEMAND_ROWS)
@@ -2045,7 +2091,7 @@ ST += [
 
 # ---- G108 Not too high
 ABOVE_HIGH_RUNG = zone("zone.above-high-rung", "higher than the HIGH RUNG", (G108,), EA, Count(1), Unbounded.UNBOUNDED,
-                       NA)
+                       NA, term=Blank.NOT_STATED)
 ABOVE_HIGH_RUNG_DIM = dim("dim.above-high-rung", "from the top of the HIGH RUNG up", (G108,), ABOVE_HIGH_RUNG,
                           Measure.BOTTOM_ABOVE, Band(nominal=Length(0), least=NS, most=NS, exactness=Exactness.EXACT),
                           own(HIGH_RUNG))
@@ -2379,7 +2425,7 @@ ST += [
 
 # ---- 7.3 FIELD interaction
 CONSOLE = thing("thing.operator-console", "OPERATOR CONSOLE", (G301, R902, glossary("OPERATOR CONSOLE")),
-                ThingKind.TEAM_EQUIPMENT, ET, Count(1))
+                ThingKind.TEAM_EQUIPMENT, ET, Count(1), term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
 ARENA_ELEMENTS = thing("thing.arena-elements", "ARENA elements", (G301,), ThingKind.GROUPING, SH, NS,
                        members=(ARENA, CARGO))
 # READING: G301 "ARENA elements ... Items A-C exclude CARGO": CARGO counts as an ARENA element (5: the ARENA includes the
@@ -2959,7 +3005,7 @@ ST += [
 
 # H307 the OPERATOR CONSOLE in the team's DRIVER STATION
 DS_ZONE = zone("zone.driver-station", "DRIVER STATION (where the team operates its ROBOT)", (H307,), ET, Count(1), NS, NS,
-               part_of=(ALLIANCE_AREA,))
+               part_of=(ALLIANCE_AREA,), term=Blank.NOT_STATED)
 REQ_H307 = req("req.h307", "Plug in to/be in your DRIVER STATION", (H307,), CONSOLE, Must.MUST,
                demands=(in_zone(A, CONSOLE, ZoneTest.ENTIRELY_IN, own(DS_ZONE)),),
                when=(Stage.MATCH_START, AUTO, TELEOP),
@@ -3493,9 +3539,13 @@ BATTERY_LEG = part("thing.battery-cable-leg-excluded", "battery cable, per leg, 
                    part_of=(BATTERY,))
 BATTERY_LEG_LEN = dim("dim.battery-cable-leg", "no more than 12 in. of cable per leg", (R103,), BATTERY_LEG,
                       Measure.LENGTH, Band(nominal=NS, least=NS, most=Length(12, "in"), exactness=Exactness.EXACT))
+# READING (amended): roles: BATTERY on the battery with its half of the Anderson pair (what R103 B leaves out; the
+# bare thing.robot-battery plays none, one Thing per role) and LOCATION_TAG on the tag (R103 C); no defined term.
 BATTERY_ASSEMBLY = thing("thing.battery-assembly", "ROBOT battery and its half of the Anderson pair", (R103,),
-                         ThingKind.GROUPING, ER, NS, members=(BATTERY, ANDERSON_HALF, BATTERY_LEG))
-EVENT_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707))
+                         ThingKind.GROUPING, ER, NS, members=(BATTERY, ANDERSON_HALF, BATTERY_LEG),
+                         term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+EVENT_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707),
+                 term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 LIMIT_R103 = limit("limit.r103", "ROBOT weight limit", (R103,), ROBOT, Measure.MASS, most=Mass(125, "lb"),
                    per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, EVENT_TAG), when=INSP, judged=IJ)
 # READING: R103 "the basic ROBOT structure and all elements of all additional MECHANISMS that might be used in a single
@@ -5887,7 +5937,7 @@ FMS_LINKS = [part(f"thing.fms-link-{k}", lab, (R903,)) for k, lab in (
 CONSOLE_WIRELESS = part("thing.console-wireless", "wireless communication to, from, or within the OPERATOR CONSOLE",
                         (R905,))
 FIELD_WIRELESS = thing("thing.field-wireless-system", "the wireless system provided by the FIELD", (R905,), FIELD_KINDS, SH,
-                       Count(1), part_of=(ARENA,))
+                       Count(1), part_of=(ARENA,), term=Blank.NOT_STATED)
 R9_ROWS = [
     req("req.r901", "Use the specified Driver Station Software", (R901,), CONSOLE, Must.MUST,
         involves=(own(DS_SOFTWARE),), when=INSP, judged=IJ),
