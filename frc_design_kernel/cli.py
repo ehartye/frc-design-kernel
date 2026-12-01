@@ -212,6 +212,30 @@ def piece_geometry(args):
     return 1 if failed else 0
 
 
+def field_geometry(args):
+    from .measure import field_geometry as fields    # the CAD kernel is needed only from here on
+    out = Path(args.out)
+    for given, what in ((args.map, "map"), (args.cad, "CAD file")):
+        if out.resolve() == Path(given).resolve():
+            raise DesignError(str(out), f"is the {what} itself, so the record would be written over it", "Give --out another file")
+    print(f"Checking and reading {Path(args.cad).name}; a whole field can take a minute.")
+    record = fields.extract(args.cad, args.map, lambda done, of: print(f"{done} of {count(of, 'item')} extracted."))
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(fields.text(record) + "\n", encoding="utf-8", newline="\n")
+    except OSError as problem:
+        raise DesignError(str(out), f"the record cannot be written there ({problem.strerror or problem})",
+                          "Give --out as a file path in a folder you can write to") from None
+    kinds = [item["kind"] for item in record["items"]]
+    pieces = sum(len(item["pieces"]) if "pieces" in item else sum(len(c["pieces"]) for c in item.get("configurations", {}).values())
+                 for item in record["items"])
+    skipped = record["skipped"]
+    print(f'Extracted {count(len(kinds), "item")}: {count(kinds.count("shape"), "shape")} in {count(pieces, "piece")}, '
+          f'{count(kinds.count("point"), "point")} and {count(kinds.count("pose"), "pose")}. '
+          f'{count(len(skipped["parts"]), "part")} and {count(len(skipped["items"]), "item")} skipped; '
+          f'{count(record["unmappedParts"], "part")} named by no item. Wrote {out}.')
+
+
 def above_zero(text):
     """A finite number greater than 0, for the meshing flags; anything else is a usage error."""
     try:
@@ -283,6 +307,12 @@ def main(argv=None):
     geometry.add_argument("--linear-mm", type=above_zero, default=0.2, help="the mesh's linear deflection for the hull, in mm (default 0.2)")
     geometry.add_argument("--angular-rad", type=above_zero, default=0.3, help="the mesh's angular deflection for the hull, in radians (default 0.3)")
     geometry.set_defaults(run=piece_geometry)
+    fields = commands.add_parser("field-geometry", help="turn a field's CAD file into field items through its map: convex pieces with "
+                                 "height bands, points and poses")
+    fields.add_argument("--cad", required=True, help="the field's STEP file, as it comes out of its zip")
+    fields.add_argument("--map", required=True, help="the map from CAD parts to field items (cad.json)")
+    fields.add_argument("--out", required=True, help="the JSON file to write the record to")
+    fields.set_defaults(run=field_geometry)
     args = parser.parse_args(argv)
     if args.command == "try" and not (args.out or args.estimate):
         parser.error("try needs --out DIR, or --estimate")
