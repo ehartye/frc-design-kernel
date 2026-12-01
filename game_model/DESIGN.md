@@ -229,3 +229,5 @@ and who moved; the rows count).
 - **An unpaid line is noted, not refused**: a period no award pays may be an intended zero (a target that is off in
   that period), so `score` says so and pays 0. **A dispute or gap on a state** a paid achievement names withholds that
   award's totals in the bare call; the readings settle it.
+- **A ceiling in each copy is read per achievement**: once one award of an achievement is under such a ceiling,
+  every log line of that achievement names its copy, even in a period that award does not pay.

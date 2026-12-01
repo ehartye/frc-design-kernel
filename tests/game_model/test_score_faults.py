@@ -110,6 +110,25 @@ class PerCopyCeiling(unittest.TestCase):
         plain = [happened("ach.crate-in-cubby", "period.main", 2), happened("ach.crate-in-cubby", "period.main", 2)]
         self.assertEqual(score(self.open, log(plain, [])).alliances[BLUE].match_points, Points(20))  # control
 
+    def test_a_gap_on_a_capped_award_still_withholds(self):
+        """Catches the per-copy ceiling skipping the check that a gap touches an award it covers: with the ceiling
+        over an opening award and a main award, a gap on the main award must withhold its totals although the
+        ceiling was worked out from the opening award. Control: without the gap the same log scores."""
+        s = without_gaps()
+        x = s.get("src.x104")
+        opening = Award(id="award.crate-in-cubby-opening", label="crate in a cubby", sources=(x,),
+                        achievement=self.ach, value=Points(8), during=(s.get("period.opening"),),
+                        assessed=CountedUntil(until=Instant(20)), levels=(MatchLevel.QUALIFICATION, MatchLevel.PLAYOFF),
+                        credit_event=CreditEvent.ENTERED, term="CUBBY CRATE")
+        cap = Cap(id="cap.cubby", label="one per cubby", sources=(x,), over=(opening, self.award),
+                  per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=self.cubby)
+        both = plus(s, self.cubby, self.ach, opening, self.award, cap)
+        gap = Gap(id="gap.cubby", label="cubby points", sources=(x,), touches=(self.award,),
+                  missing="invented: a fact no row can hold")
+        line = log(self.lines((1, 1)), [])
+        self.assertEqual(score(both, line).alliances[BLUE].match_points, Points(5))  # control
+        self.assertEqual(score(plus(both, gap), line).alliances, {})
+
     def test_the_log_names_each_copy(self):
         """Catches a log a per-copy ceiling cannot be applied to: a line with no copy, a copy past the thing's
         copies, or a copy on a line no per-copy ceiling reads."""
@@ -133,6 +152,10 @@ class PerCopyCeiling(unittest.TestCase):
                 {"alliance": "BLUE", "happened": [{"achievement": "ach.crate-in-cubby", "period": "period.main",
                                                    "count": 1, "copy": 2}]}, {"alliance": "RED"}]}), encoding="utf-8")
             self.assertEqual(read_log(p).alliances[0].happened[0].copy, 2)
+            p.write_text(json.dumps({"level": "QUALIFICATION", "alliances": [
+                {"alliance": "BLUE", "happened": [{"achievement": "ach.crate-in-bin", "period": "period.main"}]},
+                {"alliance": "RED"}]}), encoding="utf-8")
+            self.assertIs(read_log(p).alliances[0].happened[0].copy, Blank.NOT_APPLICABLE)  # control: no copy
 
 
 if __name__ == "__main__":

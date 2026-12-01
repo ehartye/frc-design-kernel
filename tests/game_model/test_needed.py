@@ -53,6 +53,7 @@ class NeededFacts(unittest.TestCase):
         """Catches a new check that `checks` and the release refusal would not name."""
         for name in ("needed", "term", "one-form"):
             self.assertIn(name, CHECKS)
+        self.assertNotIn("needs", CHECKS)  # control: the listing is not of every word
 
     def test_missing_role_is_reported_and_refused(self):
         """Catches a forgotten part role (criterion 4): no Thing plays the perimeter and no NotStated row says the
@@ -149,6 +150,7 @@ class NeededFacts(unittest.TestCase):
         odd = NotStated(id="notstated.odd", label="odd", role=PartRole.BATTERY, measure=Measure.WIDTH,
                         stage=Stage.INSPECTION, reason="nothing asks for this")
         self.assertTrue(any("notstated.odd" == p.row for p in problems(plus(self.s, odd), "needed")))
+        self.assertEqual(problems(self.s, "needed"), [])  # control
 
 
 class Terms(unittest.TestCase):
@@ -207,6 +209,7 @@ class OneForm(unittest.TestCase):
         Control: the example's one bumpers."""
         second = part(self.s, "thing.more-bumpers", roles=(PartRole.BUMPERS,))
         self.assertIn("one-form", {p.check for p in validate(plus(self.s, second))})
+        self.assertNotIn("one-form", {p.check for p in validate(self.s)})  # control
 
     def test_the_robot_role_is_its_kind(self):
         """Catches the whole-robot role written on a row: the Thing of kind ROBOT plays it, so it is never listed

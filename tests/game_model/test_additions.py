@@ -84,6 +84,8 @@ class NewFields(unittest.TestCase):
         self.assertTrue(back.of_type(NotStated))
         self.assertEqual(back.get("thing.bumpers").roles, (PartRole.BUMPERS,))
         self.assertIsInstance(back.of_type(Game)[0].evidence_cutoff, date)
+        changed = swap(s, "thing.bumpers", roles=()).get("thing.bumpers")
+        self.assertNotEqual(changed, s.get("thing.bumpers"))  # control: the comparison sees a field
 
     def test_new_defaults_keep_old_rows_loading(self):
         """Catches a new field without a blank default, which would stop every season written before it from
@@ -113,6 +115,7 @@ class Explained(unittest.TestCase):
                            ("Cap.each_copy_of", "copy"), ("Happened.copy", "copy"), ("Thing.roles", "PartRole"),
                            ("Release.recut_from", "re-cut")):
             self.assertIn(word, run(["explain", name]), name)
+        self.assertIn("No type", run(["explain", "PartRoles"]))  # control
 
 
 if __name__ == "__main__":

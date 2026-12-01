@@ -41,7 +41,10 @@ class LineCeilings:
         units, each_copy = [], not isinstance(cap.each_copy_of, Blank)
         for aw in sorted(cap.over, key=lambda x: -x.value.si):
             if each_copy:
-                units += [(aw.id, r, c) for r, c in self._copy_units(a, aw)]
+                found = [(aw.id, r, c) for r, c in self._copy_units(a, aw)]
+                if found:
+                    self._touch(aw)  # a gap or open dispute on an award it pays still withholds it
+                units += found
                 continue
             got = self.capped.get((a, aw.id))
             got = self.instances(a, aw) if got is None else got
