@@ -253,6 +253,37 @@ class Families(unittest.TestCase):
         self.assertNotIn("robot", [t["term"] for t in field["things"]])  # control: robot-side things are not field
 
 
+class StatesAndUnsettled(unittest.TestCase):
+    def test_targets_of_a_state_come_from_its_conditions(self):
+        """Catches an award for a state (a climb, a leave, a chain) with no target: the state names its perch, zone
+        or slots in its conditions, not in `involves`. Control: an event's target still comes from `involves`."""
+        awards = answers(example())["scoring"]["awards"]
+        by_term = {a["term"]: a for a in awards if isinstance(a["term"], str)}
+        self.assertIn("perch", [t["term"] for t in by_term["on perch"]["targets"]])
+        self.assertIn("start zone", [t["term"] for t in by_term["left start zone"]["targets"]])
+        self.assertIn("slot", [t["term"] for t in by_term["chain"]["targets"]])
+        self.assertEqual(by_term["chain"]["pieces"], [{"term": "crate"}])
+        self.assertNotIn("posts", [t["term"] for t in by_term["on perch"]["targets"]])  # touching none of: no target
+        self.assertEqual([t["term"] for t in by_term["full bin"]["targets"]], [])  # control: a threshold has none
+
+    def test_gaps_and_open_disputes_are_marked(self):
+        """Catches a fact a Gap or an unresolved Dispute touches answered as if settled: the example's perch award
+        (a Gap: points that grow with height) and a disputed mass limit are marked. Control: an award no gap
+        touches is not."""
+        s = example()
+        awards = answers(s)["scoring"]["awards"]
+        perch = next(a for a in awards if a["term"] == "on perch")
+        self.assertEqual(perch["unsettled"], ["GAP"])
+        self.assertTrue(all("unsettled" not in a for a in awards if a["term"] == "crate in bin"))
+        mass = s.get("limit.mass")
+        disputed = Dispute(id="dispute.mass", label="mass", sources=(s.get("src.x110"), s.get("src.x118")),
+                           about=mass, field_name="most", followed=s.get("src.x110"), overruled=s.get("src.x118"),
+                           overruled_says="55 kg", treatment=Treatment.UNRESOLVED, overruled_value=Mass(55))
+        entry_ = answers(plus(s, disputed))["limits"]["mass"][0]
+        self.assertEqual(entry_["unsettled"], ["DISPUTE"])
+        self.assertNotIn("unsettled", answers(s)["limits"]["mass"][0])  # control
+
+
 class BlindForm(unittest.TestCase):
     def test_no_row_ids_outside_trace(self):
         """Catches a row id in the compared body: a reader of the manual alone cannot know ids. Control: the trace
