@@ -169,9 +169,12 @@ S11_2_1 = section("11.2.1", 110, "Per Section 6.5 Rule Violations, YELLOW CARDS 
                   "their entire ALLIANCE. If 2 YELLOW CARDS are accrued by an ALLIANCE, the entire ALLIANCE is issued "
                   "a RED CARD. A RED CARD results in DISQUALIFICATION and the ALLIANCE loses the MATCH.")
 
+# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
+# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
+# keeps its digest only). The date it was presented is not an issue date.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, GL_MATCH), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(150),
-            momentary_under=Duration(3), continuous_over=Duration(10))
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
 # READING: 6 "an ALLIANCE is a cooperative of up to 4 ... teams": teams_per_alliance 4; 3 ROBOTS play (6.1.2 places
 # DRIVER STATION 1-3 robots; the LINEUP glossary entry names 3 teams).
 # READING: 6.2/6.3/Table 5-1: AUTO 0:15 then TELEOP 2:15; no pause between them is stated: match end 150 s.

@@ -176,9 +176,12 @@ GLO = _Glossary()
 # 20-23 (no control), TELEOP 23-163. The timer values of Table 6-2 count down within each period.
 # READING: teams_per_alliance is 4 ("an ALLIANCE is a cooperative of up to 4 FIRST Robotics Competition teams");
 # 3 robots per alliance play ("LINEUP: the 3 teams participating in the MATCH", 3 DRIVER STATIONS per ALLIANCE WALL).
+# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
+# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
+# keeps its digest only). The date it was presented is not an issue date.
 GAME = Game(id="game", label="REBUILT MATCH", sources=(SEC["6"], SEC["6.1"], SEC["6.4"], SEC["6.8"], GLO["LINEUP"]),
             alliances=Count(2), robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(163),
-            momentary_under=Duration(3), continuous_over=Duration(10))
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
 P_AUTO = Period(id="period.auto", label="AUTO", sources=(SEC["6.4"], TAB["Table 6-2"]), kind=PeriodKind.PHASE,
                 start=Instant(0), end=Instant(20), control=Control.AUTONOMOUS)
 P_DELAY = Period(id="period.auto-teleop-delay", label="3-second delay between AUTO and TELEOP", sources=(SEC["6.4"],),

@@ -210,9 +210,12 @@ S64 = section("6.4", 46, "The first phase of each MATCH is 15 seconds long and c
 S68 = section("6.8", 55, "MOMENTARY describes durations that are fewer than approximately 3 seconds. ... CONTINUOUS describes durations that are more than approximately 10 seconds. ... REPEATED describes actions that happen more than once within a MATCH.")
 S62 = section("6.2", 41, "A DRIVE TEAM is a set of up to 5 people from the same FIRST Robotics Competition team responsible for team performance for a specific MATCH.")
 
+# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
+# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
+# keeps its digest only). The date it was presented is not an issue date.
 GAME = Game(id="game", label="MATCH", sources=(S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(3), match_end=Instant(153), momentary_under=Duration(3),
-            continuous_over=Duration(10))
+            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
 # READING: 6.4 a 3-second delay between AUTO and TELEOP: a PHASE with no control; the match clock counts it, so
 # TELEOP runs 18-153 s and the MATCH ends at 153 s (2:30 of play plus the delay).
 AUTO = Period(id="period.auto", label="AUTO", sources=(S64,), kind=PeriodKind.PHASE, start=Instant(0), end=Instant(15),

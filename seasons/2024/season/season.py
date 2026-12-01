@@ -324,9 +324,12 @@ T6_5 = table_source("Table 6-5", "Violation examples")
 S6_5_6 = section("6.5.6", "Point Values", "Point values for tasks in CRESCENDO", "*For District Championship")
 
 # ============================================================================ Pass 4: clock and penalties
+# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
+# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
+# keeps its digest only). The date it was presented is not an issue date.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_1, S6_4, S6_8), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(4), match_end=Instant(153), momentary_under=Duration(3),
-            continuous_over=Duration(10))
+            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
 # READING: 6.1 "the 2-minute and 30-second MATCH" is AUTO 15 s + TELEOP 2:15; 6.4's 3-second delay between them is a
 # phase with no control, so the clock (counting every pause) ends at 153 s. Robots per alliance 3 (6.3.3 lists 3
 # DRIVER STATIONS per alliance; 6.3.4 "6 NOTES may be preloaded in ROBOTS, 1 per ROBOT"); teams per alliance 4 (6).

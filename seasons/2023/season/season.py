@@ -327,9 +327,12 @@ def tq(caption: str, n: int) -> str:
 # =====================================================================================================
 # Pass 4. Clock and penalties
 # =====================================================================================================
+# READING (amended): evidence_cutoff NOT_STATED: the rows were read from the manual alone (no update or
+# answer), which prints no issue date, and nothing recorded says which edition the PDF is (seasons/README.md
+# keeps its digest only). The date it was presented is not an issue date.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, S6_7, gloss("MATCH")), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(153),
-            momentary_under=Duration(3), continuous_over=Duration(10))
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
 # READING 6.2/6.3: AUTO is 15 s, then a 3 s delay "for scoring purposes" (no control), then TELEOP's 2:15; the
 # clock counts the delay, so TELEOP runs 18-153 s and ENDGAME (its final 30 s) 123-153 s.
 AUTO = Period(id="period.auto", label="AUTO", sources=(S6_2, T5_3, gloss("AUTO")), kind=PeriodKind.PHASE,
