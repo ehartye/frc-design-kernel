@@ -76,16 +76,13 @@ BOOK = Document(id="doc.book", label="Example rule book", kind=DocKind.MANUAL, v
 # A Source quotes its rule's exact words, here read from the rule book above (a real season loops over `quotes`).
 RULE_BOOK = {k: " ".join(t.split()) for k, t in re.findall(r"^  (X\d{3}) (.*?)(?=^  X\d{3} |\Z)", __doc__, re.S | re.M)}
 
-
 def rule(key: str, kind: SourceKind = SourceKind.NUMBERED_RULE) -> Source:
     return Source(id=f"src.{key.lower()}", label=f"rule {key}", key=key, kind=kind,
                   document=BOOK, page=1, quote=RULE_BOOK[key], coverage=Coverage.COVERED)
 
-
 (X101, X103, X104, X105, X106, X107, X108, X109, X110, X111, X112, X113, X114, X115, X116, X117, X118, X119, X142,
  X143, X144, X145) = (rule(k) for k in sorted(set(RULE_BOOK) - {"X102"}))
 X102 = rule("X102", SourceKind.SECTION)
-
 
 # Whose copy: a row that exists once per owner (each alliance's, team's or robot's) is named through Copy in
 # every field that accepts one, seen from the one the row is about. A SHARED row is named bare.
@@ -96,7 +93,6 @@ def touches(who: Tested, part, things: tuple, excludes=(), via=(), within=(), to
             support=Support.CONTACT) -> Touches:
     return Touches(robot=who, part=part, things=things, excludes=excludes, via=via, within=within, touching=touching,
                    support=support)
-
 
 GAME = Game(id="game", label="match", sources=(X101,), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(3), match_end=Instant(120), momentary_under=Duration(3), continuous_over=Duration(10),
@@ -268,11 +264,9 @@ SURGED = Achievement(id="ach.surged-crate", label="crate in bin during a surge",
                                    involves=(any_copy(CRATE), own(BIN)),
                                    conditions=(InState(robot=Tested.ACTOR, state=SURGE, holds=True),)))
 
-
 def surge_size(ident: str, label: str, of: Achievement, measure: Measure, most, reference) -> Dimension:
     return Dimension(id=ident, label=label, sources=(X119,), of=of, measure=measure, reference=reference,
                      value=Band(nominal=most, least=Blank.NOT_STATED, most=most, exactness=Exactness.EXACT))
-
 
 SURGE_SIZES = (surge_size("dim.surge-time", "surge lasts 8 s", SURGE, Measure.DURATION, Duration(8), Blank.NOT_APPLICABLE),
                surge_size("dim.surge-crates", "or until 3 crates", SURGED, Measure.OCCURRENCES, Count(3), own(SURGE)),
@@ -300,15 +294,12 @@ VAULT_STORE = Store(id="store.vault", label="crates stored toward a surge", sour
 MINOR, MAJOR = (Penalty(id=f"pen.{n}", label=n, sources=(X108,), points_to_opponent=Points(p),
                         effect=PenaltyEffect.POINTS_TO_OPPONENT) for n, p in (("minor", 3), ("major", 7)))
 
-
 def give(penalty: Penalty) -> Sanction:
     return Sanction(penalty=penalty, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT)
-
 
 def tier(*effects, if_any=(), at=(), stated="", combine=Combine.REPLACE, choice=False) -> Tier:
     return Tier(when=tuple(at), applies_if=tuple(if_any), stated=stated, combine=combine, effects=tuple(effects),
                 officials_choose=choice)
-
 
 # "If the violation lets the robot reach its perch": a fact about the violation, so a typed alternative (Causes,
 # as a Requirement would demand it), not words. `cost --holds 2` says it held. Words (OTHER_STATED) only when no
@@ -353,12 +344,10 @@ START_POSITION = Requirement(id="req.start-position", label="start inside the st
                              when=(Stage.MATCH_START,), conditions=(), judged_by=Judge.OFFICIALS,
                              allowance=(), consequences=())
 
-
 def contact_rule(ident: str, label: str, penalty: Penalty, *extra_tiers, conditions=()) -> Requirement:
     return Requirement(id=ident, label=label, sources=(X113,), actor=ROBOT, must=Must.MUST_NOT, involves=(opponent(ROBOT),),
                        excludes=(), demands=(), when=(Stage.WHOLE_MATCH,), conditions=tuple(conditions),
                        judged_by=Judge.OFFICIALS, allowance=(), consequences=(tier(give(penalty)), *extra_tiers))
-
 
 # A state between two robots: the one it acts on is Tested.OTHER_ROBOT (contact, "apart from each other", "either has
 # moved"). Begun by a pin by contact (begun_by), it runs, touching or not. "Pauses while either has moved" (resumes
@@ -380,13 +369,11 @@ PINNING = Achievement(id="ach.pin", label="pin", sources=(X113,), actor=Actor.RO
                   ends_after=Duration(4)),),
     ended_by=(InState(robot=Tested.ACTOR, state=ThisState(side=Side.OPPONENT), holds=True),)))
 
-
 def pin_limit(ident: str, label: str, measure: Measure, least, most) -> Limit:
     return Limit(id=ident, label=label, sources=(X113,), subject=PINNING, measure=measure, basis=Basis.MEASURED,
                  per=(Per.EACH_ITEM,), least=least, most=most, edges=Edges.ALLOWED, or_meets=(), reference=Blank.NOT_APPLICABLE,
                  excludes=(), when=(OPENING, MAIN), conditions=(), judged_by=Judge.OFFICIALS,
                  allowance=(), consequences=(tier(give(MINOR)),))
-
 
 PIN_TIME = pin_limit("limit.pin-time", "pin at most 5 s", Measure.DURATION, Unbounded.UNBOUNDED, Duration(5))
 PIN_WAIT = pin_limit("limit.pin-wait", "wait 3 s before pinning again", Measure.TIME_BETWEEN, Duration(3), Unbounded.UNBOUNDED)
