@@ -34,6 +34,11 @@ a rule number cannot tell them apart.
   rows, as printed. A cell that runs on into its criterion ("BONUS - at least 4 ...") is cut before the dash; a
   footnote mark is dropped. Awards split from one row by period or by case share the term: their credit periods
   tell them apart.
+- An Achievement an award pays takes the capitalised term the manual defines for that state or act, as printed
+  (a glossary term; a level name a section prints). Failing that, when it is the only Achievement its scoring
+  row's awards pay, it takes that row's own cell, as its Awards do. Cases of one state that share a row (the
+  same act for the alliance that led and for the other) are Blank.NOT_STATED: the row's name belongs to the
+  Awards.
 - Write the rule you used in one reading line near the Document row, and a reading line at each row where you
   chose (a Zone sharing a Thing's term, a level name printed only in a table).
 

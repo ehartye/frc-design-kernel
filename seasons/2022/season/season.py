@@ -344,8 +344,8 @@ def dim(ident, label, srcs, of, measure, value, reference=NA) -> Dimension:
 
 
 def state(ident, label, srcs, actor, *, involves=(), conditions=(), judged=Judge.OFFICIALS, nature=Nature.STATE,
-          **kw) -> Achievement:
-    return Achievement(id=ident, label=label, sources=tuple(srcs), actor=actor,
+          term=Blank.NOT_ENTERED, **kw) -> Achievement:
+    return Achievement(id=ident, label=label, sources=tuple(srcs), actor=actor, term=term,
                        test=Observed(nature=nature, judged_by=judged, involves=tuple(involves),
                                      conditions=tuple(conditions), **kw))
 
@@ -1648,7 +1648,7 @@ STILL_IN = [state(f"ach.still-in-start-tarmac-{k}", f"BUMPERS still partly in TA
                   conditions=(in_state(A, s), in_zone(A, BUMPERS, ZoneTest.PARTLY_IN, own(z))))
             for k, s, z in zip((1, 2), STARTED_IN, TARMACS)]
 TAXI = state("ach.taxi", "TAXI", (T6_1, GL_TAXI), Actor.ROBOT,
-             conditions=tuple(in_state(A, s, False) for s in STILL_IN))
+             conditions=tuple(in_state(A, s, False) for s in STILL_IN), term="TAXI")
 # READING (amended): credit_event REACHED: TAXI is earned once the BUMPERS have left the TARMAC "at any point during
 # AUTO" (Table 6-1). term: the glossary's TAXI, the row's own cell of Table 6-1.
 TAXI_AWARD = Award(id="award.taxi", label="TAXI", sources=(T6_1, S6_4), achievement=TAXI, value=Points(2),
@@ -1660,7 +1660,8 @@ SENSOR_ARRAY = thing("thing.hub-sensor-array", "sensor array", (S6_4_1,), ThingK
                      part_of=(HUB,), term=Blank.NOT_STATED)
 SCORED_LOWER, SCORED_UPPER = SCORED = [
     state(f"ach.cargo-{k}-hub", f"ALLIANCE color CARGO scored in the {k.upper()} HUB", (T6_1, S6_4_1), Actor.ALLIANCE,
-          nature=Nature.EVENT, judged=Judge.FIELD_SYSTEM, involves=(own(CARGO), opening, SENSOR_ARRAY))
+          nature=Nature.EVENT, judged=Judge.FIELD_SYSTEM, involves=(own(CARGO), opening, SENSOR_ARRAY),
+          term=f"each ALLIANCE color CARGO scored in the {k.upper()} HUB")
     for k, opening in (("lower", LOWER_HUB_OPENING), ("upper", UPPER_HUB_OPENING))]
 # READING: 6.4.1 a CARGO "is scored ... if it passes through the top horizontal opening ... and passes through the sensor
 # array": an alliance EVENT of its own-color CARGO (Copy OWN) through that opening and the array, judged by the field
@@ -1688,7 +1689,7 @@ CARGO_BONUS = Achievement(id="ach.cargo-bonus", label="CARGO BONUS", sources=(T6
                           actor=Actor.ALLIANCE,
                           test=CountAtLeast(counts=(SCORED_LOWER, SCORED_UPPER), at_least=Count(20), whose=Whose.OWN,
                                             instead=(OtherThreshold(at_least=Count(18), if_reached=(QUINTET,),
-                                                                    events=()),)))
+                                                                    events=()),)), term="CARGO BONUS")
 END_CHECK = CheckedAt(at=Instant(160), reached_by=NA)
 CARGO_BONUS_AWARD = Award(id="award.cargo-bonus", label="CARGO BONUS", sources=(T6_1, S6_4_1),
                           achievement=CARGO_BONUS, value=RankingPoints(1), during=(), assessed=END_CHECK, levels=QUAL,
@@ -1712,6 +1713,7 @@ HANGAR_Q = state("ach.hangar", "qualified for HANGAR points", (S6_4_1,), Actor.R
 HANGAR_LEVELS = []
 for _n, _r in enumerate(RUNGS):
     HANGAR_LEVELS.append(state(f"ach.hangar-{_r.id.split('.')[1]}", f"HANGAR, {_r.label}", (S6_4_1, T6_1), Actor.ROBOT,
+                               term=_r.label,
                                conditions=(in_state(A, HANGAR_Q), touches(A, ROBOT, (own(_r),)),
                                            *((touches(A, ROBOT, tuple(own(x) for x in RUNGS[:_n]), touching=False),)
                                              if _n else ()))))
@@ -1732,12 +1734,13 @@ HANGAR_LOW_AWARD, HANGAR_MID_AWARD, HANGAR_HIGH_AWARD, HANGAR_TRAV_AWARD = HANGA
 HANGAR_CAP = Cap(id="cap.hangar-single-rung", label="points for a single RUNG", sources=(S6_4_1,),
                  over=tuple(HANGAR_AWARDS), per=CapScope.EACH_ROBOT, most=Count(1))
 HANGAR_BONUS = Achievement(id="ach.hangar-bonus", label="HANGAR BONUS", sources=(T6_1, glossary("HANGAR BONUS")),
-                           actor=Actor.ALLIANCE, test=PointsAtLeast(sums=tuple(HANGAR_AWARDS), at_least=Points(16)))
+                           actor=Actor.ALLIANCE, test=PointsAtLeast(sums=tuple(HANGAR_AWARDS), at_least=Points(16)),
+                              term="HANGAR BONUS")
 HANGAR_BONUS_AWARD = Award(id="award.hangar-bonus", label="HANGAR BONUS", sources=(T6_1, S6_4_1), achievement=HANGAR_BONUS,
                            value=RankingPoints(1), during=(), assessed=END_CHECK, levels=QUAL,
                               term="HANGAR BONUS", credit_event=Blank.NOT_APPLICABLE)
-WIN = Achievement(id="ach.win", label="Win", sources=(T6_1,), actor=Actor.ALLIANCE, test=Result.WIN)
-TIE = Achievement(id="ach.tie", label="Tie", sources=(T6_1,), actor=Actor.ALLIANCE, test=Result.TIE)
+WIN = Achievement(id="ach.win", label="Win", sources=(T6_1,), actor=Actor.ALLIANCE, test=Result.WIN, term="Win")
+TIE = Achievement(id="ach.tie", label="Tie", sources=(T6_1,), actor=Actor.ALLIANCE, test=Result.TIE, term="Tie")
 WIN_AWARD = Award(id="award.win", label="Win", sources=(T6_1,), achievement=WIN, value=RankingPoints(2), during=(),
                   assessed=END_CHECK, levels=QUAL, term="Win", credit_event=Blank.NOT_APPLICABLE)
 TIE_AWARD = Award(id="award.tie", label="Tie", sources=(T6_1,), achievement=TIE, value=RankingPoints(1), during=(),

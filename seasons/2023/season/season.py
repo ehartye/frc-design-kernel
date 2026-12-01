@@ -157,8 +157,8 @@ def zone(ident, label, sources, belongs, copies, top, tape, part_of=(), form=Zon
 
 
 def state(ident, label, sources, actor, *conditions, involves=(), judge=Judge.OFFICIALS, nature=Nature.STATE,
-          **kw) -> Achievement:
-    return Achievement(id=ident, label=label, sources=tuple(sources), actor=actor,
+          term=Blank.NOT_ENTERED, **kw) -> Achievement:
+    return Achievement(id=ident, label=label, sources=tuple(sources), actor=actor, term=term,
                        test=Observed(nature=nature, judged_by=judge, involves=tuple(involves),
                                      conditions=tuple(conditions), **kw))
 
@@ -1531,7 +1531,7 @@ ROW_STATES, ROW_AWARDS = {}, []
 for _i, (_node, _name, _a, _t) in enumerate(((NODE_BOTTOM, "bottom", 3, 2), (NODE_MIDDLE, "middle", 4, 3),
                                              (NODE_TOP, "top", 6, 5)), 2):
     _ach = state(f"ach.piece-{_name}-row", f"GAME PIECE scored on a {_name} ROW", (T6_2, S6_4_1), Actor.ALLIANCE,
-                 count(NODE_FILLED, (Per.EACH_ALLIANCE, _node), least=1))
+                 count(NODE_FILLED, (Per.EACH_ALLIANCE, _node), least=1), term=f"scored on a {_name} ROW")
     ROW_STATES[_name] = _ach
     # READING (amended): term: the row's own cell of Table 6-2 ("scored on a bottom ROW"; GAME PIECES spans the three
     # rows). credit_event REACHED: "If a GAME PIECE scored in AUTO gets removed from its NODE during TELEOP, the AUTO
@@ -1550,7 +1550,7 @@ for _i, (_node, _name, _a, _t) in enumerate(((NODE_BOTTOM, "bottom", 3, 2), (NOD
 S("st.6.4.1-2", "6.4.1", _p641["ALLIANCES earn points by scoring GAME PIECES"], "EARNS", "ach.piece-bottom-row", "earn",
   object=["thing.node:OWN", "thing.row"], rows=["ach.piece-bottom-row", "ach.piece-middle-row", "ach.piece-top-row"])
 LINK = state("ach.link", "LINK", (S6_4_1, gloss("LINK"), T6_2), Actor.ALLIANCE,
-             count(NODE_FILLED, (Per.EACH_ALLIANCE, ROWS), least=3, groups=Groups.RUNS))
+             count(NODE_FILLED, (Per.EACH_ALLIANCE, ROWS), least=3, groups=Groups.RUNS), term="LINK")
 # READING (amended): credit_event CHECKED for LINK and SUPERCHARGED NODE: counted from the GRIDS as they stand when
 # GAME PIECES are last assessed (6.4 D), whenever each piece was scored.
 LINK_AWARD = Award(id="award.link", label="LINK", sources=(T6_2, S6_4), achievement=LINK, value=Points(5), during=(TELEOP,),
@@ -1563,7 +1563,8 @@ S("st.link-1", "LINK", gquote("LINK"), "IS", "ach.link", "LINK", measure="COUNT"
 S("st.table-6-2-5", "Table 6-2", tq("Table 6-2", 5), "EARNS", "ach.link", "earn", number=num("5", "5", "match points"),
   when=["period.teleop"], rows=["award.link"])
 SUPERCHARGED = state("ach.supercharged-node", "SUPERCHARGED NODE", (S6_4_1, T6_2), Actor.ALLIANCE,
-                     count(SCORED, (Per.EACH_ALLIANCE, NODE), least=2), instate(GRIDS_COMPLETE))
+                     count(SCORED, (Per.EACH_ALLIANCE, NODE), least=2), instate(GRIDS_COMPLETE),
+                     term="SUPERCHARGED NODE")
 SUPERCHARGED_AWARD = Award(id="award.supercharged-node", label="SUPERCHARGED NODE", sources=(T6_2, S6_4),
                            achievement=SUPERCHARGED, value=Points(3), during=(TELEOP,), assessed=END_TELEOP,
                            levels=BOTH, term="SUPERCHARGED NODE", credit_event=CreditEvent.CHECKED)
@@ -1598,7 +1599,8 @@ COOPERTITION = Achievement(id="ach.coopertition-bonus", label="COOPERTITION BONU
 SUSTAINABILITY = Achievement(id="ach.sustainability-bonus", label="SUSTAINABILITY BONUS",
                              sources=(T6_2, gloss("SUSTAINABILITY BONUS")), actor=Actor.ALLIANCE, test=CountAtLeast(
                                  counts=(LINK_AWARD,), at_least=Count(6), whose=Whose.OWN,
-                                 instead=(OtherThreshold(at_least=Count(5), if_reached=(COOPERTITION,), events=()),)))
+                                 instead=(OtherThreshold(at_least=Count(5), if_reached=(COOPERTITION,), events=()),)),
+                                term="SUSTAINABILITY BONUS")
 SUSTAINABILITY_AWARD = Award(id="award.sustainability-bonus", label="SUSTAINABILITY BONUS", sources=(T6_2,),
                              achievement=SUSTAINABILITY, value=RankingPoints(1), during=(), assessed=END_TELEOP,
                              levels=QUAL, term="SUSTAINABILITY BONUS", credit_event=Blank.NOT_APPLICABLE)
@@ -1615,7 +1617,7 @@ S("st.coopertition-bonus-1", "COOPERTITION BONUS", gquote("COOPERTITION BONUS"),
 
 # ---- MOBILITY
 MOBILITY = state("ach.mobility", "MOBILITY", (T6_2, gloss("MOBILITY")), Actor.ROBOT,
-                 inzone(BUMPERS, ZoneTest.NOT_IN, own(COMMUNITY)))
+                 inzone(BUMPERS, ZoneTest.NOT_IN, own(COMMUNITY)), term="MOBILITY")
 # READING (amended): credit_event REACHED: MOBILITY is earned by leaving the COMMUNITY "at any point during AUTO".
 MOBILITY_AWARD = Award(id="award.mobility", label="MOBILITY", sources=(T6_2,), achievement=MOBILITY, value=Points(3),
                        during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=Blank.NOT_APPLICABLE,
@@ -1659,9 +1661,9 @@ CS_NOT_DOCKED = state("ach.contacting-cs-not-docked", "ALLIANCE ROBOT contacting
 ENGAGED = state("ach.engaged", "ENGAGED", (S6_4_2, gloss("ENGAGED")), Actor.ROBOT,
                 instate(own(CS_LEVEL)), count(CS_NOT_DOCKED, (Per.EACH_ALLIANCE,), most=0))
 DOCKED_ONLY = state("ach.docked-not-engaged", "DOCKED and not ENGAGED", (T6_2, S6_4_2), Actor.ROBOT,
-                    instate(DOCKED), instate(ENGAGED, False))
+                    instate(DOCKED), instate(ENGAGED, False), term="DOCKED and not ENGAGED")
 DOCKED_ENGAGED = state("ach.docked-and-engaged", "DOCKED and ENGAGED", (T6_2, S6_4_2), Actor.ROBOT,
-                       instate(DOCKED), instate(ENGAGED))
+                       instate(DOCKED), instate(ENGAGED), term="DOCKED and ENGAGED")
 # READING (amended): term: the row's own cell of Table 6-2 ("DOCKED and not ENGAGED", "DOCKED and ENGAGED").
 # credit_event CHECKED: CHARGE STATION scoring is assessed 3 seconds after 0 following AUTO and TELEOP (6.4 A, C).
 CS_AWARDS = [Award(id=i, label=lab, sources=(T6_2, S6_4), achievement=a, value=Points(v), during=(p,),
@@ -1702,7 +1704,7 @@ for _i, _aw, _lo, _hi in ((6, (0, 2), "6", "8"), (7, (1, 3), "10", "12")):
       rows=[CS_AWARDS[_aw[0]].achievement.id, CS_AWARDS[_aw[0]].id, CS_AWARDS[_aw[1]].id, "cap.charge-station-auto"],
       object=["cap.charge-station-teleop-robot"] if _i == 7 else [])
 PARK = state("ach.park", "PARK", (T6_2, gloss("PARK")), Actor.ROBOT,
-             inzone(BUMPERS, ZoneTest.ENTIRELY_IN, own(COMMUNITY)), instate(DOCKED, False))
+             inzone(BUMPERS, ZoneTest.ENTIRELY_IN, own(COMMUNITY)), instate(DOCKED, False), term="PARK")
 # READING (amended): credit_event CHECKED: PARKING is assessed 3 seconds after 0 following TELEOP (6.4 C).
 PARK_AWARD = Award(id="award.park", label="PARK", sources=(T6_2, S6_4), achievement=PARK, value=Points(2),
                    during=(TELEOP,), assessed=END_TELEOP, levels=BOTH, term="PARK", credit_event=CreditEvent.CHECKED)
@@ -1714,7 +1716,8 @@ S("st.park-1", "PARK", gquote("PARK"), "IS", "ach.park", "is PARK", holds="WHILE
   conditions=[("PLACE", "BUMPERS are completely contained within its COMMUNITY"),
               ("STATE", "does not meet the criteria for DOCKED")], rows=["ach.park"])
 ACTIVATION = Achievement(id="ach.activation-bonus", label="ACTIVATION BONUS", sources=(T6_2, gloss("ACTIVATION BONUS")),
-                         actor=Actor.ALLIANCE, test=PointsAtLeast(sums=tuple(CS_AWARDS), at_least=Points(26)))
+                         actor=Actor.ALLIANCE, test=PointsAtLeast(sums=tuple(CS_AWARDS), at_least=Points(26)),
+                            term="ACTIVATION BONUS")
 ACTIVATION_AWARD = Award(id="award.activation-bonus", label="ACTIVATION BONUS", sources=(T6_2,),
                          achievement=ACTIVATION, value=RankingPoints(1), during=(), assessed=END_TELEOP, levels=QUAL,
                             term="ACTIVATION BONUS", credit_event=Blank.NOT_APPLICABLE)
@@ -1723,8 +1726,8 @@ S("st.table-6-2-12", "Table 6-2", tq("Table 6-2", 12), "EARNS", "ach.activation-
   object=[a.id for a in CS_AWARDS])
 S("st.activation-bonus-1", "ACTIVATION BONUS", gquote("ACTIVATION BONUS"), "IS", "ach.activation-bonus", "at least",
   number=num("26", None, "match points"), rows=["ach.activation-bonus"])
-WIN = Achievement(id="ach.win", label="Win", sources=(T6_2,), actor=Actor.ALLIANCE, test=Result.WIN)
-TIE = Achievement(id="ach.tie", label="Tie", sources=(T6_2,), actor=Actor.ALLIANCE, test=Result.TIE)
+WIN = Achievement(id="ach.win", label="Win", sources=(T6_2,), actor=Actor.ALLIANCE, test=Result.WIN, term="Win")
+TIE = Achievement(id="ach.tie", label="Tie", sources=(T6_2,), actor=Actor.ALLIANCE, test=Result.TIE, term="Tie")
 RESULT_AWARDS = [Award(id=f"award.{a.label.lower()}", label=a.label, sources=(T6_2,), achievement=a,
                        value=RankingPoints(v), during=(), assessed=END_TELEOP, levels=QUAL, term=a.label,
                        credit_event=Blank.NOT_APPLICABLE)

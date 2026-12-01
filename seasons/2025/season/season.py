@@ -86,8 +86,9 @@ def ins(state, holds=True, who=A):
     return InState(robot=who, state=state, holds=holds)
 
 
-def state(id, label, sources, actor, *, involves=(), conditions=(), judged=Judge.OFFICIALS, nature=Nature.STATE, **kw):
-    return Achievement(id=id, label=label, sources=tuple(sources), actor=actor,
+def state(id, label, sources, actor, *, involves=(), conditions=(), judged=Judge.OFFICIALS, nature=Nature.STATE,
+          term=Blank.NOT_ENTERED, **kw):
+    return Achievement(id=id, label=label, sources=tuple(sources), actor=actor, term=term,
                        test=Observed(nature=nature, judged_by=judged, involves=tuple(involves),
                                      conditions=tuple(conditions), **kw))
 
@@ -868,9 +869,10 @@ CORAL_SCORED = {1: CORAL_L1, **CORAL_ON_BRANCH}
 BRANCH_HOLDING = {lv: state(f"ach.branch-l{lv}-holding-coral", f"L{lv} BRANCH holding a scored CORAL", (S651,),
                             Actor.ELEMENT, involves=(BRANCH[lv], CORAL_ON_BRANCH[lv])) for lv in (2, 3, 4)}
 SCORED = {1: state("ach.alliance-coral-l1", "CORAL scored in the trough (L1)", (S651, T62), Actor.ALLIANCE,
-                   involves=(CORAL_L1, own(TROUGH)))}
+                   involves=(CORAL_L1, own(TROUGH)), term="CORAL scored in trough (L1)")}
 for _lv in (2, 3, 4):
     SCORED[_lv] = state(f"ach.alliance-coral-l{_lv}", f"CORAL scored on L{_lv} BRANCH", (S651, T62), Actor.ALLIANCE,
+                        term=f"CORAL scored on L{_lv} BRANCH",
                         conditions=(Measured(subject=BRANCH_HOLDING[_lv], measure=Measure.COUNT, basis=Basis.MEASURED,
                                              per=(Per.EACH_ALLIANCE, BRANCH[_lv]), least=Count(1), most=UNB,
                                              edges=Edges.ALLOWED),))
@@ -881,9 +883,10 @@ ALGAE_IN_NET = state("ach.algae-scored-in-net", "ALGAE scored in a NET", (S651,)
                                  AnyOf(cases=(touch(A, ALGAE, (own(NET),)), touch(A, ALGAE, (ALGAE_TOUCHING_NET,)))),
                                  touch(A, ALGAE, (own(ROBOT),), touching=False)))
 NET_SCORED = state("ach.alliance-algae-net", "ALGAE scored in NET", (S651, T62), Actor.ALLIANCE,
-                   involves=(ALGAE_IN_NET, own(NET)))
+                   involves=(ALGAE_IN_NET, own(NET)), term="scored in NET")
 IN_PROCESSOR = state("ach.algae-in-processor", "ALGAE scored in PROCESSOR", (S651, T62), Actor.ALLIANCE,
-                     involves=(ALGAE, own(PROCESSOR)), judged=Judge.FIELD_SYSTEM, nature=Nature.EVENT)
+                     involves=(ALGAE, own(PROCESSOR)), judged=Judge.FIELD_SYSTEM, nature=Nature.EVENT,
+                     term="scored in PROCESSOR")
 S("st.6.5.1-1", "6.5.1", "A CORAL is scored in the trough (L1) of the REEF if it is not in contact with a ROBOT on that ALLIANCE, not scored on any other level of the REEF, and",
   "IS", "ach.coral-scored-l1", "scored in the trough", object=["thing.robot:OWN", "ach.coral-scored-l2", "ach.coral-scored-l3", "ach.coral-scored-l4"],
   conditions=[("CONTACT", "not in contact with a ROBOT on that ALLIANCE"), ("STATE", "not scored on any other level of the REEF"),
@@ -919,7 +922,7 @@ S("st.6.5.1-8", "6.5.1", "Figure 6-5 includes examples of CORAL on the REEF at t
 
 # -- 6.5.2 robots
 LEAVE = state("ach.leave", "LEAVE", (S652, T62), Actor.ROBOT,
-              conditions=(inzone(A, BUMPERS, ZoneTest.NOT_IN, own(START_LINE)),))
+              conditions=(inzone(A, BUMPERS, ZoneTest.NOT_IN, own(START_LINE)),), term="LEAVE")
 CAGE_SHALLOW, CAGE_DEEP = (state(f"ach.cage-{n}", f"CAGE set {n}", (S635, S541), Actor.ELEMENT, involves=(CAGE,),
                                  decided_at=Instant(0)) for n in ("shallow", "deep"))
 CAGE_DIMS = (dim("dim.cage-shallow-bottom", "bottom of a shallow CAGE", (S541,), CAGE_SHALLOW, Measure.BOTTOM_ABOVE,
@@ -951,10 +954,11 @@ ON_CAGE = state("ach.on-cage", "qualified for CAGE points", (S652,), Actor.ROBOT
     touch(A, ROBOT, (), excludes=(own(CAGE), CORAL, ALGAE, ThisState(side=Side.ANY), own(G428_VICTIM), opp(ROBOT)),
           touching=False)))
 ON_SHALLOW, ON_DEEP = (state(f"ach.on-{n}-cage", f"off-the-ground via {n} CAGE", (S652, T62), Actor.ROBOT,
+                             term=f"off-the-ground via {n} CAGE",
                              conditions=(ins(ON_CAGE), touch(A, ROBOT, (own(st),))))
                        for n, st in (("shallow", CAGE_SHALLOW), ("deep", CAGE_DEEP)))
 PARK = state("ach.park", "PARK in the BARGE ZONE", (S652, T62), Actor.ROBOT, conditions=(
-    inzone(A, BUMPERS, ZoneTest.PARTLY_IN, own(BARGE_ZONE)), ins(ON_CAGE, False)))
+    inzone(A, BUMPERS, ZoneTest.PARTLY_IN, own(BARGE_ZONE)), ins(ON_CAGE, False)), term="PARK")
 S("st.6.5.2-1", "6.5.2", "To qualify for LEAVE points, a ROBOT must move such that its BUMPERS no longer overlap its ROBOT STARTING LINE at the end of AUTO.",
   "IS", "ach.leave", "leave", object=["zone.robot-starting-line:OWN", "thing.bumpers"],
   conditions=[("PLACE", "its BUMPERS no longer overlap its ROBOT STARTING LINE"), ("TIME", "at the end of AUTO")],
@@ -1024,7 +1028,8 @@ AWARDS["deep"] = Award(id="award.deep-cage", label="off-the-ground via deep CAGE
 # READING: Table 6-2 a CORAL in the NET of AUTO points is held at the end (6.5: "assessed and updated throughout");
 # the AUTO credit needs the state by 18 s (reached_by), the check waits for 156 s because play can undo it.
 COOP = Achievement(id="ach.coopertition", label="Coopertition Bonus", sources=(T62, S653), actor=Actor.ALLIANCE,
-                   test=CountAtLeast(counts=(IN_PROCESSOR,), at_least=Count(2), whose=Whose.EACH_ALLIANCE))
+                   test=CountAtLeast(counts=(IN_PROCESSOR,), at_least=Count(2), whose=Whose.EACH_ALLIANCE),
+                      term="Coopertition Bonus")
 COOP_AWARD = Award(id="award.coopertition", label="Coopertition Point", sources=(T62, S653), achievement=COOP,
                    value=OtherCredit(1), during=(), assessed=END_HOLD, levels=QUAL,
                       term="Coopertition Bonus", credit_event=Blank.NOT_APPLICABLE)
@@ -1040,7 +1045,8 @@ AUTO_CORAL_1 = Achievement(id="ach.auto-coral-1", label="at least 1 CORAL scored
                            actor=Actor.ALLIANCE, test=CountAtLeast(counts=(CORAL_IN_AUTO,), at_least=Count(1),
                                                                   whose=Whose.OWN))
 AUTO_RP = Achievement(id="ach.auto-rp", label="AUTO RP", sources=(T62,), actor=Actor.ALLIANCE,
-                      test=CountAtLeast(counts=(ALL_LEFT, AUTO_CORAL_1), at_least=Count(2), whose=Whose.OWN))
+                      test=CountAtLeast(counts=(ALL_LEFT, AUTO_CORAL_1), at_least=Count(2), whose=Whose.OWN),
+                         term="AUTO RP")
 LEVEL_7 = Achievement(id="ach.coral-level-7", label="7 CORAL scored on a level", sources=(T62,), actor=Actor.ALLIANCE,
                       test=CountAtLeast(counts=tuple(SCORED[lv] for lv in (1, 2, 3, 4)), at_least=Count(7),
                                         whose=Whose.OWN, each=True, instead=(
@@ -1049,12 +1055,13 @@ CORAL_RP = Achievement(id="ach.coral-rp", label="CORAL RP", sources=(T62, S653),
                        test=CountAtLeast(counts=(LEVEL_7,), at_least=Count(4), whose=Whose.OWN, instead=(
                            OtherThreshold(at_least=Count(3), if_reached=(COOP,), events=()),
                            OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),
-                           OtherThreshold(at_least=NS, if_reached=(COOP,), events=CHAMPS))))
+                           OtherThreshold(at_least=NS, if_reached=(COOP,), events=CHAMPS))), term="CORAL RP")
 BARGE_RP = Achievement(id="ach.barge-rp", label="BARGE RP", sources=(T62,), actor=Actor.ALLIANCE,
                        test=PointsAtLeast(sums=(AWARDS["park"], AWARDS["shallow"], AWARDS["deep"]), at_least=Points(16),
-                                          instead=(OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)))
-WIN = Achievement(id="ach.win", label="Win", sources=(T62,), actor=Actor.ALLIANCE, test=Result.WIN)
-TIE = Achievement(id="ach.tie", label="Tie", sources=(T62,), actor=Actor.ALLIANCE, test=Result.TIE)
+                                          instead=(OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)),
+                          term="BARGE RP")
+WIN = Achievement(id="ach.win", label="Win", sources=(T62,), actor=Actor.ALLIANCE, test=Result.WIN, term="Win")
+TIE = Achievement(id="ach.tie", label="Tie", sources=(T62,), actor=Actor.ALLIANCE, test=Result.TIE, term="Tie")
 RP_AWARDS = {
     "auto-rp": Award(id="award.auto-rp", label="AUTO RP", sources=(T62,), achievement=AUTO_RP, value=RankingPoints(1),
                      during=(), assessed=CheckedAt(at=Instant(18), reached_by=NA), levels=QUAL,

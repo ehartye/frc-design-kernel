@@ -20,11 +20,12 @@ QUOTES = json.loads((HERE / "quotes.json").read_text(encoding="utf-8"))
 BLOCKS = blocks(MD)
 
 # READING: the manual prints no version mark and no issue date (it was "presented at the 2026 FIRST Robotics
-# Competition Kickoff on Saturday, January 10, 2026", which is not an issue date): version "", issued NOT_STATED.
+# Competition Kickoff on Saturday, January 10, 2026", which is not an issue date): issued NOT_STATED.
+# READING (amended): version "not printed" (the edition as printed; the manual prints none), as 2023's Document says.
 # READING (amended): location NOT_STATED: the manual prints no address of its own and the repository records none.
 # sha256: the digest of the PDF this season was read from, as seasons/README.md lists it.
 MANUAL = Document(id="doc.manual", label="2026 FIRST Robotics Competition Game Manual (REBUILT)", kind=DocKind.MANUAL,
-                  version="", issued=Blank.NOT_STATED, location=Blank.NOT_STATED,
+                  version="not printed", issued=Blank.NOT_STATED, location=Blank.NOT_STATED,
                   sha256="5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139")
 # READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (UPRIGHTS, BUMPER) when the row
 # is what the term names; a part or a space the manual names in ordinary words ("HUB top opening", "space above the
@@ -777,13 +778,15 @@ ACH_AUTO_LEADER = ach("ach.auto-fuel-leader", "ALLIANCE that scored more FUEL du
 # SHIFTS 1 and 3 for the other. FUEL scored in an inactive HUB earns nothing (no Award there).
 _fuel_inv = (FUEL, own(T_HUB_OPENING), own(T_HUB_SENSORS))
 ACH_FUEL = ach("ach.fuel-scored", "FUEL scored in its HUB", (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-4"]),
-               Actor.ALLIANCE, OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv))
+               Actor.ALLIANCE, OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv), term=Blank.NOT_STATED)
 ACH_FUEL_LED = ach("ach.fuel-scored-auto-leader", "FUEL scored in its HUB, ALLIANCE that led AUTO",
                    (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-3"], TAB["Table 6-4"]), Actor.ALLIANCE,
-                   OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv, conditions=(holds(ACH_AUTO_LEADER, True),)))
+                   OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv, conditions=(holds(ACH_AUTO_LEADER, True),)),
+                   term=Blank.NOT_STATED)
 ACH_FUEL_TRAILED = ach("ach.fuel-scored-not-auto-leader", "FUEL scored in its HUB, ALLIANCE that did not lead AUTO",
                        (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-3"], TAB["Table 6-4"]), Actor.ALLIANCE,
-                       OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv, conditions=(holds(ACH_AUTO_LEADER, False),)))
+                       OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv, conditions=(holds(ACH_AUTO_LEADER, False),)),
+                       term=Blank.NOT_STATED)
 
 
 def award(ident, label, sources, achievement, value, during, assessed, levels=BOTH_LEVELS, **kw) -> Award:
@@ -837,13 +840,15 @@ ACH_ON_TOWER = ach("ach.tower-climb", "contacting its TOWER as the TOWER points 
                                                       own(T_TOWER_SUPPORT), FUEL, anyc(T_ROBOT)), touching=False))))
 ACH_LEVEL1 = ach("ach.tower-level-1", "LEVEL 1", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
     nature=STATE, judged_by=OFF, conditions=(holds(ACH_ON_TOWER), touches(T_ROBOT, (T_CARPET, own(T_TOWER_BASE)),
-                                                                          touching=False))))
+                                                                          touching=False))), term="LEVEL 1")
 ACH_LEVEL2 = ach("ach.tower-level-2", "LEVEL 2", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
     nature=STATE, judged_by=OFF, conditions=(holds(ACH_ON_TOWER),
-                                             in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_LOW),)))))
+                                             in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_LOW),)))),
+                 term="LEVEL 2")
 ACH_LEVEL3 = ach("ach.tower-level-3", "LEVEL 3", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
     nature=STATE, judged_by=OFF, conditions=(holds(ACH_ON_TOWER),
-                                             in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_MID),)))))
+                                             in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_MID),)))),
+                 term="LEVEL 3")
 # READING: 6.5 C: AUTO TOWER points are assessed "after the ARENA timer displays 0:00 following AUTO" (20 s);
 # D: TELEOP TOWER points "3 seconds after the ARENA timer displays 0:00 following TELEOP, or when all ROBOTS have
 # come to rest ..., whichever happens first": CheckedAt the latest moment, 166 s.
@@ -875,12 +880,13 @@ _RP_SRC = (TAB["Table 6-4"], TAB["Table 6-5"])
 ACH_ENERGIZED = ach("ach.energized-rp", "ENERGIZED RP", _RP_SRC + (GLO["ENERGIZED RP"], GLO["BONUS RP"]), Actor.ALLIANCE, CountAtLeast(
     counts=FUEL_AWARDS, at_least=Count(100), whose=Whose.OWN, instead=(
         OtherThreshold(at_least=Count(240), if_reached=(), events=(EV_DCMP,)),
-        OtherThreshold(at_least=Count(360), if_reached=(), events=(EV_CMP,)))))
+        OtherThreshold(at_least=Count(360), if_reached=(), events=(EV_CMP,)))), term="ENERGIZED RP")
 ACH_SUPERCHARGED = ach("ach.supercharged-rp", "SUPERCHARGED RP", _RP_SRC + (GLO["SUPERCHARGED RP"], GLO["BONUS RP"]), Actor.ALLIANCE,
                        CountAtLeast(counts=FUEL_AWARDS, at_least=Count(360), whose=Whose.OWN, instead=(
-                           OtherThreshold(at_least=Count(500), if_reached=(), events=(EV_CMP,)),)))
+                           OtherThreshold(at_least=Count(500), if_reached=(), events=(EV_CMP,)),)),
+                       term="SUPERCHARGED RP")
 ACH_TRAVERSAL = ach("ach.traversal-rp", "TRAVERSAL RP", _RP_SRC + (GLO["TRAVERSAL RP"], GLO["BONUS RP"]), Actor.ALLIANCE,
-                    PointsAtLeast(sums=TOWER_AWARDS, at_least=Points(50)))
+                    PointsAtLeast(sums=TOWER_AWARDS, at_least=Points(50)), term="TRAVERSAL RP")
 AT_END = CheckedAt(at=Instant(166), reached_by=NA)
 AW_ENERGIZED = award("award.energized-rp", "ENERGIZED RP", _RP_SRC, ACH_ENERGIZED, RankingPoints(1), (), AT_END, QUAL,
                      term="ENERGIZED RP", credit_event=Blank.NOT_APPLICABLE)
@@ -888,8 +894,8 @@ AW_SUPERCHARGED = award("award.supercharged-rp", "SUPERCHARGED RP", _RP_SRC, ACH
                         QUAL, term="SUPERCHARGED RP", credit_event=Blank.NOT_APPLICABLE)
 AW_TRAVERSAL = award("award.traversal-rp", "TRAVERSAL RP", _RP_SRC, ACH_TRAVERSAL, RankingPoints(1), (), AT_END, QUAL,
                      term="TRAVERSAL RP", credit_event=Blank.NOT_APPLICABLE)
-ACH_WIN = ach("ach.win", "Win", (TAB["Table 6-4"],), Actor.ALLIANCE, Result.WIN)
-ACH_TIE = ach("ach.tie", "Tie", (TAB["Table 6-4"],), Actor.ALLIANCE, Result.TIE)
+ACH_WIN = ach("ach.win", "Win", (TAB["Table 6-4"],), Actor.ALLIANCE, Result.WIN, term="Win")
+ACH_TIE = ach("ach.tie", "Tie", (TAB["Table 6-4"],), Actor.ALLIANCE, Result.TIE, term="Tie")
 AW_WIN = award("award.win", "Win", (TAB["Table 6-4"],), ACH_WIN, RankingPoints(3), (), AT_END, QUAL,
                term="Win", credit_event=Blank.NOT_APPLICABLE)
 AW_TIE = award("award.tie", "Tie", (TAB["Table 6-4"],), ACH_TIE, RankingPoints(1), (), AT_END, QUAL,

@@ -752,15 +752,21 @@ NOTE = Piece(id="piece.note", label="NOTE", sources=(S5_7,), shape=Shape.RING, f
                 term="NOTE")
 HIGH_NOTE = Piece(id="piece.high-note", label="HIGH NOTE", sources=(S5_7,), shape=Shape.RING, firmness=Firmness.FLEXIBLE,
                   belongs=EA, term="HIGH NOTE")
-NOTE_INNER = thing("thing.note-inside", "NOTE inside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE,))
-NOTE_OUTER = thing("thing.note-outside", "NOTE outside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE,))
+# READING (amended): "A HIGH NOTE is the same size, shape, and material as a NOTE" (5.7): the NOTE's sizes are the
+# HIGH NOTE's too, written once. The edges the diameters are measured on are an edge of either kind (part_of both,
+# copy by copy), and the thickness is of the GAME PIECE ("a NOTE or a HIGH NOTE", glossary), a GROUPING of the two.
+# The weight is the NOTE's only: the HIGH NOTE's tape may change it.
+NOTE_INNER = thing("thing.note-inside", "NOTE inside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE))
+NOTE_OUTER = thing("thing.note-outside", "NOTE outside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE))
+NOTE_KINDS = thing("thing.game-piece", "NOTE or HIGH NOTE", (S5_7,), F.GROUPING, SH, Blank.NOT_APPLICABLE,
+                   members=(NOTE, HIGH_NOTE), term="GAME PIECE")
 GAME_PIECES = (NOTE, anyc(HIGH_NOTE))
 # READING: HIGH NOTES belong to each alliance: 3 are staged on each AMP and entered by that alliance's HUMAN PLAYER
 # (G430); NOTES are shared (any alliance may score any NOTE).
 NOTE_DIMS = (
     dim("dim.note-inside-diameter", "NOTE inside diameter", (S5_7,), NOTE_INNER, Measure.DIAMETER, band(inch(10))),
     dim("dim.note-outside-diameter", "NOTE outside diameter", (S5_7,), NOTE_OUTER, Measure.DIAMETER, band(ft(1, 2))),
-    dim("dim.note-thickness", "NOTE thickness", (S5_7,), NOTE, Measure.THICKNESS, band(inch(2))),
+    dim("dim.note-thickness", "NOTE thickness", (S5_7,), NOTE_KINDS, Measure.THICKNESS, band(inch(2))),
     dim("dim.note-mass", "NOTE weight", (S5_7,), NOTE, Measure.MASS,
         band(Mass(Fraction(83, 10), "oz"), Mass(Fraction(81, 10), "oz"), Mass(Fraction(85, 10), "oz"))))
 S("st.5.7-1", "5.7", qt("5.7", "A NOTE is an orange foam torus", "NOTES are available for purchase from AndyMark, am-4999."), "IS",
@@ -768,7 +774,7 @@ S("st.5.7-1", "5.7", qt("5.7", "A NOTE is an orange foam torus", "NOTES are avai
 S("st.5.7-2", "5.7", qt("5.7", "Generally, a NOTE that still appears to look approximately like a NOTE is considered a NOTE",
                         "Small chunks of a NOTE are not considered a NOTE."), "IS", NOTE, "is considered", rows=[NOTE])
 S("st.5.7-3", "5.7", qt("5.7", "A HIGH NOTE is the same size, shape, and material as a NOTE", "wrap around the circular cross-section."),
-  "IS", HIGH_NOTE, "is", rows=[HIGH_NOTE])
+  "IS", HIGH_NOTE, "is", rows=[HIGH_NOTE, NOTE_KINDS], object=[NOTE_INNER, NOTE_OUTER])
 
 G_ROBOT = gloss("ROBOT")
 ROBOT = thing("thing.robot", "ROBOT", (S8, G_ROBOT), F.ROBOT, EA, Count(3), term="ROBOT")
@@ -917,7 +923,7 @@ CONTACTED_B = ach("ach.contacted-in-violation-of-g424-b", "contacted by an oppon
 
 # 6.5.2: LEAVE, ONSTAGE, PARK, HARMONY; 6.5.4 SPOTLIGHT; 6.5.1 TRAP.
 LEAVE = ach("ach.leave", "LEAVE", (S6_5_2,), Actor.ROBOT,
-            obs(conditions=(inzone(BUMPERS, ZoneTest.NOT_IN, (own(START_ZONE),)),)))
+            obs(conditions=(inzone(BUMPERS, ZoneTest.NOT_IN, (own(START_ZONE),)),)), term="LEAVE")
 ON_CHAIN_OTHER = {}
 for _k, _ in POS:
     _others = tuple(own(x) for j, x in CHAIN.items() if j != _k) + tuple(own(x) for j, x in FACE.items() if j != _k)
@@ -938,7 +944,7 @@ ONSTAGE = ach("ach.onstage", "ONSTAGE", (S6_5_2, G_ONSTAGE), Actor.ROBOT, obs(co
 # by chain k (directly or through partner ROBOTS) and touching another position's chain or core face" holds False.
 # Item E "a single STAGE chain": at most 1 chain touched (COUNT of the contact state per ROBOT).
 PARK = ach("ach.park", "PARK", (S6_5_2, S6_5), Actor.ROBOT, obs(conditions=(
-    inzone(BUMPERS, ZoneTest.PARTLY_IN, (own(STAGE_ZONE),)), instate(ONSTAGE, False))))
+    inzone(BUMPERS, ZoneTest.PARTLY_IN, (own(STAGE_ZONE),)), instate(ONSTAGE, False))), term="PARK")
 HN_ON_MIC = ach("ach.high-note-on-microphone", "HIGH NOTE scored on a MICROPHONE (encircling it)", (S6_5_4, G408),
                 Actor.PIECE, obs(involves=(HIGH_NOTE,), conditions=(touches(HIGH_NOTE, (anyc(MICS),)),)))
 MIC_LIT = {k: ach(f"ach.microphone-{k}-spotlit", f"HIGH NOTE scored on the {k} MICROPHONE", (S6_5_4,), Actor.ELEMENT,
@@ -946,26 +952,30 @@ MIC_LIT = {k: ach(f"ach.microphone-{k}-spotlit", f"HIGH NOTE scored on the {k} M
 CHAIN_LIT = {k: ach(f"ach.chain-{k}-below-spotlit-microphone", f"{k} chain below a SPOTLIT MICROPHONE", (S6_5_4,),
                     Actor.ELEMENT, obs(involves=(CHAIN[k],), conditions=(instate(own(MIC_LIT[k])),))) for k, _ in POS}
 SPOTLIT = ach("ach.onstage-spotlit", "ONSTAGE (SPOTLIT)", (S6_5_4,), Actor.ROBOT, obs(conditions=(
-    instate(ONSTAGE), touches(ROBOT, tuple(own(c) for c in CHAIN_LIT.values()), via=(own(ROBOT),), support=Support.SOME))))
+    instate(ONSTAGE), touches(ROBOT, tuple(own(c) for c in CHAIN_LIT.values()), via=(own(ROBOT),), support=Support.SOME))),
+              term="ONSTAGE (SPOTLIT)")
 UNLIT = ach("ach.onstage-not-spotlit", "ONSTAGE (not SPOTLIT)", (S6_5_2, T6_2), Actor.ROBOT,
-            obs(conditions=(instate(ONSTAGE), instate(SPOTLIT, False))))
+            obs(conditions=(instate(ONSTAGE), instate(SPOTLIT, False))), term="ONSTAGE (not SPOTLIT)")
 ON_A_CHAIN = ach("ach.onstage-on-a-chain", "ONSTAGE via direct or transitive support from a chain", (S6_5_2,), Actor.ROBOT,
                  obs(conditions=(instate(ONSTAGE), touches(ROBOT, (own(CHAINS),), via=(own(ROBOT),), support=Support.SOME))))
 HARMONY = ach("ach.harmony", "HARMONY", (S6_5_2,), Actor.ALLIANCE, obs(conditions=(
-    measured(ON_A_CHAIN, Measure.COUNT, least=Count(2), per=(Per.EACH_ALLIANCE, CHAINS)),)))
+    measured(ON_A_CHAIN, Measure.COUNT, least=Count(2), per=(Per.EACH_ALLIANCE, CHAINS)),)), term="HARMONY")
 TRAP_HOLDING = ach("ach.trap-holding-note", "TRAP holding a scored NOTE", (S6_5_1, T6_2), Actor.ELEMENT,
                    obs(involves=(TRAP, NOTE)))
 NOTE_IN_TRAP = ach("ach.note-in-trap", "NOTE in TRAP", (S6_5_1, T6_2), Actor.ALLIANCE, obs(conditions=(
-    measured(TRAP_HOLDING, Measure.COUNT, least=Count(1), per=(Per.EACH_ALLIANCE, TRAP)),)))
+    measured(TRAP_HOLDING, Measure.COUNT, least=Count(1), per=(Per.EACH_ALLIANCE, TRAP)),)),
+                   term="NOTE in TRAP (max. 1/TRAP)")
 
 # 6.5.3 AMPLIFICATION, 6.5.1 NOTE scoring, 6.5.5 Coopertition.
 AMPLIFIED = ach("ach.amplified", "AMPLIFIED", (S6_5_3, gloss("AMPLIFIED")), Actor.ALLIANCE, obs(judge=Judge.FIELD_SYSTEM))
 AMP_NOTE = ach("ach.amp-note", "AMP NOTE", (S6_5_1, T6_2), Actor.ALLIANCE,
-               obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP))))
+               obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP))), term="AMP NOTE")
 SPK_PLAIN = ach("ach.speaker-note", "SPEAKER NOTE (not AMPLIFIED)", (S6_5_1, T6_2), Actor.ALLIANCE,
-                obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED, False),)))
+                obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED, False),)),
+                term="SPEAKER NOTE (not AMPLIFIED)")
 SPK_AMP = ach("ach.speaker-note-amplified", "SPEAKER NOTE (AMPLIFIED)", (S6_5_1, S6_5_3, T6_2), Actor.ALLIANCE,
-              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED),)))
+              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED),)),
+              term="SPEAKER NOTE (AMPLIFIED)")
 AMP_TIME = dim("dim.amplified-time", "AMPLIFIED for 10 seconds", (S6_5_3,), AMPLIFIED, Measure.DURATION,
                band(Duration(10), most=Duration(10)))
 AMP_SIZES = (AMP_TIME,
@@ -1030,7 +1040,7 @@ EV_RD = EventKind(id="event.regional-district", label="Regional & District level
 EV_DCMP = EventKind(id="event.district-championship", label="District Championship events", sources=(T6_2, S6_5_6))
 EV_CMP = EventKind(id="event.first-championship", label="FIRST Championship", sources=(T6_2, S6_5_6))
 COOP = ach("ach.coopertition-bonus", "Coopertition Bonus", (S6_5_5, T6_2), Actor.ALLIANCE,
-           CountAtLeast(counts=(COOP_PRESS,), at_least=Count(1), whose=Whose.EACH_ALLIANCE))
+           CountAtLeast(counts=(COOP_PRESS,), at_least=Count(1), whose=Whose.EACH_ALLIANCE), term="Coopertition Bonus")
 A_COOP = award("award.coopertition-bonus", "Coopertition Bonus", COOP, OtherCredit(1), (), STAGE_CHECK, QUAL,
                srcs=(T6_2, S6_5_5), term="Coopertition Bonus", credit_event=Blank.NOT_APPLICABLE)
 MELODY = ach("ach.melody", "MELODY", (T6_2, S6_5_5), Actor.ALLIANCE, CountAtLeast(
@@ -1039,7 +1049,7 @@ MELODY = ach("ach.melody", "MELODY", (T6_2, S6_5_5), Actor.ALLIANCE, CountAtLeas
         OtherThreshold(at_least=Count(21), if_reached=(), events=(EV_DCMP,)),
         OtherThreshold(at_least=Count(18), if_reached=(COOP,), events=(EV_DCMP,)),
         OtherThreshold(at_least=Count(25), if_reached=(), events=(EV_CMP,)),
-        OtherThreshold(at_least=Count(21), if_reached=(COOP,), events=(EV_CMP,)))))
+        OtherThreshold(at_least=Count(21), if_reached=(COOP,), events=(EV_CMP,)))), term="MELODY")
 A_MELODY = award("award.melody", "MELODY", MELODY, RankingPoints(1), (), STAGE_CHECK, QUAL,
                  term="MELODY", credit_event=Blank.NOT_APPLICABLE)
 STAGE10 = ach("ach.ensemble-stage-points", "at least 10 STAGE points", (T6_2, S6_5_6), Actor.ALLIANCE, PointsAtLeast(
@@ -1049,11 +1059,11 @@ TWO_ON = ach("ach.ensemble-onstage-robots", "at least 2 ONSTAGE ROBOTS", (T6_2, 
     counts=(A_ONSTAGE, A_SPOTLIT), at_least=Count(2), whose=Whose.OWN, instead=(
         OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)))
 ENSEMBLE = ach("ach.ensemble", "ENSEMBLE", (T6_2, gloss("ENSEMBLE")), Actor.ALLIANCE,
-               CountAtLeast(counts=(STAGE10, TWO_ON), at_least=Count(2), whose=Whose.OWN))
+               CountAtLeast(counts=(STAGE10, TWO_ON), at_least=Count(2), whose=Whose.OWN), term="ENSEMBLE")
 A_ENSEMBLE = award("award.ensemble", "ENSEMBLE", ENSEMBLE, RankingPoints(1), (), STAGE_CHECK, QUAL,
                    term="ENSEMBLE", credit_event=Blank.NOT_APPLICABLE)
-WIN = ach("ach.win", "Win", (T6_2,), Actor.ALLIANCE, Result.WIN)
-TIE = ach("ach.tie", "Tie", (T6_2,), Actor.ALLIANCE, Result.TIE)
+WIN = ach("ach.win", "Win", (T6_2,), Actor.ALLIANCE, Result.WIN, term="Win")
+TIE = ach("ach.tie", "Tie", (T6_2,), Actor.ALLIANCE, Result.TIE, term="Tie")
 A_WIN = award("award.win", "Win", WIN, RankingPoints(2), (), STAGE_CHECK, QUAL,
               term="Win", credit_event=Blank.NOT_APPLICABLE)
 A_TIE = award("award.tie", "Tie", TIE, RankingPoints(1), (), STAGE_CHECK, QUAL,
