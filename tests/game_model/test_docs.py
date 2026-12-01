@@ -75,12 +75,20 @@ class SelfDocumenting(unittest.TestCase):
         self.assertIn("Did you mean", explain_type("Lim"))
 
     def test_old_meanings_never_change(self):
+        """Catches a meaning whose text changed, an entry kept for a type, field or word the model no longer has,
+        and a live name with no entry: a meaning never changes, and it is removed only together with what it
+        describes (owner's rule). Controls: each of the three is caught."""
+        from game_model.explain import meaning_problems
         snapshot = json.loads((Path(__file__).resolve().parents[2] / "game_model" / "meanings.json")
                               .read_text(encoding="utf-8"))
-        self.assertEqual(changed_meanings(snapshot), [])
+        self.assertEqual(meaning_problems(snapshot), [])
         altered = dict(snapshot, **{"Limit.most": "something else"})
-        self.assertEqual(changed_meanings(altered), ["Limit.most"])  # control
-        self.assertEqual(set(snapshot) - set(all_meanings()), set())
+        self.assertEqual(meaning_problems(altered), ["changed: Limit.most"])  # control: a kept text changed
+        stale = dict(snapshot, **{"Gone.field": "a field the model no longer has"})
+        self.assertEqual(meaning_problems(stale), ["stale: Gone.field"])  # control: removed with its type
+        lacking = {k: v for k, v in snapshot.items() if k != "Limit.most"}
+        self.assertEqual(meaning_problems(lacking), ["missing: Limit.most"])  # control: a live name keeps its entry
+        self.assertEqual(changed_meanings(altered), ["Limit.most"])
 
     def test_cli_learning_commands(self):
         for argv in (["guide"], ["types"], ["explain", "Award.assessed"], ["checks"], ["example"], ["patterns"]):

@@ -118,6 +118,20 @@ class ReleasesGone(unittest.TestCase):
             importlib.import_module("game_model.release")
         self.assertIn("snapshot", commands())
 
+    def test_release_types_are_gone_with_their_meanings(self):
+        """Catches the release types (Release, Change, ChangeKind) kept, or their meanings kept without them: the
+        owner allowed a meaning's removal together with its type. Control: a live type keeps its meanings."""
+        import game_model
+        from game_model.explain import ALL_TYPES
+        meanings = json.loads((ROOT / "game_model" / "meanings.json").read_text(encoding="utf-8"))
+        for name in ("Release", "Change", "ChangeKind"):
+            self.assertNotIn(name, ALL_TYPES)
+            self.assertFalse(hasattr(game_model, name), name)
+            self.assertEqual([k for k in meanings if k == name or k.startswith(name + ".")], [], name)
+        with self.assertRaises(ModuleNotFoundError):
+            importlib.import_module("game_model.release_types")
+        self.assertIn("Limit.most", meanings)  # control
+
 
 class Packaging(unittest.TestCase):
     def test_seasons_ship_as_package_data(self):
