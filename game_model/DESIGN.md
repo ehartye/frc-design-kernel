@@ -189,16 +189,20 @@ never reads rows. Its form:
   with rows so named. Lists are in content order, so the order rows were written in never shows.
 - **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
   `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
+- **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about carries
+  `"unsettled": ["GAP"]` or `["DISPUTE"]` (the key is there only then); the gap's or dispute's words are in its
+  trace.
 - **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff); clock
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
   `when`, conditions and exclusions; `mass`: every mass limit on a part role with what it leaves out, by role;
   `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor
-  and kind, pieces, targets, credit periods, value, each_beyond, levels, credit event, threshold with its
+  and kind, pieces and targets (what it involves, the zones and things its conditions name, and the places of a
+  state it is built on), credit periods, value, each_beyond, levels, credit event, threshold with its
   alternatives by event; no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape,
   firmness and sizes; supplies with total, preload and what they are shares of; routes; stores; HOLDS
-  capacities); field (the field's depth and width, field things and zones with copies, form, tape and sizes, and
-  the rules placing a robot at the start).
+  capacities); field (the field's depth and width, field things, their groups and zones with copies, form, tape
+  and sizes, and the rules placing a robot in a zone at the start).
 
 `score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
 when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
