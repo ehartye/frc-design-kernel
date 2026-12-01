@@ -1,0 +1,169 @@
+"""`score` and `robot` as data (--json), robot claims that name part roles, and batch scoring of many logs in one
+process with the season and its dispute readings built once."""
+
+import json
+import tempfile
+import unittest
+from dataclasses import asdict
+from pathlib import Path
+from unittest import mock
+
+from game_model import *
+from game_model import batch
+from game_model.cli import Stop, run
+from game_model.score import MatchLog
+
+from .helpers import EXAMPLE, example, log, happened, main_match, penalty, plus, without_gaps
+
+
+def log_json(m: MatchLog) -> dict:
+    """A match log in its JSON form (`explain MatchLog`)."""
+    na = lambda v: None if isinstance(v, Blank) else v  # noqa: E731
+    return {"level": m.level.name, "events": list(m.events), "alliances": [
+        {"alliance": a.alliance.name,
+         "happened": [{"achievement": h.achievement, "period": na(h.period), "robot": na(h.robot), "count": h.count}
+                      for h in a.happened],
+         "penalties": [{"penalty": p.penalty, "robot": na(p.robot), "count": p.count} for p in a.penalties]}
+        for a in m.alliances]}
+
+
+def dispute(s: Season) -> Dispute:
+    """An open dispute on how the perch setting is judged (as in the scorer-fault tests)."""
+    a, b, state = s.get("src.x142"), s.get("src.x105"), s.get("ach.perch-set-high")
+    other = Observed(nature=Nature.STATE, judged_by=Judge.FIELD_SYSTEM, involves=state.test.involves)
+    return Dispute(id="dispute.setting", label="who sets it", sources=(a, b), about=state, field_name="test",
+                   followed=a, overruled=b, overruled_says="the field sets it", treatment=Treatment.UNRESOLVED,
+                   overruled_value=other)
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.folder = Path(self.dir.name)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def write(self, name: str, text: str) -> str:
+        path = self.folder / name
+        path.write_text(text, encoding="utf-8")
+        return str(path)
+
+    def season_file(self, season: Season) -> str:
+        """A snapshot of a changed example season, so the command line can read it."""
+        from game_model.snapshots import snapshot_text
+        return self.write("season.json", snapshot_text(season))
+
+
+class ScoreJson(Files):
+    def test_score_as_data(self):
+        """Catches `score --json` missing or lossy: totals as amounts per alliance, each line with its award's
+        term, the result, and the notes (an unpaid period's note among them). Control: the text form stays."""
+        season = self.season_file(without_gaps())
+        blue = list(main_match().alliances[0].happened) + [happened("ach.left-start", "period.main", robot=3)]
+        path = self.write("log.json", json.dumps(log_json(log(blue, list(main_match().alliances[1].happened),
+                                                             red_penalties=(penalty("pen.minor", robot=2),)))))
+        doc = json.loads(run(["score", season, path, "--json"]))
+        self.assertEqual(doc["format"], "game_model score")
+        result = doc["readings"][0]
+        self.assertIsNone(result["reading"])
+        blue_score = result["alliances"]["BLUE"]
+        self.assertEqual(blue_score["match_points"]["si"], 79)
+        self.assertEqual(blue_score["result"], "WIN")
+        self.assertTrue(any(x["term"] == "crate in bin" and x["amount"]["q"] == "Points" for x in blue_score["lines"]))
+        self.assertTrue(any("no award pays it" in n for n in blue_score["notes"]), blue_score["notes"])
+        self.assertIn("79 match points", run(["score", season, path]))  # control
+
+    def test_incomplete_is_data(self):
+        """Catches an incomplete score given as numbers: with the example's gap on perch points, the result names
+        the rows that cannot be scored and gives no alliance totals."""
+        path = self.write("log.json", json.dumps(log_json(main_match())))
+        result = json.loads(run(["score", "example", path, "--json"]))["readings"][0]
+        self.assertEqual(result["alliances"], {})
+        self.assertTrue(result["incomplete"])
+
+
+class Batch(Files):
+    def lines(self, *logs):
+        return self.write("logs.jsonl", "\n".join(json.dumps(log_json(m)) for m in logs) + "\n")
+
+    def test_every_line_is_scored(self):
+        """Catches a batch that scores only the first log, or stops at a bad line (criterion 6): three lines give
+        three results in order, the bad one an error naming its line. Control: one log file still gives one
+        document."""
+        bad = log_json(main_match())
+        bad["alliances"][0]["happened"][0]["achievement"] = "ach.no-such"
+        path = self.write("logs.jsonl", "\n".join(json.dumps(x) for x in (log_json(main_match()), bad,
+                                                                         log_json(main_match()))) + "\n")
+        out = [json.loads(x) for x in run(["score", self.season_file(without_gaps()), path, "--json"]).splitlines()]
+        self.assertEqual([x["line"] for x in out], [1, 2, 3])
+        self.assertIn("error", out[1])
+        self.assertEqual(out[0]["readings"][0]["alliances"]["BLUE"]["match_points"]["si"], 79)
+        self.assertEqual(out[0]["readings"], out[2]["readings"])
+        single = self.write("one.json", json.dumps(log_json(main_match())))
+        self.assertEqual(json.loads(run(["score", "example", single, "--json"]))["format"], "game_model score")
+
+    def test_readings_are_built_once(self):
+        """Catches a batch that rebuilds the dispute readings for every log (the cost the probe measured):
+        `readings` runs once for three logs, and each result carries both readings. Control: three one-log calls
+        build them three times."""
+        s = plus(without_gaps(), dispute(without_gaps()))
+        logs = [main_match()] * 3
+        real = batch.readings
+        with mock.patch.object(batch, "readings", side_effect=real) as built:
+            results = batch.score_logs(s, logs)
+        self.assertEqual(built.call_count, 1)
+        self.assertEqual([len(r["readings"]) for r in results], [2, 2, 2])
+        self.assertEqual(results[0]["disputed"], ["dispute.setting"])
+        with mock.patch.object(batch, "readings", side_effect=real) as built:
+            for m in logs:
+                batch.score_logs(s, [m])
+        self.assertEqual(built.call_count, 3)  # control
+
+    def test_python_function_matches_the_command(self):
+        """Catches the Python caller and the command line giving different results for the same logs."""
+        s = without_gaps()
+        path = self.lines(main_match(), main_match())
+        from_cli = [json.loads(x) for x in run(["score", self.season_file(s), path, "--json"]).splitlines()]
+        from_python = batch.score_logs(s, [main_match(), main_match()])
+        for i, (a, b) in enumerate(zip(from_cli, from_python), 1):
+            self.assertEqual(a, {"line": i, **json.loads(json.dumps(b))})
+
+    def test_text_batch(self):
+        """Catches the text form of a batch hiding which log a result is for."""
+        text = run(["score", self.season_file(without_gaps()), self.lines(main_match(), main_match())])
+        self.assertIn("log 2", text)
+
+
+class RobotJson(Files):
+    def claims(self, items):
+        return self.write("claims.json", json.dumps(items))
+
+    def test_robot_as_data(self):
+        """Catches `robot --json` missing: each rule's status and margin as an amount, and the needed fact each
+        rule answers. Control: the text form stays."""
+        path = self.claims([{"subject": "thing.robot", "measure": "HEIGHT", "value": ["1.35", "m"], "when": []}])
+        doc = json.loads(run(["robot", "example", path, "--json"]))
+        found = {f["rule"]: f for f in doc["readings"][0]["findings"]}
+        self.assertEqual(found["limit.height"]["status"], "FAIL")
+        self.assertEqual((found["limit.height"]["margin"]["num"], found["limit.height"]["margin"]["den"]), (-3, 20))
+        self.assertEqual(found["limit.height"]["answers"], ["height in play"])
+        self.assertIsNone(found["req.perch-protection"]["margin"])
+        self.assertIn("FAIL", run(["robot", "example", path]))  # control
+
+    def test_claims_name_roles(self):
+        """Catches claims that must know a season's ids (Decision 2): a claim's subject and excludes may name a
+        part role, which the season's Thing that plays it answers. Control: a role no Thing plays is refused with
+        the season's reason."""
+        path = self.claims([{"subject": "ROBOT", "measure": "MASS", "value": ["45", "kg"], "when": ["INSPECTION"],
+                             "excludes": ["BATTERY"]}])
+        found = {f["rule"]: f for f in json.loads(run(["robot", "example", path, "--json"]))["readings"][0]["findings"]}
+        self.assertEqual(found["limit.mass"]["status"], "PASS")
+        bad = self.claims([{"subject": "ROBOT", "measure": "EXTENSION", "value": ["0.1", "m"], "when": [],
+                            "reference": "PERIMETER"}])
+        with self.assertRaisesRegex(Stop, "PERIMETER.*frame outline"):
+            run(["robot", "example", bad, "--json"])
+
+
+if __name__ == "__main__":
+    unittest.main()
