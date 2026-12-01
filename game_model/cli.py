@@ -312,19 +312,22 @@ MEANINGS = Path(__file__).with_name("meanings.json")
 
 
 def cmd_meanings(a) -> str:
-    """Compare every meaning with the frozen snapshot. --update adds new entries; it never changes old ones."""
+    """Compare every meaning with the frozen ones. A meaning never changes; it is removed only together with the
+    type, field or word it describes. --update adds the new entries and removes those whose type, field or word is
+    gone; it never changes a kept one."""
     old = json.loads(MEANINGS.read_text(encoding="utf-8")) if MEANINGS.exists() else {}
     changed = changed_meanings(old)
     now = all_meanings()
-    new = sorted(set(now) - set(old))
+    new, gone = sorted(set(now) - set(old)), sorted(set(old) - set(now))
     if changed:
-        raise Stop("old meanings changed or removed (never allowed; restore them):\n  " + "\n  ".join(changed))
-    if a.update and new:
-        old.update({k: now[k] for k in new})
-        MEANINGS.write_text(json.dumps(old, indent=1, sort_keys=True), encoding="utf-8")
-        return f"added {len(new)} new meanings to {MEANINGS.name}: " + ", ".join(new)
-    return f"{len(old)} meanings unchanged; {len(new)} new" + (" (run with --update after approval): "
-                                                               + ", ".join(new) if new else ".")
+        raise Stop("meanings changed (never allowed; restore them):\n  " + "\n  ".join(changed))
+    if a.update and (new or gone):
+        kept = {k: v for k, v in old.items() if k in now} | {k: now[k] for k in new}
+        MEANINGS.write_bytes(json.dumps(kept, indent=1, sort_keys=True).encode("utf-8"))
+        return (f"added {len(new)} new meanings to {MEANINGS.name}" + (": " + ", ".join(new) if new else "")
+                + f"; removed {len(gone)} whose type, field or word is gone" + (": " + ", ".join(gone) if gone else ""))
+    return (f"{len(old)} meanings unchanged; {len(new)} new; {len(gone)} whose type, field or word is gone"
+            + (" (run with --update after approval)" if new or gone else "."))
 
 
 def cmd_answers(a) -> str:
@@ -415,8 +418,8 @@ def parser() -> argparse.ArgumentParser:
                                         "case names; with CASE.json, each occurrence's count and every DURATION "
                                         "Limit on the state broken or not (`explain Timeline`)")
     s.add_argument("file", help=FILE_HELP), s.add_argument("state"), s.add_argument("case", nargs="?")
-    sub.add_parser("meanings", help="check that no old meaning changed (tooling agent)").add_argument(
-        "--update", action="store_true", help="add new meanings to the snapshot after approval")
+    sub.add_parser("meanings", help="check that no meaning changed (tooling agent)").add_argument(
+        "--update", action="store_true", help="after approval: add new meanings, remove those of removed types, fields and words")
     return p
 
 

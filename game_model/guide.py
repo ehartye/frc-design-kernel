@@ -343,9 +343,11 @@ LEARNING MORE (no season needed): `guide` (this), `types` (--fields: every type'
   on one screen), `explain NAME`, `patterns [WORD]`, `example`, `checks`.
 
 CHANGING THE MODEL (tooling agent, with the requester's approval)
-  A new game mechanic gets a new type or a new word; an old meaning never changes. Add it,
-  then run `meanings`: it fails if any old type, field or word meaning changed, and
-  `meanings --update` records the new ones. Raise MODEL_VERSION in catalog.py.
+  A new game mechanic gets a new type or a new word; a meaning never changes, and it is removed only
+  together with the type, field or word it describes, in the same pull request. Add it, then run
+  `meanings`: it fails if any kept type, field or word meaning changed, and `meanings --update` records
+  the new ones and removes those of removed ones. Raise MODEL_VERSION in catalog.py, and regenerate the
+  committed snapshots.
 
 RULES OF READING THAT NEVER CHANGE
   - Every Limit and Requirement applies on its own; a list of conditions must all hold (an AnyOf in it:

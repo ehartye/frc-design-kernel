@@ -13,12 +13,11 @@ from game_model.comply import Claim
 from game_model.explain import (all_meanings, changed_meanings, explain_field, explain_type, field_docs, meaning,
                                 unit_of)
 from game_model.quantities import Quantity
-from game_model.release_types import Change, Release
 from game_model.score import AllianceLog, Happened, MatchLog, PenaltyGiven
 from game_model.timeline import Step, Timeline
 from game_model.typecheck import hints
 
-DOCUMENTED = (*ROW_TYPES, *VALUE_TYPES, Change, Release, Happened, PenaltyGiven, AllianceLog, MatchLog, Claim,
+DOCUMENTED = (*ROW_TYPES, *VALUE_TYPES, Happened, PenaltyGiven, AllianceLog, MatchLog, Claim,
               Timeline, Step)
 
 

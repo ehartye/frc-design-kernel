@@ -8,7 +8,6 @@ from dataclasses import MISSING, fields, is_dataclass
 from .catalog import ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from .base import Record
 from .comply import Claim
-from .release_types import Change, Release
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
 from .needed import FIELD_NEEDS, NEEDS, ROW_NEEDS, Need
 from .timeline import Step, Timeline
@@ -17,8 +16,8 @@ from .typecheck import hints, type_name
 from .measures import MEASURE_QUANTITY
 from .vocab import Blank, Word
 
-INPUT_TYPES: tuple[type, ...] = (MatchLog, AllianceLog, Happened, PenaltyGiven, Claim, Timeline, Step, Release, Change)
-"""What calculators read (logs, claims), and the release types meanings.json froze (unused). Not season rows."""
+INPUT_TYPES: tuple[type, ...] = (MatchLog, AllianceLog, Happened, PenaltyGiven, Claim, Timeline, Step)
+"""What calculators read (logs, claims). These are not season rows."""
 
 MODEL_TYPES: tuple[type, ...] = (Need,)
 """Types of the model's own lists (what the answers need from every season), not of seasons or inputs."""
@@ -94,7 +93,7 @@ def explain_type(name: str) -> str:
         lines.append(f"Write: {name}({example}). Read: .si (exact, in {cls.base}), .value_in(unit), float(x).")
         return "\n".join(lines)
     kind = ("Row type (has id and label)" if issubclass(cls, Record) else
-            "Input or release type (not a season row)" if cls in INPUT_TYPES else
+            "Input type (not a season row)" if cls in INPUT_TYPES else
             "The model's own list (not a season row)" if cls in MODEL_TYPES else "Value type (lives inside a row)")
     lines.append(f"{kind}. Fields:")
     for fname, tname, unit, doc in field_docs(cls):
@@ -158,9 +157,20 @@ def all_meanings() -> dict[str, str]:
 
 
 def changed_meanings(old: dict[str, str]) -> list[str]:
-    """Entries of an older snapshot that are now different or gone. Must be empty: old meanings never change."""
+    """Entries of the frozen meanings whose type, field or word still exists but whose text is now different. Must
+    be empty: a meaning never changes."""
     now = all_meanings()
-    return [k for k, v in old.items() if now.get(k) != v]
+    return [k for k, v in old.items() if k in now and now[k] != v]
+
+
+def meaning_problems(old: dict[str, str]) -> list[str]:
+    """Everything the meanings rule forbids, against the frozen meanings: a kept meaning whose text changed
+    ("changed"), an entry whose type, field or word the model no longer has ("stale": a meaning is removed only
+    together with what it describes, in the same pull request), and a name in the model with no entry
+    ("missing")."""
+    now = all_meanings()
+    return ([f"changed: {k}" for k in changed_meanings(old)] + [f"stale: {k}" for k in old if k not in now]
+            + [f"missing: {k}" for k in now if k not in old])
 
 
 def signatures() -> str:
@@ -183,7 +193,7 @@ def type_index() -> str:
     groups = (("Row types (a season is a list of these)", ROW_TYPES),
               ("Value types (live inside rows)", VALUE_TYPES),
               ("Quantities (exact amounts with units)", QUANTITY_TYPES),
-              ("Inputs and releases (not season rows)", INPUT_TYPES),
+              ("Inputs (not season rows)", INPUT_TYPES),
               ("The model's own lists (`explain Need`)", MODEL_TYPES),
               ("Word lists (closed choices)", WORD_TYPES))
     lines = []
