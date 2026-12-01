@@ -149,10 +149,13 @@ types; 305 fields on rows and values; 25 checks.
   rebuild the season under each reading and report every result, marked DISPUTED (the requester's decision);
   with no typed reading they refuse. One source read two ways, or one that only adds a condition, is no Dispute.
 - **Releases** freeze JSON with a hash, never reuse an id; the author lists each change (row, field, source).
-- **A release is read only by the model version it was cut with**, and every reader refuses another version,
-  naming both; there is no migration. After a model change every release is re-cut from its season file as the
-  next number (`make_release(recut=True)`): it lists no changes, says "model version N to N+1, no rule content
-  changed" (`Release.summary`) and carries the previous approval. Cutting reads a previous release of another version
+- **A season release or snapshot is data**: it records the model format it was written in (the MODEL_VERSION it was
+  cut with), and reading data of another format is refused, naming both formats, with the remedy to re-cut it from
+  its source (`release --recut`, `snapshot`); there is no migration. That is a check of the data
+  (`serial.check_data_format`), not a gate on the library's own version. A change to the model re-cuts the committed
+  seasons' releases and snapshots in the same pull request. After a model change every release is re-cut from its
+  season file as the next number (`make_release(recut=True)`): it lists no changes, says "model version N to N+1,
+  no rule content changed" (`Release.summary`) and carries the previous approval. Cutting reads a previous release of another version
   only as raw JSON: its ids for the change list, and every earlier raw change list for withdrawn ids.
 - **Answers select by part role, measure and stage, never by id or label.** A Thing lists the roles it plays
   (`PartRole`); the robot's kind plays ROBOT, and a whole less some parts plays what its whole plays. The needed facts
@@ -169,13 +172,55 @@ types; 305 fields on rows and values; 25 checks.
   its check); none of them credits by release, so no word does.
 - **A ceiling in each copy of a target** (`Cap.each_copy_of`, a Count): the log names the copy of each line
   (`Happened.copy`) and `score` keeps the most valuable occurrences per copy, noting what it cut.
+## The answers document
+
+`answers FILE --json` (`game_model.answers.answers(season)`) is every rules fact a design tool reads, so a caller
+never reads rows. Its form:
+
+- **Top:** `"format": "game_model answers"`, `"answers_version"` (the document's own version, apart from
+  MODEL_VERSION), `"model_version"`, `"identity"` (the release's name, or null for a season file or snapshot), and
+  one object per family: `season`, `clock`, `limits`, `scoring`, `supply`, `field`.
+- **Selection:** by part role (`plays`), measure and stage through the needed-facts list (`needed.py`), and by
+  row type and kind (a FIELD Thing, a PHASE, a MANUAL Document). No answers code names a row id.
+- **Values:** an amount is `{"q", "si", "num", "den", "base", "shown"}` (exact: si = num/den); a word its name; a
+  date ISO; Unbounded `{"unbounded": true}`; Blank.NOT_STATED `{"not_stated": reason}`; Blank.NOT_ENTERED
+  `{"missing": reason}`; Blank.NOT_APPLICABLE null. A needed fact with a NotStated row is `"not_stated"` with the
+  row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
+- **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of`, a whole less some parts
+  `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
+  `{"kind", "start", "end"}`, a kind of event its label (it has no term). A condition is `{its kind: its fields}`
+  with rows so named. Lists are in content order, so the order rows were written in never shows.
+- **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
+  `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
+- **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about carries
+  `"unsettled": ["GAP"]` or `["DISPUTE"]` (the key is there only then); the gap's or dispute's words are in its
+  trace.
+- **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff); clock
+  (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
+  limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
+  `when`, conditions and exclusions; `mass`: every mass limit on a part role with what it leaves out, by role;
+  `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor
+  and kind, pieces and targets (what it involves, the zones and things its conditions name, and the places of a
+  state it is built on), credit periods, value, each_beyond, levels, credit event, threshold with its
+  alternatives by event; no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape,
+  firmness and sizes; supplies with total, preload and what they are shares of; routes; stores; HOLDS
+  capacities); field (the field's depth and width, field things, their groups and zones with copies, form, tape
+  and sizes, and the rules placing a robot in a zone at the start).
+
+`score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
+when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
+(`game_model.batch.score_logs`). A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
+is the rows with a format marker and the model version: not a release, read by `load`; releases and snapshots
+share one data-format check, `serial.check_data_format`.
+
 ## Tools
 
-Write: `example`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
+Write: `example`, `snapshot`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
 table rows with their page, `<br>` entries and merged cells filled; the statement check reads the same text),
 `check` (25 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
 `release`, `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
-never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`.
+never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`,
+`answers`.
 Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
 by copy; by event), `cost`, `timeline` (one timed state through a worked case: the caller says which facts hold
 and who moved; the rows count).
@@ -222,9 +267,11 @@ and who moved; the rows count).
   unkept rows) never fail a season: ten earlier seasons that loaded clean carry them.
 - **A zone's heights are written twice by design** (its `top`, and the two Limits `robot` checks; never also a
   Dimension: `check` repeated-height); a merged cell over bands writes its value once per band, as printed.
-- **The needed facts are the answers' selectors, not every fact the answers give**: a field size, a period or a
-  supply the season leaves out is answered "not stated" without `check` asking for it. Terms are needed for awards,
-  pieces, zones, field things and role-bearing parts, not for every state. A selector matches by `when` meeting its
+- **The needed facts are the answers' selectors and the rows every manual states, not every fact the answers
+  give**: the field's depth and width, each piece's size and total, where a robot starts and the manual's edition are
+  needed (a size whose band is Blank.NOT_STATED is the explicit "not stated"); a window, a route or a store the
+  season leaves out is not. Terms are needed for awards, the achievements they pay, pieces, zones, field things and
+  role-bearing parts, not for every state. A selector matches by `when` meeting its
   stage, so a Limit with conditions (only in a zone) answers it too; the answers say the conditions.
 - **An unpaid line is noted, not refused**: a period no award pays may be an intended zero (a target that is off in
   that period), so `score` says so and pays 0. **A dispute or gap on a state** a paid achievement names withholds that

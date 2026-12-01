@@ -20,6 +20,18 @@ _WORDS = {t.__name__: t for t in WORD_TYPES}
 _QUANTITIES = {t.__name__: t for t in QUANTITY_TYPES}
 
 
+def check_data_format(where: object, written_in: object, reader: int, kind: str, remedy: str) -> str | None:
+    """The one check of a season's data format (releases and snapshots both call it): a release or snapshot records
+    the model format it was written in (MODEL_VERSION when written), and data of any other format is not read. It
+    checks the data, never gates what the library does. Returns the refusal, naming both formats and the remedy
+    (re-cut the data from its season.py with this library; there is no migration), or None to read it."""
+    if written_in == reader:
+        return None
+    return (f"{where}: {kind} data written in game_model model format {written_in} (model version {written_in}); "
+            f"this library reads data of model format {reader} only. That is a check of the data, not of the "
+            f"library: re-cut it from its season.py with this library ({remedy})")
+
+
 def register_value_types(*types: type) -> None:
     """Let `decode` rebuild these value types too (used for release records)."""
     _VALUES.update({t.__name__: t for t in types})

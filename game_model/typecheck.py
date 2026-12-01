@@ -45,7 +45,7 @@ def problem(value: object, t: object) -> str | None:
     """Why `value` does not fit type `t`, or None when it fits."""
     origin = typing.get_origin(t)
     if origin in (types.UnionType, typing.Union):
-        if any(problem(value, a) is None for a in typing.get_args(t)):
+        if fits(value, t):
             return None
         return f"expected {type_name(t)}, got {_got(value)}"
     if origin is tuple:
@@ -57,19 +57,33 @@ def problem(value: object, t: object) -> str | None:
             if p:
                 return f"item {i}: {p}"
         return None
+    return None if _plain_fits(value, t) else f"expected {type_name(t)}, got {_got(value)}"
+
+
+def fits(value: object, t: object) -> bool:
+    """Whether `value` fits type `t` (what `problem` decides, without writing the reason: a union tries each
+    alternative, and most of them do not fit)."""
+    origin = typing.get_origin(t)
+    if origin in (types.UnionType, typing.Union):
+        return any(fits(value, a) for a in typing.get_args(t))
+    if origin is tuple:
+        inner = typing.get_args(t)[0]
+        return isinstance(value, tuple) and all(fits(v, inner) for v in value)
+    return _plain_fits(value, t)
+
+
+def _plain_fits(value: object, t: object) -> bool:
     if t is int:
-        ok = type(value) is int
-    elif t in (str, bool, date):
-        ok = type(value) is t
-    elif t is Quantity:
-        ok = isinstance(value, Quantity)
-    elif isinstance(t, type) and issubclass(t, (Quantity, Enum)):
-        ok = type(value) is t
-    elif isinstance(t, type):
-        ok = isinstance(value, t)
-    else:
-        raise TypeError(f"the model has a field type it cannot check: {t!r}")
-    return None if ok else f"expected {type_name(t)}, got {_got(value)}"
+        return type(value) is int
+    if t in (str, bool, date):
+        return type(value) is t
+    if t is Quantity:
+        return isinstance(value, Quantity)
+    if isinstance(t, type) and issubclass(t, (Quantity, Enum)):
+        return type(value) is t
+    if isinstance(t, type):
+        return isinstance(value, t)
+    raise TypeError(f"the model has a field type it cannot check: {t!r}")
 
 
 def _got(value: object) -> str:

@@ -1,5 +1,6 @@
-"""Releases: frozen, approved issues of a season, each listing what it changed. A release is read only by the model
-version it was cut with; after a model change every release is re-cut from its season file as the next number."""
+"""Releases: frozen, approved issues of a season, each listing what it changed. A release is data: it records the
+model format it was cut in, and data of another format is not read (serial.check_data_format, a check of the data,
+not a gate on the library); after a model change every release is re-cut from its season file as the next number."""
 
 import hashlib
 import json
@@ -11,7 +12,7 @@ from .catalog import MODEL_VERSION
 from .base import Checked, Source, record
 from .coverage import report, unfinished
 from .season import Season, SeasonError
-from .serial import decode, encode, register_value_types, season_from_json, season_to_json
+from .serial import check_data_format, decode, encode, register_value_types, season_from_json, season_to_json
 from .validate import validate
 from .vocab import Blank
 from .vocab_docs import ChangeKind
@@ -171,13 +172,12 @@ def raw_release(path: str | Path) -> dict:
 
 def read_release(path: str | Path) -> tuple[Release, Season]:
     """A release's identity and its rows. Refuses a file whose rows were edited after release, and a release of
-    any model version but this one (there is no migration: re-cut it from its season file)."""
+    another model format (there is no migration: re-cut it from its season file)."""
     body = raw_release(path)
-    version = body["release"].get("model_version")
-    if version != MODEL_VERSION:
-        raise ReleaseError(f"{path} was cut with game_model model version {version}; this reader is model version "
-                           f"{MODEL_VERSION}. A release is read only by the version it was cut with: re-cut it from "
-                           f"its season file (the next release number) with the version that will read it")
+    refused = check_data_format(path, body["release"].get("model_version"), MODEL_VERSION, "release",
+                                "`release --recut`, the next release number")
+    if refused:
+        raise ReleaseError(refused)
     meta = decode(body["release"], "release", lambda *_: None)
     try:
         season = season_from_json(body["rows"])

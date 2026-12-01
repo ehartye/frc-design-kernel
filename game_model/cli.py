@@ -8,7 +8,9 @@ from dataclasses import fields, replace
 from datetime import date
 from pathlib import Path
 
+from .answers import answers, answers_text
 from .applies import applies_text
+from .batch import resolve_roles, robot_json, score_logs
 from .base import Record, Source
 from .comply import STATUSES, all_tiers, check_robot, cost, read_claims, times_named
 from .coverage import STATUS, read_manual, report, rule_texts
@@ -18,11 +20,13 @@ from .manualtext import find_table, tables
 from .patterns import patterns_text
 from .quantities import Duration
 from .readings import each_reading
-from .release import ReleaseError, changes_since, make_release, read_release
+from .release import ReleaseError, changes_since, make_release, raw_release, release_path
+from .serial import decode
 from .rules import Dispute, Gap, Limit, Requirement
 from .ceilings import Penalty
 from .score import LogError, read_log, score
 from .season import Season, load_season_file
+from .snapshots import read_json_season, write_snapshot
 from .timeline import fact_list, follow, read_timeline
 from .validate import CHECKS, NOTES, notes, validate
 from .vocab import Blank, Trigger
@@ -35,11 +39,11 @@ class Stop(Exception):
 
 
 def load(path: str) -> Season:
-    """A season from a season file (.py), a release (.json), or the word 'example'."""
+    """A season from a season file (.py), a snapshot or release (.json), or the word 'example'."""
     p = EXAMPLE if path == "example" else Path(path)
     try:
         if p.suffix == ".json":
-            return read_release(p)[1]
+            return read_json_season(p)
         return load_season_file(p)
     except Exception as e:  # any error in a season file is the author's to fix: show where it is
         frames = [f for f in traceback.extract_tb(e.__traceback__) if Path(f.filename) == p.resolve()]
@@ -176,11 +180,38 @@ def cmd_find(a) -> str:
 
 
 def cmd_score(a) -> str:
+    season = load(a.file)
+    if Path(a.log).suffix == ".jsonl":  # many logs, one per line: the season and its readings are built once
+        lines = [(i, x) for i, x in enumerate(Path(a.log).read_text(encoding="utf-8").splitlines(), 1) if x.strip()]
+        results = score_logs(season, [x for _, x in lines])
+        if a.json:
+            return "\n".join(json.dumps({"line": i, **r}, ensure_ascii=False) for (i, _), r in zip(lines, results))
+        return "\n".join(f"=== log {i}\n" + (r["error"] if "error" in r else _score_text(r))
+                         for (i, _), r in zip(lines, results))
     try:
         log = read_log(a.log)
-        return each_reading(load(a.file), lambda s: score(s, log).text())
+        if a.json:
+            result = score_logs(season, [log])[0]
+            if "error" in result:
+                raise Stop(result["error"])
+            return json.dumps(result, indent=1, ensure_ascii=False)
+        return each_reading(season, lambda s: score(s, log).text())
     except (LogError, KeyError, ValueError) as e:
         raise Stop(f"log problem: {e}") from None
+
+
+def _score_text(result: dict) -> str:
+    """A batch result in short words: each reading's totals per alliance, or why it is incomplete."""
+    out = []
+    for r in result["readings"]:
+        head = f"reading: {r['reading']}\n" if r["reading"] else ""
+        if not r["alliances"]:
+            out.append(head + "INCOMPLETE: " + "; ".join(r["incomplete"]))
+            continue
+        out.append(head + "\n".join(f"{name}: {x['match_points']['si']:g} match points, {x['result']}"
+                                    + "".join(f"\n  note: {n}" for n in x["notes"])
+                                    for name, x in r["alliances"].items()))
+    return "\n".join(out)
 
 
 def cmd_robot(a) -> str:
@@ -193,6 +224,12 @@ def cmd_robot(a) -> str:
         events = tuple(season.get(e) for e in a.event)
     except KeyError as e:
         raise Stop(f"--event: {e}") from None
+    try:
+        if a.json:
+            return json.dumps(robot_json(season, claims, tuple(a.event)), indent=1, ensure_ascii=False)
+        claims = resolve_roles(season, claims)
+    except ValueError as e:
+        raise Stop(f"claims problem: {e}") from None
 
     def judged(s: Season) -> str:
         found = check_robot(s, claims, tuple(s.get(e.id) for e in events))
@@ -269,7 +306,7 @@ def cmd_release(a) -> str:
     try:
         out = make_release(season, name=a.name, number=a.number, author=a.author, approved_by=a.approved_by,
                            issued=date.fromisoformat(a.issued) if a.issued else date.today(), listed=listed,
-                           folder=a.out, manual_text=manual_text(a.manual))
+                           folder=a.out, manual_text=manual_text(a.manual), recut=a.recut)
     except ReleaseError as e:
         raise Stop(str(e)) from None
     return f"wrote {out}"
@@ -295,9 +332,25 @@ def cmd_meanings(a) -> str:
 
 
 def cmd_changes(a) -> str:
-    items = changes_since(a.release, a.since)
-    return "\n".join(f"{rel}: {c.kind.name} {c.row} {c.field_name!r} before {was} after {now} "
-                     f"(sources {', '.join(c.sources)})" for rel, c, was, now in items) or "no changes listed"
+    try:
+        top = raw_release(a.release)["release"]
+        metas = [decode(raw_release(release_path(Path(a.release).parent, top["season"], n))["release"], "release",
+                        lambda *_: None) for n in range(a.since + 1, top["number"] + 1)]
+        items = changes_since(a.release, a.since)
+    except ReleaseError as e:
+        raise Stop(str(e)) from None
+    heads = [f"{m.name}: {m.summary}" for m in metas]
+    return "\n".join(heads + [f"{rel}: {c.kind.name} {c.row} {c.field_name!r} before {was} after {now} "
+                              f"(sources {', '.join(c.sources)})" for rel, c, was, now in items])
+
+
+def cmd_answers(a) -> str:
+    doc = answers(load(a.file))
+    return json.dumps(doc, indent=1, ensure_ascii=False) if a.json else answers_text(doc)
+
+
+def cmd_snapshot(a) -> str:
+    return f"wrote {write_snapshot(load(a.file), a.out)} (UTF-8, LF)"
 
 
 def parser() -> argparse.ArgumentParser:
@@ -332,12 +385,21 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("file"), s.add_argument("id")
     s = sub.add_parser("find", help="search rows")
     s.add_argument("file"), s.add_argument("words", nargs="+"), s.add_argument("--type")
-    s = sub.add_parser("score", help="score a match log")
-    s.add_argument("file"), s.add_argument("log")
-    s = sub.add_parser("robot", help="check robot claims")
-    s.add_argument("file"), s.add_argument("claims")
+    s = sub.add_parser("score", help="score a match log, or many: a .jsonl file holds one log per line, all scored "
+                                      "in one process with the season and its dispute readings built once")
+    s.add_argument("file"), s.add_argument("log"), s.add_argument("--json", action="store_true",
+                                                                  help="as data (JSON Lines for a .jsonl file)")
+    s = sub.add_parser("robot", help="check robot claims (a subject, reference or excluded part may name a part "
+                                     "role: ROBOT, BUMPERS, PERIMETER...)")
+    s.add_argument("file"), s.add_argument("claims"), s.add_argument("--json", action="store_true", help="as data")
     s.add_argument("--event", nargs="*", action="extend", default=[],
                    help="ids of the EventKind rows the robot will play at; rules held only at others do not apply")
+    s = sub.add_parser("answers", help="every rules fact a design tool reads, by part role, measure and stage; the "
+                                       "form is in DESIGN.md")
+    s.add_argument("file"), s.add_argument("--json", action="store_true", help="the versioned JSON document")
+    s = sub.add_parser("snapshot", help="write a season's rows as a snapshot (JSON with the model version; not a "
+                                        "release: no approval), which `load` and every command read")
+    s.add_argument("file"), s.add_argument("--out", required=True)
     s = sub.add_parser("cost", help="what breaking a rule costs")
     s.add_argument("file"), s.add_argument("rule")
     s.add_argument("--if", dest="triggers", nargs="*", action="extend", default=[], choices=[t.name for t in Trigger])
@@ -355,11 +417,14 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("file"), s.add_argument("state"), s.add_argument("case", nargs="?")
     s = sub.add_parser("release", help="write an approved release")
     s.add_argument("file")
-    for opt in ("--name", "--author", "--approved-by", "--out"):
+    for opt in ("--name", "--author", "--out"):
         s.add_argument(opt, required=True)
+    s.add_argument("--approved-by", default="", help="who approved the facts (a re-cut carries the previous one's)")
     s.add_argument("--number", type=int, required=True), s.add_argument("--changes"), s.add_argument("--manual")
     s.add_argument("--issued")
-    s = sub.add_parser("changes", help="changes listed since a release")
+    s.add_argument("--recut", action="store_true", help="after a model change: the next number, no changes listed, "
+                                                       "the previous release's approval")
+    s = sub.add_parser("changes", help="each release's summary, then the changes listed since a release")
     s.add_argument("release"), s.add_argument("--since", type=int, default=0)
     sub.add_parser("meanings", help="check that no old meaning changed (tooling agent)").add_argument(
         "--update", action="store_true", help="add new meanings to the snapshot after approval")
@@ -394,7 +459,8 @@ def run(argv: list[str]) -> str:
         return (show_row if a.cmd == "show" else trace_row)(season, row)
     handlers = {"check": cmd_check, "todo": cmd_todo, "list": cmd_list, "find": cmd_find, "score": cmd_score,
                 "robot": cmd_robot, "cost": cmd_cost, "release": cmd_release, "changes": cmd_changes,
-                "meanings": cmd_meanings, "quotes": cmd_quotes, "table": cmd_table, "timeline": cmd_timeline}
+                "meanings": cmd_meanings, "quotes": cmd_quotes, "table": cmd_table, "timeline": cmd_timeline,
+                "answers": cmd_answers, "snapshot": cmd_snapshot}
     return handlers[a.cmd](a)
 
 

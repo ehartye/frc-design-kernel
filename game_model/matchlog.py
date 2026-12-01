@@ -81,7 +81,11 @@ class MatchLog(Checked):
 
 def read_log(path: str | Path) -> MatchLog:
     """A match log from a JSON file (the form is in MatchLog's meaning)."""
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    return log_from_json(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def log_from_json(raw: dict) -> MatchLog:
+    """A match log from its JSON form, already parsed (one line of a JSON Lines file of logs)."""
     na = Blank.NOT_APPLICABLE
 
     def opt(x):

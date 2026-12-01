@@ -35,6 +35,22 @@ FIRST ROWS IN FIVE MINUTES
      over a page break), `~~struck~~` words are deleted, a `> **Box**` blockquote is a box beside the
      rule, a figure an image with its description (open the PNG for numbers on it).
 
+WHAT THE ANSWERS NEED (`check`: needed, term, one-form; `explain Need` lists it all)
+  `answers` reads every season through the same questions, never a row id, so a season must answer them:
+  - Part roles (`explain PartRole`): the Thing that is the robot's perimeter, its bumpers, its battery, and
+    each part a robot mass limit leaves out, lists its role in Thing.roles (one Thing per role; the robot's
+    kind plays ROBOT). A Limit answers "starting perimeter" or "height in play" by its subject's role, its
+    measure and its `when` (the starting configuration is Stage.MATCH_START, never INSPECTION).
+  - Facts the manual does not state: a NotStated row with the role (and measure and stage) and the reason,
+    so a forgotten fact is told apart from the manual's silence. A role not stated covers its sizes.
+  - Rows every manual states: a MANUAL Document with its edition (version), location and sha256; the
+    Game's evidence_cutoff; the field's DEPTH and WIDTH; each piece's size and total Supply; a Requirement
+    placing the robot at Stage.MATCH_START. A size the manual leaves out is a Band of Blank.NOT_STATED.
+  - The manual's own name, `term`, on each award, the achievement it pays, piece, zone, field thing and
+    role-bearing part (Blank.NOT_STATED when it prints none); two rows of one type never share one.
+  - Award.credit_event: what credits an occurrence to its period (`explain CreditEvent`).
+  - One form per fact: the field's long size is a DEPTH; the robot's height a HEIGHT.
+
 LABELS: ONE TEST
   A label (at most 100 characters) names its row; the full words go in the cited Source's quote. A label
   may name a row whose meaning its fields and sources hold (an unnamed zone, a window, a state the rule
@@ -274,17 +290,30 @@ WRITING AND RELEASING (tooling agent)
                              `si` in its base unit and exact `num`/`den`). Later releases add
                              `--changes CHANGES.json`, the author's list of every change (`explain
                              Change`); it is the record, never worked out by comparing releases.
+                             A release (and a snapshot) is data in the model format (MODEL_VERSION) it was
+                             written in; data of another format is refused (a check of the data, not of the
+                             library). After a model change, `release ... --number N+1 --recut` re-cuts it
+                             (no changes listed; the previous approval carries over)
+  snapshot FILE --out PATH   the season's rows as JSON with the model version: not a release (no number,
+                             no approval); `load` and every command read it where the manual is not present
 
-READING A SEASON (project agents; FILE is a season .py or a release .json)
+READING A SEASON (project agents; FILE is a season .py, or a snapshot or release .json)
+  answers FILE [--json]      every rules fact a design tool reads, as one versioned document: season,
+                             clock, limits (by part role), scoring, supply, field. Things are named by
+                             term and role, never by id; "not_stated" carries the reason, "missing" says
+                             the season has neither the fact nor a NotStated row (DESIGN.md has the form)
   list FILE [--type T]       rows by type         show FILE ID       one row and its sources
   find FILE WORDS [--type T] search ids, labels and source quotes
   trace FILE ID              sources, quotes, gaps, disputes and rows that point at it
   applies FILE ID            every rule bearing on a thing, zone or piece, following what it is part of,
                              its groups, its parts and its piece states, sorted: applies, leaves it out,
                              on its parts, only a condition, named ("what rules apply to my arm?")
-  score FILE LOG.json        match points, ranking points and other credit from a match log (`explain
-                             MatchLog`; it names the kinds of event when a value differs by event)
-  robot FILE CLAIMS.json     check a robot concept against every robot rule (`explain Claim`); a claim
+  score FILE LOG.json [--json]   match points, ranking points and other credit from a match log
+                             (`explain MatchLog`; it names the kinds of event when a value differs by
+                             event). LOGS.jsonl: one log per line, all scored in one process
+  robot FILE CLAIMS.json [--json]   check a robot concept against every robot rule (`explain Claim`); a
+                             claim's subject, reference, per or excludes may name a part role (ROBOT,
+                             BUMPERS, "PERIMETER:OWN"), so one claims file serves every season; a claim
                              may name the copy it is about ("copy": "left controller") for rules
                              judged copy by copy; --event ID ... : rules held only at other kinds of
                              event do not apply
@@ -299,16 +328,19 @@ READING A SEASON (project agents; FILE is a season .py or a release .json)
   timeline FILE STATE [CASE.json]  one timed state through a worked case: with no case, the facts a case
                     names; with one, each occurrence's count and when each DURATION Limit on it breaks (`explain
                     Timeline`). The case's facts (places, contact, who moved) are the caller's to judge
-  changes RELEASE.json [--since N]   every listed change since release N, with values before and after
+  changes RELEASE.json [--since N]   each release's summary (a re-cut: "model version N to N+1, no rule
+                             content changed"), then every listed change since release N, before and after
 
 USING IT FROM PYTHON
-  import game_model as gm; season = gm.load("FILE")        # .py season or .json release
+  import game_model as gm; season = gm.load("FILE")        # .py season, or .json snapshot or release
+  from game_model.answers import answers; answers(season)    # the answers document, as a dict
+  from game_model.batch import score_logs; score_logs(season, logs)   # many logs, readings built once
   season.of_type(gm.Award); season.get("award.x"); season.referrers("ach.y"); season.release
   from game_model.score import score; from game_model.comply import check_robot, cost
   Amounts: x.si is the exact value in the base unit; float(x); x.value_in("in").
 
-LEARNING MORE (no season needed): types (--fields: every type's fields and every word list on one screen),
-  explain NAME, patterns [WORD], example, checks.
+LEARNING MORE (no season needed): `guide` (this), `types` (--fields: every type's fields and every word list
+  on one screen), `explain NAME`, `patterns [WORD]`, `example`, `checks`.
 
 CHANGING THE MODEL (tooling agent, with the requester's approval)
   A new game mechanic gets a new type or a new word; an old meaning never changes. Add it,
@@ -362,9 +394,9 @@ RULES OF READING THAT NEVER CHANGE
     put in. Rows `score` cannot use (a gap, an untold threshold) stop only the
     totals they reach: match points stand when only ranking points or other credit are untold.
   - Match clock: seconds from the match start, counting any pause (a pause is a PHASE, NO_CONTROL).
-  - Credit: the match log lists each occurrence under the period the sources credit it to; a rule saying
-    which period a piece counts for ("the cheapest crate is the one taken away") is the log's to apply,
-    and stays in the award's quote. A grace
+  - Credit: the match log lists each occurrence under the period the sources credit it to, by the event
+    Award.credit_event names (the sensor, entry, first reached, the check); a rule saying which period a
+    piece counts for ("the cheapest crate is the one taken away") is the log's to apply. A grace
     that runs past the next period's start (counted until 24 s, next phase from 20 s) is settled by
     that credit, never by splitting the clock.
 """
