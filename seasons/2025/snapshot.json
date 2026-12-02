@@ -40632,6 +40632,7 @@
      "ref": "src.6.6"
     }
    ],
+   "term": "MINOR FOUL",
    "points_to_opponent": {
     "q": "Points",
     "si": 2.0,
@@ -40657,6 +40658,7 @@
      "ref": "src.6.6"
     }
    ],
+   "term": "MAJOR FOUL",
    "points_to_opponent": {
     "q": "Points",
     "si": 6.0,
@@ -40679,6 +40681,7 @@
      "ref": "src.table-6-3"
     }
    ],
+   "term": "YELLOW CARD",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -40701,6 +40704,7 @@
      "ref": "src.table-6-3"
     }
    ],
+   "term": "RED CARD",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -40723,6 +40727,7 @@
      "ref": "src.table-6-3"
     }
    ],
+   "term": "DISABLED",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -40745,6 +40750,7 @@
      "ref": "src.table-6-3"
     }
    ],
+   "term": "VERBAL WARNING",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -40770,6 +40776,10 @@
      "ref": "src.g303"
     }
    ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,

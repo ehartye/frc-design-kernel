@@ -42375,6 +42375,7 @@
      "ref": "src.glossary-foul"
     }
    ],
+   "term": "FOUL",
    "points_to_opponent": {
     "q": "Points",
     "si": 5.0,
@@ -42403,6 +42404,7 @@
      "ref": "src.glossary-tech-foul"
     }
    ],
+   "term": "TECH FOUL",
    "points_to_opponent": {
     "q": "Points",
     "si": 12.0,
@@ -42431,6 +42433,7 @@
      "ref": "src.glossary-yellow-card"
     }
    ],
+   "term": "YELLOW CARD",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -42459,6 +42462,7 @@
      "ref": "src.glossary-red-card"
     }
    ],
+   "term": "RED CARD",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -42484,6 +42488,7 @@
      "ref": "src.glossary-disabled"
     }
    ],
+   "term": "DISABLED",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -42509,6 +42514,7 @@
      "ref": "src.glossary-disqualified"
     }
    ],
+   "term": "DISQUALIFIED",
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -42531,6 +42537,10 @@
      "ref": "src.g301"
     }
    ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -42553,6 +42563,10 @@
      "ref": "src.g101"
     }
    ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,
@@ -42575,6 +42589,10 @@
      "ref": "src.h109"
     }
    ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "points_to_opponent": {
     "q": "Points",
     "si": 0.0,

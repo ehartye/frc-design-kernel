@@ -32,7 +32,7 @@ Limit(basis, per, only, or_meets: Bound(only: members)...), Requirement(among: k
 Copy(row, OWN|OPPONENT|ANY|SAME_COPY) .. whose copy, at every reference to a row that has one per owner, or
   to a SHARED piece's state whose definition names sides (read from the other side); a piece state's robot bare = that robot
 Exclusive (costliest) ; CostOnRules(rules or all -> Tiers) ; Gap -> rows ; Dispute -> one field (+ other reading)
-Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award ; NotStated(role, measure, stage, reason)
+Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty ; NotStated(role, measure, stage, reason)
   answers a needed selector (needed.py: NEEDS, FIELD_NEEDS) ; Award.credit_event ; Cap.each_copy_of -> Happened.copy
 ```
 
@@ -192,7 +192,7 @@ never reads rows. Its form:
   row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
 - **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of` and `copies`, a whole less some parts
   `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
-  `{"kind", "start", "end"}`, a kind of event its label (it has no term). A condition is `{its kind: its fields}`
+  `{"kind", "start", "end"}`, a kind of event its label (it has no term), a penalty `{"term"}`. A condition is `{its kind: its fields}`
   with rows so named. Lists are in content order, so the order rows were written in never shows.
 - **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
   `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
@@ -203,7 +203,9 @@ never reads rows. Its form:
   says that no issue date is printed and that the sha256 identifies the edition); clock
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
-  `when`, conditions and exclusions; `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
+  `when`, conditions and exclusions, the penalties its tiers give (by term) and, for a further threshold, the
+  bounds of the stricter Limits it only escalates (`escalates`: same subject, measure, holders, times, conditions,
+  exclusions and events; empty for the rule itself); `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
   `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor,
   kind and the states it needs (its InState conditions, each state by term with whether it must hold: what tells
   apart awards of one play, such as points only for the alliance that led), pieces and targets (what it involves, the zones, things and openings its conditions name, where a

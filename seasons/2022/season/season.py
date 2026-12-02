@@ -221,21 +221,24 @@ ST += [
 
 # ---- penalties (Table 6-2), and the kinds of cost rules name
 PENALTY_ROWS = {r["values"][0]: r for r in table_rows("Table 6-2")[1:]}
-FOUL = Penalty(id="pen.foul", label="FOUL", sources=(T6_2,), points_to_opponent=Points(4),
+# READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,
+# ...); a cost the manual gives only in ordinary words (a MATCH held, not allowed to participate, a verbal
+# warning where no capitalised term is printed) is NOT_STATED. The answers name a rule's penalties by it.
+FOUL = Penalty(id="pen.foul", label="FOUL", term="FOUL", sources=(T6_2,), points_to_opponent=Points(4),
                effect=PenaltyEffect.POINTS_TO_OPPONENT)
-TECH = Penalty(id="pen.tech-foul", label="TECH FOUL", sources=(T6_2,), points_to_opponent=Points(8),
+TECH = Penalty(id="pen.tech-foul", label="TECH FOUL", term="TECH FOUL", sources=(T6_2,), points_to_opponent=Points(8),
                effect=PenaltyEffect.POINTS_TO_OPPONENT)
-YELLOW = Penalty(id="pen.yellow-card", label="YELLOW CARD", sources=(T6_2,), points_to_opponent=Points(0),
+YELLOW = Penalty(id="pen.yellow-card", label="YELLOW CARD", term="YELLOW CARD", sources=(T6_2,), points_to_opponent=Points(0),
                  effect=PenaltyEffect.WARNING)
-RED = Penalty(id="pen.red-card", label="RED CARD", sources=(T6_2, S11_2_1), points_to_opponent=Points(0),
+RED = Penalty(id="pen.red-card", label="RED CARD", term="RED CARD", sources=(T6_2, S11_2_1), points_to_opponent=Points(0),
               effect=PenaltyEffect.DISQUALIFIED)
-DISABLED = Penalty(id="pen.disabled", label="DISABLED", sources=(T6_2,), points_to_opponent=Points(0),
+DISABLED = Penalty(id="pen.disabled", label="DISABLED", term="DISABLED", sources=(T6_2,), points_to_opponent=Points(0),
                    effect=PenaltyEffect.DISABLED)
-HELD = Penalty(id="pen.match-held", label="MATCH won't start until corrected", sources=(G301,),
+HELD = Penalty(id="pen.match-held", label="MATCH won't start until corrected", term=Blank.NOT_STATED, sources=(G301,),
                points_to_opponent=Points(0), effect=PenaltyEffect.MATCH_HELD)
-BARRED = Penalty(id="pen.not-allowed-to-participate", label="not allowed to participate in the MATCH", sources=(G101,),
+BARRED = Penalty(id="pen.not-allowed-to-participate", label="not allowed to participate in the MATCH", term=Blank.NOT_STATED, sources=(G101,),
                  points_to_opponent=Points(0), effect=PenaltyEffect.BARRED)
-VERBAL = Penalty(id="pen.verbal-warning", label="Verbal warning", sources=(H108,), points_to_opponent=Points(0),
+VERBAL = Penalty(id="pen.verbal-warning", label="Verbal warning", term=Blank.NOT_STATED, sources=(H108,), points_to_opponent=Points(0),
                  effect=PenaltyEffect.WARNING)
 # READING: DISQUALIFIED (Table 6-2) is what a RED CARD does: PenaltyEffect.DISQUALIFIED holds its meaning (0 match
 # points and 0 RP in qualification; the alliance 0 match points in playoffs); no row of its own.

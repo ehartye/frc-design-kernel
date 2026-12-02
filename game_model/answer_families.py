@@ -6,7 +6,8 @@ from .answer_values import band, canon, ordered, plain, ref, term, times, trace,
 from .field import Piece, Thing, Zone
 from .needed import NEEDS, answering, not_stated, places_robot, plays
 from .pieces import Route, Supply
-from .rules import Limit, Requirement
+from .quantities import Quantity
+from .rules import Limit, Requirement, Sanction
 from .scoring import Achievement, Award, CountAtLeast, InState, Observed, PointsAtLeast, unwrap
 from .season import Season
 from .sizes import Dimension
@@ -17,14 +18,44 @@ from .vocab_select import PartRole
 MISSING = ("no row states it and no NotStated row says the sources give none; `check` reports it")
 
 
-def limit_entry(x: Limit) -> dict:
+def limit_entry(x: Limit, s: Season) -> dict:
     """One Limit: its subject, both bounds (Unbounded explicit), how it is measured, when, where it holds and what
-    it leaves out."""
+    it leaves out; the penalties its tiers give, by term; and the bounds of the stricter Limits it only escalates
+    (`stricter`), so a further threshold is told apart from the rule itself."""
     return {"subject": ref(x.subject), "measure": x.measure.name, "basis": x.basis.name, "per": value(x.per),
             "least": value(x.least), "most": value(x.most), "edges": x.edges.name,
             "or_meets": ordered(plain(b)["bound"] for b in x.or_meets),
             "reference": value(x.reference), "tolerance": value(x.tolerance), "excludes": value(x.excludes),
-            "when": times(x.when), "events": value(x.events), "conditions": value(x.conditions), "trace": trace(x)}
+            "when": times(x.when), "events": value(x.events), "conditions": value(x.conditions),
+            "penalties": _unique([ref(e.penalty) for tier in x.consequences for e in tier.effects
+                                  if isinstance(e, Sanction)]),
+            "escalates": ordered({"least": value(o.least), "most": value(o.most)} for o in stricter(s, x)),
+            "trace": trace(x)}
+
+
+def _bounds(x: Limit) -> tuple:
+    low = x.least.si if isinstance(x.least, Quantity) else None
+    high = x.most.si if isinstance(x.most, Quantity) else None
+    return low, high
+
+
+def stricter(s: Season, x: Limit) -> list[Limit]:
+    """The Limits a further threshold lies beyond: on the same subject, measure, holders, times, conditions,
+    exclusions and kinds of event, with bounds strictly inside its own (each applies on its own, so breaking this
+    one breaks those first; DESIGN.md 'thresholds stack')."""
+    low, high = _bounds(x)
+    same = (x.subject, x.measure, x.basis, x.per, frozenset(x.when), x.conditions, x.excludes, x.events)
+    out = []
+    for o in s.of_type(Limit):
+        if o is x or (o.subject, o.measure, o.basis, o.per, frozenset(o.when), o.conditions, o.excludes,
+                      o.events) != same:
+            continue
+        olow, ohigh = _bounds(o)
+        inside = (low is None or (olow is not None and olow >= low)) and (
+            high is None or (ohigh is not None and ohigh <= high))
+        if inside and (olow, ohigh) != (low, high):
+            out.append(o)
+    return out
 
 
 def _need(s: Season, n) -> dict:
@@ -34,7 +65,7 @@ def _need(s: Season, n) -> dict:
     if rows:
         if isinstance(n.measure, Blank):
             return {**head, "played_by": ordered(ref(t) for t in rows), "trace": trace(*rows)}
-        return {**head, "limits": ordered(limit_entry(x) for x in rows)}
+        return {**head, "limits": ordered(limit_entry(x, s) for x in rows)}
     said = not_stated(s, n)
     if said is not None:
         return {**head, "not_stated": said.reason, "trace": trace(said)}
@@ -83,8 +114,8 @@ def limits(s: Season) -> dict:
     mass = [x for x in s.of_type(Limit) if x.measure is Measure.MASS and robot_side(x.subject)]
     counts = [x for x in s.of_type(Limit) if _piece_count(s, x)]
     return {"roles": [_need(s, n) for n in role_needs], "envelope": [_need(s, n) for n in measured],
-            "mass": ordered(limit_entry(x) for x in mass),
-            "piece_counts": ordered({**limit_entry(x), "pieces": _unique(pieces_of(x.subject))} for x in counts)}
+            "mass": ordered(limit_entry(x, s) for x in mass),
+            "piece_counts": ordered({**limit_entry(x, s), "pieces": _unique(pieces_of(x.subject))} for x in counts)}
 
 
 def _kind(a: Achievement) -> str:

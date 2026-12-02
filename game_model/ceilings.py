@@ -2,7 +2,7 @@
 
 from dataclasses import field
 
-from .base import Fact, record
+from .base import Fact, Named, record
 from .field import Thing, Zone
 from .quantities import Count, OtherCredit, Points, RankingPoints
 from .scoring import Award
@@ -42,7 +42,7 @@ class Cap(Fact):
 
 
 @record
-class Penalty(Fact):
+class Penalty(Named):
     """A kind of penalty the rules can give, such as a foul, a card or disabling a robot."""
     points_to_opponent: Points = field(doc="Match points the opponent receives each time it is given. 0 when none.")
     effect: PenaltyEffect = field(doc="What else it does.")

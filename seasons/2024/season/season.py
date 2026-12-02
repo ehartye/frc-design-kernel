@@ -381,17 +381,20 @@ S("st.6-1", "6", qt("6", "In CRESCENDO, 2 ALLIANCES (an ALLIANCE is a cooperativ
   "IS", GAME, "play", rows=[GAME])
 
 
-def _pen(i, label, srcs, points, effect):
+# READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,
+# ...); a cost the manual gives only in ordinary words (a MATCH held, not allowed to participate, a verbal
+# warning where no capitalised term is printed) is NOT_STATED. The answers name a rule's penalties by it.
+def _pen(i, label, srcs, points, effect, term=Blank.NOT_STATED):
     return Penalty(id=i, label=label, sources=tuple(srcs) + (S6_6,) * (T6_3 in srcs), points_to_opponent=Points(points),
-                   effect=effect)
+                   effect=effect, term=term)
 
 
-PEN_FOUL = _pen("pen.foul", "FOUL", (T6_3, T6_5), 2, PenaltyEffect.POINTS_TO_OPPONENT)
-PEN_TECH = _pen("pen.tech-foul", "TECH FOUL", (T6_3, T6_5), 5, PenaltyEffect.POINTS_TO_OPPONENT)
-PEN_YELLOW = _pen("pen.yellow-card", "YELLOW CARD", (T6_3, T6_5), 0, PenaltyEffect.WARNING)
-PEN_RED = _pen("pen.red-card", "RED CARD", (T6_3, T6_5), 0, PenaltyEffect.DISQUALIFIED)
-PEN_DISABLED = _pen("pen.disabled", "DISABLED", (T6_3,), 0, PenaltyEffect.DISABLED)
-PEN_DQ = _pen("pen.disqualified", "DISQUALIFIED", (T6_3,), 0, PenaltyEffect.DISQUALIFIED)
+PEN_FOUL = _pen("pen.foul", "FOUL", (T6_3, T6_5), 2, PenaltyEffect.POINTS_TO_OPPONENT, term="FOUL")
+PEN_TECH = _pen("pen.tech-foul", "TECH FOUL", (T6_3, T6_5), 5, PenaltyEffect.POINTS_TO_OPPONENT, term="TECH FOUL")
+PEN_YELLOW = _pen("pen.yellow-card", "YELLOW CARD", (T6_3, T6_5), 0, PenaltyEffect.WARNING, term="YELLOW CARD")
+PEN_RED = _pen("pen.red-card", "RED CARD", (T6_3, T6_5), 0, PenaltyEffect.DISQUALIFIED, term="RED CARD")
+PEN_DISABLED = _pen("pen.disabled", "DISABLED", (T6_3,), 0, PenaltyEffect.DISABLED, term="DISABLED")
+PEN_DQ = _pen("pen.disqualified", "DISQUALIFIED", (T6_3,), 0, PenaltyEffect.DISQUALIFIED, term="DISQUALIFIED")
 PEN_WARNING = _pen("pen.verbal-warning", "verbal warning", (G103,), 0, PenaltyEffect.WARNING)
 PEN_HELD = _pen("pen.match-held", "MATCH will not start until remedied", (G302, G303), 0, PenaltyEffect.MATCH_HELD)
 S("st.6.6-1", "6.6", qt("6.6", "Upon any instance of a rule violation, unless otherwise noted, 1 or more of the penalties listed in Table 6-3 are assessed."),

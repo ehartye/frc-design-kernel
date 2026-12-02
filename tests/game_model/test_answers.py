@@ -271,7 +271,8 @@ class Families(unittest.TestCase):
         self.assertEqual(entries["limit.height"]["penalties"], [{"term": "major"}, {"term": "minor"}])
         self.assertEqual(entries["limit.height"]["escalates"], [])
         self.assertEqual(entries["limit.height-far-over"]["penalties"], [{"term": "warning card"}])
-        self.assertEqual([b["most"]["si"] for b in entries["limit.height-far-over"]["escalates"]], [Fraction(6, 5)])
+        self.assertEqual([(b["most"]["num"], b["most"]["den"]) for b in entries["limit.height-far-over"]["escalates"]],
+                         [(6, 5)])
         self.assertEqual(entries["limit.height-in-dock"]["escalates"], [])  # control
 
     def test_supply_family(self):

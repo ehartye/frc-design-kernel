@@ -269,19 +269,22 @@ NOT_CHINA = EventKind(id="event.outside-china", label="events held outside China
                       sources=(R("R702"),))
 CHAMPS = (DCMP, CMP)
 
+# READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,
+# ...); a cost the manual gives only in ordinary words (a MATCH held, not allowed to participate, a verbal
+# warning where no capitalised term is printed) is NOT_STATED. The answers name a rule's penalties by it.
 PEN = {}
 for _r in T63T["rows"][1:]:
     name, desc = _r["values"]
     if name in ("MINOR FOUL", "MAJOR FOUL"):
         pts = 2 if name == "MINOR FOUL" else 6
-        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, sources=(T63, S66),
+        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, term=name, sources=(T63, S66),
                             points_to_opponent=Points(pts), effect=PenaltyEffect.POINTS_TO_OPPONENT)
         S(f"st.table-6-3-{name.split()[0].lower()}", "Table 6-3", _r["quote"], "IS", PEN[name].id,
           "credit to the opponent", number=num(str(pts), str(pts), "match points"), rows=[PEN[name]])
     elif name in ("YELLOW CARD", "RED CARD", "DISABLED", "VERBAL WARNING"):
         eff = {"YELLOW CARD": PenaltyEffect.WARNING, "RED CARD": PenaltyEffect.DISQUALIFIED,
                "DISABLED": PenaltyEffect.DISABLED, "VERBAL WARNING": PenaltyEffect.WARNING}[name]
-        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, sources=(T63,),
+        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, term=name, sources=(T63,),
                             points_to_opponent=Points(0), effect=eff)
         q = _r["quote"]
         if name == "YELLOW CARD":
@@ -297,7 +300,7 @@ for _r in T63T["rows"][1:]:
           rows=["CancelScope.WHOLE_MATCH"])
 MINOR, MAJOR, YELLOW, RED, DISABLED, VERBAL = (PEN[k] for k in ("MINOR FOUL", "MAJOR FOUL", "YELLOW CARD", "RED CARD",
                                                               "DISABLED", "VERBAL WARNING"))
-HELD = Penalty(id="pen.match-held", label="MATCH will not start until remedied", sources=(R("G302"), R("G303")),
+HELD = Penalty(id="pen.match-held", label="MATCH will not start until remedied", term=Blank.NOT_STATED, sources=(R("G302"), R("G303")),
                points_to_opponent=Points(0), effect=PenaltyEffect.MATCH_HELD)
 S("st.g302-held", "G302", "MATCH will not start until the situation is remedied.", "IS", "pen.match-held", "is",
   rows=[HELD])

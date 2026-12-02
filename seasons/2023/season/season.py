@@ -398,18 +398,21 @@ S("st.6.5-4", "6.5", para("Upon any instance of a rule violation")[1], "IS", "",
   scope="OUT_NOT_A_RULE")
 
 # ---- Table 6-3 penalties
-FOUL = Penalty(id="pen.foul", label="FOUL", sources=(T6_3, T6_4, gloss("FOUL")), points_to_opponent=Points(5),
+# READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,
+# ...); a cost the manual gives only in ordinary words (a MATCH held, not allowed to participate, a verbal
+# warning where no capitalised term is printed) is NOT_STATED. The answers name a rule's penalties by it.
+FOUL = Penalty(id="pen.foul", label="FOUL", term="FOUL", sources=(T6_3, T6_4, gloss("FOUL")), points_to_opponent=Points(5),
                effect=PenaltyEffect.POINTS_TO_OPPONENT)
-TECH_FOUL = Penalty(id="pen.tech-foul", label="TECH FOUL", sources=(T6_3, T6_4, gloss("TECH FOUL")),
+TECH_FOUL = Penalty(id="pen.tech-foul", label="TECH FOUL", term="TECH FOUL", sources=(T6_3, T6_4, gloss("TECH FOUL")),
                     points_to_opponent=Points(12), effect=PenaltyEffect.POINTS_TO_OPPONENT)
-YELLOW = Penalty(id="pen.yellow-card", label="YELLOW CARD", sources=(T6_3, T6_4, gloss("YELLOW CARD")),
+YELLOW = Penalty(id="pen.yellow-card", label="YELLOW CARD", term="YELLOW CARD", sources=(T6_3, T6_4, gloss("YELLOW CARD")),
                  points_to_opponent=Points(0), effect=PenaltyEffect.WARNING)
-RED_CARD = Penalty(id="pen.red-card", label="RED CARD", sources=(T6_3, T6_4, gloss("RED CARD")),
+RED_CARD = Penalty(id="pen.red-card", label="RED CARD", term="RED CARD", sources=(T6_3, T6_4, gloss("RED CARD")),
                    points_to_opponent=Points(0),
                    effect=PenaltyEffect.DISQUALIFIED)
-DISABLED = Penalty(id="pen.disabled", label="DISABLED", sources=(T6_3, gloss("DISABLED")), points_to_opponent=Points(0),
+DISABLED = Penalty(id="pen.disabled", label="DISABLED", term="DISABLED", sources=(T6_3, gloss("DISABLED")), points_to_opponent=Points(0),
                    effect=PenaltyEffect.DISABLED)
-DISQUALIFIED = Penalty(id="pen.disqualified", label="DISQUALIFIED", sources=(T6_3, gloss("DISQUALIFIED")),
+DISQUALIFIED = Penalty(id="pen.disqualified", label="DISQUALIFIED", term="DISQUALIFIED", sources=(T6_3, gloss("DISQUALIFIED")),
                        points_to_opponent=Points(0), effect=PenaltyEffect.DISQUALIFIED)
 for _i, (_pen, _n) in enumerate(((FOUL, "5"), (TECH_FOUL, "12"), (YELLOW, None), (RED_CARD, None), (DISABLED, None),
                                  (DISQUALIFIED, None)), 1):
@@ -452,11 +455,11 @@ for _i, _rows in enumerate((["Times.ONCE", "pen.foul"], ["Combine.ADD", "pen.tec
     S(f"st.table-6-4-{_i}", "Table 6-4", tq("Table 6-4", _i), "IS", "", "is assessed", rows=_rows)
 
 # ---- penalty kinds that rules name (not in Table 6-3)
-MATCH_HELD = Penalty(id="pen.match-held", label="MATCH won't start until the situation is corrected",
+MATCH_HELD = Penalty(id="pen.match-held", label="MATCH won't start until the situation is corrected", term=Blank.NOT_STATED,
                      sources=(SRC["G301"],), points_to_opponent=Points(0), effect=PenaltyEffect.MATCH_HELD)
-BARRED = Penalty(id="pen.not-allowed-to-participate", label="not allowed to participate in the MATCH",
+BARRED = Penalty(id="pen.not-allowed-to-participate", label="not allowed to participate in the MATCH", term=Blank.NOT_STATED,
                  sources=(SRC["G101"],), points_to_opponent=Points(0), effect=PenaltyEffect.BARRED)
-VERBAL = Penalty(id="pen.verbal-warning", label="Verbal warning", sources=(SRC["H109"],), points_to_opponent=Points(0),
+VERBAL = Penalty(id="pen.verbal-warning", label="Verbal warning", term=Blank.NOT_STATED, sources=(SRC["H109"],), points_to_opponent=Points(0),
                  effect=PenaltyEffect.WARNING)
 
 

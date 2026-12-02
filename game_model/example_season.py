@@ -291,7 +291,7 @@ VAULT_STORE = Store(id="store.vault", label="crates stored toward a surge", sour
                     fills=(VAULTED,), most=Count(2), used_by=(Use(achievement=SURGE, count=Count(2)),))
 
 # ---- penalties and rules. Tiers: the plain cost first; REPLACE escalates; ADD stacks on top.
-MINOR, MAJOR = (Penalty(id=f"pen.{n}", label=n, sources=(X108,), points_to_opponent=Points(p),
+MINOR, MAJOR = (Penalty(id=f"pen.{n}", label=n, term=n, sources=(X108,), points_to_opponent=Points(p),
                         effect=PenaltyEffect.POINTS_TO_OPPONENT) for n, p in (("minor", 3), ("major", 7)))
 
 def give(penalty: Penalty) -> Sanction:
@@ -474,7 +474,8 @@ NO_GRAB = Requirement(id="req.no-grab-posts", label="do not grab a perch's posts
                       allowance=(), consequences=(tier(give(MINOR)),))
 # A cost one rule puts on breaking other rules is stated once, as CostOnRules: `cost` adds its tiers to each
 # rule's own. "Any rule": rules=(). "Every build rule": those rules, listed (written after them).
-CARD, HELD, DISABLED = (Penalty(id=i, label=n, sources=(X118,), points_to_opponent=Points(0), effect=e) for i, n, e in (
+CARD, HELD, DISABLED = (Penalty(id=i, label=n, term=n, sources=(X118,), points_to_opponent=Points(0), effect=e)
+                        for i, n, e in (
     ("pen.card", "warning card", PenaltyEffect.WARNING), ("pen.held", "match held", PenaltyEffect.MATCH_HELD),
     ("pen.disabled", "disabled", PenaltyEffect.DISABLED)))
 # "May give ... again": the trigger is typed (REPEATED); the official's choice is the tier's officials_choose.
@@ -537,7 +538,8 @@ CALL_AWARD = Award(id="award.both-called", label="1 more assist credit", term=Bl
                    value=OtherCredit(1), during=(), assessed=END, levels=QUAL)
 # Penalties of one kind that add up within one match, from any rules: an AddsUp per match level (never a trigger
 # or a CostOnRules). A match log lists each card as given; `score` converts and disqualifies.
-DQ_CARD = Penalty(id="pen.dq-card", label="disqualifying card", sources=(X144,), points_to_opponent=Points(0),
+DQ_CARD = Penalty(id="pen.dq-card", label="disqualifying card", term="disqualifying card", sources=(X144,),
+                  points_to_opponent=Points(0),
                   effect=PenaltyEffect.DISQUALIFIED)
 TEAM_CARDS = AddsUp(id="addsup.team-cards", label="second card in a match", sources=(X144,), penalty=CARD,
                     count=Count(2), becomes=DQ_CARD, per=Per.EACH_TEAM, levels=QUAL)

@@ -223,25 +223,28 @@ EV_CHINA = EventKind(id="event.china", label="events held in China", sources=(SR
 EV_OTHER = EventKind(id="event.other", label="events not held in China", sources=(SRC["R702"],))
 
 # Penalties (Table 6-6, glossary).
-PEN_MINOR = Penalty(id="pen.minor-foul", label="MINOR FOUL", sources=(TAB["Table 6-6"], GLO["MINOR FOUL"], SEC["6.6"],
+# READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,
+# ...); a cost the manual gives only in ordinary words (a MATCH held, not allowed to participate, a verbal
+# warning where no capitalised term is printed) is NOT_STATED. The answers name a rule's penalties by it.
+PEN_MINOR = Penalty(id="pen.minor-foul", label="MINOR FOUL", term="MINOR FOUL", sources=(TAB["Table 6-6"], GLO["MINOR FOUL"], SEC["6.6"],
                                                              SEC["6.6.4"], TAB["Table 6-8"]),
                     points_to_opponent=Points(5), effect=PenaltyEffect.POINTS_TO_OPPONENT)
-PEN_MAJOR = Penalty(id="pen.major-foul", label="MAJOR FOUL", sources=(TAB["Table 6-6"], GLO["MAJOR FOUL"], SEC["6.6"],
+PEN_MAJOR = Penalty(id="pen.major-foul", label="MAJOR FOUL", term="MAJOR FOUL", sources=(TAB["Table 6-6"], GLO["MAJOR FOUL"], SEC["6.6"],
                                                              SEC["6.6.4"], TAB["Table 6-8"]),
                     points_to_opponent=Points(15), effect=PenaltyEffect.POINTS_TO_OPPONENT)
-PEN_YELLOW = Penalty(id="pen.yellow-card", label="YELLOW CARD", sources=(TAB["Table 6-6"], GLO["YELLOW CARD"], SEC["6.6.1"],
+PEN_YELLOW = Penalty(id="pen.yellow-card", label="YELLOW CARD", term="YELLOW CARD", sources=(TAB["Table 6-6"], GLO["YELLOW CARD"], SEC["6.6.1"],
                                                                 TAB["Table 6-8"]),
                      points_to_opponent=Points(0), effect=PenaltyEffect.WARNING)
-PEN_RED = Penalty(id="pen.red-card", label="RED CARD", sources=(TAB["Table 6-6"], GLO["RED CARD"], SEC["6.6.1"], SEC["6.6.3"],
+PEN_RED = Penalty(id="pen.red-card", label="RED CARD", term="RED CARD", sources=(TAB["Table 6-6"], GLO["RED CARD"], SEC["6.6.1"], SEC["6.6.3"],
                                                        GLO["DISQUALIFIED"], TAB["Table 6-8"]),
                   points_to_opponent=Points(0), effect=PenaltyEffect.DISQUALIFIED)
-PEN_DISABLED = Penalty(id="pen.disabled", label="DISABLED", sources=(TAB["Table 6-6"], GLO["DISABLED"]),
+PEN_DISABLED = Penalty(id="pen.disabled", label="DISABLED", term="DISABLED", sources=(TAB["Table 6-6"], GLO["DISABLED"]),
                        points_to_opponent=Points(0), effect=PenaltyEffect.DISABLED)
-PEN_VERBAL = Penalty(id="pen.verbal-warning", label="VERBAL WARNING", sources=(TAB["Table 6-6"], GLO["VERBAL WARNING"]),
+PEN_VERBAL = Penalty(id="pen.verbal-warning", label="VERBAL WARNING", term="VERBAL WARNING", sources=(TAB["Table 6-6"], GLO["VERBAL WARNING"]),
                      points_to_opponent=Points(0), effect=PenaltyEffect.WARNING)
 # READING: "the MATCH won't start until all requirements are met" (G303), "MATCH will not start until the situation
 # is remedied" (G302): the match is held.
-PEN_HELD = Penalty(id="pen.match-held", label="MATCH will not start", sources=(SRC["G302"], SRC["G303"]),
+PEN_HELD = Penalty(id="pen.match-held", label="MATCH will not start", term=Blank.NOT_STATED, sources=(SRC["G302"], SRC["G303"]),
                    points_to_opponent=Points(0), effect=PenaltyEffect.MATCH_HELD)
 # Penalties of one kind adding up within one match (6.6.1, 6.6.3). Cards carried into later matches: out of scope.
 ADD_TEAM = AddsUp(id="addsup.second-yellow-in-match", label="second YELLOW CARD in a MATCH becomes a RED CARD",

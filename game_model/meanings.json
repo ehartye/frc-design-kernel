@@ -474,6 +474,7 @@
  "Penalty.label": "str [no unit] The official word or a short name for this row: one line, at most 100 characters; the full words go in the quote of the Source it cites. For people and tracing only: no calculation reads it. A label names a row; it never narrows what a rule applies to or when it holds. If a qualifier would be only in a label ('still in its starting place', 'opposing', 'or later', 'who started in that area'), it belongs in a field: a state, a side, a bound, a condition (`patterns label`).",
  "Penalty.points_to_opponent": "Points [Points: match points] Match points the opponent receives each time it is given. 0 when none.",
  "Penalty.sources": "tuple[Source, ...] [no unit] Where the official documents state this fact. At least one.",
+ "Penalty.term": "str | Blank [no unit] The name the manual prints for it: its defined, capitalised term ('FRAME PERIMETER'), or for an award the row label of its scoring table, as printed, one line. Two rows of one type never share a term (an award's term with its credit periods): it is how two authors' rows of one season are matched, where a rule number cannot tell them apart. Blank.NOT_STATED when the manual prints no name for it; Blank.NOT_ENTERED (the default) until someone enters it. For people and matching only: no calculation reads it.",
  "PenaltyEffect": "What a penalty does beyond any points it gives.",
  "PenaltyEffect.BARRED": "The robot or person may not take part in the match.",
  "PenaltyEffect.DISABLED": "The robot is switched off for the rest of the match.",
