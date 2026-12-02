@@ -42158,6 +42158,105 @@
   },
   {
    "type": "Cap",
+   "id": "cap.piece-bottom-row-each-node",
+   "label": "only 1 GAME PIECE counted per NODE, bottom ROW",
+   "sources": [
+    {
+     "ref": "src.6.4.1"
+    }
+   ],
+   "over": [
+    {
+     "ref": "award.piece-bottom-auto"
+    },
+    {
+     "ref": "award.piece-bottom-teleop"
+    }
+   ],
+   "per": {
+    "word": "CapScope",
+    "name": "EACH_ALLIANCE"
+   },
+   "most": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "each_copy_of": {
+    "ref": "thing.node-bottom"
+   }
+  },
+  {
+   "type": "Cap",
+   "id": "cap.piece-middle-row-each-node",
+   "label": "only 1 GAME PIECE counted per NODE, middle ROW",
+   "sources": [
+    {
+     "ref": "src.6.4.1"
+    }
+   ],
+   "over": [
+    {
+     "ref": "award.piece-middle-auto"
+    },
+    {
+     "ref": "award.piece-middle-teleop"
+    }
+   ],
+   "per": {
+    "word": "CapScope",
+    "name": "EACH_ALLIANCE"
+   },
+   "most": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "each_copy_of": {
+    "ref": "thing.node-middle"
+   }
+  },
+  {
+   "type": "Cap",
+   "id": "cap.piece-top-row-each-node",
+   "label": "only 1 GAME PIECE counted per NODE, top ROW",
+   "sources": [
+    {
+     "ref": "src.6.4.1"
+    }
+   ],
+   "over": [
+    {
+     "ref": "award.piece-top-auto"
+    },
+    {
+     "ref": "award.piece-top-teleop"
+    }
+   ],
+   "per": {
+    "word": "CapScope",
+    "name": "EACH_ALLIANCE"
+   },
+   "most": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "each_copy_of": {
+    "ref": "thing.node-top"
+   }
+  },
+  {
+   "type": "Cap",
    "id": "cap.charge-station-auto",
    "label": "1 ROBOT max in AUTO",
    "sources": [

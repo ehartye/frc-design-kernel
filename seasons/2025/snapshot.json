@@ -40522,6 +40522,105 @@
    }
   },
   {
+   "type": "Cap",
+   "id": "cap.coral-l2-each-branch",
+   "label": "Only 1 CORAL can be scored per BRANCH, L2",
+   "sources": [
+    {
+     "ref": "src.6.5.1"
+    }
+   ],
+   "over": [
+    {
+     "ref": "award.coral-l2-auto"
+    },
+    {
+     "ref": "award.coral-l2-teleop"
+    }
+   ],
+   "per": {
+    "word": "CapScope",
+    "name": "EACH_ALLIANCE"
+   },
+   "most": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "each_copy_of": {
+    "ref": "thing.branch-l2"
+   }
+  },
+  {
+   "type": "Cap",
+   "id": "cap.coral-l3-each-branch",
+   "label": "Only 1 CORAL can be scored per BRANCH, L3",
+   "sources": [
+    {
+     "ref": "src.6.5.1"
+    }
+   ],
+   "over": [
+    {
+     "ref": "award.coral-l3-auto"
+    },
+    {
+     "ref": "award.coral-l3-teleop"
+    }
+   ],
+   "per": {
+    "word": "CapScope",
+    "name": "EACH_ALLIANCE"
+   },
+   "most": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "each_copy_of": {
+    "ref": "thing.branch-l3"
+   }
+  },
+  {
+   "type": "Cap",
+   "id": "cap.coral-l4-each-branch",
+   "label": "Only 1 CORAL can be scored per BRANCH, L4",
+   "sources": [
+    {
+     "ref": "src.6.5.1"
+    }
+   ],
+   "over": [
+    {
+     "ref": "award.coral-l4-auto"
+    },
+    {
+     "ref": "award.coral-l4-teleop"
+    }
+   ],
+   "per": {
+    "word": "CapScope",
+    "name": "EACH_ALLIANCE"
+   },
+   "most": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "each_copy_of": {
+    "ref": "thing.branch-l4"
+   }
+  },
+  {
    "type": "Penalty",
    "id": "pen.minor-foul",
    "label": "MINOR FOUL",

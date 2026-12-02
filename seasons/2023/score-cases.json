@@ -1,0 +1,94 @@
+{
+ "about": "Scoring cases written from the manual: each log's match points per alliance, under every reading of an open dispute, as the manual's point table and its ceilings give them. tests/game_model/test_seasons.py scores each against this season's committed snapshot.",
+ "cases": [
+  {
+   "case": "two GAME PIECES in one top ROW NODE in TELEOP pay for one: 'only 1 GAME PIECE is counted per NODE', 'scored on a top ROW' 5 in TELEOP",
+   "manual": [
+    {
+     "page": 46,
+     "lines": "1262"
+    },
+    {
+     "page": 47,
+     "lines": "1295"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "ach.piece-top-row",
+        "period": "period.teleop",
+        "robot": null,
+        "count": 2,
+        "copy": 1
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {
+    "RED": 5,
+    "BLUE": 0
+   }
+  },
+  {
+   "case": "control: two GAME PIECES in two top ROW NODES in TELEOP pay for both",
+   "manual": [
+    {
+     "page": 46,
+     "lines": "1262"
+    },
+    {
+     "page": 47,
+     "lines": "1295"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "ach.piece-top-row",
+        "period": "period.teleop",
+        "robot": null,
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "ach.piece-top-row",
+        "period": "period.teleop",
+        "robot": null,
+        "count": 1,
+        "copy": 2
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {
+    "RED": 10,
+    "BLUE": 0
+   }
+  }
+ ]
+}

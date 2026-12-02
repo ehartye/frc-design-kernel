@@ -126,7 +126,8 @@
      "achievement": "ach.note-in-trap",
      "period": "period.teleop",
      "robot": null,
-     "count": 1
+     "count": 1,
+     "copy": 1
     }
    ],
    "penalties": []

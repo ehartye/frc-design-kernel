@@ -946,7 +946,8 @@ S("st.6.5.1-2", "6.5.1", "A CORAL is scored on L2-L4 BRANCH if the BRANCH is ins
   holds="WHILE", rows=ids(*BRANCH_SPACE.values(), *CORAL_ON_BRANCH.values()))
 S("st.6.5.1-3", "6.5.1", "Only 1 CORAL can be scored per BRANCH.", "IS", "ach.alliance-coral-l2", "one per BRANCH",
   measure="COUNT", number=num("1", None, "items"), object=["thing.branch"], conditions=[("AMOUNT", "per BRANCH")],
-  rows=ids(*BRANCH_HOLDING.values(), SCORED[2], SCORED[3], SCORED[4]))
+  rows=[*ids(*BRANCH_HOLDING.values(), SCORED[2], SCORED[3], SCORED[4]), "cap.coral-l2-each-branch",
+        "cap.coral-l3-each-branch", "cap.coral-l4-each-branch"])
 S("st.6.5.1-4", "6.5.1", "An ALGAE is scored in a PROCESSOR once it has passed through the opening of the PROCESSOR and by the sensor array.",
   "IS", "ach.algae-in-processor", "scored", object=["thing.processor:OWN", "thing.processor-opening:OWN"], rows=ids(IN_PROCESSOR))
 S("st.6.5.1-5", "6.5.1", "An ALGAE is scored in a NET if it is above the NET and within the perimeter of the NET, contacting the NET or ALGAE contacting the NET, and not in contact with a ROBOT on that ALLIANCE.",
@@ -1046,6 +1047,11 @@ for _lv, (_a, _t) in {1: (3, 2), 2: (4, 3), 3: (6, 4), 4: (7, 5)}.items():
                                            sources=(T62, S65, S651), achievement=SCORED[_lv], value=Points(_t),
                                            during=(TELEOP,), assessed=END_HOLD, levels=BOTH, term=_CORAL_TERM[_lv],
                                            credit_event=CreditEvent.REACHED)
+# READING (amended): 6.5.1 "Only 1 CORAL can be scored per BRANCH": each level's CORAL points (AUTO and TELEOP) pay at
+# most 1 in each copy of that level's BRANCH (12 per ALLIANCE's REEF), for each alliance; a log names the BRANCH.
+BRANCH_CAPS = [Cap(id=f"cap.coral-l{_lv}-each-branch", label=f"Only 1 CORAL can be scored per BRANCH, L{_lv}",
+                   sources=(S651,), over=(AWARDS[f"coral-l{_lv}-auto"], AWARDS[f"coral-l{_lv}-teleop"]),
+                   per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=BRANCH[_lv]) for _lv in (2, 3, 4)]
 AWARDS["leave"] = Award(id="award.leave", label="LEAVE", sources=(T62, S652), achievement=LEAVE, value=Points(3),
                         during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=NA), levels=BOTH,
                            term="LEAVE", credit_event=CreditEvent.CHECKED)

@@ -1650,6 +1650,13 @@ for _i, (_node, _name, _a, _t) in enumerate(((NODE_BOTTOM, "bottom", 3, 2), (NOD
       number=num(str(_t), str(_a), "match points"), when=["period.auto", "period.teleop"],
       object=[_node.id + ":OWN", ROW_NODE_FILLED[_name].id], groups="WHOLE",
       rows=[_ach.id, f"award.piece-{_name}-auto", f"award.piece-{_name}-teleop", ROW_NODE_FILLED[_name].id])
+# READING (amended): 6.4.1 "On an incomplete set of GRIDS, only 1 GAME PIECE is counted per NODE. On a complete set of
+# GRIDS, additional GAME PIECES ... do not earn ROW-specific points": each ROW's points (AUTO and TELEOP) pay at most
+# 1 in each copy of that ROW's NODE (9 per ALLIANCE), for each alliance; a log names the NODE.
+ROW_CAPS = [Cap(id=f"cap.piece-{_name}-row-each-node", label=f"only 1 GAME PIECE counted per NODE, {_name} ROW",
+                sources=(S6_4_1,), over=tuple(a for a in ROW_AWARDS if a.achievement is ROW_STATES[_name]),
+                per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=_node)
+            for _node, _name in ((NODE_BOTTOM, "bottom"), (NODE_MIDDLE, "middle"), (NODE_TOP, "top"))]
 S("st.6.4.1-2", "6.4.1", _p641["ALLIANCES earn points by scoring GAME PIECES"], "EARNS", "ach.piece-bottom-row", "earn",
   object=["thing.node:OWN", "thing.row"], rows=["ach.piece-bottom-row", "ach.piece-middle-row", "ach.piece-top-row"])
 LINK = state("ach.link", "LINK", (S6_4_1, gloss("LINK"), T6_2), Actor.ALLIANCE,
@@ -1688,10 +1695,10 @@ _p5 = _p641["On an incomplete set of GRIDS"]
 S("st.6.4.1-7", "6.4.1", words(_p5, "On an incomplete set of GRIDS, only 1 GAME PIECE is counted per NODE."), "IS",
   "ach.node-holding-scored-piece", "counted per NODE",
   rows=["ach.node-holding-scored-piece", "ach.node-holding-bottom-scored-piece",
-        "ach.node-holding-upper-scored-piece"])
+        "ach.node-holding-upper-scored-piece", *(c.id for c in ROW_CAPS)])
 S("st.6.4.1-8", "6.4.1", words(_p5, "On a complete set of GRIDS, additional GAME PIECES are only used to SUPERCHARGE NODES",
                                "contribute to LINKS)."), "IS", "ach.supercharged-node", "only used to SUPERCHARGE",
-  rows=["ach.supercharged-node"], object=["ach.link", "ach.node-holding-scored-piece"])
+  rows=["ach.supercharged-node", *(c.id for c in ROW_CAPS)], object=["ach.link", "ach.node-holding-scored-piece"])
 S("st.6.4.1-9", "6.4.1", words(_p5, "For example, NODES 1, 2, and 4 in Figure 6-3"), "IS", "ach.supercharged-node",
   "example", scope="OUT_NOT_A_RULE")
 S("st.table-6-2-9", "Table 6-2", tq("Table 6-2", 9), "EARNS", "ach.supercharged-node", "earn",

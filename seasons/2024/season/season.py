@@ -1086,6 +1086,10 @@ A_HARMONY = award("award.harmony", "HARMONY", HARMONY, Points(2), (TELEOP,), STA
                   each_beyond=Count(1), term="HARMONY", credit_event=CreditEvent.CHECKED)
 A_TRAP = award("award.note-in-trap", "NOTE in TRAP (max. 1/TRAP)", NOTE_IN_TRAP, Points(5), (TELEOP,), STAGE_CHECK,
                srcs=(T6_2, S6_5), term="NOTE in TRAP (max. 1/TRAP)", credit_event=CreditEvent.ENTERED)
+# READING (amended): Table 6-2 "NOTE in TRAP (max. 1/TRAP)": a ceiling of 1 in each copy of the TRAP (3 per ALLIANCE,
+# 5.5 "Each of the 3 wider walls have an opening ... which leads to a TRAP"), for each alliance; a log names the TRAP.
+TRAP_CAP = Cap(id="cap.note-in-trap-each-trap", label="NOTE in TRAP: max. 1 per TRAP", sources=(T6_2,), over=(A_TRAP,),
+               per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=TRAP)
 EV_RD = EventKind(id="event.regional-district", label="Regional & District level events", sources=(T6_2,))
 EV_DCMP = EventKind(id="event.district-championship", label="District Championship events", sources=(T6_2, S6_5_6))
 EV_CMP = EventKind(id="event.first-championship", label="FIRST Championship", sources=(T6_2, S6_5_6))
@@ -4013,3 +4017,8 @@ BACKGROUND = {
 for _n, ((_key, _scope), _pieces) in enumerate(BACKGROUND.items(), 1):
     STATEMENTS.append(st(f"st.{_key.lower()}-background-{_n}", _key, " ... ".join(_pieces), "IS", "doc.manual",
                          "background", scope=_scope))
+
+# Added after the ledger was first written (its ids above are counted in order, so new statements go last).
+S("st.table-6-2-17", "Table 6-2", qt("Table 6-2", "NOTE in TRAP (max. 1/TRAP)"), "IS", TRAP_CAP, "at most 1 per TRAP",
+  measure="COUNT", number=num(None, "1", "items"), object=["thing.trap:OWN", A_TRAP],
+  conditions=[("AMOUNT", "max. 1/TRAP")], rows=[TRAP_CAP])

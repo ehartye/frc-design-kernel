@@ -34954,6 +34954,36 @@
    }
   },
   {
+   "type": "Cap",
+   "id": "cap.note-in-trap-each-trap",
+   "label": "NOTE in TRAP: max. 1 per TRAP",
+   "sources": [
+    {
+     "ref": "src.table-6-2"
+    }
+   ],
+   "over": [
+    {
+     "ref": "award.note-in-trap"
+    }
+   ],
+   "per": {
+    "word": "CapScope",
+    "name": "EACH_ALLIANCE"
+   },
+   "most": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "each_copy_of": {
+    "ref": "thing.trap"
+   }
+  },
+  {
    "type": "Store",
    "id": "store.amp-bank",
    "label": "NOTES banked toward AMPLIFICATION or Coopertition",

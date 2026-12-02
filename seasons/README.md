@@ -17,6 +17,7 @@ following [the method](../skills/season-rules-breakdown/SKILL.md). It has since 
 | `YEAR/season/README.*` | The tester's notes on the season. |
 | `YEAR/snapshot.json` | The season's rows as data, written from `season.py` by `python -m game_model snapshot`. It loads without the manual or the skill's helpers, so it is what the installed package, CI and every consumer read. It records the model format it was written in; a snapshot of another format is refused, with the remedy to regenerate it. |
 | `YEAR/answers.json` | The expected answers: the answers document (`python -m game_model answers`) this season must give, written from the manual and not from the rows. Each entry keeps a `manual` key (page and lines) saying where the manual states it. |
+| `YEAR/score-cases.json` | Scoring cases written from the manual (some seasons): a match log and the match points the manual's point table and ceilings give it, each citing its page and lines. `tests/game_model/test_seasons.py` scores each against the committed snapshot. |
 
 ## The expected answers
 
