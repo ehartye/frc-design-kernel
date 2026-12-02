@@ -1,0 +1,212 @@
+"""The expected answers cite the manual: each answer row of a season's answers.json, each size and each limit says
+where the manual states it (`manual`: a list of {page, lines}), and where the converted manual is present, each cited
+line exists in it and lies on the cited page by its page markers. The comparison drops `manual`, so only this checks
+the citations themselves."""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SEASONS = ROOT / "seasons"
+FAMILIES = ("season", "clock", "limits", "scoring", "supply", "field")
+PAGE_MARK = re.compile(r"<!-- page (\d+) -->")
+
+
+def _entries(path: str, value: object):
+    """(path, entry) for each entry of a list, or of each list one level inside a dict (the field's size)."""
+    if isinstance(value, list):
+        yield from ((f"{path}[{i}]", e) for i, e in enumerate(value))
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            if isinstance(v, list):
+                yield from ((f"{path}.{k}[{i}]", e) for i, e in enumerate(v))
+
+
+def _sizes(path: str, x: object):
+    """(path, size) for every entry of a `sizes` list inside an answer row, at any depth."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == "sizes" and isinstance(v, list):
+                yield from ((f"{path}.sizes[{i}]", s) for i, s in enumerate(v))
+            if k not in ("trace", "manual"):
+                yield from _sizes(f"{path}.{k}", v)
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from _sizes(f"{path}[{i}]", v)
+
+
+def wrapper(path: str, entry: object) -> bool:
+    """An envelope entry: the needed fact (`what`) that wraps its limits, or says the manual states none
+    (`not_stated`). Its limits are cited one by one; the wrapper itself is not an answer the manual states."""
+    return path.startswith("limits.envelope[") and isinstance(entry, dict) and "what" in entry and (
+        "limits" in entry or "not_stated" in entry)
+
+
+def cited_rows(doc: dict):
+    """(path, entry) for every answer row that must cite the manual: each entry of a family's lists (envelope
+    wrappers exempt), each size inside one, and each limit inside an envelope entry."""
+    for family in FAMILIES:
+        for key, value in doc.get(family, {}).items():
+            for path, entry in _entries(f"{family}.{key}", value):
+                if wrapper(path, entry):
+                    yield from ((f"{path}.limits[{i}]", lim) for i, lim in enumerate(entry.get("limits", [])))
+                else:
+                    yield path, entry
+                yield from _sizes(path, entry)
+
+
+def line_numbers(lines: object) -> list[int] | None:
+    """The cited line numbers ('771', '1293-1295' or a list of numbers), or None for words."""
+    if isinstance(lines, list) and lines and all(isinstance(n, int) for n in lines):
+        return lines
+    if isinstance(lines, int):
+        return [lines]
+    if isinstance(lines, str) and re.fullmatch(r"\d+", lines):
+        return [int(lines)]
+    if isinstance(lines, str) and re.fullmatch(r"\d+-\d+", lines):
+        a, b = (int(n) for n in lines.split("-"))
+        return list(range(a, b + 1)) if a <= b else None
+    return None
+
+
+def page_numbers(page: object) -> set[int] | None:
+    """The cited page (a number) or pages ('39-40'), or None when it is neither."""
+    if isinstance(page, int) and not isinstance(page, bool):
+        return {page}
+    if isinstance(page, str) and re.fullmatch(r"\d+-\d+", page):
+        a, b = (int(n) for n in page.split("-"))
+        return set(range(a, b + 1)) if a <= b else None
+    return None
+
+
+def uncited(doc: dict) -> list[str]:
+    """The answer rows with no usable citation: no `manual`, an empty one, or an entry that is not {page, lines}
+    with a page and numbered lines. A season document may cite page 1 in words (the PDF's cover and headers)."""
+    found = []
+    for path, entry in cited_rows(doc):
+        cites = entry.get("manual") if isinstance(entry, dict) else None
+        if not isinstance(cites, list) or not cites:
+            found.append(path)
+            continue
+        for c in cites:
+            cover = path.startswith("season.documents[") and isinstance(c, dict) and c.get("page") == 1
+            if not isinstance(c, dict) or set(c) != {"page", "lines"} or page_numbers(c["page"]) is None or (
+                    line_numbers(c["lines"]) is None and not cover):
+                found.append(f"{path}: {c!r}")
+    return found
+
+
+def every_citation(x: object, path: str = ""):
+    """(path, citation) for every entry of every `manual` list in the document, at any depth."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == "manual" and isinstance(v, list):
+                yield from ((path, c) for c in v)
+            elif k != "trace":
+                yield from every_citation(v, f"{path}.{k}")
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from every_citation(v, f"{path}[{i}]")
+
+
+def pages_by_line(manual: str) -> list[int | None]:
+    """The page of each line of a converted manual (index = line number, from 1), by its page markers."""
+    pages, page = [None], None
+    for line in manual.splitlines():
+        mark = PAGE_MARK.fullmatch(line.strip())
+        page = int(mark.group(1)) if mark else page
+        pages.append(page)
+    return pages
+
+
+def misplaced(doc: dict, manual: str) -> list[str]:
+    """Citations whose numbered lines are not in the manual, or whose page is not the page the cited text begins
+    on (a passage may run onto the next page)."""
+    pages, found = pages_by_line(manual), []
+    for path, c in every_citation(doc):
+        if not isinstance(c, dict):
+            continue
+        lines, cited = line_numbers(c.get("lines")), page_numbers(c.get("page"))
+        if lines is None or cited is None:
+            continue
+        if any(n < 1 or n >= len(pages) for n in lines):
+            found.append(f"{path}: {c!r} is past the manual's {len(pages) - 1} lines")
+        elif pages[lines[0]] not in cited:
+            found.append(f"{path}: {c!r} begins on page {pages[lines[0]]}")
+    return found
+
+
+def season_folders() -> list[Path]:
+    return sorted(p.parents[1] for p in SEASONS.glob("*/season/season.py"))
+
+
+def expected(folder: Path) -> dict:
+    return json.loads((folder / "answers.json").read_text(encoding="utf-8"))
+
+
+INVENTED_MANUAL = "<!-- page 1 -->\nA crate is a cube.\n<!-- page 2 -->\nA bin holds 3 crates.\n"
+"""An invented two-page manual: line 2 is on page 1, line 4 on page 2."""
+
+
+def invented(**rows) -> dict:
+    """An invented answers document: a cited document, a cited phase and whatever rows are given."""
+    doc = {"season": {"documents": [{"kind": "MANUAL", "manual": [{"page": 1, "lines": "the cover"}]}]},
+           "clock": {"phases": [{"kind": "PHASE", "manual": [{"page": 1, "lines": "2"}]}]},
+           "limits": {}, "scoring": {}, "supply": {}, "field": {}}
+    for key, value in rows.items():
+        family, name = key.split("__")
+        doc[family][name] = value
+    return doc
+
+
+class EveryAnswerCitesTheManual(unittest.TestCase):
+    def test_every_answer_row_cites_the_manual(self):
+        """Catches an expected answer that says nothing of where the manual states it (a row, a size or a limit
+        with no `manual`, an empty one, or one with no page or numbered lines), which no reviewer can check
+        against the manual. Control: an invented document with one uncited row, one uncited size and one
+        uncited limit reports exactly those three, and the cited rows and the envelope wrapper are not reported."""
+        checked = []
+        for folder in season_folders():
+            with self.subTest(season=folder.name):
+                self.assertEqual(uncited(expected(folder)), [])
+                checked.append(folder.name)
+        self.assertTrue(checked)
+        cited = {"page": 2, "lines": "4"}
+        doc = invented(field__things=[{"term": "bin", "manual": [cited], "sizes": [{"measure": "WIDTH"}]},
+                                      {"term": "rack"}],
+                       limits__envelope=[{"what": "width", "limits": [{"measure": "WIDTH", "manual": [cited]},
+                                                                       {"measure": "WIDTH"}]}])
+        self.assertEqual(uncited(doc), ["limits.envelope[0].limits[1]", "field.things[0].sizes[0]",
+                                        "field.things[1]"])  # control
+
+    def test_only_a_season_document_cites_page_one_in_words(self):
+        """Catches a citation in words standing in for lines anywhere but the season's own document, whose
+        cover and running headers have no line to cite. Control: the same words on a phase are reported."""
+        self.assertEqual(uncited(invented()), [])
+        words = invented(clock__phases=[{"kind": "PHASE", "manual": [{"page": 1, "lines": "the cover"}]}])
+        self.assertEqual(len(uncited(words)), 1)  # control
+
+
+class CitationsMatchTheManual(unittest.TestCase):
+    def test_cited_lines_are_in_the_manual_on_the_cited_page(self):
+        """Catches a citation to a line the manual does not have, or to the wrong page (a reviewer would read the
+        wrong passage). Skipped for a season whose converted manual is absent (CI). Control: on an invented
+        manual, a line past its end and a line cited on the wrong page are each reported, and a passage that
+        begins on its page and runs onto the next is not."""
+        for folder in season_folders():
+            manual = folder / "manual" / "manual.md"
+            if manual.is_file():
+                with self.subTest(season=folder.name):
+                    self.assertEqual(misplaced(expected(folder), manual.read_text(encoding="utf-8")), [])
+        good = invented(supply__pieces=[{"term": "crate", "manual": [{"page": 1, "lines": "2-4"}]}])
+        self.assertEqual(misplaced(good, INVENTED_MANUAL), [])
+        past = invented(supply__pieces=[{"term": "crate", "manual": [{"page": 2, "lines": "9"}]}])
+        self.assertEqual(len(misplaced(past, INVENTED_MANUAL)), 1)  # control: past the end
+        wrong = invented(supply__pieces=[{"term": "crate", "manual": [{"page": 1, "lines": [4]}]}])
+        self.assertEqual(len(misplaced(wrong, INVENTED_MANUAL)), 1)  # control: wrong page
+
+
+if __name__ == "__main__":
+    unittest.main()
