@@ -763,9 +763,14 @@ SUP_CHUTE = Supply(id="supply.chute", label="24 FUEL in each OUTPOST CHUTE", sou
 SUP_PRELOAD = Supply(id="supply.preload", label="up to 8 FUEL preloaded in each ROBOT", sources=(SEC["6.3.4"],), piece=FUEL,
                      at=own(T_ROBOT), whose=ER, least=Count(0), most=Count(8), chosen=Choice.TEAMS_CHOOSE,
                      share_of=(SUP_TOTAL,))
+# READING (amended, B2): the 360 to 408 is stated for Regional/District events only, as the 504 it is a share of:
+# "remaining FUEL are arranged in the NEUTRAL ZONE ... (360 to 408, depending on how many are preloaded in ROBOTS)"
+# and "For District Championship and/or FIRST Championship events, the quantity of FUEL staged in a MATCH may
+# increase up to 600. If this happens, the additional FUEL will be included as part of an updated FUEL arrangement in
+# the NEUTRAL ZONE." (6.3.4, l.1265-1271, p. 43): events (EV_REG,), so no kind of event has two values.
 SUP_NEUTRAL = Supply(id="supply.neutral-zone", label="remaining FUEL in the NEUTRAL ZONE", sources=(SEC["6.3.4"], SEC["6.3.4.1"]),
                      piece=FUEL, at=Z_NEUTRAL, whose=SH, least=Count(360), most=Count(408), chosen=Choice.TEAMS_CHOOSE,
-                     share_of=(SUP_TOTAL,))
+                     share_of=(SUP_TOTAL,), events=(EV_REG,))
 # READING: the NEUTRAL ZONE count follows from how many FUEL the teams preload ("360 to 408, depending on how many are
 # preloaded"): TEAMS_CHOOSE, as the teams' preload decides it.
 # READING (amended, WP4): the bounding box and its divider are removed before the MATCH and nothing moves in play
@@ -875,25 +880,28 @@ D_ABOVE = (dim("dim.above-low-rung-bottom", "bottom of the space above the LOW R
                Measure.BOTTOM_ABOVE, Band(nominal=L(0), least=NS, most=NS, exactness=Exactness.EXACT), own(T_RUNG_LOW)),
            dim("dim.above-mid-rung-bottom", "bottom of the space above the MID RUNG", (SEC["6.5.2"],), Z_ABOVE_MID,
                Measure.BOTTOM_ABOVE, Band(nominal=L(0), least=NS, most=NS, exactness=Exactness.EXACT), own(T_RUNG_MID)))
-# The union of the three LEVELS: what every LEVEL needs ("Additionally, a ROBOT must be contacting at least one RUNG
-# and/or UPRIGHT on their TOWER and may additionally only contact ..."), written once; each LEVEL is InState of it
-# plus what differs (`patterns level`).
-# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
-# 6.5.2 states the shared TOWER criteria in ordinary words; LEVEL names each level, not this state.
+# What every LEVEL needs ("Additionally, a ROBOT must be contacting at least one RUNG and/or UPRIGHT on their TOWER and
+# may additionally only contact ..."), written once (_ON_TOWER) and held by each LEVEL beside what differs.
+# READING (amended): term NOT_STATED: 6.5.2 states the shared TOWER criteria in ordinary words; LEVEL names each level.
+# READING (amended, B2): each LEVEL holds the shared criteria itself, not as a separate state: 6.5.2 states them as part
+# of each LEVEL's conditions ("To qualify for TOWER points for a given LEVEL, a ROBOT must meet the following
+# conditions: ... Additionally, a ROBOT must be contacting at least one RUNG and/or UPRIGHT on their TOWER and may
+# additionally only contact the following elements", l.1366-1374, p. 46) and names no other robot state, so a LEVEL
+# award needs no InState. ach.tower-climb stays as the rows that read those words (its statements cite it).
+_ON_TOWER = (touches(T_ROBOT, (own(T_RUNGS), own(T_UPRIGHT))),
+             touches(T_ROBOT, (), excludes=(own(T_RUNGS), own(T_UPRIGHT), own(T_TOWER_WALL),
+                                            own(T_TOWER_SUPPORT), FUEL, anyc(T_ROBOT)), touching=False))
 ACH_ON_TOWER = ach("ach.tower-climb", "contacting its TOWER as the TOWER points criteria require", (SEC["6.5.2"],),
-                   Actor.ROBOT, term=Blank.NOT_STATED, test=OBS(nature=STATE, judged_by=OFF, conditions=(
-                       touches(T_ROBOT, (own(T_RUNGS), own(T_UPRIGHT))),
-                       touches(T_ROBOT, (), excludes=(own(T_RUNGS), own(T_UPRIGHT), own(T_TOWER_WALL),
-                                                      own(T_TOWER_SUPPORT), FUEL, anyc(T_ROBOT)), touching=False))))
+                   Actor.ROBOT, term=Blank.NOT_STATED, test=OBS(nature=STATE, judged_by=OFF, conditions=_ON_TOWER))
 ACH_LEVEL1 = ach("ach.tower-level-1", "LEVEL 1", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
-    nature=STATE, judged_by=OFF, conditions=(holds(ACH_ON_TOWER), touches(T_ROBOT, (T_CARPET, own(T_TOWER_BASE)),
-                                                                          touching=False))), term="LEVEL 1")
+    nature=STATE, judged_by=OFF, conditions=(*_ON_TOWER, touches(T_ROBOT, (T_CARPET, own(T_TOWER_BASE)),
+                                                                 touching=False))), term="LEVEL 1")
 ACH_LEVEL2 = ach("ach.tower-level-2", "LEVEL 2", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
-    nature=STATE, judged_by=OFF, conditions=(holds(ACH_ON_TOWER),
+    nature=STATE, judged_by=OFF, conditions=(*_ON_TOWER,
                                              in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_LOW),)))),
                  term="LEVEL 2")
 ACH_LEVEL3 = ach("ach.tower-level-3", "LEVEL 3", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
-    nature=STATE, judged_by=OFF, conditions=(holds(ACH_ON_TOWER),
+    nature=STATE, judged_by=OFF, conditions=(*_ON_TOWER,
                                              in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_MID),)))),
                  term="LEVEL 3")
 # READING: 6.5 C: AUTO TOWER points are assessed "after the ARENA timer displays 0:00 following AUTO" (20 s);
@@ -1098,10 +1106,14 @@ Z_ROBOT_LINE = Zone(id="zone.robot-starting-line", label="ROBOT STARTING LINE (t
                     top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED, part_of=(T_ROBOT_LINE,), term="ROBOT STARTING LINE")
 G303_A = req("req.g303-a", "ROBOT poses a hazard at MATCH start", (SRC["G303"],), T_ROBOT, MUST_NOT, when=(MATCH_START,),
              consequences=G303_COST)
-G303_D = req("req.g303-d", "BUMPERS overlap their ROBOT STARTING LINE", (SRC["G303"],), T_ROBOT, MUST, when=(MATCH_START,),
-             demands=(in_zone(T_BUMPERS, ZoneTest.PARTLY_IN, (own(Z_ROBOT_LINE),)),), consequences=G303_COST)
-G303_E = req("req.g303-e", "not contacting the BUMP", (SRC["G303"],), T_ROBOT, MUST_NOT, when=(MATCH_START,),
-             demands=(touches(T_ROBOT, (anyc(T_BUMP),)),), consequences=G303_COST)
+# READING (amended, B2): G303 D and E are one MUST whose demands hold together, the ROBOT's placement at MATCH start:
+# "A ROBOT must meet all following MATCH-start requirements: ... D. its BUMPERS overlap their ROBOT STARTING LINE, E.
+# it's not contacting the BUMP," (7.3, l.1898-1910, p. 63). One row (req.g303-d) with both demands; req.g303-e, E
+# alone as a MUST_NOT, is removed (ids are never reused).
+G303_D = req("req.g303-d", "BUMPERS overlap their ROBOT STARTING LINE, not contacting the BUMP", (SRC["G303"],), T_ROBOT,
+             MUST, when=(MATCH_START,), demands=(in_zone(T_BUMPERS, ZoneTest.PARTLY_IN, (own(Z_ROBOT_LINE),)),
+                                                 touches(T_ROBOT, (anyc(T_BUMP),), touching=False)),
+             consequences=G303_COST)
 ACH_TEAM_ITEM_ON_FIELD = ach("ach.team-item-on-field", "team-provided item on the FIELD", (SRC["G303"],), Actor.PART,
                              OBS(nature=STATE, judged_by=OFF, involves=(T_MATCH_ITEMS,),
                                  conditions=(in_zone(T_MATCH_ITEMS, ZoneTest.PARTLY_IN, (Z_FIELD,)),)))
@@ -1293,9 +1305,14 @@ T_PERIMETER_CORNER = thing("thing.robot-perimeter-corner", "corner of the ROBOT 
 Z_BUMPER_ZONE = Zone(id="zone.bumper-zone", label="BUMPER ZONE", sources=(SRC["R405"], GLO["BUMPER ZONE"], SRC["G409"]),
                      form=ZoneForm.VOLUME, belongs=ER, copies=Count(1), top=L(5.75), tape=NA, part_of=(T_ROBOT,),
                         term="BUMPER ZONE")
-D_BUMPER_ZONE = dim("dim.bumper-zone-bottom", "BUMPER ZONE from 2.5in", (SRC["R405"], GLO["BUMPER ZONE"]), Z_BUMPER_ZONE,
-                    Measure.BOTTOM_ABOVE, Band(nominal=L(2.5), least=NS, most=NS, exactness=Exactness.EXACT),
-                    Datum.FLAT_FLOOR)
+# READING (amended, B2): NOMINAL. R405 states the 2.5in in section 8.4, which says "All dimensions specified in this
+# section are nominal and will be measured during inspection with a tolerance of 0.25in (0.63cm) unless otherwise
+# specified." (l.2684, p. 85).
+D_BUMPER_ZONE = Dimension(id="dim.bumper-zone-bottom", label="BUMPER ZONE from 2.5in",
+                          sources=(SRC["R405"], GLO["BUMPER ZONE"], SEC["8.4"]), of=Z_BUMPER_ZONE,
+                          measure=Measure.BOTTOM_ABOVE,
+                          value=Band(nominal=L(2.5), least=NS, most=NS, exactness=Exactness.NOMINAL),
+                          reference=Datum.FLAT_FLOOR)
 DISABLED_ONLY = (tier(give(PEN_DISABLED)),)
 G409_A1 = req("req.g409-a", "ROBOT or what it CONTROLS contacts anything outside the FIELD or CORRAL", (SRC["G409"],), T_ROBOT,
               MUST_NOT, demands=(touches(T_ROBOT, (), via=(ACH_CONTROLLED,), within=(Z_OUTSIDE,),

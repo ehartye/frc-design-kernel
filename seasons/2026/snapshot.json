@@ -23536,7 +23536,11 @@
      "ref": "supply.fuel"
     }
    ],
-   "events": []
+   "events": [
+    {
+     "ref": "event.regional-district"
+    }
+   ]
   },
   {
    "type": "Route",
@@ -28469,6 +28473,9 @@
     },
     {
      "ref": "src.glossary-bumper-zone"
+    },
+    {
+     "ref": "src.8.4"
     }
    ],
    "of": {
@@ -28498,7 +28505,7 @@
     },
     "exactness": {
      "word": "Exactness",
-     "name": "EXACT"
+     "name": "NOMINAL"
     }
    },
    "reference": {
@@ -30773,15 +30780,117 @@
     "involves": [],
     "conditions": [
      {
-      "value": "InState",
+      "value": "Touches",
       "robot": {
        "word": "Tested",
        "name": "ACTOR"
       },
-      "state": {
-       "ref": "ach.tower-climb"
+      "part": {
+       "ref": "thing.robot"
       },
-      "holds": true
+      "things": [
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.rungs"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.upright"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       }
+      ],
+      "excludes": [],
+      "via": [],
+      "within": [],
+      "touching": true,
+      "support": {
+       "word": "Support",
+       "name": "CONTACT"
+      }
+     },
+     {
+      "value": "Touches",
+      "robot": {
+       "word": "Tested",
+       "name": "ACTOR"
+      },
+      "part": {
+       "ref": "thing.robot"
+      },
+      "things": [],
+      "excludes": [
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.rungs"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.upright"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.tower-wall"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.tower-support-structure"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "ref": "piece.fuel"
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.robot"
+        },
+        "side": {
+         "word": "Side",
+         "name": "ANY"
+        }
+       }
+      ],
+      "via": [],
+      "within": [],
+      "touching": false,
+      "support": {
+       "word": "Support",
+       "name": "CONTACT"
+      }
      },
      {
       "value": "Touches",
@@ -30859,15 +30968,117 @@
     "involves": [],
     "conditions": [
      {
-      "value": "InState",
+      "value": "Touches",
       "robot": {
        "word": "Tested",
        "name": "ACTOR"
       },
-      "state": {
-       "ref": "ach.tower-climb"
+      "part": {
+       "ref": "thing.robot"
       },
-      "holds": true
+      "things": [
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.rungs"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.upright"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       }
+      ],
+      "excludes": [],
+      "via": [],
+      "within": [],
+      "touching": true,
+      "support": {
+       "word": "Support",
+       "name": "CONTACT"
+      }
+     },
+     {
+      "value": "Touches",
+      "robot": {
+       "word": "Tested",
+       "name": "ACTOR"
+      },
+      "part": {
+       "ref": "thing.robot"
+      },
+      "things": [],
+      "excludes": [
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.rungs"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.upright"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.tower-wall"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.tower-support-structure"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "ref": "piece.fuel"
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.robot"
+        },
+        "side": {
+         "word": "Side",
+         "name": "ANY"
+        }
+       }
+      ],
+      "via": [],
+      "within": [],
+      "touching": false,
+      "support": {
+       "word": "Support",
+       "name": "CONTACT"
+      }
      },
      {
       "value": "InZone",
@@ -30938,15 +31149,117 @@
     "involves": [],
     "conditions": [
      {
-      "value": "InState",
+      "value": "Touches",
       "robot": {
        "word": "Tested",
        "name": "ACTOR"
       },
-      "state": {
-       "ref": "ach.tower-climb"
+      "part": {
+       "ref": "thing.robot"
       },
-      "holds": true
+      "things": [
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.rungs"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.upright"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       }
+      ],
+      "excludes": [],
+      "via": [],
+      "within": [],
+      "touching": true,
+      "support": {
+       "word": "Support",
+       "name": "CONTACT"
+      }
+     },
+     {
+      "value": "Touches",
+      "robot": {
+       "word": "Tested",
+       "name": "ACTOR"
+      },
+      "part": {
+       "ref": "thing.robot"
+      },
+      "things": [],
+      "excludes": [
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.rungs"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.upright"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.tower-wall"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.tower-support-structure"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "ref": "piece.fuel"
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "thing.robot"
+        },
+        "side": {
+         "word": "Side",
+         "name": "ANY"
+        }
+       }
+      ],
+      "via": [],
+      "within": [],
+      "touching": false,
+      "support": {
+       "word": "Support",
+       "name": "CONTACT"
+      }
      },
      {
       "value": "InZone",
@@ -57487,7 +57800,7 @@
   {
    "type": "Requirement",
    "id": "req.g303-d",
-   "label": "BUMPERS overlap their ROBOT STARTING LINE",
+   "label": "BUMPERS overlap their ROBOT STARTING LINE, not contacting the BUMP",
    "sources": [
     {
      "ref": "src.g303"
@@ -57529,113 +57842,7 @@
        }
       }
      ]
-    }
-   ],
-   "when": [
-    {
-     "word": "Stage",
-     "name": "MATCH_START"
-    }
-   ],
-   "conditions": [],
-   "judged_by": {
-    "word": "Judge",
-    "name": "OFFICIALS"
-   },
-   "allowance": [],
-   "consequences": [
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.match-held"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
     },
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [
-      {
-       "word": "Trigger",
-       "name": "NOT_QUICK_FIX"
-      }
-     ],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.disabled"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    }
-   ],
-   "events": []
-  },
-  {
-   "type": "Requirement",
-   "id": "req.g303-e",
-   "label": "not contacting the BUMP",
-   "sources": [
-    {
-     "ref": "src.g303"
-    }
-   ],
-   "actor": {
-    "ref": "thing.robot"
-   },
-   "must": {
-    "word": "Must",
-    "name": "MUST_NOT"
-   },
-   "among": [],
-   "involves": [],
-   "excludes": [],
-   "demands": [
     {
      "value": "Touches",
      "robot": {
@@ -57660,7 +57867,7 @@
      "excludes": [],
      "via": [],
      "within": [],
-     "touching": true,
+     "touching": false,
      "support": {
       "word": "Support",
       "name": "CONTACT"
