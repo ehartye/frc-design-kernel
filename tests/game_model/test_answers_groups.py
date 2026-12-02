@@ -5,6 +5,7 @@ holds wherever such a row is an entry or a reference: field things and zones, th
 and supply places."""
 
 import unittest
+from dataclasses import replace
 
 from game_model import *
 from game_model.answers import answers
@@ -164,6 +165,22 @@ class NumberedOnlyWhereTheManualOrders(unittest.TestCase):
                   kind=ThingKind.MARKING, belongs=Belonging.SHARED, copies=Count(1), part_of=(),
                   ordered_by=dock.sources[:1])
         self.assertEqual(Thing(**fields, ordered_by=group.sources[:1]).ordered_by, group.sources[:1])  # control
+
+    def test_each_member_of_an_unordered_group_keeps_its_entry(self):
+        """Catches the members of an unordered group, answered alike, collapsing into one entry of a list that
+        names several of them (a state about either start zone listing one target): the list keeps one entry per
+        row, identical entries repeated. Control: one row named twice is still one entry."""
+        def left_from(s, *zones):
+            left = s.get("ach.left-start")
+            cond = replace(left.test.conditions[0], zones=tuple(Copy(of=s.get(z), side=Side.OWN) for z in zones))
+            return swap(s, "ach.left-start", test=replace(left.test, conditions=(cond,)))
+
+        def targets(s):
+            return next(a for a in answers(s)["scoring"]["awards"] if a["term"] == "left start zone")["targets"]
+        s = two_start_zones(ordered=False)
+        both = targets(left_from(s, "zone.start", "zone.start-2"))
+        self.assertEqual([t["group"] for t in both], [START_UNORDERED, START_UNORDERED])
+        self.assertEqual(len(targets(left_from(s, "zone.start", "zone.start"))), 1)  # control
 
 
 if __name__ == "__main__":

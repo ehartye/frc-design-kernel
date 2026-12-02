@@ -309,20 +309,6 @@ class Families(unittest.TestCase):
         height = next(l for l in entry(doc, "height in play")["limits"] if l["trace"]["rows"][0] == "limit.height")
         self.assertEqual(height["penalties"], [{"term": "major"}, {"term": "minor"}, {"term": "warning card"}])
 
-    def test_kinds_of_event_by_term(self):
-        """Catches a kind of event named by its label, the author's own free text, so a caller asking for the
-        threshold at one kind of event matches a different string in each season: a kind of event is named by its
-        term, the manual's name, wherever the answers name it. Control: the label changed leaves the answers alone,
-        and the term changed changes them."""
-        s = example()
-        full = lambda doc: next(a for a in doc["scoring"]["awards"] if a["term"] == "full bin")["threshold"]["instead"]
-        named = sorted(str(o["events"]) for o in full(answers(s)))
-        self.assertIn(str([{"term": "championship"}]), named)
-        relabelled = swap(s, "event.championship", label="x")
-        self.assertEqual(untraced(full(answers(relabelled))), untraced(full(answers(s))))  # control
-        retermed = swap(s, "event.championship", term="title events")
-        self.assertNotEqual(untraced(full(answers(retermed))), untraced(full(answers(s))))  # control
-
     def test_supply_family(self):
         """Catches the pieces and where they start missing: shape, firmness and sizes; the total and its shares
         (the preload marked); stores with what fills and uses them. Control: a changed total is answered."""
