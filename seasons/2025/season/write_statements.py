@@ -28,7 +28,7 @@ USES = {
     "st.r104-1": ["limit.g303-g-perimeter"], "st.r104-2": ["limit.g303-g-height"],
     "st.r105-1": ["zone.robot-perimeter-projection"], "st.r303-1": ["thing.robot-software"],
     "st.r401-1": ["thing.bumper-segment"],
-    "st.r405-1": ["dim.bumper-zone-bottom", "dim.bumper-zone-top", "limit.g413-e-bottom", "limit.g413-e-top",
+    "st.r405-1": ["dim.bumper-zone-bottom", "limit.g413-e-bottom", "limit.g413-e-top",
                   "limit.g414-bottom", "limit.g414-top", "zone.bumper-zone"],
     "st.r406-1": ["thing.robot-perimeter-corner"], "st.r411-1": ["thing.bumper-cover"],
     "st.r504-2": ["thing.motor-controller", "thing.pneumatics-controller", "thing.relay-module", "thing.servo-controller"],
