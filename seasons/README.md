@@ -33,7 +33,7 @@ citation.
 (where the manual is present), and that an installed copy answers a real season from its shipped snapshot.
 
 Citations: every answer row, size and limit in `answers.json` carries `manual`, a list of `{page, lines}` naming the
-converted manual's lines (`YEAR/manual/manual.md`) and the printed page the passage begins on;
+converted manual's lines (`YEAR/manual/manual.md`) and the page its page markers give where the passage begins;
 `tests/game_model/test_citations.py` checks each is there and, where the manual is present, that the lines exist on
 that page.
 
