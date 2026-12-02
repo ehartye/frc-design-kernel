@@ -381,8 +381,10 @@ T_CHUTE_DOOR = thing("thing.chute-door", "CHUTE DOOR", (SEC["5.9.2"], GLO["CHUTE
                      term="CHUTE DOOR")
 T_OUTPOST_LOW = thing("thing.outpost-bottom-opening", "opening at the base of the OUTPOST", (SEC["5.9.2"],), FT, EA, 1,
                       (T_OUTPOST,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "The opening is divided in the center by a vertical ... pipe": a structure of the OUTPOST
+# (the opening is a FEATURE, with no mass to be part of).
 T_OUTPOST_PIPE = thing("thing.outpost-bottom-opening-divider", "vertical pipe dividing the base opening", (SEC["5.9.2"],),
-                       FS, EA, 1, (T_OUTPOST_LOW,), term=Blank.NOT_STATED)
+                       FS, EA, 1, (T_OUTPOST,), term=Blank.NOT_STATED)
 T_CORRAL = thing("thing.corral", "CORRAL", (SEC["5.9.2"], GLO["CORRAL"]), FS, EA, 1, (T_OUTPOST,), term="CORRAL")
 T_CHUTE_TAPE = thing("thing.chute-tape-line", "CHUTE ALLIANCE-colored tape line", (SEC["5.9.2"],), MK, EA, 1, (T_CHUTE,),
                      term=Blank.NOT_STATED)
