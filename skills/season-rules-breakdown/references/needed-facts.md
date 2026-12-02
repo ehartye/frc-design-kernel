@@ -25,6 +25,10 @@ points here from Passes 3 to 6.
   update or answer the brief hands you). When none of them prints an issue date, Blank.NOT_STATED with a reading
   line; the answers then say that no issue date is printed and that each document's sha256 identifies the edition
   read. Never guessed from a document's other dates (`explain Game.evidence_cutoff`).
+- **`Game.name`**: the game's name as the manual prints it where its text names the game ("In CRATE DASH, 2
+  ALLIANCES play": CRATE DASH), its capitals as printed, without a trademark or service mark and without the
+  presenting sponsor. Cite the source that prints it (often the one the Game row already cites) and quote the line
+  in a reading line. Blank.NOT_STATED only when no line names the game.
 - **`Game.year`**: the year the manual's title names for its game, with a reading line quoting the title. With
   each manual's sha256 it is how an answers document says which season it is (`identity`), even when written from
   a file.
@@ -125,6 +129,13 @@ on a GROUPING of both, never the number written twice) and its total (a Supply d
 robot starts (a Requirement on the robot at Stage.MATCH_START whose demands place it in a zone of the field, not
 in a zone each robot carries such as its bumper band). A size the manual
 does not give is a Dimension whose Band is all Blank.NOT_STATED, with a reading line.
+
+Each kind of piece's **mass** is needed too: a MASS Dimension of the piece, or of a GROUPING it is in. A part's
+weight is not the piece's. "The same size, shape and material as X" states no weight: weight is none of those, and
+what sets the piece apart (tape, a marking) may add to it. When the manual gives no weight for a kind of piece, write
+a NotStated row naming the piece (`piece`), Measure.MASS, role and stage Blank.NOT_APPLICABLE, and the reason in plain
+words (what the manual says instead: "its weight varies"). Cite the section that describes the piece, and name the
+row in a statement of that section, or the statement check reports it UNTRACED.
 
 ## Crediting events (Pass 6)
 

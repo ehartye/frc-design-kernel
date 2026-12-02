@@ -209,8 +209,8 @@ only at earlier rows, so a load written in Pass 7 needs its holder already made 
 table that counts per holder first (a breaker table two sections on counts the same devices): each item is
 `part_of` every holder it may sit on, or nothing counts it (`patterns per breaker`). Give each row its `term`,
 and the perimeter, the bumpers, the battery and every part a robot mass limit leaves out their part roles, as you
-write them; a size of a role the manual never bounds is a NotStated row with its reason
-(`references/needed-facts.md`; `check`'s needed list, `explain Need`).
+write them; a size of a role the manual never bounds, or a piece's weight it never gives, is a NotStated row with
+its reason (`references/needed-facts.md`; `check`'s needed list, `explain Need`).
 
 **Done when** every noun in the ledger has a row (or a written reason it needs none), and `check` is clean
 with no `empty-holder` note.

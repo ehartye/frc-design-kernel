@@ -242,7 +242,8 @@ never reads rows. Its form:
   such a row as `score` follows it (a threshold counting or waiting on it, a state an observed achievement names),
   carries `"unsettled": ["GAP"]` or `["DISPUTE"]` (the key is there only then); the gap's or dispute's words, with
   the row it rests on, are in its trace.
-- **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff; a date not stated
+- **Families:** season (the game's name as the manual prints it, `game_name`; documents: kind, edition, issued,
+  location, sha256; the evidence cutoff; a date not stated
   says that no issue date is printed and that the sha256 identifies the edition); clock
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
@@ -250,14 +251,16 @@ never reads rows. Its form:
   CostOnRules that lists it or every rule, as `cost` reads them, those rows in its trace) and, for a further threshold, the
   bounds of the stricter Limits it only escalates (`escalates`: same subject, measure, holders, times, conditions,
   exclusions and events; empty for the rule itself); `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
-  `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor,
+  `piece_counts`: limits on how many pieces a robot, a person or an alliance may hold or keep, each with whose count
+  it bounds, `per`: a human player's holding, an alliance's storage area); scoring (per award: term, its achievement's term, actor,
   kind and the states it needs (its InState conditions, each state by term with whether it must hold: what tells
   apart awards of one play, such as points only for the alliance that led), pieces and targets (what it involves, the zones, things and openings its conditions name, where a
   count is taken, and the places of a state it is built on, each with whose copy it is seen from the one that
   scores (answer_places.py); never a state that must not hold or a thing it must touch none of), credit periods,
   value, each_beyond, levels, credit event, threshold with its alternatives by event (a counted threshold with
   its own); no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape, firmness and
-  sizes, a group's sizes among each member's; supplies with total, preload and what they are shares of; routes (not one a MUST_NOT
+  sizes, a group's sizes among each member's, and `mass`: the piece's MASS sizes (of it or a group it is in), the
+  NotStated reason, or "missing", never a missing key; supplies with total, preload and what they are shares of; routes (not one a MUST_NOT
   forbids); stores; HOLDS
   capacities); field (the field's depth and width, field things, their groups (a group of field things may also
   list kinds of piece, as a venue that 'includes the field, the scoring pieces, ...' does; a group of pieces only
@@ -327,8 +330,9 @@ and who moved; the rows count).
 - **A zone's heights are written twice by design** (its `top`, and the two Limits `robot` checks; never also a
   Dimension: `check` repeated-height); a merged cell over bands writes its value once per band, as printed.
 - **The needed facts are the answers' selectors and the rows every manual states, not every fact the answers
-  give**: the field's depth and width, each piece's size and total, where a robot starts and the manual's edition are
-  needed (a size whose band is Blank.NOT_STATED is the explicit "not stated"); a window, a route or a store the
+  give**: the field's depth and width, each piece's size, total and mass, where a robot starts, the game's name and
+  the manual's edition are needed (a size whose band is Blank.NOT_STATED is the explicit "not stated"; a piece's mass
+  the manual never gives is a NotStated row naming the piece, with its reason); a window, a route or a store the
   season leaves out is not. Terms are needed on every row the answers name (awards, the achievements they pay, pieces,
   zones, field things, role-bearing parts, and whatever else an answer names: `check` builds the document to find
   them), not on rows no answer names; so a season `check` passes answers nothing "missing". A selector matches by `when` meeting its
