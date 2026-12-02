@@ -2079,40 +2079,6 @@
     ],
     "targets": [
      {
-      "term": "BARRIER",
-      "roles": [],
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 45,
-        "lines": "1243"
-       },
-       {
-        "page": 45,
-        "lines": "1244"
-       }
-      ]
-     },
-     {
-      "term": "CUBE NODE",
-      "roles": [],
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 45,
-        "lines": "1245"
-       },
-       {
-        "page": 45,
-        "lines": "1248"
-       },
-       {
-        "page": 46,
-        "lines": "1260"
-       }
-      ]
-     },
-     {
       "term": "NODE",
       "roles": [],
       "side": "OWN"
@@ -2121,38 +2087,6 @@
       "term": "ROW",
       "roles": [],
       "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "roles": [],
-      "manual": [
-       {
-        "page": 45,
-        "lines": "1243"
-       },
-       {
-        "page": 45,
-        "lines": "1244"
-       }
-      ]
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 45,
-        "lines": "1243"
-       },
-       {
-        "page": 45,
-        "lines": "1244"
-       }
-      ]
      }
     ],
     "periods": [

@@ -2214,18 +2214,6 @@
       "term": "L2 BRANCH",
       "roles": [],
       "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 48,
-        "lines": "1324-1324"
-       }
-      ]
      }
     ],
     "periods": [
@@ -2284,18 +2272,6 @@
       "term": "L2 BRANCH",
       "roles": [],
       "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 48,
-        "lines": "1324-1324"
-       }
-      ]
      }
     ],
     "periods": [
@@ -2354,18 +2330,6 @@
       "term": "L3 BRANCH",
       "roles": [],
       "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 48,
-        "lines": "1324-1324"
-       }
-      ]
      }
     ],
     "periods": [
@@ -2424,18 +2388,6 @@
       "term": "L3 BRANCH",
       "roles": [],
       "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 48,
-        "lines": "1324-1324"
-       }
-      ]
      }
     ],
     "periods": [
@@ -2494,18 +2446,6 @@
       "term": "L4 BRANCH",
       "roles": [],
       "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 48,
-        "lines": "1324-1324"
-       }
-      ]
      }
     ],
     "periods": [
@@ -2564,18 +2504,6 @@
       "term": "L4 BRANCH",
       "roles": [],
       "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "side": "OWN",
-      "manual": [
-       {
-        "page": 48,
-        "lines": "1324-1324"
-       }
-      ]
      }
     ],
     "periods": [
