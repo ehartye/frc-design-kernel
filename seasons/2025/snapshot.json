@@ -5169,6 +5169,25 @@
   },
   {
    "type": "Source",
+   "id": "src.glossary-arena",
+   "label": "glossary Glossary ARENA",
+   "key": "Glossary ARENA",
+   "kind": {
+    "word": "SourceKind",
+    "name": "GLOSSARY"
+   },
+   "document": {
+    "ref": "doc.manual"
+   },
+   "page": 159,
+   "quote": "ARENA includes all elements of the game infrastructure that are required to play REEFSCAPESM presented by Haas: the FIELD, SCORING ELEMENTS, queue area, team media area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
    "id": "src.glossary-component",
    "label": "glossary Glossary COMPONENT",
    "key": "Glossary COMPONENT",
@@ -9301,11 +9320,48 @@
   },
   {
    "type": "Thing",
-   "id": "thing.arena",
-   "label": "ARENA elements",
+   "id": "thing.arena-control-equipment",
+   "label": "equipment needed for FIELD control, ROBOT control and scorekeeping",
    "sources": [
     {
      "ref": "src.5"
+    },
+    {
+     "ref": "src.glossary-arena"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": [],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.arena",
+   "label": "ARENA",
+   "sources": [
+    {
+     "ref": "src.5"
+    },
+    {
+     "ref": "src.glossary-arena"
     },
     {
      "ref": "src.g103"
@@ -9330,19 +9386,19 @@
      "ref": "thing.field"
     },
     {
-     "ref": "thing.alliance-wall"
+     "ref": "thing.scoring-element"
     },
     {
-     "ref": "thing.coral-station"
+     "ref": "zone.queue-area"
     },
     {
-     "ref": "zone.processor-area"
-    },
-    {
-     "ref": "zone.alliance-area"
+     "ref": "zone.team-media-area"
     },
     {
      "ref": "zone.technician-area"
+    },
+    {
+     "ref": "thing.arena-control-equipment"
     }
    ],
    "leaves_out": [],
@@ -21319,6 +21375,82 @@
     "den": 1,
     "base": "items",
     "shown": "items"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": []
+  },
+  {
+   "type": "Zone",
+   "id": "zone.queue-area",
+   "label": "queue area",
+   "sources": [
+    {
+     "ref": "src.5"
+    },
+    {
+     "ref": "src.glossary-arena"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": []
+  },
+  {
+   "type": "Zone",
+   "id": "zone.team-media-area",
+   "label": "team media area",
+   "sources": [
+    {
+     "ref": "src.5"
+    },
+    {
+     "ref": "src.glossary-arena"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
    },
    "top": {
     "word": "Blank",

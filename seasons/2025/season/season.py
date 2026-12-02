@@ -1255,13 +1255,28 @@ S631 = section("6.3.1", 43, "DRIVE TEAMS prepare for a MATCH by staging in the a
 TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN area near the FIELD", sources=(S631, R("G401")),
                  form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=NS, tape=NS, part_of=(),
                     term=Blank.NOT_STATED)
-# READING (amended, WP4): 5 "The ARENA includes ... the FIELD, SCORING ELEMENTS, queue area, team media area,
-# designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping": the
-# TECHNICIAN area is a member (its zone and 6.3.1's source are written here, before the group).
-# READING (amended, B1): unordered (no ordered_by): 5's list ("the FIELD, SCORING ELEMENTS, queue area, ...") is not
-# these members (the ALLIANCE WALL, CORAL STATION and areas come from other lines); no line lists them in one order.
-ARENA = thing("thing.arena", "ARENA elements", (S5, R("G103")), ThingKind.GROUPING, Belonging.SHARED, NA, (),
-              members=(FIELD, ALLIANCE_WALL, CORAL_STATION, PROC_AREA, ALLIANCE_AREA, TECH_AREA), term="ARENA")
+# READING (amended, B4; was WP4/B1's FIELD, ALLIANCE WALL, CORAL STATION, PROCESSOR AREA, ALLIANCE AREA and the
+# TECHNICIAN area): the ARENA's members are exactly 5's list, "The ARENA includes all elements of the game
+# infrastructure that are required to play REEFSCAPE presented by Haas: the FIELD, SCORING ELEMENTS, queue area, team
+# media area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping."
+# (5, l.621, p. 19; the glossary's ARENA says the same, l.5209, p. 159). The queue area, the team media area and the
+# equipment are named only in that list (lower case, no definition): NOT_STATED. The TECHNICIAN area is the event-
+# designated one of 6.3.1 (written above). (Blind row verdict 2025-R19.)
+# READING (B4): unordered (no ordered_by): 5's list names kinds of element (the FIELD, a group of pieces, areas,
+# equipment), not copies a reader numbers in an order; the 2023 NODE list is read the same way.
+G_ARENA = gloss("ARENA")
+QUEUE_AREA = Zone(id="zone.queue-area", label="queue area", sources=(S5, G_ARENA), form=ZoneForm.VOLUME,
+                  belongs=Belonging.SHARED, copies=NS, top=NS, tape=NS, part_of=(), term=Blank.NOT_STATED)
+MEDIA_AREA = Zone(id="zone.team-media-area", label="team media area", sources=(S5, G_ARENA), form=ZoneForm.VOLUME,
+                  belongs=Belonging.SHARED, copies=NS, top=NS, tape=NS, part_of=(), term=Blank.NOT_STATED)
+CONTROL_EQUIP = thing("thing.arena-control-equipment", "equipment needed for FIELD control, ROBOT control and scorekeeping",
+                      (S5, G_ARENA), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, NS, (), term=Blank.NOT_STATED)
+ARENA = thing("thing.arena", "ARENA", (S5, G_ARENA, R("G103")), ThingKind.GROUPING, Belonging.SHARED, NA, (),
+              members=(FIELD, SCORING_ELEMENT, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP), term="ARENA")
+S("st.5-3", "5", "The ARENA includes all elements of the game infrastructure that are required to play REEFSCAPE ... the FIELD, SCORING ELEMENTS, queue area, team media area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping.",
+  "IS", "thing.arena", "includes", rows=ids(ARENA, QUEUE_AREA, MEDIA_AREA, CONTROL_EQUIP))
+S("st.gloss-arena", "Glossary ARENA", GLOSS["ARENA"]["quote"], "IS", "thing.arena", "includes",
+  rows=ids(ARENA, QUEUE_AREA, MEDIA_AREA, CONTROL_EQUIP))
 ARENA_DEFORMED = state("ach.arena-element-deformed", "ARENA element that does not return to its original shape",
                        (R("G103"),), Actor.ELEMENT, involves=(ARENA,), nature=Nature.EVENT)
 ARENA_DAMAGED = state("ach.arena-element-damaged", "ARENA element damaged", (R("G103"),), Actor.ELEMENT,
