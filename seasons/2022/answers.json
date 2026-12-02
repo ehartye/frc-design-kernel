@@ -10,6 +10,7 @@
   ]
  },
  "season": {
+  "game_name": "RAPID REACT",
   "documents": [
    {
     "kind": "MANUAL",
@@ -3556,6 +3557,32 @@
       ]
      }
     ],
+    "mass": [
+     {
+      "of": {
+       "term": "CARGO"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "q": "Mass",
+        "si": 0.2693204696875,
+        "num": 861825503,
+        "den": 3200000000,
+        "base": "kg",
+        "shown": "oz"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null
+     }
+    ],
     "manual": [
      {
       "page": 38,
@@ -5299,9 +5326,9 @@
       "reference": null,
       "manual": [
        {
-        "page": 32,
+        "page": 33,
         "lines": [
-         835
+         847
         ]
        }
       ]

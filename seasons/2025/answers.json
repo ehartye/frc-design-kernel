@@ -10,6 +10,7 @@
   ]
  },
  "season": {
+  "game_name": "REEFSCAPE",
   "documents": [
    {
     "kind": "MANUAL",
@@ -187,7 +188,7 @@
     "manual": [
      {
       "page": 25,
-      "lines": "755"
+      "lines": "753"
      },
      {
       "page": 72,
@@ -971,8 +972,8 @@
       "escalates": [],
       "manual": [
        {
-        "page": 67,
-        "lines": "2007"
+        "page": 68,
+        "lines": "2028"
        },
        {
         "page": 86,
@@ -1080,12 +1081,16 @@
       "escalates": [],
       "manual": [
        {
-        "page": 68,
-        "lines": "2028-2030"
+        "page": 67,
+        "lines": "2007"
        },
        {
         "page": 86,
         "lines": "2671"
+       },
+       {
+        "page": 68,
+        "lines": "2028-2030"
        },
        {
         "page": 61,
@@ -1187,8 +1192,8 @@
       "escalates": [],
       "manual": [
        {
-        "page": 67,
-        "lines": "2007"
+        "page": 68,
+        "lines": "2028"
        },
        {
         "page": 86,
@@ -1296,12 +1301,16 @@
       "escalates": [],
       "manual": [
        {
-        "page": 68,
-        "lines": "2028-2030"
+        "page": 67,
+        "lines": "2007"
        },
        {
         "page": 86,
         "lines": "2671"
+       },
+       {
+        "page": 68,
+        "lines": "2028-2030"
        },
        {
         "page": 61,
@@ -1983,6 +1992,103 @@
     "measure": "COUNT",
     "basis": "MEASURED",
     "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 0.0,
+     "num": 0,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
      "EACH_ROBOT"
     ],
     "least": {
@@ -2040,6 +2146,103 @@
      {
       "page": 64,
       "lines": "1852-1878"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
      }
     ]
    },
@@ -2137,6 +2340,200 @@
      {
       "page": 61,
       "lines": "1704-1710"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
      }
     ]
    },
@@ -4086,6 +4483,9 @@
       ]
      }
     ],
+    "mass": {
+     "not_stated": "5.7.2 gives the ALGAE's diameter but no weight; its box says only that the tolerances ALGAE are made to allow for variances in overall weight."
+    },
     "manual": [
      {
       "page": 34,
@@ -4229,19 +4629,46 @@
       "manual": [
        {
         "page": 33,
-        "lines": "953"
+        "lines": "947"
        }
       ]
+     }
+    ],
+    "mass": [
+     {
+      "of": {
+       "term": "CORAL"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "not_stated": "the sources state none"
+       },
+       "least": {
+        "q": "Mass",
+        "si": 0.498951607,
+        "num": 498951607,
+        "den": 1000000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "most": {
+        "q": "Mass",
+        "si": 0.816466266,
+        "num": 408233133,
+        "den": 500000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null
      }
     ],
     "manual": [
      {
       "page": 33,
       "lines": "947"
-     },
-     {
-      "page": 33,
-      "lines": "953"
      }
     ]
    }

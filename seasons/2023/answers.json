@@ -10,6 +10,7 @@
   ]
  },
  "season": {
+  "game_name": "CHARGED UP",
   "documents": [
    {
     "kind": "MANUAL",
@@ -4763,6 +4764,32 @@
       ]
      }
     ],
+    "mass": [
+     {
+      "of": {
+       "term": "CONE"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "q": "Mass",
+        "si": 0.652039031875,
+        "num": 1043262451,
+        "den": 1600000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null
+     }
+    ],
     "manual": [
      {
       "page": 36,
@@ -4857,6 +4884,32 @@
         "lines": "4573"
        }
       ]
+     }
+    ],
+    "mass": [
+     {
+      "of": {
+       "term": "CUBE"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "q": "Mass",
+        "si": 0.0708738078125,
+        "num": 45359237,
+        "den": 640000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null
      }
     ],
     "manual": [

@@ -10,6 +10,7 @@
   ]
  },
  "season": {
+  "game_name": "REBUILT",
   "documents": [
    {
     "kind": "MANUAL",
@@ -2987,6 +2988,168 @@
       "lines": "1767-1775"
      }
     ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 0.0,
+     "num": 0,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "when": [
+     "WHOLE_MATCH"
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "MINOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "FUEL"
+     }
+    ],
+    "manual": [
+     {
+      "page": 63,
+      "lines": "1916"
+     },
+     {
+      "page": 43,
+      "lines": "1263"
+     },
+     {
+      "page": 63,
+      "lines": "1898-1918"
+     },
+     {
+      "page": 60,
+      "lines": "1767-1775"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     {
+      "term": "HUMAN PLAYER",
+      "roles": []
+     }
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "when": [
+     "WHOLE_MATCH"
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "MINOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "FUEL"
+     }
+    ],
+    "manual": [
+     {
+      "page": 63,
+      "lines": "1916"
+     },
+     {
+      "page": 43,
+      "lines": "1263"
+     },
+     {
+      "page": 63,
+      "lines": "1898-1918"
+     },
+     {
+      "page": 60,
+      "lines": "1767-1775"
+     }
+    ]
    }
   ]
  },
@@ -4221,6 +4384,37 @@
         "lines": "1011"
        }
       ]
+     }
+    ],
+    "mass": [
+     {
+      "of": {
+       "term": "FUEL"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "not_stated": "the sources state none"
+       },
+       "least": {
+        "q": "Mass",
+        "si": 0.20320938176,
+        "num": 317514659,
+        "den": 1562500000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "most": {
+        "q": "Mass",
+        "si": 0.226796185,
+        "num": 45359237,
+        "den": 200000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "exactness": "EXACT"
+      },
+      "reference": null
      }
     ],
     "manual": [
@@ -9646,8 +9840,8 @@
       "reference": null,
       "manual": [
        {
-        "page": 28,
-        "lines": "849-853"
+        "page": 29,
+        "lines": "857"
        }
       ]
      }

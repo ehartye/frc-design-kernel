@@ -10,6 +10,7 @@
   ]
  },
  "season": {
+  "game_name": "CRESCENDO",
   "documents": [
    {
     "kind": "MANUAL",
@@ -4312,6 +4313,9 @@
       ]
      }
     ],
+    "mass": {
+     "not_stated": "5.7 says a HIGH NOTE is the same size, shape and material as a NOTE but also has 3 pieces of white gaffers tape; it gives the NOTE's weight (8.3 ± 0.2 oz), never the HIGH NOTE's, and the tape adds to it."
+    },
     "manual": [
      {
       "page": 34,
@@ -4513,6 +4517,42 @@
         "lines": "901"
        }
       ]
+     }
+    ],
+    "mass": [
+     {
+      "of": {
+       "term": "NOTE"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "q": "Mass",
+        "si": 0.2353010419375,
+        "num": 3764816671,
+        "den": 16000000000,
+        "base": "kg",
+        "shown": "oz"
+       },
+       "least": {
+        "q": "Mass",
+        "si": 0.2296311373125,
+        "num": 3674098197,
+        "den": 16000000000,
+        "base": "kg",
+        "shown": "oz"
+       },
+       "most": {
+        "q": "Mass",
+        "si": 0.2409709465625,
+        "num": 771107029,
+        "den": 3200000000,
+        "base": "kg",
+        "shown": "oz"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null
      }
     ],
     "manual": [
