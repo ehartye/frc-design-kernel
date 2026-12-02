@@ -153,7 +153,22 @@ python -m game_model guide                       # the model, where each kind of
 python -m game_model example > my_season.py      # a complete invented season to copy
 python -m game_model check my_season.py          # every problem, row by row and across rows
 python -m game_model todo my_season.py --manual manual/manual.md   # what the manual has that is not entered yet
+python -m game_model answers my_season.py --json # every rules fact a design tool reads, as one JSON document
 ```
+
+The kernel ships the real seasons' data with the package, so a design tool asks an installed season instead of
+holding a rules file:
+
+| Command | What it gives |
+|---|---|
+| `python -m game_model seasons` | The seasons installed with the kernel. |
+| `python -m game_model answers --season YEAR --json` | The answers document: the season's documents, the clock, the robot's limits by part role, scoring, piece supply and the field, named by the manual's own terms. |
+| `python -m game_model score --season YEAR LOGS.jsonl --json` | Every match log in the file scored in one process, one result per line. The exit status is 3 when any line is an error, 0 when all were scored. |
+| `python -m game_model robot --season YEAR CLAIMS --json` | Whether stated claims about a robot, by part role, meet the robot rules' limits, as data. |
+| `python -m game_model snapshot SEASON.py --out seasons/YEAR/snapshot.json` | Writes a season's data from its rows, refused unless `check` passes. A snapshot of another model format is refused, with the remedy to regenerate it. |
+
+Every command that takes a season file also takes `--season YEAR` in its place. There are no rules releases: the
+season data on `main` is the current data.
 
 The method for a whole manual, starting from its PDF, is the skill
 [skills/season-rules-breakdown/SKILL.md](skills/season-rules-breakdown/SKILL.md). Five real seasons written this way

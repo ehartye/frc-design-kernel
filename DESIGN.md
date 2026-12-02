@@ -1698,13 +1698,30 @@ the skill folder, is not installed with the library, and its tests are outside `
 
 | Command | What it tells |
 |---|---|
-| `check FILE` | Every row's own checks and every cross-row problem. |
+| `check FILE` | Every row's own checks and every cross-row problem, including a fact the answers need that the season neither states nor marks as not stated (`explain Need`), and a fact written in a second form. |
 | `todo FILE --manual MANUAL` | Every numbered rule of the manual: entered, out of scope, a gap, or not entered yet. |
 | `explain NAME` | What a type, field, word list or quantity means, with its unit. |
 | `patterns WORD` | Where a manual's phrasing goes in the model. |
-| `score`, `cost` | Points and ranking points for a match log; what a violation costs. |
-| `robot` | Whether stated claims about a robot meet the robot rules' typed limits. It is a result for stated facts, not a verdict on a design. |
+| `answers FILE [--json]` | Every rules fact a design tool reads, as one document: the season's documents, the clock, the robot's limits by part role, scoring, piece supply and the field. Things are named by the manual's own terms, never by row ids. The form is in [game_model/DESIGN.md](game_model/DESIGN.md). |
+| `score FILE LOG [--json]` | Points and ranking points for a match log. A `.jsonl` file holds one log per line, all scored in one process; every line is printed, and the exit status is 3 when any line is an error (a log not scored), 0 when all were scored. |
+| `cost FILE RULE` | What a violation costs. |
+| `robot FILE CLAIMS [--json]` | Whether stated claims about a robot meet the robot rules' typed limits. A claim may name a part role (ROBOT, BUMPERS, PERIMETER...). It is a result for stated facts, not a verdict on a design. |
 | `timeline` | A timed state counted through a worked case. |
+| `snapshot FILE --out PATH` | Writes a season's rows as data (its snapshot), refused unless `check` passes. |
+| `seasons` | The seasons installed with the kernel. |
+
+Every command that takes a season `FILE` takes a season file (`.py`), a snapshot (`.json`) or `example`, or in its
+place `--season YEAR`, a season installed with the kernel. `--json` gives a result as data; text output is for
+people.
+
+**Season data belongs to the kernel.** Season data is what is the same for every team: the rules, scoring, clock,
+piece supply, robot limits and field. Each season's snapshot ships with the package as data (`game_model_seasons`),
+always current on `main`, so projects hold no rules files and never pin. A snapshot records the model format it was
+written in; a snapshot of another format is refused, naming both formats and the remedy (regenerate it from
+`season.py`). That is a check of the data, not of the library's version (see [AGENTS.md](AGENTS.md)). A change to the
+model regenerates the committed snapshots in the same pull request. There are no releases: the earlier `release` and
+`changes` commands, their re-cuts, change lists and approvals are gone. A change to what a season's rules say is an
+ordinary pull request that lists every amended row with its manual source.
 
 **How it was tested.** The model and the skill were refined in rounds. In each round one designer changed them, then
 testers who had never seen the model described a real season from its converted manual alone and said where the method
@@ -1723,5 +1740,20 @@ python -m game_model check seasons/YEAR/season/season.py
 python -m game_model todo seasons/YEAR/season/season.py --manual seasons/YEAR/manual/manual.md
 ```
 
-A season is a record of what one tester wrote, kept as written. Each has its own `README` and a statement ledger
-(`statements.jsonl`).
+A season was first written by one tester and is since changed only by sourced amendments. Each has its own `README`
+and a statement ledger (`statements.jsonl`), and beside the `season/` folder:
+
+- `snapshot.json`, the season's data, written by `snapshot` from `season.py`. CI and every consumer read it,
+  because `season.py` needs the manual, which is not in the repository. A test regenerates each snapshot where the
+  manual is present and fails if the bytes differ.
+- `answers.json`, the expected answers document, written from the manual by a reader who had not seen the season's
+  rows. Each answer row cites the manual's page and lines. A test checks that each snapshot's answers equal it.
+
+From a folder outside the checkout, an installed copy answers from its shipped snapshot:
+
+```
+python -m game_model seasons
+python -m game_model answers --season YEAR --json
+```
+
+[seasons/README.md](seasons/README.md) says how to regenerate a snapshot and how to change a season.
