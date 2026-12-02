@@ -14,7 +14,7 @@ from game_model.catalog import MODEL_VERSION
 from game_model.cli import Stop, run
 from game_model.serial import season_to_json
 
-from .helpers import example
+from .helpers import example, swap
 
 V = MODEL_VERSION
 
@@ -51,22 +51,21 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertNotIn(b"\r\n", a)
         self.assertTrue(a.endswith(b"}\n"))
-        changed = snapshots.snapshot_text(Season([r for r in example() if r.id != "pen.card"]))
+        changed = snapshots.snapshot_text(swap(example(), "game", year=2001))
         self.assertNotEqual(changed.encode("utf-8"), a)
 
-    def test_a_snapshot_of_a_snapshot_is_the_same_bytes(self):
-        """Catches a snapshot whose bytes follow the order its input listed rows in, so regenerating from a loaded
-        snapshot (or `--season`) gives a large diff for the same rows (F7): the snapshot written from a snapshot,
-        and from the example with its rows listed backwards, equal the snapshot written from the season file, byte
-        for byte. Control: a changed row still changes the bytes."""
+    def test_a_snapshot_is_written_only_from_a_season_file(self):
+        """Catches a snapshot written from a loaded snapshot or an installed season (F7): such rows come back in the
+        order the reader builds them, so the same rows would give other bytes than the committed snapshot and a
+        large spurious diff. `snapshot` refuses a snapshot (.json) and --season, naming the remedy, and writes
+        nothing. Control: the season file writes."""
         first = self.snap("first.json")
-        again = self.folder / "again.json"
-        run(["snapshot", str(first), "--out", str(again)])
-        self.assertEqual(again.read_bytes(), first.read_bytes())
-        backwards = snapshots.snapshot_text(Season(list(reversed(list(example())))))
-        self.assertEqual(backwards.encode("utf-8"), first.read_bytes())
-        changed = snapshots.snapshot_text(Season([r for r in example() if r.id != "pen.card"]))
-        self.assertNotEqual(changed.encode("utf-8"), first.read_bytes())  # control
+        for given in ([str(first)], ["--season", "anything"]):
+            out = self.folder / "again.json"
+            with self.assertRaisesRegex(Stop, r"regenerate from season\.py"):
+                run(["snapshot", *given, "--out", str(out)])
+            self.assertFalse(out.exists())
+        self.assertTrue(first.is_file())  # control
 
     def test_other_version_refused(self):
         """Catches a snapshot read by a model of another format: refused, naming both formats. Control: its own
