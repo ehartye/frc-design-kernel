@@ -3559,7 +3559,7 @@ BATTERY_ASSEMBLY = thing("thing.battery-assembly", "ROBOT battery and its half o
 EVENT_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707),
                  term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 LIMIT_R103 = limit("limit.r103", "ROBOT weight limit", (R103,), ROBOT, Measure.MASS, most=Mass(125, "lb"),
-                   per=(Per.EACH_ROBOT,), excludes=(CONSOLE, BUMPERS, BATTERY_ASSEMBLY, EVENT_TAG), when=INSP, judged=IJ)
+                   per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, EVENT_TAG), when=INSP, judged=IJ)
 # READING: R103 "the basic ROBOT structure and all elements of all additional MECHANISMS that might be used in a single
 # configuration ... weighed together": the robot's total in any one configuration (per EACH_ROBOT). Excluded: A
 # BUMPERS; B the battery and its half of the Anderson pair "including no more than 12 in. of cable per leg, the
