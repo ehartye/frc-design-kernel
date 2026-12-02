@@ -52,6 +52,8 @@ def cited_rows(doc: dict):
     wrappers exempt), each size inside one, and each limit inside an envelope entry."""
     for family in FAMILIES:
         for key, value in doc.get(family, {}).items():
+            if key == "manual":  # a family's map of citations (clock.manual) cites; it is not an answer row
+                continue
             for path, entry in _entries(f"{family}.{key}", value):
                 if wrapper(path, entry):
                     yield from ((f"{path}.limits[{i}]", lim) for i, lim in enumerate(entry.get("limits", [])))
