@@ -534,8 +534,11 @@ Z_ALLIANCE_AREA = Zone(id="zone.alliance-area", label="ALLIANCE AREA", sources=(
 Z_ALLIANCE_ZONE = Zone(id="zone.alliance-zone", label="ALLIANCE ZONE", sources=(SEC["5.3"], GLO["ALLIANCE ZONE"]),
                        form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED,
                        part_of=(T_FIELD,), term="ALLIANCE ZONE")
+# READING (amended, WP4): NEUTRAL ZONE "infinitely tall volume formed by the BUMPS, TRENCHES, HUBS, and guardrails. It
+# surrounds and includes the CENTER LINE": structures form its edges, no tape marks them (the CENTER LINE lies inside
+# it), so whether edge tape is part of it does not apply (tape NOT_APPLICABLE, as for the space under a TRENCH arm).
 Z_NEUTRAL = Zone(id="zone.neutral-zone", label="NEUTRAL ZONE", sources=(SEC["5.3"], GLO["NEUTRAL ZONE"]),
-                 form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED,
+                 form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NA,
                  part_of=(T_FIELD,), term="NEUTRAL ZONE")
 Z_OUTPOST_AREA = Zone(id="zone.outpost-area", label="OUTPOST AREA", sources=(SEC["5.3"], GLO["OUTPOST AREA"]),
                       form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NS, part_of=(),
@@ -1181,6 +1184,18 @@ ACH_FUEL_OUT = ach("ach.fuel-left-field", "FUEL left the FIELD, not into a CORRA
 RT_RETURN = Route(id="route.fuel-returned-by-field-staff", label="FUEL that left the FIELD placed back by FIELD STAFF",
                   sources=(SEC["6.8"],), pieces=(ACH_FUEL_OUT,), from_place=Z_OUTSIDE, to_place=Z_FIELD, through=(),
                   moved_by=T_FIELD_STAFF, during=PLAY, takes=NS)
+# READING (amended, WP4): 5.4 "Each HUB has a set of exits that randomly distributes FUEL into the NEUTRAL ZONE" and
+# "FUEL processed through the HUB are distributed into the NEUTRAL ZONE via one of four exits": a way the field moves
+# FUEL, from the HUB through its exits (no defined term: thing.hub-exit) to the NEUTRAL ZONE, moved by the HUB.
+RT_HUB_EXITS = Route(id="route.hub-exits", label="FUEL processed through the HUB, distributed into the NEUTRAL ZONE",
+                     sources=(SEC["5.4"],), pieces=(FUEL,), from_place=own(T_HUB), to_place=Z_NEUTRAL,
+                     through=(own(T_HUB_EXIT),), moved_by=T_HUB, during=PLAY, takes=NS)
+# READING (amended, WP4): 5.9.2 "At the base of the OUTPOST is an opening ... where ROBOTS can push FUEL into the
+# CORRAL" (the OUTPOST: where "ROBOTS can deliver FUEL to their HUMAN PLAYERS", so their own), and G405 excepts "through
+# the opening at the base of the OUTPOST" from ejecting FUEL: a way the ROBOT moves FUEL from the FIELD to its CORRAL.
+RT_ROBOT_CORRAL = Route(id="route.robot-to-corral", label="FUEL pushed by a ROBOT into the CORRAL",
+                        sources=(SEC["5.9.2"], SRC["G405"]), pieces=(FUEL,), from_place=Z_FIELD, to_place=own(T_CORRAL),
+                        through=(own(T_OUTPOST_LOW),), moved_by=T_ROBOT, during=PLAY, takes=NS)
 G405 = req("req.g405", "Keep SCORING ELEMENTS in bounds", (SRC["G405"], SEC["6.8"]), T_ROBOT, MUST_NOT,
            demands=(Causes(change=ACH_FUEL_OUT, within=(), prevents=False),), allowance=(UNINTENDED,),
            consequences=(tier(give(PEN_MINOR)), tier(give(PEN_MAJOR), if_any=(REPEATED,))))
@@ -1392,6 +1407,11 @@ T_BUMPERS_INSIDE = thing("thing.bumpers-and-inside-components", "BUMPERS or COMP
 T_REST = thing("thing.robot-excluding-bumpers-and-inside", "ROBOT excluding BUMPERS and COMPONENTS inside the ROBOT PERIMETER",
                (SRC["G415"],), ThingKind.ROBOT_PART, ER, 1, (T_ROBOT,), leaves_out=(T_BUMPERS, T_INSIDE_PERIM),
                term=Blank.NOT_STATED)
+# READING (amended, WP4): G415-C excepts "Contact between the ROBOT’S BUMPERS or COMPONENTS inside the ROBOT PERIMETER",
+# so the rest is the parts outside the ROBOT PERIMETER, except BUMPERS: a thing picked out by where it is, which an
+# EXTENSION beyond the ROBOT PERIMETER places (as dim.beyond-robot-perimeter does), so it does not play the ROBOT.
+D_REST = dim("dim.robot-excluding-bumpers-and-inside", "outside the ROBOT PERIMETER", (SRC["G415"],), T_REST,
+             Measure.EXTENSION, Band(nominal=NS, least=L(0), most=NS, exactness=Exactness.EXACT), own(T_PERIMETER))
 Z_PERIM_PROJ = Zone(id="zone.robot-perimeter-projection", label="vertical projection of the ROBOT PERIMETER",
                     sources=(SRC["G415"],), form=ZoneForm.VOLUME, belongs=ER, copies=Count(1), top=Unbounded.UNBOUNDED,
                     tape=NA, part_of=(T_ROBOT,), term=Blank.NOT_STATED)
