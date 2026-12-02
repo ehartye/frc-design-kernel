@@ -214,12 +214,15 @@ def gloss(term):
 S61 = section("6.1", 41, "MATCHES run on 7–10-minute cycles, which consist of pre-MATCH setup, the 2-minute and 30-second MATCH, and the post-MATCH reset.")
 S64 = section("6.4", 46, "The first phase of each MATCH is 15 seconds long and called the Autonomous Period (AUTO). During AUTO, ROBOTS operate without any DRIVE TEAM control or input. ... There is a 3-second delay between AUTO and TELEOP for scoring purposes as described in section 6.5 Scoring. ... The second phase of each MATCH is the remaining 2 minutes and 15 seconds (2:15) and called the Teleoperated Period (TELEOP). During TELEOP, DRIVERS remotely operate ROBOTS to retrieve and score SCORING ELEMENTS and climb their CAGES.")
 S68 = section("6.8", 55, "MOMENTARY describes durations that are fewer than approximately 3 seconds. ... CONTINUOUS describes durations that are more than approximately 10 seconds. ... REPEATED describes actions that happen more than once within a MATCH.")
+S6 = section("6", 41, "In REEFSCAPE, 2 ALLIANCES (an ALLIANCE is a cooperative of up to 4 FIRST Robotics Competition teams) play MATCHES, set up and implemented per the details described below.")
 S62 = section("6.2", 41, "A DRIVE TEAM is a set of up to 5 people from the same FIRST Robotics Competition team responsible for team performance for a specific MATCH.")
 
 # READING (amended): evidence_cutoff: no issue date printed; the date is the PDF's own creation date (document
 # metadata) of the copy whose SHA-256 is in seasons/README.md, the one document these rows were read from.
-GAME = Game(id="game", label="MATCH", sources=(S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
-            teams_per_alliance=Count(3), match_end=Instant(153), momentary_under=Duration(3),
+# READING (amended): 6 "an ALLIANCE is a cooperative of up to 4 ... teams": teams_per_alliance 4 (the most teams one
+# alliance can have, counting any that sit out a match; 10.6 "8 ALLIANCES of 4 teams each" agrees); 3 ROBOTS play.
+GAME = Game(id="game", label="MATCH", sources=(S6, S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
+            teams_per_alliance=Count(4), match_end=Instant(153), momentary_under=Duration(3),
             continuous_over=Duration(10), evidence_cutoff=date(2025, 4, 8))
 # READING: 6.4 a 3-second delay between AUTO and TELEOP: a PHASE with no control; the match clock counts it, so
 # TELEOP runs 18-153 s and the MATCH ends at 153 s (2:30 of play plus the delay).
@@ -230,6 +233,7 @@ DELAY = Period(id="period.auto-teleop-delay", label="3-second delay between AUTO
 TELEOP = Period(id="period.teleop", label="TELEOP", sources=(S64,), kind=PeriodKind.PHASE, start=Instant(18),
                 end=Instant(153), control=Control.DRIVER_OPERATED)
 PLAY = (AUTO, TELEOP)
+S("st.6-1", "6", "In REEFSCAPE, 2 ALLIANCES (an ALLIANCE is a cooperative of up to 4 FIRST Robotics Competition teams) play MATCHES", "IS", "game", "play", rows=["game"])
 S("st.6.1-1", "6.1", "the 2-minute and 30-second MATCH", "IS", "game", "lasts", measure="DURATION",
   number=num("150", "150", "s"), rows=["game"])
 S("st.6.4-1", "6.4", "The first phase of each MATCH is 15 seconds long and called the Autonomous Period (AUTO).", "IS",

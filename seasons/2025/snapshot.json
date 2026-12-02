@@ -4427,6 +4427,25 @@
   },
   {
    "type": "Source",
+   "id": "src.6",
+   "label": "section 6",
+   "key": "6",
+   "kind": {
+    "word": "SourceKind",
+    "name": "SECTION"
+   },
+   "document": {
+    "ref": "doc.manual"
+   },
+   "page": 41,
+   "quote": "In REEFSCAPE, 2 ALLIANCES (an ALLIANCE is a cooperative of up to 4 FIRST Robotics Competition teams) play MATCHES, set up and implemented per the details described below.",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
    "id": "src.6.2",
    "label": "section 6.2",
    "key": "6.2",
@@ -5609,6 +5628,9 @@
    "label": "MATCH",
    "sources": [
     {
+     "ref": "src.6"
+    },
+    {
      "ref": "src.6.1"
     },
     {
@@ -5636,8 +5658,8 @@
    },
    "teams_per_alliance": {
     "q": "Count",
-    "si": 3.0,
-    "num": 3,
+    "si": 4.0,
+    "num": 4,
     "den": 1,
     "base": "items",
     "shown": "items"
