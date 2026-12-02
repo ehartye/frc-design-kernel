@@ -602,6 +602,147 @@
    "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 32.0 in wide, 7.0 in tall, its bottom 1.88 in up (5.9.2); ROBOTS push FUEL through it into the CORRAL"
   },
   {
+   "of": "zone.above-low-rung",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
+     "band": [0.7069, 10.0]
+    }
+   ],
+   "note": "everything higher than the top of this ALLIANCE's LOW RUNG, over the whole FIELD: 'BUMPER covers ... completely above the LOW RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 0.7069 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
+  },
+  {
+   "of": "zone.above-mid-rung",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
+     "band": [1.1641, 10.0]
+    }
+   ],
+   "note": "everything higher than the top of this ALLIANCE's MID RUNG, over the whole FIELD: 'BUMPER covers ... completely above the MID RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 1.1641 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
+  },
+  {
+   "of": "zone.bumper-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.r405",
+     "src.glossary-bumper-zone"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
+     "band": [0.0635, 0.14605]
+    }
+   ],
+   "note": "the space between 2.5 in and 5.75 in from the floor (glossary; R405), over the whole FIELD, measured from a flat floor (its Dimension's reference is FLAT_FLOOR): on a BUMP or the TOWER BASE it rides on the floor under the ROBOT. Each ROBOT's; one item per ALLIANCE, alike"
+  },
+  {
+   "of": "zone.above-low-rung",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
+     "band": [0.7069, 10.0]
+    }
+   ],
+   "note": "everything higher than the top of this ALLIANCE's LOW RUNG, over the whole FIELD: 'BUMPER covers ... completely above the LOW RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 0.7069 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
+  },
+  {
+   "of": "zone.above-mid-rung",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
+     "band": [1.1641, 10.0]
+    }
+   ],
+   "note": "everything higher than the top of this ALLIANCE's MID RUNG, over the whole FIELD: 'BUMPER covers ... completely above the MID RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 1.1641 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
+  },
+  {
+   "of": "zone.bumper-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.r405",
+     "src.glossary-bumper-zone"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
+     "band": [0.0635, 0.14605]
+    }
+   ],
+   "note": "the space between 2.5 in and 5.75 in from the floor (glossary; R405), over the whole FIELD, measured from a flat floor (its Dimension's reference is FLAT_FLOOR): on a BUMP or the TOWER BASE it rides on the floor under the ROBOT. Each ROBOT's; one item per ALLIANCE, alike"
+  },
+  {
+   "of": "zone.outside-field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g405",
+     "src.6.8"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[8.27049, -50.0], [50.0, -50.0], [50.0, 50.0], [8.27049, 50.0]],
+     "band": [0.0, 10.0]
+    },
+    {
+     "plan": [[-50.0, -50.0], [-8.27049, -50.0], [-8.27049, 50.0], [-50.0, 50.0]],
+     "band": [0.0, 10.0]
+    },
+    {
+     "plan": [[-8.27049, 4.03454], [8.27049, 4.03454], [8.27049, 50.0], [-8.27049, 50.0]],
+     "band": [0.0, 10.0]
+    },
+    {
+     "plan": [[-8.27049, -50.0], [8.27049, -50.0], [8.27049, -4.03454], [-8.27049, -4.03454]],
+     "band": [0.0, 10.0]
+    }
+   ],
+   "note": "the space outside the FIELD: beyond the boundary on all four sides, four convex pieces; 50 m outward stands for no limit, as 10 m up does for no top"
+  },
+  {
    "of": "thing.neutral-zone-bounding-box",
    "alliance": "none",
    "copy": 1,
@@ -727,20 +868,8 @@
    "reason": "field control equipment off the FIELD; neither the manual nor the drawings place it"
   },
   {
-   "of": "zone.outside-field",
-   "reason": "the space outside the FIELD: everything beyond zone.field-space's item, which is the boundary"
-  },
-  {
-   "of": "zone.above-low-rung",
-   "reason": "the space above the LOW RUNG has no outline of its own: its bottom is the RUNG's top (the rung-low item) and the season gives it no plan extent or top"
-  },
-  {
-   "of": "zone.above-mid-rung",
-   "reason": "the space above the MID RUNG has no outline of its own: its bottom is the RUNG's top (the rung-mid item) and the season gives it no plan extent or top"
-  },
-  {
    "of": "zone.technician-area",
-   "reason": "an event-designated area off the FIELD; neither the manual nor the drawings place it"
+   "reason": "an event-designated area near the FIELD (5; G401, G421 E): the event sets where it is, and neither the manual nor the drawings place it, so the project or event supplies its outline; ach.staged-in-technician-area reads it"
   },
   {
    "of": "zone.queue-area",
@@ -749,10 +878,6 @@
   {
    "of": "zone.team-media-area",
    "reason": "an event-designated area off the FIELD; neither the manual nor the drawings place it"
-  },
-  {
-   "of": "zone.bumper-zone",
-   "reason": "carried by each ROBOT: it has no fixed place on the FIELD"
   },
   {
    "of": "zone.perimeter-side-projection",
