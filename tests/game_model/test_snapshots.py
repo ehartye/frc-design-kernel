@@ -54,6 +54,20 @@ class Snapshot(unittest.TestCase):
         changed = snapshots.snapshot_text(Season([r for r in example() if r.id != "pen.card"]))
         self.assertNotEqual(changed.encode("utf-8"), a)
 
+    def test_a_snapshot_of_a_snapshot_is_the_same_bytes(self):
+        """Catches a snapshot whose bytes follow the order its input listed rows in, so regenerating from a loaded
+        snapshot (or `--season`) gives a large diff for the same rows (F7): the snapshot written from a snapshot,
+        and from the example with its rows listed backwards, equal the snapshot written from the season file, byte
+        for byte. Control: a changed row still changes the bytes."""
+        first = self.snap("first.json")
+        again = self.folder / "again.json"
+        run(["snapshot", str(first), "--out", str(again)])
+        self.assertEqual(again.read_bytes(), first.read_bytes())
+        backwards = snapshots.snapshot_text(Season(list(reversed(list(example())))))
+        self.assertEqual(backwards.encode("utf-8"), first.read_bytes())
+        changed = snapshots.snapshot_text(Season([r for r in example() if r.id != "pen.card"]))
+        self.assertNotEqual(changed.encode("utf-8"), first.read_bytes())  # control
+
     def test_other_version_refused(self):
         """Catches a snapshot read by a model of another format: refused, naming both formats. Control: its own
         format reads."""
