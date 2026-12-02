@@ -192,9 +192,11 @@ PLACED: ContextVar[frozenset[str]] = ContextVar("PLACED", default=frozenset())
 def placed(season: Season) -> frozenset[str]:
     """The Things an EXTENSION Dimension places ('its parts outside its frame, except its bumpers'): parts picked out
     by where they are, which leave parts out of that place but are not the whole less them (`explain
-    Thing.leaves_out`)."""
-    return frozenset(unwrap(d.of).id for d in season.of_type(Dimension)
-                     if d.measure is Measure.EXTENSION and isinstance(unwrap(d.of), Thing))
+    Thing.leaves_out`), and the rest of the whole beside such parts alone (what lies inside the frame)."""
+    first = {unwrap(d.of).id for d in season.of_type(Dimension)
+             if d.measure is Measure.EXTENSION and isinstance(unwrap(d.of), Thing)}
+    rest = {t.id for t in season.of_type(Thing) if t.leaves_out and all(x.id in first for x in t.leaves_out)}
+    return frozenset(first | rest)
 
 
 @contextmanager
