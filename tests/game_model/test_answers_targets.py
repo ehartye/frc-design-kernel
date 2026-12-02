@@ -174,5 +174,25 @@ class ThresholdsAndGroups(unittest.TestCase):
         self.assertNotIn("dim.other-thick", sizes)  # control
 
 
+class FeatureCopies(unittest.TestCase):
+    def test_a_feature_is_named_with_how_many_there_are(self):
+        """Catches a count the manual states for a feature ('each loading wall has 5 openings', a FEATURE with
+        copies 5) answered nowhere: the answers name a FEATURE by what it is part of and how many there are.
+        Control: a thing that is not a FEATURE is named by term and roles only."""
+        s = example()
+        slot = Thing(id="thing.bin-slot", label="bin slot", term=Blank.NOT_STATED, sources=(s.get("src.x102"),),
+                     kind=ThingKind.FEATURE, belongs=Belonging.EACH_ALLIANCE, copies=Count(5),
+                     part_of=(s.get("thing.bin"),))
+        wide = Dimension(id="dim.bin-slot-width", label="slot width", sources=(s.get("src.x102"),), of=slot,
+                         measure=Measure.WIDTH, reference=Blank.NOT_APPLICABLE,
+                         value=Band(nominal=Length(1), least=Blank.NOT_STATED, most=Blank.NOT_STATED,
+                                    exactness=Exactness.NOMINAL))
+        things = answers(plus(s, slot, wide))["field"]["things"]
+        of = next(x["of"] for e in things for x in e["sizes"] if "dim.bin-slot-width" in x["trace"]["rows"])
+        self.assertEqual(of["copies"]["si"], 5)
+        self.assertNotIn("copies", next(e for e in answers(s)["scoring"]["awards"]
+                                        if e["term"] == "on perch")["targets"][0])  # control
+
+
 if __name__ == "__main__":
     unittest.main()
