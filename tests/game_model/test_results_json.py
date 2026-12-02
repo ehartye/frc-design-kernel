@@ -133,6 +133,21 @@ class Batch(Files):
         self.assertIn("=== log 3", text.stdout)
         self.assertEqual(cli(season, clean, "--json").returncode, 0)  # control
 
+    def test_a_log_that_cannot_be_read_stops_cleanly(self):
+        """Catches a missing or unreadable log file shown as a Python traceback (F5): for a single log and a batch,
+        a file that is not there, a folder in its place and bytes that are not UTF-8 each stop with a "log problem"
+        message naming the file. Control: a readable log in the same folder scores."""
+        season = self.season_file(without_gaps())
+        (self.folder / "folder.jsonl").mkdir()
+        (self.folder / "folder.json").mkdir()
+        for name in ("missing.json", "missing.jsonl", "folder.json", "folder.jsonl", "bytes.json", "bytes.jsonl"):
+            if name.startswith("bytes"):
+                (self.folder / name).write_bytes(b"\xff\xfe not utf-8")
+            with self.subTest(log=name), self.assertRaisesRegex(Stop, rf"log problem.*{name}"):
+                run(["score", season, str(self.folder / name), "--json"])
+        good = self.write("good.json", json.dumps(log_json(main_match())))
+        self.assertIn("readings", json.loads(run(["score", season, good, "--json"])))  # control
+
     def test_readings_are_built_once(self):
         """Catches a batch that rebuilds the dispute readings for every log (the cost the probe measured):
         `readings` runs once for three logs, and each result carries both readings. Control: three one-log calls
