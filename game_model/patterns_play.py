@@ -327,10 +327,12 @@ PLAY_PATTERNS: tuple[tuple[str, str], ...] = (
     ("'at match setup every build rule must still be met' with its own cost ('the match is held; if not a quick "
      "fix, disabled')",
      "a CostOnRules listing those rules (written after them: rules=rule_rows(globals(), 'X1'), every Limit and "
-     "Requirement whose own rule, its first numbered rule, starts so, nested or not; joined with the rows of the "
-     "rule that states the cost, when it has requirements of its own; a row of another rule citing one only for its "
-     "bound, and rules of a section the words do not name (inspection), stay off), tiers with "
-     "when=(Stage.MATCH_START,): held, then a REPLACE tier NOT_QUICK_FIX, DISABLED."),
+     "Requirement whose own rule, its first numbered rule, starts so, nested or not; the rows of the rule that states "
+     "the cost stay off it, since they carry its tiers as their own, and so do a row of another rule citing one only "
+     "for its bound and rules of a section the words do not name (inspection)), tiers with "
+     "when=(Stage.MATCH_START,): held, then a REPLACE tier NOT_QUICK_FIX, DISABLED. A further cost the rule gives "
+     "only for breaking those rules ('if a robot not meeting part B plays, a card') is a tier of this CostOnRules, "
+     "never of the stating rule's own rows."),
     ("'minor per extra crate', 'minor per crate'", "Times.PER_ITEM_OVER_LIMIT / Times.PER_ITEM."),
     ("'2 majors', 'two technical penalties'", "the same Sanction listed twice in the tier's `effects`."),
     ("'major for crossing the line; one more major for each contact with an opponent while across' "

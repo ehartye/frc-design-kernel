@@ -2829,13 +2829,14 @@ I103 = limit("limit.i103", "everything presented at inspection may not exceed 15
 # checked in play and is a ROBOT rule, so it carries the MATCH hold, DISABLED and RED CARD. A row whose own rule is a
 # game rule (first source a G rule pointing to an R rule for its bound: G409 E, G410, G413) is not a ROBOT rule.
 # READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
-# rule, `rule_rows`) is an R rule of section 8, "ROBOT Construction Rules (R)" (l.2377, p. 75), takes this cost, and so
-# do G303's own rows (A, D, F, G, I), the rule that states it. Section 9, "Inspection & Eligibility (I)" (l.3798,
-# p. 115), is not ROBOT rules: I101 and I103 carry only G211's cards.
-ROBOT_RULE_ROWS = tuple(sorted({r.id: r for r in rule_rows(globals(), "R") + rule_rows(globals(), "G303")}.values(),
-                               key=lambda r: r.id))
+# rule, `rule_rows`) is an R rule of section 8, "ROBOT Construction Rules (R)" (l.2377, p. 75), takes this cost.
+# Section 9, "Inspection & Eligibility (I)" (l.3798, p. 115), is not ROBOT rules: I101 and I103 carry only G211's cards.
+# READING (amended, C1): "If a ROBOT not compliant with part B or C participates, its team receives a RED CARD" (l.1918,
+# p. 63): the card is for parts B and C only. G303's own rows (A, D, F, G, I) carry G303_COST, the hold and DISABLED,
+# and are not on this list (nor its card); R102 and R104 (G303-H) are R rows and on it. Part C (I104) is OUT_EVENT.
+ROBOT_RULE_ROWS = rule_rows(globals(), "R")
 G303_ROBOT_RULES = CostOnRules(
-    id="cost.g303-robot-rules", label="MATCH start: compliant with all ROBOT rules (G303-B, G303-H)", sources=(SRC["G303"],),
+    id="cost.g303-robot-rules", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(SRC["G303"],),
     rules=ROBOT_RULE_ROWS, consequences=(
         tier(give(PEN_HELD), at=(MATCH_START,)),
         tier(give(PEN_DISABLED), if_any=(Trigger.NOT_QUICK_FIX,), at=(MATCH_START,)),

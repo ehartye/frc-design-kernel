@@ -4686,12 +4686,13 @@ S("st.i103-4", "I103", "The OPERATOR CONSOLE and exceptions listed in R103 are n
 
 # ================================================================ Pass 8: costs one rule puts on many
 # READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
-# rule, `rule_rows`) is an R rule of section 8 takes G303-B's cost, and so do G303's own rows (A, D, E, F, G, H), the
-# rule that states it: the starting-configuration rows G303 G writes with R102 and R104 among them. An I rule of
-# section 9 carries only G211's cards; a row of another game rule citing an R rule for its bound (G413 E, G414) carries
-# its own tiers and G211's cards.
-BUILD_RULES = tuple(sorted({r.id: r for r in rule_rows(globals(), "R") + rule_rows(globals(), "G303")}.values(),
-                           key=lambda r: r.id))
+# rule, `rule_rows`) is an R rule of section 8 takes G303-B's cost, the starting-configuration rows R102 and R104
+# (G303 G) among them. An I rule of section 9 carries only G211's cards; a row of another game rule citing an R rule
+# for its bound (G413 E, G414) carries its own tiers and G211's cards.
+# READING (amended, C1): "If a ROBOT not compliant with part B or C participates, its team receives a RED CARD" (l.1872,
+# p. 65): the card is for parts B and C only. G303's own rows (A, D, E, F, H) carry G303_COST, the hold and DISABLED,
+# and are not on this list (nor its card). Part C (I104) is OUT_EVENT.
+BUILD_RULES = rule_rows(globals(), "R")
 G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(R("G303"),),
                      rules=BUILD_RULES, consequences=(*G303_COST, tier(give(RED, whom=Whom.VIOLATING_ROBOT), at=(Stage.WHOLE_MATCH,),
                                                                        combine=Combine.ADD)))

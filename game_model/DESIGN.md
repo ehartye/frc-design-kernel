@@ -112,8 +112,10 @@ types; 305 fields on rows and values; 25 checks.
 - **A cost on many rules is stated once** (`CostOnRules`: "any rule", or a list). Its tiers are read among
   themselves and given on top of each rule's own; copied onto every rule, one fact would look like hundreds.
   **A list goes by each row's own rule**, its first numbered rule (`rule_rows`): "every build rule" lists the rows
-  of the build rules and of the rule that states the cost, never a row of another rule that cites a build rule
-  for its bound, nor a rule of a section the words do not name (inspection rules carry only the any-rule cost).
+  of the build rules, never the rows of the rule that states the cost (they carry its tiers as their own, so the
+  list would cost them twice and add what it gives only for breaking the build rules), nor a row of another rule
+  that cites a build rule for its bound, nor a rule of a section the words do not name (inspection rules carry only
+  the any-rule cost).
 - **One test for labels.** A label names a row and never narrows a rule; each qualifier has a field, or it is a roadblock.
   "All of it but one part" is such a qualifier: a part of the whole with `leaves_out`, so contact, sizes and
   `applies` see every other part, and the part left out is never caught by its place (bumpers sit outside the frame).

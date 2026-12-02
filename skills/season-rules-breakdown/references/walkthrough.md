@@ -102,8 +102,10 @@ every rule. Check: `cost FILE limit.x108 --holds N` with N the number `cost` pri
 > match is held until it does; if that is not a quick fix, the robot is disabled.
 
 A second CostOnRules, listing the rules it names **by each row's own rule**, its first numbered rule:
-`rule_rows(globals(), "X11")`, joined with the rows of the rule that states the cost when it has limits or
-requirements of its own (a piece count at match start). Not listed:
+`rule_rows(globals(), "X11")`. Not listed:
+- the rows of the rule that states the cost, when it has limits or requirements of its own (a piece count at match
+  start): they carry its tiers as their own, so listing them costs them twice, and a tier the rule gives only for
+  breaking the build rules ("if a robot not meeting them plays, a card") would reach them too;
 - a row of another rule that cites a build rule only for its bound ("during play the robot must stay within the
   height of X110"): it carries its own rule's cost and the any-rule cards;
 - a rule of a section the words do not name: "every build rule" is the build section's rules, so an inspection

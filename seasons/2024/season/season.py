@@ -2291,7 +2291,7 @@ RS("st.r101-4", "R101", qt("R101", "To determine the FRAME PERIMETER, wrap a pie
 # starting configuration), the structural quality at inspection.
 LIM_R102 = limit("limit.r102", "STARTING CONFIGURATION: nothing outside the FRAME PERIMETER's projection", (R102, G303), ROBOT,
                  Measure.EXTENSION, most=inch(0), reference=own(FRAME), excludes=(BUMPERS, MINOR_PROTRUSION),
-                 when=(Stage.MATCH_START,), judged_by=INSPECTORS, consequences=G303_COST)
+                 when=(Stage.MATCH_START,), judged_by=INSPECTORS)
 RS("st.r102-1", "R102", qt("R102", "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER",
                            "with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."),
    "MUST", ROBOT, "extend", [LIM_R102], when=("MATCH_START",), measure="EXTENSION", number=num(None, "0", "in"),
@@ -2338,9 +2338,9 @@ RS("st.r103-c-1", "R103", qt("R103", "C. tags used for location detection system
 # cable beyond 12 in. is weighed. "In a single configuration": a claim weighs one configuration.
 
 LIM_R104 = (limit("limit.r104-perimeter", "STARTING CONFIGURATION FRAME PERIMETER at most 120 in.", (R104, G303), FRAME,
-                  Measure.PERIMETER, most=inch(120), when=(Stage.MATCH_START,), judged_by=INSPECTORS, consequences=G303_COST),
+                  Measure.PERIMETER, most=inch(120), when=(Stage.MATCH_START,), judged_by=INSPECTORS),
             limit("limit.r104-height", "STARTING CONFIGURATION at most 4 ft tall", (R104, G303), ROBOT, Measure.HEIGHT,
-                  most=ft(4), when=(Stage.MATCH_START,), judged_by=INSPECTORS, consequences=G303_COST))
+                  most=ft(4), when=(Stage.MATCH_START,), judged_by=INSPECTORS))
 RS("st.r104-1", "R104", qt("R104", "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm)"),
    "MUST", FRAME, "be at most", [LIM_R104[0]], when=("MATCH_START",), measure="PERIMETER", number=num(None, "120", "in"),
    consequence=("ELSEWHERE", "G303"))
@@ -4042,12 +4042,15 @@ SF("st.6.5.2-6", "6.5.2", "LEAVE and STAGE points are evaluated and scored by hu
 # R103, R407 and R601 (no violation of their own) so
 # carry the MATCH hold, DISABLED and the RED CARD, beside G212's cards. Inspection rules (I) are not ROBOT rules.
 # READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
-# rule, `rule_rows`) is an R rule of section 8 takes this cost, the starting-configuration rows (R102, R104) too, and so
-# do G303's own rows (A, D, F, H), the rule that states it. Section 9 "Inspection & Eligibility" (l.3601, p. 113) is not
-# ROBOT rules: an I rule carries only G212's cards. A row of another game rule citing an R rule for its bound carries
-# its own tiers and G212's cards.
-ROBOT_RULE_ROWS = tuple(sorted({r.id: r for r in rule_rows(globals(), "R") + rule_rows(globals(), "G303")}.values(),
-                               key=lambda r: r.id))
+# rule, `rule_rows`) is an R rule of section 8 takes this cost, the starting-configuration rows (R102, R104) too.
+# Section 9 "Inspection & Eligibility" (l.3601, p. 113) is not ROBOT rules: an I rule carries only G212's cards. A row
+# of another game rule citing an R rule for its bound carries its own tiers and G212's cards.
+# READING (amended, C1): the RED CARD is for non-compliance with parts B and C only: "If a ROBOT not compliant with part
+# B participates, its ALLIANCE receives a RED CARD. If a ROBOT not compliant with part C participates, its team
+# receives a RED CARD." (l.1781, p. 63). G303's own rows (A, D, E, F, H) are not part B: they carry G303_COST, the
+# hold and DISABLED, and are not on this list (nor its card). R102 and R104 (G303-G) are R rows: their hold and DISABLED
+# are this cost's, not tiers of their own as well. Part C (I104) is OUT_EVENT.
+ROBOT_RULE_ROWS = rule_rows(globals(), "R")
 COST_G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(G303,),
                           rules=ROBOT_RULE_ROWS, consequences=(*G303_COST, tier(
                               give(PEN_RED, whom=Whom.VIOLATING_ALLIANCE), at=(Stage.WHOLE_MATCH,), combine=Combine.ADD)))
