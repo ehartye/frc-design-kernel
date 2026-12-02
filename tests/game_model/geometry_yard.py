@@ -81,8 +81,7 @@ def extracted() -> dict:
     for n, (at, heading) in MARKERS.items():
         items.append({"of": "thing.marker", "alliance": "none", "copy": n, "kind": "pose",
                       "source": {"cadParts": [f"Yard/Marker {n}"]}, "at": at, "heading": heading, "pitch": 0.0})
-    return {"schema": "frc-design-kernel/field-geometry@1", "generator": {"name": "frc-design-kernel", "version": "0"},
-            "map": "cad.json",
+    return {"schema": "frc-design-kernel/field-geometry@1", "map": "cad.json",
             "cad": {"url": "https://example.invalid/yard.zip", "file": "yard.step", "sha256": "0" * 64,
                     "variant": "welded", "units": "mm", "axes": "Z up", "apVersion": None},
             "transform": {"axes": ["+X", "+Y", "+Z"], "offsetMm": [0, 0, 0]}, "units": {"length": "m", "angle": "deg"},

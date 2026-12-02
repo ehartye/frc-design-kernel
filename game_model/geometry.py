@@ -267,7 +267,7 @@ def extracted(raw: object) -> dict:
     """The parts of extracted.json the geometry reads: its items (with where each is), the items and parts the
     extraction skipped, and the CAD file's hash."""
     _keys(raw, EXTRACTED, ("schema", "units", "items", "skipped"),
-          ("generator", "map", "cad", "transform", "planToleranceMm", "unmappedParts"))
+          ("map", "cad", "transform", "planToleranceMm", "unmappedParts"))
     if raw["schema"] != EXTRACTED_SCHEMA:
         raise GeometryError(f'{EXTRACTED} schema: is {json.dumps(raw["schema"])}; this reader reads '
                             f'"{EXTRACTED_SCHEMA}"')
