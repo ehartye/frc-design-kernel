@@ -153,5 +153,28 @@ class SizesInAState(unittest.TestCase):
                                                 for r in x["trace"]["rows"]])  # control: only when stated
 
 
+class ForbiddenRoutes(unittest.TestCase):
+    def test_a_route_a_rule_forbids_is_not_a_way_pieces_move(self):
+        """Catches a way the rules forbid ('may not hand crates to an opponent robot': a Route a MUST_NOT
+        Requirement names) answered among the routes pieces may take, as if it were open. Control: the same route
+        with no rule forbidding it, and one an allow-list names, are listed."""
+        s = example()
+        crate, driver, field_ = s.get("piece.crate"), s.get("thing.driver"), s.get("thing.field")
+        route = Route(id="route.hand-in", label="hand in", sources=crate.sources, pieces=(crate,),
+                      from_place=Copy(of=s.get("zone.station"), side=Side.OWN), to_place=field_, through=(),
+                      moved_by=driver, during=(s.get("period.main"),), takes=Blank.NOT_STATED)
+
+        def rule(ident, must):
+            return Requirement(id=ident, label=ident, sources=crate.sources, actor=driver, must=must, involves=(route,),
+                               excludes=(), demands=(), when=(Stage.WHOLE_MATCH,), conditions=(),
+                               judged_by=Judge.OFFICIALS, allowance=(), consequences=())
+
+        def routes(season):
+            return [r for e in answers(season)["supply"]["routes"] for r in e["trace"]["rows"]]
+        self.assertNotIn("route.hand-in", routes(plus(s, route, rule("req.no-hand-in", Must.MUST_NOT))))
+        self.assertIn("route.hand-in", routes(plus(s, route)))  # control
+        self.assertIn("route.hand-in", routes(plus(s, route, rule("req.only-hand-in", Must.ONLY_THESE))))  # control
+
+
 if __name__ == "__main__":
     unittest.main()
