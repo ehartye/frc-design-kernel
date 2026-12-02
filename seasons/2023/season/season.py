@@ -929,38 +929,46 @@ fact("st.5.5-4", "5.5", words(_g2, "A GRID is a 3 ft. 10 in.", "ALLIANCE colored
 fact("st.5.5-5", "5.5", words(_g2, "Outer GRIDS are 6 ft. 3 in.", "(~191 cm) wide."), "thing.grid-outer",
      ["dim.grid-outer-width"])
 fact("st.5.5-6", "5.5", words(_g2, "The CO-OP GRID is 5 ft. 6 in."), "thing.grid-coop", ["dim.grid-coop-width"])
-ROW_BOTTOM, ROW_MIDDLE, ROW_TOP = (thing(f"thing.row-{n}", f"{n} ROW", (S5_5, gloss("ROW")), ThingKind.FIXED_STRUCTURE,
-                                         Belonging.EACH_ALLIANCE, 1, (GRIDS,), term=Blank.NOT_STATED)
-                                   for n in ("bottom", "middle", "top"))
-# READING (amended, B1): the ROWS, the NODES of each ROW, and the CONE and CUBE NODES of the middle and top ROWS are
-# ordered by 5.5: "Each set of GRIDS is divided into 3 ROWS. ... The bottom ROW consists of 9 HYBRID NODES. The middle
-# ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES." (l.771, p. 26): bottom, middle, top.
+# READING (amended, B4): a ROW is its row of NODES, one Thing per ROW whose copies are its 9 NODES, so each ROW's award
+# counts and caps per NODE ("only 1 GAME PIECE is counted per NODE", 6.4.1, l.1262, p. 46) on the ROW itself. 5.5: "Each set
+# of GRIDS is divided into 3 ROWS. A ROW is a series of 9 horizontally adjacent NODES ... The bottom ROW consists of 9
+# HYBRID NODES. The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES." (l.771, p. 26). The bottom
+# ROW is the HYBRID NODES (its term); the middle and top ROWS are unnamed ("middle ROW" and "top ROW" are not defined
+# terms) and are named through the ROW group, which that line orders bottom, middle, top. (B1 to B3 had a separate
+# one-copy ROW Thing beside each ROW's NODES and named those NODES through a NODE group of three, which the manual
+# does not print. Blind row verdicts 2023-R10, R14, R15, R16.)
+NODE_BOTTOM = thing("thing.node-bottom", "HYBRID NODE (the bottom ROW: 9 HYBRID NODES)", (S5_5, gloss("ROW")),
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP), term="HYBRID NODE")
+NODE_MIDDLE = thing("thing.node-middle", "middle ROW (a copy per NODE: its 9 NODES)", (S5_5, gloss("ROW")),
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP),
+                    term=Blank.NOT_STATED)
+NODE_TOP = thing("thing.node-top", "top ROW (a copy per NODE: its 9 NODES)", (S5_5, gloss("ROW")),
+                 ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
 ROWS = thing("thing.row", "ROW", (S5_5, gloss("ROW")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
-             Blank.NOT_APPLICABLE, members=(ROW_BOTTOM, ROW_MIDDLE, ROW_TOP), term="ROW", ordered_by=(S5_5,))
-NODE_BOTTOM = thing("thing.node-bottom", "HYBRID NODE (bottom ROW NODE)", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                    Belonging.EACH_ALLIANCE, 9, (ROW_BOTTOM, GRID_OUTER, GRID_COOP), term="HYBRID NODE")
-NODE_MIDDLE = thing("thing.node-middle", "middle ROW NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                    Belonging.EACH_ALLIANCE, 9, (ROW_MIDDLE, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
-NODE_TOP = thing("thing.node-top", "top ROW NODE", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9,
-                 (ROW_TOP, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
-NODE = thing("thing.node", "NODE", (S5_5, gloss("NODE")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
-             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP), term="NODE", ordered_by=(S5_5,))
-# READING (amended, B2): a middle or top ROW CONE or CUBE NODE is part of its ROW, not of that ROW's NODES (it is one
-# kind of them): "The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES." (5.5, l.771, p. 26).
+             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP), term="ROW", ordered_by=(S5_5,))
+# READING (amended, B2; B4: its ROW is the ROW's own Thing): a middle or top ROW CONE or CUBE NODE is part of its ROW
+# (it is one kind of that ROW's NODES): "The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES."
+# (5.5, l.771, p. 26). The CONE and CUBE NODES are ordered by that line: middle, top.
 CONE_NODE_MID = thing("thing.cone-node-middle", "middle ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 6, (ROW_MIDDLE,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 6, (NODE_MIDDLE,), term=Blank.NOT_STATED)
 CONE_NODE_TOP = thing("thing.cone-node-top", "top ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 6, (ROW_TOP,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 6, (NODE_TOP,), term=Blank.NOT_STATED)
 CONE_NODE = thing("thing.cone-node", "CONE NODE", (S5_5, gloss("CONE NODE")), ThingKind.GROUPING,
                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CONE_NODE_MID, CONE_NODE_TOP),
                   term="CONE NODE", ordered_by=(S5_5,))
 CUBE_NODE_MID = thing("thing.cube-node-middle", "middle ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 3, (ROW_MIDDLE,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 3, (NODE_MIDDLE,), term=Blank.NOT_STATED)
 CUBE_NODE_TOP = thing("thing.cube-node-top", "top ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 3, (ROW_TOP,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 3, (NODE_TOP,), term=Blank.NOT_STATED)
 CUBE_NODE = thing("thing.cube-node", "CUBE NODE", (S5_5, gloss("CUBE NODE")), ThingKind.GROUPING,
                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CUBE_NODE_MID, CUBE_NODE_TOP),
                   term="CUBE NODE", ordered_by=(S5_5,))
+# READING (amended, B4): the NODES are the manual's three kinds: "Each GRID contains 9 GAME PIECE scoring locations
+# called NODES: 3 HYBRID NODES, 2 CUBE NODES, and 4 CONE NODES." (5.5, l.763-769, p. 26). Unordered (no ordered_by,
+# B1's ordered_by removed): that list names kinds, not an order of NODES (the NODES are numbered along a ROW, for
+# LINKS), and each member has its own term, so none is named through NODE.
+NODE = thing("thing.node", "NODE", (S5_5, gloss("NODE")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
+             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, CUBE_NODE, CONE_NODE), term="NODE")
 fact("st.5.5-7", "5.5", para("Each GRID contains 9")[1], "thing.grid", ["thing.node"], measure="COUNT",
      number=num("9", "9", "items"))
 fact("st.5.5-8", "5.5", para("3 HYBRID NODES")[1], "thing.grid", ["thing.node-bottom"], measure="COUNT",
@@ -970,15 +978,15 @@ fact("st.5.5-9", "5.5", para("2 CUBE NODES, and")[1], "thing.grid", ["thing.cube
 fact("st.5.5-10", "5.5", para("4 CONE NODES.")[1], "thing.grid", ["thing.cone-node"], measure="COUNT",
      number=num("4", "4", "items"))
 fact("st.5.5-11", "5.5", words(_g3, "Each set of GRIDS is divided into 3 ROWS."), "thing.grids",
-     ["thing.row", "thing.row-bottom", "thing.row-middle", "thing.row-top"], measure="COUNT",
+     ["thing.row", "thing.node-bottom", "thing.node-middle", "thing.node-top"], measure="COUNT",
      number=num("3", "3", "items"))
 fact("st.5.5-12", "5.5", words(_g3, "A ROW is a series of 9 horizontally adjacent NODES", "common number of points."),
      "thing.row", ["thing.node-bottom", "thing.node-middle", "thing.node-top"], measure="COUNT",
      number=num("9", "9", "items"))
-fact("st.5.5-13", "5.5", words(_g3, "The bottom ROW consists of 9 HYBRID NODES."), "thing.row-bottom",
+fact("st.5.5-13", "5.5", words(_g3, "The bottom ROW consists of 9 HYBRID NODES."), "thing.node-bottom",
      ["thing.node-bottom"], measure="COUNT", number=num("9", "9", "items"))
 fact("st.5.5-14", "5.5", words(_g3, "The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES."),
-     "thing.row-middle", ["thing.cone-node-middle", "thing.cone-node-top", "thing.cube-node-middle",
+     "thing.node-middle", ["thing.cone-node-middle", "thing.cone-node-top", "thing.cube-node-middle",
                           "thing.cube-node-top"])
 # READING 5.5: two widths of HYBRID NODE (the 2 outermost and the rest): the carpeted surfaces are zones of their
 # own, so each width is stated once; together they are the 9 HYBRID NODE surfaces of the bottom ROW.
@@ -988,7 +996,7 @@ HYBRID_OUTER = zone("zone.hybrid-node-outermost", "outermost HYBRID NODE carpete
 HYBRID_INNER = zone("zone.hybrid-node-other", "other HYBRID NODE carpeted surface", (S5_5,), Belonging.EACH_ALLIANCE,
                     7, Blank.NOT_STATED, Blank.NOT_STATED, (NODE_BOTTOM,), term=Blank.NOT_STATED)
 HYBRID_DIVIDER = thing("thing.hybrid-node-divider", "HYBRID NODE divider", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                       Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (ROW_BOTTOM,), term=Blank.NOT_STATED)
+                       Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (NODE_BOTTOM,), term=Blank.NOT_STATED)
 KEPT.extend((dim("dim.hybrid-node-depth-outermost", "HYBRID NODE depth", (S5_5, gloss("HYBRID NODE")) + NOM,
                  HYBRID_OUTER, Measure.DEPTH, nominal_len(ft(1, 4))),
              dim("dim.hybrid-node-depth-other", "HYBRID NODE depth", (S5_5, gloss("HYBRID NODE")) + NOM, HYBRID_INNER,
@@ -1352,8 +1360,13 @@ REFLECTIVE_TOP = thing("thing.reflective-tape-top", "reflective tape on a top RO
 # line defines it. The DOUBLE SUBSTATION's are only "Markers on the DOUBLE SUBSTATIONS": NOT_STATED.
 APRILTAG = thing("thing.apriltag", "AprilTag", (S5_9, S5_9_2), ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 4,
                  term=Blank.NOT_STATED)
+# READING (amended, B4): a GRID AprilTag is part of the middle ROW CUBE NODE whose front face it is centered on, and of
+# the GRID (outer or CO-OP) that holds that NODE: "GRID AprilTags are centered on the width of the front face of the
+# middle ROW CUBE NODES" (5.9.2, l.1105, p. 41); "Each GRID contains ... 2 CUBE NODES" (5.5, l.763-767, p. 26). It is
+# also one of the AprilTags. (Blind row verdict 2023-R07.)
 APRILTAG_GRID = thing("thing.apriltag-grid", "GRID AprilTag", (S5_9_2,), ThingKind.SENSING_TARGET,
-                      Belonging.EACH_ALLIANCE, 3, (APRILTAG, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 3, (APRILTAG, CUBE_NODE_MID, GRID_OUTER, GRID_COOP),
+                      term=Blank.NOT_STATED)
 APRILTAG_DS = thing("thing.apriltag-double-substation", "DOUBLE SUBSTATION AprilTag", (S5_9_2,),
                     ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 1, (APRILTAG, DOUBLE_SUB), term=Blank.NOT_STATED)
 # READING (amended, WP4): part_of none: "AprilTags are mounted to and centered on a 10½ in. (~27 cm) square piece of

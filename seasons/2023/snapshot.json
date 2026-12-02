@@ -3839,25 +3839,6 @@
   },
   {
    "type": "Source",
-   "id": "src.glossary-node",
-   "label": "glossary: NODE",
-   "key": "NODE",
-   "kind": {
-    "word": "SourceKind",
-    "name": "GLOSSARY"
-   },
-   "document": {
-    "ref": "doc.manual"
-   },
-   "page": 140,
-   "quote": "NODE 1 of 9 GAME PIECE scoring locations within a GRID",
-   "coverage": {
-    "word": "Coverage",
-    "name": "COVERED"
-   }
-  },
-  {
-   "type": "Source",
    "id": "src.glossary-cone-node",
    "label": "glossary: CONE NODE",
    "key": "CONE NODE",
@@ -3889,6 +3870,25 @@
    },
    "page": 138,
    "quote": "CUBE NODE a polycarbonate shelf that is 1 ft. 6¼ in. (~46 cm) wide and 1 ft. 5 in. (~43 cm) deep.",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.glossary-node",
+   "label": "glossary: NODE",
+   "key": "NODE",
+   "kind": {
+    "word": "SourceKind",
+    "name": "GLOSSARY"
+   },
+   "document": {
+    "ref": "doc.manual"
+   },
+   "page": 140,
+   "quote": "NODE 1 of 9 GAME PIECE scoring locations within a GRID",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -7292,10 +7292,13 @@
   {
    "type": "Thing",
    "id": "thing.node-bottom",
-   "label": "HYBRID NODE (bottom ROW NODE)",
+   "label": "HYBRID NODE (the bottom ROW: 9 HYBRID NODES)",
    "sources": [
     {
      "ref": "src.5.5"
+    },
+    {
+     "ref": "src.glossary-row"
     }
    ],
    "term": "HYBRID NODE",
@@ -7317,55 +7320,10 @@
    },
    "part_of": [
     {
-     "ref": "thing.row-bottom"
-    },
-    {
      "ref": "thing.grid-outer"
     },
     {
      "ref": "thing.grid-coop"
-    }
-   ],
-   "members": [],
-   "leaves_out": [],
-   "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.row-bottom",
-   "label": "bottom ROW",
-   "sources": [
-    {
-     "ref": "src.5.5"
-    },
-    {
-     "ref": "src.glossary-row"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "FIXED_STRUCTURE"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ALLIANCE"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 1.0,
-    "num": 1,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "part_of": [
-    {
-     "ref": "thing.grids"
     }
    ],
    "members": [],
@@ -7400,7 +7358,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.row-bottom"
+     "ref": "thing.node-bottom"
     }
    ],
    "members": [],
@@ -7481,7 +7439,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.row-middle"
+     "ref": "thing.node-middle"
     }
    ],
    "members": [],
@@ -7491,8 +7449,8 @@
   },
   {
    "type": "Thing",
-   "id": "thing.row-middle",
-   "label": "middle ROW",
+   "id": "thing.node-middle",
+   "label": "middle ROW (a copy per NODE: its 9 NODES)",
    "sources": [
     {
      "ref": "src.5.5"
@@ -7515,15 +7473,18 @@
    },
    "copies": {
     "q": "Count",
-    "si": 1.0,
-    "num": 1,
+    "si": 9.0,
+    "num": 9,
     "den": 1,
     "base": "items",
     "shown": "items"
    },
    "part_of": [
     {
-     "ref": "thing.grids"
+     "ref": "thing.grid-outer"
+    },
+    {
+     "ref": "thing.grid-coop"
     }
    ],
    "members": [],
@@ -7562,7 +7523,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.row-top"
+     "ref": "thing.node-top"
     }
    ],
    "members": [],
@@ -7572,8 +7533,8 @@
   },
   {
    "type": "Thing",
-   "id": "thing.row-top",
-   "label": "top ROW",
+   "id": "thing.node-top",
+   "label": "top ROW (a copy per NODE: its 9 NODES)",
    "sources": [
     {
      "ref": "src.5.5"
@@ -7596,15 +7557,18 @@
    },
    "copies": {
     "q": "Count",
-    "si": 1.0,
-    "num": 1,
+    "si": 9.0,
+    "num": 9,
     "den": 1,
     "base": "items",
     "shown": "items"
    },
    "part_of": [
     {
-     "ref": "thing.grids"
+     "ref": "thing.grid-outer"
+    },
+    {
+     "ref": "thing.grid-coop"
     }
    ],
    "members": [],
@@ -7762,7 +7726,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.row-middle"
+     "ref": "thing.node-middle"
     }
    ],
    "members": [],
@@ -7801,7 +7765,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.row-top"
+     "ref": "thing.node-top"
     }
    ],
    "members": [],
@@ -9052,6 +9016,9 @@
      "ref": "thing.apriltag"
     },
     {
+     "ref": "thing.cube-node-middle"
+    },
+    {
      "ref": "thing.grid-outer"
     },
     {
@@ -10066,13 +10033,13 @@
    "part_of": [],
    "members": [
     {
-     "ref": "thing.row-bottom"
+     "ref": "thing.node-bottom"
     },
     {
-     "ref": "thing.row-middle"
+     "ref": "thing.node-middle"
     },
     {
-     "ref": "thing.row-top"
+     "ref": "thing.node-top"
     }
    ],
    "leaves_out": [],
@@ -10082,96 +10049,6 @@
      "ref": "src.5.5"
     }
    ]
-  },
-  {
-   "type": "Thing",
-   "id": "thing.node-middle",
-   "label": "middle ROW NODE",
-   "sources": [
-    {
-     "ref": "src.5.5"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "FIXED_STRUCTURE"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ALLIANCE"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 9.0,
-    "num": 9,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "part_of": [
-    {
-     "ref": "thing.row-middle"
-    },
-    {
-     "ref": "thing.grid-outer"
-    },
-    {
-     "ref": "thing.grid-coop"
-    }
-   ],
-   "members": [],
-   "leaves_out": [],
-   "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.node-top",
-   "label": "top ROW NODE",
-   "sources": [
-    {
-     "ref": "src.5.5"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "FIXED_STRUCTURE"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ALLIANCE"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 9.0,
-    "num": 9,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "part_of": [
-    {
-     "ref": "thing.row-top"
-    },
-    {
-     "ref": "thing.grid-outer"
-    },
-    {
-     "ref": "thing.grid-coop"
-    }
-   ],
-   "members": [],
-   "leaves_out": [],
-   "roles": [],
-   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10204,19 +10081,15 @@
      "ref": "thing.node-bottom"
     },
     {
-     "ref": "thing.node-middle"
+     "ref": "thing.cube-node"
     },
     {
-     "ref": "thing.node-top"
+     "ref": "thing.cone-node"
     }
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": [
-    {
-     "ref": "src.5.5"
-    }
-   ]
+   "ordered_by": []
   },
   {
    "type": "Thing",
