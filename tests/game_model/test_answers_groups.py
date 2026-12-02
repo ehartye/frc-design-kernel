@@ -190,7 +190,7 @@ def bin_targets(doc) -> list[dict]:
 
 class NamedThroughItsWhole(unittest.TestCase):
     def test_an_unnamed_ungrouped_reference_names_its_wholes(self):
-        """Catches a reference to a row the manual does not name and no named group lists (the NODES of one ROW, an
+        """Catches a reference to a row the manual does not name and no named group lists (the slots of one shelf, an
         unnamed wall): it read as a bare 'no name', which no reader of the manual can match. It carries `part_of`,
         the references of the wholes it is part of, and `copies`, as a FEATURE does. Controls: the named bin, and
         the unnamed bin in a named group, carry neither."""

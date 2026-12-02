@@ -229,8 +229,8 @@ never reads rows. Its form:
 - **An unnamed row in no named group is named through its wholes:** a reference to a Thing or Zone whose term is
   NOT_STATED and that no named group lists adds `part_of` (the references of the wholes it is part of, each in its
   own form: a term, a group, or again its wholes) and `copies`, the form a FEATURE's reference has
-  (`answer_values.placed_by_whole`), so it never reads as a bare "no name" (the NODES of one ROW: no name, part of
-  ROW 2/3).
+  (`answer_values.placed_by_whole`), so it never reads as a bare "no name" (the slots of one shelf: no name, part
+  of shelf 2 of 3).
 - **A list names each row once, by the row, not by its answer** (`answer_places.once`): targets, pieces and
   penalties keep one entry per row, so two rows the answers write alike (the members of an unordered group, two
   unnamed places) are two identical entries, and the list's length says how many there are; one row reached twice
