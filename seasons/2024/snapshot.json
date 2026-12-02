@@ -10598,12 +10598,7 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": [
-    {
-     "word": "PartRole",
-     "name": "BATTERY_CONNECTOR"
-    }
-   ]
+   "roles": []
   },
   {
    "type": "Thing",

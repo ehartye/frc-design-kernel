@@ -2393,12 +2393,13 @@ S("st.g303-g-3", "G303", "G. it’s confined to its STARTING CONFIGURATION (refe
 S("st.r102-2", "R102", "If a ROBOT is designed as intended and each side is pushed up against a vertical wall (in STARTING CONFIGURATION and with BUMPERS removed), only the ROBOT PERIMETER (or minor protrusions) will be in contact with the wall. ... If a ROBOT uses interchangeable MECHANISMS per I103, Teams should be prepared to show compliance with this rule and R105 in all configurations.",
   "IS", "limit.r102", "how it is checked (Pass 9 scenario)", rows=ids(R102))
 
-# READING (amended): roles: BATTERY, BATTERY_CONNECTOR (R103 B names the battery's half of the Anderson pair with it;
-# here a part of the battery) and LOCATION_TAG (R103 C); the manual prints no defined term for them.
+# READING (amended): roles: BATTERY (R103 B names the battery's half of the Anderson pair with it: "ROBOT battery and
+# its associated half of the Anderson cable quick connect/disconnect pair"; here a part of the battery, so it plays no
+# BATTERY_CONNECTOR, a role for a half the rules name apart) and LOCATION_TAG (R103 C); no defined term for them.
 BATTERY = part("thing.robot-battery", "ROBOT battery", (R("R103"), R("R601")), (ROBOT,), Count(1),
                term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
 BATTERY_CONNECTOR = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R("R103"),), (BATTERY,),
-                         term=Blank.NOT_STATED, roles=(PartRole.BATTERY_CONNECTOR,))
+                         term=Blank.NOT_STATED)
 BATTERY_LEADS = part("thing.battery-leads", "battery cable, up to 12 in. per leg, with lugs, bolts and insulation", (R("R103"),),
                      (BATTERY,))
 BATTERY_LEADS_DIM = dim("dim.battery-leads-length", "no more than 12 in. of cable per leg", (R("R103"),), BATTERY_LEADS,

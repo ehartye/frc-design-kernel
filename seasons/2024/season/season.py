@@ -2280,13 +2280,15 @@ S("st.g303-g-1", "G303", qt("G303", "G. it’s confined to its STARTING CONFIGUR
 
 BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1), term=Blank.NOT_STATED)
 ANDERSON_HALF = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R103,), (ROBOT,), Count(1),
-                     term=Blank.NOT_STATED, roles=(PartRole.BATTERY_CONNECTOR,))
+                     term=Blank.NOT_STATED)
 BATTERY_CABLE = part("thing.battery-cable-leg", "battery cable leg up to 12 in., with lugs, bolts and insulation", (R103,),
                      (ROBOT,), Count(2))
 DIM_BAT_CABLE = dim("dim.battery-cable-leg", "no more than 12 in. of cable per leg", (R103,), BATTERY_CABLE, Measure.LENGTH,
                     band(Blank.NOT_STATED, most=inch(12), exactness=Exactness.EXACT))
 # READING (amended): roles: BATTERY on the battery assembly R103 B leaves out (the battery, its half of the Anderson
-# pair and its cable), BATTERY_CONNECTOR on that half, LOCATION_TAG on the tag (R103 C); no defined term for them.
+# pair and its cable: "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair",
+# named together, so the half plays no BATTERY_CONNECTOR, a role for a half the rules name apart), LOCATION_TAG on the
+# tag (R103 C); no defined term for them.
 BATTERY_ASSEMBLY = group("thing.battery-assembly", "ROBOT battery assembly (R103-B)", (R103,), (BATTERY, ANDERSON_HALF, BATTERY_CABLE),
                          term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
 LOCATION_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707), (ROBOT,),

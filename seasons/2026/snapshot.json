@@ -12052,12 +12052,7 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": [
-    {
-     "word": "PartRole",
-     "name": "BATTERY"
-    }
-   ]
+   "roles": []
   },
   {
    "type": "Thing",
@@ -12136,10 +12131,47 @@
    ],
    "members": [],
    "leaves_out": [],
+   "roles": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.battery-assembly",
+   "label": "ROBOT battery and its associated half of the Anderson pair",
+   "sources": [
+    {
+     "ref": "src.r103"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "GROUPING"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ROBOT"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [],
+   "members": [
+    {
+     "ref": "thing.robot-battery"
+    },
+    {
+     "ref": "thing.anderson-battery-half"
+    }
+   ],
+   "leaves_out": [],
    "roles": [
     {
      "word": "PartRole",
-     "name": "BATTERY_CONNECTOR"
+     "name": "BATTERY"
     }
    ]
   },
@@ -40353,10 +40385,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.robot-battery"
-    },
-    {
-     "ref": "thing.anderson-battery-half"
+     "ref": "thing.battery-assembly"
     },
     {
      "ref": "thing.event-location-tag"
@@ -42828,10 +42857,7 @@
    "events": [],
    "excludes": [
     {
-     "ref": "thing.robot-battery"
-    },
-    {
-     "ref": "thing.anderson-battery-half"
+     "ref": "thing.battery-assembly"
     },
     {
      "ref": "thing.event-location-tag"
@@ -55052,10 +55078,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.robot-battery"
-    },
-    {
-     "ref": "thing.anderson-battery-half"
+     "ref": "thing.battery-assembly"
     },
     {
      "ref": "thing.event-location-tag"

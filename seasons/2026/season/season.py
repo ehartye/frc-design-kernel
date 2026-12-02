@@ -1622,15 +1622,19 @@ R101 = req("req.r101", "ROBOT PERIMETER must be fixed", (SRC["R101"],), T_ROBOT_
 R102 = limit("limit.r102", "STARTING CONFIGURATION - no overhang", (SRC["R102"],), T_ROBOT_NO_BUMPERS_PROTRUSIONS,
              Measure.EXTENSION, most=L(0),
              reference=own(T_PERIMETER), conditions=(holds(ACH_START_CONFIG),), when=(MATCH_START,))
-# READING (amended): roles: BATTERY, BATTERY_CONNECTOR and LOCATION_TAG for the three parts R103 B and C leave out
-# of the ROBOT weight; the manual prints no defined term for them (term NOT_STATED).
+# READING (amended): roles: BATTERY on the battery with its half of the Anderson pair (R103 B l.2477 names them
+# together: "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair"), as every
+# season; the bare battery and the half play none (BATTERY_CONNECTOR is for a half the rules name apart, and no rule
+# here does); LOCATION_TAG on the tag (R103 C). The manual prints no defined term for them (term NOT_STATED).
 T_BATTERY = thing("thing.robot-battery", "ROBOT battery", (SRC["R601"], SRC["R103"]), RP, ER, 1, (T_ROBOT,),
-                  term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+                  term=Blank.NOT_STATED)
 T_APP_PAIR = thing("thing.anderson-sb-connector-pair", "pair of Anderson Power Products 2-pole SB connectors",
                    (SRC["R609"], SRC["R103"]), RP, ER, 1, (T_ROBOT,))
 T_APP_BATT_HALF = thing("thing.anderson-battery-half", "battery's half of the Anderson quick connect pair (wire, lugs, bolts, insulation)",
-                        (SRC["R103"],), RP, ER, 1, (T_APP_PAIR,),
-                        term=Blank.NOT_STATED, roles=(PartRole.BATTERY_CONNECTOR,))
+                        (SRC["R103"],), RP, ER, 1, (T_APP_PAIR,), term=Blank.NOT_STATED)
+T_BATTERY_ASSEMBLY = thing("thing.battery-assembly", "ROBOT battery and its associated half of the Anderson pair",
+                           (SRC["R103"],), GR, ER, NA, members=(T_BATTERY, T_APP_BATT_HALF), term=Blank.NOT_STATED,
+                           roles=(PartRole.BATTERY,))
 T_LOC_TAG = thing("thing.event-location-tag", "tag for location detection systems provided by the event", (SRC["R103"], SRC["R707"]),
                   RP, ER, NA, (T_ROBOT,), term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 # READING: R402-D lets removable BUMPER fasteners count as part of either the BUMPERS or the ROBOT for weight: part of
@@ -1638,7 +1642,7 @@ T_LOC_TAG = thing("thing.event-location-tag", "tag for location detection system
 T_BUMPER_FASTENER = thing("thing.bumper-removable-fastener", "removable BUMPER fasteners (bolts, locking pins, quick release pins)",
                           (SRC["R402"],), RP, ER, NA, (T_BUMPER_MOUNT,))
 R103 = limit("limit.r103", "ROBOT weight limit", (SRC["R103"],), T_ROBOT, Measure.MASS, most=Mass(Fraction("115.0"), "lb"),
-             excludes=(T_BUMPERS, T_BATTERY, T_APP_BATT_HALF, T_LOC_TAG))
+             excludes=(T_BUMPERS, T_BATTERY_ASSEMBLY, T_LOC_TAG))
 # READING (amended): R104 "A ROBOT'S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 110.0in": at
 # MATCH_START, as R102.
 R104 = limit("limit.r104", "STARTING CONFIGURATION - max size (ROBOT PERIMETER)", (SRC["R104"],), T_PERIMETER, Measure.PERIMETER,
@@ -1800,7 +1804,7 @@ R406 = (blim("limit.r406", "corner padding at least 2.25in from the corner", (SR
 R407 = req("req.r407", "BUMPERS shouldn't be wedges", (SRC["R407"],) + S84, T_BUMPERS, MUST_NOT, when=(INSPECTION, WHOLE_MATCH),
            judged_by=INSP)
 R408 = limit("limit.r408", "Weight limit with BUMPERS", (SRC["R408"], SRC["R103"]) + S84, T_ROBOT, Measure.MASS,
-             most=Mass(Fraction("135.0"), "lb"), excludes=(T_BATTERY, T_APP_BATT_HALF, T_LOC_TAG))
+             most=Mass(Fraction("135.0"), "lb"), excludes=(T_BATTERY_ASSEMBLY, T_LOC_TAG))
 ACH_BUMPER_MOVES = ach("ach.bumper-element-moves", "BUMPER element that moves during the MATCH", (SRC["R409"],), Actor.PART,
                        OBS(nature=STATE, judged_by=INSP, involves=(T_BUMPERS,)))
 T_ELECTRICAL = thing("thing.electrical-element", "electrical element", (SRC["R409"],), RP, ER, NA, (T_BUMPERS,))
@@ -2777,7 +2781,7 @@ T_PRESENTED = thing("thing.robot-and-mechanisms-presented", "ROBOT and all MECHA
                     ER, NA, members=(T_ROBOT, T_MECHANISM), term=Blank.NOT_STATED)
 I103 = limit("limit.i103", "everything presented at inspection may not exceed 150.0lb", (SRC["I103"],), T_PRESENTED, Measure.MASS,
              most=Mass(Fraction("150.0"), "lb"), per=(Per.EACH_ROBOT,),
-             excludes=(T_CONSOLE, T_BUMPERS, T_BATTERY, T_APP_BATT_HALF, T_LOC_TAG))
+             excludes=(T_CONSOLE, T_BUMPERS, T_BATTERY_ASSEMBLY, T_LOC_TAG))
 
 # ======================================================================================================
 # PASS 8. Costs one rule puts on many
