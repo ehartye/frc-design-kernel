@@ -294,6 +294,20 @@ class Families(unittest.TestCase):
                          [(6, 5)])
         self.assertEqual(entries["limit.height-in-dock"]["escalates"], [])  # control
 
+    def test_a_limit_names_the_penalties_other_rules_put_on_it(self):
+        """Catches a limit answered with only its own tiers' penalties while a CostOnRules prices breaking it
+        elsewhere ('every build rule: the match is held until it is met; if not a quick fix, disabled'; 'a card
+        for breaking any rule again'), so it reads `penalties: []`: each limit also names, by term, the penalties
+        of every CostOnRules that lists it or every rule, and its trace names those rows. Control: a limit no
+        CostOnRules lists gets only its own penalties and the card every rule can cost."""
+        doc = answers(example())
+        mass = doc["limits"]["mass"][0]
+        self.assertEqual(mass["penalties"], [{"term": "disabled"}, {"term": "match held"}, {"term": "warning card"}])
+        self.assertEqual(sorted(mass["trace"]["rows"]),
+                         ["cost.later-violation-card", "cost.robot-rules-when-placed", "limit.mass"])
+        height = next(l for l in entry(doc, "height in play")["limits"] if l["trace"]["rows"][0] == "limit.height")
+        self.assertEqual(height["penalties"], [{"term": "major"}, {"term": "minor"}, {"term": "warning card"}])
+
     def test_kinds_of_event_by_term(self):
         """Catches a kind of event named by its label, the author's own free text, so a caller asking for the
         threshold at one kind of event matches a different string in each season: a kind of event is named by its

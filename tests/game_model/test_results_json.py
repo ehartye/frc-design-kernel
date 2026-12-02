@@ -151,6 +151,30 @@ class Batch(Files):
         good = self.write("good.json", json.dumps(log_json(main_match())))
         self.assertIn("readings", json.loads(run(["score", season, good, "--json"])))  # control
 
+    def test_a_log_that_is_not_an_object_stops_cleanly(self):
+        """Catches a log whose JSON is not a log object (a list, a number, an alliance or a line that is not an
+        object) shown as a Python traceback, and in a batch losing every other line: a single log stops with a "log
+        problem" message, in JSON and in text, and in a batch each such line is an error entry while the other
+        lines are scored. Control: the good line in the same batch scores 79 for Blue."""
+        season = self.season_file(without_gaps())
+        good = log_json(main_match())
+        bad_alliance = {**good, "alliances": [1, good["alliances"][1]]}
+        bad_line = {**good, "alliances": [{**good["alliances"][0], "happened": [2]}, good["alliances"][1]]}
+        bad_penalty = {**good, "alliances": [good["alliances"][0], {**good["alliances"][1], "penalties": ["x"]}]}
+        shapes = {"list": [1], "number": 7, "text": "log", "alliance": bad_alliance, "line": bad_line,
+                  "penalty": bad_penalty}
+        for name, raw in shapes.items():
+            path = self.write(f"{name}.json", json.dumps(raw))
+            for json_flag in (["--json"], []):
+                with self.subTest(log=name, json=bool(json_flag)), self.assertRaisesRegex(Stop, "log problem"):
+                    run(["score", season, path, *json_flag])
+        path = self.write("mixed.jsonl", "\n".join(json.dumps(x) for x in (good, *shapes.values())) + "\n")
+        out = [json.loads(x) for x in run(["score", season, path, "--json"]).splitlines()]
+        self.assertEqual([x["line"] for x in out], list(range(1, 8)))
+        self.assertEqual(["error" in x for x in out], [False] + [True] * 6)
+        self.assertTrue(all(x["error"].startswith("log problem") for x in out[1:]))
+        self.assertEqual(out[0]["readings"][0]["alliances"]["BLUE"]["match_points"]["si"], 79)  # control
+
     def test_readings_are_built_once(self):
         """Catches a batch that rebuilds the dispute readings for every log (the cost the probe measured):
         `readings` runs once for three logs, and each result carries both readings. Control: three one-log calls
