@@ -5933,7 +5933,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -5971,7 +5972,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6009,7 +6011,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6047,7 +6050,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6082,7 +6086,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6113,7 +6118,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6144,7 +6150,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6182,7 +6189,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6217,7 +6225,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6260,7 +6269,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6309,7 +6319,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6346,7 +6357,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6377,7 +6389,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6411,7 +6424,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6445,7 +6459,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6479,7 +6494,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6520,7 +6536,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6561,7 +6578,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6613,7 +6631,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6650,7 +6669,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6717,7 +6737,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6754,7 +6775,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6803,7 +6825,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6840,7 +6863,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6877,7 +6901,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6914,7 +6939,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6954,7 +6980,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -6988,7 +7015,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7025,7 +7053,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7062,7 +7091,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7099,7 +7129,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7133,7 +7164,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7173,7 +7205,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7211,7 +7244,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7249,7 +7283,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7287,7 +7322,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7325,7 +7361,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7363,7 +7400,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7401,7 +7439,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7439,7 +7478,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7477,7 +7517,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7515,7 +7556,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7555,7 +7597,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7593,7 +7636,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7628,7 +7672,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7666,7 +7711,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7704,7 +7750,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7742,7 +7789,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7780,7 +7828,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7814,7 +7863,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7849,7 +7899,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7887,7 +7938,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7925,7 +7977,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7960,7 +8013,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -7998,7 +8052,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8035,7 +8090,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8073,7 +8129,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8111,7 +8168,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8149,7 +8207,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8190,7 +8249,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8228,7 +8288,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8266,7 +8327,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8304,7 +8366,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8342,7 +8405,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8380,7 +8444,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8411,7 +8476,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8449,7 +8515,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8486,7 +8553,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8520,7 +8588,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8554,7 +8623,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8588,7 +8658,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8622,7 +8693,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8656,7 +8728,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8690,7 +8763,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8724,7 +8798,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8758,7 +8833,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8792,7 +8868,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8835,7 +8912,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8871,7 +8949,8 @@
      "word": "PartRole",
      "name": "BUMPERS"
     }
-   ]
+   ],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8911,7 +8990,8 @@
      "word": "PartRole",
      "name": "PERIMETER"
     }
-   ]
+   ],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8941,7 +9021,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -8971,7 +9052,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9005,7 +9087,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9039,7 +9122,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9082,7 +9166,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9119,7 +9204,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9146,7 +9232,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9182,7 +9269,8 @@
      "word": "PartRole",
      "name": "OPERATOR_CONSOLE"
     }
-   ]
+   ],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9231,7 +9319,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9265,7 +9354,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9295,7 +9385,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9325,7 +9416,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9355,7 +9447,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9385,7 +9478,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9415,7 +9509,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9445,7 +9540,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9475,7 +9571,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9524,7 +9621,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9554,7 +9652,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9596,7 +9695,8 @@
      "ref": "thing.bumpers"
     }
    ],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9633,7 +9733,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9670,7 +9771,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9708,7 +9810,8 @@
      "ref": "thing.bumpers"
     }
    ],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9745,7 +9848,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9775,7 +9879,8 @@
    "part_of": [],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9812,7 +9917,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9849,7 +9955,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9886,7 +9993,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9924,7 +10032,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -9962,7 +10071,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10000,7 +10110,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10040,7 +10151,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10080,7 +10192,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10114,7 +10227,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10151,7 +10265,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10196,7 +10311,8 @@
      "ref": "thing.minor-protrusion"
     }
    ],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10242,7 +10358,8 @@
      "word": "PartRole",
      "name": "BATTERY"
     }
-   ]
+   ],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10276,7 +10393,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10310,7 +10428,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10352,7 +10471,8 @@
      "word": "PartRole",
      "name": "LOCATION_TAG"
     }
-   ]
+   ],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10386,7 +10506,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10420,7 +10541,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10454,7 +10576,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10494,7 +10617,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10531,7 +10655,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10568,7 +10693,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10608,7 +10734,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10645,7 +10772,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10682,7 +10810,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10719,7 +10848,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10756,7 +10886,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10793,7 +10924,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10830,7 +10962,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10867,7 +11000,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10904,7 +11038,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10941,7 +11076,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -10978,7 +11114,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11015,7 +11152,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11055,7 +11193,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11092,7 +11231,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11129,7 +11269,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11166,7 +11307,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11203,7 +11345,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11237,7 +11380,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11271,7 +11415,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11305,7 +11450,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11339,7 +11485,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11373,7 +11520,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11407,7 +11555,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11447,7 +11596,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11490,7 +11640,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11533,7 +11684,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11573,7 +11725,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11616,7 +11769,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11656,7 +11810,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11696,7 +11851,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11736,7 +11892,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11779,7 +11936,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11822,7 +11980,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11865,7 +12024,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11908,7 +12068,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11951,7 +12112,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -11991,7 +12153,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12031,7 +12194,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12071,7 +12235,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12111,7 +12276,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12151,7 +12317,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12194,7 +12361,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12237,7 +12405,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12277,7 +12446,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12320,7 +12490,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12366,7 +12537,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12403,7 +12575,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12446,7 +12619,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12486,7 +12660,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12526,7 +12701,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12563,7 +12739,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12600,7 +12777,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12637,7 +12815,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12678,7 +12857,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12715,7 +12895,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12752,7 +12933,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12798,7 +12980,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12844,7 +13027,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12881,7 +13065,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12924,7 +13109,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12964,7 +13150,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -12998,7 +13185,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13032,7 +13220,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13066,7 +13255,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13100,7 +13290,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13134,7 +13325,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13168,7 +13360,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13202,7 +13395,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13236,7 +13430,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13270,7 +13465,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13304,7 +13500,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13338,7 +13535,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13372,7 +13570,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13406,7 +13605,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13440,7 +13640,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13474,7 +13675,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13508,7 +13710,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13542,7 +13745,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13576,7 +13780,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13610,7 +13815,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13644,7 +13850,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13678,7 +13885,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13712,7 +13920,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13746,7 +13955,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13780,7 +13990,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13814,7 +14025,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13848,7 +14060,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -13954,7 +14167,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14066,7 +14280,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14145,7 +14360,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14200,7 +14416,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14255,7 +14472,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14295,7 +14513,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14329,7 +14548,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14369,7 +14589,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14406,7 +14627,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14443,7 +14665,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14480,7 +14703,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14517,7 +14741,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14554,7 +14779,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14597,7 +14823,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14634,7 +14861,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14678,7 +14906,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14718,7 +14947,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14755,7 +14985,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14792,7 +15023,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14829,7 +15061,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14866,7 +15099,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14903,7 +15137,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14940,7 +15175,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -14977,7 +15213,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15018,7 +15255,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15058,7 +15296,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15095,7 +15334,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15132,7 +15372,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15169,7 +15410,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15209,7 +15451,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15249,7 +15492,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15289,7 +15533,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15326,7 +15571,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15363,7 +15609,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15403,7 +15650,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15440,7 +15688,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15480,7 +15729,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15527,7 +15777,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15564,7 +15815,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15604,7 +15856,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15641,7 +15894,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15682,7 +15936,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15770,7 +16025,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15807,7 +16063,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15844,7 +16101,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15881,7 +16139,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15918,7 +16177,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15955,7 +16215,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -15992,7 +16253,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16029,7 +16291,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16069,7 +16332,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16112,7 +16376,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16149,7 +16414,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16186,7 +16452,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16226,7 +16493,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16266,7 +16534,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16306,7 +16575,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16346,7 +16616,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16389,7 +16660,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16426,7 +16698,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16469,7 +16742,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16506,7 +16780,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16552,7 +16827,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16598,7 +16874,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16638,7 +16915,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16699,7 +16977,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16739,7 +17018,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16779,7 +17059,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16816,7 +17097,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16853,7 +17135,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16890,7 +17173,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16927,7 +17211,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -16964,7 +17249,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17019,7 +17305,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17059,7 +17346,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17096,7 +17384,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17133,7 +17422,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17167,7 +17457,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17201,7 +17492,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17235,7 +17527,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17269,7 +17562,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17303,7 +17597,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17340,7 +17635,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17377,7 +17673,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17414,7 +17711,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17457,7 +17755,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17491,7 +17790,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17525,7 +17825,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17559,7 +17860,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17593,7 +17895,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17627,7 +17930,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17661,7 +17965,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17695,7 +18000,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17729,7 +18035,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17763,7 +18070,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17797,7 +18105,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17831,7 +18140,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17865,7 +18175,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17899,7 +18210,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17933,7 +18245,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -17967,7 +18280,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18001,7 +18315,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18035,7 +18350,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18069,7 +18385,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18103,7 +18420,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18140,7 +18458,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18183,7 +18502,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18217,7 +18537,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18251,7 +18572,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18285,7 +18607,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18319,7 +18642,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18353,7 +18677,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18387,7 +18712,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18421,7 +18747,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18455,7 +18782,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18489,7 +18817,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18523,7 +18852,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18557,7 +18887,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18591,7 +18922,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18625,7 +18957,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18659,7 +18992,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18696,7 +19030,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18730,7 +19065,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18767,7 +19103,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18804,7 +19141,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18841,7 +19179,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18881,7 +19220,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18921,7 +19261,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -18964,7 +19305,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19007,7 +19349,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19044,7 +19387,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19081,7 +19425,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19121,7 +19466,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19164,7 +19510,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19210,7 +19557,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19250,7 +19598,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19290,7 +19639,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19330,7 +19680,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19367,7 +19718,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19404,7 +19756,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19444,7 +19797,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19484,7 +19838,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19524,7 +19879,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19564,7 +19920,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19601,7 +19958,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19644,7 +20002,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19681,7 +20040,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19721,7 +20081,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19761,7 +20122,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19843,7 +20205,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19880,7 +20243,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19917,7 +20281,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19954,7 +20319,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -19991,7 +20357,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20031,7 +20398,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20068,7 +20436,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20102,7 +20471,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20136,7 +20506,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20170,7 +20541,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20204,7 +20576,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20238,7 +20611,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20272,7 +20646,8 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -20309,7 +20684,8 @@
     }
    ],
    "leaves_out": [],
-   "roles": []
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Zone",

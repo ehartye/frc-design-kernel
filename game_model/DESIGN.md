@@ -9,8 +9,9 @@ calculation reads them (a test swaps every label for "x"). Rows are frozen datac
 ```
 Document <- Source <- (every fact row names its sources)
 Game, Period, EventKind ........... match clock (phases tile it, pauses too; windows); kinds of event (`events`)
-Thing, Zone, Piece ................ what rules name; part_of builds wholes and FEATUREs; a GROUPING lists members;
-  a part may be its whole less some parts (leaves_out: "the robot excluding its bumpers")
+Thing, Zone, Piece ................ what rules name; part_of builds wholes and FEATUREs; a GROUPING lists members
+  (in the order its ordered_by sources print them, if any); a part may be its whole less some parts (leaves_out:
+  "the robot excluding its bumpers")
   Supply (totals, shares, defaults), Route (from, through, to), Dimension (sizes; numbers in definitions), Location
 Achievement <- Award <- Cap ....... what is achieved or what state holds (robot, person, piece, field ELEMENT, a
   robot PART's copy, alliance), worth match points, ranking points or OtherCredit (robot, alliance), ceilings;
@@ -174,7 +175,13 @@ types; 305 fields on rows and values; 25 checks.
   field's long size is a DEPTH; the robot's height a HEIGHT, never a TOP_ABOVE from the flat floor; each role is played
   by one Thing (`check` one-form).
 - **The manual's own name is the identity across authors** (`term`): two rows of one type never share one, an award's
-  term with its credit periods (a table row paid in two periods is two awards of one term).
+  term with its credit periods (a table row paid in two periods is two awards of one term). Only a defined term
+  counts: one the glossary defines, or one a section defines in capitals. A capitalised run of defined words that no
+  line defines (a place word plus a marking's term) and a mixed-case name (a product, a heading, a caption) are not
+  terms, so two authors cannot read them differently; an award's term is its scoring table's row label, as printed.
+- **A group's order is the manual's or none** (`Thing.ordered_by`): a GROUPING cites the words that list its members
+  in order, or has no order. Copies the manual never tells apart in a list have no place a reader could find, so no
+  number is made up for them.
 - **What credits an occurrence to a period is a word** (`CreditEvent`, settled from the scoring rules of the manuals
   read so far: the field's sensor, the piece entering, a state first reached and held to its check, a state found at
   its check); none of them credits by release, so no word does.
@@ -203,9 +210,10 @@ never reads rows. Its form:
 - **An unnamed copy is named through its group:** where the manual prints one name for several rows (two copies
   it calls only by the group's name), each row's term stays NOT_STATED and, wherever it is an entry or a reference,
   it adds `"group": {"term", "member", "of"}`: the term of the smallest GROUPING with a printed term that lists it
-  (fewest members, then term), its place in that group's `members` (from 1; a season lists them in the order the
-  manual does, so a reader of the manual alone can number them) and how many members there are
-  (`answer_values.groups`). A row with a term of its own, or in no named group, has no `"group"`.
+  (fewest members, then term), its place in that group's `members` (from 1) and how many members there are
+  (`answer_values.groups`). The place is given only when the group has `ordered_by` (the manual lists its members
+  in that order, so a reader of the manual alone can number them); otherwise the entry is `{"term", "of"}`. A row
+  with a term of its own, or in no named group, has no `"group"`.
 - **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
   `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
 - **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about, or that rests on

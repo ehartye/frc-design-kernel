@@ -33,15 +33,17 @@ GROUPED: ContextVar[dict[int, dict]] = ContextVar("grouped", default={})
 
 def groups(season) -> dict[int, dict]:
     """For each row whose term is Blank.NOT_STATED and that a GROUPING with a printed term lists: that group's term,
-    which member the row is (its place in the group's `members`, from 1) and how many members there are. The
-    smallest such group names it (fewest members, then its term), so a narrow group of copies wins over a wide one."""
+    which member the row is (its place in the group's `members`, from 1), only when the manual orders them
+    (`ordered_by`), and how many members there are. The smallest such group names it (fewest members, then its
+    term), so a narrow group of copies wins over a wide one."""
     named = sorted((g for g in season.of_type(Thing) if g.kind is ThingKind.GROUPING and isinstance(g.term, str)),
                    key=lambda g: (len(g.members), g.term))
     out: dict[int, dict] = {}
     for g in named:
         for n, m in enumerate(g.members, 1):
             if getattr(m, "term", None) is Blank.NOT_STATED and id(m) not in out:
-                out[id(m)] = {"term": g.term, "member": n, "of": len(g.members)}
+                out[id(m)] = ({"term": g.term, "member": n, "of": len(g.members)} if g.ordered_by
+                              else {"term": g.term, "of": len(g.members)})
     return out
 
 

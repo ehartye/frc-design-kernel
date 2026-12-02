@@ -3,7 +3,7 @@
 from dataclasses import field
 from datetime import date
 
-from .base import Checked, Fact, Named, record
+from .base import Checked, Fact, Named, Source, record
 from .quantities import Count, Duration, Instant, Length
 from .typecheck import FieldError
 from .vocab import Belonging, Blank, Control, Firmness, PeriodKind, Shape, Side, Stage, Tape, ThingKind, Unbounded, ZoneForm
@@ -152,11 +152,17 @@ class Thing(Named):
             "names the part, never a row id: the frame's outline plays PERIMETER, the bumpers BUMPERS. Only for a "
             "ROBOT_PART, TEAM_EQUIPMENT, FEATURE or GROUPING; one Thing per role in a season; ROBOT is never listed "
             "(the Thing of kind ROBOT plays it). Empty (the default): it plays none.", default=())
+    ordered_by: tuple[Source, ...] = field(
+        doc="For a GROUPING only: the sources whose words list its members in the order `members` holds them ('the "
+            "bottom, middle and top rows'), so a reader of the manual alone can number them; each is one of its "
+            "`sources`. The answers give a member's place only then. Empty (the default): the manual does not order "
+            "them (copies it never tells apart in a list), and no member has a place.", default=())
 
     def __post_init__(self) -> None:
         Fact.__post_init__(self)
         check_wholes(self)
         check_roles(self)
+        check_ordered(self)
         if (self.kind is ThingKind.GROUPING) != bool(self.members):
             raise FieldError(f"Thing {self.id!r}: a GROUPING lists at least one member in `members`, and only a "
                              f"GROUPING has members (a part names its whole in part_of). For 'anything except X' "
@@ -205,6 +211,19 @@ def check_roles(row: Thing) -> None:
                          f"{', '.join(k.name for k in ROLE_KINDS)}")
     if len(set(row.roles)) != len(row.roles):
         raise FieldError(f"Thing {row.id!r}, field roles: each role once")
+
+
+def check_ordered(row: Thing) -> None:
+    """Only a group has an order of its members, and the sources that give it are among its own."""
+    if not row.ordered_by:
+        return
+    if row.kind is not ThingKind.GROUPING:
+        raise FieldError(f"Thing {row.id!r}, field ordered_by: a {row.kind.name} has no members to order; only a "
+                         f"GROUPING's members are listed in an order")
+    stray = [s.id for s in row.ordered_by if s not in row.sources]
+    if stray:
+        raise FieldError(f"Thing {row.id!r}, field ordered_by: {stray} are not among its sources; cite the words "
+                         f"that list its members in order in `sources` too")
 
 
 def check_leaves_out(row: Thing) -> None:
