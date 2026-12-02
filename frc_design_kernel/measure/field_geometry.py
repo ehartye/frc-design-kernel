@@ -11,6 +11,9 @@ as holding no solid, and every named part whose solids enclose no volume, is lis
 an item whose every part is skipped is listed there too, to be authored instead. Nothing is kept between runs: the record is committed,
 and the extraction runs again only when the map or the CAD file changes.
 
+The record holds the map's file name and the CAD file's SHA-256, and no kernel commit, library version or date, so it
+changes only when the map or the CAD file changes (or the extraction's own code does).
+
 Lengths are millimetres inside and metres in the record, rounded to 0.01 mm; angles are degrees.
 """
 import difflib
@@ -25,7 +28,6 @@ from ..kernel.between import faces
 from ..kernel.split import convex_pieces
 from ..kernel.step_read import leaves
 from ..kernel.transform import moved
-from ..version import generator
 from ..workers import silent
 from . import field_map
 
@@ -34,6 +36,7 @@ NO_VOLUME_MM3 = 1e-6
 PLACES_M, PLACES_DEG = 5, 3
 AUTHOR = "every part it names was read as empty, so it must be authored instead"
 BIG_FACE_SHARE = 0.5        # a pose's front face is among the flat faces at least this share of the largest one's area
+SAME = 1e-6                 # faces whose normals, centres (mm) or share of area differ by less are alike
 
 
 def digest(path):
@@ -204,14 +207,29 @@ def point_of(spec, parts, names):
 
 
 def pose_of(spec, parts, names, where):
-    """The pose of the big flat face looking most nearly along the map's facing: its centre, heading and pitch."""
+    """The pose of the big flat face looking most nearly along the map's facing: its centre, heading and pitch.
+
+    Of faces looking equally nearly along the facing, the larger wins when they look the same way. Faces looking
+    different ways, or the same way with one size, are refused: the choice would hang on the order the file lists them."""
     faces = [face for n in names for s in parts[n].solids() for face in footprint.flat_faces(s)]
     if not faces:
         raise DesignError(where, "names parts with no flat face to take a facing from", "Name the part whose front face is flat")
-    largest = max(area for area, _, _ in faces)
-    look = spec["facing"]
-    area, centre, normal = max((f for f in faces if f[0] >= BIG_FACE_SHARE * largest),
-                               key=lambda f: (round(sum(a * b for a, b in zip(f[2], look)), 9), f[0]))
+    largest, look = max(area for area, _, _ in faces), spec["facing"]
+    along = lambda face: round(sum(a * b for a, b in zip(face[2], look)), 9)
+    big = [f for f in faces if f[0] >= BIG_FACE_SHARE * largest]
+    best = max(map(along, big))
+    tied = [f for f in big if along(f) == best]
+    other = next((f for f in tied if math.dist(f[2], tied[0][2]) > SAME), None)
+    if other is not None:
+        ways = " and ".join("[" + ", ".join(f"{v:.3g}" for v in f[2]) + "]" for f in (tied[0], other))
+        raise DesignError(where, f"has a facing that lies equally between flat faces looking along {ways}",
+                          "Give a facing nearer the front face")
+    most = max(area for area, _, _ in tied)
+    front = [f for f in tied if f[0] >= most * (1 - SAME)]
+    if any(math.dist(f[1], front[0][1]) > SAME for f in front):
+        raise DesignError(where, f"has {len(front)} flat faces of the same size looking along its facing",
+                          "Name only the part whose face gives the pose, or narrow the parts with within")
+    area, centre, normal = front[0]
     flat = math.hypot(normal[0], normal[1])
     heading = math.degrees(math.atan2(normal[1], normal[0])) if flat > 1e-9 else 0.0
     pitch = math.degrees(math.atan2(normal[2], flat))
@@ -292,7 +310,7 @@ def extract(cad_path, map_path, meter=silent):
         meter(done, len(plan["items"]))
     order = lambda row: (row["of"], row["alliance"], row["copy"], row.get("configuration", ""))
     skipped = [{"part": name, "reason": part.reason} for name, part in sorted(parts.items()) if part.reason]
-    return {"schema": SCHEMA, "generator": generator(), "map": Path(map_path).name, "cad": plan["cad"], "transform": plan["transform"],
+    return {"schema": SCHEMA, "map": Path(map_path).name, "cad": plan["cad"], "transform": plan["transform"],
             "units": {"length": "m", "angle": "deg"}, "planToleranceMm": plan["planToleranceMm"],
             "items": sorted(items, key=order), "skipped": {"parts": skipped, "items": sorted(dropped, key=order)},
             "unmappedParts": sum(1 for name, part in parts.items() if part.held and name not in used)}
