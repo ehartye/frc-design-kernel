@@ -5,6 +5,8 @@ import ast
 import json
 import re
 import unittest
+from dataclasses import replace
+from fractions import Fraction
 from pathlib import Path
 
 from game_model import *
@@ -251,6 +253,26 @@ class Families(unittest.TestCase):
             nature=test.nature, judged_by=test.judged_by, involves=test.involves,
             conditions=(InState(robot=Tested.ACTOR, state=s.get("ach.surge"), holds=False),)))
         self.assertNotEqual(untraced(surged(answers(other))), untraced(surged(self.doc)))  # control
+
+    def test_a_limit_says_its_penalties_and_what_it_escalates(self):
+        """Catches a limit answered without its consequences, so a further threshold that only raises the cost of
+        breaking a stricter rule ('a card from 3 items on', beside 'at most 1 item') reads as a second, looser rule
+        and its number as allowed: each limit names the penalties its tiers give, by the Penalty's term, and lists
+        the bounds of the stricter Limits it lies beyond (same subject, measure, holders, times, conditions and
+        exclusions); the rule itself lists none. Control: a looser limit under other conditions (in the dock)
+        escalates nothing."""
+        s = example()
+        height = s.get("limit.height")
+        card = Tier(when=(), applies_if=(), stated="", combine=Combine.REPLACE, officials_choose=False,
+                    effects=(Sanction(penalty=s.get("pen.card"), times=Times.ONCE, whom=Whom.VIOLATING_ROBOT),))
+        far = replace(height, id="limit.height-far-over", label="far over height", most=Length(Fraction(14, 10)),
+                      consequences=(card,))
+        entries = {l["trace"]["rows"][0]: l for l in entry(answers(plus(s, far)), "height in play")["limits"]}
+        self.assertEqual(entries["limit.height"]["penalties"], [{"term": "major"}, {"term": "minor"}])
+        self.assertEqual(entries["limit.height"]["escalates"], [])
+        self.assertEqual(entries["limit.height-far-over"]["penalties"], [{"term": "warning card"}])
+        self.assertEqual([b["most"]["si"] for b in entries["limit.height-far-over"]["escalates"]], [Fraction(6, 5)])
+        self.assertEqual(entries["limit.height-in-dock"]["escalates"], [])  # control
 
     def test_supply_family(self):
         """Catches the pieces and where they start missing: shape, firmness and sizes; the total and its shares
