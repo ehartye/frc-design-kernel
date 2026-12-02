@@ -1311,6 +1311,13 @@ T_MINOR_PROTRUSION = thing("thing.minor-protrusion", "minor protrusion (bolt hea
 D_MINOR_PROTRUSION = dim("dim.minor-protrusion", "minor protrusions no greater than 0.25in", (SRC["R101"],),
                          T_MINOR_PROTRUSION, Measure.EXTENSION,
                          Band(nominal=NS, least=NS, most=L(0.25), exactness=Exactness.EXACT), own(T_PERIMETER))
+# READING (amended, WP4): R102 "no part of the ROBOT shall extend outside the vertical projection of the ROBOT
+# PERIMETER, with the exception of its BUMPERS and minor protrusions": the bound is on the robot less those parts (a
+# whole less some parts), not on the parts beyond the perimeter, which that place picks out (explain Thing.leaves_out).
+T_ROBOT_NO_BUMPERS_PROTRUSIONS = thing("thing.robot-excluding-bumpers-and-protrusions",
+                                       "ROBOT except its BUMPERS and minor protrusions", (SRC["R102"],),
+                                       ThingKind.ROBOT_PART, ER, NA, (T_ROBOT,),
+                                       leaves_out=(T_BUMPERS, T_MINOR_PROTRUSION), term=Blank.NOT_STATED)
 T_BEYOND_PERIM = thing("thing.beyond-robot-perimeter", "what extends beyond the ROBOT PERIMETER", (SRC["R105"], SRC["R106"]),
                        ThingKind.ROBOT_PART, ER, NA, (T_ROBOT,), leaves_out=(T_BUMPERS, T_MINOR_PROTRUSION),
                        term=Blank.NOT_STATED)
@@ -1560,7 +1567,8 @@ R101 = req("req.r101", "ROBOT PERIMETER must be fixed", (SRC["R101"],), T_ROBOT_
 # READING (amended): R102's STARTING CONFIGURATION is "the physical configuration in which a ROBOT starts a MATCH": the
 # bound holds at MATCH_START (one form for the starting configuration: Stage.MATCH_START); G303's cost on every ROBOT
 # rule still covers it.
-R102 = limit("limit.r102", "STARTING CONFIGURATION - no overhang", (SRC["R102"],), T_BEYOND_PERIM, Measure.EXTENSION, most=L(0),
+R102 = limit("limit.r102", "STARTING CONFIGURATION - no overhang", (SRC["R102"],), T_ROBOT_NO_BUMPERS_PROTRUSIONS,
+             Measure.EXTENSION, most=L(0),
              reference=own(T_PERIMETER), conditions=(holds(ACH_START_CONFIG),), when=(MATCH_START,))
 # READING (amended): roles: BATTERY, BATTERY_CONNECTOR and LOCATION_TAG for the three parts R103 B and C leave out
 # of the ROBOT weight; the manual prints no defined term for them (term NOT_STATED).
