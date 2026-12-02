@@ -36,7 +36,8 @@ def award(season, term):
 
 
 def places(entry):
-    return sorted((t["term"] if isinstance(t["term"], str) else "?", t.get("side")) for t in entry["targets"])
+    return sorted(((t["term"] if isinstance(t["term"], str) else "?", t.get("side")) for t in entry["targets"]),
+                  key=str)
 
 
 class Sides(unittest.TestCase):
@@ -98,6 +99,23 @@ class WhereACountIsTaken(unittest.TestCase):
         chain = award(example(), "chain")
         self.assertEqual(places(chain), [("rack", "OWN"), ("slot", "OWN")])
         self.assertEqual(chain["pieces"], [{"term": "crate", "side": "ANY"}])  # control: as written
+
+    def test_a_count_per_the_element_a_state_is_about_takes_that_elements_side(self):
+        """Catches the element a state is about written twice, once with no side, when the state counts per that
+        element ('a slot holding 2 crates': per the slot), though the state was reached as the alliance's own.
+        Control: the count per alliance still names the rack as its own."""
+        s = example()
+        slot, crate = s.get("thing.rack-slot"), s.get("ach.crate-controlled")
+        full = state("ach.slot-full", Measured(subject=crate, measure=Measure.COUNT, basis=Basis.MEASURED,
+                                               per=(slot,), least=Count(2), most=Unbounded.UNBOUNDED,
+                                               edges=Edges.ALLOWED, groups=Groups.WHOLE),
+                     involves=(slot,), actor=Actor.ELEMENT)
+        rows = state("ach.full-rows", Measured(subject=full, measure=Measure.COUNT, basis=Basis.MEASURED,
+                                               per=(Per.EACH_ALLIANCE, s.get("thing.rack")), least=Count(1),
+                                               most=Unbounded.UNBOUNDED, edges=Edges.ALLOWED, groups=Groups.WHOLE),
+                     actor=Actor.ALLIANCE)
+        got = places(award(plus(s, full, rows, paid(rows, "full rows")), "full rows"))
+        self.assertEqual(got, [("rack", "OWN"), ("slot", "OWN")])
 
 
 class PiecesAndOpenings(unittest.TestCase):
