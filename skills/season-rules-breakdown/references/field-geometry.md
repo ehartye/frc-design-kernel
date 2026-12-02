@@ -11,14 +11,14 @@ ids, and the checks read its `Location` and `Dimension` rows.
 
 | Step | What | Done when |
 |---|---|---|
-| 1 | Find, download and hash the official field CAD; find the drawings | the file's SHA-256 is recorded and checked |
+| 1 | Find, download and hash the official field CAD and drawings; read the drawings | both SHA-256s recorded; the drawings are a `Document` |
 | 2 | List the CAD's parts | you know each structure's assembly names and where each copy stands |
 | 3 | Derive the transform; choose the asymmetric reference | a numbered target's CAD place agrees with the drawings' table |
 | 4 | Write `cad.json` | every structure and moving structure the CAD draws has an item |
 | 5 | Run the extraction | `extracted.json` written; a second run gives the same bytes |
 | 6 | Write `authored.json` | every structure and zone has an item or a reason |
 | 7 | Run the checks | `geometry` passes, from the file and from an installed copy |
-| 8 | Keep the season clean | `check`, `todo --manual`, the statement check and `answers` unchanged |
+| 8 | Keep the season clean | `check` and the statement check pass; `answers` equal, but for the DRAWING document |
 
 ## 1. The official CAD and drawings
 
@@ -29,8 +29,17 @@ ids, and the checks read its `Location` and `Dimension` rows.
 - **Download** each file with `curl` to a folder outside every checkout (one folder per season). CAD files and
   drawings are never committed; only the geometry derived from them is.
 - **Hash:** `sha256sum FILE.step` on the STEP file as it comes out of the zip. That hash goes in `cad.sha256`; the
-  extraction refuses any other file. Compare it with any hash already recorded for the season (the wiki's source
-  notes) and say so.
+  extraction refuses any other file. Hash the drawings PDF the same way.
+- **Read the drawings themselves**, sheet by sheet, never a restatement of them: render the sheets to images
+  (`pdftopng -r 110`, or any PDF renderer) and read every number you will use off the sheet, with its tolerance
+  where one is printed (a dimension in parentheses is a reference dimension and carries none). Note the drawing
+  number, its revision and its date from the title block and revision table.
+- **Add the drawings to the season** (Pass 1 amended): a `Document` of kind DRAWING (version: the drawing number and
+  revision; issued: the revision's date; location: the publisher's URL; sha256), and one `Source` of kind FIGURE per
+  sheet you take a number from (key: drawing number and sheet; quote: the sheet's printed words and numbers you use).
+  Write a ledger statement per number (`read_from` IMAGE), cite the sheet from the rows whose values it states, and
+  regenerate the snapshot. The DRAWING document then appears in the `season` answer: add its entry to `answers.json`
+  by hand from the PDF itself (step 8).
 - **Identify the edition:** the STEP header's `FILE_DESCRIPTION` and `FILE_SCHEMA` lines name the AP version
   (AP214, AP242), `FILE_NAME` the export time and the exporting program, and the file's `SI_UNIT` line its length
   unit (`grep -o "SI_UNIT([^)]*)" FILE.step`; record what the file says, even where a note elsewhere says
@@ -104,8 +113,9 @@ One item per copy of each `FIXED_STRUCTURE` and `MOVING_STRUCTURE` Thing the CAD
   the front: choose it from the structure (away from the structure it is mounted on, or into the field for a wall
   target), never from the table you will check it against; the position and heading then come from the CAD.
 - **Moving structures:** one configuration per setting the season names, named in words (never a row id). The CAD
-  usually draws one: name it for what it shows and say why in the item's note; a setting the CAD does not draw is
-  authored, if a drawing gives it, or noted as missing.
+  usually draws one: name it for what it shows and say why in the item's note. Author every setting the CAD does
+  not draw in `authored.json` (step 6) from the drawn part and what the manual says of its motion (the part turned
+  about its hinge by the stated angle), cited to that text and the drawings and marked approximate in its note.
 - **Notes:** every choice: the source and its hash, the frame and how it was checked, the reference, the copy
   conventions, what was left unmapped and why. Each item may carry a `note`.
 
@@ -129,8 +139,10 @@ About a minute per hundred parts named, plus half a minute to read the file. The
 
 ## 6. `authored.json`
 
-What CAD cannot give, each item citing the season's `Source` rows (`source.cited`), and each number's drawing sheet
-in its `note` or the file's `notes`:
+What CAD cannot give. Each item cites the `Source` rows that state its numbers (`source.cited`): the drawing
+sheets it is measured from (step 1) and the manual text that defines it. A manual section that only points to the
+drawings states no number: cite the sheet. Landmarks cite the sheet that tables them. Each note names the sheet and
+the dimension used:
 
 - `identity`: the season's year and its manual's sha256 (the MANUAL `Document` row).
 - `boundary`: the field's plan outline from the drawings.
@@ -140,8 +152,11 @@ in its `note` or the file's `notes`:
   and state it in the notes. A zone formed by structures follows them; read the manual's figure for where.
 - **A PLANE zone** as an opening: its outline is the plane's extent, `through` the direction a crossing goes.
 - **Openings** (an absence of material): the outline in its plane and the direction pieces pass through.
-- **Clearance volumes** (the space under an arm), **starting zones and lines** not drawn as tape, and **staging
-  places** that are not structures (a setup frame lifted before play: say so in its note).
+- **Clearance volumes** (the space under an arm), and **starting zones and lines** not drawn as tape.
+- **Setup fixtures** removed before play (a frame that stages pieces and is lifted before the match) are never
+  shapes: a shape is an obstacle in play. Give them a reason that says so, with their drawn extent.
+- **A setting of a moving structure** the CAD does not draw (step 4): a `configurations` entry with that setting's
+  name only; it joins the extracted settings of the same item.
 - `reasons`: every structure and zone with no item, with why: part of another item's pieces (name it), not drawn
   in the CAD or the drawings, carried by each robot, off the field, or the complement of another zone.
 - `landmarks`: the converted reference table; `numbered`: which copy carries which official number.
@@ -172,7 +187,9 @@ Then make a control of your own: a copy with one landmark's alliance swapped, or
 
 ## 8. Keep the season clean
 
-`check`, `todo --manual` and the statement check must report the same counts as before; `answers` must equal the
-season's `answers.json` with `field.geometry` (and `trace`, `manual`) left out. `answers.json` is written from the
-manual and never holds geometry. If a stated coordinate needed a `Location` amendment, regenerate the snapshot and
-list the amended row in the pull request, as for any season change.
+`check` and the statement check must pass, and `todo --manual` must report every new sheet `Source` ENTERED (the
+other counts as before); `answers` must equal the season's `answers.json` with `field.geometry` (and `trace`, `manual`)
+left out. `answers.json` is written from the manual and the drawings and never holds geometry: its one new entry is
+the DRAWING document in `season.documents` (step 1). A coordinate the drawings table (a numbered target's x, y, z)
+goes into its `Location` row, citing the sheet. List every amended row in the pull request, as for any season
+change.

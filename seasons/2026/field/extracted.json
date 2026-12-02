@@ -1813,7 +1813,7 @@
      ]
     }
    },
-   "note": "the CAD draws one setting, read as closed: the arm lies across the CHUTE's exit, inside the height of the upper opening; the open setting (turned about 90 degrees, 5.9.2) is not drawn in the official CAD"
+   "note": "the CAD draws one setting, read as closed: the arm lies across the CHUTE's exit, inside the height of the upper opening. The open setting (turned about 90 degrees, 5.9.2) is not drawn in the official CAD: authored.json gives it, APPROXIMATE (this door turned 90 degrees about its pivot bushing)"
   },
   {
    "of": "thing.chute-door",
@@ -1835,7 +1835,7 @@
      ]
     }
    },
-   "note": "the CAD draws one setting, read as closed: the arm lies across the CHUTE's exit, inside the height of the upper opening; the open setting (turned about 90 degrees, 5.9.2) is not drawn in the official CAD"
+   "note": "the CAD draws one setting, read as closed: the arm lies across the CHUTE's exit, inside the height of the upper opening. The open setting (turned about 90 degrees, 5.9.2) is not drawn in the official CAD: authored.json gives it, APPROXIMATE (this door turned 90 degrees about its pivot bushing)"
   },
   {
    "of": "thing.chute-tape-line",

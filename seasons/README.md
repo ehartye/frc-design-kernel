@@ -98,3 +98,22 @@ address still served the copy with the recorded digest).
 A season loads the converter's text and tables. Figure descriptions are written by an agent after converting (the
 skill's describe step); a season loads and checks the same without them. This was tried on one season with a fresh
 conversion.
+
+## Field geometry and FIRST's materials
+
+`YEAR/field/` holds a season's field geometry: where each structure, zone, opening and numbered target stands, in
+the `game_model` field frame. It is derived from FIRST's official field CAD and Field Dimension Drawings, and from the
+game manual. Those files are not in this repository: download them from FIRST at the addresses below. The derived
+geometry is a simplified reading of them (convex pieces, measured places), not a copy, and where it differs FIRST's
+own files govern. Each season's `field/cad.json` records the CAD file it was read from (URL, file name, SHA-256) and
+its known limits; `field/authored.json` names the drawing revision and sheet of every value it takes from the
+drawings, and the season's `Document` rows record the drawings' URL, revision and SHA-256.
+
+| Season | FIRST's source files |
+|---|---|
+| 2026 | Game manual: <https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf> · Field Dimension Drawings, FE-2026 rev B: <https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf> · Field CAD (STEP, welded field): <https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/FE-2026-rev-rebuilt-playing-field.step> |
+
+The game manuals, field designs, drawings and CAD are FIRST's copyrighted material. FIRST's required disclaimer:
+
+> © 2025 For Inspiration and Recognition of Science and Technology (FIRST). Used by special permission. All rights
+> reserved. FIRST is not overseeing, involved with, or responsible for this activity, product, or service.
