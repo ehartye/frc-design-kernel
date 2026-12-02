@@ -331,9 +331,13 @@ S6_5_6 = section("6.5.6", "Point Values", "Point values for tasks in CRESCENDO",
 # ============================================================================ Pass 4: clock and penalties
 # READING (amended): evidence_cutoff Blank.NOT_STATED: the one document these rows were read from prints no
 # issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
+# READING (amended): Game.year 2024: the year the manual's title names ("2024 FIRST® Robotics Competition" /
+# "Game Manual", the cover's title) and l.299: "This year’s game, and this manual, were presented at the 2024
+# FIRST Robotics Competition Kickoff". Like the Document's version it is the document's own title, not a rule.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_1, S6_4, S6_8), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(4), match_end=Instant(153), momentary_under=Duration(3),
-            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
+            year=2024)
 # READING: 6.1 "the 2-minute and 30-second MATCH" is AUTO 15 s + TELEOP 2:15; 6.4's 3-second delay between them is a
 # phase with no control, so the clock (counting every pause) ends at 153 s. Robots per alliance 3 (6.3.3 lists 3
 # DRIVER STATIONS per alliance; 6.3.4 "6 NOTES may be preloaded in ROBOTS, 1 per ROBOT"); teams per alliance 4 (6).

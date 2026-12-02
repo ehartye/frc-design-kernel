@@ -182,8 +182,9 @@ types; 305 fields on rows and values; 25 checks.
 never reads rows. Its form:
 
 - **Top:** `"format": "game_model answers"`, `"answers_version"` (the document's own version, apart from
-  MODEL_VERSION), `"model_version"`, `"identity"` (the installed season's name, or null for a season file or snapshot file), and
-  one object per family: `season`, `clock`, `limits`, `scoring`, `supply`, `field`.
+  MODEL_VERSION), `"model_version"`, `"identity"` (`"year"`, the Game's year, and `"manuals"`, each MANUAL
+  document's sha256: the season's own content, so two documents written from files are told apart; `"season"`, the
+  installed season's name, or null for a season file or snapshot file), and one object per family: `season`, `clock`, `limits`, `scoring`, `supply`, `field`.
 - **Selection:** by part role (`plays`), measure and stage through the needed-facts list (`needed.py`), and by
   row type and kind (a FIELD Thing, a PHASE, a MANUAL Document). No answers code names a row id.
 - **Values:** an amount is `{"q", "si", "num", "den", "base", "shown"}` (exact: si = num/den); a word its name; a

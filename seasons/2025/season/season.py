@@ -223,9 +223,13 @@ S62 = section("6.2", 41, "A DRIVE TEAM is a set of up to 5 people from the same 
 # issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
 # READING (amended): 6 "an ALLIANCE is a cooperative of up to 4 ... teams": teams_per_alliance 4 (the most teams one
 # alliance can have, counting any that sit out a match; 10.6 "8 ALLIANCES of 4 teams each" agrees); 3 ROBOTS play.
+# READING (amended): Game.year 2025: the year the manual's title names ("2025 FIRST® Robotics Competition" /
+# "Game Manual", l.3) and l.323: "This year’s game, and this manual, were presented at the 2025
+# FIRST Robotics Competition Kickoff". Like the Document's version it is the document's own title, not a rule.
 GAME = Game(id="game", label="MATCH", sources=(S6, S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(4), match_end=Instant(153), momentary_under=Duration(3),
-            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
+            year=2025)
 # READING: 6.4 a 3-second delay between AUTO and TELEOP: a PHASE with no control; the match clock counts it, so
 # TELEOP runs 18-153 s and the MATCH ends at 153 s (2:30 of play plus the delay).
 AUTO = Period(id="period.auto", label="AUTO", sources=(S64,), kind=PeriodKind.PHASE, start=Instant(0), end=Instant(15),

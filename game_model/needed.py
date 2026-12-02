@@ -103,6 +103,7 @@ FIELD_NEEDS: tuple[tuple[type, str, object, str], ...] = (
     (Document, "location", lambda r, s: r.kind is DocKind.MANUAL, "each MANUAL document"),
     (Document, "sha256", lambda r, s: r.kind is DocKind.MANUAL, "each MANUAL document"),
     (Game, "evidence_cutoff", lambda r, s: True, "the Game row"),
+    (Game, "year", lambda r, s: True, "the Game row"),
     (Award, "credit_event", lambda r, s: bool(r.during), "each award with credit periods"),
     (Award, "term", lambda r, s: True, "each award"),
     (Achievement, "term", _paid, "each achievement an award pays"),

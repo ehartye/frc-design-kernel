@@ -96,7 +96,7 @@ def touches(who: Tested, part, things: tuple, excludes=(), via=(), within=(), to
 
 GAME = Game(id="game", label="match", sources=(X101,), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(3), match_end=Instant(120), momentary_under=Duration(3), continuous_over=Duration(10),
-            evidence_cutoff=date(2000, 1, 1))
+            evidence_cutoff=date(2000, 1, 1), year=2000)
 OPENING = Period(id="period.opening", label="Opening", sources=(X101,), kind=PeriodKind.PHASE,
                  start=Instant(0), end=Instant(20), control=Control.AUTONOMOUS)
 MAIN = Period(id="period.main", label="Main", sources=(X101,), kind=PeriodKind.PHASE,

@@ -176,9 +176,13 @@ S11_2_1 = section("11.2.1", 110, "Per Section 6.5 Rule Violations, YELLOW CARDS 
 
 # READING (amended): evidence_cutoff Blank.NOT_STATED: the one document these rows were read from prints no
 # issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
+# READING (amended): Game.year 2022: the year the manual's title names ("2022 FIRST® Robotics Competition" /
+# "Game Manual", l.9, the cover's title) and l.263: "This year’s game, and this manual, were presented at the 2022
+# FIRST Robotics Competition Kickoff". Like the Document's version it is the document's own title, not a rule.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, GL_MATCH), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(150),
-            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
+            year=2022)
 # READING: 6 "an ALLIANCE is a cooperative of up to 4 ... teams": teams_per_alliance 4; 3 ROBOTS play (6.1.2 places
 # DRIVER STATION 1-3 robots; the LINEUP glossary entry names 3 teams).
 # READING: 6.2/6.3/Table 5-1: AUTO 0:15 then TELEOP 2:15; no pause between them is stated: match end 150 s.

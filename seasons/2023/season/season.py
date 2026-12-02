@@ -336,9 +336,13 @@ def tq(caption: str, n: int) -> str:
 # =====================================================================================================
 # READING (amended): evidence_cutoff Blank.NOT_STATED: the one document these rows were read from prints no
 # issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
+# READING (amended): Game.year 2023: the year the manual's title names ("2023 FIRST® Robotics Competition" /
+# "Game Manual", l.3) and l.271: "This year’s game, and this manual, were presented at the 2023
+# FIRST Robotics Competition Kickoff". Like the Document's version it is the document's own title, not a rule.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, S6_7, gloss("MATCH")), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(153),
-            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
+            year=2023)
 # READING 6.2/6.3: AUTO is 15 s, then a 3 s delay "for scoring purposes" (no control), then TELEOP's 2:15; the
 # clock counts the delay, so TELEOP runs 18-153 s and ENDGAME (its final 30 s) 123-153 s.
 AUTO = Period(id="period.auto", label="AUTO", sources=(S6_2, T5_3, gloss("AUTO")), kind=PeriodKind.PHASE,

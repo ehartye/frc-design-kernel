@@ -44,7 +44,7 @@ WHAT THE ANSWERS NEED (`check`: needed, term, one-form; `explain Need` lists it 
   - Facts the manual does not state: a NotStated row with the role (and measure and stage) and the reason,
     so a forgotten fact is told apart from the manual's silence. A role not stated covers its sizes.
   - Rows every manual states: a MANUAL Document with its edition (version), location and sha256; the
-    Game's evidence_cutoff; the field's DEPTH and WIDTH; each piece's size and total Supply; a Requirement
+    Game's evidence_cutoff and year; the field's DEPTH and WIDTH; each piece's size and total Supply; a Requirement
     placing the robot at Stage.MATCH_START. A size the manual leaves out is a Band of Blank.NOT_STATED.
   - The manual's own name, `term`, on every row the answers name: each award, the achievement it pays,
     piece, zone, field thing and role-bearing part, and any other row an answer names (a state a threshold

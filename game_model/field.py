@@ -24,6 +24,10 @@ class Game(Fact):
             "manual, updates and answers issued up to this day; later ones are not in it). Set by the season's "
             "author, never guessed from a document's date. Blank.NOT_ENTERED (the default) until someone enters it.",
         default=Blank.NOT_ENTERED)
+    year: int | Blank = field(
+        doc="The year the manual's title names for its game (the season's year), as printed, so an answers document "
+            "says which season it is from the season's own content. Blank.NOT_ENTERED (the default) until someone "
+            "enters it.", default=Blank.NOT_ENTERED)
 
 
 @record

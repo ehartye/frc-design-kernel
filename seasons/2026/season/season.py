@@ -186,9 +186,13 @@ GLO = _Glossary()
 # 3 robots per alliance play ("LINEUP: the 3 teams participating in the MATCH", 3 DRIVER STATIONS per ALLIANCE WALL).
 # READING (amended): evidence_cutoff Blank.NOT_STATED: the one document these rows were read from prints no
 # issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
+# READING (amended): Game.year 2026: the year the manual's title names ("2026 FIRST® Robotics Competition" /
+# "Game Manual", l.3) and l.238: "This year’s game, and this manual, were presented at the 2026
+# FIRST Robotics Competition Kickoff". Like the Document's version it is the document's own title, not a rule.
 GAME = Game(id="game", label="REBUILT MATCH", sources=(SEC["6"], SEC["6.1"], SEC["6.4"], SEC["6.8"], GLO["LINEUP"]),
             alliances=Count(2), robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(163),
-            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
+            year=2026)
 P_AUTO = Period(id="period.auto", label="AUTO", sources=(SEC["6.4"], TAB["Table 6-2"]), kind=PeriodKind.PHASE,
                 start=Instant(0), end=Instant(20), control=Control.AUTONOMOUS)
 P_DELAY = Period(id="period.auto-teleop-delay", label="3-second delay between AUTO and TELEOP", sources=(SEC["6.4"],),

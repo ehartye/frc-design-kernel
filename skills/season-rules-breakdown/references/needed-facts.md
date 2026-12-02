@@ -25,6 +25,9 @@ points here from Passes 3 to 6.
   update or answer the brief hands you). When none of them prints an issue date, Blank.NOT_STATED with a reading
   line; the answers then say that no issue date is printed and that each document's sha256 identifies the edition
   read. Never guessed from a document's other dates (`explain Game.evidence_cutoff`).
+- **`Game.year`**: the year the manual's title names for its game, with a reading line quoting the title. With
+  each manual's sha256 it is how an answers document says which season it is (`identity`), even when written from
+  a file.
 
 ## Terms (Passes 5 and 6)
 

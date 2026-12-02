@@ -16,7 +16,7 @@ from .rules import Dispute, Gap
 from .score import unscorable
 from .season import Season
 from .vocab import Blank, PeriodKind
-from .vocab_docs import Treatment
+from .vocab_docs import DocKind, Treatment
 
 ANSWERS_VERSION = 1
 """The answers document's own version: it changes when the document's form changes, apart from MODEL_VERSION."""
@@ -66,11 +66,19 @@ def answers(season: Season) -> dict:
     version, the model version, the season's identity and one section per family."""
     with reading(season):
         doc = {"format": "game_model answers", "answers_version": ANSWERS_VERSION, "model_version": MODEL_VERSION,
-               "identity": {"season": season.name}, "season": season_family(season), "clock": clock(season),
+               "identity": identity(season), "season": season_family(season), "clock": clock(season),
                "limits": limits(season), "scoring": scoring(season), "supply": supply(season),
                "field": field(season)}
     mark_unsettled(season, doc)
     return doc
+
+
+def identity(s: Season) -> dict:
+    """Which season this is, from its own content: the game's year and each manual's sha256 (sorted), so two
+    documents written from files are told apart; `season` is the installed season's name, or null for a file."""
+    games = s.of_type(Game)
+    return {"season": s.name, "year": value(games[0].year) if games else {"missing": MISSING},
+            "manuals": ordered(value(d.sha256) for d in s.of_type(Document) if d.kind is DocKind.MANUAL)}
 
 
 def untermed(season: Season) -> list:
