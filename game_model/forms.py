@@ -6,7 +6,8 @@ from collections import defaultdict
 from .base import Named
 from .field import Thing
 from .answers import untermed
-from .needed import ANSWERS_TERM, FIELD_NEEDS, NEEDS, NotStated, answering, lacking, not_stated, plays, selects
+from .needed import (ANSWERS_TERM, FIELD_NEEDS, NEEDS, NotStated, answering, lacking, not_stated, plays,
+                     read_whole, selects)
 from .problem import Problem
 from .rules import Limit
 from .scoring import Award, unwrap
@@ -32,6 +33,7 @@ CHECKS = {
 """The checks this module adds to `check` (validate.CHECKS holds them with the others)."""
 
 
+@read_whole
 def needed(s: Season) -> list[Problem]:
     """The needed facts the season neither states nor says are not stated, needed fields left not entered, parts
     left out of the robot's mass without a role, and NotStated rows that answer nothing or contradict a row."""
@@ -87,6 +89,7 @@ def terms(s: Season) -> list[Problem]:
     return out
 
 
+@read_whole
 def one_form(s: Season) -> list[Problem]:
     """The second form of a fact the seasons wrote two ways."""
     out = []

@@ -164,7 +164,9 @@ types; 305 fields on rows and values; 25 checks.
   source; there are no numbered releases.
 - **Answers select by part role, measure and stage, never by id or label.** A Thing lists the roles it plays
   (`PartRole`); the robot's kind plays ROBOT, and a whole less some parts plays what its whole plays (not a part an
-  EXTENSION Dimension picks out by place: 'its parts outside its frame, except its bumpers'). The needed facts are
+  EXTENSION Dimension picks out by place: 'its parts outside its frame, except its bumpers'). What is picked out by
+  place is a fact of the season, so every reader that asks `plays` (the answers, `check`'s needed and one-form
+  checks) runs inside `reading(season)` (`needed.read_whole`) and judges a part as the answers do. The needed facts are
   part of the model (needed.py): each selector (`explain Need`) and each field the answers read. `check` reports
   a season that neither states one nor says, in a NotStated row with its reason, that its sources do not; `snapshot`
   refuses it. A role not stated covers every size of it or measured from it. The forms the seasons wrote two ways

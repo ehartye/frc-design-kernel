@@ -3,6 +3,7 @@ entered. `check` and `snapshot` read this list, and so does the answers code; a 
 in a NotStated row, that its sources state none."""
 
 from contextlib import contextmanager
+from functools import wraps
 from contextvars import ContextVar
 from dataclasses import field
 
@@ -148,7 +149,8 @@ def places_robot(r: Requirement) -> bool:
 
 
 def _starts(s: Season) -> list[str]:
-    return [] if any(places_robot(r) for r in s.of_type(Requirement)) else ["(season)"]
+    with reading(s):  # places_robot asks `plays` (read_whole, below)
+        return [] if any(places_robot(r) for r in s.of_type(Requirement)) else ["(season)"]
 
 
 ROW_NEEDS: tuple[tuple[str, object], ...] = (
@@ -209,6 +211,16 @@ def reading(season: Season):
         yield
     finally:
         PLACED.reset(token)
+
+
+def read_whole(work):
+    """`work(season, ...)` run inside `reading(season)`: every reader of a season whose answer rests on `plays` (the
+    answers, `check`'s needed and one-form checks) is one, so `plays` never answers by the context it is called in."""
+    @wraps(work)
+    def within(season: Season, *args, **kwargs):
+        with reading(season):
+            return work(season, *args, **kwargs)
+    return within
 
 
 def plays(row: object, role: PartRole, parts: bool = False) -> bool:
