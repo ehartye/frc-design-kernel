@@ -457,7 +457,9 @@ TEXT["Figure 5-9"] = FIG5_9.quote
 FIELD = thing("thing.field", "FIELD", (S5_1,), F.FIELD, SH, term="FIELD")
 CARPET = thing("thing.carpet", "carpet", (S5_1,), FS, SH, part_of=(FIELD,), term=Blank.NOT_STATED)
 GUARDRAIL = thing("thing.guardrail", "guardrails", (S5_1,), FS, SH, Count(2), (FIELD,), term=Blank.NOT_STATED)
-GATE = thing("thing.gate", "gate in the guardrail", (S5_1,), MS, SH, Count(4), (GUARDRAIL,), term=Blank.NOT_STATED)
+# READING (amended, WP4): the gates are FIXED_STRUCTURE: "Gates are closed and shielded during the MATCH" (5.1), and
+# `explain ThingKind` FIXED_STRUCTURE: "a gate closed for the match is fixed".
+GATE = thing("thing.gate", "gate in the guardrail", (S5_1,), FS, SH, Count(4), (GUARDRAIL,), term=Blank.NOT_STATED)
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_1, S5_6), FS, EA, part_of=(FIELD,),
                       term="ALLIANCE WALL")
 WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (S5_2,), F.FEATURE, EA,
@@ -492,19 +494,26 @@ STAGE_ZONE = zone("zone.stage-zone", "STAGE ZONE", (S5_2,), part_of=(FIELD,), te
 WING = zone("zone.wing", "WING", (S5_2,), part_of=(FIELD,), term="WING")
 # READING: the ROBOT STARTING ZONE "includes the black tape and excludes the AMP ZONE and SOURCE ZONE tape": its own
 # boundary tape is included (Tape.INCLUDED); the neighbouring zones' tape belongs to those zones.
-TAPE = thing("thing.field-tape", "tape used to mark lines and zones", (S5_2,), MK, SH, Blank.NOT_APPLICABLE, (FIELD,),
+# READING (amended, WP4): the tape is placed only by where it is ("the tape used to mark lines and zones throughout
+# the FIELD", 5.2); no line says it is part of the FIELD: part_of empty.
+TAPE = thing("thing.field-tape", "tape used to mark lines and zones", (S5_2,), MK, SH, Blank.NOT_APPLICABLE, (),
              term=Blank.NOT_STATED)
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2,), MK, SH, part_of=(FIELD,), term="CENTER LINE")
-COACH_LINE = thing("thing.coach-line", "COACH LINE", (S5_2,), MK, EA, part_of=(ALLIANCE_AREA,), term="COACH LINE")
+# READING (amended, WP4): "COACH LINE: a black line in the ALLIANCE AREA" (5.2) places the line; no line says it is
+# part of the ALLIANCE AREA: part_of empty.
+COACH_LINE = thing("thing.coach-line", "COACH LINE", (S5_2,), MK, EA, part_of=(), term="COACH LINE")
 STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2,), MK, EA, term="STARTING LINE")
 STARTING_LINE_EDGE = thing("thing.starting-line-near-edge", "near edge of the STARTING LINE tape", (S5_2,), F.FEATURE, EA,
                            part_of=(STARTING_LINE,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "the ALLIANCE colored line that spans the width of the FIELD" (5.2 WING), "The 3 marks in
+# front of each SPEAKER" and "the 5 marks along the CENTER LINE" (5.2 SPIKE MARK) place these marks only by where they
+# are; no line says they are part of the FIELD or the WING: part_of empty.
 WING_LINE = thing("thing.wing-line", "ALLIANCE colored line that spans the width of the FIELD", (S5_2,), MK, EA,
-                  part_of=(FIELD,), term=Blank.NOT_STATED)
+                  part_of=(), term=Blank.NOT_STATED)
 SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER", (S5_2, FIG6_2), MK, EA, Count(3),
-                   (WING,), term=Blank.NOT_STATED)
+                   (), term=Blank.NOT_STATED)
 SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2), MK, SH, Count(5),
-                     (FIELD,), term=Blank.NOT_STATED)
+                     (), term=Blank.NOT_STATED)
 SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH, term="SPIKE MARK")
 S("st.5.2-1", "5.2", qt("5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2-in.",
                         "or comparable gaffers tape."), "IS", TAPE, "is", measure="WIDTH", number=num("2", "2", "in"),
@@ -537,18 +546,24 @@ S("st.5.2-12", "5.2", qt("5.2", "WING: an infinitely tall volume bounded by the 
   "IS", WING, "is", rows=[WING, WING_LINE])
 
 # --- 5.3-5.6 elements
-AMP_POCKET = thing("thing.amp-pocket", "AMP pocket", (S5_3,), FS, EA, part_of=(AMP,), term=Blank.NOT_STATED)
+# READING (amended, WP4): the AMP pocket is an opening the manual measures across ("Each AMP has a vertical pocket that
+# is 3⅞ in. deep (~10 cm), 1 ft. 6 in. tall (~46 cm), and 2 ft. wide", 5.3): a FEATURE of the AMP.
+AMP_POCKET = thing("thing.amp-pocket", "AMP pocket", (S5_3,), F.FEATURE, EA, part_of=(AMP,), term=Blank.NOT_STATED)
 AMP_BUTTON = thing("thing.amp-button", "AMP button", (S6_5_3,), MS, EA, part_of=(AMP,), term=Blank.NOT_STATED)
-COOP_BUTTON = thing("thing.coopertition-button", "Coopertition button", (S6_5_5,), MS, EA, part_of=(AMP,),
+# READING (amended, WP4): "by pressing their Coopertition button" (6.5.5) and "the Coopertition button is unused"
+# say whose it is but not where; no line puts it on the AMP: part_of empty.
+COOP_BUTTON = thing("thing.coopertition-button", "Coopertition button", (S6_5_5,), MS, EA, part_of=(),
                     term=Blank.NOT_STATED)
 SOURCE_WALL = thing("thing.source-wall", "SOURCE wall", (S5_4,), FS, EA, part_of=(SOURCE,), term=Blank.NOT_STATED)
-SOURCE_OPENING = thing("thing.source-opening", "opening in the SOURCE wall", (S5_4,), FS, EA, part_of=(SOURCE_WALL,),
-                       term=Blank.NOT_STATED)
+# READING (amended, WP4): "Each SOURCE has a 6 ft. 3 ¼ in. wide by 6 in. tall (~191 cm by ~15 cm) opening through
+# which NOTES pass to the FIELD" (5.4): an opening the manual measures across, a FEATURE of the SOURCE wall.
+SOURCE_OPENING = thing("thing.source-opening", "opening in the SOURCE wall", (S5_4,), F.FEATURE, EA,
+                       part_of=(SOURCE_WALL,), term=Blank.NOT_STATED)
 CHUTE = thing("thing.chute", "CHUTE", (S5_4,), FS, EA, part_of=(SOURCE,), term="CHUTE")
 CHUTE_TOP = thing("thing.chute-source-area-opening", "bottom edge of the CHUTE's SOURCE AREA opening", (S5_4,),
                   F.FEATURE, EA, part_of=(CHUTE,), term=Blank.NOT_STATED)
 S("st.5.3-1", "5.3", qt("5.3", "An AMP is a structure used by ROBOTS to pass NOTES to the ALLIANCE AREA.", "There is 1 AMP per ALLIANCE."),
-  "IS", AMP, "is", rows=[AMP])
+  "IS", AMP, "is", rows=[AMP, "route.note-through-amp", "route.note-through-opponent-amp"])
 S("st.5.3-2", "5.3", qt("5.3", "Each AMP has a vertical pocket that is 3⅞ in. deep", "from the closest ALLIANCE WALL."),
   "IS", AMP_POCKET, "is", rows=[AMP_POCKET, "dim.amp-pocket-depth", "dim.amp-pocket-height", "dim.amp-pocket-width",
                                 "dim.amp-pocket-bottom", "dim.amp-distance"])
@@ -581,7 +596,10 @@ MIC = {k: thing(f"thing.microphone-{k}", f"MICROPHONE above the {n} TRAP", (S5_5
        for k, n in POS}
 MICS = group("thing.microphones", "MICROPHONES", (S5_5,), tuple(MIC.values()), EA, term="MICROPHONE")
 TRAP = thing("thing.trap", "TRAP", (S5_5,), FS, EA, Count(3), (CORE,), term="TRAP")
-TRAP_OPENING = thing("thing.trap-opening", "opening to a TRAP, covered by a flap", (S5_5,), FS, EA, Count(3), (CORE,),
+# READING (amended, WP4): "Each of the 3 wider walls have an opening, covered by a flap, which leads to a TRAP. The
+# bottom of each opening is 4 ft. 8½ in. (~144 cm) above the carpet" (5.5): an opening the manual measures, a FEATURE
+# of the core.
+TRAP_OPENING = thing("thing.trap-opening", "opening to a TRAP, covered by a flap", (S5_5,), F.FEATURE, EA, Count(3), (CORE,),
                      term=Blank.NOT_STATED)
 PODIUM = thing("thing.podium", "PODIUM", (S5_5,), FS, EA, part_of=(LEGS,), term="PODIUM")
 # READING: Figure 5-9 names the chains as seen from the alliance's own ALLIANCE WALL; the core face, flap, TRAP and
@@ -607,7 +625,9 @@ S("st.5.5-6", "5.5", qt("5.5", "A PODIUM is an ALLIANCE colored HDPE panel attac
 SUBWOOFER = thing("thing.subwoofer", "SUBWOOFER", (S5_6_1,), FS, EA, part_of=(SPEAKER,), term="SUBWOOFER")
 SUB_PANELS = thing("thing.subwoofer-vertical-panels", "SUBWOOFER vertical panels", (S5_6_1,), FS, EA,
                    Blank.NOT_STATED, (SUBWOOFER,), term=Blank.NOT_STATED)
-SPK_OPENING = thing("thing.speaker-opening", "SPEAKER opening", (S5_6_1,), FS, EA, part_of=(SPEAKER,),
+# READING (amended, WP4): "The SPEAKER features an opening through which ROBOTS score NOTES. ... The opening is 3 ft.
+# 5⅜ in. (~105 cm) wide" (5.6.1): an opening the manual measures across, a FEATURE of the SPEAKER.
+SPK_OPENING = thing("thing.speaker-opening", "SPEAKER opening", (S5_6_1,), F.FEATURE, EA, part_of=(SPEAKER,),
                     term=Blank.NOT_STATED)
 DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_6, S5_6_2), FS, ET, part_of=(ALLIANCE_WALL,),
                        term="DRIVER STATION")
@@ -640,10 +660,25 @@ S("st.5.6.2-2", "5.6.2", qt("5.6.2", "1 Emergency Stop (E-Stop) button: located 
 S("st.5.6.2-3", "5.6.2", qt("5.6.2", "1 Autonomous Stop (A-Stop) button: located on the right side of the DRIVER STATION shelf",
                             "used to DISABLE a ROBOT during AUTO"), "IS", A_STOP, "is", rows=[A_STOP])
 
+# READING (amended, WP4): "1 tag (IDs 4 and 7) is vertically centered above each SUBWOOFER. The 2nd tag (IDs 3 and 8)
+# is shifted toward DRIVER STATION 2 and the edge of its panel is 1 ft. 5 in. (~43 cm) from the vertical center of the
+# SPEAKER ALLIANCE WALL plastic" (5.8): the two SPEAKER tags are new rows of 1 copy each (thing.apriltag-speaker-centered,
+# thing.apriltag-speaker-shifted), so the offset is the shifted tag's only. thing.apriltag-speaker becomes the GROUPING of
+# the two, which keeps "The bottom of each tag's panel is 4 ft. 3⅞ in." for both.
 APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,), term=Blank.NOT_STATED)
-         for k, n, ids, c, w in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL), ("speaker", "SPEAKER", "3, 4, 7, 8", 2, ALLIANCE_WALL),
+         for k, n, ids, c, w in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL),
+                                 ("speaker-centered", "SPEAKER", "4 and 7", 1, ALLIANCE_WALL),
+                                 ("speaker-shifted", "SPEAKER", "3 and 8", 1, ALLIANCE_WALL),
                                  ("amp", "AMP", "5, 6", 1, AMP), ("stage", "STAGE", "11-16", 3, CORE))}
+APRIL_SPEAKER = group("thing.apriltag-speaker", "SPEAKER AprilTags (IDs 3, 4, 7, 8)", (S5_8,),
+                      (APRIL["speaker-centered"], APRIL["speaker-shifted"]), EA, term=Blank.NOT_STATED)
 APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA, term=Blank.NOT_STATED)
+# READING (amended, WP4): new row. "AprilTags 1-10 are mounted to and centered on a 10½ in. (~27 cm) square
+# polycarbonate panel; AprilTags 11-16 are mounted to an aluminum plate" (5.8): the panel is a FEATURE of the SOURCE,
+# SPEAKER and AMP tags only (5 per alliance: 2 SOURCE, 2 SPEAKER, 1 AMP), so its width is not given to the STAGE tags.
+APRIL_PANEL = thing("thing.apriltag-panel", "polycarbonate panel of AprilTags 1-10", (S5_8,), F.FEATURE, EA, Count(5),
+                    (APRIL["source"], APRIL["speaker-centered"], APRIL["speaker-shifted"], APRIL["amp"]),
+                    term=Blank.NOT_STATED)
 SOURCE_CENTER = thing("thing.source-vertical-center", "vertical center of the SOURCE", (S5_8,), F.FEATURE, EA,
                       part_of=(SOURCE,), term=Blank.NOT_STATED)
 SPEAKER_CENTER = thing("thing.speaker-vertical-center", "vertical center of the SPEAKER ALLIANCE WALL plastic", (S5_8,),
@@ -651,13 +686,14 @@ SPEAKER_CENTER = thing("thing.speaker-vertical-center", "vertical center of the 
 S("st.5.8-1", "5.8", qt("5.8", "AprilTags are 8⅛ in. (~20 cm) square targets", "positioned as shown in Figure 5-19."), "IS",
   APRILTAGS, "is", rows=[APRILTAGS, *APRIL.values(), "dim.apriltag-width"])
 S("st.5.8-2", "5.8", qt("5.8", "All markers are from the 36h11 tag family, IDs 1-16.", "they are repaired with gaffers tape."),
-  "IS", APRILTAGS, "is", rows=["dim.apriltag-panel-width"])
+  "IS", APRILTAGS, "is", rows=[APRIL_PANEL, "dim.apriltag-panel-width"])
 S("st.5.8-3", "5.8", qt("5.8", "SOURCE AprilTags (IDs 1, 2, 9, and 10) are mounted to the SOURCE wall.",
                         "from the vertical center of the SOURCE."), "IS", APRIL["source"], "is",
   rows=[SOURCE_CENTER, "dim.apriltag-source-bottom", "dim.apriltag-source-offset"])
 S("st.5.8-4", "5.8", qt("5.8", "SPEAKER AprilTags (IDs 3, 4, 7, and 8) are mounted to the ALLIANCE WALL.",
-                        "from the vertical center of the SPEAKER ALLIANCE WALL plastic."), "IS", APRIL["speaker"], "is",
-  rows=[SPEAKER_CENTER, "dim.apriltag-speaker-bottom", "dim.apriltag-speaker-offset"])
+                        "from the vertical center of the SPEAKER ALLIANCE WALL plastic."), "IS", APRIL_SPEAKER, "is",
+  rows=[APRIL_SPEAKER, APRIL["speaker-centered"], APRIL["speaker-shifted"], SPEAKER_CENTER, "dim.apriltag-speaker-bottom",
+        "dim.apriltag-speaker-offset"])
 S("st.5.8-5", "5.8", qt("5.8", "AMP AprilTag panels (IDs 5 and 6) are 4 ft. ⅛ in. (~122 cm) above the carpet and centered vertically above the AMP wall."),
   "IS", APRIL["amp"], "is", rows=["dim.apriltag-amp-bottom"])
 S("st.5.8-6", "5.8", qt("5.8", "STAGE AprilTag plates (IDs 11-16) are 3 ft. 11½ in. (~121 cm) above the carpet",
@@ -719,7 +755,9 @@ _DIMS = (
     ("dim.speaker-opening-angle", "plane of the SPEAKER opening, upward angle", S5_6_1, SPK_OPENING, Measure.ANGLE, Angle(14), NOM, CARPET_D),
     ("dim.subwoofer-height", "SUBWOOFER height", S5_6_1, SUBWOOFER, Measure.HEIGHT, ft(3, 1), NOM, Blank.NOT_APPLICABLE),
     ("dim.subwoofer-panels-height", "SUBWOOFER vertical panels height", S5_6_1, SUB_PANELS, Measure.HEIGHT, inch(Fraction(67, 8)), NOM, Blank.NOT_APPLICABLE),
-    ("dim.subwoofer-depth", "SUBWOOFER extends from the ALLIANCE WALL", S5_6_1, SUBWOOFER, Measure.HORIZONTAL_DISTANCE, ft(3, Fraction(1, 8)), NOM, own(ALLIANCE_WALL)),
+    # READING (amended, WP4): the SUBWOOFER is "positioned against the ALLIANCE WALL" and "extends 3 ft. ⅛ in. (~92 cm)
+    # from the ALLIANCE WALL" (5.6.1): its own front-to-back size, a DEPTH with no reference.
+    ("dim.subwoofer-depth", "SUBWOOFER extends from the ALLIANCE WALL", S5_6_1, SUBWOOFER, Measure.DEPTH, ft(3, Fraction(1, 8)), NOM, Blank.NOT_APPLICABLE),
     ("dim.driver-station-base-height", "DRIVER STATION base height", S5_6_2, DS_BASE, Measure.HEIGHT, ft(3, Fraction(3, 4)), NOM, Blank.NOT_APPLICABLE),
     ("dim.driver-station-window-height", "DRIVER STATION plastic sheet height", S5_6_2, DS_WINDOW, Measure.HEIGHT, ft(3, 6), NOM, Blank.NOT_APPLICABLE),
     ("dim.shelf-width", "DRIVER STATION shelf width", S5_6_2, DS_SHELF, Measure.WIDTH, ft(5, 9), NOM, Blank.NOT_APPLICABLE),
@@ -727,11 +765,15 @@ _DIMS = (
     ("dim.loop-tape-length", "hook-and-loop strip length", S5_6_2, LOOP_TAPE, Measure.LENGTH, ft(4, 6), NOM, Blank.NOT_APPLICABLE),
     ("dim.loop-tape-width", "hook-and-loop strip width", S5_6_2, LOOP_TAPE, Measure.WIDTH, inch(2), NOM, Blank.NOT_APPLICABLE),
     ("dim.apriltag-width", "AprilTag square size", S5_8, APRILTAGS, Measure.WIDTH, inch(Fraction(65, 8)), NOM, Blank.NOT_APPLICABLE),
-    ("dim.apriltag-panel-width", "polycarbonate panel of AprilTags 1-10", S5_8, APRILTAGS, Measure.WIDTH, inch(Fraction(21, 2)), NOM, Blank.NOT_APPLICABLE),
+    # READING (amended, WP4): the 10½ in. square panel is that of AprilTags 1-10 only (5.8): of the panel FEATURE.
+    ("dim.apriltag-panel-width", "polycarbonate panel of AprilTags 1-10", S5_8, APRIL_PANEL, Measure.WIDTH, inch(Fraction(21, 2)), NOM, Blank.NOT_APPLICABLE),
     ("dim.apriltag-source-bottom", "bottom of a SOURCE AprilTag panel above the carpet", S5_8, APRIL["source"], Measure.BOTTOM_ABOVE, ft(4, Fraction(1, 8)), NOM, CARPET_D),
     ("dim.apriltag-source-offset", "SOURCE AprilTag panel from the vertical center of the SOURCE", S5_8, APRIL["source"], Measure.HORIZONTAL_DISTANCE, ft(1, Fraction(59, 8)), NOM, own(SOURCE_CENTER)),
-    ("dim.apriltag-speaker-bottom", "bottom of a SPEAKER AprilTag panel above the carpet", S5_8, APRIL["speaker"], Measure.BOTTOM_ABOVE, ft(4, Fraction(31, 8)), NOM, CARPET_D),
-    ("dim.apriltag-speaker-offset", "2nd SPEAKER AprilTag panel edge from the vertical center", S5_8, APRIL["speaker"], Measure.HORIZONTAL_DISTANCE, ft(1, 5), NOM, own(SPEAKER_CENTER)),
+    # READING (amended, WP4): "The bottom of each tag's panel is 4 ft. 3⅞ in." (5.8): of the GROUPING of both SPEAKER tags.
+    ("dim.apriltag-speaker-bottom", "bottom of a SPEAKER AprilTag panel above the carpet", S5_8, APRIL_SPEAKER, Measure.BOTTOM_ABOVE, ft(4, Fraction(31, 8)), NOM, CARPET_D),
+    # READING (amended, WP4): "The 2nd tag (IDs 3 and 8) is shifted ... the edge of its panel is 1 ft. 5 in." (5.8): of
+    # the shifted tag only.
+    ("dim.apriltag-speaker-offset", "2nd SPEAKER AprilTag panel edge from the vertical center", S5_8, APRIL["speaker-shifted"], Measure.HORIZONTAL_DISTANCE, ft(1, 5), NOM, own(SPEAKER_CENTER)),
     ("dim.apriltag-amp-bottom", "AMP AprilTag panel above the carpet", S5_8, APRIL["amp"], Measure.BOTTOM_ABOVE, ft(4, Fraction(1, 8)), NOM, CARPET_D),
     ("dim.apriltag-stage-bottom", "STAGE AprilTag plate above the carpet", S5_8, APRIL["stage"], Measure.BOTTOM_ABOVE, ft(3, Fraction(23, 2)), NOM, CARPET_D),
     ("dim.spike-mark-center-spacing", "spacing of CENTER LINE SPIKE MARKS", FIG6_2, SPIKE_CENTER, Measure.SPACING, ft(5, 6), NOM, Blank.NOT_APPLICABLE),
@@ -1463,11 +1505,13 @@ S("st.g303-2", "G303", qt("G303", "If a ROBOT is BYPASSED prior to the start of 
   "MUST_NOT", DRIVE_TEAM, "remove", scope="OUT_EVENT")
 S("st.g303-3", "G303", qt("G303", "If a ROBOT not compliant with part B participates, its ALLIANCE receives a RED CARD. If a ROBOT not compliant with part C participates, its team receives a RED CARD."),
   "IS", ROBOT, "red card", scope="OUT_EVENT")
+# READING (amended, WP4): the zone "in front of that STARTING LINE" (G401) has tape NOT_STATED: no passage says
+# whether the STARTING LINE's own tape is in front of it.
 STAGED_BEHIND = ach("ach.staged-behind-starting-line", "DRIVE TEAM member staged behind a STARTING LINE", (S6_3_1, G401),
                     Actor.PERSON, obs(decided_at=Instant(0), conditions=(
                         inzone(DRIVE_TEAM, ZoneTest.NOT_IN, (own(zone("zone.front-of-starting-line",
                                                                       "in front of the STARTING LINE", (S6_3_1, G401),
-                                                                      tape=Tape.EXCLUDED, term=Blank.NOT_STATED)),)),)))
+                                                                      tape=Blank.NOT_STATED, term=Blank.NOT_STATED)),)),)))
 FRONT_OF_START_LINE = [z for z in [STAGED_BEHIND.test.conditions[0].zones[0].of]][0]
 REQ_6_3_1 = req("req.6.3.1-starting-line", "SOURCE AREA HUMAN PLAYERS and ALLIANCE AREA DRIVE TEAM members behind the STARTING LINE",
                 (S6_3_1,), DRIVE_TEAM, Must.MUST, demands=(inzone(DRIVE_TEAM, ZoneTest.NOT_IN, (own(FRONT_OF_START_LINE),)),),
@@ -1580,16 +1624,26 @@ NOTE_LEFT = ach("ach.note-left-field", "NOTE left the FIELD", (G407, S6_8), Acto
 RT_SPEAKER = Route(id="route.note-through-speaker", label="NOTE leaves the FIELD through a SPEAKER", sources=(G407,),
                    pieces=(NOTE,), from_place=FIELD_VOLUME, to_place=OUTSIDE, through=(anyc(SPEAKER),), moved_by=ROBOT,
                    during=MATCH, takes=Blank.NOT_STATED)
-RT_AMP = Route(id="route.note-through-amp", label="NOTE leaves the FIELD through an AMP", sources=(G407,), pieces=(NOTE,),
-               from_place=FIELD_VOLUME, to_place=OUTSIDE, through=(anyc(AMP),), moved_by=ROBOT, during=MATCH,
-               takes=Blank.NOT_STATED)
+# READING (amended, WP4): "An AMP is a structure used by ROBOTS to pass NOTES to the ALLIANCE AREA" (5.3); the ALLIANCE
+# AREA is "formed by ... the AMP wall" (5.2): a NOTE through an AMP arrives in the ALLIANCE AREA of that AMP's
+# alliance. G407 lets a ROBOT eject a NOTE "through a SPEAKER or AMP", either alliance's: two routes, one through the
+# moving ROBOT's own AMP to its own ALLIANCE AREA, one through the opponent's AMP to the opponent's ALLIANCE AREA.
+RT_AMP = Route(id="route.note-through-amp", label="NOTE passes through an AMP to the ALLIANCE AREA", sources=(G407, S5_3),
+               pieces=(NOTE,), from_place=FIELD_VOLUME, to_place=own(ALLIANCE_AREA), through=(own(AMP),), moved_by=ROBOT,
+               during=MATCH, takes=Blank.NOT_STATED)
+# READING (amended, WP4): new row, the opponent's half of 5.3 and G407 (see the reading above).
+RT_AMP_OPP = Route(id="route.note-through-opponent-amp", label="NOTE passes through an AMP to the ALLIANCE AREA",
+                   sources=(G407, S5_3), pieces=(NOTE,), from_place=FIELD_VOLUME, to_place=opp(ALLIANCE_AREA),
+                   through=(opp(AMP),), moved_by=ROBOT, during=MATCH, takes=Blank.NOT_STATED)
+# READING (amended, WP4): G407's exception "other than through a SPEAKER or AMP" excludes both AMP routes.
 REQ_G407 = req("req.g407", "keep NOTES in bounds", (G407, S6_8), ROBOT, Must.MUST_NOT,
-               demands=(Causes(change=NOTE_LEFT, within=(), prevents=False),), excludes=(RT_SPEAKER, RT_AMP), when=MATCH,
+               demands=(Causes(change=NOTE_LEFT, within=(), prevents=False),), excludes=(RT_SPEAKER, RT_AMP, RT_AMP_OPP),
+               when=MATCH,
                allowance=(Allowance.UNINTENDED,), consequences=(tier(give(PEN_TECH, Times.PER_ITEM)),))
 S("st.g407-1", "G407", qt("G407", "A ROBOT may not intentionally eject a NOTE from the FIELD (either directly or by bouncing off a FIELD element or other ROBOT) other than through a SPEAKER or AMP."),
   "MUST_NOT", ROBOT, "eject", demand=["EFFECT"], exceptions=[("LEFT_OUT", "through a SPEAKER or AMP"), ("EXCUSED", "intentionally")],
   consequence=("STATED", "Violation: TECH FOUL per NOTE"), when=[p.id for p in MATCH],
-  rows=[REQ_G407, NOTE_LEFT, OUTSIDE, RT_SPEAKER, RT_AMP])
+  rows=[REQ_G407, NOTE_LEFT, OUTSIDE, RT_SPEAKER, RT_AMP, RT_AMP_OPP])
 S("st.6.8-4", "6.8", "Except via the SPEAKERS or AMPS, ROBOTS may not deliberately cause NOTES to leave the FIELD (see G407).",
   "MUST_NOT", ROBOT, "cause", demand=["EFFECT"], consequence=("ELSEWHERE", "G407"), when=[p.id for p in MATCH],
   rows=[REQ_G407, NOTE_LEFT])
@@ -2010,8 +2064,10 @@ S("st.g424-2", "G424", qt("G424", "Violation: 2 TECH FOULS plus the opponent ALL
 # MATCHES (levels QUAL), so in Playoffs the Deem gives nothing; regardless False (G408's Cancel, if any, applies).
 
 # --- 7.4.5 Human
+# READING (amended, WP4): "in front of their COACH LINE" (G425-D) and "a HUMAN PLAYER in front of the COACH LINE"
+# (G430): no passage says whether the COACH LINE's own tape is in front of it: tape NOT_STATED.
 FRONT_OF_COACH_LINE = zone("zone.front-of-coach-line", "in front of the COACH LINE", (G425, G430), part_of=(ALLIANCE_AREA,),
-                           tape=Tape.EXCLUDED, term=Blank.NOT_STATED)
+                           tape=Blank.NOT_STATED, term=Blank.NOT_STATED)
 TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD for TECHNICIANS", (G425,), SH,
                  tape=Blank.NOT_STATED, term=Blank.NOT_STATED)
 STARTED_AA = ach("ach.started-in-alliance-area", "started the MATCH in the ALLIANCE AREA", (G425,), Actor.PERSON,
