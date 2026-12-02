@@ -40,7 +40,9 @@ a rule number cannot tell them apart.
 - A part, a space or a region the manual names only in ordinary words ("the top opening of the goal", "the space
   above the bar", "the vertical projection of the perimeter") is Blank.NOT_STATED. So is each copy or position
   you wrote as a row of its own when the manual's term names them all; the GROUPING of them, if there is one,
-  carries the term.
+  carries the term. The answers name such a row through that group, with its place among the group's `members`
+  ("member 2 of 3"), so list the members in the order the manual lists or numbers them; a copy the manual itself
+  names apart in capitals ("WING SPIKE MARKS") takes that name instead.
 - One row of a type owns a term (`check` term). A Zone and a Thing may share one when the term names a place as
   well as the thing that marks or bounds it (the field as "a carpeted area"; a line robots must overlap).
 - An Award takes its scoring table row's own cell: the first cell of that row that is not merged over other
