@@ -7,7 +7,7 @@ from .base import Checked, Fact, Named, Source, record
 from .quantities import Count, Duration, Instant, Length
 from .typecheck import FieldError
 from .vocab import Belonging, Blank, Control, Firmness, PeriodKind, Shape, Side, Stage, Tape, ThingKind, Unbounded, ZoneForm
-from .vocab_select import PartRole
+from .vocab_select import EventLevel, PartRole
 
 
 @record
@@ -51,12 +51,18 @@ class Period(Fact):
 
 
 @record
-class EventKind(Named):
+class EventKind(Fact):
     """A kind of event that the sources give their own values or rules for: by its level ('district
     championship', 'the championship') or by where it is held ('events held in country Z'). Write one for each
     kind the sources name, and one for a rest they set apart without naming it ('events held elsewhere'),
     citing the source that sets it apart. Rows that hold only at some kinds of event list them in `events`; a
     match log names the kinds of event the match is played at (one for each way the sources sort events)."""
+    level: EventLevel | Blank = field(
+        doc="Its level in the competition program (`explain EventLevel`), read from the sources' name for it "
+            "('District Championship events': DISTRICT_CHAMPIONSHIP); the answers name a kind of event by it, "
+            "never by its label. Two kinds of one season never share a level. Blank.NOT_APPLICABLE for a kind the "
+            "sources sort by something other than level (events held in one country, or elsewhere): the answers "
+            "cannot name it, so `check` asks a level of every kind they name.")
 
 
 def at_events(row_events: tuple, match_events: tuple) -> bool:

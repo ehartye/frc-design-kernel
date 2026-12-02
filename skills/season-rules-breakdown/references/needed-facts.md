@@ -34,7 +34,7 @@ points here from Passes 3 to 6.
 `term` is the name the manual prints for a row (`explain Thing.term`), so two authors' rows can be matched where
 a rule number cannot tell them apart.
 
-- A Thing, Zone, Piece, EventKind or GROUPING whose row IS what a defined term names takes that term, copied as
+- A Thing, Zone, Piece or GROUPING whose row IS what a defined term names takes that term, copied as
   the glossary prints it (singular or plural as printed, not as your label has it), or as the section that defines
   it in capitals prints it.
 - **Only a defined term is a term.** A defined term is one the glossary defines, or one a section defines in
@@ -44,7 +44,7 @@ a rule number cannot tell them apart.
   - a capitalised run of defined words that no line defines, however often it is printed: "NORTH LOADING BAYS" is
     NORTH plus LOADING BAYS, "L3 RAIL" a level's short name plus RAIL. A sentence that only uses the run ("pieces
     are staged on NORTH LOADING BAYS", "the top of the L3 RAIL is 4 ft. high") does not define it;
-  - a mixed-case name: a product name, a heading, a figure caption, a named kind of event ("Regional Final").
+  - a mixed-case name: a product name, a heading, a figure caption.
   A reading line at the row names the defined words it joins, or says it is mixed case, and gives the line.
 - A part, a space or a region the manual names only in ordinary words ("the top opening of the goal", "the space
   above the bar", "the vertical projection of the perimeter") is Blank.NOT_STATED. So is each copy or position
@@ -71,6 +71,15 @@ a rule number cannot tell them apart.
   Awards.
 - Write the rule you used in one reading line near the Document row, and a reading line at each row where you
   chose (a Zone sharing a Thing's term, a level name printed only in a table).
+
+## Kinds of event (Pass 5)
+
+An EventKind has no term: the answers name it by its `level` (`explain EventLevel`), a word the same in every
+season. Read it from the words the manual sets the kind apart with (a table's column or footnote, "for District
+Championship events"), and quote them in a reading line. A rest the manual sets apart from named levels ("events
+other than the championships") takes the level that is left, citing the line that lists the season's levels. A
+kind sorted by where events are held ("events held in country Z") is Blank.NOT_APPLICABLE; the answers cannot
+name it, so `check` reports one they do name. Two kinds never share a level.
 
 ## Part roles (Pass 5)
 

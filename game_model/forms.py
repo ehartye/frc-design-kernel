@@ -4,7 +4,7 @@
 from collections import defaultdict
 
 from .base import Named
-from .field import Thing
+from .field import EventKind, Thing
 from .answers import untermed
 from .needed import (ANSWERS_TERM, FIELD_NEEDS, NEEDS, NotStated, answering, lacking, not_stated, plays,
                      read_whole, selects)
@@ -25,7 +25,8 @@ CHECKS = {
               "needed selector that the season does not state. The starting configuration is Stage.MATCH_START: a "
               "Limit at INSPECTION does not state a starting size.",
     "term": "No two rows of one type share a term (the manual's name), compared without case or spacing; two awards "
-            "of one term differ in their credit periods (`during`).",
+            "of one term differ in their credit periods (`during`). No two kinds of event share a level word "
+            "(EventKind.level), which names them.",
     "one-form": "Each fact the seasons wrote two ways has one form: the field's long size is a DEPTH (Measure.DEPTH), "
                 "never a LENGTH; the robot's height is a HEIGHT, never a TOP_ABOVE from the flat floor; each part "
                 "role is played by one Thing.",
@@ -47,7 +48,13 @@ def needed(s: Season) -> list[Problem]:
     out += [Problem("needed", where, message) for where, message in lacking(s)]
     covered = {id(r) for row_type, name, which, _ in FIELD_NEEDS if name == "term" for r in s.of_type(row_type)
                if which(r, s)}
-    more = [r.id for r in untermed(s) if id(r) not in covered]
+    named = untermed(s)
+    unlevelled = [r.id for r in named if isinstance(r, EventKind)]
+    if unlevelled:
+        out.append(Problem("needed", "EventKind.level", f"{', '.join(unlevelled)}: a kind of event the answers name "
+                           f"has no level word (EventKind.level, `explain EventLevel`); the answers name a kind of "
+                           f"event by it"))
+    more = [r.id for r in named if id(r) not in covered and not isinstance(r, EventKind)]
     if more:
         out.append(Problem("needed", "term", f"{len(more)} named by the answers but not entered ({ANSWERS_TERM}): "
                            + ", ".join(more[:8]) + (" ..." if len(more) > 8 else "")))
@@ -86,6 +93,11 @@ def terms(s: Season) -> list[Problem]:
             out.append(Problem("term", row.id, f"{type(row).__name__} term {row.term!r} is also {seen[key]}'s; two "
                                                f"rows of one type never share the manual's name"))
         seen.setdefault(key, row.id)
+    levels: dict[object, str] = {}
+    for row in s.of_type(EventKind):
+        if not isinstance(row.level, Blank) and levels.setdefault(row.level, row.id) != row.id:
+            out.append(Problem("term", row.id, f"EventKind level {row.level.name} is also {levels[row.level]}'s; "
+                                               f"two kinds of event never share a level, which names them"))
     return out
 
 

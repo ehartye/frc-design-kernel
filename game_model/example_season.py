@@ -229,9 +229,11 @@ PERCH_CAP = Cap(id="cap.perch", label="at most 2 robots", sources=(X105,), over=
 # A count over some periods counts that period's Award ("3 in Opening": BIN_OPEN).
 # A value the sources give per kind of event: an EventKind row, and `events` where the value differs. Of the
 # other thresholds that apply, the last listed is used, so the general ones come first.
-CHAMPS = EventKind(id="event.championship", label="championship events", term="championship", sources=(X106,))
-OTHER_EVENTS = EventKind(id="event.other", label="events other than championships", term=Blank.NOT_STATED,
-                         sources=(X106,))
+# Each kind names its level (`explain EventLevel`), the answers' name for it.
+CHAMPS = EventKind(id="event.championship", label="championship events", sources=(X106,),
+                   level=EventLevel.FIRST_CHAMPIONSHIP)
+OTHER_EVENTS = EventKind(id="event.other", label="events other than championships", sources=(X106,),
+                         level=EventLevel.REGIONAL_OR_DISTRICT_EVENT)
 EARLY = Achievement(id="ach.early-start", label="early start", term="early start", sources=(X106,), actor=Actor.ALLIANCE,
                     test=CountAtLeast(counts=(BIN_OPEN,), at_least=Count(3), instead=(), whose=Whose.OWN))
 FULL = Achievement(id="ach.full-bin", label="full bin", term="full bin", sources=(X106,), actor=Actor.ALLIANCE,

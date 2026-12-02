@@ -217,19 +217,21 @@ WHOLE = (P_AUTO, P_DELAY, P_TELEOP)
 PLAY = (P_AUTO, P_TELEOP)
 
 # Kinds of event (Table 6-5 columns; 6.3.4; robot rules for events held in China).
-# READING (amended, B1): terms of the kinds of event: NOT_STATED. "District Championship" and "FIRST Championship"
-# are mixed-case names in headings ('## 11.2 District Championship Eligibility', l.4512; '# 13 FIRST Championship
-# Tournament (C)', l.4799) and Table 6-5's columns (l.1420), not defined terms: the glossary (15) has no entry for
-# either and no line defines them in capitals. A general level printed as two kinds together, and a rest set apart
-# without a name (other events; events held outside a country), have no one name either.
-EV_REG = EventKind(id="event.regional-district", term=Blank.NOT_STATED, label="Regional/ District Events", sources=(TAB["Table 6-5"],))
-EV_DCMP = EventKind(id="event.district-championship", term=Blank.NOT_STATED, label="District Championships",
-                    sources=(TAB["Table 6-5"], SEC["6.3.4"]))
-EV_CMP = EventKind(id="event.first-championship", term=Blank.NOT_STATED, label="FIRST Championship", sources=(TAB["Table 6-5"], SEC["6.3.4"]))
-EV_CHINA = EventKind(id="event.china", term=Blank.NOT_STATED, label="events held in China", sources=(SRC["R702"], SRC["R616"], SRC["R703"]))
+# READING (amended, B1): each kind of event by its level (EventKind.level), from Table 6-5's columns "BONUS RP Type |
+# Regional/ District Events | District Championships | FIRST Championship" (l.1420, p. 48): REGIONAL_OR_DISTRICT_EVENT,
+# DISTRICT_CHAMPIONSHIP, FIRST_CHAMPIONSHIP. The kinds by where they are held (R702) have no level: NOT_APPLICABLE.
+# (No kind has a term: the names are mixed case, l.4512, l.4799.)
+EV_REG = EventKind(id="event.regional-district", label="Regional/ District Events", sources=(TAB["Table 6-5"],),
+                   level=EventLevel.REGIONAL_OR_DISTRICT_EVENT)
+EV_DCMP = EventKind(id="event.district-championship", label="District Championships",
+                    sources=(TAB["Table 6-5"], SEC["6.3.4"]), level=EventLevel.DISTRICT_CHAMPIONSHIP)
+EV_CMP = EventKind(id="event.first-championship", label="FIRST Championship", sources=(TAB["Table 6-5"], SEC["6.3.4"]),
+                   level=EventLevel.FIRST_CHAMPIONSHIP)
+EV_CHINA = EventKind(id="event.china", label="events held in China", sources=(SRC["R702"], SRC["R616"], SRC["R703"]),
+                     level=Blank.NOT_APPLICABLE)
 # READING: R702 names a radio for every event except those held in China; the general rule has no kind of its own,
 # so the rest is event.other ("events not held in China"). A match log names one kind of each pair it belongs to.
-EV_OTHER = EventKind(id="event.other", term=Blank.NOT_STATED, label="events not held in China", sources=(SRC["R702"],))
+EV_OTHER = EventKind(id="event.other", label="events not held in China", sources=(SRC["R702"],), level=Blank.NOT_APPLICABLE)
 
 # Penalties (Table 6-6, glossary).
 # READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,

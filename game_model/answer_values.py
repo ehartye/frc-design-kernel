@@ -10,13 +10,13 @@ from dataclasses import fields
 from datetime import date
 
 from .base import Band, Checked, Named, Record
-from .field import Period, Thing
+from .field import EventKind, Period, Thing
 from .needed import plays
 from .quantities import Quantity
 from .scoring import Copy, ThisState
 from .serial import encode
 from .vocab import Blank, ThingKind, Unbounded, Word
-from .vocab_select import PartRole
+from .vocab_select import EventLevel, PartRole
 
 BLANKS = {
     Blank.NOT_STATED: ("not_stated", "the sources state none"),
@@ -26,7 +26,8 @@ BLANKS = {
 the needed ones). NOT_APPLICABLE is null: there is nothing to state."""
 UNBOUNDED = {"unbounded": True}
 UNTERMED: ContextVar[list | None] = ContextVar("untermed", default=None)
-"""While answers.untermed() builds a document: the rows it names whose term is not entered."""
+"""While answers.untermed() builds a document: the rows it names without the name it needs, a term not entered or a
+kind of event with no level word."""
 GROUPED: ContextVar[dict[int, dict]] = ContextVar("grouped", default={})
 """While a document is built (`naming`): each unnamed row's group entry, by the row's identity."""
 
@@ -117,7 +118,7 @@ def roles(row: Thing) -> list[str]:
 def ref(row: object) -> object:
     """A row as other answers name it: a Thing by term and roles (a FEATURE also by what it is part of and how many
     there are, a whole less some parts by what it leaves out), a period by kind and times, a Copy with its side,
-    anything else (a kind of event, a penalty too) by term."""
+    a kind of event by its level, anything else (a penalty too) by term."""
     if isinstance(row, Copy):
         return {**ref(row.of), "side": row.side.name}
     if isinstance(row, ThisState):
@@ -132,11 +133,23 @@ def ref(row: object) -> object:
         if row.leaves_out:
             out["leaves_out"] = ordered(ref(x) for x in row.leaves_out)
         return out
-    if isinstance(row, Named):  # a zone, piece, achievement, award, kind of event or penalty
+    if isinstance(row, EventKind):
+        return level(row)
+    if isinstance(row, Named):  # a zone, piece, achievement, award or penalty
         return named(row)
     if isinstance(row, Record):  # a row the manual never names (a Dimension a grace follows): by its type
         return {"type": type(row).__name__}
     return value(row)
+
+
+def level(row: EventKind) -> dict:
+    """A kind of event by its level word (`explain EventLevel`); one with none is noted for `check`."""
+    if isinstance(row.level, EventLevel):
+        return {"level": row.level.name}
+    seen = UNTERMED.get()
+    if seen is not None:
+        seen.append(row)
+    return {"level": blank(row.level, "the sources sort this kind by something other than level")}
 
 
 def period(p: Period) -> dict:

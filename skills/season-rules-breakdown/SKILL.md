@@ -429,7 +429,7 @@ Two careful readers still differ unless they share conventions. Use these exactl
 - **Python names** in the season file never reuse a package word (`RED`, `BLUE`, `Count`, `Side`): prefix them
   (`PEN_RED`, `ZONE_START`). A comment holds a reading, never a meaning a field could hold.
 - **Owners** come from the Pass 2 ledger, decided once.
-- **Terms, roles, crediting, one form per fact**: as `references/needed-facts.md` says.
+- **Terms, event levels, roles, crediting, one form per fact**: as `references/needed-facts.md` says.
 - **Kinds of event**: one EventKind per kind the manual names (`event.<short>`), plus `event.other` for the
   rest only when the general value has no kind of its own (`patterns kind of event`; a log at an ordinary event
   names it, as a log naming no kind gets no number for such a value). A threshold's `at_least` is the value the manual

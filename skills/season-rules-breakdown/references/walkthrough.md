@@ -118,7 +118,8 @@ Every row of the rules in 9.2 has when=(Stage.ALWAYS,) and cites the section's S
 > **X106** 10 crates earn 1 ranking point; 8 are enough if 3 went in during Opening. At championship events
 > these numbers are 12 and 10.
 
-Ledger first: one EventKind, `event.championship`, and (since logs must name a kind) `event.other` for the
+Ledger first: one EventKind, `event.championship` (level FIRST_CHAMPIONSHIP), and (since logs must name a kind)
+`event.other` (the level left, REGIONAL_OR_DISTRICT_EVENT) for the
 rest. Then one threshold: `at_least` 10 (the value given first), `instead` in the manual's order: 8 if the early
 start; 12 at championships; 10 at championships if the early start (the combined case last, since the last
 entry that applies wins). Check: `score` the same log at each kind of event, and with none named.

@@ -33,7 +33,8 @@ Limit(basis, per, only, or_meets: Bound(only: members)...), Requirement(among: k
 Copy(row, OWN|OPPONENT|ANY|SAME_COPY) .. whose copy, at every reference to a row that has one per owner, or
   to a SHARED piece's state whose definition names sides (read from the other side); a piece state's robot bare = that robot
 Exclusive (costliest) ; CostOnRules(rules or all -> Tiers) ; Gap -> rows ; Dispute -> one field (+ other reading)
-Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty, EventKind ; NotStated(role, measure, stage, reason)
+Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty ; EventKind.level (EventLevel) ;
+  NotStated(role, measure, stage, reason)
   answers a needed selector (needed.py: NEEDS, FIELD_NEEDS) ; Award.credit_event ; Cap.each_copy_of -> Happened.copy
 ```
 
@@ -205,7 +206,8 @@ never reads rows. Its form:
   row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
 - **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of` and `copies`, a whole less some parts
   `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
-  `{"kind", "start", "end"}`, a kind of event or a penalty `{"term"}`. A condition is `{its kind: its fields}`
+  `{"kind", "start", "end"}`, a kind of event `{"level"}` (its EventLevel word: the manuals print its name in mixed
+  case, so it has no term), a penalty `{"term"}`. A condition is `{its kind: its fields}`
   with rows so named. Lists are in content order, so the order rows were written in never shows.
 - **An unnamed copy is named through its group:** where the manual prints one name for several rows (two copies
   it calls only by the group's name), each row's term stays NOT_STATED and, wherever it is an entry or a reference,
@@ -214,6 +216,11 @@ never reads rows. Its form:
   (`answer_values.groups`). The place is given only when the group has `ordered_by` (the manual lists its members
   in that order, so a reader of the manual alone can number them); otherwise the entry is `{"term", "of"}`. A row
   with a term of its own, or in no named group, has no `"group"`.
+- **A list names each row once, by the row, not by its answer** (`answer_places.once`): targets, pieces and
+  penalties keep one entry per row, so two rows the answers write alike (the members of an unordered group, two
+  unnamed places) are two identical entries, and the list's length says how many there are; one row reached twice
+  is one entry. A threshold's counted entries are the exception, by content: an award paid in two periods is two
+  rows and one count.
 - **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
   `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
 - **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about, or that rests on

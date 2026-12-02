@@ -1117,13 +1117,16 @@ A_TRAP = award("award.note-in-trap", "NOTE in TRAP (max. 1/TRAP)", NOTE_IN_TRAP,
 # 5.5 "Each of the 3 wider walls have an opening ... which leads to a TRAP"), for each alliance; a log names the TRAP.
 TRAP_CAP = Cap(id="cap.note-in-trap-each-trap", label="NOTE in TRAP: max. 1 per TRAP", sources=(T6_2,), over=(A_TRAP,),
                per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=TRAP)
-# READING (amended, B1): terms of the kinds of event: NOT_STATED. "District Championship" and "FIRST Championship"
-# are mixed-case names in headings ('## 11.2 District Championship Eligibility', l.4238; '# 12 FIRST Championship
-# Tournament', l.4376), not defined terms: the glossary (14) has no entry for either and no line defines them in
-# capitals. A general level printed as two kinds together has no one name either: NOT_STATED.
-EV_RD = EventKind(id="event.regional-district", term=Blank.NOT_STATED, label="Regional & District level events", sources=(T6_2,))
-EV_DCMP = EventKind(id="event.district-championship", term=Blank.NOT_STATED, label="District Championship events", sources=(T6_2, S6_5_6))
-EV_CMP = EventKind(id="event.first-championship", term=Blank.NOT_STATED, label="FIRST Championship", sources=(T6_2, S6_5_6))
+# READING (amended, B1): each kind of event by its level (EventKind.level), from Table 6-2's MELODY row: "18 (15 if
+# Coopertition Bonus) AMP & SPEAKER NOTES* for Regional & District level events or ... 21 ... for District
+# Championship events, or ... 25 ... for the FIRST Championship" (l.1273, p. 49): REGIONAL_OR_DISTRICT_EVENT,
+# DISTRICT_CHAMPIONSHIP, FIRST_CHAMPIONSHIP. (They have no term: the names are mixed case, l.4238, l.4376.)
+EV_RD = EventKind(id="event.regional-district", label="Regional & District level events", sources=(T6_2,),
+                  level=EventLevel.REGIONAL_OR_DISTRICT_EVENT)
+EV_DCMP = EventKind(id="event.district-championship", label="District Championship events", sources=(T6_2, S6_5_6),
+                    level=EventLevel.DISTRICT_CHAMPIONSHIP)
+EV_CMP = EventKind(id="event.first-championship", label="FIRST Championship", sources=(T6_2, S6_5_6),
+                   level=EventLevel.FIRST_CHAMPIONSHIP)
 COOP = ach("ach.coopertition-bonus", "Coopertition Bonus", (S6_5_5, T6_2), Actor.ALLIANCE,
            CountAtLeast(counts=(COOP_PRESS,), at_least=Count(1), whose=Whose.EACH_ALLIANCE), term="Coopertition Bonus")
 A_COOP = award("award.coopertition-bonus", "Coopertition Bonus", COOP, OtherCredit(1), (), STAGE_CHECK, QUAL,

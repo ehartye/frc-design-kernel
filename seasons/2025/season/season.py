@@ -264,17 +264,22 @@ S("st.6.2-1", "6.2", "A DRIVE TEAM is a set of up to 5 people from the same FIRS
 T62, T62T = table_source("Table 6-2")
 S66 = section("6.6", 50, "Unless otherwise noted, all violations are assigned for each instance of a rule violation. A description of the penalties are listed in Table 6-3. All rules throughout the Game Rules section are called as perceived by a REFEREE.")
 T63, T63T = table_source("Table 6-3")
-# READING (amended, B1): terms of the kinds of event: NOT_STATED. "District Championship" and "FIRST Championship"
-# are mixed-case names in headings ('## 11.2 District Championship Eligibility', l.4453; '# 13 FIRST Championship
-# Tournament (C)', l.4742), not defined terms: the glossary (15) has no entry for either and no line defines them in
-# capitals. A rest set apart without a name (other events; events held outside a country) has none either.
-DCMP = EventKind(id="event.dcmp", term=Blank.NOT_STATED, label="District Championship events", sources=(T62,))
-CMP = EventKind(id="event.cmp", term=Blank.NOT_STATED, label="FIRST Championship events", sources=(T62,))
-OTHER_LEVEL = EventKind(id="event.other", term=Blank.NOT_STATED, label="events other than District Championships and FIRST Championship",
-                        sources=(T62,))
-CHINA = EventKind(id="event.china", term=Blank.NOT_STATED, label="events held in China and Chinese Taipei", sources=(R("R702"),))
-NOT_CHINA = EventKind(id="event.outside-china", term=Blank.NOT_STATED, label="events held outside China and Chinese Taipei",
-                      sources=(R("R702"),))
+# READING (amended, B1): each kind of event by its level (EventKind.level). Table 6-2: "*For District Championship
+# and/or FIRST Championship events, the CORAL or BARGE RP requirement may increase." (l.1381, p. 50):
+# DISTRICT_CHAMPIONSHIP, FIRST_CHAMPIONSHIP. The rest of the events are the season's other level: "teams will
+# participate in 69 Regional Competitions, 103 District Competitions, and 12 District Championships. In addition,
+# approximately 600 teams will qualify to attend the FIRST Championship" (l.321, p. 6): REGIONAL_OR_DISTRICT_EVENT.
+# The kinds by where they are held (R702) have no level: NOT_APPLICABLE. (No kind has a term: the names are mixed
+# case, l.4453, l.4742.)
+DCMP = EventKind(id="event.dcmp", label="District Championship events", sources=(T62,),
+                 level=EventLevel.DISTRICT_CHAMPIONSHIP)
+CMP = EventKind(id="event.cmp", label="FIRST Championship events", sources=(T62,), level=EventLevel.FIRST_CHAMPIONSHIP)
+OTHER_LEVEL = EventKind(id="event.other", label="events other than District Championships and FIRST Championship",
+                        sources=(T62,), level=EventLevel.REGIONAL_OR_DISTRICT_EVENT)
+CHINA = EventKind(id="event.china", label="events held in China and Chinese Taipei", sources=(R("R702"),),
+                  level=Blank.NOT_APPLICABLE)
+NOT_CHINA = EventKind(id="event.outside-china", label="events held outside China and Chinese Taipei",
+                      sources=(R("R702"),), level=Blank.NOT_APPLICABLE)
 CHAMPS = (DCMP, CMP)
 
 # READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,

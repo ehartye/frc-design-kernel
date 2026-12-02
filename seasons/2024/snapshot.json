@@ -5426,9 +5426,9 @@
      "ref": "src.table-6-2"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+   "level": {
+    "word": "EventLevel",
+    "name": "REGIONAL_OR_DISTRICT_EVENT"
    }
   },
   {
@@ -5443,9 +5443,9 @@
      "ref": "src.6.5.6"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+   "level": {
+    "word": "EventLevel",
+    "name": "DISTRICT_CHAMPIONSHIP"
    }
   },
   {
@@ -5460,9 +5460,9 @@
      "ref": "src.6.5.6"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+   "level": {
+    "word": "EventLevel",
+    "name": "FIRST_CHAMPIONSHIP"
    }
   },
   {

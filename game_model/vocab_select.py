@@ -1,4 +1,5 @@
-"""Closed word lists that answers select by: the part a Thing plays, and the event that credits a scoring."""
+"""Closed word lists that answers select by: the part a Thing plays, the event that credits a scoring, and the
+level of an event."""
 
 from .vocab import Word
 
@@ -34,3 +35,18 @@ class CreditEvent(Word):
                "restored if it is reached again); a state counted at any moment of its period is never undone.")
     CHECKED = ("A state credited to the period whose check finds it: assessed at a moment after the period ends "
                "('at the end of the match, or once every robot has come to rest'), whenever it was reached.")
+
+
+class EventLevel(Word):
+    """The level of an event in the competition program, the same words in every season, so the answers name a
+    kind of event (EventKind.level) without the author's label or a name the manual prints in mixed case. Settled
+    from the manuals read so far, which give values per level: the events a team plays first, the championship of
+    a district, and the championship every route leads to."""
+    REGIONAL_OR_DISTRICT_EVENT = ("A first-level event a team enters during the season: a regional event or a "
+                                  "district event, which the manuals print together ('Regional & District level "
+                                  "events'), and the rest of the events when the sources set the two championships "
+                                  "apart ('events other than the championships').")
+    DISTRICT_CHAMPIONSHIP = ("The championship that ends a district's season, which district teams reach by points "
+                             "earned at their district events.")
+    FIRST_CHAMPIONSHIP = ("The program's own championship at the end of the season, which teams qualify for from "
+                          "every other level.")
