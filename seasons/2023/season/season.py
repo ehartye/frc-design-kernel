@@ -1643,7 +1643,8 @@ S("st.mobility-1", "MOBILITY", gquote("MOBILITY"), "IS", "ach.mobility", "award 
   conditions=[("PLACE", "BUMPERS have completely left its COMMUNITY")], rows=["ach.mobility"])
 
 # ---- CHARGE STATION: LEVEL, DOCKED, ENGAGED (6.4.2), PARK
-CS_LEVEL = state("ach.charge-station-level", "LEVEL", (S5_4, gloss("LEVEL")), Actor.ELEMENT, involves=(CHARGE_STATION,))
+CS_LEVEL = state("ach.charge-station-level", "LEVEL", (S5_4, gloss("LEVEL")), Actor.ELEMENT, involves=(CHARGE_STATION,),
+                 term="LEVEL")
 KEPT.append(dim("dim.charge-station-level", "within approximately 2 1/2 deg of parallel to FIELD carpet",
                 (S5_4, gloss("LEVEL")), CS_LEVEL, Measure.ANGLE,
                 band(Angle(Fraction(5, 2)), most=Angle(Fraction(5, 2)), exact=Exactness.APPROXIMATE), CARPET))

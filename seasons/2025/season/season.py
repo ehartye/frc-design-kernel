@@ -930,8 +930,10 @@ S("st.6.5.1-8", "6.5.1", "Figure 6-5 includes examples of CORAL on the REEF at t
 # -- 6.5.2 robots
 LEAVE = state("ach.leave", "LEAVE", (S652, T62), Actor.ROBOT,
               conditions=(inzone(A, BUMPERS, ZoneTest.NOT_IN, own(START_LINE)),), term="LEAVE")
+# READING (amended, WP4): the manual names the settings only in ordinary words ("shallow CAGE", "deep CAGE"): term
+# not stated.
 CAGE_SHALLOW, CAGE_DEEP = (state(f"ach.cage-{n}", f"CAGE set {n}", (S635, S541), Actor.ELEMENT, involves=(CAGE,),
-                                 decided_at=Instant(0)) for n in ("shallow", "deep"))
+                                 decided_at=Instant(0), term=Blank.NOT_STATED) for n in ("shallow", "deep"))
 CAGE_DIMS = (dim("dim.cage-shallow-bottom", "bottom of a shallow CAGE", (S541,), CAGE_SHALLOW, Measure.BOTTOM_ABOVE,
                  nominal=ft(2, Fraction(49, 8)), reference=Datum.FIELD_CARPET),
              dim("dim.cage-deep-bottom", "bottom of a deep CAGE", (S541,), CAGE_DEEP, Measure.BOTTOM_ABOVE,
