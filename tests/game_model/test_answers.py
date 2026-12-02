@@ -484,5 +484,27 @@ class SeasonNeutral(unittest.TestCase):
             sys.path.remove(str(ROOT / "skills" / "season-rules-breakdown" / "references"))
 
 
+def grouped(s: Season, gid: str, term: str, *members) -> Thing:
+    """A named GROUPING of the given rows, written for the field-things tests."""
+    return Thing(id=gid, label=term, term=term, sources=s.get("thing.field").sources, kind=ThingKind.GROUPING,
+                 belongs=Belonging.SHARED, copies=Blank.NOT_APPLICABLE, part_of=(), members=members)
+
+
+class FieldThingGroups(unittest.TestCase):
+    def test_a_group_of_field_things_and_pieces_is_a_field_thing(self):
+        """Catches a group whose members are field things and kinds of piece (a venue: 'the field, the scoring
+        pieces, ...') left out of the field things because a piece is not field-side, so the manual's group and its
+        term vanish from the field family. Controls: a group of pieces only stays a group of pieces, and a group
+        with a robot part is not a field thing."""
+        s = example()
+        loads = grouped(s, "thing.loads", "loads", s.get("piece.crate"))
+        venue = grouped(s, "thing.venue", "venue", s.get("thing.field"), loads, s.get("thing.bin"))
+        mixed = grouped(s, "thing.kit", "kit", s.get("thing.field"), s.get("thing.battery"))
+        things = [t["term"] for t in answers(plus(s, loads, venue, mixed))["field"]["things"]]
+        self.assertIn("venue", things)
+        self.assertNotIn("loads", things)  # control: pieces only
+        self.assertNotIn("kit", things)  # control: a robot part among the members
+
+
 if __name__ == "__main__":
     unittest.main()
