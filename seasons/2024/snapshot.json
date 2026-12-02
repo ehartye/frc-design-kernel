@@ -5443,7 +5443,10 @@
      "ref": "src.6.5.6"
     }
    ],
-   "term": "District Championship"
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "EventKind",
@@ -5457,7 +5460,10 @@
      "ref": "src.6.5.6"
     }
    ],
-   "term": "FIRST Championship"
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "Thing",
@@ -6114,7 +6120,10 @@
      "ref": "src.6.3.4"
     }
    ],
-   "term": "WING SPIKE MARKS",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "MARKING"
@@ -6151,7 +6160,10 @@
      "ref": "src.6.3.4"
     }
    ],
-   "term": "CENTER LINE SPIKE MARKS",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "MARKING"
@@ -7547,7 +7559,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "SOURCE AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -7658,7 +7673,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "AMP AprilTag",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -7693,7 +7711,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "STAGE AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -7728,7 +7749,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "SPEAKER AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "GROUPING"
@@ -7762,7 +7786,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "GROUPING"

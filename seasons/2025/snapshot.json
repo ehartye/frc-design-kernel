@@ -5843,7 +5843,10 @@
      "ref": "src.table-6-2"
     }
    ],
-   "term": "District Championship"
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "EventKind",
@@ -5854,7 +5857,10 @@
      "ref": "src.table-6-2"
     }
    ],
-   "term": "FIRST Championship"
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "EventKind",
@@ -7292,7 +7298,10 @@
      "ref": "src.5.3"
     }
    ],
-   "term": "L2 BRANCH",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -7327,7 +7336,10 @@
      "ref": "src.5.3"
     }
    ],
-   "term": "L3 BRANCH",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -7362,7 +7374,10 @@
      "ref": "src.5.3"
     }
    ],
-   "term": "L4 BRANCH",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -8516,7 +8531,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "CORAL STATION AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -8547,7 +8565,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "PROCESSOR AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -8578,7 +8599,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "REEF AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -8609,7 +8633,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "BARGE AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -8776,7 +8803,10 @@
      "ref": "src.5.8"
     }
    ],
-   "term": "AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "GROUPING"

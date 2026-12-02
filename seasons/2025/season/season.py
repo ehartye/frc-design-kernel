@@ -264,12 +264,12 @@ S("st.6.2-1", "6.2", "A DRIVE TEAM is a set of up to 5 people from the same FIRS
 T62, T62T = table_source("Table 6-2")
 S66 = section("6.6", 50, "Unless otherwise noted, all violations are assigned for each instance of a rule violation. A description of the penalties are listed in Table 6-3. All rules throughout the Game Rules section are called as perceived by a REFEREE.")
 T63, T63T = table_source("Table 6-3")
-# READING (amended): term of a kind of event: its name as the manual's tournament sections head it, the same
-# words every season prints: 'District Championship' (l.4453 '## 11.2 District Championship Eligibility'), 'FIRST Championship'
-# (l.4742 '# 13 FIRST Championship Tournament (C)'). A general level printed as two kinds together, and a rest set apart
-# without a name (other events; events held outside a country), have no one name: NOT_STATED.
-DCMP = EventKind(id="event.dcmp", term="District Championship", label="District Championship events", sources=(T62,))
-CMP = EventKind(id="event.cmp", term="FIRST Championship", label="FIRST Championship events", sources=(T62,))
+# READING (amended, B1): terms of the kinds of event: NOT_STATED. "District Championship" and "FIRST Championship"
+# are mixed-case names in headings ('## 11.2 District Championship Eligibility', l.4453; '# 13 FIRST Championship
+# Tournament (C)', l.4742), not defined terms: the glossary (15) has no entry for either and no line defines them in
+# capitals. A rest set apart without a name (other events; events held outside a country) has none either.
+DCMP = EventKind(id="event.dcmp", term=Blank.NOT_STATED, label="District Championship events", sources=(T62,))
+CMP = EventKind(id="event.cmp", term=Blank.NOT_STATED, label="FIRST Championship events", sources=(T62,))
 OTHER_LEVEL = EventKind(id="event.other", term=Blank.NOT_STATED, label="events other than District Championships and FIRST Championship",
                         sources=(T62,))
 CHINA = EventKind(id="event.china", term=Blank.NOT_STATED, label="events held in China and Chinese Taipei", sources=(R("R702"),))
@@ -460,9 +460,12 @@ PIPE = thing("thing.reef-pipe", "REEF vertical pipe", (S53,), ThingKind.FIXED_ST
              term=Blank.NOT_STATED)
 REEF_BASE = thing("thing.reef-base", "REEF base", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,),
                   term=Blank.NOT_STATED)
-# READING (amended): term: 5.3 and Table 6-2 print each level's BRANCHES as "L2 BRANCH", "L3 BRANCH", "L4 BRANCH".
+# READING (amended, B1): terms NOT_STATED. "L2 BRANCH", "L3 BRANCH" and "L4 BRANCH" join a level's short name
+# (5.3: "Level 2 (L2)", l.709) and the glossary's BRANCH (l.5216); no line defines the run ("The highest point of the
+# L2 BRANCH is ...", l.729, gives a size; "L2 is the 12 lowest level BRANCHES", l.729, defines the level). Each is
+# named through the GROUPING BRANCH, whose members 5.3 orders L2, L3, L4.
 BRANCH = {lv: thing(f"thing.branch-l{lv}", f"L{lv} BRANCH", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                    Count(12), (PIPE,), term=f"L{lv} BRANCH") for lv in (2, 3, 4)}
+                    Count(12), (PIPE,), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
 BRANCH_TOP = {lv: thing(f"thing.branch-l{lv}-top", f"highest point of an L{lv} BRANCH", (S53,), ThingKind.FEATURE,
                         Belonging.EACH_ALLIANCE, Count(12), (BRANCH[lv],), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
 # READING (amended, WP4): the glossary defines BRANCH ("angled or compound extensions from the REEF vertical pipes")
@@ -699,19 +702,19 @@ S("st.5.7.2-1", "5.7.2", "Each ALGAE is a 16.25 in. (~413 mm) ± ¼ in. (~6 mm) 
 S("st.5.7.2-2", "5.7.2", "At events, ALGAE will be inflated using a sizing gauge so that the diameter measures between 16 in. (~406 mm) and 16.5 in. (~419 mm).",
   "IS", "piece.algae", "diameter at events", measure="DIAMETER", number=num("16", "16.5", "in"), rows=ids(PIECE_DIMS[4]))
 
-# READING (amended, B0): terms, each as 5.8 prints it: "CORAL STATION AprilTags (IDs 1, 2, 12, and 13) are mounted to
-# the CORAL STATION." (l.1017, p. 37); "Figure 5-25: PROCESSOR AprilTags" (l.1029, p. 38); "Figure 5-26: REEF
-# AprilTags" (l.1037, p. 38); "Figure 5-27: BARGE AprilTags" (l.1047, p. 39); and the heading "5.8 AprilTags" (l.995,
-# p. 35) for the GROUPING of them all. The panels and plates ("PROCESSOR AprilTag panels") are named in ordinary words.
+# READING (amended, B1): terms NOT_STATED (B0's reverted). "AprilTags" is a mixed-case product name, not a defined
+# term: the heading "5.8 AprilTags" (l.995, p. 35) is a caption and the glossary (15) has no entry for it. "CORAL
+# STATION AprilTags (IDs 1, 2, 12, and 13) are mounted to the CORAL STATION." (l.1017) and the captions "Figure 5-25:
+# PROCESSOR AprilTags" (l.1029), "Figure 5-26: REEF AprilTags" (l.1037) and "Figure 5-27: BARGE AprilTags" (l.1047)
+# qualify it with a defined word; no line defines them. The panels and plates are named in ordinary words.
 TAGS = {k: thing(f"thing.apriltag-{k}", f"{k} AprilTag", (S58,), ThingKind.SENSING_TARGET,
-                 Belonging.SHARED, Count(c), (), term=term)
-        for k, c, term in (("coral-station", 4, "CORAL STATION AprilTags"), ("processor", 2, "PROCESSOR AprilTags"),
-                           ("reef", 12, "REEF AprilTags"), ("barge", 4, "BARGE AprilTags"))}
+                 Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
+        for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
 TAG_PANEL = {k: thing(f"thing.apriltag-{k}-panel", f"{k} AprilTag panel", (S58,), ThingKind.FIXED_STRUCTURE,
                       Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
              for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
 TAG_GROUP = thing("thing.apriltag", "AprilTag", (S58,), ThingKind.GROUPING, Belonging.SHARED, NA, (), members=tuple(TAGS.values()),
-                  term="AprilTags")
+                  term=Blank.NOT_STATED)
 TAG_DIMS = (
     dim("dim.apriltag-size", "AprilTag", (S58,), TAG_GROUP, Measure.WIDTH, nominal=inch(Fraction(65, 8))),
     dim("dim.apriltag-panel-coral-station", "CORAL STATION tag panel bottom", (S58,), TAG_PANEL["coral-station"],

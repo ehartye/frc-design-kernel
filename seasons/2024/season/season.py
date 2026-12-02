@@ -519,13 +519,14 @@ STARTING_LINE_EDGE = thing("thing.starting-line-near-edge", "near edge of the ST
 # are; no line says they are part of the FIELD or the WING: part_of empty.
 WING_LINE = thing("thing.wing-line", "ALLIANCE colored line that spans the width of the FIELD", (S5_2,), MK, EA,
                   part_of=(), term=Blank.NOT_STATED)
-# READING (amended, B0): terms. 6.3.4 names each set in capitals: "B. 6 NOTES are staged on WING SPIKE MARKS (3 NOTES
-# in each WING)," (l.1156, p. 45) and "C. 5 NOTES are staged on CENTER LINE SPIKE MARKS," (l.1158, p. 45); each row
-# takes its name as printed and cites 6.3.4. The GROUPING keeps the glossary's SPIKE MARK.
+# READING (amended, B1): terms NOT_STATED (B0's reverted). "B. 6 NOTES are staged on WING SPIKE MARKS (3 NOTES in
+# each WING)," (l.1156, p. 45) and "C. 5 NOTES are staged on CENTER LINE SPIKE MARKS," (l.1158, p. 45) join defined
+# words, WING (l.4882) or CENTER LINE (l.4800) and SPIKE MARK (l.4867), that no line defines as one term (the
+# glossary, 14, has neither run). Each row is named through the GROUPING, the glossary's SPIKE MARK; both keep 6.3.4.
 SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER", (S5_2, FIG6_2, S6_3_4), MK, EA,
-                   Count(3), (), term="WING SPIKE MARKS")
+                   Count(3), (), term=Blank.NOT_STATED)
 SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2, S6_3_4), MK, SH,
-                     Count(5), (), term="CENTER LINE SPIKE MARKS")
+                     Count(5), (), term=Blank.NOT_STATED)
 SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH, term="SPIKE MARK")
 S("st.5.2-1", "5.2", qt("5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2-in.",
                         "or comparable gaffers tape."), "IS", TAPE, "is", measure="WIDTH", number=num("2", "2", "in"),
@@ -677,20 +678,20 @@ S("st.5.6.2-3", "5.6.2", qt("5.6.2", "1 Autonomous Stop (A-Stop) button: located
 # SPEAKER ALLIANCE WALL plastic" (5.8): the two SPEAKER tags are new rows of 1 copy each (thing.apriltag-speaker-centered,
 # thing.apriltag-speaker-shifted), so the offset is the shifted tag's only. thing.apriltag-speaker becomes the GROUPING of
 # the two, which keeps "The bottom of each tag's panel is 4 ft. 3⅞ in." for both.
-# READING (amended, B0): terms, each as 5.8 prints it. The heading "5.8 AprilTags" (l.911, p. 35) names them all;
-# "SOURCE AprilTags (IDs 1, 2, 9, and 10) are mounted to the SOURCE wall." (l.937, p. 37); "SPEAKER AprilTags (IDs 3,
-# 4, 7, and 8) are mounted to the ALLIANCE WALL." (l.945, p. 37), the GROUPING of the two SPEAKER rows, each of which
-# 5.8 tells apart only in ordinary words ("1 tag ... The 2nd tag"): NOT_STATED, named through the group; "Figure 5-23
-# AMP AprilTag" (l.957, p. 38); "Figure 5-24 STAGE AprilTags" (l.967, p. 39).
-APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,), term=term)
-         for k, n, ids, c, w, term in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL, "SOURCE AprilTags"),
-                                       ("speaker-centered", "SPEAKER", "4 and 7", 1, ALLIANCE_WALL, Blank.NOT_STATED),
-                                       ("speaker-shifted", "SPEAKER", "3 and 8", 1, ALLIANCE_WALL, Blank.NOT_STATED),
-                                       ("amp", "AMP", "5, 6", 1, AMP, "AMP AprilTag"),
-                                       ("stage", "STAGE", "11-16", 3, CORE, "STAGE AprilTags"))}
+# READING (amended, B1): terms NOT_STATED (B0's reverted). "AprilTags" is a mixed-case product name, not a defined
+# term: the heading "5.8 AprilTags" (l.911, p. 35) is a caption and the glossary (14) has no entry for it. "SOURCE
+# AprilTags (IDs 1, 2, 9, and 10) are mounted to the SOURCE wall." (l.937), "SPEAKER AprilTags (IDs 3, 4, 7, and 8)
+# are mounted to the ALLIANCE WALL." (l.945), "Figure 5-23 AMP AprilTag" (l.957) and "Figure 5-24 STAGE AprilTags"
+# (l.967) qualify it with a defined word; no line defines them. No GROUPING here has a term, so each is "no name".
+APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,),
+                  term=Blank.NOT_STATED)
+         for k, n, ids, c, w in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL),
+                                 ("speaker-centered", "SPEAKER", "4 and 7", 1, ALLIANCE_WALL),
+                                 ("speaker-shifted", "SPEAKER", "3 and 8", 1, ALLIANCE_WALL),
+                                 ("amp", "AMP", "5, 6", 1, AMP), ("stage", "STAGE", "11-16", 3, CORE))}
 APRIL_SPEAKER = group("thing.apriltag-speaker", "SPEAKER AprilTags (IDs 3, 4, 7, 8)", (S5_8,),
-                      (APRIL["speaker-centered"], APRIL["speaker-shifted"]), EA, term="SPEAKER AprilTags")
-APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA, term="AprilTags")
+                      (APRIL["speaker-centered"], APRIL["speaker-shifted"]), EA, term=Blank.NOT_STATED)
+APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA, term=Blank.NOT_STATED)
 # READING (amended, WP4): new row. "AprilTags 1-10 are mounted to and centered on a 10½ in. (~27 cm) square
 # polycarbonate panel; AprilTags 11-16 are mounted to an aluminum plate" (5.8): the panel is a FEATURE of the SOURCE,
 # SPEAKER and AMP tags only (5 per alliance: 2 SOURCE, 2 SPEAKER, 1 AMP), so its width is not given to the STAGE tags.
@@ -1109,13 +1110,13 @@ A_TRAP = award("award.note-in-trap", "NOTE in TRAP (max. 1/TRAP)", NOTE_IN_TRAP,
 # 5.5 "Each of the 3 wider walls have an opening ... which leads to a TRAP"), for each alliance; a log names the TRAP.
 TRAP_CAP = Cap(id="cap.note-in-trap-each-trap", label="NOTE in TRAP: max. 1 per TRAP", sources=(T6_2,), over=(A_TRAP,),
                per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=TRAP)
-# READING (amended): term of a kind of event: its name as the manual's tournament sections head it, the same
-# words every season prints: 'District Championship' (l.4238 '## 11.2 District Championship Eligibility'), 'FIRST Championship'
-# (l.4376 '# 12 FIRST Championship Tournament'). A general level printed as two kinds together, and a rest set apart
-# without a name (other events; events held outside a country), have no one name: NOT_STATED.
+# READING (amended, B1): terms of the kinds of event: NOT_STATED. "District Championship" and "FIRST Championship"
+# are mixed-case names in headings ('## 11.2 District Championship Eligibility', l.4238; '# 12 FIRST Championship
+# Tournament', l.4376), not defined terms: the glossary (14) has no entry for either and no line defines them in
+# capitals. A general level printed as two kinds together has no one name either: NOT_STATED.
 EV_RD = EventKind(id="event.regional-district", term=Blank.NOT_STATED, label="Regional & District level events", sources=(T6_2,))
-EV_DCMP = EventKind(id="event.district-championship", term="District Championship", label="District Championship events", sources=(T6_2, S6_5_6))
-EV_CMP = EventKind(id="event.first-championship", term="FIRST Championship", label="FIRST Championship", sources=(T6_2, S6_5_6))
+EV_DCMP = EventKind(id="event.district-championship", term=Blank.NOT_STATED, label="District Championship events", sources=(T6_2, S6_5_6))
+EV_CMP = EventKind(id="event.first-championship", term=Blank.NOT_STATED, label="FIRST Championship", sources=(T6_2, S6_5_6))
 COOP = ach("ach.coopertition-bonus", "Coopertition Bonus", (S6_5_5, T6_2), Actor.ALLIANCE,
            CountAtLeast(counts=(COOP_PRESS,), at_least=Count(1), whose=Whose.EACH_ALLIANCE), term="Coopertition Bonus")
 A_COOP = award("award.coopertition-bonus", "Coopertition Bonus", COOP, OtherCredit(1), (), STAGE_CHECK, QUAL,

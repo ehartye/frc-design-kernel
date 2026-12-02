@@ -6912,7 +6912,10 @@
      "ref": "src.6.3.4"
     }
    ],
-   "term": "District Championship"
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "EventKind",
@@ -6926,7 +6929,10 @@
      "ref": "src.6.3.4"
     }
    ],
-   "term": "FIRST Championship"
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "EventKind",
@@ -8997,7 +9003,10 @@
      "ref": "src.5.11"
     }
    ],
-   "term": "TRENCH AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -9292,7 +9301,10 @@
      "ref": "src.5.11"
     }
    ],
-   "term": "HUB AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -9327,7 +9339,10 @@
      "ref": "src.5.11"
     }
    ],
-   "term": "TOWER WALL AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -9362,7 +9377,10 @@
      "ref": "src.5.11"
     }
    ],
-   "term": "OUTPOST AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -9397,7 +9415,10 @@
      "ref": "src.5.11"
     }
    ],
-   "term": "AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "GROUPING"

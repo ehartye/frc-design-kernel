@@ -7187,7 +7187,10 @@
      "ref": "src.5.5"
     }
    ],
-   "term": "CO-OP GRID",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -8881,7 +8884,10 @@
      "ref": "src.5.9.2"
     }
    ],
-   "term": "AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -8984,7 +8990,10 @@
      "ref": "src.5.9.2"
     }
    ],
-   "term": "GRID AprilTags",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -24567,7 +24576,10 @@
      "ref": "src.glossary-portal"
     }
    ],
-   "term": "SINGLE SUBSTATION PORTAL",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "form": {
     "word": "ZoneForm",
     "name": "VOLUME"

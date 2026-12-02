@@ -217,14 +217,15 @@ WHOLE = (P_AUTO, P_DELAY, P_TELEOP)
 PLAY = (P_AUTO, P_TELEOP)
 
 # Kinds of event (Table 6-5 columns; 6.3.4; robot rules for events held in China).
-# READING (amended): term of a kind of event: its name as the manual's tournament sections head it, the same
-# words every season prints: 'District Championship' (l.4512 '## 11.2 District Championship Eligibility'), 'FIRST Championship'
-# (l.4799 '# 13 FIRST Championship Tournament (C)'). A general level printed as two kinds together, and a rest set apart
-# without a name (other events; events held outside a country), have no one name: NOT_STATED.
+# READING (amended, B1): terms of the kinds of event: NOT_STATED. "District Championship" and "FIRST Championship"
+# are mixed-case names in headings ('## 11.2 District Championship Eligibility', l.4512; '# 13 FIRST Championship
+# Tournament (C)', l.4799) and Table 6-5's columns (l.1420), not defined terms: the glossary (15) has no entry for
+# either and no line defines them in capitals. A general level printed as two kinds together, and a rest set apart
+# without a name (other events; events held outside a country), have no one name either.
 EV_REG = EventKind(id="event.regional-district", term=Blank.NOT_STATED, label="Regional/ District Events", sources=(TAB["Table 6-5"],))
-EV_DCMP = EventKind(id="event.district-championship", term="District Championship", label="District Championships",
+EV_DCMP = EventKind(id="event.district-championship", term=Blank.NOT_STATED, label="District Championships",
                     sources=(TAB["Table 6-5"], SEC["6.3.4"]))
-EV_CMP = EventKind(id="event.first-championship", term="FIRST Championship", label="FIRST Championship", sources=(TAB["Table 6-5"], SEC["6.3.4"]))
+EV_CMP = EventKind(id="event.first-championship", term=Blank.NOT_STATED, label="FIRST Championship", sources=(TAB["Table 6-5"], SEC["6.3.4"]))
 EV_CHINA = EventKind(id="event.china", term=Blank.NOT_STATED, label="events held in China", sources=(SRC["R702"], SRC["R616"], SRC["R703"]))
 # READING: R702 names a radio for every event except those held in China; the general rule has no kind of its own,
 # so the rest is event.other ("events not held in China"). A match log names one kind of each pair it belongs to.
@@ -605,20 +606,21 @@ D_FUEL_MASS = dim("dim.fuel-mass", "FUEL weight", (SEC["5.10.1"],), FUEL, Measur
 
 # ---- AprilTags (5.11): one SENSING_TARGET Thing per kind of position, each alliance's; which copy carries which
 # official ID, and which way it faces, is a Location (copy = the ID).
-# READING (amended, B0): terms, each as 5.11 prints it: the heading "5.11 AprilTags" (l.1019, p. 33) for the GROUPING;
-# "HUB AprilTags (IDs 2, 3, ...) are located on all four faces of the HUB." (l.1039, p. 34); "Figure 5-24 TOWER WALL
-# AprilTags" (l.1051, p. 35); "Figure 5-25 OUTPOST AprilTags" (l.1059, p. 35); "TRENCH AprilTags (IDs 1, 6, ...) are
-# attached to mounting brackets" (l.1065, p. 35).
+# READING (amended, B1): terms NOT_STATED (B0's reverted). "AprilTags" is a mixed-case product name, not a defined
+# term: the heading "5.11 AprilTags" (l.1019, p. 33) is a caption and the glossary (15) has no entry for it. "HUB
+# AprilTags (IDs 2, 3, ...) are located on all four faces of the HUB." (l.1039), "Figure 5-24 TOWER WALL AprilTags"
+# (l.1051), "Figure 5-25 OUTPOST AprilTags" (l.1059) and "TRENCH AprilTags (IDs 1, 6, ...) are attached to mounting
+# brackets" (l.1065) qualify it with a defined word; no line defines them. No GROUPING here has a term.
 T_TAG_HUB = thing("thing.apriltag-hub", "HUB AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 8, (T_HUB,),
-                  term="HUB AprilTags")
+                  term=Blank.NOT_STATED)
 T_TAG_TOWER = thing("thing.apriltag-tower-wall", "TOWER WALL AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 2,
-                    (T_TOWER_WALL,), term="TOWER WALL AprilTags")
+                    (T_TOWER_WALL,), term=Blank.NOT_STATED)
 T_TAG_OUTPOST = thing("thing.apriltag-outpost", "OUTPOST AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 2,
-                      (T_OUTPOST,), term="OUTPOST AprilTags")
+                      (T_OUTPOST,), term=Blank.NOT_STATED)
 T_TAG_TRENCH = thing("thing.apriltag-trench", "TRENCH AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 4,
-                     (T_TRENCH_ARM,), term="TRENCH AprilTags")
+                     (T_TRENCH_ARM,), term=Blank.NOT_STATED)
 T_TAGS = thing("thing.apriltags", "AprilTags", (SEC["5.11"],), GR, EA, 16,
-               members=(T_TAG_HUB, T_TAG_TOWER, T_TAG_OUTPOST, T_TAG_TRENCH), term="AprilTags")
+               members=(T_TAG_HUB, T_TAG_TOWER, T_TAG_OUTPOST, T_TAG_TRENCH), term=Blank.NOT_STATED)
 T_TAG_PANEL = thing("thing.apriltag-panel", "AprilTag polycarbonate panel", (SEC["5.11"],), FS, EA, 16, (),
                     term=Blank.NOT_STATED)
 T_TAG_PANEL_BOTTOM = thing("thing.apriltag-panel-bottom", "bottom edge of the AprilTag panel", (SEC["5.11"],), FT, EA, 16,
