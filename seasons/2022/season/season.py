@@ -541,6 +541,8 @@ TARMAC_1, TARMAC_2 = TARMACS = [zone(f"zone.tarmac-{k}", f"TARMAC {k}", (S5_2,),
 # the glossary's TARMAC.
 # READING: 5.2 TARMAC "1 of 4 (2 per ALLIANCE)"; Table 6-1 TAXI tests "the TARMAC from which it started": one Zone per
 # copy (numbered 1, 2 in no stated order), their sizes on the GROUPING.
+# READING (amended, B1): unordered (no ordered_by): "TARMAC: 1 of 4 (2 per ALLIANCE)" (5.2, l.681) and every other
+# line name the copies only together; the answers name each copy "TARMAC, of 2", with no member number.
 TARMAC = thing("thing.tarmacs", "TARMAC", (S5_2, glossary("TARMAC")), ThingKind.GROUPING, EA, Count(2),
                members=TARMACS, term="TARMAC")
 TERMINAL_AREA = zone("zone.terminal-area", "TERMINAL AREA", (S5_2, glossary("TERMINAL AREA")), EA, Count(1),
@@ -1459,6 +1461,8 @@ FIELD_WIRELESS = thing("thing.field-wireless-system", "the wireless system provi
 # includes all elements of the game infrastructure ...": not the playing field itself (kind FIELD) but the set of those
 # elements, a GROUPING written after its members: the FIELD, CARGO, the ALLIANCE WALL ("an ARENA element"), the TERMINAL
 # (the FIELD holds only its front faces) and the field's wireless system (R905). Term: the glossary's ARENA.
+# READING (amended, B1): unordered (no ordered_by): the members come from several lines (5, the glossary's ARENA
+# and ALLIANCE WALL, R905); no line lists them in one order.
 ARENA = thing("thing.arena", "ARENA", (S5, glossary("ARENA")), ThingKind.GROUPING, SH, NA,
               members=(FIELD, CARGO, ALLIANCE_WALL, TERMINAL, FIELD_WIRELESS), term="ARENA")
 ST.append(st("st.5-3", "5", "Illustrations included in this section are for a general visual understanding of the "

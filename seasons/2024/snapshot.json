@@ -6238,7 +6238,11 @@
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
+   "ordered_by": [
+    {
+     "ref": "src.5.2"
+    }
+   ]
   },
   {
    "type": "Thing",

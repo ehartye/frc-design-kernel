@@ -471,8 +471,11 @@ BRANCH_TOP = {lv: thing(f"thing.branch-l{lv}-top", f"highest point of an L{lv} B
 # READING (amended, WP4): the glossary defines BRANCH ("angled or compound extensions from the REEF vertical pipes")
 # and 5.3 names the levels' BRANCHES together ("Each pipe has 3 BRANCHES"; 6.5.1 "Only 1 CORAL can be scored per
 # BRANCH"): the term goes to the GROUPING of the L2, L3 and L4 BRANCHES; copies not applicable, as for groups.
+# READING (amended, B1): ordered by 5.3: "Each REEF has 4 levels to score on: Level 1 (L1), Level 2 (L2), Level 3
+# (L3), and Level 4 (L4)." (l.709, p. 23), and "L2 is the 12 lowest level BRANCHES ... L3 is the 12 mid-level
+# BRANCHES ... L4 is the 12 highest-level BRANCHES" (l.729-733, p. 24): L2, L3, L4.
 BRANCH_ALL = thing("thing.branch", "BRANCH", (S53, gloss("BRANCH")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE, NA, (),
-                   members=tuple(BRANCH.values()), term="BRANCH")
+                   members=tuple(BRANCH.values()), term="BRANCH", ordered_by=(S53,))
 TROUGH_EDGE = thing("thing.trough-front-edge", "front edge of the trough", (S53,), ThingKind.FEATURE,
                     Belonging.EACH_ALLIANCE, Count(1), (TROUGH,), term=Blank.NOT_STATED)
 REEF_DIMS = (
@@ -1229,6 +1232,8 @@ TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN a
 # READING (amended, WP4): 5 "The ARENA includes ... the FIELD, SCORING ELEMENTS, queue area, team media area,
 # designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping": the
 # TECHNICIAN area is a member (its zone and 6.3.1's source are written here, before the group).
+# READING (amended, B1): unordered (no ordered_by): 5's list ("the FIELD, SCORING ELEMENTS, queue area, ...") is not
+# these members (the ALLIANCE WALL, CORAL STATION and areas come from other lines); no line lists them in one order.
 ARENA = thing("thing.arena", "ARENA elements", (S5, R("G103")), ThingKind.GROUPING, Belonging.SHARED, NA, (),
               members=(FIELD, ALLIANCE_WALL, CORAL_STATION, PROC_AREA, ALLIANCE_AREA, TECH_AREA), term="ARENA")
 ARENA_DEFORMED = state("ach.arena-element-deformed", "ARENA element that does not return to its original shape",

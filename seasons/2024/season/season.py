@@ -527,7 +527,11 @@ SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER"
                    Count(3), (), term=Blank.NOT_STATED)
 SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2, S6_3_4), MK, SH,
                      Count(5), (), term=Blank.NOT_STATED)
-SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH, term="SPIKE MARK")
+# READING (amended, B1): ordered by 5.2: "SPIKE MARK: ... The 3 marks in front of each SPEAKER are made with black
+# tape, and the 5 marks along the CENTER LINE are made with black marker" (l.677, p. 24); 6.3.4 B and C (l.1156-1158)
+# list them in the same order.
+SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH, term="SPIKE MARK",
+               ordered_by=(S5_2,))
 S("st.5.2-1", "5.2", qt("5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2-in.",
                         "or comparable gaffers tape."), "IS", TAPE, "is", measure="WIDTH", number=num("2", "2", "in"),
   rows=[TAPE, "dim.field-tape-width"])
@@ -607,6 +611,9 @@ FACE = {k: thing(f"thing.core-face-{k}", f"{n} chain-facing core surface and nea
 MIC = {k: thing(f"thing.microphone-{k}", f"MICROPHONE above the {n} TRAP", (S5_5,), FS, EA, part_of=(CORE,),
                 term=Blank.NOT_STATED)
        for k, n in POS}
+# READING (amended, B1): unordered (no ordered_by): "A MICROPHONE is a vertical post centered above each TRAP"
+# (5.5, l.771) and every other line name the three only together; the chains' order ("STAGE Left, STAGE Right, and
+# Center STAGE", l.751) is the chains', not the MICROPHONES'.
 MICS = group("thing.microphones", "MICROPHONES", (S5_5,), tuple(MIC.values()), EA, term="MICROPHONE")
 TRAP = thing("thing.trap", "TRAP", (S5_5,), FS, EA, Count(3), (CORE,), term="TRAP")
 # READING (amended, WP4): "Each of the 3 wider walls have an opening, covered by a flap, which leads to a TRAP. The
