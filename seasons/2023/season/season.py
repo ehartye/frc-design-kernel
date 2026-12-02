@@ -50,8 +50,8 @@ MANUAL = Document(id="doc.manual", label="2023 FIRST Robotics Competition Game M
 # capitalised run of defined words no line introduces, and a mixed-case name (AprilTags) are not terms: NOT_STATED. A
 # part, a space, or one ROW's NODES of a kind ("middle ROW CUBE NODE") is NOT_STATED. An award carries its row's own
 # cell of Table 6-2.
-# READING (amended, C1): an achievement that is the only one its row's awards pay carries that row's cell too; any other
-# achievement an award pays carries a defined term or none (the owner's ruling of 2026-12-02).
+# READING (amended, C1): an achievement an award pays carries the term the manual defines for it; failing that, when
+# it is the only one its row's awards pay, that row's cell; otherwise none (the owner's ruling of 2026-12-02).
 
 OUT = {
     # READING: H101 governs conduct at the event (civility); its only cost is a talk with the team.

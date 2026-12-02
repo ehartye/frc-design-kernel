@@ -35,8 +35,8 @@ MANUAL = Document(id="doc.manual", label="2022 FRC Game Manual (RAPID REACT)", k
 # RUNG) when the row is what the term names; the FIELD ("a carpeted area") names its Zone too. A part, a space, or
 # one copy of several written as its own row (TARMAC 1, TARMAC 2) is NOT_STATED. An award carries its row's own cell
 # of Table 6-1.
-# READING (amended, C1): an achievement that is the only one its row's awards pay carries that row's cell too; any other
-# achievement an award pays carries a defined term or none (the owner's ruling of 2026-12-02).
+# READING (amended, C1): an achievement an award pays carries the term the manual defines for it; failing that, when
+# it is the only one its row's awards pay, that row's cell; otherwise none (the owner's ruling of 2026-12-02).
 
 OUT_EVENT_RULES = {
     # READING: H101 conduct (civility); its cost "will be discussed": OUT_EVENT.

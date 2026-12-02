@@ -30874,7 +30874,7 @@
      "ref": "src.glossary-level"
     }
    ],
-   "term": "Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)",
+   "term": "LEVEL 1",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -31062,7 +31062,7 @@
      "ref": "src.glossary-level"
     }
    ],
-   "term": "Each ROBOT at LEVEL 2",
+   "term": "LEVEL 2",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -31243,7 +31243,7 @@
      "ref": "src.glossary-level"
     }
    ],
-   "term": "Each ROBOT at LEVEL 3",
+   "term": "LEVEL 3",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"

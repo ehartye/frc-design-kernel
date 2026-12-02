@@ -39,8 +39,8 @@ MANUAL = Document(id="doc.manual", label="2026 FIRST Robotics Competition Game M
 # LOW RUNG") is NOT_STATED. The FIELD ("a carpeted area") and the ROBOT STARTING LINE (a line the BUMPERS must
 # overlap) name the place as well as the thing: their Zones carry the term too. An award carries its row's own cell
 # of Table 6-4.
-# READING (amended, C1): an achievement that is the only one its row's awards pay carries that row's cell too; any other
-# achievement an award pays carries a defined term or none (the owner's ruling of 2026-12-02).
+# READING (amended, C1): an achievement an award pays carries the term the manual defines for it; failing that, when
+# it is the only one its row's awards pay, that row's cell; otherwise none (the owner's ruling of 2026-12-02).
 
 # ======================================================================================================
 # PASS 3. Sources and scope
@@ -901,21 +901,17 @@ _ON_TOWER = (touches(T_ROBOT, (own(T_RUNGS), own(T_UPRIGHT))),
                                             own(T_TOWER_SUPPORT), FUEL, anyc(T_ROBOT)), touching=False))
 ACH_ON_TOWER = ach("ach.tower-climb", "contacting its TOWER as the TOWER points criteria require", (SEC["6.5.2"],),
                    Actor.ROBOT, term=Blank.NOT_STATED, test=OBS(nature=STATE, judged_by=OFF, conditions=_ON_TOWER))
-# READING (amended, C1): each LEVEL's term is its Table 6-4 row's own cell ("Each ROBOT at LEVEL 1 (2 ROBOTS max in
-# AUTO)", "Each ROBOT at LEVEL 2", "Each ROBOT at LEVEL 3", l.1405-1407, p. 47): each is the only achievement its row's
-# awards pay, so it takes the row label as printed, like its awards, though the glossary also defines LEVEL (the
-# owner's ruling of 2026-12-02).
 ACH_LEVEL1 = ach("ach.tower-level-1", "LEVEL 1", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
     nature=STATE, judged_by=OFF, conditions=(*_ON_TOWER, touches(T_ROBOT, (T_CARPET, own(T_TOWER_BASE)),
-                                                                 touching=False))), term="Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)")
+                                                                 touching=False))), term="LEVEL 1")
 ACH_LEVEL2 = ach("ach.tower-level-2", "LEVEL 2", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
     nature=STATE, judged_by=OFF, conditions=(*_ON_TOWER,
                                              in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_LOW),)))),
-                 term="Each ROBOT at LEVEL 2")
+                 term="LEVEL 2")
 ACH_LEVEL3 = ach("ach.tower-level-3", "LEVEL 3", (SEC["6.5.2"], GLO["LEVEL"]), Actor.ROBOT, OBS(
     nature=STATE, judged_by=OFF, conditions=(*_ON_TOWER,
                                              in_zone(T_BUMPER_COVER, ZoneTest.ENTIRELY_IN, (own(Z_ABOVE_MID),)))),
-                 term="Each ROBOT at LEVEL 3")
+                 term="LEVEL 3")
 # READING: 6.5 C: AUTO TOWER points are assessed "after the ARENA timer displays 0:00 following AUTO" (20 s);
 # D: TELEOP TOWER points "3 seconds after the ARENA timer displays 0:00 following TELEOP, or when all ROBOTS have
 # come to rest ..., whichever happens first": CheckedAt the latest moment, 166 s.
