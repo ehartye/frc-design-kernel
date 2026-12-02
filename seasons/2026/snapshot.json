@@ -6893,7 +6893,11 @@
     {
      "ref": "src.table-6-5"
     }
-   ]
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "EventKind",
@@ -6906,7 +6910,8 @@
     {
      "ref": "src.6.3.4"
     }
-   ]
+   ],
+   "term": "District Championship"
   },
   {
    "type": "EventKind",
@@ -6919,7 +6924,8 @@
     {
      "ref": "src.6.3.4"
     }
-   ]
+   ],
+   "term": "FIRST Championship"
   },
   {
    "type": "EventKind",
@@ -6935,7 +6941,11 @@
     {
      "ref": "src.r703"
     }
-   ]
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "EventKind",
@@ -6945,7 +6955,11 @@
     {
      "ref": "src.r702"
     }
-   ]
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   }
   },
   {
    "type": "Thing",

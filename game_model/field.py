@@ -47,7 +47,7 @@ class Period(Fact):
 
 
 @record
-class EventKind(Fact):
+class EventKind(Named):
     """A kind of event that the sources give their own values or rules for: by its level ('district
     championship', 'the championship') or by where it is held ('events held in country Z'). Write one for each
     kind the sources name, and one for a rest they set apart without naming it ('events held elsewhere'),

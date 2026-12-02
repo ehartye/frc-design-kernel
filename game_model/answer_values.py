@@ -9,7 +9,7 @@ from dataclasses import fields
 from datetime import date
 
 from .base import Band, Checked, Named, Record
-from .field import EventKind, Period, Piece, Thing, Zone
+from .field import Period, Piece, Thing, Zone
 from .needed import plays
 from .quantities import Quantity
 from .scoring import Achievement, Award, Copy, ThisState
@@ -81,16 +81,14 @@ def roles(row: Thing) -> list[str]:
 
 def ref(row: object) -> object:
     """A row as other answers name it: a Thing by term and roles (a FEATURE also by what it is part of and how many
-    there are, a whole less some parts by what it leaves out), a period by kind and times, a kind of event by its
-    label, a Copy with its side, anything else by term."""
+    there are, a whole less some parts by what it leaves out), a period by kind and times, a Copy with its side,
+    anything else (a kind of event, a penalty too) by term."""
     if isinstance(row, Copy):
         return {**ref(row.of), "side": row.side.name}
     if isinstance(row, ThisState):
         return {"this_state": row.side.name}
     if isinstance(row, Period):
         return period(row)
-    if isinstance(row, EventKind):
-        return row.label
     if isinstance(row, Thing):
         out = {"term": term(row), "roles": roles(row)}
         if row.kind is ThingKind.FEATURE:

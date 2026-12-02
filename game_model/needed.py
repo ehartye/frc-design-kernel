@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from dataclasses import field
 
 from .base import Checked, Document, Record, Source, record
-from .field import FIELD_SIDE, Game, Piece, Thing, Zone, times_meet
+from .field import FIELD_SIDE, EventKind, Game, Piece, Thing, Zone, times_meet
 from .pieces import Supply
 from .rules import Limit, Requirement
 from .scoring import Achievement, Award, InZone, unwrap
@@ -108,6 +108,7 @@ FIELD_NEEDS: tuple[tuple[type, str, object, str], ...] = (
     (Achievement, "term", _paid, "each achievement an award pays"),
     (Piece, "term", lambda r, s: True, "each kind of piece"),
     (Zone, "term", lambda r, s: True, "each zone"),
+    (EventKind, "term", lambda r, s: True, "each kind of event"),
     (Thing, "term", _named, "each field thing (field, structure, marking, target), the robot, and each Thing with "
                             "a role"),
 )

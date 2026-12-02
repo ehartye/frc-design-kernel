@@ -32,7 +32,7 @@ Limit(basis, per, only, or_meets: Bound(only: members)...), Requirement(among: k
 Copy(row, OWN|OPPONENT|ANY|SAME_COPY) .. whose copy, at every reference to a row that has one per owner, or
   to a SHARED piece's state whose definition names sides (read from the other side); a piece state's robot bare = that robot
 Exclusive (costliest) ; CostOnRules(rules or all -> Tiers) ; Gap -> rows ; Dispute -> one field (+ other reading)
-Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty ; NotStated(role, measure, stage, reason)
+Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty, EventKind ; NotStated(role, measure, stage, reason)
   answers a needed selector (needed.py: NEEDS, FIELD_NEEDS) ; Award.credit_event ; Cap.each_copy_of -> Happened.copy
 ```
 
@@ -192,7 +192,7 @@ never reads rows. Its form:
   row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
 - **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of` and `copies`, a whole less some parts
   `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
-  `{"kind", "start", "end"}`, a kind of event its label (it has no term), a penalty `{"term"}`. A condition is `{its kind: its fields}`
+  `{"kind", "start", "end"}`, a kind of event or a penalty `{"term"}`. A condition is `{its kind: its fields}`
   with rows so named. Lists are in content order, so the order rows were written in never shows.
 - **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
   `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.

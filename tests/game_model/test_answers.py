@@ -229,7 +229,7 @@ class Families(unittest.TestCase):
         full = next(a for a in awards if a["term"] == "full bin")["threshold"]
         self.assertEqual(full["at_least"]["si"], 10)
         self.assertEqual(sorted((o["at_least"]["si"], o["events"]) for o in full["instead"]),
-                         [(8, []), (10, ["championship events"]), (12, ["championship events"])])
+                         [(8, []), (10, [{"term": "championship"}]), (12, [{"term": "championship"}])])
         keys = set(strings(self.doc["scoring"]))
         for internal in ("until", "reached_by", "any_moment", "assessed", "caps", "each_copy_of"):
             self.assertNotIn(internal, keys)

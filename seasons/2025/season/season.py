@@ -260,12 +260,16 @@ S("st.6.2-1", "6.2", "A DRIVE TEAM is a set of up to 5 people from the same FIRS
 T62, T62T = table_source("Table 6-2")
 S66 = section("6.6", 50, "Unless otherwise noted, all violations are assigned for each instance of a rule violation. A description of the penalties are listed in Table 6-3. All rules throughout the Game Rules section are called as perceived by a REFEREE.")
 T63, T63T = table_source("Table 6-3")
-DCMP = EventKind(id="event.dcmp", label="District Championship events", sources=(T62,))
-CMP = EventKind(id="event.cmp", label="FIRST Championship events", sources=(T62,))
-OTHER_LEVEL = EventKind(id="event.other", label="events other than District Championships and FIRST Championship",
+# READING (amended): term of a kind of event: its name as the manual's tournament sections head it, the same
+# words every season prints: 'District Championship' (l.4453 '## 11.2 District Championship Eligibility'), 'FIRST Championship'
+# (l.4742 '# 13 FIRST Championship Tournament (C)'). A general level printed as two kinds together, and a rest set apart
+# without a name (other events; events held outside a country), have no one name: NOT_STATED.
+DCMP = EventKind(id="event.dcmp", term="District Championship", label="District Championship events", sources=(T62,))
+CMP = EventKind(id="event.cmp", term="FIRST Championship", label="FIRST Championship events", sources=(T62,))
+OTHER_LEVEL = EventKind(id="event.other", term=Blank.NOT_STATED, label="events other than District Championships and FIRST Championship",
                         sources=(T62,))
-CHINA = EventKind(id="event.china", label="events held in China and Chinese Taipei", sources=(R("R702"),))
-NOT_CHINA = EventKind(id="event.outside-china", label="events held outside China and Chinese Taipei",
+CHINA = EventKind(id="event.china", term=Blank.NOT_STATED, label="events held in China and Chinese Taipei", sources=(R("R702"),))
+NOT_CHINA = EventKind(id="event.outside-china", term=Blank.NOT_STATED, label="events held outside China and Chinese Taipei",
                       sources=(R("R702"),))
 CHAMPS = (DCMP, CMP)
 
