@@ -157,11 +157,14 @@ class Packaging(unittest.TestCase):
         self.assertTrue((ROOT / "LICENSE").is_file())
 
     def test_ci_runs_installed_seasons_from_another_folder(self):
-        """Catches CI that never reads the installed season data from outside the checkout."""
+        """Catches CI that never reads the installed season data from outside the checkout. Control: the steps
+        before it (run from the checkout) do not, so the step is where it is read."""
         ci = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
-        step = ci[ci.index("Run the installed copy from another folder"):]
+        at = ci.index("Run the installed copy from another folder")
+        step = ci[at:]
         self.assertIn("python -m game_model seasons", step)
         self.assertIn("answers --season", step)
+        self.assertNotIn("answers --season", ci[:at])  # control
 
 
 if __name__ == "__main__":

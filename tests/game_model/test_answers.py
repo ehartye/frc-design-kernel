@@ -145,13 +145,16 @@ class Document(unittest.TestCase):
         self.assertEqual([p["start"]["si"] for p in clock["windows"][1]["in_phases"]], [20])
 
     def test_amounts_are_exact(self):
-        """Catches an amount written as a rounded number only: each carries q, si, num, den, base and shown."""
+        """Catches an amount written as a rounded number only: each carries q, si, num, den, base and shown.
+        Control: the other height (1.6 m) carries its own fraction, so the exact pair tells amounts apart."""
         height = entry(self.doc, "height in play")["limits"]
         most = sorted(x["most"]["si"] for x in height)
         self.assertEqual(most, [1.2, 1.6])
         one = next(x["most"] for x in height if x["most"]["si"] == 1.2)
         self.assertEqual(set(one), {"q", "si", "num", "den", "base", "shown"})
         self.assertEqual((one["num"], one["den"]), (6, 5))
+        other = next(x["most"] for x in height if x["most"]["si"] == 1.6)
+        self.assertEqual((other["num"], other["den"]), (8, 5))  # control
 
 
 class Limits(unittest.TestCase):
@@ -180,7 +183,9 @@ class Limits(unittest.TestCase):
 
     def test_stated_envelope(self):
         """Catches a stated limit not found by role, measure and stage: the perimeter at the start, the extension
-        from the perimeter, both bumper bounds (each with least and most, Unbounded explicit)."""
+        from the perimeter, both bumper bounds (each with least and most, Unbounded explicit). Control: the example
+        without those rows states no starting perimeter, so the entry is found by the rows, not given."""
+        self.assertNotIn("limits", entry(answers(example()), "starting perimeter"))  # control
         doc = answers(stated_envelope())
         perimeter = entry(doc, "starting perimeter")["limits"]
         self.assertEqual([(x["most"]["si"], x["least"]) for x in perimeter], [(4, {"unbounded": True})])
@@ -305,7 +310,9 @@ class Families(unittest.TestCase):
 
     def test_supply_family(self):
         """Catches the pieces and where they start missing: shape, firmness and sizes; the total and its shares
-        (the preload marked); stores with what fills and uses them."""
+        (the preload marked); stores with what fills and uses them. Control: a changed total is answered."""
+        changed = answers(swap(example(), "supply.crates", most=Count(13)))["supply"]["supplies"]
+        self.assertEqual([x["most"]["si"] for x in changed if x["total"]], [13])  # control
         supply = self.doc["supply"]
         crate = supply["pieces"][0]
         self.assertEqual((crate["term"], crate["shape"], crate["firmness"]), ("crate", "CUBE", "RIGID"))
@@ -458,7 +465,9 @@ class SeasonNeutral(unittest.TestCase):
 
     def test_every_season_through_the_same_code(self):
         """Catches a season the answers code cannot read (criterion 3): each season present answers every family.
-        Skipped where a season's converted manual is not present (CI); WP4's snapshots run there."""
+        Skipped where a season's converted manual is not present (CI); WP4's snapshots run there. Control: a season
+        with no rows answers no phases, so the phases check can fail."""
+        self.assertEqual(answers(Season([]))["clock"]["phases"], [])  # control
         files = sorted((ROOT / "seasons").glob("*/season/season.py"))
         present = [f for f in files if (f.parents[1] / "manual" / "manual.md").is_file()]
         if not present:

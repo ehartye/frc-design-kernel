@@ -82,11 +82,14 @@ class ScoreJson(Files):
 
     def test_incomplete_is_data(self):
         """Catches an incomplete score given as numbers: with the example's gap on perch points, the result names
-        the rows that cannot be scored and gives no alliance totals."""
+        the rows that cannot be scored and gives no alliance totals. Control: the same log on the example without
+        its gap gives totals and nothing incomplete."""
         path = self.write("log.json", json.dumps(log_json(main_match())))
         result = json.loads(run(["score", "example", path, "--json"]))["readings"][0]
         self.assertEqual(result["alliances"], {})
         self.assertTrue(result["incomplete"])
+        whole = json.loads(run(["score", self.season_file(without_gaps()), path, "--json"]))["readings"][0]
+        self.assertEqual((sorted(whole["alliances"]), whole["incomplete"]), (["BLUE", "RED"], []))  # control
 
 
 class Batch(Files):
@@ -166,18 +169,25 @@ class Batch(Files):
         self.assertEqual(built.call_count, 3)  # control
 
     def test_python_function_matches_the_command(self):
-        """Catches the Python caller and the command line giving different results for the same logs."""
+        """Catches the Python caller and the command line giving different results for the same logs. Control: a
+        log with one line changed gives a result that differs, so the comparison can fail."""
         s = without_gaps()
         path = self.lines(main_match(), main_match())
         from_cli = [json.loads(x) for x in run(["score", self.season_file(s), path, "--json"]).splitlines()]
         from_python = batch.score_logs(s, [main_match(), main_match()])
         for i, (a, b) in enumerate(zip(from_cli, from_python), 1):
             self.assertEqual(a, {"line": i, **json.loads(json.dumps(b))})
+        fewer = log([happened("ach.crate-in-bin", "period.main", 2)], [])
+        other = batch.score_logs(s, [fewer])[0]
+        self.assertNotEqual(from_cli[0], {"line": 1, **json.loads(json.dumps(other))})  # control
 
     def test_text_batch(self):
-        """Catches the text form of a batch hiding which log a result is for."""
-        text = run(["score", self.season_file(without_gaps()), self.lines(main_match(), main_match())])
+        """Catches the text form of a batch hiding which log a result is for. Control: a batch of one log names no
+        second."""
+        season = self.season_file(without_gaps())
+        text = run(["score", season, self.lines(main_match(), main_match())])
         self.assertIn("log 2", text)
+        self.assertNotIn("log 2", run(["score", season, self.lines(main_match())]))  # control
 
 
 class RobotJson(Files):

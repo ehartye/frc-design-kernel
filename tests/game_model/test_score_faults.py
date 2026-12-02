@@ -42,7 +42,11 @@ class OpenDispute(unittest.TestCase):
 
     def test_each_reading_still_scores(self):
         """Catches the refusal reaching the readings: each reading settles the dispute (Season.settled), so every
-        reading gives its numbers, marked as one result when they agree."""
+        reading gives its numbers, marked as one result when they agree. Control: with no open dispute there are
+        no readings, and the one result is not marked as agreeing readings."""
+        self.assertEqual(readings(self.s), [])  # control
+        self.assertNotIn("every reading gives this result",
+                         each_reading(self.s, lambda x: score(x, high_perch_log()).text()))  # control
         s = plus(self.s, self.dispute)
         self.assertEqual(len(readings(s)), 2)
         for _, variant in readings(s):
@@ -68,9 +72,12 @@ class UnpaidPeriod(unittest.TestCase):
 
     def test_a_state_no_award_pays_at_all_is_not_reported(self):
         """Catches noise: a state that only other achievements need (it has no Award) is listed for them, never
-        to be paid, so it is not reported."""
+        to be paid, so it is not reported. Control: a line its award does not pay in that period is reported, so
+        the notes are searched."""
         quiet = self.notes(happened("ach.perch-set-high", "period.main"))
         self.assertFalse(any("ach.perch-set-high" in n for n in quiet), quiet)
+        loud = self.notes(happened("ach.crate-in-bin", "period.closing"))
+        self.assertTrue(any("ach.crate-in-bin" in n for n in loud), loud)  # control
 
 
 class PerCopyCeiling(unittest.TestCase):
