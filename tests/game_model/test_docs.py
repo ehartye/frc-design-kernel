@@ -10,6 +10,7 @@ from pathlib import Path
 from game_model import QUANTITY_TYPES, ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from game_model.cli import run
 from game_model.comply import Claim
+from game_model.geometry_types import GEOMETRY_TYPES
 from game_model.explain import (all_meanings, changed_meanings, explain_field, explain_type, field_docs, meaning,
                                 unit_of)
 from game_model.quantities import Quantity
@@ -18,7 +19,7 @@ from game_model.timeline import Step, Timeline
 from game_model.typecheck import hints
 
 DOCUMENTED = (*ROW_TYPES, *VALUE_TYPES, Happened, PenaltyGiven, AllianceLog, MatchLog, Claim,
-              Timeline, Step)
+              Timeline, Step, *GEOMETRY_TYPES)
 
 
 def has_quantity(t) -> bool:
@@ -69,6 +70,19 @@ class SelfDocumenting(unittest.TestCase):
         for t in (*ROW_TYPES, *VALUE_TYPES):
             for f in fields(t):
                 self.assertIn("unit:", explain_field(t.__name__, f.name))
+
+    def test_geometry_types_are_explained(self):
+        """Catches a field-geometry type (what a season's field files hold) that `explain` and `types` do not know,
+        or whose meanings are not frozen: each is explained field by field, listed in the index, and has its
+        meanings. Control: a name that is no type is not explained."""
+        index, frozen = run(["types"]), all_meanings()
+        for t in GEOMETRY_TYPES:
+            self.assertIn(t.__name__, index)
+            self.assertNotIn("No type", explain_type(t.__name__))
+            self.assertIn(t.__name__, frozen)
+            for f in fields(t):
+                self.assertIn(f"{t.__name__}.{f.name}", frozen)
+        self.assertIn("No type", explain_type("FieldGeometryX"))  # control
 
     def test_unknown_name_suggests(self):
         self.assertIn("Did you mean", explain_type("Lim"))
