@@ -19,14 +19,16 @@ MANUAL_MD = (ROOT / "manual" / "manual.md").read_text(encoding="utf-8")
 # =====================================================================================================================
 # Pass 3. Sources and scope
 # =====================================================================================================================
-# READING (amended): issued: no issue date printed; the date is the PDF's own creation date (document metadata) of
-# the copy whose SHA-256 is in seasons/README.md (a late-season edition, not the one presented at the start of the
-# season). version "not printed": the title page prints no edition or revision mark (running headers and footers
-# are not in the converted manual, so a mark printed only there was not read). location: the official address
-# FIRST publishes the manual at; FIRST replaces the file there with later editions, so it may now serve a later
-# edition than the hashed copy. sha256: the digest of that copy, as seasons/README.md lists it.
+# READING (amended): issued Blank.NOT_STATED. The PDF at `location` was downloaded on 2026-12-01 and its SHA-256
+# matches `sha256` below. It prints no issue date: not on its cover, in its running headers or footers, nor in
+# a revision table (it has none). The only dates it prints are the Kickoff (p. 6) and the Q&A opening (p. 11),
+# which are not issue dates; the PDF's own metadata is not printed on it (`explain Document.issued`: never guess
+# it from another date). The sha256 identifies the edition. version: as printed in its running headers
+# (the converted manual drops running headers). location: the official address FIRST publishes the manual at;
+# FIRST replaces the file there with later editions, so it may later serve another edition than the hashed copy.
 MANUAL = Document(id="doc.manual", label="2022 FRC Game Manual (RAPID REACT)", kind=DocKind.MANUAL,
-                  version="not printed", issued=date(2022, 4, 12),
+                  version="V0 to V10, per section in the running headers: sections 1-4 V0, 5-7 V7, 8 V9, 9 V10, 10 V1, 11 V6, 12 V4",
+                  issued=Blank.NOT_STATED,
                   location="https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf",
                   sha256="44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad")
 # READING (amended): terms. A Thing, Zone, Piece or GROUPING carries the glossary term as printed (BUMPER, TARMAC,
@@ -172,11 +174,11 @@ S11_2_1 = section("11.2.1", 110, "Per Section 6.5 Rule Violations, YELLOW CARDS 
                   "their entire ALLIANCE. If 2 YELLOW CARDS are accrued by an ALLIANCE, the entire ALLIANCE is issued "
                   "a RED CARD. A RED CARD results in DISQUALIFICATION and the ALLIANCE loses the MATCH.")
 
-# READING (amended): evidence_cutoff: no issue date printed; the date is the PDF's own creation date (document
-# metadata) of the copy whose SHA-256 is in seasons/README.md, the one document these rows were read from.
+# READING (amended): evidence_cutoff Blank.NOT_STATED: the one document these rows were read from prints no
+# issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, GL_MATCH), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(150),
-            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=date(2022, 4, 12))
+            momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED)
 # READING: 6 "an ALLIANCE is a cooperative of up to 4 ... teams": teams_per_alliance 4; 3 ROBOTS play (6.1.2 places
 # DRIVER STATION 1-3 robots; the LINEUP glossary entry names 3 teams).
 # READING: 6.2/6.3/Table 5-1: AUTO 0:15 then TELEOP 2:15; no pause between them is stated: match end 150 s.

@@ -70,18 +70,21 @@ Each season was written from the official game manual whose PDF has this SHA-256
 the manual as its tester read it. Convert that same file: another edition (a later team update) may move pages or
 change a rule, and `todo` then reports what differs.
 
-| Season | Pages | SHA-256 of the PDF | PDF creation date (its metadata) |
+| Season | Pages | SHA-256 of the PDF | Version as printed (running headers) |
 |---|---|---|---|
-| 2022 | 136 | `44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad` | 2022-04-12 |
-| 2023 | 142 | `b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8` | 2023-04-11 |
-| 2024 | 153 | `1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94` | 2024-04-09 |
-| 2025 | 164 | `dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523` | 2025-04-08 |
-| 2026 | 166 | `5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139` | 2026-05-07 |
+| 2022 | 136 | `44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad` | V0 to V10, per section |
+| 2023 | 142 | `b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8` | V0 to V12, per section |
+| 2024 | 153 | `1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94` | V0 to V13, per section |
+| 2025 | 164 | `dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523` | V0 to V13, per section |
+| 2026 | 166 | `5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139` | Version: TU22 |
 
-These are late-season editions. No manual prints an issue date, so each season's `Document.issued` and
-`Game.evidence_cutoff` are the creation date its PDF's metadata records. Each `Document.location` is the address the
-publisher gives for the manual; the file there is replaced with each new edition, so it may now serve a later edition
-than the copy with this digest.
+These are late-season editions. No manual prints an issue date (not on its cover, in its running headers or footers,
+nor in a revision table), so each season's `Document.issued` and `Game.evidence_cutoff` are Blank.NOT_STATED and the
+SHA-256 identifies the edition; the dates the PDFs' metadata records are not printed on them, so they are not used.
+Each `Document.version` copies the revision marks the PDF's running headers print (the converted manual drops running
+headers). Each `Document.location` is the address the publisher gives for the manual; the file there is replaced
+with each new edition, so it may later serve another edition than the copy with this digest (on 2026-12-01 each
+address still served the copy with the recorded digest).
 
 A season loads the converter's text and tables. Figure descriptions are written by an agent after converting (the
 skill's describe step); a season loads and checks the same without them. This was tried on one season with a fresh

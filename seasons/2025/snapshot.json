@@ -10,9 +10,10 @@
     "word": "DocKind",
     "name": "MANUAL"
    },
-   "version": "not printed",
+   "version": "V0 to V13, per section in the running headers: section 1 V1, 2-4 V0, 5 V4, 6 V13, 7 V11, 8 V11, 9 V2, 10 V6, 11 V3, 12 V3, 13 V0, 14 V5, 15 V2",
    "issued": {
-    "date": "2025-04-08"
+    "word": "Blank",
+    "name": "NOT_STATED"
    },
    "location": "https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf",
    "sha256": "dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523"
@@ -5689,7 +5690,8 @@
     "shown": "s"
    },
    "evidence_cutoff": {
-    "date": "2025-04-08"
+    "word": "Blank",
+    "name": "NOT_STATED"
    }
   },
   {

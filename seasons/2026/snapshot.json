@@ -10,9 +10,10 @@
     "word": "DocKind",
     "name": "MANUAL"
    },
-   "version": "not printed",
+   "version": "Version: TU22",
    "issued": {
-    "date": "2026-05-07"
+    "word": "Blank",
+    "name": "NOT_STATED"
    },
    "location": "https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf",
    "sha256": "5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139"
@@ -6547,7 +6548,8 @@
     "shown": "s"
    },
    "evidence_cutoff": {
-    "date": "2026-05-07"
+    "word": "Blank",
+    "name": "NOT_STATED"
    }
   },
   {

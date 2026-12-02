@@ -13,14 +13,18 @@ points here from Passes 3 to 6.
 - **`Document.sha256`**: the digest of the exact PDF you were given (the brief's, or `sha256sum MANUAL.pdf`), so a
   reader can tell that file from another edition.
 - **`Document.version`**: the edition or revision mark the manual prints (title page, running headers), copied as
-  printed; "not printed" when it prints none. Never empty, never a mark you made up.
-- **`Document.issued` and `Game.evidence_cutoff`**: the issue date the document prints. A manual that prints none
-  takes the creation date its own PDF metadata records, as the brief gives it (after Pass 0 the PDF is not reopened),
-  with a reading line: "no issue date printed; the date is the PDF's own creation date (document metadata) of the
-  copy whose SHA-256 is recorded". The cutoff is the last such date of the documents you read (the manual, and any
-  update or answer the brief hands you). Never a date the text mentions for another purpose: the day the game
-  was presented describes the first edition, not necessarily the copy you hold. With no date at all,
-  Blank.NOT_STATED and a reading line.
+  printed (a range of section revision marks, each section's mark); "not printed" when it prints none. Never empty,
+  never a mark you made up. The converted manual drops running headers and footers, so read them in the PDF itself
+  (the copy whose sha256 you record), or from the brief when it says what they print.
+- **`Document.issued`**: the issue date the document prints (cover, running headers or footers, a revision table),
+  read where you read the version. A manual that prints none is Blank.NOT_STATED, with a reading line saying where
+  you looked; the sha256 then identifies the edition. Never a date from the PDF's metadata (it is not printed on the
+  document), and never a date the text mentions for another purpose: the day the game was presented describes the
+  first edition, not necessarily the copy you hold (`explain Document.issued`).
+- **`Game.evidence_cutoff`**: yours to set: the last issue date of the documents you read (the manual, and any
+  update or answer the brief hands you). When none of them prints an issue date, Blank.NOT_STATED with a reading
+  line; the answers then say that no issue date is printed and that each document's sha256 identifies the edition
+  read. Never guessed from a document's other dates (`explain Game.evidence_cutoff`).
 
 ## Terms (Passes 5 and 6)
 

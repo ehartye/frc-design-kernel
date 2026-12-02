@@ -138,8 +138,9 @@ class InstalledCopy(unittest.TestCase):
     def test_installed_copy_answers_a_real_season(self):
         """Catches season data that does not reach an installed copy (left out of the package, or read from the
         checkout instead): `pip install` of a copy of the sources into a temporary target, then `answers --season
-        NAME --json` run from another folder with only that target on the path, equals the season's expected
-        answers. Control: a season that is not installed is refused, naming the installed ones."""
+        NAME --json` run from another folder with only that target on the path, equals what the committed snapshot
+        answers in the checkout (whether those answers are right is ExpectedAnswers' question, not this one's).
+        Control: a season that is not installed is refused, naming the installed ones."""
         names = [f.name for f in season_folders() if (f / "snapshot.json").is_file()]
         self.assertTrue(names)
         with tempfile.TemporaryDirectory() as d:
@@ -165,7 +166,8 @@ class InstalledCopy(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             got = json.loads(done.stdout)
             self.assertEqual(got["identity"], {"season": names[0]})
-            self.assertEqual(differences({**expected(SEASONS / names[0]), "identity": got["identity"]}, got), [])
+            here = answers(read_snapshot(SEASONS / names[0] / "snapshot.json"))
+            self.assertEqual(differences({**here, "identity": got["identity"]}, got), [])
             refused = cli("answers", "--season", "no-such-season", "--json")  # control
             self.assertNotEqual(refused.returncode, 0)
             self.assertIn(names[0], refused.stderr + refused.stdout)

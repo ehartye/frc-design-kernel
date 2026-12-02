@@ -10,9 +10,10 @@
     "word": "DocKind",
     "name": "MANUAL"
    },
-   "version": "not printed",
+   "version": "V0 to V10, per section in the running headers: sections 1-4 V0, 5-7 V7, 8 V9, 9 V10, 10 V1, 11 V6, 12 V4",
    "issued": {
-    "date": "2022-04-12"
+    "word": "Blank",
+    "name": "NOT_STATED"
    },
    "location": "https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf",
    "sha256": "44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad"
@@ -5179,7 +5180,8 @@
     "shown": "s"
    },
    "evidence_cutoff": {
-    "date": "2022-04-12"
+    "word": "Blank",
+    "name": "NOT_STATED"
    }
   },
   {
