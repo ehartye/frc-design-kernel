@@ -36,6 +36,17 @@ class Stop(Exception):
     """A user error to print without a traceback."""
 
 
+EXIT_SOME_FAILED = 3
+"""The exit status of a batch `score` that printed every line but could not score some (each such line is an
+error); 0 when every line was scored, 1 for a Stop, 2 for a usage error (argparse)."""
+
+
+class Failed(str):
+    """A command's full output that `main` prints and then exits EXIT_SOME_FAILED; `why` goes to stderr. A str, so
+    a Python caller of `run` gets the same text."""
+    why: str = ""
+
+
 INSTALLED = "installed-season:"
 """How `--season NAME` reaches `load` in place of FILE (run() puts it there)."""
 FILE_HELP = ("the season: a season file (.py), a snapshot (.json) or `example`; or, in its place, --season NAME, a "
@@ -193,9 +204,16 @@ def cmd_score(a) -> str:
         lines = [(i, x) for i, x in enumerate(Path(a.log).read_text(encoding="utf-8").splitlines(), 1) if x.strip()]
         results = score_logs(season, [x for _, x in lines])
         if a.json:
-            return "\n".join(json.dumps({"line": i, **r}, ensure_ascii=False) for (i, _), r in zip(lines, results))
-        return "\n".join(f"=== log {i}\n" + (r["error"] if "error" in r else _score_text(r))
-                         for (i, _), r in zip(lines, results))
+            out = "\n".join(json.dumps({"line": i, **r}, ensure_ascii=False) for (i, _), r in zip(lines, results))
+        else:
+            out = "\n".join(f"=== log {i}\n" + (r["error"] if "error" in r else _score_text(r))
+                            for (i, _), r in zip(lines, results))
+        bad = [i for (i, _), r in zip(lines, results) if "error" in r]
+        if not bad:
+            return out
+        out = Failed(out)
+        out.why = f"{len(bad)} of {len(lines)} logs not scored: line {', '.join(map(str, bad))}"
+        return out
     try:
         log = read_log(a.log)
         if a.json:
@@ -391,10 +409,13 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("file", help=FILE_HELP), s.add_argument("id")
     s = sub.add_parser("find", help="search rows")
     s.add_argument("file", help=FILE_HELP), s.add_argument("words", nargs="+"), s.add_argument("--type")
+    batch_exit = ("every line is printed, and the exit status is 3 when any line is an error (a log not scored), 0 "
+                  "when all were scored")
     s = sub.add_parser("score", help="score a match log, or many: a .jsonl file holds one log per line, all scored "
-                                      "in one process with the season and its dispute readings built once")
-    s.add_argument("file", help=FILE_HELP), s.add_argument("log"), s.add_argument("--json", action="store_true",
-                                                                  help="as data (JSON Lines for a .jsonl file)")
+                                      f"in one process with the season and its dispute readings built once; {batch_exit}",
+                       description=f"Score a match log (.json), or a .jsonl file of one log per line: {batch_exit}.")
+    s.add_argument("file", help=FILE_HELP), s.add_argument("log", help="the match log (.json), or one per line (.jsonl)")
+    s.add_argument("--json", action="store_true", help="as data (JSON Lines for a .jsonl file)")
     s = sub.add_parser("robot", help="check robot claims (a subject, reference or excluded part may name a part "
                                      "role: ROBOT, BUMPERS, PERIMETER...)")
     s.add_argument("file", help=FILE_HELP), s.add_argument("claims"), s.add_argument("--json", action="store_true", help="as data")
@@ -483,8 +504,12 @@ def main() -> None:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     try:
-        print(run(sys.argv[1:]))
+        out = run(sys.argv[1:])
     except Stop as e:
         print(e, file=sys.stderr)
         sys.exit(1)
+    print(out)
+    if isinstance(out, Failed):
+        print(out.why, file=sys.stderr)
+        sys.exit(EXIT_SOME_FAILED)
 

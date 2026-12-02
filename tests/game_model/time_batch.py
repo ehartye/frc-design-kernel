@@ -32,7 +32,7 @@ def main() -> int:
         run = subprocess.run([sys.executable, "-m", "game_model", "score", a.season, str(logs), "--json"],
                              cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8")
         seconds = time.perf_counter() - start
-    if run.returncode:
+    if run.returncode not in (0, 3):  # 3: every line printed, some not scored (counted below)
         print(run.stderr, file=sys.stderr)
         return 1
     results = [json.loads(x) for x in run.stdout.splitlines()]

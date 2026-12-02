@@ -225,7 +225,9 @@ never reads rows. Its form:
 
 `score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
 when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
-(`game_model.batch.score_logs`). A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
+(`game_model.batch.score_logs`); every line is printed, a log that cannot be scored as an `error`
+line, and the command then exits 3 when any line is an error (0 when all were scored, 1 for a Stop), so a caller
+that checks only the exit status cannot take a partly scored batch as done. A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
 is the rows with a format marker and the model format: the kernel's season data, read by `load` and `--season`, with
 one data-format check, `snapshots.check_data_format`.
 
