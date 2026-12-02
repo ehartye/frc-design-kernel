@@ -1,7 +1,7 @@
 """An invented season and an invented field-geometry record for it, for the geometry tests. The season is the example
 season with a moving gate, four numbered markers that Location rows place, FEATUREs for the bin's mouth and its hatch,
-a two-tier step, a lane marked by two lines, and stated sizes. The record is what a season's field folder holds: extracted.json (the extraction's output) and
-authored.json. Nothing here copies a real field; every number is made up."""
+a two-tier step, a lane marked by two lines, and stated sizes. The record is what a season's field folder holds:
+extracted.json (the extraction's output) and authored.json. Nothing here copies a real field; every number is made up."""
 
 import copy
 import json
@@ -148,8 +148,8 @@ def authored() -> dict:
             "nominal_differences": [{"dimension": "dim.perch-top", "nominal": 0.5, "drawn": 0.55,
                                      "drawn_from": "Yard/Perch", "reason": NOMINAL}],
             "comparisons": [{"dimension": "dim.bin-height", "tolerance": 0.01, "cited": ["src.x102"]},
-                            {"dimension": "dim.step-width", "items": [{"of": "thing.step", "alliance": "blue", "copy": 1}],
-                             "pieces": [1], "cited": ["src.x102"]}],
+                            {"dimension": "dim.step-width", "pieces": [1], "cited": ["src.x102"],
+                             "items": [{"of": "thing.step", "alliance": "blue", "copy": 1}]}],
             "numbered": [{"of": "thing.marker", "alliance": "none", "copy": n, "cited": ["src.x102"]}
                          for n in MARKERS]}
 

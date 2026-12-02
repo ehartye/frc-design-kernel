@@ -198,7 +198,7 @@ class CommittedFieldGeometry(unittest.TestCase):
         with other identity, a size or a Location changed, a check tightened): every season folder with a field
         folder passes every check from its snapshot, and its problems are listed when it does not. Control: the
         same geometry turned half way round fails the orientation check."""
-        from game_model.geometry import half_turn, season_geometry
+        from game_model.geometry import GeometryError, half_turn, season_geometry
         from game_model.geometry_checks import check_geometry
         from game_model.geometry_cli import geometry_report
         folders = [f for f in season_folders() if (f / "field").is_dir()]
@@ -207,7 +207,10 @@ class CommittedFieldGeometry(unittest.TestCase):
         for folder in folders:
             with self.subTest(season=folder.name):
                 season = read_snapshot(folder / "snapshot.json")
-                report = geometry_report(season)
+                try:
+                    report = geometry_report(season)
+                except GeometryError as e:
+                    self.fail(f"the field files cannot be read: {e}")
                 self.assertIsNotNone(report, "the field folder holds neither file")
                 self.assertEqual(report["problems"], [])
                 turned = check_geometry(season, half_turn(season_geometry(season)))  # control

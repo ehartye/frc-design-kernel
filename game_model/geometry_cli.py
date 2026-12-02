@@ -6,7 +6,7 @@ has no field files yet; a malformed record stops it (status 1), naming the file 
 import json
 from pathlib import Path
 
-from .answer_geometry import geometry_answer
+from .answer_geometry import geometry_answer, misfit
 from .answer_values import naming
 from .catalog import MODEL_VERSION
 from .geometry import NO_GEOMETRY, read_geometry, season_geometry
@@ -29,14 +29,15 @@ def add_geometry(sub: object, file_help: str) -> None:
 
 def geometry_report(season: Season, folder: str | None = None) -> dict | None:
     """The report on a season's field geometry (the season's own, or the one in `folder`): whether it passed, each
-    check's findings, every problem, and the geometry as the answers give it (null when a key names no row). None
+    check's findings, every problem, and the geometry as the answers give it (null when an item names no row of the
+    season it could be). None
     when there are no field files."""
     geometry = read_geometry(Path(folder)) if folder else season_geometry(season)
     if geometry is None:
         return None
     result = check_geometry(season, geometry)
     answer = None
-    if not result["checks"]["keys"]["problems"]:
+    if misfit(season, geometry) is None:
         with reading(season), naming(season):
             answer = geometry_answer(season, geometry)
     checks = {name: {k: [str(p) for p in v] if k == "problems" else v for k, v in found.items()}
