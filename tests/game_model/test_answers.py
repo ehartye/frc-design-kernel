@@ -378,6 +378,31 @@ class StatesAndUnsettled(unittest.TestCase):
         self.assertEqual(entry_["unsettled"], ["DISPUTE"])
         self.assertNotIn("unsettled", answers(s)["limits"]["mass"][0])  # control
 
+    def test_answers_built_on_an_unsettled_row_are_marked(self):
+        """Catches an answer marked only by its own rows, so one built on a disputed state or counting a gap-touched
+        award reads as settled while `score` withholds it: with an unresolved Dispute about the example's state
+        "crate that never touched the floor", the award for a clean crate (whose event involves that state) is
+        marked DISPUTE, and the perch bonus (which sums the on-perch award a Gap touches) is marked GAP, each
+        naming in its trace the row it rests on. Control: the crate-in-bin awards, built on neither, stay
+        unmarked, and without the dispute the clean-crate award is unmarked."""
+        s = example()
+        state = s.get("ach.crate-never-on-floor")
+        disputed = Dispute(id="dispute.never-floor", label="never on the floor", sources=(
+            s.get("src.x111"), s.get("src.x105")), about=state, field_name="test", followed=s.get("src.x111"),
+            overruled=s.get("src.x105"), overruled_says="any crate", treatment=Treatment.UNRESOLVED,
+            overruled_value=Blank.NOT_STATED)
+
+        def by_award(season):
+            return {a["trace"]["rows"][0]: a for a in answers(season)["scoring"]["awards"]}
+        marked = by_award(plus(s, disputed))
+        self.assertEqual(marked["award.clean-crate"].get("unsettled"), ["DISPUTE"])
+        self.assertTrue(any("ach.crate-never-on-floor" in w for w in marked["award.clean-crate"]["trace"]["unsettled"]))
+        self.assertEqual(marked["award.perch-bonus"].get("unsettled"), ["GAP"])
+        self.assertTrue(any("award.on-perch" in w for w in marked["award.perch-bonus"]["trace"]["unsettled"]))
+        self.assertNotIn("unsettled", marked["award.bin-main"])  # control
+        self.assertNotIn("unsettled", marked["award.bin-opening"])  # control
+        self.assertNotIn("unsettled", by_award(s)["award.clean-crate"])  # control
+
 
 class BlindForm(unittest.TestCase):
     def test_no_row_ids_outside_trace(self):
