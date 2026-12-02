@@ -1,6 +1,7 @@
 """The answers families that read the robot's envelope, scoring, pieces and the field. Each selects rows by part role,
 measure, stage, row type and kind, never by a row's id or label (answers.py assembles the document)."""
 
+from .answer_geometry import geometry_answer
 from .answer_places import award_pieces, field_side, once, targets
 from .comply import all_tiers
 from .answer_values import band, canon, named, ordered, plain, ref, term, times, trace, value
@@ -246,7 +247,8 @@ def supply(s: Season) -> dict:
 
 def field(s: Season) -> dict:
     """The field's stated size; field things and zones with their copies and stated sizes, heights and clearances;
-    zone form and tape; and the rules that place a robot in a zone at the start of the match."""
+    zone form and tape; the rules that place a robot in a zone at the start of the match; and the field geometry
+    (answer_geometry.py)."""
     fields_ = {id(t) for t in s.of_type(Thing) if t.kind is ThingKind.FIELD}
     size = {m.name.lower(): [d for d in sizes_of(s, fields_) if d["measure"] == m.name]
             for m in (Measure.DEPTH, Measure.WIDTH)}
@@ -260,5 +262,5 @@ def field(s: Season) -> dict:
     starting = ordered({"who": ref(r.actor), "must": r.must.name, "demands": value(r.demands),
                         "conditions": value(r.conditions), "when": times(r.when), "trace": trace(r)}
                        for r in s.of_type(Requirement) if places_robot(r))
-    return {"size": size, "things": things, "zones": zones, "starting": starting}
+    return {"size": size, "things": things, "zones": zones, "starting": starting, "geometry": geometry_answer(s)}
 

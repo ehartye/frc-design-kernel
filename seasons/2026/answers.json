@@ -1,7 +1,7 @@
 {
  "format": "game_model answers",
- "answers_version": 1,
- "model_version": 26,
+ "answers_version": 2,
+ "model_version": 27,
  "identity": {
   "season": null,
   "year": 2026,

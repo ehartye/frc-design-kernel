@@ -306,6 +306,10 @@ READING A SEASON (project agents; FILE is a season .py or a snapshot .json, or i
                              clock, limits (by part role), scoring, supply, field. Things are named by
                              term and role, never by id; "not_stated" carries the reason, "missing" says
                              the season has neither the fact nor a NotStated row (DESIGN.md has the form)
+  geometry FILE [--json] [--field DIR]   the season's field geometry (its field folder: extracted.json
+                             and authored.json) checked against the season (keys, coverage, stated
+                             Locations, identity, skipped parts, sizes, orientation) and answered as in
+                             answers' field.geometry; status 2 when the season has no field files yet
   list FILE [--type T]       rows by type         show FILE ID       one row and its sources
   find FILE WORDS [--type T] search ids, labels and source quotes
   trace FILE ID              sources, quotes, gaps, disputes and rows that point at it
@@ -337,6 +341,7 @@ USING IT FROM PYTHON
   import game_model as gm; season = gm.load("FILE")        # .py season or .json snapshot
   from game_model.installed import load_installed; load_installed("NAME")   # a season installed with the kernel
   from game_model.answers import answers; answers(season)    # the answers document, as a dict
+  from game_model.geometry import season_geometry; season_geometry(season)   # its field geometry, or None
   from game_model.batch import score_logs; score_logs(season, logs)   # many logs, readings built once
   season.of_type(gm.Award); season.get("award.x"); season.referrers("ach.y"); season.name
   from game_model.score import score; from game_model.comply import check_robot, cost

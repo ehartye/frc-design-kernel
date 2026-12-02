@@ -40,8 +40,9 @@ Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty
 
 Calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`, `Timeline`, `Step`) are typed and
 self-describing too, but are not season rows; so is the model's own list of what
-the answers need (`Need`). Counts: 25 row types, 26 value types, 25 quantity kinds, 45 word lists (211 words), 7 input
-types; 305 fields on rows and values; 25 checks.
+the answers need (`Need`), and so are the types of a season's field geometry (`FieldGeometry` and its parts, below).
+Counts: 25 row types, 26 value types, 25 quantity kinds, 47 word lists (218 words), 7 input types; 311 fields on rows
+and values; 25 checks; 11 field-geometry types (60 fields).
 
 ## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
 
@@ -265,7 +266,8 @@ never reads rows. Its form:
   capacities); field (the field's depth and width, field things, their groups (a group of field things may also
   list kinds of piece, as a venue that 'includes the field, the scoring pieces, ...' does; a group of pieces only
   is a group of pieces, and one with a robot or team part is not on the field) and zones with copies, form, tape
-  and sizes, and the rules placing a robot in a zone of the field at the start, never in a zone each robot carries).
+  and sizes, the rules placing a robot in a zone of the field at the start, never in a zone each robot carries, and
+  `geometry`: the field geometry, below).
 
 `score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
 when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
@@ -275,6 +277,60 @@ that checks only the exit status cannot take a partly scored batch as done. A ro
 is the rows with a format marker and the model format: the kernel's season data, read by `load` and `--season`, with
 one data-format check, `snapshots.check_data_format`.
 
+## Field geometry
+
+Every coordinate that is drawn or modelled lives in the season's field geometry, not in rows; a `Location` row keeps
+only a coordinate the manual's text states (a table of target positions), and `geometry` compares the two.
+
+- **Files**, in `seasons/NAME/field/`: `cad.json`, the map from the official CAD file to items (read only by the
+  extraction in `frc_design_kernel`, which needs a CAD kernel); `extracted.json`, the extraction's output (schema
+  `frc-design-kernel/field-geometry@1`, never edited by hand); and `authored.json` (schema
+  `game_model/field-authored@1`), what CAD cannot give. `geometry.read_geometry(folder)` reads the last two together
+  as one `FieldGeometry`; no merged file is written. A season's folder is `Season.field`: an installed season's in
+  the data package (`*/field/*.json` ships), or `field` in the season's folder for a file (beside `snapshot.json`,
+  and beside the `season/` folder of `season.py`). Neither file there: the season has no geometry yet. One alone,
+  an unknown key, a concave piece, a band upside down or two items with one key: refused, naming the file and place.
+- **Items** (`explain GeometryItem`) are keyed by `of` (a Thing or Zone id), `alliance` (`blue`, `red` or `none`
+  in the files; Alliance or Blank.NOT_APPLICABLE when read) and `copy` (counted as `Location.copy`). A SHAPE is
+  convex pieces, each a plan outline in the field frame with its height band `[bottom, top]` (a concave thing, or
+  an arm over open space, is several pieces); a moving structure's SHAPE has one configuration per setting the
+  season names, each with its pieces. A POINT is `at`; a POSE adds `heading` and `pitch`; an OPENING (authored
+  only) is an `outline` of corners in one plane and the direction pieces pass `through`. Lengths are metres and
+  angles degrees, as plain numbers: drawn values, never the manual's exact amounts. Every item has its source: CAD
+  part names (`cadParts`, `skippedParts`), or `cited` Source ids.
+- **`authored.json`**: `schema`; `identity` (`year`, `manuals`: the answers' identity without the installed name);
+  `boundary`, the field's plan outline; `items` (each with `source: {"cited": [...]}`); `reasons` (`of`, `reason`:
+  a structure or zone with no item); `landmarks` (`of`, `alliance`, `copy`, `at`, optional `heading`, `cited`: the
+  asymmetric reference); `nominal_differences` (`dimension`, `nominal`, `drawn`, `drawn_from`, `reason`);
+  `comparisons` (`dimension`, optional `along` x or y and `tolerance` in metres, `cited`: where the drawings say
+  more than the defaults); `numbered` (`of`, `alliance`, `copy`, `cited`: which copy carries which official
+  number); and `notes`, for people. An item the extraction read as empty (its `skipped.items`) is authored here; an
+  authored setting of a moving structure joins that structure's extracted settings.
+- **`geometry SEASON [--json] [--field DIR]`** checks it against the season (geometry_checks.py): every key names a
+  row of the right type and alliance (a shared row's copy has none) and no setting is named by a row id; every
+  FIXED_STRUCTURE and MOVING_STRUCTURE Thing and every Zone has an item or a reason, not both; every Location that
+  states a coordinate agrees with its item within 25.4 mm and 2 deg (a shape's place is the middle of its box);
+  the identity is the season's; every skipped item is authored; the sizes; and the orientation. Status 0 when all
+  pass, 3 with the report when one fails, 2 ("no field geometry for this season yet") with no field files.
+- **Sizes: the drawings and CAD win for the field.** A Dimension of a field Thing whose measure has a meaning on
+  the record is compared (geometry_sizes.py): WIDTH along y and DEPTH along x unless a comparison says otherwise
+  (the FIELD's against the boundary), HEIGHT, TOP_ABOVE and BOTTOM_ABOVE the carpet, HORIZONTAL_DISTANCE and
+  CENTER_DISTANCE to the nearest item of the reference on the side its Copy names, DISTANCE between points; each
+  setting of a moving structure on its own. Within the drawings' tolerance (a comparison's), else 25.4 mm, an
+  assumption with no source. Beyond it, the difference is listed in `nominal_differences` with both values and the
+  reason "the manual calls its dimensions nominal and defers to the official drawings", or `geometry` fails; a
+  listing that matches nothing fails too. The Dimension keeps the manual's nominal value (`field.things` answers
+  it as stated), the geometry the drawn one; no Dispute is written. Robot rules keep text over graphics.
+- **Orientation**: the items of the `landmarks` agree with them within 25.4 mm and 2 deg, and the geometry after a
+  half turn about the field centre (`half_turn`: what a transform swapping the alliances gives; the CAD map refuses
+  mirrors) does not, or the reference cannot catch it and `geometry` says so.
+- **Answers**: `field.geometry` is `{"units", "boundary", "items"}`, each item `{"of", "alliance", "copy", "kind"}`
+  plus its `pieces` (or `configurations`: name to pieces), `at`, `heading` and `pitch`, or `outline` and `through`.
+  `of` is the row's reference (term, group, `part_of` and `copies`), never its id; CAD parts, cited sources and
+  notes are in the trace. A season with no field files answers `{"not_stated": "no field geometry for this season
+  yet"}`. The expected answers (`answers.json`) are written from the manual and hold no geometry, so their
+  comparison leaves `field.geometry` out.
+
 ## Tools
 
 Write: `example`, `snapshot`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
@@ -282,7 +338,7 @@ table rows with their page, `<br>` entries and merged cells filled; the statemen
 `check` (25 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
 `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
 never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `answers`,
-`seasons`.
+`seasons`, `geometry`.
 Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
 by copy; by event), `cost`, `timeline` (one timed state through a worked case: the caller says which facts hold
 and who moved; the rows count).
@@ -340,5 +396,11 @@ and who moved; the rows count).
 - **An unpaid line is noted, not refused**: a period no award pays may be an intended zero (a target that is off in
   that period), so `score` says so and pays 0. **A dispute or gap on a state** a paid achievement names withholds that
   award's totals in the bare call; the readings settle it.
+- **Field geometry is compared where it has a meaning, and only there**: a WIDTH is along y and a DEPTH along x
+  unless a comparison names the other axis, so a structure turned on the field needs one; a distance is to the
+  nearest copy of the reference; an opening's sizes and a zone's are not compared. A shape's place, for a Location
+  or a landmark, is the middle of its box over every setting. The orientation check trusts that each landmark's item
+  is keyed by what the CAD names it, not by where it stands (a map that picks copies by place would follow a half
+  turn).
 - **A ceiling in each copy is read per achievement**: once one award of an achievement is under such a ceiling,
   every log line of that achievement names its copy, even in a period that award does not pay.

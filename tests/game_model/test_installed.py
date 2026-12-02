@@ -142,7 +142,7 @@ class Packaging(unittest.TestCase):
         self.assertEqual(tool["package-dir"][installed.SEASON_DATA], "seasons")
         data = tool["package-data"][installed.SEASON_DATA]
         self.assertIn("*/snapshot.json", data)
-        self.assertIn("*/field/geometry.json", data)
+        self.assertIn("*/field/*.json", data)  # both field files (extracted.json, authored.json)
         self.assertFalse(any("season.py" in x or "manual" in x for x in data))
         code = sorted(".".join(p.parent.relative_to(ROOT).parts) for top in ("frc_design_kernel", "game_model")
                       for p in (ROOT / top).rglob("__init__.py"))

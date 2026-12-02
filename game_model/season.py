@@ -43,6 +43,9 @@ class Season:
         """Ids of unresolved Disputes this copy is one reading of (game_model.readings): calculations use it."""
         self.unkept: list[Record] = []
         """Rows a season file made but did not keep (load_season_file fills it; `check` notes them)."""
+        self.field: object | None = None
+        """The folder of the season's field geometry (extracted.json and authored.json, read by geometry.py): an
+        installed season's, or `field_folder` of the file it was read from; None when it was built from rows."""
         self.rows: dict[str, Record] = {}
         for row in _gather(rows):
             old = self.rows.get(row.id)
@@ -124,6 +127,14 @@ def rows_in_module(namespace: dict[str, object]) -> list[Record]:
     return found
 
 
+def field_folder(path: str | Path) -> Path:
+    """Where the field geometry of a season file or snapshot is (whether or not it is there yet): `field` in the
+    season's folder, the one holding its snapshot (YEAR/snapshot.json) and the `season` folder of its source
+    (YEAR/season/season.py)."""
+    folder = Path(path).resolve().parent
+    return (folder.parent if folder.name == "season" else folder) / "field"
+
+
 def load_season_file(path: str | Path) -> Season:
     """Run a season file (Python that writes rows) and gather its rows."""
     path = Path(path)
@@ -143,4 +154,5 @@ def load_season_file(path: str | Path) -> Season:
     kept = {id(r) for r in season}
     unkept = {r.id: r for r in made if id(r) not in kept and r.id not in season.rows}
     season.unkept = list(unkept.values())
+    season.field = field_folder(path)
     return season

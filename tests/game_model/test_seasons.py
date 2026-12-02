@@ -216,7 +216,8 @@ class InstalledCopy(unittest.TestCase):
                 shutil.copytree(ROOT / top, src / top, ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copytree(SEASONS, src / "seasons", ignore=shutil.ignore_patterns("__pycache__", "manual"))
             yard.write_season(src / "seasons")  # an invented season, its field folder beside its snapshot
-            shutil.copytree(src / "seasons" / "yard", src / "seasons" / "yard-bare", ignore=shutil.ignore_patterns("field"))
+            shutil.copytree(src / "seasons" / "yard", src / "seasons" / "yard-bare",
+                            ignore=shutil.ignore_patterns("field"))
             pip = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--target",
                                   str(site), str(src)], capture_output=True, text=True)
             self.assertEqual(pip.returncode, 0, pip.stderr)

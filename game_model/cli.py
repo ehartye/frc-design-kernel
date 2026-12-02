@@ -14,6 +14,8 @@ from .base import Record, Source
 from .comply import STATUSES, all_tiers, check_robot, cost, read_claims, times_named
 from .coverage import STATUS, read_manual, report, rule_texts, unfinished
 from .explain import all_meanings, changed_meanings, explain_type, signatures, type_index
+from .geometry import GeometryError
+from .geometry_cli import add_geometry, geometry_command
 from .guide import GUIDE
 from .manualtext import find_table, tables
 from .patterns import patterns_text
@@ -43,9 +45,10 @@ error); 0 when every line was scored, 1 for a Stop, 2 for a usage error (argpars
 
 
 class Failed(str):
-    """A command's full output that `main` prints and then exits EXIT_SOME_FAILED; `why` goes to stderr. A str, so
-    a Python caller of `run` gets the same text."""
+    """A command's full output that `main` prints and then exits with `status` (EXIT_SOME_FAILED unless set);
+    `why` goes to stderr. A str, so a Python caller of `run` gets the same text."""
     why: str = ""
+    status: int = EXIT_SOME_FAILED
 
 
 INSTALLED = "installed-season:"
@@ -363,6 +366,18 @@ def cmd_answers(a) -> str:
     return json.dumps(doc, indent=1, ensure_ascii=False) if a.json else answers_text(doc)
 
 
+def cmd_geometry(a) -> str:
+    try:
+        text, status, why = geometry_command(a, load(a.file))
+    except GeometryError as e:
+        raise Stop(f"the field geometry cannot be read: {e}") from None
+    if not status:
+        return text
+    out = Failed(text)
+    out.why, out.status = why, status
+    return out
+
+
 def cmd_snapshot(a) -> str:
     """Write the season's snapshot, the kernel's season data: only from a season file (a snapshot or an installed
     season gives its rows in the order it builds them, so the same rows would write other bytes) that `check`
@@ -441,6 +456,7 @@ def parser() -> argparse.ArgumentParser:
                                 "regenerate from season.py"), s.add_argument("--out", required=True)
     s.add_argument("--manual", help="the converted manual: also refuse a numbered rule with no Source row")
     sub.add_parser("seasons", help="the seasons installed with the kernel, for --season NAME")
+    add_geometry(sub, FILE_HELP)
     s = sub.add_parser("cost", help="what breaking a rule costs")
     s.add_argument("file", help=FILE_HELP), s.add_argument("rule")
     s.add_argument("--if", dest="triggers", nargs="*", action="extend", default=[], choices=[t.name for t in Trigger])
@@ -505,7 +521,7 @@ def run(argv: list[str]) -> str:
     handlers = {"check": cmd_check, "todo": cmd_todo, "list": cmd_list, "find": cmd_find, "score": cmd_score,
                 "robot": cmd_robot, "cost": cmd_cost, "seasons": cmd_seasons,
                 "meanings": cmd_meanings, "quotes": cmd_quotes, "table": cmd_table, "timeline": cmd_timeline,
-                "answers": cmd_answers, "snapshot": cmd_snapshot}
+                "answers": cmd_answers, "snapshot": cmd_snapshot, "geometry": cmd_geometry}
     return handlers[a.cmd](a)
 
 
@@ -515,11 +531,12 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
     try:
         out = run(sys.argv[1:])
-    except Stop as e:
+    except (Stop, GeometryError) as e:
         print(e, file=sys.stderr)
         sys.exit(1)
-    print(out)
+    if out:
+        print(out)
     if isinstance(out, Failed):
         print(out.why, file=sys.stderr)
-        sys.exit(EXIT_SOME_FAILED)
+        sys.exit(out.status)
 

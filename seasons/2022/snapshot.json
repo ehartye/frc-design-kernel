@@ -1,6 +1,6 @@
 {
  "format": "game_model snapshot",
- "model_version": 26,
+ "model_version": 27,
  "rows": [
   {
    "type": "Document",
