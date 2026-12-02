@@ -22,7 +22,8 @@ from .readings import each_reading
 from .installed import NotInstalled, load_installed, names
 from .rules import Dispute, Gap, Limit, Requirement
 from .ceilings import Penalty
-from .score import LogError, read_log, score
+from .matchlog import log_from_json
+from .score import LogError, score
 from .season import Season, load_season_file
 from .snapshots import read_snapshot, write_snapshot
 from .timeline import fact_list, follow, read_timeline
@@ -198,10 +199,18 @@ def cmd_find(a) -> str:
     return "\n".join(hits) or "nothing found"
 
 
+def _log_text(path: str) -> str:
+    """A log file's text, or a Stop naming the file when it is missing, unreadable or not UTF-8."""
+    try:
+        return Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        raise Stop(f"log problem: cannot read {path} ({type(e).__name__}): {e}") from None
+
+
 def cmd_score(a) -> str:
     season = load(a.file)
     if Path(a.log).suffix == ".jsonl":  # many logs, one per line: the season and its readings are built once
-        lines = [(i, x) for i, x in enumerate(Path(a.log).read_text(encoding="utf-8").splitlines(), 1) if x.strip()]
+        lines = [(i, x) for i, x in enumerate(_log_text(a.log).splitlines(), 1) if x.strip()]
         results = score_logs(season, [x for _, x in lines])
         if a.json:
             out = "\n".join(json.dumps({"line": i, **r}, ensure_ascii=False) for (i, _), r in zip(lines, results))
@@ -214,8 +223,9 @@ def cmd_score(a) -> str:
         out = Failed(out)
         out.why = f"{len(bad)} of {len(lines)} logs not scored: line {', '.join(map(str, bad))}"
         return out
+    text = _log_text(a.log)
     try:
-        log = read_log(a.log)
+        log = log_from_json(json.loads(text))
         if a.json:
             result = score_logs(season, [log])[0]
             if "error" in result:
