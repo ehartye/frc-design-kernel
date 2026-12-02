@@ -2,6 +2,9 @@
 process with the season and its dispute readings built once."""
 
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from dataclasses import asdict
@@ -14,6 +17,9 @@ from game_model.cli import Stop, run
 from game_model.score import MatchLog
 
 from .helpers import EXAMPLE, example, log, happened, main_match, penalty, plus, without_gaps
+
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def log_json(m: MatchLog) -> dict:
@@ -102,6 +108,30 @@ class Batch(Files):
         self.assertEqual(out[0]["readings"], out[2]["readings"])
         single = self.write("one.json", json.dumps(log_json(main_match())))
         self.assertEqual(json.loads(run(["score", "example", single, "--json"]))["format"], "game_model score")
+
+    def test_a_batch_with_an_error_line_exits_non_zero(self):
+        """Catches a batch that exits 0 when a log was not scored, so a caller checking only the exit code takes it
+        as done (F4): `score SEASON LOGS.jsonl` with one bad line prints every line (the good ones scored, the bad
+        one its error) and exits 3, with --json and in text. Control: the same batch without the bad line exits 0.
+        """
+        season = self.season_file(without_gaps())
+        good = json.dumps(log_json(main_match()))
+        mixed = self.write("mixed.jsonl", "\n".join((good, '{"broken": 1}', good)) + "\n")
+        clean = self.write("clean.jsonl", "\n".join((good, good)) + "\n")
+
+        def cli(*args):
+            return subprocess.run([sys.executable, "-m", "game_model", "score", *args], cwd=ROOT, capture_output=True,
+                                  text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        done = cli(season, mixed, "--json")
+        self.assertEqual(done.returncode, 3, done.stderr)
+        lines = [json.loads(x) for x in done.stdout.splitlines()]
+        self.assertEqual([x["line"] for x in lines], [1, 2, 3])
+        self.assertEqual(["error" in x for x in lines], [False, True, False])
+        self.assertIn("line 2", done.stderr)
+        text = cli(season, mixed)
+        self.assertEqual(text.returncode, 3)
+        self.assertIn("=== log 3", text.stdout)
+        self.assertEqual(cli(season, clean, "--json").returncode, 0)  # control
 
     def test_readings_are_built_once(self):
         """Catches a batch that rebuilds the dispute readings for every log (the cost the probe measured):
