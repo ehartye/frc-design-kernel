@@ -792,9 +792,11 @@ def holds(state, value=True, who=ACT) -> InState:
 # READING: "The ALLIANCE that scores the most FUEL during AUTO" (or, on a tie, the one the FMS selects) is declared
 # by the field once, when the FMS relays it "at the start of TELEOP" (23 s; FUEL scored in AUTO is assessed until
 # then): a declared alliance state, decided_at 23, no conditions, only one alliance holds it.
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# 6.4.1 says it in ordinary words ("The ALLIANCE that scores the most FUEL during AUTO").
 ACH_AUTO_LEADER = ach("ach.auto-fuel-leader", "ALLIANCE that scored more FUEL during AUTO, or selected by the FMS",
                       (SEC["6.4.1"], TAB["Table 6-3"]), Actor.ALLIANCE,
-                      OBS(nature=STATE, judged_by=FMS, decided_at=Instant(23), one_alliance=True))
+                      OBS(nature=STATE, judged_by=FMS, decided_at=Instant(23), one_alliance=True), term=Blank.NOT_STATED)
 
 # ---- 6.5.1 FUEL scored; 6.4.1 / Table 6-3 / Table 6-4: points only in an active HUB.
 # READING: the scoring event once per case of the AUTO result (`patterns active`): an ALLIANCE's HUB is active in
@@ -857,8 +859,10 @@ D_ABOVE = (dim("dim.above-low-rung-bottom", "bottom of the space above the LOW R
 # The union of the three LEVELS: what every LEVEL needs ("Additionally, a ROBOT must be contacting at least one RUNG
 # and/or UPRIGHT on their TOWER and may additionally only contact ..."), written once; each LEVEL is InState of it
 # plus what differs (`patterns level`).
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# 6.5.2 states the shared TOWER criteria in ordinary words; LEVEL names each level, not this state.
 ACH_ON_TOWER = ach("ach.tower-climb", "contacting its TOWER as the TOWER points criteria require", (SEC["6.5.2"],),
-                   Actor.ROBOT, OBS(nature=STATE, judged_by=OFF, conditions=(
+                   Actor.ROBOT, term=Blank.NOT_STATED, test=OBS(nature=STATE, judged_by=OFF, conditions=(
                        touches(T_ROBOT, (own(T_RUNGS), own(T_UPRIGHT))),
                        touches(T_ROBOT, (), excludes=(own(T_RUNGS), own(T_UPRIGHT), own(T_TOWER_WALL),
                                                       own(T_TOWER_SUPPORT), FUEL, anyc(T_ROBOT)), touching=False))))

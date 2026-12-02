@@ -994,7 +994,9 @@ TOUCHING_CAGE = state("ach.robot-touching-own-cage", "ROBOT contacting a CAGE of
 G428_VICTIM = state("ach.g428-contacted-on-cage", "partner contacted by an opponent in violation of G428",
                     (S652, R("G428")), Actor.ROBOT, ever_in=(LAST20,), conditions=(
                         touch(A, ROBOT, (own(CAGE),)), touch(A, ROBOT, (opp(ROBOT),), via=(CORAL, ALGAE))))
-ON_CAGE = state("ach.on-cage", "qualified for CAGE points", (S652,), Actor.ROBOT, conditions=(
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# 6.5.2 states its criteria in ordinary words; CAGE is the structure's term.
+ON_CAGE = state("ach.on-cage", "qualified for CAGE points", (S652,), Actor.ROBOT, term=Blank.NOT_STATED, conditions=(
     Measured(subject=TOUCHING_CAGE, measure=Measure.COUNT, basis=Basis.MEASURED, per=(Per.EACH_ROBOT,), least=Count(1),
              most=Count(1), edges=Edges.ALLOWED),
     touch(A, ROBOT, (anyc(ANCHOR),), touching=False),

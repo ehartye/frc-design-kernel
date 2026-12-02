@@ -1604,8 +1604,10 @@ NODE_EMPTY = state("ach.node-empty", "NODE not populated with a scored GAME PIEC
 # READING (amended, WP4): involves its own set of GRIDS: "If all ALLIANCE’S NODES are populated with a scored GAME
 # PIECE, i.e. the set of GRIDS is complete" (6.4.1); Table 6-2: "each SUPERCHARGED NODE in a completed set of
 # ALLIANCE GRIDS".
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# 6.4.1 says it in ordinary words ("the set of GRIDS is complete").
 GRIDS_COMPLETE = state("ach.grids-complete", "set of GRIDS is complete", (S6_4_1,), Actor.ALLIANCE,
-                       count(NODE_EMPTY, (Per.EACH_ALLIANCE,), most=0), involves=(own(GRIDS),))
+                       count(NODE_EMPTY, (Per.EACH_ALLIANCE,), most=0), involves=(own(GRIDS),), term=Blank.NOT_STATED)
 # READING (amended, WP4): each ROW's award counts its own Table 6-1 criterion. Table 6-1 gives "Bottom: CONE or CUBE:
 # Fully contained in GRIDS and touching FIELD carpet, BARRIER in only 1 HYBRID NODE ..." and "Middle or Top: CONE: The
 # top of the CONE NODE is contained within the volume ..." / "CUBE: ... supported by a CUBE NODE ...", and 6.4.1
@@ -1767,13 +1769,14 @@ PIECE_ON_CS = state("ach.piece-fully-supported-by-cs", "GAME PIECE fully support
 CS_ITEMS = (own(CHARGE_STATION), own(ON_OWN_CS), opp(ON_OPP_CS), PIECE_ON_CS)
 # READING 6.4.2: "items also ... fully supported by the CHARGE STATION" are robots of either alliance and pieces
 # (patterns whoever owns); the CHARGE STATION is "their" own (6.4.2 first sentence).
+# READING (amended): term: the glossary's DOCKED and ENGAGED (the scoring answers name both states).
 DOCKED = state("ach.docked", "DOCKED", (S6_4_2, gloss("DOCKED")), Actor.ROBOT,
-               touches(ROBOT, CS_ITEMS), touches(ROBOT, (), excludes=CS_ITEMS, touching=False))
+               touches(ROBOT, CS_ITEMS), touches(ROBOT, (), excludes=CS_ITEMS, touching=False), term="DOCKED")
 CS_NOT_DOCKED = state("ach.contacting-cs-not-docked", "ALLIANCE ROBOT contacting the CHARGE STATION, not DOCKED",
                       (S6_4_2, gloss("ENGAGED")), Actor.ROBOT, touches(ROBOT, (own(CHARGE_STATION),)),
                       instate(DOCKED, False))
 ENGAGED = state("ach.engaged", "ENGAGED", (S6_4_2, gloss("ENGAGED")), Actor.ROBOT,
-                instate(own(CS_LEVEL)), count(CS_NOT_DOCKED, (Per.EACH_ALLIANCE,), most=0))
+                instate(own(CS_LEVEL)), count(CS_NOT_DOCKED, (Per.EACH_ALLIANCE,), most=0), term="ENGAGED")
 DOCKED_ONLY = state("ach.docked-not-engaged", "DOCKED and not ENGAGED", (T6_2, S6_4_2), Actor.ROBOT,
                     instate(DOCKED), instate(ENGAGED, False), term="DOCKED and not ENGAGED")
 DOCKED_ENGAGED = state("ach.docked-and-engaged", "DOCKED and ENGAGED", (T6_2, S6_4_2), Actor.ROBOT,

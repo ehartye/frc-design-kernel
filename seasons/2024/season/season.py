@@ -981,7 +981,8 @@ for _k, _ in POS:
                                              touches(ROBOT, _others))))
 TOUCHING_CHAIN = ach("ach.touching-a-stage-chain", "touching a STAGE chain", (S6_5_2,), Actor.ROBOT,
                      obs(conditions=(touches(ROBOT, (own(CHAINS),)),)))
-ONSTAGE = ach("ach.onstage", "ONSTAGE", (S6_5_2, G_ONSTAGE), Actor.ROBOT, obs(conditions=(
+# READING (amended): term: the glossary's ONSTAGE (the scoring answers name the state).
+ONSTAGE = ach("ach.onstage", "ONSTAGE", (S6_5_2, G_ONSTAGE), Actor.ROBOT, term="ONSTAGE", test=obs(conditions=(
     touches(ROBOT, (), excludes=(own(LEGS), *GAME_PIECES, *(own(x) for x in FACE.values()), own(CORE_UNDER),
                                  *(own(x) for x in CHAIN.values()), ThisState(side=Side.ANY), own(CONTACTED_A),
                                  own(CONTACTED_B), opp(ROBOT)), touching=False),
@@ -1015,7 +1016,9 @@ NOTE_IN_TRAP = ach("ach.note-in-trap", "NOTE in TRAP", (S6_5_1, T6_2), Actor.ALL
                    term="NOTE in TRAP (max. 1/TRAP)")
 
 # 6.5.3 AMPLIFICATION, 6.5.1 NOTE scoring, 6.5.5 Coopertition.
-AMPLIFIED = ach("ach.amplified", "AMPLIFIED", (S6_5_3, gloss("AMPLIFIED")), Actor.ALLIANCE, obs(judge=Judge.FIELD_SYSTEM))
+# READING (amended): term: the glossary's AMPLIFIED (the scoring answers name the state).
+AMPLIFIED = ach("ach.amplified", "AMPLIFIED", (S6_5_3, gloss("AMPLIFIED")), Actor.ALLIANCE, obs(judge=Judge.FIELD_SYSTEM),
+                term="AMPLIFIED")
 AMP_NOTE = ach("ach.amp-note", "AMP NOTE", (S6_5_1, T6_2), Actor.ALLIANCE,
                obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP))), term="AMP NOTE")
 SPK_PLAIN = ach("ach.speaker-note", "SPEAKER NOTE (not AMPLIFIED)", (S6_5_1, T6_2), Actor.ALLIANCE,

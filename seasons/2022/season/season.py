@@ -1736,8 +1736,10 @@ QUAL = (MatchLevel.QUALIFICATION,)
 STARTED_IN = [state(f"ach.started-in-tarmac-{k}", f"started in TARMAC {k}", (T6_1, GL_TAXI, S6_1_2), Actor.ROBOT,
                     conditions=(in_zone(A, BUMPERS, ZoneTest.ENTIRELY_IN, own(z)),), decided_at=Instant(0))
               for k, z in zip((1, 2), TARMACS)]
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# the TAXI glossary entry names it only in ordinary words ("its BUMPERS ... in the TARMAC in which it started").
 STILL_IN = [state(f"ach.still-in-start-tarmac-{k}", f"BUMPERS still partly in TARMAC {k}, where it started",
-                  (T6_1, GL_TAXI), Actor.ROBOT,
+                  (T6_1, GL_TAXI), Actor.ROBOT, term=Blank.NOT_STATED,
                   conditions=(in_state(A, s), in_zone(A, BUMPERS, ZoneTest.PARTLY_IN, own(z))))
             for k, s, z in zip((1, 2), STARTED_IN, TARMACS)]
 TAXI = state("ach.taxi", "TAXI", (T6_1, GL_TAXI), Actor.ROBOT,
@@ -1796,7 +1798,9 @@ G208_AWARDED = state("ach.awarded-hangar-per-g208", "awarded TRAVERSAL RUNG HANG
 # READING: 6.4.1 "another ROBOT qualified for any HANGAR points, including those awarded per violation of G208": a
 # declared state of the robot G208 awards (`patterns because of`), decided at the end of the MATCH (G208: "awarded ...
 # at the end of the MATCH"), named Copy ANY in the list (another ROBOT, either alliance's).
-HANGAR_Q = state("ach.hangar", "qualified for HANGAR points", (S6_4_1,), Actor.ROBOT, conditions=(
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# 6.4.1 names it only in ordinary words ("qualified for any HANGAR points"); HANGAR is the zone's term.
+HANGAR_Q = state("ach.hangar", "qualified for HANGAR points", (S6_4_1,), Actor.ROBOT, term=Blank.NOT_STATED, conditions=(
     touches(A, ROBOT, tuple(own(r) for r in RUNGS)),
     touches(A, ROBOT, (), excludes=(*(own(r) for r in RUNGS), own(TRUSS), own(LAUNCH_PAD), own(ALLIANCE_WALL),
                                     GUARDRAIL, any_copy(CARGO), opponent(ROBOT), ThisState(side=Side.ANY),

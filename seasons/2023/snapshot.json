@@ -34045,10 +34045,7 @@
      "ref": "src.glossary-docked"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_ENTERED"
-   },
+   "term": "DOCKED",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -34467,10 +34464,7 @@
      "ref": "src.glossary-engaged"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_ENTERED"
-   },
+   "term": "ENGAGED",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -36278,7 +36272,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",

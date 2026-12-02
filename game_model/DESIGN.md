@@ -204,8 +204,9 @@ never reads rows. Its form:
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
   `when`, conditions and exclusions; `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
-  `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor
-  and kind, pieces and targets (what it involves, the zones, things and openings its conditions name, where a
+  `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor,
+  kind and the states it needs (its InState conditions, each state by term with whether it must hold: what tells
+  apart awards of one play, such as points only for the alliance that led), pieces and targets (what it involves, the zones, things and openings its conditions name, where a
   count is taken, and the places of a state it is built on, each with whose copy it is seen from the one that
   scores (answer_places.py); never a state that must not hold or a thing it must touch none of), credit periods,
   value, each_beyond, levels, credit event, threshold with its alternatives by event (a counted threshold with

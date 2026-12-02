@@ -223,7 +223,7 @@ class Families(unittest.TestCase):
         self.assertEqual(bins[0]["pieces"], [{"term": "crate", "side": "ANY"}])
         self.assertEqual([t["term"] for t in bins[0]["targets"]], ["bin"])
         self.assertEqual(bins[0]["credit_event"], "SENSED")
-        self.assertEqual(bins[0]["achievement"], {"term": "crate in bin", "actor": "ALLIANCE", "kind": "EVENT"})
+        self.assertEqual(bins[0]["achievement"], {"term": "crate in bin", "actor": "ALLIANCE", "kind": "EVENT", "states": []})
         full = next(a for a in awards if a["term"] == "full bin")["threshold"]
         self.assertEqual(full["at_least"]["si"], 10)
         self.assertEqual(sorted((o["at_least"]["si"], o["events"]) for o in full["instead"]),

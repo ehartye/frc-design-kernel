@@ -25829,10 +25829,7 @@
      "ref": "src.glossary-onstage"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_ENTERED"
-   },
+   "term": "ONSTAGE",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -27129,10 +27126,7 @@
      "ref": "src.glossary-amplified"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_ENTERED"
-   },
+   "term": "AMPLIFIED",
    "actor": {
     "word": "Actor",
     "name": "ALLIANCE"

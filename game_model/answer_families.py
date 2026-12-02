@@ -7,7 +7,7 @@ from .field import Piece, Thing, Zone
 from .needed import NEEDS, answering, not_stated, places_robot, plays
 from .pieces import Route, Supply
 from .rules import Limit, Requirement
-from .scoring import Achievement, Award, CountAtLeast, Observed, PointsAtLeast, unwrap
+from .scoring import Achievement, Award, CountAtLeast, InState, Observed, PointsAtLeast, unwrap
 from .season import Season
 from .sizes import Dimension
 from .stores import Store
@@ -117,14 +117,23 @@ def _counted(rows: tuple) -> list:
                    if isinstance(unwrap(x), Achievement) and _threshold(unwrap(x)) else value(x) for x in rows])
 
 
+def _states(a: Achievement) -> list:
+    """The states an achievement's definition needs (its InState conditions), each by the state's term with whether
+    it must hold: what tells apart awards of one kind of play ('only for the alliance that led', 'during a surge')."""
+    conditions = a.test.conditions if isinstance(a.test, Observed) else ()
+    return ordered(value(c) for c in conditions if isinstance(c, InState))
+
+
 def scoring(s: Season) -> dict:
-    """What planning and display need of each award: its term, its achievement (term, who, what kind), pieces,
+    """What planning and display need of each award: its term, its achievement (term, who, what kind, the states
+    it needs), pieces,
     target things, credit periods, value, match levels and thresholds by event. How officials time or cap it is
     `score`'s and the referee's, not answered here."""
     out = []
     for aw in s.of_type(Award):
         a = aw.achievement
-        out.append({"term": term(aw), "achievement": {"term": term(a), "actor": a.actor.name, "kind": _kind(a)},
+        out.append({"term": term(aw), "achievement": {"term": term(a), "actor": a.actor.name, "kind": _kind(a),
+                                                          "states": _states(a)},
                     "pieces": award_pieces(a), "targets": targets(a), "periods": times(aw.during),
                     "value": value(aw.value), "each_beyond": value(aw.each_beyond), "levels": value(aw.levels),
                     "credit_event": value(aw.credit_event) if aw.during else None, "threshold": _threshold(a),
