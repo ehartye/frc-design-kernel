@@ -93,6 +93,25 @@ class RolesOfTheirOwn(unittest.TestCase):
         self.assertNotIn("thing.outline", robot_role["trace"]["rows"])
         self.assertTrue(plays(s.get("thing.robot-less-bumpers"), PartRole.ROBOT))  # control
 
+    def test_a_part_picked_out_by_place_never_plays_the_robot(self):
+        """Catches a part picked out by where it is ('its parts outside its frame, except its bumpers': part of the
+        robot, leaving out the bumpers, placed by an EXTENSION Dimension) answered as the robot less its bumpers,
+        so the robot's role lists a part of it. Control: the same Thing with no Dimension placing it is the whole
+        less the bumpers and plays the robot."""
+        s = example()
+        robot, bumpers = s.get("thing.robot"), s.get("thing.bumpers")
+        outside = thing("thing.outside", ThingKind.ROBOT_PART, part_of=(robot,), leaves_out=(bumpers,))
+        place = Dimension(id="dim.outside", label="beyond the robot's outline", sources=(s.get("src.x110"),),
+                          of=outside, measure=Measure.EXTENSION, reference=Copy(of=robot, side=Side.OWN),
+                          value=Band(nominal=Blank.NOT_STATED, least=Length(0), most=Blank.NOT_STATED,
+                                     exactness=Exactness.EXACT))
+
+        def robot_rows(season):
+            return next(e for e in answers(season)["limits"]["roles"] if e["role"] == "ROBOT")["trace"]["rows"]
+        self.assertNotIn("thing.outside", robot_rows(plus(s, outside, place)))
+        self.assertIn("thing.robot-less-bumpers", robot_rows(plus(s, outside, place)))
+        self.assertIn("thing.outside", robot_rows(plus(s, outside)))  # control
+
 
 if __name__ == "__main__":
     unittest.main()
