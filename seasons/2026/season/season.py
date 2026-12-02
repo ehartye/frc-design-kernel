@@ -332,8 +332,11 @@ T_GATE = thing("thing.gate", "gate in the guardrail", (SEC["5.2"],), FS, SH, 4, 
 D_GATE_W = dim("dim.gate-width", "gate passthrough, when open", (SEC["5.2"],), T_GATE, Measure.WIDTH, nominal(L(38.0)))
 
 # ---- ALLIANCE WALL (5.9): 3 DRIVER STATIONS, an OUTPOST, a TOWER WALL
+# READING (amended, C1): part of the FIELD: the glossary's ALLIANCE WALL is "A FIELD structure that separates ROBOTS
+# from DRIVE TEAM members in the ALLIANCE AREA" (l.5292, p. 161), and the OUTPOST, an element the FIELD "is populated
+# with and surrounded by" (5.1, l.626-640, p. 18-19), is part of it (5.9.2).
 T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (SEC["5.9"], GLO["ALLIANCE WALL"]), FS, EA, 1,
-                        term="ALLIANCE WALL")
+                        (T_FIELD,), term="ALLIANCE WALL")
 T_WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (SEC["5.3"],), FT, EA, 1,
                     (T_ALLIANCE_WALL,), term=Blank.NOT_STATED)
 # READING: each team operates from the DRIVER STATION it is assigned ("the team's assigned DRIVER STATION", 6.3.2;
@@ -497,7 +500,10 @@ D_DEPOT_BARRIER = (dim("dim.depot-barrier-width", "DEPOT steel barrier", (SEC["5
                        nominal(L(1.0))))
 
 # ---- TOWER (5.8)
-T_TOWER = thing("thing.tower", "TOWER", (SEC["5.8"], GLO["TOWER"]), FS, EA, 1, term="TOWER")
+# READING (amended, C1): the owner's ruling of 2026-12-02. "The FIELD is populated with and surrounded by the following
+# elements: 1 OUTPOST per ALLIANCE, 1 HUB per ALLIANCE, 1 TOWER per ALLIANCE, 2 DEPOTS, 4 BUMPS, and 4 TRENCHES." (5.1,
+# l.626-640, p. 18-19): every element listed is part of the FIELD, the TOWER too.
+T_TOWER = thing("thing.tower", "TOWER", (SEC["5.8"], GLO["TOWER"]), FS, EA, 1, (T_FIELD,), term="TOWER")
 T_TOWER_WALL = thing("thing.tower-wall", "TOWER WALL", (SEC["5.8"], GLO["TOWER WALL"], SEC["5.9"]), FS, EA, 1,
                      (T_TOWER, T_ALLIANCE_WALL), term="TOWER WALL")
 T_TOWER_BASE = thing("thing.tower-base", "TOWER BASE", (SEC["5.8"], GLO["TOWER BASE"]), FS, EA, 1, (T_TOWER,),
@@ -1004,26 +1010,41 @@ G101 = req("req.g101", "Humans, remain outside the FIELD", (SRC["G101"],), T_TEA
 # G103: ARENA elements (5: the FIELD, SCORING ELEMENTS, ...) and the FIELD elements a rule names.
 T_FIELD_ELEMENTS = thing("thing.field-elements", "FIELD elements", (SRC["G103"], SRC["G411"], SRC["G412"]), GR, SH, NA,
                          members=(T_FIELD, T_GUARDRAIL, T_ALLIANCE_WALL, T_TOWER), term=Blank.NOT_STATED)
-# READING (B4): term NOT_STATED: this is the set G103 binds ("interaction with ARENA elements", l.1602, p. 55): the
-# FIELD elements a rule names and the FUEL, not the ARENA's own list in 5 ("the FIELD, SCORING ELEMENTS, queue area,
-# team media area (when available), designated TECHNICIAN area, and all equipment ...", l.578, p. 17). "ARENA
-# elements" is a glossary word run into a lower-case one that no line introduces or defines.
-T_ARENA_ELEMENTS = thing("thing.arena-elements", "ARENA elements", (SRC["G103"], SEC["5"]), GR, SH, NA,
-                         members=(T_FIELD_ELEMENTS, FUEL), term=Blank.NOT_STATED)
+# READING (amended, C1): the owner's ruling of 2026-12-02. 5 "The ARENA includes all elements of the game
+# infrastructure that are required to play REBUILT presented by Haas: the FIELD, SCORING ELEMENTS, queue area, team
+# media area (when available), designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control,
+# and scorekeeping." (l.578, p. 17; glossary ARENA, l.5294, p. 161): one GROUPING, term ARENA, whose members are
+# exactly those items (the FUEL is the season's SCORING ELEMENT); the queue area, the team media area and the equipment
+# are named only in that list (lower case, no definition): NOT_STATED rows; the TECHNICIAN area is 6.3.1's
+# event-designated one. Every other ARENA element is part of one of them. Ordered by 5 (ordered_by): that line lists
+# the members themselves, one after another, so a reader of the manual alone can number them. G103's "ARENA elements"
+# (l.1602, p. 55) are this ARENA's (B4's thing.arena-elements is resolved into it).
+Z_TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN area near the FIELD",
+                   sources=(SRC["G401"], SRC["G421"], SEC["5"]), form=ZoneForm.VOLUME, belongs=SH, copies=NS, top=NS,
+                   tape=NS, part_of=(), term=Blank.NOT_STATED)
+Z_QUEUE_AREA = Zone(id="zone.queue-area", label="queue area", sources=(SEC["5"],), form=ZoneForm.VOLUME, belongs=SH,
+                    copies=NS, top=NS, tape=NS, part_of=(), term=Blank.NOT_STATED)
+Z_MEDIA_AREA = Zone(id="zone.team-media-area", label="team media area (when available)", sources=(SEC["5"],),
+                    form=ZoneForm.VOLUME, belongs=SH, copies=NS, top=NS, tape=NS, part_of=(), term=Blank.NOT_STATED)
+T_CONTROL_EQUIP = thing("thing.arena-control-equipment", "all equipment needed for FIELD control, ROBOT control, and "
+                        "scorekeeping", (SEC["5"],), FS, SH, NS, term=Blank.NOT_STATED)
+T_ARENA = thing("thing.arena", "ARENA", (SEC["5"], GLO["ARENA"], SRC["G103"]), GR, SH, NA,
+                members=(T_FIELD, FUEL, Z_QUEUE_AREA, Z_MEDIA_AREA, Z_TECH_AREA, T_CONTROL_EQUIP), term="ARENA",
+                ordered_by=(SEC["5"],))
 ACH_ARENA_DEFORMED = ach("ach.arena-element-deformed", "ARENA element not returning to its original shape without human intervention",
-                         (SRC["G103"],), Actor.ELEMENT, OBS(nature=EVENT, judged_by=OFF, involves=(T_ARENA_ELEMENTS,)))
+                         (SRC["G103"],), Actor.ELEMENT, OBS(nature=EVENT, judged_by=OFF, involves=(T_ARENA,)))
 ACH_ARENA_DAMAGED = ach("ach.arena-element-damaged", "ARENA element damaged", (SRC["G103"],), Actor.ELEMENT,
-                        OBS(nature=EVENT, judged_by=OFF, involves=(T_ARENA_ELEMENTS,)))
+                        OBS(nature=EVENT, judged_by=OFF, involves=(T_ARENA,)))
 # READING: G103 box "Walking over the BUMP is not considered climbing on": a situation of the person, a state of its
 # own (standing on a BUMP), held False in G103-A's conditions (`patterns exception`).
 ACH_WALKING_BUMP = ach("ach.walking-over-bump", "walking over the BUMP", (SRC["G103"],), Actor.PERSON,
                        OBS(nature=STATE, judged_by=OFF, conditions=(
                            touches(T_TEAM_MEMBER, (anyc(T_BUMP),), support=Support.SOME),)))
 G103_A = req("req.g103-a", "climbing on or inside ARENA elements", (SRC["G103"],), T_TEAM_MEMBER, MUST_NOT,
-             when=(ALWAYS,), conditions=(touches(T_TEAM_MEMBER, (T_ARENA_ELEMENTS,)), holds(ACH_WALKING_BUMP, False)),
+             when=(ALWAYS,), conditions=(touches(T_TEAM_MEMBER, (T_ARENA,)), holds(ACH_WALKING_BUMP, False)),
              consequences=WARN_THEN_YELLOW)
 G103_B = req("req.g103-b", "hanging from ARENA elements", (SRC["G103"],), T_TEAM_MEMBER, MUST_NOT, when=(ALWAYS,),
-             demands=(touches(T_TEAM_MEMBER, (T_ARENA_ELEMENTS,), support=Support.HANGING),), consequences=WARN_THEN_YELLOW)
+             demands=(touches(T_TEAM_MEMBER, (T_ARENA,), support=Support.HANGING),), consequences=WARN_THEN_YELLOW)
 G103_C = req("req.g103-c", "manipulating ARENA elements so they do not return to shape", (SRC["G103"],), T_TEAM_MEMBER,
              MUST_NOT, when=(ALWAYS,), demands=(Causes(change=ACH_ARENA_DEFORMED, within=(), prevents=False),),
              consequences=WARN_THEN_YELLOW)
@@ -1149,9 +1170,6 @@ Z_BEHIND_HSL = Zone(id="zone.behind-human-starting-line", label="ALLIANCE AREA b
 Z_FRONT_HSL = Zone(id="zone.front-of-human-starting-line", label="in front of the HUMAN STARTING LINE", sources=(SRC["G401"],),
                    form=ZoneForm.VOLUME, belongs=EA, copies=Count(1), top=Unbounded.UNBOUNDED, tape=NS, part_of=(),
                       term=Blank.NOT_STATED)
-Z_TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN area near the FIELD",
-                   sources=(SRC["G401"], SRC["G421"]), form=ZoneForm.VOLUME, belongs=SH, copies=NS, top=NS, tape=NS,
-                   part_of=(), term=Blank.NOT_STATED)
 # READING: 6.3.1 stages HUMAN PLAYERS in their OUTPOST AREAS or behind the HUMAN STARTING LINE, DRIVERS and DRIVE
 # COACHES behind it, TECHNICIANS in the event-designated area. "Remain in their staged areas" binds where each
 # started (`patterns started`): a person state per area, decided at the MATCH start.
@@ -1706,7 +1724,7 @@ ACH_TRACTION_BAD = ach("ach.traction-device-damaging-features", "traction device
                        (SRC["R201"],), Actor.PART, OBS(nature=STATE, judged_by=INSP, involves=(T_TRACTION,)))
 R201 = limit("limit.r201", "No digging into carpet", (SRC["R201"],), ACH_TRACTION_BAD, Measure.COUNT, most=Count(0),
              per=(Per.EACH_ROBOT,))
-R202 = req("req.r202", "No exposed sharp edges", (SRC["R202"],), T_ROBOT, MUST_NOT, involves=(T_ARENA_ELEMENTS,),
+R202 = req("req.r202", "No exposed sharp edges", (SRC["R202"],), T_ROBOT, MUST_NOT, involves=(T_ARENA,),
            when=(INSPECTION,), judged_by=INSP)
 R203 = req("req.r203", "General safety", (SRC["R203"],), T_ROBOT, MUST_NOT, when=(INSPECTION,), judged_by=INSP)
 # R203's box names items that "will violate this rule": the typed ones are Limits (none allowed), an allow-list of
@@ -2799,8 +2817,8 @@ R904 = (limit("limit.r904-a", "OPERATOR CONSOLE no longer than 60.0in", (SRC["R9
         limit("limit.r904-c", "extend no more than 78.0in above the floor", (SRC["R904"],), T_CONSOLE, Measure.TOP_ABOVE, most=L(78.0),
               reference=Datum.FLAT_FLOOR),
         req("req.r904-d", "OPERATOR CONSOLE may not attach to the ARENA (except loop tape or clamping to the shelf)", (SRC["R904"],),
-            T_CONSOLE, MUST_NOT, involves=(T_ARENA_ELEMENTS,), excludes=(own(ACH_CONSOLE_LOOP), own(ACH_CONSOLE_CLAMP)),
-            conditions=(touches(T_CONSOLE, (T_ARENA_ELEMENTS,)),), when=(INSPECTION, WHOLE_MATCH), judged_by=OFF))
+            T_CONSOLE, MUST_NOT, involves=(T_ARENA,), excludes=(own(ACH_CONSOLE_LOOP), own(ACH_CONSOLE_CLAMP)),
+            conditions=(touches(T_CONSOLE, (T_ARENA,)),), when=(INSPECTION, WHOLE_MATCH), judged_by=OFF))
 R905 = req("req.r905", "FIELD wireless only", (SRC["R905"],), T_CONSOLE, MUST_NOT, when=(INSPECTION, WHOLE_MATCH), judged_by=INSP)
 R906 = req("req.r906", "No unsafe OPERATOR CONSOLES", (SRC["R906"],), T_CONSOLE, MUST_NOT, when=(INSPECTION, WHOLE_MATCH),
            judged_by=INSP)
