@@ -9,6 +9,7 @@ from pathlib import Path
 
 from game_model import *
 from game_model.answers import ANSWERS_VERSION, answers
+from game_model.answer_values import untraced
 from game_model.catalog import MODEL_VERSION
 from game_model.cli import run
 
@@ -231,6 +232,25 @@ class Families(unittest.TestCase):
         for internal in ("until", "reached_by", "any_moment", "assessed", "caps", "each_copy_of"):
             self.assertNotIn(internal, keys)
         self.assertIn("value", keys)  # control: the walk sees keys
+
+    def test_scoring_says_the_states_an_award_needs(self):
+        """Catches two awards whose achievements differ only in a state they need (points only during a surge,
+        or only for the alliance that led) answering alike, so a planner counts them in every period: the scoring
+        entry's achievement lists its state conditions, the state named by term, with whether it must hold.
+        Control: an achievement that needs no state lists none, and the same award needing the state not to hold
+        answers differently."""
+        def surged(doc):
+            return next(a for a in doc["scoring"]["awards"] if a["trace"]["rows"][0] == "award.surged-crate")
+        self.assertEqual(surged(self.doc)["achievement"]["states"],
+                         [{"in_state": {"robot": "ACTOR", "state": {"term": "surge"}, "holds": True}}])
+        bins = [a for a in self.doc["scoring"]["awards"] if a["term"] == "crate in bin"]
+        self.assertEqual(bins[0]["achievement"]["states"], [])  # control
+        s = example()
+        test = s.get("ach.surged-crate").test
+        other = swap(s, "ach.surged-crate", test=Observed(
+            nature=test.nature, judged_by=test.judged_by, involves=test.involves,
+            conditions=(InState(robot=Tested.ACTOR, state=s.get("ach.surge"), holds=False),)))
+        self.assertNotEqual(untraced(surged(answers(other))), untraced(surged(self.doc)))  # control
 
     def test_supply_family(self):
         """Catches the pieces and where they start missing: shape, firmness and sizes; the total and its shares
