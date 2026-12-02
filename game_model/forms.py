@@ -4,16 +4,16 @@
 from collections import defaultdict
 
 from .base import Named
-from .field import EventKind, Thing
+from .field import EventKind, Thing, times_meet
 from .answers import untermed
 from .needed import (ANSWERS_TERM, FIELD_NEEDS, NEEDS, NotStated, answering, lacking, not_stated, plays,
                      read_whole, selects)
 from .problem import Problem
 from .rules import Limit
-from .scoring import Award, unwrap
+from .scoring import Award, InState, unwrap
 from .season import Season
 from .sizes import Dimension
-from .vocab import Blank, Datum, Measure, ThingKind
+from .vocab import Blank, Datum, Measure, Stage, ThingKind
 from .vocab_select import PartRole
 
 CHECKS = {
@@ -28,8 +28,10 @@ CHECKS = {
             "of one term differ in their credit periods (`during`). No two kinds of event share a level word "
             "(EventKind.level), which names them.",
     "one-form": "Each fact the seasons wrote two ways has one form: the field's long size is a DEPTH (Measure.DEPTH), "
-                "never a LENGTH; the robot's height is a HEIGHT, never a TOP_ABOVE from the flat floor; each part "
-                "role is played by one Thing.",
+                "never a LENGTH; the robot's height is a HEIGHT, never a TOP_ABOVE from the flat floor; a starting "
+                "size (a measure a MATCH_START need selects) held only in a state of the robot names "
+                "Stage.MATCH_START, never INSPECTION with the starting configuration as a state; each part role is "
+                "played by one Thing.",
 }
 """The checks this module adds to `check` (validate.CHECKS holds them with the others)."""
 
@@ -113,6 +115,8 @@ def one_form(s: Season) -> list[Problem]:
         if lim.measure is Measure.TOP_ABOVE and lim.reference is Datum.FLAT_FLOOR and plays(lim.subject, PartRole.ROBOT):
             out.append(Problem("one-form", lim.id, "the robot's height is a HEIGHT (as if resting on a flat floor), "
                                                    "not a TOP_ABOVE from the flat floor"))
+    out += [Problem("one-form", lim.id, "a starting size is a Limit at Stage.MATCH_START (the starting configuration "
+                                        "is a stage, not a state condition at INSPECTION)") for lim in _late_starts(s)]
     players: dict[PartRole, list[str]] = defaultdict(list)
     for t in s.of_type(Thing):
         for role in t.roles:
@@ -120,3 +124,14 @@ def one_form(s: Season) -> list[Problem]:
     out += [Problem("one-form", ids[1], f"{role.name} is played by {', '.join(ids)}; one Thing plays each role")
             for role, ids in players.items() if len(ids) > 1]
     return out
+
+
+def _late_starts(s: Season) -> list[Limit]:
+    """Limits a MATCH_START need would select but for their time: at INSPECTION, not MATCH_START, and held only in
+    a state of the robot (InState), the starting configuration written as a state."""
+    starts = [n for n in NEEDS if n.stage is Stage.MATCH_START and not isinstance(n.measure, Blank)]
+    return [lim for lim in s.of_type(Limit) if Stage.INSPECTION in lim.when
+            and not times_meet((Stage.MATCH_START,), lim.when)
+            and any(isinstance(c, InState) for c in lim.conditions)
+            and any(lim.measure is n.measure and plays(lim.subject, n.role, n.parts)
+                    and (isinstance(n.reference, Blank) or plays(lim.reference, n.reference)) for n in starts)]

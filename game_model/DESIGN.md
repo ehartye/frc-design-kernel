@@ -175,9 +175,9 @@ types; 305 fields on rows and values; 25 checks.
   part of the model (needed.py): each selector (`explain Need`) and each field the answers read. `check` reports
   a season that neither states one nor says, in a NotStated row with its reason, that its sources do not; `snapshot`
   refuses it. A role not stated covers every size of it or measured from it. The forms the seasons wrote two ways
-  have one: the starting configuration is Stage.MATCH_START (a Limit at INSPECTION states no starting size); the
-  field's long size is a DEPTH; the robot's height a HEIGHT, never a TOP_ABOVE from the flat floor; each role is played
-  by one Thing (`check` one-form).
+  have one: the starting configuration is Stage.MATCH_START (a Limit at INSPECTION states no starting size, and a
+  starting size at INSPECTION held only in a state of the robot is reported); the field's long size is a DEPTH; the
+  robot's height a HEIGHT, never a TOP_ABOVE from the flat floor; each role is played by one Thing (`check` one-form).
 - **The manual's own name is the identity across authors** (`term`): two rows of one type never share one, an award's
   term with its credit periods (a table row paid in two periods is two awards of one term). Only a defined term
   counts: one the glossary defines, or a capitalised name a section introduces or defines (with its short form in

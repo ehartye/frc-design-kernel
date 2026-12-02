@@ -212,6 +212,26 @@ class OneForm(unittest.TestCase):
         self.assertIn("one-form", {p.check for p in validate(plus(self.s, second))})
         self.assertNotIn("one-form", {p.check for p in validate(self.s)})  # control
 
+    def test_starting_configuration_is_match_start(self):
+        """Catches a starting size written at INSPECTION with the starting configuration as a state condition (a
+        second form of Stage.MATCH_START): the answers would find no starting size, or find it from another rule's
+        copy. Controls: the same Limit at MATCH_START, and a size at INSPECTION with no state (any configuration)."""
+        shape = Achievement(id="ach.starting-shape", label="in its starting shape", sources=(self.s.get("src.x108"),),
+                            actor=Actor.ROBOT, test=Observed(nature=Nature.STATE, judged_by=Judge.INSPECTORS))
+        robot = self.s.get("thing.robot")
+
+        def height(when, conditions):
+            lim = limit(self.s, "limit.starting-height", robot, Measure.HEIGHT, Length(1), when)
+            return Limit(**{**{f: getattr(lim, f) for f in lim.__dataclass_fields__}, "conditions": conditions})
+
+        in_shape = (InState(robot=Tested.ACTOR, state=shape, holds=True),)
+        late = plus(self.s, shape, height((Stage.INSPECTION,), in_shape))
+        self.assertIn(("one-form", "limit.starting-height"), {(p.check, p.row) for p in validate(late)})
+        start = plus(without(self.s, "notstated.starting-height"), shape, height((Stage.MATCH_START,), in_shape))
+        self.assertNotIn("one-form", {p.check for p in validate(start)})  # control: the starting stage
+        build = plus(self.s, shape, height((Stage.INSPECTION,), ()))
+        self.assertNotIn("one-form", {p.check for p in validate(build)})  # control: any configuration
+
     def test_the_robot_role_is_its_kind(self):
         """Catches the whole-robot role written on a row: the Thing of kind ROBOT plays it, so it is never listed
         (two ways to say one fact). Control: the robot plays it without listing it."""

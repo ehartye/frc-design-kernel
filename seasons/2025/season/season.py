@@ -1502,21 +1502,17 @@ G303 = {
     "f-suspended": req("req.g303-f-suspended", "MATCH start: suspended from a FIELD element", (R("G303"),), ROBOT,
                        Must.MUST_NOT, demands=(touch(A, ROBOT, (FIELD,), support=Support.HANGING),),
                        when=(Stage.MATCH_START,), cost=G303_COST),
-    "g-perimeter": limit("limit.g303-g-perimeter", "MATCH start: ROBOT PERIMETER at most 120 in.", (R("G303"), R("R104")),
-                         PERIMETER, Measure.PERIMETER, most=inch(120), when=(Stage.MATCH_START,), judged=Judge.OFFICIALS,
-                         conditions=(ins(STARTING_CONFIG),), cost=G303_COST),
-    "g-height": limit("limit.g303-g-height", "MATCH start: at most 3 ft. 6 in. tall", (R("G303"), R("R104")), ROBOT,
-                      Measure.HEIGHT, most=ft(3, 6), when=(Stage.MATCH_START,), judged=Judge.OFFICIALS,
-                      conditions=(ins(STARTING_CONFIG),), cost=G303_COST),
     "h": limit("limit.g303-h", "MATCH start: fully and solely supports at most 1 CORAL", (R("G303"), S6341), CORAL_HELD,
                Measure.COUNT, most=Count(1), per=(Per.EACH_ROBOT,), when=(Stage.MATCH_START,), judged=Judge.OFFICIALS,
                cost=G303_COST),
 }
 # READING: G303-F "attached to, entangled with, or suspended from any FIELD element" are three acts (one row each):
 # attached and entangled are judged acts done through contact with FIELD elements other than the carpet it stands on;
-# suspended is weight borne (HANGING). G303-G points at R102 and R104: R104's two numbers are written again here
-# with G303's time and cost (two rules on one amount with different costs: two rows each); R102's no-overhang
-# Limit is written at R102 and named by this rule's statement with this cost too (see R102).
+# suspended is weight borne (HANGING).
+# READING (amended, C1): G303-G "it’s confined to its STARTING CONFIGURATION (reference R102 and R104)" (7.3, l.1866,
+# p. 64) names the starting configuration of R102 and R104, "the physical configuration in which a ROBOT starts a MATCH"
+# (R102, l.2399): R102's and R104's own Limits are at Stage.MATCH_START and cite G303, as in the other seasons (one
+# form: a starting size is never written at INSPECTION, nor twice); their cost is G303-B's (Pass 8), as every R row's.
 # READING: G303-B ("compliant with all ROBOT rules") is a cost on many rules: a CostOnRules written after the robot
 # rules (Pass 8); G303-C (re-inspection, I104) is inspection procedure: OUT_EVENT.
 S("st.g303-1", "G303", "A ROBOT must meet all following MATCH-start requirements:", "IS", "thing.robot", "MATCH start",
@@ -1542,10 +1538,10 @@ for _k, _w, _d in (("attached", "attached to", "JUDGED"), ("entangled", "entangl
 S("st.g303-g-1", "G303", "G. it’s confined to its STARTING CONFIGURATION (reference R102 and R104), and", "MUST",
   "thing.robot-perimeter", "confined", item="G", measure="PERIMETER", number=num(None, "120", "in"),
   conditions=[("STATE", "its STARTING CONFIGURATION")], consequence=_g303c, when=["MATCH_START"],
-  object=["thing.robot-perimeter"], rows=ids(G303["g-perimeter"], STARTING_CONFIG))
+  object=["thing.robot-perimeter"], rows=["limit.r104-perimeter", "ach.starting-configuration"])
 S("st.g303-g-2", "G303", "G. it’s confined to its STARTING CONFIGURATION (reference R102 and R104), and", "MUST", "thing.robot",
   "confined", item="G", measure="HEIGHT", number=num(None, "3.5", "ft"), conditions=[("STATE", "its STARTING CONFIGURATION")],
-  consequence=_g303c, when=["MATCH_START"], rows=ids(G303["g-height"]))
+  consequence=_g303c, when=["MATCH_START"], rows=["limit.r104-height"])
 S("st.g303-h-1", "G303", "H. it fully and solely supports not more than 1 CORAL (as described in section 6.3.4 SCORING ELEMENTS).",
   "MUST", "ach.coral-fully-supported", "supports", item="H", measure="COUNT", number=num(None, "1", "items"),
   conditions=[("SUPPORT", "fully and solely supports")], consequence=_g303c, when=["MATCH_START"],
@@ -2436,18 +2432,16 @@ S("st.r101-4", "R101", "To determine the ROBOT PERIMETER, wrap a piece of string
 
 ROBOT_CORE = part("thing.robot-less-bumpers-and-protrusions", "ROBOT, BUMPERS and minor protrusions excluded", (R("R102"),),
                   (ROBOT,), Count(1), leaves_out=(BUMPERS, MINOR_PROTRUSION), term=Blank.NOT_STATED)
-R102 = limit("limit.r102", "STARTING CONFIGURATION: no overhang beyond the ROBOT PERIMETER", (R("R102"),), ROBOT_CORE,
-             Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),))
-G303_R102 = limit("limit.g303-g-overhang", "MATCH start: no overhang beyond the ROBOT PERIMETER", (R("G303"), R("R102")),
-                  ROBOT_CORE, Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),),
-                  when=(Stage.MATCH_START,), judged=Judge.OFFICIALS, cost=G303_COST)
+R102 = limit("limit.r102", "STARTING CONFIGURATION: no overhang beyond the ROBOT PERIMETER", (R("R102"), R("G303")),
+             ROBOT_CORE, Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),),
+             when=(Stage.MATCH_START,))
 S("st.r102-1", "R102", "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the ROBOT PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc.",
   "MUST", "thing.robot-less-bumpers-and-protrusions", "extend", measure="EXTENSION", number=num(None, "0", "in"),
   conditions=[("STATE", "In the STARTING CONFIGURATION")], exceptions=[("LEFT_OUT", "its BUMPERS and minor protrusions")],
-  when=["INSPECTION"], rows=ids(R102, ROBOT_CORE))
+  when=["MATCH_START"], rows=ids(R102, ROBOT_CORE))
 S("st.g303-g-3", "G303", "G. it’s confined to its STARTING CONFIGURATION (reference R102 and R104), and", "MUST",
   "thing.robot-less-bumpers-and-protrusions", "confined", item="G", measure="EXTENSION", number=num(None, "0", "in"),
-  conditions=[("STATE", "its STARTING CONFIGURATION")], consequence=_g303c, when=["MATCH_START"], rows=ids(G303_R102))
+  conditions=[("STATE", "its STARTING CONFIGURATION")], consequence=_g303c, when=["MATCH_START"], rows=ids(R102))
 S("st.r102-2", "R102", "If a ROBOT is designed as intended and each side is pushed up against a vertical wall (in STARTING CONFIGURATION and with BUMPERS removed), only the ROBOT PERIMETER (or minor protrusions) will be in contact with the wall. ... If a ROBOT uses interchangeable MECHANISMS per I103, Teams should be prepared to show compliance with this rule and R105 in all configurations.",
   "IS", "limit.r102", "how it is checked (Pass 9 scenario)", rows=ids(R102))
 
@@ -2482,15 +2476,15 @@ S("st.r103-b-1", "R103", "B. ROBOT battery and its associated half of the Anders
 S("st.r103-c-1", "R103", "C. tags used for location detection systems if provided by the event.", "IS", "thing.event-location-tag",
   "excluded", item="C", rows=ids(LOCATION_TAG))
 
-R104 = (limit("limit.r104-perimeter", "STARTING CONFIGURATION: ROBOT PERIMETER at most 120 in.", (R("R104"),), PERIMETER,
-              Measure.PERIMETER, most=inch(120), conditions=(ins(STARTING_CONFIG),)),
-        limit("limit.r104-height", "STARTING CONFIGURATION: at most 3 ft. 6 in. tall", (R("R104"),), ROBOT, Measure.HEIGHT,
-              most=ft(3, 6), conditions=(ins(STARTING_CONFIG),)))
+R104 = (limit("limit.r104-perimeter", "STARTING CONFIGURATION: ROBOT PERIMETER at most 120 in.", (R("R104"), R("G303")),
+              PERIMETER, Measure.PERIMETER, most=inch(120), conditions=(ins(STARTING_CONFIG),), when=(Stage.MATCH_START,)),
+        limit("limit.r104-height", "STARTING CONFIGURATION: at most 3 ft. 6 in. tall", (R("R104"), R("G303")), ROBOT,
+              Measure.HEIGHT, most=ft(3, 6), conditions=(ins(STARTING_CONFIG),), when=(Stage.MATCH_START,)))
 S("st.r104-1", "R104", "A ROBOT’S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 120 in. (~304 cm)", "MUST",
   "thing.robot-perimeter", "be", measure="PERIMETER", number=num(None, "120", "in"), conditions=[("STATE", "STARTING CONFIGURATION")],
-  when=["INSPECTION"], rows=ids(R104[0]))
+  when=["MATCH_START"], rows=ids(R104[0]))
 S("st.r104-2", "R104", "and may not be more than 3 ft. 6 in. (~106 cm) tall.", "MUST", "thing.robot", "be tall", measure="HEIGHT",
-  number=num(None, "3.5", "ft"), conditions=[("STATE", "STARTING CONFIGURATION")], when=["INSPECTION"], rows=ids(R104[1]))
+  number=num(None, "3.5", "ft"), conditions=[("STATE", "STARTING CONFIGURATION")], when=["MATCH_START"], rows=ids(R104[1]))
 S("st.r104-3", "R104", "Be sure to consider the size of the ROBOT on its cart to make sure it will fit through doors. ... Note that rules contained in section 8.4 BUMPER Rules may impose additional restrictions on ROBOT design.",
   "IS", "limit.r104-height", "advice", scope="OUT_NOT_A_RULE")
 
