@@ -382,7 +382,8 @@ FIELD_DIMS = (
     dim("dim.guardrail-height", "guardrail height", (S51,), GUARDRAIL, Measure.HEIGHT, nominal=ft(1, 8)),
     dim("dim.gate-width", "gate passthrough when open", (S51,), GATE, Measure.WIDTH, nominal=ft(3, 2)))
 S("st.5.1-1", "5.1", "Each FIELD for REEFSCAPE is an approximately 26 ft. 5 in. ... carpeted area bounded by inward facing surfaces of the ALLIANCE WALLS, CORAL STATIONS, PROCESSORS and PROCESSOR openings, and guardrails.",
-  "IS", "thing.field", "is", measure="WIDTH", number=num("26 5/12", "26 5/12", "ft"), rows=ids(FIELD, CARPET, *FIELD_DIMS[:2], OUTSIDE))
+  "IS", "thing.field", "is", measure="WIDTH", number=num("26 5/12", "26 5/12", "ft"), rows=ids(FIELD, CARPET, *FIELD_DIMS[:2], OUTSIDE),
+  object=["thing.alliance-wall", "thing.coral-station", "thing.processor"])
 S("st.5.1-2", "5.1", "Guardrails form the long edges of the FIELD. Guardrails are a 1 ft. 8 in. (~51 cm) tall system of transparent polycarbonate",
   "IS", "thing.guardrail", "is tall", measure="HEIGHT", number=num("20", "20", "in"), rows=ids(GUARDRAIL, FIELD_DIMS[2]))
 S("st.5.1-3", "5.1", "There are 4 gates in the guardrail that allow access to the FIELD for placement and removal of ROBOTS. The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide.",
@@ -412,8 +413,12 @@ CORAL_MARK = thing("thing.coral-mark", "CORAL MARK", (S52,), ThingKind.MARKING, 
                    term="CORAL MARK")
 HSL = thing("thing.human-starting-line", "HUMAN STARTING LINE", (S52,), ThingKind.MARKING, Belonging.EACH_ALLIANCE,
             Count(1), (), term="HUMAN STARTING LINE")
-ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S56,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                      Count(1), (), term="ALLIANCE WALL")
+# READING (amended, C1): part of the FIELD, the "carpeted area bounded by inward facing surfaces of the ALLIANCE WALLS,
+# CORAL STATIONS, PROCESSORS ..." (5.1, l.635, p. 19), as the PROCESSOR and CORAL STATION are: the owner's ruling of
+# 2026-12-02 makes the ARENA's members exactly its definition's items, so the ALLIANCE WALL is an ARENA element as part
+# of the FIELD (as in 2024, whose words are the same).
+ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S56, S51), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
+                      Count(1), (FIELD,), term="ALLIANCE WALL")
 WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (S52,), ThingKind.FEATURE,
                   Belonging.EACH_ALLIANCE, Count(1), (ALLIANCE_WALL,), term=Blank.NOT_STATED)
 REEF = thing("thing.reef", "REEF", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,),
@@ -604,11 +609,13 @@ S("st.5.4.2-1", "5.4.2", "The NET is ¼ in. (~6 mm) knit polyester mesh, 4 ft. (
 S("st.5.4.2-2", "5.4.2", "It is suspended from the top of the BARGE such that its lowest point hangs 6 ft. 4 in. (~193 cm) above the FIELD carpet. There is a NET for the Blue ALLIANCE and for the Red ALLIANCE.",
   "IS", "thing.net", "lowest point", measure="BOTTOM_ABOVE", number=num("76", "76", "in"), rows=ids(NET_LOW, BARGE_DIMS[8]))
 
-# READING (amended, B2): part_of none. The FIELD is the "carpeted area bounded by inward facing surfaces of the ALLIANCE
-# WALLS, CORAL STATIONS, PROCESSORS and PROCESSOR openings, and guardrails" (5.1, l.635, p. 19), and "The PROCESSOR is
-# integrated into the guardrail" (5.5, l.813, p. 28): it bounds the FIELD and is not a portion of it.
-PROCESSOR = thing("thing.processor", "PROCESSOR", (S55,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (),
-                  term="PROCESSOR")
+# READING (amended, C1): the owner's ruling of 2026-12-02. "The FIELD is populated with and surrounded by the following
+# elements: 1 REEF per ALLIANCE, 1 PROCESSOR per ALLIANCE, 2 CORAL STATIONS per ALLIANCE, and 1 BARGE" (5.1, l.645-651,
+# p. 20): every element listed is part of the FIELD, the PROCESSOR too, though it is "integrated into the guardrail"
+# (5.5, l.813, p. 28) and bounds the FIELD (l.635); T301 calls it a FIELD element ("a CAGE, PROCESSOR, REEF, CORAL
+# STATION, or other FIELD elements", l.3943, p. 121). This reverses B2's reading that it bounds the FIELD and is not part of it.
+PROCESSOR = thing("thing.processor", "PROCESSOR", (S55, S51), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1),
+                  (FIELD,), term="PROCESSOR")
 PROC_OPENING = thing("thing.processor-opening", "PROCESSOR opening", (S55,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
                      Count(1), (PROCESSOR,), term=Blank.NOT_STATED)
 # READING (amended, WP4): copies not stated: 5.5 says only "on top of the PROCESSOR where there are designated ALGAE
@@ -672,8 +679,10 @@ S("st.5.6.1-5", "5.6.1", "1 Ethernet cable: attaches to the Ethernet port of the
 S("st.5.6.1-6", "5.6.1", "1 team sign: located at the top of each DRIVER STATION.",
   "IS", "thing.driver-station", "field equipment (no rule tests it)", scope="OUT_NOT_A_RULE")
 
-CORAL_STATION = thing("thing.coral-station", "CORAL STATION", (S562,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(2), (),
-                      term="CORAL STATION")
+# READING (amended, C1): part of the FIELD, an element it "is populated with and surrounded by" (5.1, l.645-651, p. 20;
+# the owner's ruling of 2026-12-02), as the PROCESSOR is.
+CORAL_STATION = thing("thing.coral-station", "CORAL STATION", (S562, S51), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
+                      Count(2), (FIELD,), term="CORAL STATION")
 CS_OPENING = thing("thing.coral-station-opening", "CORAL STATION opening", (S562,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
                    Count(2), (CORAL_STATION,), term=Blank.NOT_STATED)
 CHUTE = Zone(id="zone.chute", label="CHUTE", sources=(S562,), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE,
@@ -1262,8 +1271,10 @@ TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN a
 # (5, l.621, p. 19; the glossary's ARENA says the same, l.5209, p. 159). The queue area, the team media area and the
 # equipment are named only in that list (lower case, no definition): NOT_STATED. The TECHNICIAN area is the event-
 # designated one of 6.3.1 (written above). (Blind row verdict 2025-R19.)
-# READING (B4): unordered (no ordered_by): 5's list names kinds of element (the FIELD, a group of pieces, areas,
-# equipment), not copies a reader numbers in an order; the 2023 NODE list is read the same way.
+# READING (amended, C1; B4 read it unordered): ordered by 5 (ordered_by): that line lists the ARENA's members
+# themselves, one after another, so a reader of the manual alone can number them; unordered, its four unnamed members
+# (the queue area, the team media area, the TECHNICIAN area, the equipment) would read the same in the answers. Every
+# other ARENA element is part of one of them (the PROCESSOR, CORAL STATIONS and ALLIANCE WALLS of the FIELD).
 G_ARENA = gloss("ARENA")
 QUEUE_AREA = Zone(id="zone.queue-area", label="queue area", sources=(S5, G_ARENA), form=ZoneForm.VOLUME,
                   belongs=Belonging.SHARED, copies=NS, top=NS, tape=NS, part_of=(), term=Blank.NOT_STATED)
@@ -1272,7 +1283,8 @@ MEDIA_AREA = Zone(id="zone.team-media-area", label="team media area", sources=(S
 CONTROL_EQUIP = thing("thing.arena-control-equipment", "equipment needed for FIELD control, ROBOT control and scorekeeping",
                       (S5, G_ARENA), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, NS, (), term=Blank.NOT_STATED)
 ARENA = thing("thing.arena", "ARENA", (S5, G_ARENA, R("G103")), ThingKind.GROUPING, Belonging.SHARED, NA, (),
-              members=(FIELD, SCORING_ELEMENT, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP), term="ARENA")
+              members=(FIELD, SCORING_ELEMENT, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP), term="ARENA",
+              ordered_by=(S5,))
 S("st.5-3", "5", "The ARENA includes all elements of the game infrastructure that are required to play REEFSCAPE ... the FIELD, SCORING ELEMENTS, queue area, team media area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping.",
   "IS", "thing.arena", "includes", rows=ids(ARENA, QUEUE_AREA, MEDIA_AREA, CONTROL_EQUIP))
 S("st.gloss-arena", "Glossary ARENA", GLOSS["ARENA"]["quote"], "IS", "thing.arena", "includes",
