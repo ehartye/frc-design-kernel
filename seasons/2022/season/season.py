@@ -395,8 +395,9 @@ S5_1 = section("5.1", 19, "Each FIELD for RAPID REACT is a 27 ft. (~823 cm) by 5
                "guardrail ... The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide. ... The total length of "
                "the cable protector run is 10 ft. 10⅝ in. (~332 cm).")
 GL_FIELD = glossary("FIELD")
-ARENA = thing("thing.arena", "ARENA", (S5,), ThingKind.FIELD, SH, Count(1), term="ARENA")
-FIELD = thing("thing.field", "FIELD", (S5_1, GL_FIELD), ThingKind.FIELD, SH, Count(1), part_of=(ARENA,), term="FIELD")
+# READING (amended, WP4): 5 "The ARENA includes ... the FIELD, CARGO, and all equipment needed for FIELD and ROBOT
+# management": the ARENA is a GROUPING written after its members (end of Pass 5a), so the FIELD names no part_of.
+FIELD = thing("thing.field", "FIELD", (S5_1, GL_FIELD), ThingKind.FIELD, SH, Count(1), term="FIELD")
 CARPET = thing("thing.carpet", "FIELD carpet", (S5_1,), FIELD_KINDS, SH, Count(1), part_of=(FIELD,),
                term=Blank.NOT_STATED)
 GUARDRAIL = thing("thing.guardrail", "guardrail", (S5_1,), FIELD_KINDS, SH, Count(2), part_of=(FIELD,),
@@ -419,7 +420,10 @@ FIELD_DIMS = [
         ftin(10, Fraction(85, 8))),
     dim("dim.cp-floor-height", "floor segment ¾ in. tall", (S5_1,), CP_FLOOR, Measure.HEIGHT, Length(Fraction(3, 4), "in")),
     dim("dim.cp-floor-width", "floor segment 7 in. wide", (S5_1,), CP_FLOOR, Measure.WIDTH, Length(7, "in")),
-    dim("dim.cp-floor-height-fastened", "approximately ⅞ in. with hook fastener", (S5_1,), CABLE_PROTECTOR,
+    # READING (amended, WP4): 5.1 "The floor segments are ¾ in. (~2 cm) tall ... It is secured to the carpet using hook
+    # fastener which increases the height to approximately ⅞ in.": the floor segments' top, not the whole run's (its
+    # exit segment is 7 in. tall).
+    dim("dim.cp-floor-height-fastened", "approximately ⅞ in. with hook fastener", (S5_1,), CP_FLOOR,
         Measure.TOP_ABOVE, approx(Length(Fraction(7, 8), "in")), Datum.FIELD_CARPET),
     dim("dim.cp-exit-height", "exit segment 7 in. tall", (S5_1,), CP_EXIT, Measure.HEIGHT, Length(7, "in")),
     dim("dim.cp-exit-width", "exit segment 6⅛ in. wide", (S5_1,), CP_EXIT, Measure.WIDTH, Length(Fraction(49, 8), "in")),
@@ -477,36 +481,51 @@ S5_6_1 = section("5.6.1", 35, "A DRIVER STATION is 1 of 3 assigned positions in 
                  "(~175 cm) wide and 1 ft. ¼ in. (~31 cm) deep. There is a 4 ft. 6 in. (~137 cm) long by 2 in. "
                  "(nominal) wide strip of hook-and-loop tape (“loop” side) along the center of the support shelf that "
                  "may be used to secure the OPERATOR CONSOLE to the shelf.")
-TAPE = thing("thing.field-tape", "tape marking lines and zones", (S5_2,), ThingKind.MARKING, SH, NS, part_of=(FIELD,),
+# READING (amended, WP4): 5.2 "the tape used to mark lines and zones throughout the FIELD is 2-in."; the same tape
+# also bounds zones outside the FIELD (ALLIANCE AREA "ALLIANCE colored tape", TERMINAL AREA "purple tape"), so it is
+# laid on the FIELD, not a portion of it: no part_of.
+TAPE = thing("thing.field-tape", "tape marking lines and zones", (S5_2,), ThingKind.MARKING, SH, NS,
              term=Blank.NOT_STATED)
 ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2, glossary("ALLIANCE AREA")), EA, Count(1),
                      Unbounded.UNBOUNDED, Tape.INCLUDED, term="ALLIANCE AREA")
 # READING: 5.2 the ALLIANCE AREA lies outside the FIELD (beyond the ALLIANCE WALL): not part_of the FIELD. "It includes
 # neither the TERMINAL AREA nor the TERMINAL": they are separate zones and things, not part_of it.
+# READING (amended, WP4): Glossary ALLIANCE WALL "an ARENA element"; 5.1 the FIELD includes only the walls'
+# "inward-facing surfaces" and the TERMINALS' "front vertical faces": both are members of the ARENA GROUPING (written
+# at the end of Pass 5a), not parts of it (a part never names a group).
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_6, glossary("ALLIANCE WALL")), FIELD_KINDS, EA,
-                      Count(1), part_of=(ARENA,), term="ALLIANCE WALL")
+                      Count(1), term="ALLIANCE WALL")
 TERMINAL = thing("thing.terminal", "TERMINAL", (S5_1, glossary("TERMINAL")), FIELD_KINDS, EA, Count(1),
-                 part_of=(ARENA,), term="TERMINAL")
+                 term="TERMINAL")
 # READING: 5.5 "Each TERMINAL is shared between ALLIANCES"; 6.1.1 "the TERMINAL closest to its ALLIANCE AREA": the
 # TERMINAL belongs EACH_ALLIANCE (the copy nearest each alliance), either alliance may use either (rules about using
-# any TERMINAL name Copy(terminal, ANY)). The FIELD includes only the TERMINALS' front faces: TERMINAL is part_of the
-# ARENA, not the FIELD.
+# any TERMINAL name Copy(terminal, ANY)). The FIELD includes only the TERMINALS' front faces: TERMINAL is in the
+# ARENA (a member of its GROUPING), not part of the FIELD.
 CARGO_LINE = thing("thing.cargo-line", "CARGO LINE", (S5_2, glossary("CARGO LINE")), ThingKind.MARKING, EA, Count(1),
                    part_of=(FIELD,), term="CARGO LINE")
 CARGO_LINE_START = thing("thing.cargo-line-start", "start of the CARGO LINE", (S5_2,), ThingKind.FEATURE, EA, Count(1),
                          part_of=(CARGO_LINE,), term=Blank.NOT_STATED)
+# READING (amended, WP4): 5.2 CARGO LINE "starts 1 ft. (~30 cm) from the intersection of the TERMINAL and the ALLIANCE
+# WALL": a FEATURE at a corner where two things meet lists both in part_of.
 WALL_TERMINAL_CORNER = thing("thing.terminal-wall-intersection", "intersection of the TERMINAL and the ALLIANCE WALL",
-                             (S5_2,), ThingKind.FEATURE, EA, Count(1), part_of=(ALLIANCE_WALL,), term=Blank.NOT_STATED)
+                             (S5_2,), ThingKind.FEATURE, EA, Count(1), part_of=(ALLIANCE_WALL, TERMINAL),
+                             term=Blank.NOT_STATED)
 CARGO_RING = thing("thing.cargo-ring", "CARGO RING", (S5_1, S5_2, glossary("CARGO RING")), ThingKind.MARKING, SH, Count(14),
                    part_of=(FIELD,), term="CARGO RING")
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2, glossary("CENTER LINE")), ThingKind.MARKING, SH,
                     Count(1), part_of=(FIELD,), term="CENTER LINE")
 HANGAR_ZONE = zone("zone.hangar-zone", "HANGAR ZONE", (S5_2, glossary("HANGAR ZONE")), EA, Count(1),
                    Unbounded.UNBOUNDED, Tape.INCLUDED, part_of=(FIELD,), term="HANGAR ZONE")
+# READING (amended, WP4): 5.2 "SHADOW LINE: a black line that lies directly below the MID RUNG": the manual says only
+# where it lies; it is not in the HANGAR's list of parts (5.4), and 5.2 says where markings are, not that this line
+# forms part of the FIELD: no part_of.
 SHADOW_LINE = thing("thing.shadow-line", "SHADOW LINE", (S5_2, glossary("SHADOW LINE")), ThingKind.MARKING, EA,
-                    Count(1), part_of=(FIELD,), term="SHADOW LINE")
+                    Count(1), term="SHADOW LINE")
+# READING (amended, WP4): 5.2 STARTING LINE "located 2 ft. 4 in. (~71 cm) from the back of the DRIVER STATION diamond
+# plate panel"; 6.1.3 "stage inside their ALLIANCE AREA and behind the STARTING LINE"; 5.1 the FIELD is bound by the
+# ALLIANCE WALLS' "inward-facing surfaces": the line lies in the ALLIANCE AREA, outside the FIELD: no part_of.
 STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2, glossary("STARTING LINE")), ThingKind.MARKING,
-                      EA, Count(1), part_of=(FIELD,), term="STARTING LINE")
+                      EA, Count(1), term="STARTING LINE")
 TARMAC_1, TARMAC_2 = TARMACS = [zone(f"zone.tarmac-{k}", f"TARMAC {k}", (S5_2,), EA, Count(1), Unbounded.UNBOUNDED,
                                      Tape.INCLUDED, part_of=(FIELD,), term=Blank.NOT_STATED) for k in (1, 2)]
 # READING (amended): term NOT_STATED on each TARMAC copy (the manual does not number them); the GROUPING below carries
@@ -550,8 +569,11 @@ ZONE_DIMS = [
     dim("dim.hangar-zone-width", "HANGAR ZONE 9 ft. 8 in. wide", (S5_2,), HANGAR_ZONE, Measure.WIDTH, ftin(9, 8)),
     dim("dim.hangar-zone-depth", "HANGAR ZONE 10 ft. 8¾ in. deep", (S5_2,), HANGAR_ZONE, Measure.DEPTH,
         ftin(10, Fraction(35, 4))),
+    # READING (amended, WP4): 5.2 "located 2 ft. 4 in. (~71 cm) from the back of the DRIVER STATION diamond plate
+    # panel"; 6.1.3 "inside their ALLIANCE AREA and behind the STARTING LINE": each line is measured from its own wall's
+    # stations, Copy OWN (at the line's EACH_ALLIANCE level, all three of that alliance's), not either alliance's.
     dim("dim.starting-line", "STARTING LINE 2 ft. 4 in. from the DRIVER STATION panel", (S5_2,), STARTING_LINE,
-        Measure.HORIZONTAL_DISTANCE, ftin(2, 4), any_copy(DS_PLATE_BACK)),
+        Measure.HORIZONTAL_DISTANCE, ftin(2, 4), own(DS_PLATE_BACK)),
     dim("dim.tarmac-width", "TARMAC 12 ft. 9 in. wide", (S5_2,), TARMAC, Measure.WIDTH, ftin(12, 9)),
     dim("dim.tarmac-depth", "TARMAC 7 ft. ¾ in. deep", (S5_2,), TARMAC, Measure.DEPTH, ftin(7, Fraction(3, 4))),
     dim("dim.terminal-area-width", "TERMINAL AREA 7 ft. 8½ in. wide", (S5_2,), TERMINAL_AREA, Measure.WIDTH,
@@ -561,8 +583,8 @@ ZONE_DIMS = [
         Measure.HORIZONTAL_DISTANCE, ftin(2), own(TERMINAL_AREA_BACK)),
 ]
 # READING: 5.2 STARTING LINE "2 ft. 4 in. ... from the back of the DRIVER STATION diamond plate panel": the panel of the
-# DRIVER STATIONS of the same ALLIANCE WALL; DRIVER STATION is each team's, so the reference is any of them (all in
-# one wall, one line). The line's own tape width (2 in.) is the general tape Dimension.
+# DRIVER STATIONS of the same ALLIANCE WALL; DRIVER STATION is each team's, so the reference is the alliance's own
+# (all in one wall, one line; amended, WP4: Copy OWN). The line's own tape width (2 in.) is the general tape Dimension.
 ST += [
     st("st.5.2-1", "5.2", "FIELD zones and markings of consequence are described below.", "IS", "", "background",
        scope="OUT_NOT_A_RULE"),
@@ -836,10 +858,28 @@ LAUNCH_PAD = thing("thing.launch-pad", "LAUNCH PAD", (S5_4, S5_4_4, glossary("LA
                    part_of=(HANGAR,), term="LAUNCH PAD")
 TRUSS_BASE_TOP = thing("thing.truss-base-top", "top of the truss base", (S5_4_4,), ThingKind.FEATURE, EA, Count(4),
                        part_of=(BASEPLATE,), term=Blank.NOT_STATED)
+# READING (amended, WP4): 5.4.3 "A layer of ⅛ in. (~3 mm) thick hardboard is installed ... The hardboard is covered
+# with a layer of carpet and adds approximately ⅜ in.": the ⅛ in. is the hardboard layer's thickness, a part of the
+# floor protection (which also holds the carpet layer); the manual names it only in ordinary words.
+FP_HARDBOARD = thing("thing.floor-protection-hardboard", "floor protection hardboard layer", (S5_4_3,), FIELD_KINDS, EA,
+                     Count(1), part_of=(FLOOR_PROTECTION,), term=Blank.NOT_STATED)
+# READING (amended, WP4): 5.4.1 "HANGAR truss is 1 ft. x 1 ft. (~30 cm x ~30 cm) square truss": the size of the truss's
+# square cross-section, not of the whole truss structure (9 ft. ¼ in. wide). A box size given without naming its
+# sides: one FEATURE per printed side, each a LENGTH, on a FEATURE for the section.
+TRUSS_SECTION = thing("thing.truss-section", "square cross-section of the HANGAR truss", (S5_4_1,), ThingKind.FEATURE,
+                      EA, NS, part_of=(TRUSS,), term=Blank.NOT_STATED)
+TRUSS_SECTION_SIDES = [thing(f"thing.truss-section-side-{k}", f"truss cross-section side {k}", (S5_4_1,),
+                             ThingKind.FEATURE, EA, NS, part_of=(TRUSS_SECTION,), term=Blank.NOT_STATED)
+                       for k in ("a", "b")]
 HANGAR_DIMS = [
     dim("dim.hangar-height-tape", "bottom edge of the tape 5 ft. 6 in. above floor protection carpet", (S5_4,),
         HANGAR_HEIGHT_TAPE, Measure.BOTTOM_ABOVE, ftin(5, 6), own(FLOOR_PROTECTION)),
-    dim("dim.truss-section", "1 ft. x 1 ft. square truss", (S5_4_1,), TRUSS, Measure.WIDTH, ftin(1)),
+    # READING (amended, WP4): 5.4.1 "1 ft. x 1 ft. (~30 cm x ~30 cm) square truss": each printed side of the section,
+    # a LENGTH (was a WIDTH of the whole truss, which also holds 9 ft. ¼ in.).
+    dim("dim.truss-section", "1 ft. x 1 ft. square truss: first side", (S5_4_1,), TRUSS_SECTION_SIDES[0],
+        Measure.LENGTH, ftin(1)),
+    dim("dim.truss-section-side-b", "1 ft. x 1 ft. square truss: second side", (S5_4_1,), TRUSS_SECTION_SIDES[1],
+        Measure.LENGTH, ftin(1)),
     dim("dim.truss-width", "truss structure 9 ft. ¼ in. wide", (S5_4_1,), TRUSS, Measure.WIDTH, ftin(9, Fraction(1, 4))),
     dim("dim.truss-depth", "truss structure 10 ft. ¾ in. deep", (S5_4_1,), TRUSS, Measure.DEPTH, ftin(10, Fraction(3, 4))),
     dim("dim.truss-height", "truss structure 6 ft. 2 in. tall from the FIELD carpet", (S5_4_1,), TRUSS,
@@ -850,28 +890,35 @@ HANGAR_DIMS = [
         Length(Fraction(1, 8), "in")),
     dim("dim.rung-outer-diameter", "RUNG 1.66 in. outer diameter", (S5_4_2,), RUNG, Measure.DIAMETER,
         Length(Fraction(166, 100), "in")),
-    dim("dim.rung-pipe-size", "1¼ in. Schedule 40 steel pipe", (S5_4_2,), RUNG, Measure.DIAMETER,
-        nominal(Length(Fraction(5, 4), "in"))),
+    # READING (amended, WP4): 5.4.2 "RUNGS are 1¼ in. Schedule 40 steel pipes, with a 1.66 in. (~4 cm) outer diameter":
+    # "1¼ in. Schedule 40" names the kind of pipe; the RUNG's only printed diameter is 1.66 in. The DIAMETER 1¼ in. row
+    # (dim.rung-pipe-size) is removed; the words stay in the 5.4.2 quote.
     dim("dim.rung-width", "RUNGS 7 ft. wide", (S5_4_2,), RUNG, Measure.WIDTH, ftin(7)),
     dim("dim.low-rung-top", "top of the LOW RUNG 4 ft. ¾ in. above FIELD carpet", (S5_4_2, GL_RUNGS["low"]), LOW_RUNG,
         Measure.TOP_ABOVE, ftin(4, Fraction(3, 4)), Datum.FIELD_CARPET),
     dim("dim.mid-rung-top", "top of the MID RUNG 5 ft. ¼ in. above floor protection carpet", (S5_4_2, GL_RUNGS["mid"]),
         MID_RUNG, Measure.TOP_ABOVE, ftin(5, Fraction(1, 4)), own(FLOOR_PROTECTION)),
+    # READING (amended, WP4): 5.4.2 "Figure 5-17 illustrates spacing between RUNGS"; the figure draws the 2 ft., 2 ft.
+    # and 3 ft. 6 in. as horizontal dimensions between RUNG centers (the RUNG tops differ in height): the three
+    # center-to-center rows are HORIZONTAL_DISTANCE, not the straight-line DISTANCE.
     dim("dim.mid-to-low-rung", "MID RUNG center 3 ft. 6 in. from the LOW RUNG center", (S5_4_2, GL_RUNGS["mid"]),
-        RUNG_CENTER[1], Measure.DISTANCE, ftin(3, 6), own(RUNG_CENTER[0])),
+        RUNG_CENTER[1], Measure.HORIZONTAL_DISTANCE, ftin(3, 6), own(RUNG_CENTER[0])),
     dim("dim.high-rung-top", "top of the HIGH RUNG 6 ft. 3⅝ in. above floor protection carpet",
         (S5_4_2, GL_RUNGS["high"]), HIGH_RUNG, Measure.TOP_ABOVE, ftin(6, Fraction(29, 8)), own(FLOOR_PROTECTION)),
     dim("dim.traversal-rung-top", "top of the TRAVERSAL RUNG 7 ft. 7 in. above floor protection carpet",
         (S5_4_2, GL_RUNGS["traversal"]), TRAV_RUNG, Measure.TOP_ABOVE, ftin(7, 7), own(FLOOR_PROTECTION)),
-    dim("dim.high-to-mid-rung", "MID and HIGH RUNG centers 2 ft. apart", (S5_4_2,), RUNG_CENTER[2], Measure.DISTANCE,
-        ftin(2), own(RUNG_CENTER[1])),
+    # READING (amended, WP4): 5.4.2 "MID, HIGH, and TRAVERSAL RUNGS are spaced such that their centers are 2 ft. (~61
+    # cm) apart", drawn in Figure 5-17 as horizontal center-to-center dimensions: HORIZONTAL_DISTANCE.
+    dim("dim.high-to-mid-rung", "MID and HIGH RUNG centers 2 ft. apart", (S5_4_2,), RUNG_CENTER[2],
+        Measure.HORIZONTAL_DISTANCE, ftin(2), own(RUNG_CENTER[1])),
     dim("dim.traversal-to-high-rung", "HIGH and TRAVERSAL RUNG centers 2 ft. apart", (S5_4_2,), RUNG_CENTER[3],
-        Measure.DISTANCE, ftin(2), own(RUNG_CENTER[2])),
+        Measure.HORIZONTAL_DISTANCE, ftin(2), own(RUNG_CENTER[2])),
     dim("dim.traversal-rung-to-wall", "TRAVERSAL RUNG center 3 ft. 3 in. from the ALLIANCE WALL", (S5_4_2,),
         RUNG_CENTER[3], Measure.HORIZONTAL_DISTANCE, ftin(3, 3), own(ALLIANCE_WALL)),
     dim("dim.shadow-line", "SHADOW LINE directly below the MID RUNG", (S5_2,), SHADOW_LINE, Measure.HORIZONTAL_DISTANCE,
         Length(0), own(MID_RUNG)),
-    dim("dim.floor-protection-hardboard", "⅛ in. thick hardboard", (S5_4_3,), FLOOR_PROTECTION, Measure.THICKNESS,
+    # READING (amended, WP4): 5.4.3 "A layer of ⅛ in. (~3 mm) thick hardboard": the hardboard layer's THICKNESS.
+    dim("dim.floor-protection-hardboard", "⅛ in. thick hardboard", (S5_4_3,), FP_HARDBOARD, Measure.THICKNESS,
         Length(Fraction(1, 8), "in")),
     dim("dim.floor-protection-height", "adds approximately ⅜ in. of height", (S5_4_3,), FLOOR_PROTECTION,
         Measure.TOP_ABOVE, approx(Length(Fraction(3, 8), "in")), Datum.FIELD_CARPET),
@@ -1115,8 +1162,11 @@ OPENING_DISPUTE = Dispute(id="dispute.terminal-opening-width", label="TERMINAL o
                           overruled_value=nominal(ftin(1, Fraction(23, 4))))
 # READING: Figure 5-21's image prints the opening width "1 ft. 5 ¾ in. (~44 cm)"; the text says 1 ft. 5¼ in. (~44 cm);
 # ~44 cm fits 5¼ in. The text governs a figure (HIGHER_AUTHORITY).
+# READING (amended, WP4): 5.5 "Each TERMINAL is shared between ALLIANCES ... Once pushed through any opening, a CARGO
+# rolls down the interior ramp into the TERMINAL AREA": a ROBOT may use either TERMINAL, so the area the CARGO reaches
+# is either copy (Copy ANY), the one behind the opening used.
 TO_TERMINAL = Route(id="route.field-to-terminal-area", label="CARGO pushed through an opening rolls into the TERMINAL AREA",
-                    sources=(S5_5,), pieces=(CARGO,), from_place=FIELD, to_place=own(TERMINAL_AREA),
+                    sources=(S5_5,), pieces=(CARGO,), from_place=FIELD, to_place=any_copy(TERMINAL_AREA),
                     through=(any_copy(TERMINAL_OPENING),), moved_by=thing("thing.robot", "ROBOT", (S5_5, glossary("ROBOT")),
                                                                          ThingKind.ROBOT, EA, Count(3), term="ROBOT"),
                     during=MATCH, takes=NS)
@@ -1124,10 +1174,14 @@ ROBOT = TO_TERMINAL.moved_by
 # READING: 5.5 "openings through which ROBOTS may transfer CARGO to HUMAN PLAYERS ... Once pushed through any opening, a
 # CARGO rolls down the interior ramp into the TERMINAL AREA": a Route moved by the ROBOT, into the TERMINAL AREA behind
 # that TERMINAL (seen from the robot: its own copy is the one nearest its alliance; either terminal may be used, so the
-# opening is Copy ANY and the area the one behind it). ROBOT (glossary) is written here because the Route needs it.
+# opening is Copy ANY and the area, the one behind it, Copy ANY too). ROBOT (glossary) is written here because the
+# Route needs it.
+# READING (amended, WP4): 5.5 the GUARD "is used by HUMAN PLAYERS to feed CARGO to the FIELD"; 6.1.3 "exactly 1 HUMAN
+# PLAYER per ALLIANCE stages in each TERMINAL AREA": each alliance feeds from either TERMINAL AREA through that
+# TERMINAL's GUARD (Copy ANY for both, as the H504 route has it).
 FEED_THROUGH_GUARD = Route(id="route.guard-feed", label="HUMAN PLAYERS feed CARGO to the FIELD through the GUARD",
-                           sources=(S5_5,), pieces=(CARGO,), from_place=own(TERMINAL_AREA), to_place=FIELD,
-                           through=(own(GUARD),), moved_by=HUMAN_PLAYER, during=MATCH, takes=NS)
+                           sources=(S5_5,), pieces=(CARGO,), from_place=any_copy(TERMINAL_AREA), to_place=FIELD,
+                           through=(any_copy(GUARD),), moved_by=HUMAN_PLAYER, during=MATCH, takes=NS)
 ST += [
     st("st.5.5-1", "5.5", "One TERMINAL is in each of the 2 FIELD corners opposite the HANGARS. Each TERMINAL is shared "
        "between ALLIANCES. A TERMINAL consists of 1 ramp, 1 GUARD, 1 PURPLE PLANE, 1 CHUTE, and other structure elements "
@@ -1386,6 +1440,18 @@ ST += [
        "play, each MATCH also has pre- and post-MATCH time to reset the ARENA.", "IS", "", "event", scope="OUT_EVENT"),
 ]
 
+# READING (amended, WP4): R905 "Other than the system provided by the FIELD, no other form of wireless communications":
+# one system (the article), equipment needed for FIELD and ROBOT management, so in the ARENA (5): no part_of, a member
+# of the ARENA below. Written here, before the ARENA that lists it (its own rule, R905, is in Pass 7).
+FIELD_WIRELESS = thing("thing.field-wireless-system", "the wireless system provided by the FIELD", (R905,), FIELD_KINDS,
+                       SH, Count(1), term=Blank.NOT_STATED)
+# READING (amended, WP4): 5 "The ARENA includes all elements of the game infrastructure that are required to play RAPID
+# REACT: the FIELD, CARGO, and all equipment needed for FIELD and ROBOT management"; Glossary ARENA "a space which
+# includes all elements of the game infrastructure ...": not the playing field itself (kind FIELD) but the set of those
+# elements, a GROUPING written after its members: the FIELD, CARGO, the ALLIANCE WALL ("an ARENA element"), the TERMINAL
+# (the FIELD holds only its front faces) and the field's wireless system (R905). Term: the glossary's ARENA.
+ARENA = thing("thing.arena", "ARENA", (S5, glossary("ARENA")), ThingKind.GROUPING, SH, NA,
+              members=(FIELD, CARGO, ALLIANCE_WALL, TERMINAL, FIELD_WIRELESS), term="ARENA")
 ST.append(st("st.5-3", "5", "Illustrations included in this section are for a general visual understanding of the "
              "RAPID REACT ARENA, and dimensions included in the manual are nominal.", "IS", "", "nominal", rows=[]))
 FIELD_DIMENSIONS_NOMINAL = False  # end of Pass 5a
@@ -1394,8 +1460,10 @@ FIELD_DIMENSIONS_NOMINAL = False  # end of Pass 5a
 # Pass 5b. Field zones the rules name, the ROBOT's parts and robot-owned zones, and every holder robot tables count on
 # =====================================================================================================================
 # ---- zones named only by rules (written here so the rules can point at them)
+# READING (amended, WP4): G210 "on the other side of the CENTER LINE from its ALLIANCE'S TARMACS": the manual prints no
+# top for this space (the FIELD's own top is not stated either): top NOT_STATED, not "infinitely tall".
 FIELD_HALF = zone("zone.alliance-side-of-field", "side of the CENTER LINE holding its ALLIANCE'S TARMACS", (G210,), EA,
-                  Count(1), Unbounded.UNBOUNDED, NS, part_of=(FIELD,), term=Blank.NOT_STATED)
+                  Count(1), NS, NS, part_of=(FIELD,), term=Blank.NOT_STATED)
 # READING: G210 "the opposite side of the FIELD (i.e. on the other side of the CENTER LINE from its ALLIANCE'S
 # TARMACS)": each alliance's half (the side of its TARMACS); the opposite side is Copy(half, OPPONENT).
 TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD", (S6_1_3 := section(
@@ -1409,10 +1477,12 @@ BEHIND_LINE = zone("zone.behind-starting-line", "inside the ALLIANCE AREA behind
 BEHIND_TERMINAL_LINE = zone("zone.behind-terminal-starting-line", "TERMINAL AREA behind the TERMINAL STARTING LINE",
                             (S6_1_3, H310, H401), EA, Count(1), Unbounded.UNBOUNDED, NS, part_of=(TERMINAL_AREA,),
                             term=Blank.NOT_STATED)
+# READING (amended, WP4): H401 "may not contact anything in front of those lines": the manual prints no top for these
+# spaces ("infinitely tall" is said only of the ALLIANCE AREA, HANGAR ZONE, TARMAC and TERMINAL AREA): top NOT_STATED.
 IN_FRONT_OF_LINE = zone("zone.in-front-of-starting-line", "in front of the STARTING LINE", (H401,), EA, Count(1),
-                        Unbounded.UNBOUNDED, NS, term=Blank.NOT_STATED)
+                        NS, NS, term=Blank.NOT_STATED)
 IN_FRONT_OF_TERMINAL_LINE = zone("zone.in-front-of-terminal-starting-line", "in front of the TERMINAL STARTING LINE",
-                                 (H401,), EA, Count(1), Unbounded.UNBOUNDED, NS, term=Blank.NOT_STATED)
+                                 (H401,), EA, Count(1), NS, NS, term=Blank.NOT_STATED)
 # READING: H401 "in front of those lines": the space on the FIELD side of each line (each alliance's own lines); the
 # zone holds the line's own tape? not stated (tape NOT_STATED).
 
@@ -1557,6 +1627,14 @@ RAMP_EDGE = thing("thing.terminal-ramp-edge", "edge of the TERMINAL ramp", (S6_1
                   part_of=(TERMINAL_RAMP,), term=Blank.NOT_STATED)
 TARMAC_OUTSIDE_EDGE = thing("thing.tarmac-outside-edge", "outside edge of a TARMAC", (S6_1_1,), ThingKind.FEATURE, EA,
                             Count(2), part_of=(TARMAC_1, TARMAC_2), term=Blank.NOT_STATED)
+# READING (amended, WP4): 6.1.1-C "placed on a CARGO RING whose center is 1½ in. (~4 cm) from the edge of the ramp";
+# 6.1.1-D "CARGO centers are 40⅜ in. from the outside edges of the TARMACS" (the CARGO sit centered on the rings): both
+# sizes are measured from the ring's center, a FEATURE of each set of rings (the manual names it in ordinary words).
+TERMINAL_RING_CENTER = thing("thing.terminal-cargo-ring-center", "center of the CARGO RING in front of the TERMINAL",
+                             (S6_1_1,), ThingKind.FEATURE, EA, Count(1), part_of=(TERMINAL_RING,),
+                             term=Blank.NOT_STATED)
+HUB_RING_CENTER = thing("thing.hub-cargo-ring-center", "center of a CARGO RING around the HUB", (S6_1_1,),
+                        ThingKind.FEATURE, SH, Count(12), part_of=(HUB_RINGS,), term=Blank.NOT_STATED)
 STAGING_CIRCLE = thing("thing.cargo-staging-circle", "circle centered around the HUB on which CARGO is placed",
                        (S6_1_1,), ThingKind.FEATURE, SH, Count(1), part_of=(FIELD,), term=Blank.NOT_STATED)
 FULLY_SUPPORTED = state("ach.cargo-fully-supported-by-robot", "CARGO fully supported by that ROBOT", (S6_1_1, H309),
@@ -1584,12 +1662,17 @@ AROUND_HUB = Supply(id="supply.cargo-around-hub", label="6 on CARGO RINGS beyond
                     piece=CARGO, at=HUB_RINGS, whose=EA, least=Count(6), most=Count(6), chosen=Choice.FIXED,
                     share_of=(CARGO_TOTAL,))
 SETUP_DIMS = [
-    dim("dim.terminal-ring-to-ramp", "ring center 1½ in. from the edge of the ramp", (S6_1_1,), TERMINAL_RING,
+    # READING (amended, WP4): 6.1.1-C "a CARGO RING whose center is 1½ in. (~4 cm) from the edge of the ramp": of the
+    # ring's center FEATURE, not the ring.
+    dim("dim.terminal-ring-to-ramp", "ring center 1½ in. from the edge of the ramp", (S6_1_1,), TERMINAL_RING_CENTER,
         Measure.HORIZONTAL_DISTANCE, nominal(Length(Fraction(3, 2), "in")), own(RAMP_EDGE)),
     dim("dim.staging-circle", "25 ft. 6 in. diameter circle centered around the HUB", (S6_1_1,), STAGING_CIRCLE,
         Measure.DIAMETER, nominal(ftin(25, 6))),
-    dim("dim.hub-ring-to-tarmac", "CARGO centers 40⅜ in. from the outside edges of the TARMACS", (S6_1_1,), HUB_RINGS,
-        Measure.HORIZONTAL_DISTANCE, nominal(Length(Fraction(323, 8), "in")), any_copy(TARMAC_OUTSIDE_EDGE)),
+    # READING (amended, WP4): 6.1.1-D "CARGO centers are 40⅜ in. from the outside edges of the TARMACS": of the
+    # rings' center FEATURE (the CARGO are centered on them), not the rings.
+    dim("dim.hub-ring-to-tarmac", "CARGO centers 40⅜ in. from the outside edges of the TARMACS", (S6_1_1,),
+        HUB_RING_CENTER, Measure.HORIZONTAL_DISTANCE, nominal(Length(Fraction(323, 8), "in")),
+        any_copy(TARMAC_OUTSIDE_EDGE)),
 ]
 # READING: 6.1.1-D "CARGO centers are 40⅜ in. from the outside edges of the TARMACS": the ring (which the CARGO is
 # centered on) from the nearest TARMAC's outside edge, either alliance's (Copy ANY); Figure 6-2's image shows the same.
@@ -1662,7 +1745,9 @@ TAXI_AWARD = Award(id="award.taxi", label="TAXI", sources=(T6_1, S6_4), achievem
                       term="TAXI", credit_event=CreditEvent.REACHED)
 
 # ---- CARGO scored: each ALLIANCE color CARGO (Copy OWN) through a HUB's top opening and the sensor array
-SENSOR_ARRAY = thing("thing.hub-sensor-array", "sensor array", (S6_4_1,), ThingKind.SENSING_TARGET, SH, NS,
+# READING (amended, WP4): 6.4.1 a CARGO is scored if it "passes through the sensor array": the field's own sensors that
+# count scored pieces are part of their structure (the HUB), not a target for robot sensors: FIXED_STRUCTURE.
+SENSOR_ARRAY = thing("thing.hub-sensor-array", "sensor array", (S6_4_1,), ThingKind.FIXED_STRUCTURE, SH, NS,
                      part_of=(HUB,), term=Blank.NOT_STATED)
 SCORED_LOWER, SCORED_UPPER = SCORED = [
     state(f"ach.cargo-{k}-hub", f"ALLIANCE color CARGO scored in the {k.upper()} HUB", (T6_1, S6_4_1), Actor.ALLIANCE,
@@ -3016,8 +3101,12 @@ ST += [
 ]
 
 # H307 the OPERATOR CONSOLE in the team's DRIVER STATION
-DS_ZONE = zone("zone.driver-station", "DRIVER STATION (where the team operates its ROBOT)", (H307,), ET, Count(1), NS, NS,
-               part_of=(ALLIANCE_AREA,), term=Blank.NOT_STATED)
+# READING (amended, WP4): Glossary DRIVER STATION "1 of 3 assigned positions in an ALLIANCE WALL from where a DRIVE TEAM
+# operates their ROBOT"; H307 "used in the DRIVER STATION": the place the term names, so the Zone carries the term
+# (the Thing thing.driver-station keeps it too: a Zone and a Thing may share a term).
+DS_ZONE = zone("zone.driver-station", "DRIVER STATION (where the team operates its ROBOT)",
+               (H307, glossary("DRIVER STATION")), ET, Count(1), NS, NS, part_of=(ALLIANCE_AREA,),
+               term="DRIVER STATION")
 REQ_H307 = req("req.h307", "Plug in to/be in your DRIVER STATION", (H307,), CONSOLE, Must.MUST,
                demands=(in_zone(A, CONSOLE, ZoneTest.ENTIRELY_IN, own(DS_ZONE)),),
                when=(Stage.MATCH_START, AUTO, TELEOP),
@@ -5948,8 +6037,8 @@ FMS_LINKS = [part(f"thing.fms-link-{k}", lab, (R903,)) for k, lab in (
     ("converter", "a single-port Ethernet converter (docking station, USB-Ethernet, Thunderbolt-Ethernet)"))]
 CONSOLE_WIRELESS = part("thing.console-wireless", "wireless communication to, from, or within the OPERATOR CONSOLE",
                         (R905,))
-FIELD_WIRELESS = thing("thing.field-wireless-system", "the wireless system provided by the FIELD", (R905,), FIELD_KINDS, SH,
-                       Count(1), part_of=(ARENA,), term=Blank.NOT_STATED)
+# (thing.field-wireless-system, "the system provided by the FIELD", is written at the end of Pass 5a, where the ARENA
+# GROUPING lists it.)
 R9_ROWS = [
     req("req.r901", "Use the specified Driver Station Software", (R901,), CONSOLE, Must.MUST,
         involves=(own(DS_SOFTWARE),), when=INSP, judged=IJ),
