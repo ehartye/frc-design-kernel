@@ -34,15 +34,30 @@ points here from Passes 3 to 6.
 `term` is the name the manual prints for a row (`explain Thing.term`), so two authors' rows can be matched where
 a rule number cannot tell them apart.
 
-- A Thing, Zone, Piece or GROUPING whose row IS what a capitalised term names takes that term, copied as the
-  glossary prints it (singular or plural as printed, not as your label has it), or as the section that defines
+- A Thing, Zone, Piece, EventKind or GROUPING whose row IS what a defined term names takes that term, copied as
+  the glossary prints it (singular or plural as printed, not as your label has it), or as the section that defines
   it in capitals prints it.
+- **Only a defined term is a term.** A defined term is one the glossary defines, or one a section defines in
+  capitals: a definition list entry ("LOADING BAY: a 4 ft. wide area ...") or a sentence that says what it is
+  ("The DOCK RAMP is the volume between ..."). Before you write a term, find that entry or sentence; when it is not
+  the glossary's, quote its line in a reading line. These are not terms, so the row is Blank.NOT_STATED:
+  - a capitalised run of defined words that no line defines, however often it is printed: "NORTH LOADING BAYS" is
+    NORTH plus LOADING BAYS, "L3 RAIL" a level's short name plus RAIL. A sentence that only uses the run ("pieces
+    are staged on NORTH LOADING BAYS", "the top of the L3 RAIL is 4 ft. high") does not define it;
+  - a mixed-case name: a product name, a heading, a figure caption, a named kind of event ("Regional Final").
+  A reading line at the row names the defined words it joins, or says it is mixed case, and gives the line.
 - A part, a space or a region the manual names only in ordinary words ("the top opening of the goal", "the space
   above the bar", "the vertical projection of the perimeter") is Blank.NOT_STATED. So is each copy or position
   you wrote as a row of its own when the manual's term names them all; the GROUPING of them, if there is one,
-  carries the term. The answers name such a row through that group, with its place among the group's `members`
-  ("member 2 of 3"), so list the members in the order the manual lists or numbers them; a copy the manual itself
-  names apart in capitals ("NORTH LOADING BAYS") takes that name instead.
+  carries the term. The answers name such a row through that group: its term and how many members it has, and its
+  place among the members ("member 2 of 3") only where the manual orders them. A copy the manual itself defines
+  apart takes that name instead.
+- **A group's order is the manual's or none** (`explain Thing.ordered_by`). List a GROUPING's members in the order
+  the manual lists them. Give it `ordered_by` (the source whose words list them in that order, also in its
+  `sources`) only when a line lists the members themselves in order ("the bottom, middle and top shelves"; "levels
+  1, 2 and 3"), and quote that line in a reading line. Copies the manual names only together ("1 of 4, 2 per
+  alliance"), and members another list happens to follow (the bins under a row of hooks the manual lists left to
+  right), are unordered: no `ordered_by`, and a reading line says no line orders them.
 - One row of a type owns a term (`check` term). A Zone and a Thing may share one when the term names a place as
   well as the thing that marks or bounds it (the field as "a carpeted area"; a line robots must overlap).
 - An Award takes its scoring table row's own cell: the first cell of that row that is not merged over other
