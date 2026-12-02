@@ -22,30 +22,42 @@ from .vocab_select import PartRole
 
 @record
 class NotStated(Record):
-    """The sources state no fact for a selector the answers need (`explain Need`): no part plays a role, or no
-    Limit bounds a measure of a role at a stage. Written with its reason, and the source that shows the absence
-    where there is one, so a forgotten fact is told apart from one the manual leaves out. A role not stated makes
-    every measure of that role, or measured from it, not stated too."""
-    role: PartRole = field(doc="The part role the selector names (`explain PartRole`).")
+    """The sources state no fact for a selector the answers need (`explain Need`): no part plays a role, no Limit
+    bounds a measure of a role at a stage, or no size gives a measure of a kind of piece (its mass). Written with its
+    reason, and the source that shows the absence where there is one, so a forgotten fact is told apart from one the
+    manual leaves out. A role not stated makes every measure of that role, or measured from it, not stated too."""
+    role: PartRole | Blank = field(
+        doc="The part role the selector names (`explain PartRole`); Blank.NOT_APPLICABLE for a measure of a kind of "
+            "piece (`piece`).")
     measure: Measure | Blank = field(
-        doc="The measure of the role that is not stated; Blank.NOT_APPLICABLE when the role itself is not: no part "
-            "the sources name plays it.")
+        doc="The measure of the role, or of the piece, that is not stated; Blank.NOT_APPLICABLE when the role itself "
+            "is not: no part the sources name plays it.")
     stage: Stage | Blank = field(
         doc="The stage the measure would apply in, as the selector names it (MATCH_START for the starting "
             "configuration, WHOLE_MATCH for play, INSPECTION for the build); Blank.NOT_APPLICABLE with the role "
-            "itself.")
+            "itself, and for a measure of a kind of piece (a piece's size has no stage).")
     reason: str = field(doc="Why the answer is 'not stated', in plain words: what the sources say instead, or "
                             "where one would look and find nothing ('the rule book gives no outline').")
     sources: tuple[Source, ...] = field(
         doc="The sources that show the absence (the section that lists the robot's sizes without it). Empty (the "
             "default) when no one place shows it.", default=())
+    piece: Piece | Blank = field(
+        doc="For a measure of a kind of piece the answers need (`explain Need`: its MASS), that kind of piece, whose "
+            "sources give no such size ('the ball's weight varies'); role and stage are then Blank.NOT_APPLICABLE. "
+            "Blank.NOT_APPLICABLE (the default) for a part role's selector.", default=Blank.NOT_APPLICABLE)
 
     def __post_init__(self) -> None:
         Record.__post_init__(self)
-        if isinstance(self.measure, Blank) != isinstance(self.stage, Blank) or Blank.NOT_STATED in (
-                self.measure, self.stage) or Blank.NOT_ENTERED in (self.measure, self.stage):
-            raise FieldError(f"NotStated {self.id!r}: a role alone (measure and stage Blank.NOT_APPLICABLE), or a "
-                             f"measure of the role at a stage")
+        blanks = (Blank.NOT_STATED, Blank.NOT_ENTERED)
+        if isinstance(self.piece, Piece):
+            if self.role is not Blank.NOT_APPLICABLE or self.stage is not Blank.NOT_APPLICABLE or isinstance(
+                    self.measure, Blank):
+                raise FieldError(f"NotStated {self.id!r}: a measure of a piece names the piece and the measure, with "
+                                 f"role and stage Blank.NOT_APPLICABLE")
+        elif not isinstance(self.role, PartRole) or isinstance(self.measure, Blank) != isinstance(
+                self.stage, Blank) or self.measure in blanks or self.stage in blanks:
+            raise FieldError(f"NotStated {self.id!r}: a role alone (measure and stage Blank.NOT_APPLICABLE), a "
+                             f"measure of the role at a stage, or a measure of a piece (`piece`)")
         if not self.reason.strip():
             raise FieldError(f"NotStated {self.id!r}: give the reason")
 
@@ -90,6 +102,10 @@ NEEDS: tuple[Need, ...] = (
     Need(what="robot mass", role=R.ROBOT, measure=Measure.MASS, stage=Stage.INSPECTION),
 )
 """Every selector the answers need. A new one is added here, never by a season."""
+PIECE_NEEDS: tuple[tuple[Measure, str], ...] = ((Measure.MASS, "each kind of piece's mass"),)
+"""Measures of every kind of piece the answers need (`piece_sizes`): a Dimension of that measure of the piece or of a
+group it is in, or a NotStated row naming the piece and the measure. A size of a part of the piece does not state
+it: a part's weight is not the piece's."""
 
 
 def _named(row: Thing, s: Season) -> bool:
@@ -105,6 +121,7 @@ FIELD_NEEDS: tuple[tuple[type, str, object, str], ...] = (
     (Document, "sha256", lambda r, s: r.kind is DocKind.MANUAL, "each MANUAL document"),
     (Game, "evidence_cutoff", lambda r, s: True, "the Game row"),
     (Game, "year", lambda r, s: True, "the Game row"),
+    (Game, "name", lambda r, s: True, "the Game row"),
     (Award, "credit_event", lambda r, s: bool(r.during), "each award with credit periods"),
     (Award, "term", lambda r, s: True, "each award"),
     (Achievement, "term", _paid, "each achievement an award pays"),
@@ -125,6 +142,19 @@ def _of_piece(of: object, piece: Piece) -> bool:
     """A row is the piece, a part of it (a FEATURE part_of it), or a group it is a member of."""
     of = unwrap(of)
     return of is piece or piece in getattr(of, "part_of", ()) or piece in getattr(of, "members", ())
+
+
+def piece_sizes(season: Season, piece: Piece, measure: Measure) -> list[Dimension]:
+    """The Dimensions of this measure that size a kind of piece: of the piece, or of a group it is a member of."""
+    def whole(of: object) -> bool:
+        of = unwrap(of)
+        return of is piece or (isinstance(of, Thing) and of.kind is ThingKind.GROUPING and piece in of.members)
+    return [d for d in season.of_type(Dimension) if d.measure is measure and whole(d.of)]
+
+
+def piece_not_stated(season: Season, piece: Piece, measure: Measure) -> NotStated | None:
+    """The NotStated row that says the sources give no such measure of this kind of piece."""
+    return next((r for r in season.of_type(NotStated) if r.piece is piece and r.measure is measure), None)
 
 
 def _field_size(measure: Measure):
@@ -185,6 +215,13 @@ def lacking(season: Season) -> list[tuple[str, str]]:
         if missing:
             out.append(("(season)", f"{what}: missing" + ("" if missing == ["(season)"] else
                                                           " for " + ", ".join(missing[:8]))))
+    for measure, what in PIECE_NEEDS:
+        missing = [p.id for p in season.of_type(Piece)
+                   if not piece_sizes(season, p, measure) and piece_not_stated(season, p, measure) is None]
+        if missing:
+            out.append(("(season)", f"{what}: a {measure.name} Dimension of the piece or of a group it is in, or a "
+                                    f"NotStated row (piece, measure) with the reason the sources give none: missing "
+                                    f"for " + ", ".join(missing[:8])))
     return out
 
 

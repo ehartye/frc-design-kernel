@@ -4,10 +4,10 @@
 from collections import defaultdict
 
 from .base import Named
-from .field import EventKind, Thing, times_meet
+from .field import EventKind, Piece, Thing, times_meet
 from .answers import untermed
-from .needed import (ANSWERS_TERM, FIELD_NEEDS, NEEDS, NotStated, answering, lacking, not_stated, plays,
-                     read_whole, selects)
+from .needed import (ANSWERS_TERM, FIELD_NEEDS, NEEDS, PIECE_NEEDS, NotStated, answering, lacking, not_stated,
+                     piece_sizes, plays, read_whole, selects)
 from .problem import Problem
 from .rules import Limit
 from .scoring import Award, InState, unwrap
@@ -67,6 +67,12 @@ def needed(s: Season) -> list[Problem]:
             out += [Problem("needed", lim.id, f"{x} is left out of the robot's mass but plays no part role "
                                               f"(Thing.roles, `explain PartRole`)") for x in bare]
     for row in s.of_type(NotStated):
+        if isinstance(row.piece, Piece):
+            if row.measure not in {m for m, _ in PIECE_NEEDS}:
+                out.append(Problem("needed", row.id, "names a measure of a piece no needed fact has (`explain Need`)"))
+            elif piece_sizes(s, row.piece, row.measure):
+                out.append(Problem("needed", row.id, "the season states this fact; remove the NotStated row"))
+            continue
         wanted = selects(row)
         if not wanted:
             out.append(Problem("needed", row.id, "names a selector no needed fact has (`explain Need`)"))

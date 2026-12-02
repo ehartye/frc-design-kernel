@@ -37,14 +37,15 @@ def _dated(v: object, why: str) -> object:
 
 
 def season_family(s: Season) -> dict:
-    """The documents the season was read from (kind, edition, issue date, location, digest) and its evidence
-    cutoff; a date not stated says why (UNDATED)."""
+    """The game's name as the manual prints it, the documents the season was read from (kind, edition, issue date,
+    location, digest) and its evidence cutoff; a date not stated says why (UNDATED)."""
     docs = ordered({"kind": d.kind.name, "edition": d.version.strip() or {"missing": "no edition entered"},
                     "issued": _dated(d.issued, "issued"), "location": value(d.location), "sha256": value(d.sha256),
                     "trace": trace(d)} for d in s.of_type(Document))
     games = s.of_type(Game)
     cutoff = _dated(games[0].evidence_cutoff, "evidence_cutoff") if games else {"missing": MISSING}
-    return {"documents": docs, "evidence_cutoff": cutoff}
+    name = value(games[0].name) if games else {"missing": MISSING}
+    return {"game_name": name, "documents": docs, "evidence_cutoff": cutoff}
 
 
 def clock(s: Season) -> dict:

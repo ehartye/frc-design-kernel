@@ -57,8 +57,11 @@ class SharedPieceStates(unittest.TestCase):
             touches(self.ball, (own(self.robot),), touching=False)))
         self.on_floor = state("ach.ball-on-floor", Actor.PIECE, (self.ball,),
                               (touches(self.ball, (s.get("thing.floor"),)),))
-        # the needed facts of a kind of piece: its size and its total
-        self.s = plus(s, Dimension(id="dim.ball-diameter", label="ball", sources=(src,), of=self.ball,
+        # the needed facts of a kind of piece: its size, its total and its mass (here not stated)
+        self.s = plus(s, NotStated(id="notstated.ball-mass", label="ball weight", role=Blank.NOT_APPLICABLE,
+                                   measure=Measure.MASS, stage=Blank.NOT_APPLICABLE, piece=self.ball,
+                                   reason="no weight is given for the ball"),
+                      Dimension(id="dim.ball-diameter", label="ball", sources=(src,), of=self.ball,
                                    measure=Measure.DIAMETER, reference=Blank.NOT_APPLICABLE,
                                    value=Band(nominal=Length(1), least=Blank.NOT_STATED, most=Blank.NOT_STATED,
                                               exactness=Exactness.NOMINAL)),

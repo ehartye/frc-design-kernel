@@ -1,7 +1,7 @@
 """An invented example game, written as a season file. Copy its patterns; it is not a real game.
 
 Rule book of the example (its "manual"):
-  X101 Two alliances of three robots. Opening: 0-20 s, robots autonomous. Main: 20-120 s, drivers.
+  X101 In CRATE DASH, two alliances of three robots. Opening: 0-20 s, robots autonomous. Main: 20-120 s, drivers.
        The closing window is the final 20 s of Main.
   X102 (a section describing the field) Each alliance owns one bin and one perch. A dock zone (infinitely tall, tape included) surrounds each perch.
        Seen from above, the bin's center is 1.5 m from the near edge of the perch. The field is 16 m by 8 m.
@@ -96,7 +96,7 @@ def touches(who: Tested, part, things: tuple, excludes=(), via=(), within=(), to
 
 GAME = Game(id="game", label="match", sources=(X101,), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(3), match_end=Instant(120), momentary_under=Duration(3), continuous_over=Duration(10),
-            evidence_cutoff=date(2000, 1, 1), year=2000)
+            evidence_cutoff=date(2000, 1, 1), year=2000, name="CRATE DASH")
 OPENING = Period(id="period.opening", label="Opening", sources=(X101,), kind=PeriodKind.PHASE,
                  start=Instant(0), end=Instant(20), control=Control.AUTONOMOUS)
 MAIN = Period(id="period.main", label="Main", sources=(X101,), kind=PeriodKind.PHASE,
@@ -586,7 +586,9 @@ NOT_SAID = tuple(NotStated(id=f"notstated.{i}", label=f"not stated: {i}", role=r
     ("perimeter", PartRole.PERIMETER, *(Blank.NOT_APPLICABLE,) * 2, "the rule book defines no frame outline"),
     ("starting-height", PartRole.ROBOT, Measure.HEIGHT, Stage.MATCH_START, "X108 bounds the height only in play"),
     ("bumper-top", PartRole.BUMPERS, Measure.TOP_ABOVE, Stage.WHOLE_MATCH, "no height is given for the bumpers"),
-    ("bumper-bottom", PartRole.BUMPERS, Measure.BOTTOM_ABOVE, Stage.WHOLE_MATCH, "no height is given for the bumpers")))
+    ("bumper-bottom", PartRole.BUMPERS, Measure.BOTTOM_ABOVE, Stage.WHOLE_MATCH, "no height is given for the bumpers"))) + (
+    NotStated(id="notstated.crate-mass", label="crate weight", role=Blank.NOT_APPLICABLE, measure=Measure.MASS,
+              stage=Blank.NOT_APPLICABLE, piece=CRATE, sources=(X103,), reason="X103 gives a crate's size, not its weight"),)
 HEIGHT_POINTS = Gap(id="gap.perch-height-points", label="1 point per full 10 cm above the perch", sources=(X105,),
                     touches=(PERCH_AWARD,), missing="Points that grow with a measured amount (1 point per full 10 cm "
                                                     "of height). An Award gives a fixed value per occurrence.")

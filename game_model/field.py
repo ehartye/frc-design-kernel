@@ -30,6 +30,18 @@ class Game(Fact):
         doc="The year the manual's title names for its game (the season's year), as printed, so an answers document "
             "says which season it is from the season's own content. Blank.NOT_ENTERED (the default) until someone "
             "enters it.", default=Blank.NOT_ENTERED)
+    name: str | Blank = field(
+        doc="The game's name as the manual prints it where it names the game in its text ('In CRATE DASH, 2 "
+            "alliances play': CRATE DASH), one line: its capitals as printed, without a trademark or service mark "
+            "and without the presenting sponsor ('presented by ...'). Cite the source that prints it. "
+            "Blank.NOT_STATED when the sources print no name for the game; Blank.NOT_ENTERED (the default) until "
+            "someone enters it.", default=Blank.NOT_ENTERED)
+
+    def __post_init__(self) -> None:
+        Fact.__post_init__(self)
+        if isinstance(self.name, str) and (not self.name.strip() or "\n" in self.name or len(self.name) > 100):
+            raise FieldError(f"Game {self.id!r} name: the game's name as printed, one line of 1-100 characters, or "
+                             f"a Blank")
 
 
 @record

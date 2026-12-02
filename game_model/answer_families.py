@@ -5,7 +5,7 @@ from .answer_places import award_pieces, field_side, once, targets
 from .comply import all_tiers
 from .answer_values import band, canon, named, ordered, plain, ref, term, times, trace, value
 from .field import Piece, Thing, Zone
-from .needed import NEEDS, answering, not_stated, places_robot, plays
+from .needed import PIECE_NEEDS, NEEDS, answering, not_stated, piece_not_stated, piece_sizes, places_robot, plays
 from .pieces import Route, Supply
 from .quantities import Quantity
 from .rules import Limit, Requirement, Sanction
@@ -13,7 +13,7 @@ from .scoring import Achievement, Award, CountAtLeast, InState, Observed, Points
 from .season import Season
 from .sizes import Dimension
 from .stores import Store
-from .vocab import Actor, Blank, Measure, Must, Per, Result, ThingKind
+from .vocab import Actor, Blank, Measure, Must, Result, ThingKind
 from .vocab_select import PartRole
 
 MISSING = ("no row states it and no NotStated row says the sources give none; `check` reports it")
@@ -77,12 +77,13 @@ def _need(s: Season, n) -> dict:
 
 
 def _piece_count(s: Season, x: Limit) -> bool:
-    """A count of pieces (a kind, a group of kinds, or a piece state) for each robot."""
+    """A count of pieces (a kind, a group of kinds, or a piece state), whoever's count it bounds (`per`): a robot's,
+    a person's ('a human player holds up to 2') or an alliance's ('at most 4 stored in its area')."""
     subject = unwrap(x.subject)
     piece = isinstance(subject, Piece) or (isinstance(subject, Achievement) and subject.actor is Actor.PIECE) or (
         isinstance(subject, Thing) and subject.kind is ThingKind.GROUPING
         and all(isinstance(m, Piece) for m in subject.members))
-    return x.measure is Measure.COUNT and piece and Per.EACH_ROBOT in x.per
+    return x.measure is Measure.COUNT and piece
 
 
 def pieces_of(row: object, seen: frozenset = frozenset()) -> list:
@@ -112,8 +113,8 @@ def robot_side(row: object) -> bool:
 
 def limits(s: Season) -> dict:
     """The robot's envelope by part role: each needed selector with its Limits, its NotStated reason, or 'missing';
-    every mass limit on the robot or its parts with what it leaves out; every limit on the pieces a robot may
-    hold."""
+    every mass limit on the robot or its parts with what it leaves out; every limit on how many pieces a robot, a
+    person or an alliance may hold or keep, each with whose count it bounds (`per`)."""
     role_needs = [n for n in NEEDS if isinstance(n.measure, Blank)]
     measured = [n for n in NEEDS if not isinstance(n.measure, Blank)]
     mass = [x for x in s.of_type(Limit) if x.measure is Measure.MASS and robot_side(x.subject)]
@@ -178,6 +179,12 @@ def scoring(s: Season) -> dict:
     return {"awards": ordered(out)}
 
 
+def size(d: Dimension) -> dict:
+    """One stated size: what it is of, its measure, its band and what it is measured from."""
+    return {"of": ref(d.of), "measure": d.measure.name, "value": band(d.value), "reference": value(d.reference),
+            "trace": trace(d)}
+
+
 def sizes_of(s: Season, rows: set[int]) -> list:
     """Dimensions of these rows, of a FEATURE that is part of one of them, or of a state of one of them as a field
     element (Actor.ELEMENT, the element in involves: 'the top of a perch set high is 1 m above the carpet')."""
@@ -187,8 +194,7 @@ def sizes_of(s: Season, rows: set[int]) -> list:
                                   and any(id(w) in rows for w in of.part_of)) or (
             isinstance(of, Achievement) and of.actor is Actor.ELEMENT and isinstance(of.test, Observed)
             and any(id(unwrap(x)) in rows for x in of.test.involves))
-    return ordered({"of": ref(d.of), "measure": d.measure.name, "value": band(d.value),
-                    "reference": value(d.reference), "trace": trace(d)} for d in s.of_type(Dimension) if about(d))
+    return ordered(size(d) for d in s.of_type(Dimension) if about(d))
 
 
 def _supply_key(x: Supply) -> dict:
@@ -205,11 +211,23 @@ def _groups_of(s: Season, p: Piece) -> set[int]:
     return {id(g) for g in s.of_type(Thing) if g.kind is ThingKind.GROUPING and p in g.members}
 
 
+def piece_measure(s: Season, p: Piece, measure: Measure) -> object:
+    """A needed measure of a kind of piece (PIECE_NEEDS): its sizes of that measure (of the piece or a group it is
+    in), the NotStated reason, or 'missing' (`check` reports it); never a missing key."""
+    rows = piece_sizes(s, p, measure)
+    if rows:
+        return ordered(size(d) for d in rows)
+    said = piece_not_stated(s, p, measure)
+    return {"not_stated": said.reason, "trace": trace(said)} if said else {"missing": MISSING}
+
+
 def supply(s: Season) -> dict:
-    """Pieces with shape, firmness and sizes; where they start (totals, shares, preloads); the routes the rules let
+    """Pieces with shape, firmness, sizes and each needed measure (its mass); where they start (totals, shares, preloads); the routes the rules let
     them take (not one a rule forbids); stores; and the stated capacities (HOLDS) of things."""
     pieces = ordered({**named(p), "shape": p.shape.name, "firmness": p.firmness.name, "belongs": p.belongs.name,
-                      "sizes": sizes_of(s, {id(p)} | _groups_of(s, p)), "trace": trace(p)} for p in s.of_type(Piece))
+                      "sizes": sizes_of(s, {id(p)} | _groups_of(s, p)),
+                      **{m.name.lower(): piece_measure(s, p, m) for m, _ in PIECE_NEEDS}, "trace": trace(p)}
+                     for p in s.of_type(Piece))
     supplies = ordered({**_supply_key(x), "least": value(x.least), "most": value(x.most), "chosen": x.chosen.name,
                         "total": not x.share_of, "preload": plays(unwrap(x.at), PartRole.ROBOT),
                         "share_of": ordered(_supply_key(t) for t in x.share_of), "events": value(x.events),
