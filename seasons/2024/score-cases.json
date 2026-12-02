@@ -1,0 +1,94 @@
+{
+ "about": "Scoring cases written from the manual: each log's match points per alliance, under every reading of an open dispute, as the manual's point table and its ceilings give them. tests/game_model/test_seasons.py scores each against this season's committed snapshot.",
+ "cases": [
+  {
+   "case": "two NOTES scored in one TRAP pay for one: 'NOTE in TRAP (max. 1/TRAP)' 5 points",
+   "manual": [
+    {
+     "page": 49,
+     "lines": "1271"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [
+     "event.regional-district"
+    ],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "ach.note-in-trap",
+        "period": "period.teleop",
+        "robot": null,
+        "count": 2,
+        "copy": 1
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {
+    "RED": 5,
+    "BLUE": 0
+   }
+  },
+  {
+   "case": "control: two NOTES in two TRAPS (3 per ALLIANCE: 'Each of the 3 wider walls have an opening ... which leads to a TRAP') pay for both",
+   "manual": [
+    {
+     "page": 49,
+     "lines": "1271"
+    },
+    {
+     "page": 28,
+     "lines": "761"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [
+     "event.regional-district"
+    ],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "ach.note-in-trap",
+        "period": "period.teleop",
+        "robot": null,
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "ach.note-in-trap",
+        "period": "period.teleop",
+        "robot": null,
+        "count": 1,
+        "copy": 2
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {
+    "RED": 10,
+    "BLUE": 0
+   }
+  }
+ ]
+}

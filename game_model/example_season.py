@@ -1,10 +1,10 @@
 """An invented example game, written as a season file. Copy its patterns; it is not a real game.
 
 Rule book of the example (its "manual"):
-  X101 Two alliances of three robots. Opening: 0-20 s, robots autonomous. Main: 20-120 s, drivers.
+  X101 In CRATE DASH, two alliances of three robots. Opening: 0-20 s, robots autonomous. Main: 20-120 s, drivers.
        The closing window is the final 20 s of Main.
   X102 (a section describing the field) Each alliance owns one bin and one perch. A dock zone (infinitely tall, tape included) surrounds each perch.
-       Seen from above, the bin's center is 1.5 m from the near edge of the perch.
+       Seen from above, the bin's center is 1.5 m from the near edge of the perch. The field is 16 m by 8 m.
   X103 A crate is a rigid cube, 300 mm +/- 5 mm on a side. Each alliance has 12; each robot may preload 1;
        the rest start in the opposing alliance's dock.
   X104 A crate entering an alliance's bin earns that alliance 5 points in Opening, 3 in Main; at most 60 per match.
@@ -66,24 +66,23 @@ Rule book of the example (its "manual"):
        the most.
 """
 
+import hashlib
 import re
 
 from game_model import *
 
-BOOK = Document(id="doc.book", label="Example rule book", kind=DocKind.MANUAL, version="1", issued=date(2000, 1, 1))
+BOOK = Document(id="doc.book", label="Example rule book", kind=DocKind.MANUAL, version="1", issued=date(2000, 1, 1),
+                location="game_model/example_season.py", sha256=hashlib.sha256(__doc__.encode()).hexdigest())
 # A Source quotes its rule's exact words, here read from the rule book above (a real season loops over `quotes`).
 RULE_BOOK = {k: " ".join(t.split()) for k, t in re.findall(r"^  (X\d{3}) (.*?)(?=^  X\d{3} |\Z)", __doc__, re.S | re.M)}
-
 
 def rule(key: str, kind: SourceKind = SourceKind.NUMBERED_RULE) -> Source:
     return Source(id=f"src.{key.lower()}", label=f"rule {key}", key=key, kind=kind,
                   document=BOOK, page=1, quote=RULE_BOOK[key], coverage=Coverage.COVERED)
 
-
 (X101, X103, X104, X105, X106, X107, X108, X109, X110, X111, X112, X113, X114, X115, X116, X117, X118, X119, X142,
  X143, X144, X145) = (rule(k) for k in sorted(set(RULE_BOOK) - {"X102"}))
 X102 = rule("X102", SourceKind.SECTION)
-
 
 # Whose copy: a row that exists once per owner (each alliance's, team's or robot's) is named through Copy in
 # every field that accepts one, seen from the one the row is about. A SHARED row is named bare.
@@ -95,9 +94,9 @@ def touches(who: Tested, part, things: tuple, excludes=(), via=(), within=(), to
     return Touches(robot=who, part=part, things=things, excludes=excludes, via=via, within=within, touching=touching,
                    support=support)
 
-
 GAME = Game(id="game", label="match", sources=(X101,), alliances=Count(2), robots_per_alliance=Count(3),
-            teams_per_alliance=Count(3), match_end=Instant(120), momentary_under=Duration(3), continuous_over=Duration(10))
+            teams_per_alliance=Count(3), match_end=Instant(120), momentary_under=Duration(3), continuous_over=Duration(10),
+            evidence_cutoff=date(2000, 1, 1), year=2000, name="CRATE DASH")
 OPENING = Period(id="period.opening", label="Opening", sources=(X101,), kind=PeriodKind.PHASE,
                  start=Instant(0), end=Instant(20), control=Control.AUTONOMOUS)
 MAIN = Period(id="period.main", label="Main", sources=(X101,), kind=PeriodKind.PHASE,
@@ -105,32 +104,36 @@ MAIN = Period(id="period.main", label="Main", sources=(X101,), kind=PeriodKind.P
 CLOSING = Period(id="period.closing", label="closing window", sources=(X101,), kind=PeriodKind.WINDOW,
                  start=Instant(100), end=Instant(120), control=Blank.NOT_APPLICABLE)
 
-# ---- field, robot and parts. A FEATURE is a point or edge that a size is measured from.
-FIELD = Thing(id="thing.field", label="field", sources=(X102,), kind=ThingKind.FIELD, belongs=Belonging.SHARED,
+# ---- field, robot and parts. A FEATURE is a point or edge that a size is measured from. The field's long size: DEPTH.
+FIELD = Thing(id="thing.field", label="field", term="field", sources=(X102,), kind=ThingKind.FIELD, belongs=Belonging.SHARED,
               copies=Count(1), part_of=())
-BIN = Thing(id="thing.bin", label="bin", sources=(X102,), kind=ThingKind.FIXED_STRUCTURE,
+BIN = Thing(id="thing.bin", label="bin", term="bin", sources=(X102,), kind=ThingKind.FIXED_STRUCTURE,
             belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(FIELD,))
-PERCH = Thing(id="thing.perch", label="perch", sources=(X102,), kind=ThingKind.FIXED_STRUCTURE,
+PERCH = Thing(id="thing.perch", label="perch", term="perch", sources=(X102,), kind=ThingKind.FIXED_STRUCTURE,
               belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(FIELD,))
-BIN_CENTER = Thing(id="thing.bin-center", label="bin's center", sources=(X102,), kind=ThingKind.FEATURE,
+BIN_CENTER = Thing(id="thing.bin-center", label="bin's center", term=Blank.NOT_STATED, sources=(X102,), kind=ThingKind.FEATURE,
                    belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(BIN,))
-PERCH_EDGE = Thing(id="thing.perch-near-edge", label="near edge of the perch", sources=(X102,), kind=ThingKind.FEATURE,
+PERCH_EDGE = Thing(id="thing.perch-near-edge", label="near edge of the perch", term=Blank.NOT_STATED, sources=(X102,), kind=ThingKind.FEATURE,
                    belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(PERCH,))
 BIN_TO_PERCH = Dimension(id="dim.bin-to-perch", label="bin's center to the perch's near edge", sources=(X102,),
                          of=BIN_CENTER, measure=Measure.HORIZONTAL_DISTANCE, reference=own(PERCH_EDGE),
                          value=Band(nominal=Length(Fraction(3, 2)), least=Blank.NOT_STATED, most=Blank.NOT_STATED,
                                     exactness=Exactness.NOMINAL))
-ROBOT = Thing(id="thing.robot", label="robot", sources=(X101,), kind=ThingKind.ROBOT,
+FIELD_SIZE = tuple(Dimension(id=f"dim.field-{m.name.lower()}", label=f"field {m.name.lower()}", sources=(X102,), of=FIELD,
+                             measure=m, reference=Blank.NOT_APPLICABLE, value=Band(nominal=Length(v), least=Blank.NOT_STATED,
+                             most=Blank.NOT_STATED, exactness=Exactness.NOMINAL)) for m, v in ((Measure.DEPTH, 16), (Measure.WIDTH, 8)))
+ROBOT = Thing(id="thing.robot", label="robot", term="robot", sources=(X101,), kind=ThingKind.ROBOT,
               belongs=Belonging.EACH_ALLIANCE, copies=Count(3), part_of=())
-BUMPERS = Thing(id="thing.bumpers", label="bumpers", sources=(X108,), kind=ThingKind.ROBOT_PART,
-                belongs=Belonging.EACH_ROBOT, copies=Blank.NOT_APPLICABLE, part_of=(ROBOT,))
+# The part a Thing plays on the robot (`explain PartRole`): a question names the role, never a row id.
+BUMPERS = Thing(id="thing.bumpers", label="bumpers", term="bumpers", sources=(X108,), kind=ThingKind.ROBOT_PART,
+                belongs=Belonging.EACH_ROBOT, copies=Blank.NOT_APPLICABLE, part_of=(ROBOT,), roles=(PartRole.BUMPERS,))
 # "Only via its bumpers" (every other part may not touch): the whole less that part is a part with leaves_out.
-BODY = Thing(id="thing.robot-less-bumpers", label="robot, bumpers excluded", sources=(X105,), kind=ThingKind.ROBOT_PART,
+BODY = Thing(id="thing.robot-less-bumpers", label="robot, bumpers excluded", term=Blank.NOT_STATED, sources=(X105,), kind=ThingKind.ROBOT_PART,
              belongs=Belonging.EACH_ROBOT, copies=Count(1), part_of=(ROBOT,), leaves_out=(BUMPERS,))
-POSTS = Thing(id="thing.perch-posts", label="perch posts", sources=(X105,), kind=ThingKind.FIXED_STRUCTURE,
+POSTS = Thing(id="thing.perch-posts", label="perch posts", term="posts", sources=(X105,), kind=ThingKind.FIXED_STRUCTURE,
               belongs=Belonging.EACH_ALLIANCE, copies=Count(2), part_of=(PERCH,))
-BATTERY = Thing(id="thing.battery", label="battery", sources=(X110,), kind=ThingKind.ROBOT_PART,
-                belongs=Belonging.EACH_ROBOT, copies=Count(1), part_of=(ROBOT,))
+BATTERY = Thing(id="thing.battery", label="battery", term="battery", sources=(X110,), kind=ThingKind.ROBOT_PART,
+                belongs=Belonging.EACH_ROBOT, copies=Count(1), part_of=(ROBOT,), roles=(PartRole.BATTERY,))
 # "Only motor kinds M1 and M2": the kind the list ranges over ("motor") is a Thing too; M1 and M2 are not part_of it.
 M1, M2, MOTOR = (Thing(id=f"thing.motor{s}", label=n, sources=(X114,), kind=ThingKind.ROBOT_PART,
                        belongs=Belonging.EACH_ROBOT, copies=Blank.NOT_APPLICABLE, part_of=(ROBOT,))
@@ -144,13 +147,13 @@ WIRE = Thing(id="thing.wire", label="wire", sources=(X114,), kind=ThingKind.ROBO
              copies=Blank.NOT_APPLICABLE, part_of=(CIRCUIT,))
 BREAKER = Thing(id="thing.breaker", label="the circuit's breaker", sources=(X114,), kind=ThingKind.ROBOT_PART,
                 belongs=Belonging.EACH_ROBOT, copies=Blank.NOT_APPLICABLE, part_of=(CIRCUIT,))
-DOCK = Zone(id="zone.dock", label="dock", sources=(X102,), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE,
-            copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED, part_of=(FIELD,))
-START = Zone(id="zone.start", label="start zone", sources=(X105,), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE,
-             copies=Count(1), top=Blank.NOT_STATED, tape=Blank.NOT_STATED, part_of=(FIELD,))
+DOCK = Zone(id="zone.dock", label="dock", term="dock zone", sources=(X102,), form=ZoneForm.VOLUME,
+            belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED, part_of=(FIELD,))
+START = Zone(id="zone.start", label="start zone", term="start zone", sources=(X105,), form=ZoneForm.VOLUME,
+             belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=Blank.NOT_STATED, tape=Blank.NOT_STATED, part_of=(FIELD,))
 
 # ---- pieces: one total per alliance, and the places that share it ("the opposing alliance's dock": opponent(DOCK)).
-CRATE = Piece(id="piece.crate", label="crate", sources=(X103,), shape=Shape.CUBE, firmness=Firmness.RIGID,
+CRATE = Piece(id="piece.crate", label="crate", term="crate", sources=(X103,), shape=Shape.CUBE, firmness=Firmness.RIGID,
               belongs=Belonging.EACH_ALLIANCE)
 CRATE_SIDE = Dimension(id="dim.crate-side", label="crate", sources=(X103,), of=CRATE, measure=Measure.WIDTH,
                        value=Band(nominal=Length(300, "mm"), least=Length(295, "mm"), most=Length(305, "mm"),
@@ -158,14 +161,13 @@ CRATE_SIDE = Dimension(id="dim.crate-side", label="crate", sources=(X103,), of=C
 CRATES = Supply(id="supply.crates", label="crates", sources=(X103,), piece=CRATE, at=FIELD,
                 whose=Belonging.EACH_ALLIANCE, least=Count(12), most=Count(12), chosen=Choice.FIXED, share_of=())
 PRELOAD = Supply(id="supply.preload", label="preload", sources=(X103,), piece=CRATE, at=own(ROBOT),
-                 whose=Belonging.EACH_ROBOT, least=Count(0), most=Count(1), chosen=Choice.TEAMS_CHOOSE,
-                 share_of=(CRATES,))
+                 whose=Belonging.EACH_ROBOT, least=Count(0), most=Count(1), chosen=Choice.TEAMS_CHOOSE, share_of=(CRATES,))
 IN_DOCK = Supply(id="supply.dock", label="the rest", sources=(X103,), piece=CRATE, at=opponent(DOCK),
                  whose=Belonging.EACH_ALLIANCE, least=Count(9), most=Count(12), chosen=Choice.TEAMS_CHOOSE,
                  share_of=(CRATES,))
 # A state of a single piece (Actor.PIECE) picks out some pieces of a kind; it earns nothing itself. Its place
 # and contact are its conditions, never its label; a history ("never") is the officials' to see.
-FLOOR = Thing(id="thing.floor", label="floor", sources=(X111,), kind=ThingKind.FIXED_STRUCTURE,
+FLOOR = Thing(id="thing.floor", label="floor", term="floor", sources=(X111,), kind=ThingKind.FIXED_STRUCTURE,
               belongs=Belonging.SHARED, copies=Count(1), part_of=(FIELD,))
 NEVER_FLOOR = Achievement(id="ach.crate-never-on-floor", label="crate that never touched the floor", sources=(X111,),
                           actor=Actor.PIECE, test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS,
@@ -179,29 +181,32 @@ BOTH = (MatchLevel.QUALIFICATION, MatchLevel.PLAYOFF)
 QUAL = (MatchLevel.QUALIFICATION,)
 END = CheckedAt(at=Instant(120), reached_by=Blank.NOT_APPLICABLE)
 
-IN_BIN = Achievement(id="ach.crate-in-bin", label="crate in bin", sources=(X104,), actor=Actor.ALLIANCE,
+IN_BIN = Achievement(id="ach.crate-in-bin", label="crate in bin", term="crate in bin", sources=(X104,), actor=Actor.ALLIANCE,
                      test=Observed(nature=Nature.EVENT, judged_by=Judge.FIELD_SYSTEM, involves=(any_copy(CRATE), own(BIN))))
-BIN_OPEN = Award(id="award.bin-opening", label="crate in bin", sources=(X104,), achievement=IN_BIN, value=Points(5),
-                 during=(OPENING,), assessed=CountedUntil(until=Instant(20)), levels=BOTH)
-BIN_MAIN = Award(id="award.bin-main", label="crate in bin", sources=(X104,), achievement=IN_BIN, value=Points(3),
-                 during=(MAIN,), assessed=CountedUntil(until=Instant(120)), levels=BOTH)
+BIN_OPEN = Award(id="award.bin-opening", label="crate in bin", term="crate in bin", sources=(X104,), achievement=IN_BIN,
+                 value=Points(5), during=(OPENING,), assessed=CountedUntil(until=Instant(20)), levels=BOTH,
+                 credit_event=CreditEvent.SENSED)
+BIN_MAIN = Award(id="award.bin-main", label="crate in bin", term="crate in bin", sources=(X104,), achievement=IN_BIN,
+                 value=Points(3), during=(MAIN,), assessed=CountedUntil(until=Instant(120)), levels=BOTH,
+                 credit_event=CreditEvent.SENSED)
 BIN_CAP = Cap(id="cap.bin", label="at most 60", sources=(X104,), over=(BIN_OPEN, BIN_MAIN), per=CapScope.EACH_ALLIANCE,
               most=Points(60))
 # "Only crates that never touched the floor": the scoring event involves that piece state.
-CLEAN = Achievement(id="ach.clean-crate-in-bin", label="crate in bin, never on the floor", sources=(X111,),
+CLEAN = Achievement(id="ach.clean-crate-in-bin", label="crate in bin, never on the floor", term=Blank.NOT_STATED, sources=(X111,),
                     actor=Actor.ALLIANCE, test=Observed(nature=Nature.EVENT, judged_by=Judge.OFFICIALS,
                                                         involves=(any_copy(NEVER_FLOOR), own(BIN))))
-CLEAN_AWARD = Award(id="award.clean-crate", label="1 more point", sources=(X111,), achievement=CLEAN, value=Points(1),
-                    during=(OPENING, MAIN), assessed=CountedUntil(until=Instant(120)), levels=BOTH)
+CLEAN_AWARD = Award(id="award.clean-crate", label="1 more point", term=Blank.NOT_STATED, sources=(X111,), achievement=CLEAN,
+                    value=Points(1), during=(OPENING, MAIN), assessed=CountedUntil(until=Instant(120)), levels=BOTH,
+                    credit_event=CreditEvent.ENTERED)
 
 # A robot's state is defined by where it is and what it touches: InZone and Touches in its conditions.
 # "At any point in Opening": the state counts once it held at any moment (CheckedAt.any_moment).
-LEFT = Achievement(id="ach.left-start", label="left start zone", sources=(X105,), actor=Actor.ROBOT,
+LEFT = Achievement(id="ach.left-start", label="left start zone", term="left start zone", sources=(X105,), actor=Actor.ROBOT,
                    test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=(), conditions=(
                        InZone(robot=Tested.ACTOR, part=ROBOT, test=ZoneTest.NOT_IN, zones=(own(START),)),)))
-LEFT_AWARD = Award(id="award.left-start", label="left start zone", sources=(X105,), achievement=LEFT, value=Points(2),
-                   during=(OPENING,), assessed=CheckedAt(at=Instant(20), reached_by=Blank.NOT_APPLICABLE,
-                                                       any_moment=True), levels=BOTH)
+LEFT_AWARD = Award(id="award.left-start", label="left start zone", term="left start zone", sources=(X105,), achievement=LEFT,
+                   value=Points(2), during=(OPENING,), credit_event=CreditEvent.REACHED, levels=BOTH,
+                   assessed=CheckedAt(at=Instant(20), reached_by=Blank.NOT_APPLICABLE, any_moment=True))
 # "A partner pushed in violation of X109" (what X109 forbids, from its side): X109 ends at 120 s, the perch is checked
 # at 122 s, so the state holds from its first moment in the window on (ever_in); `when` (only then) would be dead.
 PUSHED = Achievement(id="ach.pushed-on-perch", label="pushed in violation of X109", sources=(X105, X109),
@@ -210,59 +215,61 @@ PUSHED = Achievement(id="ach.pushed-on-perch", label="pushed in violation of X10
     touches(Tested.ACTOR, ROBOT, (own(PERCH),)), touches(Tested.ACTOR, ROBOT, (opponent(ROBOT),), via=(any_copy(CRATE),)))))
 # "Touching only its perch, crates and other robots that are themselves on their perch": the others in the state
 # being defined are ThisState (a row cannot name itself), in the only-contacting list.
-ON_PERCH = Achievement(id="ach.on-perch", label="on perch", sources=(X105,), actor=Actor.ROBOT,
+ON_PERCH = Achievement(id="ach.on-perch", label="on perch", term="on perch", sources=(X105,), actor=Actor.ROBOT,
                        test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=(), conditions=(
                            touches(Tested.ACTOR, ROBOT, (own(PERCH),)), touches(Tested.ACTOR, ROBOT, (), excludes=(
                                own(PERCH), any_copy(CRATE), ThisState(side=Side.ANY), own(PUSHED)), touching=False),
                            touches(Tested.ACTOR, BODY, (own(POSTS),), touching=False))))
-PERCH_AWARD = Award(id="award.on-perch", label="on perch", sources=(X105,), achievement=ON_PERCH, value=Points(6),
-                    during=(MAIN,), assessed=CheckedAt(at=Instant(122), reached_by=Blank.NOT_APPLICABLE), levels=BOTH)
+PERCH_AWARD = Award(id="award.on-perch", label="on perch", term="on perch", sources=(X105,), achievement=ON_PERCH, value=Points(6),
+                    during=(MAIN,), assessed=CheckedAt(at=Instant(122), reached_by=Blank.NOT_APPLICABLE), levels=BOTH,
+                    credit_event=CreditEvent.CHECKED)
 PERCH_CAP = Cap(id="cap.perch", label="at most 2 robots", sources=(X105,), over=(PERCH_AWARD,),
                 per=CapScope.EACH_ALLIANCE, most=Count(2))
 
 # A count over some periods counts that period's Award ("3 in Opening": BIN_OPEN).
 # A value the sources give per kind of event: an EventKind row, and `events` where the value differs. Of the
 # other thresholds that apply, the last listed is used, so the general ones come first.
-CHAMPS = EventKind(id="event.championship", label="championship events", sources=(X106,))
-OTHER_EVENTS = EventKind(id="event.other", label="events other than championships", sources=(X106,))
-EARLY = Achievement(id="ach.early-start", label="early start", sources=(X106,), actor=Actor.ALLIANCE,
+# Each kind names its level (`explain EventLevel`), the answers' name for it.
+CHAMPS = EventKind(id="event.championship", label="championship events", sources=(X106,),
+                   level=EventLevel.FIRST_CHAMPIONSHIP)
+OTHER_EVENTS = EventKind(id="event.other", label="events other than championships", sources=(X106,),
+                         level=EventLevel.REGIONAL_OR_DISTRICT_EVENT)
+EARLY = Achievement(id="ach.early-start", label="early start", term="early start", sources=(X106,), actor=Actor.ALLIANCE,
                     test=CountAtLeast(counts=(BIN_OPEN,), at_least=Count(3), instead=(), whose=Whose.OWN))
-FULL = Achievement(id="ach.full-bin", label="full bin", sources=(X106,), actor=Actor.ALLIANCE,
+FULL = Achievement(id="ach.full-bin", label="full bin", term="full bin", sources=(X106,), actor=Actor.ALLIANCE,
                    test=CountAtLeast(counts=(IN_BIN,), at_least=Count(10), whose=Whose.OWN, instead=(
                        OtherThreshold(at_least=Count(8), if_reached=(EARLY,), events=()),
                        OtherThreshold(at_least=Count(12), if_reached=(), events=(CHAMPS,)),
                        OtherThreshold(at_least=Count(10), if_reached=(EARLY,), events=(CHAMPS,)))))
-FULL_AWARD = Award(id="award.full-bin", label="full bin", sources=(X106,), achievement=FULL, value=RankingPoints(1),
+FULL_AWARD = Award(id="award.full-bin", label="full bin", term="full bin", sources=(X106,), achievement=FULL, value=RankingPoints(1),
                    during=(), assessed=END, levels=QUAL)
-PERCHED = Achievement(id="ach.perch-bonus", label="perch bonus", sources=(X107,), actor=Actor.ALLIANCE,
+PERCHED = Achievement(id="ach.perch-bonus", label="perch bonus", term="perch bonus", sources=(X107,), actor=Actor.ALLIANCE,
                       test=PointsAtLeast(sums=(PERCH_AWARD,), at_least=Points(12)))
-PERCHED_AWARD = Award(id="award.perch-bonus", label="perch bonus", sources=(X107,), achievement=PERCHED,
+PERCHED_AWARD = Award(id="award.perch-bonus", label="perch bonus", term="perch bonus", sources=(X107,), achievement=PERCHED,
                       value=RankingPoints(1), during=(), assessed=END, levels=QUAL)
-WIN = Achievement(id="ach.win", label="win", sources=(X107,), actor=Actor.ALLIANCE, test=Result.WIN)
-TIE = Achievement(id="ach.tie", label="tie", sources=(X107,), actor=Actor.ALLIANCE, test=Result.TIE)
-WIN_AWARD, TIE_AWARD = (Award(id=f"award.{a.label}", label=a.label, sources=(X107,), achievement=a, value=RankingPoints(v),
+WIN = Achievement(id="ach.win", label="win", term="win", sources=(X107,), actor=Actor.ALLIANCE, test=Result.WIN)
+TIE = Achievement(id="ach.tie", label="tie", term="tie", sources=(X107,), actor=Actor.ALLIANCE, test=Result.TIE)
+WIN_AWARD, TIE_AWARD = (Award(id=f"award.{a.label}", label=a.label, term=a.label, sources=(X107,), achievement=a, value=RankingPoints(v),
                               during=(), assessed=END, levels=QUAL) for a, v in ((WIN, 2), (TIE, 1)))
 # A credit that is neither match points nor ranking points: OtherCredit. Both alliances reach it (EACH_ALLIANCE).
-ASSIST = Achievement(id="ach.assist", label="assist", sources=(X107,), actor=Actor.ALLIANCE,
+ASSIST = Achievement(id="ach.assist", label="assist", term="assist", sources=(X107,), actor=Actor.ALLIANCE,
                      test=CountAtLeast(counts=(IN_BIN,), at_least=Count(5), instead=(), whose=Whose.EACH_ALLIANCE))
-ASSIST_AWARD = Award(id="award.assist", label="assist credit", sources=(X107,), achievement=ASSIST,
+ASSIST_AWARD = Award(id="award.assist", label="assist credit", term="assist", sources=(X107,), achievement=ASSIST,
                      value=OtherCredit(1), during=(), assessed=END, levels=QUAL)
 
 # A state of the alliance that ends after a time or a count, whichever comes first: Dimensions of the state
 # (DURATION) and of what is counted in it (OCCURRENCES, reference the state). Points that need the state are an
 # achievement with that state in `conditions`; the grace after the state ends is a GRACE Dimension of the state.
-SURGE = Achievement(id="ach.surge", label="surge", sources=(X119,), actor=Actor.ALLIANCE,
+SURGE = Achievement(id="ach.surge", label="surge", term="surge", sources=(X119,), actor=Actor.ALLIANCE,
                     test=Observed(nature=Nature.STATE, judged_by=Judge.FIELD_SYSTEM, involves=()))
-SURGED = Achievement(id="ach.surged-crate", label="crate in bin during a surge", sources=(X119,), actor=Actor.ALLIANCE,
+SURGED = Achievement(id="ach.surged-crate", label="crate in bin during a surge", term=Blank.NOT_STATED, sources=(X119,), actor=Actor.ALLIANCE,
                      test=Observed(nature=Nature.EVENT, judged_by=Judge.FIELD_SYSTEM,
                                    involves=(any_copy(CRATE), own(BIN)),
                                    conditions=(InState(robot=Tested.ACTOR, state=SURGE, holds=True),)))
 
-
 def surge_size(ident: str, label: str, of: Achievement, measure: Measure, most, reference) -> Dimension:
     return Dimension(id=ident, label=label, sources=(X119,), of=of, measure=measure, reference=reference,
                      value=Band(nominal=most, least=Blank.NOT_STATED, most=most, exactness=Exactness.EXACT))
-
 
 SURGE_SIZES = (surge_size("dim.surge-time", "surge lasts 8 s", SURGE, Measure.DURATION, Duration(8), Blank.NOT_APPLICABLE),
                surge_size("dim.surge-crates", "or until 3 crates", SURGED, Measure.OCCURRENCES, Count(3), own(SURGE)),
@@ -272,13 +279,14 @@ SURGE_ONCE = Limit(id="limit.surge-once", label="once in Main", sources=(X119,),
                    least=Unbounded.UNBOUNDED, most=Count(1), edges=Edges.ALLOWED, or_meets=(),
                    reference=Blank.NOT_APPLICABLE, excludes=(), when=(MAIN,), conditions=(),
                    judged_by=Judge.FIELD_SYSTEM, allowance=(), consequences=())
-SURGED_AWARD = Award(id="award.surged-crate", label="2 more points", sources=(X119,), achievement=SURGED,
-                     value=Points(2), during=(MAIN,), assessed=CountedUntil(until=Instant(120)), levels=BOTH)
+SURGED_AWARD = Award(id="award.surged-crate", label="2 more points", term=Blank.NOT_STATED, sources=(X119,), achievement=SURGED,
+                     value=Points(2), during=(MAIN,), assessed=CountedUntil(until=Instant(120)), levels=BOTH,
+                     credit_event=CreditEvent.SENSED)
 # Items collected and later spent: a Store, written after what fills and uses it. What fills it while a state holds
 # does not count, so the filling event is its own achievement with that state in `conditions` (holds False).
-VAULT = Thing(id="thing.vault", label="vault", sources=(X119,), kind=ThingKind.FIXED_STRUCTURE,
+VAULT = Thing(id="thing.vault", label="vault", term="vault", sources=(X119,), kind=ThingKind.FIXED_STRUCTURE,
               belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(FIELD,))
-VAULTED = Achievement(id="ach.crate-in-vault", label="crate put in the vault, not surging", sources=(X119,),
+VAULTED = Achievement(id="ach.crate-in-vault", label="crate put in the vault, not surging", term=Blank.NOT_STATED, sources=(X119,),
                       actor=Actor.ALLIANCE, test=Observed(nature=Nature.EVENT, judged_by=Judge.FIELD_SYSTEM,
                                                           involves=(any_copy(CRATE), own(VAULT)),
                                                           conditions=(InState(robot=Tested.ACTOR, state=SURGE, holds=False),)))
@@ -286,18 +294,15 @@ VAULT_STORE = Store(id="store.vault", label="crates stored toward a surge", sour
                     fills=(VAULTED,), most=Count(2), used_by=(Use(achievement=SURGE, count=Count(2)),))
 
 # ---- penalties and rules. Tiers: the plain cost first; REPLACE escalates; ADD stacks on top.
-MINOR, MAJOR = (Penalty(id=f"pen.{n}", label=n, sources=(X108,), points_to_opponent=Points(p),
+MINOR, MAJOR = (Penalty(id=f"pen.{n}", label=n, term=n, sources=(X108,), points_to_opponent=Points(p),
                         effect=PenaltyEffect.POINTS_TO_OPPONENT) for n, p in (("minor", 3), ("major", 7)))
-
 
 def give(penalty: Penalty) -> Sanction:
     return Sanction(penalty=penalty, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT)
 
-
 def tier(*effects, if_any=(), at=(), stated="", combine=Combine.REPLACE, choice=False) -> Tier:
     return Tier(when=tuple(at), applies_if=tuple(if_any), stated=stated, combine=combine, effects=tuple(effects),
                 officials_choose=choice)
-
 
 # "If the violation lets the robot reach its perch": a fact about the violation, so a typed alternative (Causes,
 # as a Requirement would demand it), not words. `cost --holds 2` says it held. Words (OTHER_STATED) only when no
@@ -334,8 +339,7 @@ MASS = Limit(id="limit.mass", label="robot mass", sources=(X110,), subject=ROBOT
 BATTERY_VOLTS = Limit(id="limit.battery-voltage", label="nominal voltage 12 V", sources=(X110,), subject=BATTERY,
                       measure=Measure.VOLTAGE, basis=Basis.STATED_BY_MAKER, per=(Per.EACH_ITEM,), least=Voltage(12),
                       most=Voltage(12), edges=Edges.ALLOWED, or_meets=(), reference=Blank.NOT_APPLICABLE, excludes=(),
-                      when=(Stage.INSPECTION,), conditions=(), judged_by=Judge.INSPECTORS, allowance=(),
-                      consequences=())
+                      when=(Stage.INSPECTION,), conditions=(), judged_by=Judge.INSPECTORS, allowance=(), consequences=())
 START_POSITION = Requirement(id="req.start-position", label="start inside the start zone", sources=(X112,), actor=ROBOT,
                              must=Must.MUST, involves=(own(START),), excludes=(), demands=(
                                  InZone(robot=Tested.ACTOR, part=ROBOT, test=ZoneTest.ENTIRELY_IN,
@@ -343,13 +347,10 @@ START_POSITION = Requirement(id="req.start-position", label="start inside the st
                              when=(Stage.MATCH_START,), conditions=(), judged_by=Judge.OFFICIALS,
                              allowance=(), consequences=())
 
-
 def contact_rule(ident: str, label: str, penalty: Penalty, *extra_tiers, conditions=()) -> Requirement:
     return Requirement(id=ident, label=label, sources=(X113,), actor=ROBOT, must=Must.MUST_NOT, involves=(opponent(ROBOT),),
                        excludes=(), demands=(), when=(Stage.WHOLE_MATCH,), conditions=tuple(conditions),
-                       judged_by=Judge.OFFICIALS, allowance=(),
-                       consequences=(tier(give(penalty)), *extra_tiers))
-
+                       judged_by=Judge.OFFICIALS, allowance=(), consequences=(tier(give(penalty)), *extra_tiers))
 
 # A state between two robots: the one it acts on is Tested.OTHER_ROBOT (contact, "apart from each other", "either has
 # moved"). Begun by a pin by contact (begun_by), it runs, touching or not. "Pauses while either has moved" (resumes
@@ -371,13 +372,11 @@ PINNING = Achievement(id="ach.pin", label="pin", sources=(X113,), actor=Actor.RO
                   ends_after=Duration(4)),),
     ended_by=(InState(robot=Tested.ACTOR, state=ThisState(side=Side.OPPONENT), holds=True),)))
 
-
 def pin_limit(ident: str, label: str, measure: Measure, least, most) -> Limit:
     return Limit(id=ident, label=label, sources=(X113,), subject=PINNING, measure=measure, basis=Basis.MEASURED,
                  per=(Per.EACH_ITEM,), least=least, most=most, edges=Edges.ALLOWED, or_meets=(), reference=Blank.NOT_APPLICABLE,
                  excludes=(), when=(OPENING, MAIN), conditions=(), judged_by=Judge.OFFICIALS,
                  allowance=(), consequences=(tier(give(MINOR)),))
-
 
 PIN_TIME = pin_limit("limit.pin-time", "pin at most 5 s", Measure.DURATION, Unbounded.UNBOUNDED, Duration(5))
 PIN_WAIT = pin_limit("limit.pin-wait", "wait 3 s before pinning again", Measure.TIME_BETWEEN, Duration(3), Unbounded.UNBOUNDED)
@@ -409,8 +408,7 @@ WIRE_SIZE = Limit(id="limit.wire-gauge", label="12 AWG or larger", sources=(X114
                   reference=Blank.NOT_APPLICABLE, excludes=(MAKER_WIRE,), when=(Stage.INSPECTION,),
                   conditions=(Measured(subject=BREAKER, measure=Measure.CURRENT, basis=Basis.STATED_BY_MAKER,
                                        per=(CIRCUIT,), least=Current(20), most=Unbounded.UNBOUNDED,
-                                       edges=Edges.BREAKS),),
-                  judged_by=Judge.INSPECTORS, allowance=(), consequences=())
+                                       edges=Edges.BREAKS),), judged_by=Judge.INSPECTORS, allowance=(), consequences=())
 # "firmware 4.2 or later": a version is an ordered amount, so "or later" is a least bound, not a label.
 CONTROLLER = Thing(id="thing.controller", label="controller", sources=(X114,), kind=ThingKind.ROBOT_PART,
                    belongs=Belonging.EACH_ROBOT, copies=Count(1), part_of=(ROBOT,))
@@ -438,7 +436,7 @@ PAD_THICKNESS = Limit(id="limit.pad-thickness", label="2 in. pad", sources=(X115
 # "may not contact anything outside their station": things empty (anything), excludes the station.
 DRIVER = Thing(id="thing.driver", label="driver", sources=(X116,), kind=ThingKind.PERSON,
                belongs=Belonging.EACH_ALLIANCE, copies=Count(3), part_of=())
-STATION = Zone(id="zone.station", label="station", sources=(X116,), form=ZoneForm.VOLUME,
+STATION = Zone(id="zone.station", label="station", term="station", sources=(X116,), form=ZoneForm.VOLUME,
                belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=Blank.NOT_STATED, tape=Blank.NOT_STATED, part_of=())
 STAY = Requirement(id="req.driver-stays", label="stay in the station", sources=(X116,), actor=DRIVER,
                    must=Must.MUST_NOT, involves=(own(STATION),), excludes=(),
@@ -479,7 +477,8 @@ NO_GRAB = Requirement(id="req.no-grab-posts", label="do not grab a perch's posts
                       allowance=(), consequences=(tier(give(MINOR)),))
 # A cost one rule puts on breaking other rules is stated once, as CostOnRules: `cost` adds its tiers to each
 # rule's own. "Any rule": rules=(). "Every build rule": those rules, listed (written after them).
-CARD, HELD, DISABLED = (Penalty(id=i, label=n, sources=(X118,), points_to_opponent=Points(0), effect=e) for i, n, e in (
+CARD, HELD, DISABLED = (Penalty(id=i, label=n, term=n, sources=(X118,), points_to_opponent=Points(0), effect=e)
+                        for i, n, e in (
     ("pen.card", "warning card", PenaltyEffect.WARNING), ("pen.held", "match held", PenaltyEffect.MATCH_HELD),
     ("pen.disabled", "disabled", PenaltyEffect.DISABLED)))
 # "May give ... again": the trigger is typed (REPEATED); the official's choice is the tier's officials_choose.
@@ -495,12 +494,12 @@ PLACED = CostOnRules(id="cost.robot-rules-when-placed", label="build rules at ma
 # state named in Touches.things (any perch of its alliance set high), one state and one Award per value.
 PERCH_HIGH = Achievement(id="ach.perch-set-high", label="perch set high", sources=(X142,), actor=Actor.ELEMENT,
                          test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=(PERCH,)))
-ON_HIGH = Achievement(id="ach.on-high-perch", label="on a perch set high", sources=(X142,), actor=Actor.ROBOT,
+ON_HIGH = Achievement(id="ach.on-high-perch", label="on a perch set high", term=Blank.NOT_STATED, sources=(X142,), actor=Actor.ROBOT,
                       test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=(),
                                     conditions=(touches(Tested.ACTOR, ROBOT, (own(PERCH_HIGH),)),)))
-HIGH_AWARD = Award(id="award.on-high-perch", label="4 more points", sources=(X142,), achievement=ON_HIGH,
+HIGH_AWARD = Award(id="award.on-high-perch", label="4 more points", term=Blank.NOT_STATED, sources=(X142,), achievement=ON_HIGH,
                    value=Points(4), during=(MAIN,), assessed=CheckedAt(at=Instant(122), reached_by=Blank.NOT_APPLICABLE),
-                   levels=BOTH)
+                   levels=BOTH, credit_event=CreditEvent.CHECKED)
 # Another state of the same piece: InState in the piece state's conditions ("not still in its starting place").
 # "Rests on" is support, not contact: a crate only leaning against another is not stacked (Support.SOME).
 STACKED = Achievement(id="ach.crate-stacked", label="stacked crate", sources=(X142,), actor=Actor.PIECE,
@@ -531,18 +530,19 @@ LOADED_TIMES = Limit(id="limit.loaded-times", label="at most 3 times", sources=(
 # An act that is itself only at a stated time: Observed.when (a WINDOW). "Both alliances": EACH_ALLIANCE.
 CALL_WINDOW = Period(id="period.call-window", label="first 30 s of Main", sources=(X143,), kind=PeriodKind.WINDOW,
                      start=Instant(20), end=Instant(50), control=Blank.NOT_APPLICABLE)
-CALL_BUTTON = Thing(id="thing.call-button", label="call button", sources=(X143,), kind=ThingKind.FIXED_STRUCTURE,
+CALL_BUTTON = Thing(id="thing.call-button", label="call button", term="call button", sources=(X143,), kind=ThingKind.FIXED_STRUCTURE,
                     belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(FIELD,))
-CALLED = Achievement(id="ach.call-pressed", label="call button pressed", sources=(X143,), actor=Actor.ALLIANCE,
+CALLED = Achievement(id="ach.call-pressed", label="call button pressed", term=Blank.NOT_STATED, sources=(X143,), actor=Actor.ALLIANCE,
                      test=Observed(nature=Nature.EVENT, judged_by=Judge.FIELD_SYSTEM, involves=(own(CALL_BUTTON),),
                                    when=(CALL_WINDOW,)))
-BOTH_CALLED = Achievement(id="ach.both-called", label="both alliances called", sources=(X143,), actor=Actor.ALLIANCE,
+BOTH_CALLED = Achievement(id="ach.both-called", label="both alliances called", term=Blank.NOT_STATED, sources=(X143,), actor=Actor.ALLIANCE,
                           test=CountAtLeast(counts=(CALLED,), at_least=Count(1), whose=Whose.EACH_ALLIANCE))
-CALL_AWARD = Award(id="award.both-called", label="1 more assist credit", sources=(X143,), achievement=BOTH_CALLED,
+CALL_AWARD = Award(id="award.both-called", label="1 more assist credit", term=Blank.NOT_STATED, sources=(X143,), achievement=BOTH_CALLED,
                    value=OtherCredit(1), during=(), assessed=END, levels=QUAL)
 # Penalties of one kind that add up within one match, from any rules: an AddsUp per match level (never a trigger
 # or a CostOnRules). A match log lists each card as given; `score` converts and disqualifies.
-DQ_CARD = Penalty(id="pen.dq-card", label="disqualifying card", sources=(X144,), points_to_opponent=Points(0),
+DQ_CARD = Penalty(id="pen.dq-card", label="disqualifying card", term="disqualifying card", sources=(X144,),
+                  points_to_opponent=Points(0),
                   effect=PenaltyEffect.DISQUALIFIED)
 TEAM_CARDS = AddsUp(id="addsup.team-cards", label="second card in a match", sources=(X144,), penalty=CARD,
                     count=Count(2), becomes=DQ_CARD, per=Per.EACH_TEAM, levels=QUAL)
@@ -551,35 +551,44 @@ ALLIANCE_CARDS = AddsUp(id="addsup.alliance-cards", label="second card to an all
                         levels=(MatchLevel.PLAYOFF,))
 # One number on each of several counts: ONE CountAtLeast over them with each=True (it occurs once per shelf that
 # reaches 4), counted by the bonus; 4 is written once.
-SHELVES = [Thing(id=f"thing.shelf-{k}", label=f"shelf {k}", sources=(X144,), kind=ThingKind.FIXED_STRUCTURE,
+SHELVES = [Thing(id=f"thing.shelf-{k}", label=f"shelf {k}", term=f"shelf {k}", sources=(X144,), kind=ThingKind.FIXED_STRUCTURE,
                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(BIN,)) for k in (1, 2, 3)]
-ON_SHELF = [Achievement(id=f"ach.crate-on-shelf-{k}", label=f"crate on shelf {k}", sources=(X144,),
+ON_SHELF = [Achievement(id=f"ach.crate-on-shelf-{k}", label=f"crate on shelf {k}", sources=(X144,), term=Blank.NOT_STATED,
                         actor=Actor.ALLIANCE, test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS,
                                                            involves=(any_copy(CRATE), own(shelf))))
             for k, shelf in enumerate(SHELVES, 1)]
-SHELF_FULL = Achievement(id="ach.shelf-full", label="shelf holding 4 crates", sources=(X144,), actor=Actor.ALLIANCE,
+SHELF_FULL = Achievement(id="ach.shelf-full", label="shelf holding 4 crates", term=Blank.NOT_STATED, sources=(X144,), actor=Actor.ALLIANCE,
                          test=CountAtLeast(counts=tuple(ON_SHELF), at_least=Count(4), whose=Whose.OWN, each=True))
-STOCKED = Achievement(id="ach.stocked-bin", label="stocked bin", sources=(X144,), actor=Actor.ALLIANCE,
+STOCKED = Achievement(id="ach.stocked-bin", label="stocked bin", term="stocked bin", sources=(X144,), actor=Actor.ALLIANCE,
                       test=CountAtLeast(counts=(SHELF_FULL,), at_least=Count(3), whose=Whose.OWN, instead=(
                           OtherThreshold(at_least=Count(2), if_reached=(EARLY,), events=()),)))
-STOCKED_AWARD = Award(id="award.stocked-bin", label="stocked bin", sources=(X144,), achievement=STOCKED,
+STOCKED_AWARD = Award(id="award.stocked-bin", label="stocked bin", term="stocked bin", sources=(X144,), achievement=STOCKED,
                       value=RankingPoints(1), during=(), assessed=END, levels=QUAL)
 # Groups of neighbouring copies, counted to give the most ("3 neighbouring slots holding a crate make a chain; a crate
 # counts in one chain only"): the state holds once per run (Measured.groups RUNS, least 3, per the rack); a match log
 # lists the slots holding a crate (Happened.copies) and `score` works out the chains. SETS: groups with no order.
-RACK = Thing(id="thing.rack", label="rack", sources=(X145,), kind=ThingKind.FIXED_STRUCTURE,
+RACK = Thing(id="thing.rack", label="rack", term="rack", sources=(X145,), kind=ThingKind.FIXED_STRUCTURE,
              belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(FIELD,))
-SLOT = Thing(id="thing.rack-slot", label="rack slot", sources=(X145,), kind=ThingKind.FIXED_STRUCTURE,
+SLOT = Thing(id="thing.rack-slot", label="rack slot", term="slot", sources=(X145,), kind=ThingKind.FIXED_STRUCTURE,
              belongs=Belonging.EACH_ALLIANCE, copies=Count(7), part_of=(RACK,))
 SLOT_FULL = Achievement(id="ach.slot-holding-crate", label="slot holding a crate", sources=(X145,), actor=Actor.ELEMENT,
                         test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=(SLOT, any_copy(CRATE))))
-CHAIN = Achievement(id="ach.chain", label="chain", sources=(X145,), actor=Actor.ALLIANCE, test=Observed(
+CHAIN = Achievement(id="ach.chain", label="chain", term="chain", sources=(X145,), actor=Actor.ALLIANCE, test=Observed(
     nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=(), conditions=(
         Measured(subject=SLOT_FULL, measure=Measure.COUNT, basis=Basis.MEASURED, per=(Per.EACH_ALLIANCE, RACK),
                  least=Count(3), most=Unbounded.UNBOUNDED, edges=Edges.ALLOWED, groups=Groups.RUNS),)))
-CHAIN_AWARD = Award(id="award.chain", label="chain", sources=(X145,), achievement=CHAIN, value=Points(4), during=(MAIN,),
-                    assessed=END, levels=BOTH)
+CHAIN_AWARD = Award(id="award.chain", label="chain", term="chain", sources=(X145,), achievement=CHAIN, value=Points(4), during=(MAIN,),
+                    assessed=END, levels=BOTH, credit_event=CreditEvent.CHECKED)
 # A Gap only for what no row can hold: points that grow with a measured size (per counted item: Award.each_beyond).
+# Facts the answers need (`explain Need`) that the book does not state: NotStated, with the reason (a role covers its sizes).
+NOT_SAID = tuple(NotStated(id=f"notstated.{i}", label=f"not stated: {i}", role=r, measure=m, stage=st, reason=why)
+                 for i, r, m, st, why in (
+    ("perimeter", PartRole.PERIMETER, *(Blank.NOT_APPLICABLE,) * 2, "the rule book defines no frame outline"),
+    ("starting-height", PartRole.ROBOT, Measure.HEIGHT, Stage.MATCH_START, "X108 bounds the height only in play"),
+    ("bumper-top", PartRole.BUMPERS, Measure.TOP_ABOVE, Stage.WHOLE_MATCH, "no height is given for the bumpers"),
+    ("bumper-bottom", PartRole.BUMPERS, Measure.BOTTOM_ABOVE, Stage.WHOLE_MATCH, "no height is given for the bumpers"))) + (
+    NotStated(id="notstated.crate-mass", label="crate weight", role=Blank.NOT_APPLICABLE, measure=Measure.MASS,
+              stage=Blank.NOT_APPLICABLE, piece=CRATE, sources=(X103,), reason="X103 gives a crate's size, not its weight"),)
 HEIGHT_POINTS = Gap(id="gap.perch-height-points", label="1 point per full 10 cm above the perch", sources=(X105,),
                     touches=(PERCH_AWARD,), missing="Points that grow with a measured amount (1 point per full 10 cm "
                                                     "of height). An Award gives a fixed value per occurrence.")

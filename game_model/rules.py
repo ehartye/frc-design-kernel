@@ -521,12 +521,14 @@ class AddsUp(Fact):
 
 def rule_rows(namespace: dict, key_prefix: str) -> tuple:
     """Every Limit and Requirement written so far in a season file, however nested in tuples, lists or dicts,
-    that cites a numbered rule whose key starts with `key_prefix`: `rule_rows(globals(), "R")` is the list for a
-    CostOnRules on 'every robot rule'. Call it after the rules it lists; leave out by hand any it must not hold."""
+    whose own rule starts with `key_prefix`: `rule_rows(globals(), "R")` is the list for a CostOnRules on 'every
+    robot rule'. A row's own rule is its first numbered-rule source; a row of another rule that cites a listed one
+    only for its bound ('during play, see X110') is not listed. Call it after the rules it lists; join two calls
+    for two prefixes; leave out by hand any it must not hold."""
     from .season import rows_in_module
     rows = {id(x): x for x in rows_in_module(namespace) if isinstance(x, (Limit, Requirement))}
-    return tuple(x for x in rows.values() if any(s.kind is SourceKind.NUMBERED_RULE and s.key.startswith(key_prefix)
-                                                 for s in x.sources))
+    own = {id(x): next((s.key for s in x.sources if s.kind is SourceKind.NUMBERED_RULE), None) for x in rows.values()}
+    return tuple(x for x in rows.values() if own[id(x)] is not None and own[id(x)].startswith(key_prefix))
 
 
 @record

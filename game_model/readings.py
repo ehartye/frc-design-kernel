@@ -41,7 +41,7 @@ def readings(season: Season) -> list[tuple[str, Season]]:
                     if r["id"] == d.about.id:
                         r[d.field_name] = encode(d.overruled_value)
         variant = season_from_json(rows)
-        variant.release, variant.settled = season.release, frozenset(d.id for d in disputes)
+        variant.name, variant.settled = season.name, frozenset(d.id for d in disputes)
         name = "; ".join(f"{d.id} as {(d.overruled if flip else d.followed).key} says" for d, flip in zip(disputes, choice))
         out.append((name, variant))
     return out

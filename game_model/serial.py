@@ -20,11 +20,6 @@ _WORDS = {t.__name__: t for t in WORD_TYPES}
 _QUANTITIES = {t.__name__: t for t in QUANTITY_TYPES}
 
 
-def register_value_types(*types: type) -> None:
-    """Let `decode` rebuild these value types too (used for release records)."""
-    _VALUES.update({t.__name__: t for t in types})
-
-
 def encode(value: object) -> object:
     """A JSON-ready form of a field value. Rows inside become {"ref": id}."""
     if isinstance(value, Record):
@@ -72,7 +67,7 @@ def season_from_json(raw_rows: list[dict]) -> Season:
         if row_id in built:
             return built[row_id]
         if row_id not in raw:
-            raise SeasonError(f"broken reference: {wanted_by} points at {row_id!r}, which is not in the release")
+            raise SeasonError(f"broken reference: {wanted_by} points at {row_id!r}, which is not in the rows")
         if row_id in building:
             raise SeasonError(f"rows point at each other in a loop through {row_id!r}")
         building.add(row_id)
@@ -84,7 +79,7 @@ def season_from_json(raw_rows: list[dict]) -> Season:
         return built[row_id]
 
     for row_id in raw:
-        build(row_id, "(release)")
+        build(row_id, "(rows)")
     return Season([built[i] for i in raw])
 
 

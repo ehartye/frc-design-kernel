@@ -1,7 +1,7 @@
 ---
 name: season-rules-breakdown
 description: Breaks one robotics-competition game manual down into a game_model season file, pass by pass, so that two agents reading the same manual write the same rows. Covers what to take stock of first, the order of passes, how to split one provision into its parts, how to treat definitions, notes, tables, figures, cross-references, exceptions and defaults, how fine to split, and how to check the work as you go and at the end.
-when_to_use: Use when starting a new season's rules, describing or entering a game manual in game_model, turning a rulebook into rows, filling in or finishing a season file, or reviewing a season before release. Trigger phrases include "new season", "describe the manual", "enter the rules", "break down the manual", "write the season file", "rulebook to data model".
+when_to_use: Use when starting a new season's rules, describing or entering a game manual in game_model, turning a rulebook into rows, filling in or finishing a season file, or reviewing a season before it ships in a kernel pull request. Trigger phrases include "new season", "describe the manual", "enter the rules", "break down the manual", "write the season file", "rulebook to data model".
 ---
 
 # Breaking a game manual down into a season
@@ -115,7 +115,7 @@ season) with:
 - **Who owns what**, decided once: SHARED, each alliance's, each team's or each robot's (`explain Belonging`).
   For anything an alliance has several of (stations, consoles), search the rules for "to which they are
   assigned", "their", "of that team": then each TEAM owns one. Three readers in one round got this wrong
-  first, and nothing refused it.
+  first, and nothing refused it. People of any team of one's alliance: `patterns partner` (a GROUPING).
 - **States, places and parts** the rules define or test, with their time (only then, fixed at a moment,
   from a moment on, ended for good), the groups the rules name, and wholes less some parts.
 - **The clock, the scoring table, the penalty table**, the words that join each escalation ("plus", "and"
@@ -168,13 +168,13 @@ what you tried.
 
 ### Pass 3. Sources and scope
 
-Write the Document row and one Source per numbered rule (in or out of scope), plus one per section, table,
-figure or glossary entry a row will cite. `python -m game_model quotes manual/manual.md --out
-season/quotes.json` gives every numbered rule's words and PDF page (from the page markers; markup removed, its
-boxes, items and tables included; the same text the statement check reads), in UTF-8: write the Sources by a
-loop over it, never with a reader of your own; `references/statement_kit.py` writes the ledger the same way.
-A table, a glossary entry or a table cited as a Source takes its words and page from `table` (a glossary row's
-page is that row's own).
+Write the Document row and one Source per numbered rule (in or out of scope), plus one per section, table, figure
+or glossary entry a row will cite (the Document's `location` and `sha256`: `references/needed-facts.md`).
+`python -m game_model quotes manual/manual.md --out season/quotes.json` gives every numbered rule's words and PDF
+page (from the page markers; markup removed, its boxes, items and tables included; the same text the statement
+check reads), in UTF-8: write the Sources by a loop over it, never with a reader of your own;
+`references/statement_kit.py` writes the ledger the same way. A table, a glossary entry or a table cited as a
+Source takes its words and page from `table` (a glossary row's page is that row's own).
 Quote the words exactly; keep the key as printed. A very long rule: quote every sentence a row needs and its
 box, marking each cut with "...", never a paraphrase. Words printed only on a figure (a label, a number) are
 read from its PNG and quoted with read_from IMAGE. Mark out-of-scope sources now (`explain Coverage`), each with its `# READING:` reason. A box or note inside an
@@ -187,8 +187,9 @@ ledger.
 
 Game, the Periods (phases tile the clock; a pause or a delay between phases is a phase with no
 control; named stretches with values of their own are windows), every Penalty kind, and every EventKind from
-the ledger. Write these first even if the manual states them late. A Penalty row citing the rule that names
-it does not enter that rule: `todo` shows it NAMED_ONLY until its demand is written.
+the ledger. Write these first even if the manual states them late; `Game.evidence_cutoff` as
+`references/needed-facts.md` says. A Penalty row citing the rule that names it does not enter that rule: `todo`
+shows it NAMED_ONLY until its demand is written.
 
 **Done when** `check` shows no `phases`, `control` or `one-game` problem, and the last phase ends at
 `Game.match_end` counting every pause.
@@ -206,7 +207,10 @@ every HOLDER a robot rule or table counts items on (a circuit, a controller, a c
 controller") is written here, from your ledger, even when the rule that defines it comes later: rows point
 only at earlier rows, so a load written in Pass 7 needs its holder already made (cite both rules). Read every
 table that counts per holder first (a breaker table two sections on counts the same devices): each item is
-`part_of` every holder it may sit on, or nothing counts it (`patterns per breaker`).
+`part_of` every holder it may sit on, or nothing counts it (`patterns per breaker`). Give each row its `term`,
+and the perimeter, the bumpers, the battery and every part a robot mass limit leaves out their part roles, as you
+write them; a size of a role the manual never bounds, or a piece's weight it never gives, is a NotStated row with
+its reason (`references/needed-facts.md`; `check`'s needed list, `explain Need`).
 
 **Done when** every noun in the ledger has a row (or a written reason it needs none), and `check` is clean
 with no `empty-holder` note.
@@ -251,7 +255,9 @@ that use it from the other side name Copy(state, OPPONENT), never a mirrored cop
 **Order inside the pass:** go through the scoring sections in manual order writing the states, then write
 the Awards and Caps when you reach the scoring table, which usually comes after the states it values; a
 state's value never waits in a quote. A footnote "may increase" beside numbers the table states leaves the
-numbers as they are (`patterns may increase`).
+numbers as they are (`patterns may increase`). Each Award takes its `term` (its scoring row's own cell) and,
+with credit periods, its `credit_event` from the words that say when an occurrence counts
+(`references/needed-facts.md`, `explain CreditEvent`).
 
 **Done when** you wrote a match log by hand from the scoring table (a few of every scoring action, one of
 each threshold written so far, the states they need, an award a rule's Deem gives listed with `deemed_by`, and
@@ -309,11 +315,15 @@ second reading of the manual shows your hand answer was wrong (then log it).
 
 ### Pass 10. Finish
 
-`check` clean and every note it prints answered (fixed, or a reading line); `todo --manual` NOT_ENTERED 0,
-NAMED_ONLY 0, NO_SOURCE 0; the statement check with `--manual` clean, UNTRACED, UNQUOTED and DEMAND_UNSTATED 0
-included (`--only KIND` lists one kind in full) (each listed item has its statements, or one OUT_NOT_A_RULE statement
-whose quote holds a piece of each background paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; every Gap re-read against `patterns` (keep one only if no row can hold the meaning
-and nobody needs to calculate with it); the reading log complete. Then report. A release (`guide`, WRITING AND RELEASING) follows only the requester's approval.
+`check` clean (`needed` included: each needed fact stated, or NotStated with its reason) and every note it prints
+answered (fixed, or a reading line); `todo --manual` NOT_ENTERED 0, NAMED_ONLY 0, NO_SOURCE 0; the statement check
+with `--manual` clean, UNTRACED, UNQUOTED and DEMAND_UNSTATED 0 included (`--only KIND` lists one kind in full)
+(each listed item has its statements, or one OUT_NOT_A_RULE statement whose quote holds a piece of each background
+paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; every Gap re-read against `patterns`
+(keep one only if no row can hold the meaning and nobody needs to calculate with it); the reading log complete. Then
+report. On the requester's approval the season ships with the kernel: `python -m game_model snapshot FILE --out
+seasons/NAME/snapshot.json` (refused unless `check` passes and every source is entered; `guide`, WRITING A SEASON),
+in a kernel pull request that lists every amended row with its manual source, as does every later change.
 
 ## Step 6. Splitting one provision into its parts
 
@@ -324,7 +334,9 @@ then has a row field; `guide` and `patterns` say which.
 1. **Who or what** must obey, or is measured? (actor; subject; a group the rule names)
 2. **Which kind of demand?** A number a program could check (Limit), or a judgment (Requirement); "only
    these" (an allow-list: of which kind of item? that kind is `among`, the statement's `among` too; a member
-   allowed only in one act is that state on the list); a state that must or
+   allowed only in one act is that state on the list; one kind has one allow-list, each forbidding what it does
+   not list, so "shall not be modified, except as follows" on a kind already allow-listed by model is
+   `patterns modified`: a MUST_NOT, exempt parts in `excludes`, statement `demand` JUDGED); a state that must or
    must not hold; an effect brought about, not contact (on a piece, a robot, or a field element, shared or
    not: an element state). Lettered acts under "may not" are each forbidden: one row per item. The
    statement's `demand` says what the WORDS forbid: CONTACT only for touching itself ("may not touch"), SUPPORT
@@ -417,6 +429,7 @@ Two careful readers still differ unless they share conventions. Use these exactl
 - **Python names** in the season file never reuse a package word (`RED`, `BLUE`, `Count`, `Side`): prefix them
   (`PEN_RED`, `ZONE_START`). A comment holds a reading, never a meaning a field could hold.
 - **Owners** come from the Pass 2 ledger, decided once.
+- **Terms, event levels, roles, crediting, one form per fact**: as `references/needed-facts.md` says.
 - **Kinds of event**: one EventKind per kind the manual names (`event.<short>`), plus `event.other` for the
   rest only when the general value has no kind of its own (`patterns kind of event`; a log at an ordinary event
   names it, as a log naming no kind gets no number for such a value). A threshold's `at_least` is the value the manual
@@ -451,10 +464,11 @@ A second author should be able to read your ledger and log and predict your rows
    each row, the same points once per position), it is the wrong way: search `patterns same number`,
    `patterns case`, `patterns setting`, `patterns port`; a field holds it once. This rule wins over any pattern
    that seems to ask for one row per position or per kind: positions are for values or pairings that differ by
-   position. A pattern that still makes you write a number twice is a GUIDANCE finding: report it. Two
-   repeats are not convention but the manual's own: a value a table states for each of several bands (a
-   merged cell over rows with different conditions: one Limit per band, `patterns merged`), and a zone's
-   heights as the two Limits `robot` checks (`patterns within`).
+   position. Four repeats are the forms themselves, not findings (a reading line names the pattern): a value
+   per band of a merged table cell (`patterns merged`); a zone's heights as the two Limits `robot` checks
+   (`patterns within`); an award's value once per case of the state that decides which periods pay it
+   (`patterns active`); one bound two rules state at different times or costs (`patterns same bound`). Any
+   other number a pattern makes you write twice is a GUIDANCE finding: report it with the pattern's words.
 4. If a part still has no field, do not hide it in a label or a quote: log it as a finding. A Gap is only for
    a rule nobody needs to calculate or check with; a rule a reader needs is a roadblock to report. A pattern
    that sends a qualifier to words for a rule readers calculate with (points, a threshold) is a finding too.
@@ -480,6 +494,8 @@ its layer (counted per layer), and every Gap with why no row could hold it.
 - `references/manual-conversion.md` and `references/manual-format.md`: Pass 0's procedure and the exact format
   of manual.md (the coordinator's converter, `scripts/`; never edited by a writer).
 - `references/stock-list.md`: everything Pass 2 takes stock of, item by item, with the `patterns` words.
+- `references/needed-facts.md`: terms, part roles, crediting events, the document's location, digest and cutoff,
+  NotStated rows, and one form per fact (what `check`'s needed, term and one-form checks ask).
 - `references/kinds-of-text.md`: every kind of text and where it goes, with the `patterns` words to ask.
 - `references/walkthrough.md`: provisions from the invented example game split with the eight questions.
 - `references/checking.md`: the behaviour checks, their forms, and the mistakes earlier readers made first.

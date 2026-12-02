@@ -1,0 +1,202 @@
+{
+ "level": "QUALIFICATION",
+ "events": [
+  "event.regional-district"
+ ],
+ "alliances": [
+  {
+   "alliance": "RED",
+   "happened": [
+    {
+     "achievement": "ach.leave",
+     "period": "period.auto",
+     "robot": 1,
+     "count": 1
+    },
+    {
+     "achievement": "ach.leave",
+     "period": "period.auto",
+     "robot": 2,
+     "count": 1
+    },
+    {
+     "achievement": "ach.speaker-note",
+     "period": "period.auto",
+     "robot": null,
+     "count": 3
+    },
+    {
+     "achievement": "ach.amp-note",
+     "period": "period.auto",
+     "robot": null,
+     "count": 1
+    },
+    {
+     "achievement": "ach.amp-note",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 4
+    },
+    {
+     "achievement": "ach.amp-note-banked",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 3
+    },
+    {
+     "achievement": "ach.coopertition-press",
+     "period": "period.coopertition-window",
+     "robot": null,
+     "count": 1
+    },
+    {
+     "achievement": "ach.amplify",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 1
+    },
+    {
+     "achievement": "ach.amplified",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 1
+    },
+    {
+     "achievement": "ach.speaker-note-amplified",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 4
+    },
+    {
+     "achievement": "ach.speaker-note",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 5
+    },
+    {
+     "achievement": "ach.park",
+     "period": "period.teleop",
+     "robot": 3,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage",
+     "period": "period.teleop",
+     "robot": 1,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage-spotlit",
+     "period": "period.teleop",
+     "robot": 1,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage",
+     "period": "period.teleop",
+     "robot": 2,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage-spotlit",
+     "period": "period.teleop",
+     "robot": 2,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage-on-a-chain",
+     "period": "period.teleop",
+     "robot": 1,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage-on-a-chain",
+     "period": "period.teleop",
+     "robot": 2,
+     "count": 1
+    },
+    {
+     "achievement": "ach.harmony",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 1,
+     "counted": 2
+    },
+    {
+     "achievement": "ach.note-in-trap",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 1,
+     "copy": 1
+    }
+   ],
+   "penalties": []
+  },
+  {
+   "alliance": "BLUE",
+   "happened": [
+    {
+     "achievement": "ach.leave",
+     "period": "period.auto",
+     "robot": 1,
+     "count": 1
+    },
+    {
+     "achievement": "ach.speaker-note",
+     "period": "period.auto",
+     "robot": null,
+     "count": 2
+    },
+    {
+     "achievement": "ach.speaker-note",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 6
+    },
+    {
+     "achievement": "ach.amp-note",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 3
+    },
+    {
+     "achievement": "ach.amp-note-banked",
+     "period": "period.teleop",
+     "robot": null,
+     "count": 1
+    },
+    {
+     "achievement": "ach.coopertition-press",
+     "period": "period.coopertition-window",
+     "robot": null,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage",
+     "period": "period.teleop",
+     "robot": 1,
+     "count": 1
+    },
+    {
+     "achievement": "ach.onstage-not-spotlit",
+     "period": "period.teleop",
+     "robot": 1,
+     "count": 1
+    },
+    {
+     "achievement": "ach.park",
+     "period": "period.teleop",
+     "robot": 2,
+     "count": 1
+    },
+    {
+     "achievement": "ach.park",
+     "period": "period.teleop",
+     "robot": 3,
+     "count": 1
+    }
+   ],
+   "penalties": []
+  }
+ ]
+}

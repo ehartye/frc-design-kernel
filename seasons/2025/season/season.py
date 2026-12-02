@@ -16,8 +16,27 @@ ROOT = HERE.parent
 Q = json.loads((HERE / "quotes.json").read_text(encoding="utf-8"))
 MD = read_manual(ROOT / "manual" / "manual.md")
 
-BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE), Kickoff release", kind=DocKind.MANUAL,
-                version="Kickoff", issued=date(2025, 1, 4))
+# READING (amended): issued Blank.NOT_STATED. The PDF at `location` was downloaded on 2026-12-01 and its SHA-256
+# matches `sha256` below. It prints no issue date: not on its cover, in its running headers or footers, nor in
+# a revision table (it has none). The only dates it prints are the Kickoff (p. 6) and the Q&A opening (p. 12),
+# which are not issue dates; the PDF's own metadata is not printed on it (`explain Document.issued`: never guess
+# it from another date). The sha256 identifies the edition. version: as printed in its running headers
+# (the converted manual drops running headers). location: the official address FIRST publishes the manual at;
+# FIRST replaces the file there with later editions, so it may later serve another edition than the hashed copy.
+BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE)", kind=DocKind.MANUAL,
+                version="V0 to V13, per section in the running headers: section 1 V1, 2-4 V0, 5 V4, 6 V13, 7 V11, 8 V11, 9 V2, 10 V6, 11 V3, 12 V3, 13 V0, 14 V5, 15 V2",
+                issued=Blank.NOT_STATED,
+                location="https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf",
+                sha256="dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523")
+# READING (amended, B3): terms. A Thing, Zone or Piece carries a defined term only, when the row is what it names: the
+# glossary's as printed (BUMPER), or a capitalised name a section introduces or defines (the owner's ruling of
+# 2026-12-02): 5.3's levels "Level 1 (L1), Level 2 (L2), Level 3 (L3), and Level 4 (L4)" (l.709, p. 23), "a trough
+# (L1)" (l.717), "L2 is the 12 lowest level BRANCHES" (l.729, p. 24). A capitalised run of defined words no line
+# introduces ("L2 BRANCH": L2 plus BRANCH), a name used only inside a rule, a mixed-case name (AprilTags), and a part or
+# a space the manual names in ordinary words ("REEF base", "space of an L2 BRANCH") are NOT_STATED. An award carries
+# its row's own cell of Table 6-2.
+# READING (amended, C1): an achievement an award pays carries the term the manual defines for it; failing that, when
+# it is the only one its row's awards pay, that row's cell; otherwise none (the owner's ruling of 2026-12-02).
 
 # ---------------------------------------------------------------- statements (written beside their rows)
 ST: list[dict] = []
@@ -80,8 +99,9 @@ def ins(state, holds=True, who=A):
     return InState(robot=who, state=state, holds=holds)
 
 
-def state(id, label, sources, actor, *, involves=(), conditions=(), judged=Judge.OFFICIALS, nature=Nature.STATE, **kw):
-    return Achievement(id=id, label=label, sources=tuple(sources), actor=actor,
+def state(id, label, sources, actor, *, involves=(), conditions=(), judged=Judge.OFFICIALS, nature=Nature.STATE,
+          term=Blank.NOT_ENTERED, **kw):
+    return Achievement(id=id, label=label, sources=tuple(sources), actor=actor, term=term,
                        test=Observed(nature=nature, judged_by=judged, involves=tuple(involves),
                                      conditions=tuple(conditions), **kw))
 
@@ -202,11 +222,22 @@ def gloss(term):
 S61 = section("6.1", 41, "MATCHES run on 7–10-minute cycles, which consist of pre-MATCH setup, the 2-minute and 30-second MATCH, and the post-MATCH reset.")
 S64 = section("6.4", 46, "The first phase of each MATCH is 15 seconds long and called the Autonomous Period (AUTO). During AUTO, ROBOTS operate without any DRIVE TEAM control or input. ... There is a 3-second delay between AUTO and TELEOP for scoring purposes as described in section 6.5 Scoring. ... The second phase of each MATCH is the remaining 2 minutes and 15 seconds (2:15) and called the Teleoperated Period (TELEOP). During TELEOP, DRIVERS remotely operate ROBOTS to retrieve and score SCORING ELEMENTS and climb their CAGES.")
 S68 = section("6.8", 55, "MOMENTARY describes durations that are fewer than approximately 3 seconds. ... CONTINUOUS describes durations that are more than approximately 10 seconds. ... REPEATED describes actions that happen more than once within a MATCH.")
+S6 = section("6", 41, "In REEFSCAPE, 2 ALLIANCES (an ALLIANCE is a cooperative of up to 4 FIRST Robotics Competition teams) play MATCHES, set up and implemented per the details described below.")
 S62 = section("6.2", 41, "A DRIVE TEAM is a set of up to 5 people from the same FIRST Robotics Competition team responsible for team performance for a specific MATCH.")
 
-GAME = Game(id="game", label="MATCH", sources=(S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
-            teams_per_alliance=Count(3), match_end=Instant(153), momentary_under=Duration(3),
-            continuous_over=Duration(10))
+# READING (amended): evidence_cutoff Blank.NOT_STATED: the one document these rows were read from prints no
+# issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
+# READING (amended): 6 "an ALLIANCE is a cooperative of up to 4 ... teams": teams_per_alliance 4 (the most teams one
+# alliance can have, counting any that sit out a match; 10.6 "8 ALLIANCES of 4 teams each" agrees); 3 ROBOTS play.
+# READING (amended): Game.year 2025: the year the manual's title names ("2025 FIRST® Robotics Competition" /
+# "Game Manual", l.3) and l.323: "This year’s game, and this manual, were presented at the 2025
+# FIRST Robotics Competition Kickoff". Like the Document's version it is the document's own title, not a rule.
+GAME = Game(id="game", label="MATCH", sources=(S6, S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
+            teams_per_alliance=Count(4), match_end=Instant(153), momentary_under=Duration(3),
+            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
+            year=2025, name="REEFSCAPE")
+# READING (amended, E1): Game.name REEFSCAPE: section 6 (p. 41, l.1098) names the game as "In REEFSCAPE, 2 ALLIANCES ..."; the
+# same name, with a trademark or service mark and its presenting sponsor, is in section 4. Cited by section 6.
 # READING: 6.4 a 3-second delay between AUTO and TELEOP: a PHASE with no control; the match clock counts it, so
 # TELEOP runs 18-153 s and the MATCH ends at 153 s (2:30 of play plus the delay).
 AUTO = Period(id="period.auto", label="AUTO", sources=(S64,), kind=PeriodKind.PHASE, start=Instant(0), end=Instant(15),
@@ -216,6 +247,7 @@ DELAY = Period(id="period.auto-teleop-delay", label="3-second delay between AUTO
 TELEOP = Period(id="period.teleop", label="TELEOP", sources=(S64,), kind=PeriodKind.PHASE, start=Instant(18),
                 end=Instant(153), control=Control.DRIVER_OPERATED)
 PLAY = (AUTO, TELEOP)
+S("st.6-1", "6", "In REEFSCAPE, 2 ALLIANCES (an ALLIANCE is a cooperative of up to 4 FIRST Robotics Competition teams) play MATCHES", "IS", "game", "play", rows=["game"])
 S("st.6.1-1", "6.1", "the 2-minute and 30-second MATCH", "IS", "game", "lasts", measure="DURATION",
   number=num("150", "150", "s"), rows=["game"])
 S("st.6.4-1", "6.4", "The first phase of each MATCH is 15 seconds long and called the Autonomous Period (AUTO).", "IS",
@@ -240,28 +272,40 @@ S("st.6.2-1", "6.2", "A DRIVE TEAM is a set of up to 5 people from the same FIRS
 T62, T62T = table_source("Table 6-2")
 S66 = section("6.6", 50, "Unless otherwise noted, all violations are assigned for each instance of a rule violation. A description of the penalties are listed in Table 6-3. All rules throughout the Game Rules section are called as perceived by a REFEREE.")
 T63, T63T = table_source("Table 6-3")
-DCMP = EventKind(id="event.dcmp", label="District Championship events", sources=(T62,))
-CMP = EventKind(id="event.cmp", label="FIRST Championship events", sources=(T62,))
+# READING (amended, B1): each kind of event by its level (EventKind.level). Table 6-2: "*For District Championship
+# and/or FIRST Championship events, the CORAL or BARGE RP requirement may increase." (l.1381, p. 50):
+# DISTRICT_CHAMPIONSHIP, FIRST_CHAMPIONSHIP. The rest of the events are the season's other level: "teams will
+# participate in 69 Regional Competitions, 103 District Competitions, and 12 District Championships. In addition,
+# approximately 600 teams will qualify to attend the FIRST Championship" (l.321, p. 6): REGIONAL_OR_DISTRICT_EVENT.
+# The kinds by where they are held (R702) have no level: NOT_APPLICABLE. (No kind has a term: the names are mixed
+# case, l.4453, l.4742.)
+DCMP = EventKind(id="event.dcmp", label="District Championship events", sources=(T62,),
+                 level=EventLevel.DISTRICT_CHAMPIONSHIP)
+CMP = EventKind(id="event.cmp", label="FIRST Championship events", sources=(T62,), level=EventLevel.FIRST_CHAMPIONSHIP)
 OTHER_LEVEL = EventKind(id="event.other", label="events other than District Championships and FIRST Championship",
-                        sources=(T62,))
-CHINA = EventKind(id="event.china", label="events held in China and Chinese Taipei", sources=(R("R702"),))
+                        sources=(T62,), level=EventLevel.REGIONAL_OR_DISTRICT_EVENT)
+CHINA = EventKind(id="event.china", label="events held in China and Chinese Taipei", sources=(R("R702"),),
+                  level=Blank.NOT_APPLICABLE)
 NOT_CHINA = EventKind(id="event.outside-china", label="events held outside China and Chinese Taipei",
-                      sources=(R("R702"),))
+                      sources=(R("R702"),), level=Blank.NOT_APPLICABLE)
 CHAMPS = (DCMP, CMP)
 
+# READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,
+# ...); a cost the manual gives only in ordinary words (a MATCH held, not allowed to participate, a verbal
+# warning where no capitalised term is printed) is NOT_STATED. The answers name a rule's penalties by it.
 PEN = {}
 for _r in T63T["rows"][1:]:
     name, desc = _r["values"]
     if name in ("MINOR FOUL", "MAJOR FOUL"):
         pts = 2 if name == "MINOR FOUL" else 6
-        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, sources=(T63, S66),
+        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, term=name, sources=(T63, S66),
                             points_to_opponent=Points(pts), effect=PenaltyEffect.POINTS_TO_OPPONENT)
         S(f"st.table-6-3-{name.split()[0].lower()}", "Table 6-3", _r["quote"], "IS", PEN[name].id,
           "credit to the opponent", number=num(str(pts), str(pts), "match points"), rows=[PEN[name]])
     elif name in ("YELLOW CARD", "RED CARD", "DISABLED", "VERBAL WARNING"):
         eff = {"YELLOW CARD": PenaltyEffect.WARNING, "RED CARD": PenaltyEffect.DISQUALIFIED,
                "DISABLED": PenaltyEffect.DISABLED, "VERBAL WARNING": PenaltyEffect.WARNING}[name]
-        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, sources=(T63,),
+        PEN[name] = Penalty(id="pen." + name.lower().replace(" ", "-"), label=name, term=name, sources=(T63,),
                             points_to_opponent=Points(0), effect=eff)
         q = _r["quote"]
         if name == "YELLOW CARD":
@@ -277,7 +321,7 @@ for _r in T63T["rows"][1:]:
           rows=["CancelScope.WHOLE_MATCH"])
 MINOR, MAJOR, YELLOW, RED, DISABLED, VERBAL = (PEN[k] for k in ("MINOR FOUL", "MAJOR FOUL", "YELLOW CARD", "RED CARD",
                                                               "DISABLED", "VERBAL WARNING"))
-HELD = Penalty(id="pen.match-held", label="MATCH will not start until remedied", sources=(R("G302"), R("G303")),
+HELD = Penalty(id="pen.match-held", label="MATCH will not start until remedied", term=Blank.NOT_STATED, sources=(R("G302"), R("G303")),
                points_to_opponent=Points(0), effect=PenaltyEffect.MATCH_HELD)
 S("st.g302-held", "G302", "MATCH will not start until the situation is remedied.", "IS", "pen.match-held", "is",
   rows=[HELD])
@@ -323,19 +367,27 @@ S("st.5-1", "5", "Illustrations included in this section are for a general visua
 S("st.5-2", "5", "The ARENA includes all elements of the game infrastructure that are required to play REEFSCAPE ... The ARENA is modular and assembled, used, disassembled, and shipped many times during the competition season. ... Please refer to the official drawings for exact dimensions",
   "IS", "doc.manual", "background", scope="OUT_NOT_A_RULE")
 NOM, APPROX, EXACT = Exactness.NOMINAL, Exactness.APPROXIMATE, Exactness.EXACT
-FIELD = thing("thing.field", "FIELD", (S51,), ThingKind.FIELD, Belonging.SHARED, Count(1))
-CARPET = thing("thing.carpet", "FIELD carpet", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,))
-GUARDRAIL = thing("thing.guardrail", "guardrail", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(2), (FIELD,))
-GATE = thing("thing.gate", "gate", (S51,), ThingKind.MOVING_STRUCTURE, Belonging.SHARED, Count(4), (GUARDRAIL,))
+FIELD = thing("thing.field", "FIELD", (S51,), ThingKind.FIELD, Belonging.SHARED, Count(1), term="FIELD")
+CARPET = thing("thing.carpet", "FIELD carpet", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,),
+               term=Blank.NOT_STATED)
+GUARDRAIL = thing("thing.guardrail", "guardrail", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(2), (FIELD,),
+                  term=Blank.NOT_STATED)
+# READING (amended, WP4): 5.1 "Gates are closed and shielded during the MATCH": a gate closed for the match is fixed.
+GATE = thing("thing.gate", "gate", (S51,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(4), (GUARDRAIL,),
+             term=Blank.NOT_STATED)
 OUTSIDE = Zone(id="zone.outside-field", label="outside the FIELD", sources=(S51, R("G413")), form=ZoneForm.VOLUME,
-               belongs=Belonging.SHARED, copies=Count(1), top=UNB, tape=NA, part_of=())
+               belongs=Belonging.SHARED, copies=Count(1), top=UNB, tape=NA, part_of=(), term=Blank.NOT_STATED)
 FIELD_DIMS = (
     dim("dim.field-width", "FIELD width", (S51,), FIELD, Measure.WIDTH, nominal=ft(26, 5), exact=APPROX),
-    dim("dim.field-length", "FIELD length", (S51,), FIELD, Measure.LENGTH, nominal=ft(57, Fraction(55, 8)), exact=APPROX),
+    # READING (amended): the FIELD's long size is its DEPTH (one form: Measure.DEPTH, the x of the field frame); 5.1
+    # prints the two sizes without naming them.
+    dim("dim.field-length", "FIELD depth (its long size)", (S51,), FIELD, Measure.DEPTH, nominal=ft(57, Fraction(55, 8)),
+        exact=APPROX),
     dim("dim.guardrail-height", "guardrail height", (S51,), GUARDRAIL, Measure.HEIGHT, nominal=ft(1, 8)),
     dim("dim.gate-width", "gate passthrough when open", (S51,), GATE, Measure.WIDTH, nominal=ft(3, 2)))
 S("st.5.1-1", "5.1", "Each FIELD for REEFSCAPE is an approximately 26 ft. 5 in. ... carpeted area bounded by inward facing surfaces of the ALLIANCE WALLS, CORAL STATIONS, PROCESSORS and PROCESSOR openings, and guardrails.",
-  "IS", "thing.field", "is", measure="WIDTH", number=num("26 5/12", "26 5/12", "ft"), rows=ids(FIELD, CARPET, *FIELD_DIMS[:2], OUTSIDE))
+  "IS", "thing.field", "is", measure="WIDTH", number=num("26 5/12", "26 5/12", "ft"), rows=ids(FIELD, CARPET, *FIELD_DIMS[:2], OUTSIDE),
+  object=["thing.alliance-wall", "thing.coral-station", "thing.processor"])
 S("st.5.1-2", "5.1", "Guardrails form the long edges of the FIELD. Guardrails are a 1 ft. 8 in. (~51 cm) tall system of transparent polycarbonate",
   "IS", "thing.guardrail", "is tall", measure="HEIGHT", number=num("20", "20", "in"), rows=ids(GUARDRAIL, FIELD_DIMS[2]))
 S("st.5.1-3", "5.1", "There are 4 gates in the guardrail that allow access to the FIELD for placement and removal of ROBOTS. The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide.",
@@ -344,30 +396,44 @@ S("st.5.1-4", "5.1", "The FIELD is populated with and surrounded by the followin
   "IS", "thing.field", "background", scope="OUT_NOT_A_RULE")
 
 ALLIANCE_AREA = Zone(id="zone.alliance-area", label="ALLIANCE AREA", sources=(S52,), form=ZoneForm.VOLUME,
-                     belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=())
+                     belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(),
+                        term="ALLIANCE AREA")
 BARGE_ZONE = Zone(id="zone.barge-zone", label="BARGE ZONE", sources=(S52,), form=ZoneForm.VOLUME,
-                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,))
+                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,),
+                     term="BARGE ZONE")
 CS_AREA = Zone(id="zone.coral-station-area", label="CORAL STATION AREA", sources=(S52,), form=ZoneForm.VOLUME,
-               belongs=Belonging.EACH_ALLIANCE, copies=Count(2), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,))
+               belongs=Belonging.EACH_ALLIANCE, copies=Count(2), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,),
+                  term="CORAL STATION AREA")
 PROC_AREA = Zone(id="zone.processor-area", label="PROCESSOR AREA", sources=(S52,), form=ZoneForm.VOLUME,
-                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=())
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(),
+                    term="PROCESSOR AREA")
 REEF_ZONE = Zone(id="zone.reef-zone", label="REEF ZONE", sources=(S52,), form=ZoneForm.VOLUME,
-                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,))
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,),
+                    term="REEF ZONE")
 START_LINE = Zone(id="zone.robot-starting-line", label="ROBOT STARTING LINE", sources=(S52,), form=ZoneForm.VOLUME,
-                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,))
-CORAL_MARK = thing("thing.coral-mark", "CORAL MARK", (S52,), ThingKind.MARKING, Belonging.EACH_ALLIANCE, Count(3), (FIELD,))
+                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=Tape.INCLUDED, part_of=(FIELD,),
+                     term="ROBOT STARTING LINE")
+CORAL_MARK = thing("thing.coral-mark", "CORAL MARK", (S52,), ThingKind.MARKING, Belonging.EACH_ALLIANCE, Count(3), (FIELD,),
+                   term="CORAL MARK")
 HSL = thing("thing.human-starting-line", "HUMAN STARTING LINE", (S52,), ThingKind.MARKING, Belonging.EACH_ALLIANCE,
-            Count(1), ())
-ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S56,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                      Count(1), ())
+            Count(1), (), term="HUMAN STARTING LINE")
+# READING (amended, C1): part of the FIELD, the "carpeted area bounded by inward facing surfaces of the ALLIANCE WALLS,
+# CORAL STATIONS, PROCESSORS ..." (5.1, l.635, p. 19), as the PROCESSOR and CORAL STATION are: the owner's ruling of
+# 2026-12-02 makes the ARENA's members exactly its definition's items, so the ALLIANCE WALL is an ARENA element as part
+# of the FIELD (as in 2024, whose words are the same).
+ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S56, S51), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
+                      Count(1), (FIELD,), term="ALLIANCE WALL")
 WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (S52,), ThingKind.FEATURE,
-                  Belonging.EACH_ALLIANCE, Count(1), (ALLIANCE_WALL,))
-REEF = thing("thing.reef", "REEF", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,))
+                  Belonging.EACH_ALLIANCE, Count(1), (ALLIANCE_WALL,), term=Blank.NOT_STATED)
+REEF = thing("thing.reef", "REEF", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,),
+             term="REEF")
 ZONE_DIMS = (
     dim("dim.alliance-area-width", "ALLIANCE AREA width", (S52,), ALLIANCE_AREA, Measure.WIDTH, nominal=ft(30)),
     dim("dim.alliance-area-depth", "ALLIANCE AREA depth", (S52,), ALLIANCE_AREA, Measure.DEPTH, nominal=ft(13, Fraction(67, 8))),
     dim("dim.barge-zone-depth", "BARGE ZONE depth", (S52,), BARGE_ZONE, Measure.DEPTH, nominal=ft(3, 10)),
-    dim("dim.barge-zone-length", "BARGE ZONE length", (S52,), BARGE_ZONE, Measure.LENGTH, nominal=ft(12, Fraction(5, 2))),
+    # READING (amended, WP4): "BARGE ZONE: a 3 ft. 10 in. deep by 12 ft. 2½ in. long": a 4-sided zone's side is not
+    # a line; it is not called wide, so WIDTH's fallback (across the field, along the BARGE) holds.
+    dim("dim.barge-zone-length", "BARGE ZONE width", (S52,), BARGE_ZONE, Measure.WIDTH, nominal=ft(12, Fraction(5, 2))),
     dim("dim.coral-mark-size", "CORAL MARK", (S52,), CORAL_MARK, Measure.WIDTH, nominal=inch(4)),
     dim("dim.coral-station-area-width", "CORAL STATION AREA width", (S52,), CS_AREA, Measure.WIDTH, nominal=ft(5, Fraction(87, 8))),
     dim("dim.coral-station-area-depth", "CORAL STATION AREA depth", (S52,), CS_AREA, Measure.DEPTH, nominal=ft(13, Fraction(67, 8))),
@@ -378,6 +444,11 @@ ZONE_DIMS = (
     dim("dim.reef-zone-width", "REEF ZONE face to face", (S52,), REEF_ZONE, Measure.WIDTH, nominal=ft(7, Fraction(19, 2))),
     dim("dim.robot-starting-line", "ROBOT STARTING LINE from the REEF", (S52,), START_LINE, Measure.DISTANCE,
         nominal=ft(7, 4), reference=own(REEF)))
+# READING (amended, WP4): 5.2 "Unless otherwise specified, the tape used to mark lines and zones throughout the
+# FIELD is 2 in." and "ROBOT STARTING LINE: a black line that spans the width of the FIELD": the line specifies no
+# other size, so it is 2 in. across; it spans the width, so the 2 in. runs along the field's long direction (DEPTH).
+START_LINE_TAPE = dim("dim.robot-starting-line-tape", "ROBOT STARTING LINE tape", (S52,), START_LINE, Measure.DEPTH,
+                      nominal=inch(2))
 _zq = [
     ("alliance-area", "ALLIANCE AREA: a 30 ft. wide by 13 ft. 8⅜ in. deep (~914 cm by 423 cm) infinitely tall volume formed by, and including the ALLIANCE WALL, CORAL STATION AREAs, the edge of the carpet, and white colored tape perpendicular to the DRIVER STATIONS.",
      "zone.alliance-area", "WIDTH", num("30", "30", "ft"), ids(ALLIANCE_AREA, *ZONE_DIMS[0:2])),
@@ -399,17 +470,37 @@ _zq = [
 for _n, (_s, _q, _subj, _m, _num, _rows) in enumerate(_zq, 1):
     S(f"st.5.2-{_n}", "5.2", _q, "IS", _subj, "is", measure=_m, number=_num, rows=_rows)
 S("st.5.2-9", "5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2 in. (~51 mm) 3M™ Premium Matte Cloth (Gaffers) Tape (GT2)",
-  "IS", "zone.barge-zone", "tape width", scope="OUT_NOT_A_RULE")
+  "IS", "zone.robot-starting-line", "tape is", measure="DEPTH", number=num("2", "2", "in"), rows=ids(START_LINE_TAPE))
 
-TROUGH = thing("thing.trough", "trough (L1)", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,))
-PIPE = thing("thing.reef-pipe", "REEF vertical pipe", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(12), (REEF,))
-REEF_BASE = thing("thing.reef-base", "REEF base", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,))
+# READING (amended, B3): term "L1", the owner's ruling of 2026-12-02 (a capitalised name a section introduces): 5.3
+# "Each REEF has 4 levels to score on: Level 1 (L1), ..." (l.709, p. 23) and "The base of each REEF has a trough (L1)
+# into which ROBOTS can score CORAL." (l.717, p. 23): the trough is the level 5.3 names L1. ("trough" itself is lower
+# case.)
+TROUGH = thing("thing.trough", "trough (L1)", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,),
+               term="L1")
+PIPE = thing("thing.reef-pipe", "REEF vertical pipe", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(12), (REEF,),
+             term=Blank.NOT_STATED)
+REEF_BASE = thing("thing.reef-base", "REEF base", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,),
+                  term=Blank.NOT_STATED)
+# READING (amended, B3; NOT_STATED in B1): terms "L2", "L3", "L4", the owner's ruling of 2026-12-02 (a capitalised
+# name a section introduces or defines counts). 5.3 introduces the levels: "Each REEF has 4 levels to score on: Level 1
+# (L1), Level 2 (L2), Level 3 (L3), and Level 4 (L4)." (l.709, p. 23), and defines each as these rows: "L2 is the 12
+# lowest level BRANCHES" (l.729, p. 24), "L3 is the 12 mid-level BRANCHES" (l.731), "L4 is the 12 highest-level
+# BRANCHES" (l.733). The term is the level's name, not "L2 BRANCH" (a run of L2 and BRANCH no line introduces).
 BRANCH = {lv: thing(f"thing.branch-l{lv}", f"L{lv} BRANCH", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                    Count(12), (PIPE,)) for lv in (2, 3, 4)}
+                    Count(12), (PIPE,), term=f"L{lv}") for lv in (2, 3, 4)}
 BRANCH_TOP = {lv: thing(f"thing.branch-l{lv}-top", f"highest point of an L{lv} BRANCH", (S53,), ThingKind.FEATURE,
-                        Belonging.EACH_ALLIANCE, Count(12), (BRANCH[lv],)) for lv in (2, 3, 4)}
+                        Belonging.EACH_ALLIANCE, Count(12), (BRANCH[lv],), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
+# READING (amended, WP4): the glossary defines BRANCH ("angled or compound extensions from the REEF vertical pipes")
+# and 5.3 names the levels' BRANCHES together ("Each pipe has 3 BRANCHES"; 6.5.1 "Only 1 CORAL can be scored per
+# BRANCH"): the term goes to the GROUPING of the L2, L3 and L4 BRANCHES; copies not applicable, as for groups.
+# READING (amended, B1): ordered by 5.3: "Each REEF has 4 levels to score on: Level 1 (L1), Level 2 (L2), Level 3
+# (L3), and Level 4 (L4)." (l.709, p. 23), and "L2 is the 12 lowest level BRANCHES ... L3 is the 12 mid-level
+# BRANCHES ... L4 is the 12 highest-level BRANCHES" (l.729-733, p. 24): L2, L3, L4.
+BRANCH_ALL = thing("thing.branch", "BRANCH", (S53, gloss("BRANCH")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE, NA, (),
+                   members=tuple(BRANCH.values()), term="BRANCH", ordered_by=(S53,))
 TROUGH_EDGE = thing("thing.trough-front-edge", "front edge of the trough", (S53,), ThingKind.FEATURE,
-                    Belonging.EACH_ALLIANCE, Count(1), (TROUGH,))
+                    Belonging.EACH_ALLIANCE, Count(1), (TROUGH,), term=Blank.NOT_STATED)
 REEF_DIMS = (
     dim("dim.reef-size", "REEF", (S53,), REEF, Measure.WIDTH, nominal=ft(5, Fraction(11, 2))),
     dim("dim.reef-from-wall", "REEF from the ALLIANCE WALL", (S53,), REEF, Measure.DISTANCE, nominal=ft(12),
@@ -439,7 +530,8 @@ S("st.5.3-1", "5.3", "A REEF is 1 of 2 5 ft. 5 ½ in. (~166 cm) hexagonal struct
 S("st.5.3-2", "5.3", "The base of each REEF has a trough (L1) into which ROBOTS can score CORAL. The trough includes the angled and vertical surfaces, as well as the top of the front edge as shown in Figure 5-7. The front edge of the trough is 1 ft. 6 in. (~46 cm) off the carpet.",
   "IS", "thing.trough", "is", measure="TOP_ABOVE", number=num("18", "18", "in"), rows=ids(TROUGH, REEF_BASE, TROUGH_EDGE, REEF_DIMS[2]))
 S("st.5.3-3", "5.3", "Vertical pipes extend up from the base, and pipes on the same face are 1 ft. 1 in. (~33 cm) apart (center to center). The pipes are made out of 1-¼ in. Schedule 40 Steel. Each pipe has 3 BRANCHES which are angled or compound extensions from the REEF vertical pipes.",
-  "IS", "thing.reef-pipe", "are apart", measure="SPACING", number=num("13", "13", "in"), rows=ids(PIPE, REEF_DIMS[3]))
+  "IS", "thing.reef-pipe", "are apart", measure="SPACING", number=num("13", "13", "in"), rows=ids(PIPE, BRANCH_ALL, REEF_DIMS[3]))
+S("st.gloss-branch", "Glossary BRANCH", GLOSS["BRANCH"]["quote"], "IS", "thing.branch", "is", rows=ids(BRANCH_ALL))
 for _lv, _q, _h in ((2, "L2 is the 12 lowest level BRANCHES and are angled up at 35°. The highest point of the L2 BRANCH is 2 ft. 7⅞ in. (~81 cm) from the carpet and is inset 1⅝ in. (~41 mm) from the REEF base.", "31 7/8"),
                     (3, "L3 is the 12 mid-level BRANCHES and are angled up at 35°. The highest point of the L3 BRANCH is 3 ft. 11⅝ in. (~121 cm) from the carpet and is inset 1⅝ in. (~41 mm) from the REEF base.", "47 5/8"),
                     (4, "L4 is the 12 highest-level BRANCHES and they are vertical. The highest point of the L4 BRANCH is 6 ft. (~183 cm) from the carpet and is inset 1⅛ in. (~29 mm) from the REEF base.", "72")):
@@ -451,17 +543,26 @@ S("st.5.3-8", "5.3", "Each REEF has 4 levels to score on: Level 1 (L1), Level 2 
   "thing.reef", "has levels", measure="COUNT", number=num("4", "4", "items"),
   rows=ids(TROUGH, BRANCH[2], BRANCH[3], BRANCH[4]))
 
-BARGE = thing("thing.barge", "BARGE", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,))
-TRUSS = thing("thing.barge-truss", "BARGE horizontal truss", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (BARGE,))
-CAGE = thing("thing.cage", "CAGE", (S541, S54), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,))
+BARGE = thing("thing.barge", "BARGE", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,),
+              term="BARGE")
+TRUSS = thing("thing.barge-truss", "BARGE horizontal truss", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (BARGE,),
+              term=Blank.NOT_STATED)
+CAGE = thing("thing.cage", "CAGE", (S541, S54), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,),
+             term="CAGE")
 CAGE_BOTTOM = thing("thing.cage-bottom", "bottom of the CAGE", (S541,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Count(3), (CAGE,))
-CHAIN = thing("thing.cage-chain", "deep CAGE chain", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,))
-CHAIN_LINK = thing("thing.cage-chain-link", "chain link", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, NA, (CHAIN,))
-ANCHOR = thing("thing.anchor", "ANCHOR", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,))
-NET = thing("thing.net", "NET", (S542, S54), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (BARGE,))
-NET_LOW = thing("thing.net-lowest-point", "lowest point of the NET", (S542,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Count(1), (NET,))
+CHAIN = thing("thing.cage-chain", "deep CAGE chain", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,),
+              term=Blank.NOT_STATED)
+CHAIN_LINK = thing("thing.cage-chain-link", "chain link", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, NA, (CHAIN,),
+                   term=Blank.NOT_STATED)
+ANCHOR = thing("thing.anchor", "ANCHOR", (S541,), ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (BARGE,),
+               term="ANCHOR")
+NET = thing("thing.net", "NET", (S542, S54), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (BARGE,),
+            term="NET")
+NET_LOW = thing("thing.net-lowest-point", "lowest point of the NET", (S542,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Count(1), (NET,),
+                term=Blank.NOT_STATED)
 ABOVE_NET = Zone(id="zone.above-net", label="above the NET and within its perimeter", sources=(S542,),
-                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NA, part_of=(NET,))
+                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NA, part_of=(NET,),
+                    term=Blank.NOT_STATED)
 BARGE_DIMS = (
     dim("dim.barge-width", "BARGE width", (S54,), BARGE, Measure.WIDTH, nominal=ft(29, 2)),
     dim("dim.barge-depth", "BARGE depth", (S54,), BARGE, Measure.DEPTH, nominal=ft(3, 8)),
@@ -486,8 +587,17 @@ S("st.5.4-1", "5.4", "The BARGE is a 29 ft. 2 in. (889 cm) wide, 3 ft. 8 in. (~1
   "IS", "thing.barge", "is", measure="WIDTH", number=num("350", "350", "in"), rows=ids(BARGE, *BARGE_DIMS[0:3]))
 S("st.5.4-2", "5.4", "The horizontal truss structure is 5 ft. 2 in. (~157 cm) above the carpet", "IS", "thing.barge-truss",
   "above the carpet", measure="BOTTOM_ABOVE", number=num("62", "62", "in"), rows=ids(TRUSS, BARGE_DIMS[3]))
+# READING (amended, B2): the three distances are also sizes of the CAGE, measured from mid field (a point of the FIELD
+# the manual names in lower case: no term), one per CAGE copy in the order printed: "The BARGE has three CAGE locations
+# on each side located 3 ft. 5½ in., 7 ft. ⅜ in., 10 ft. 7⅜ in. ... from mid field to the center of the CAGE." (5.4,
+# l.753, p. 25).
+MID_FIELD = thing("thing.mid-field", "mid field (the FIELD's center line across its width)", (S54,), ThingKind.FEATURE,
+                  Belonging.SHARED, Count(1), (FIELD,), term=Blank.NOT_STATED)
+CAGE_FROM_MID = tuple(dim(f"dim.cage-{n}-from-mid-field", f"CAGE {n} center from mid field", (S54,), CAGE,
+                          Measure.HORIZONTAL_DISTANCE, nominal=d, reference=MID_FIELD)
+                      for n, d in ((1, ft(3, Fraction(11, 2))), (2, ft(7, Fraction(3, 8))), (3, ft(10, Fraction(59, 8)))))
 S("st.5.4-3", "5.4", "The BARGE has three CAGE locations on each side located 3 ft. 5½ in., 7 ft. ⅜ in., 10 ft. 7⅜ in. (~105 cm, ~214 cm, ~324 cm) from mid field to the center of the CAGE.",
-  "IS", "thing.cage", "located", measure="DISTANCE", rows=ids(*CAGE_LOCS))
+  "IS", "thing.cage", "located", measure="DISTANCE", rows=ids(*CAGE_LOCS, MID_FIELD, *CAGE_FROM_MID))
 S("st.5.4-4", "5.4", "The BARGE includes 6 CAGES, a red and blue NET, and all structure supporting CAGES and NETS.", "IS",
   "thing.barge", "includes", measure="COUNT", number=num("3", "3", "items"), rows=ids(CAGE, NET))
 S("st.5.4-5", "5.4", "The BARGE has three segments of lights on each side of the truss which indicate progression toward and completion of the Coopertition Bonus and the final 20 seconds in the match.",
@@ -503,13 +613,21 @@ S("st.5.4.2-1", "5.4.2", "The NET is ¼ in. (~6 mm) knit polyester mesh, 4 ft. (
 S("st.5.4.2-2", "5.4.2", "It is suspended from the top of the BARGE such that its lowest point hangs 6 ft. 4 in. (~193 cm) above the FIELD carpet. There is a NET for the Blue ALLIANCE and for the Red ALLIANCE.",
   "IS", "thing.net", "lowest point", measure="BOTTOM_ABOVE", number=num("76", "76", "in"), rows=ids(NET_LOW, BARGE_DIMS[8]))
 
-PROCESSOR = thing("thing.processor", "PROCESSOR", (S55,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,))
+# READING (amended, C1): the owner's ruling of 2026-12-02. "The FIELD is populated with and surrounded by the following
+# elements: 1 REEF per ALLIANCE, 1 PROCESSOR per ALLIANCE, 2 CORAL STATIONS per ALLIANCE, and 1 BARGE" (5.1, l.645-651,
+# p. 20): every element listed is part of the FIELD, the PROCESSOR too, though it is "integrated into the guardrail"
+# (5.5, l.813, p. 28) and bounds the FIELD (l.635); T301 calls it a FIELD element ("a CAGE, PROCESSOR, REEF, CORAL
+# STATION, or other FIELD elements", l.3943, p. 121). This reverses B2's reading that it bounds the FIELD and is not part of it.
+PROCESSOR = thing("thing.processor", "PROCESSOR", (S55, S51), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1),
+                  (FIELD,), term="PROCESSOR")
 PROC_OPENING = thing("thing.processor-opening", "PROCESSOR opening", (S55,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
-                     Count(1), (PROCESSOR,))
+                     Count(1), (PROCESSOR,), term=Blank.NOT_STATED)
+# READING (amended, WP4): copies not stated: 5.5 says only "on top of the PROCESSOR where there are designated ALGAE
+# holders", and G435's "A. 3 in the holders on top of the PROCESSOR" counts ALGAE stored there, not holders.
 PROC_HOLDER = thing("thing.processor-algae-holder", "ALGAE holder on top of the PROCESSOR", (S55, R("G435")),
-                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(3), (PROCESSOR,))
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, NS, (PROCESSOR,), term=Blank.NOT_STATED)
 PROC_RAMP_END = thing("thing.processor-exit-ramp-end", "end of the PROCESSOR exit ramp", (R("G435"),), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, Count(1), (PROCESSOR,))
+                      Belonging.EACH_ALLIANCE, Count(1), (PROCESSOR,), term=Blank.NOT_STATED)
 PROC_DIMS = (
     dim("dim.processor-opening-width", "PROCESSOR opening width", (S55,), PROC_OPENING, Measure.WIDTH, nominal=ft(2, 4)),
     dim("dim.processor-opening-height", "PROCESSOR opening height", (S55,), PROC_OPENING, Measure.HEIGHT, nominal=ft(1, 8)),
@@ -520,21 +638,31 @@ S("st.5.5-1", "5.5", "Each PROCESSOR has a rectangular opening through which ROB
 S("st.5.5-2", "5.5", "The PROCESSOR is integrated into the guardrail near the ALLIANCE’S REEF ZONE and adjacent to the opponent’s PROCESSOR AREA.",
   "IS", "thing.processor", "location (background)", scope="OUT_NOT_A_RULE")
 
-DS = thing("thing.driver-station", "DRIVER STATION", (S561, S56), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (ALLIANCE_WALL,))
+DS = thing("thing.driver-station", "DRIVER STATION", (S561, S56), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (ALLIANCE_WALL,),
+           term="DRIVER STATION")
 DS_SHELF = thing("thing.driver-station-shelf", "DRIVER STATION shelf", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM,
-                 Count(1), (DS,))
+                 Count(1), (DS,), term=Blank.NOT_STATED)
 DS_WINDOW = thing("thing.driver-station-window", "DRIVER STATION plastic window", (S561, R("G202")), ThingKind.FIXED_STRUCTURE,
-                  Belonging.EACH_TEAM, Count(1), (DS,))
+                  Belonging.EACH_TEAM, Count(1), (DS,), term=Blank.NOT_STATED)
+# READING (amended, WP4): 5.6.1 "Each DRIVER STATION is made from a 3 ft. ¾ in. (~93 cm) tall diamond plate base topped
+# with a 3 ft. 6 in. (~107 cm) tall transparent plastic sheet and a top rail": the 3 ft. ¾ in. is the base's height,
+# a part of the DRIVER STATION named in ordinary words (term not stated), not the whole DRIVER STATION's.
+DS_BASE = thing("thing.driver-station-base", "DRIVER STATION diamond plate base", (S561,), ThingKind.FIXED_STRUCTURE,
+                Belonging.EACH_TEAM, Count(1), (DS,), term=Blank.NOT_STATED)
 LOOP_TAPE = thing("thing.shelf-loop-tape", "hook-and-loop tape on the shelf", (S561,), ThingKind.FIXED_STRUCTURE,
-                  Belonging.EACH_TEAM, Count(1), (DS_SHELF,))
-ESTOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,))
-ASTOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,))
+                  Belonging.EACH_TEAM, Count(1), (DS_SHELF,), term=Blank.NOT_STATED)
+ESTOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,),
+              term=Blank.NOT_STATED)
+ASTOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (S561,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, Count(1), (DS,),
+              term=Blank.NOT_STATED)
 DS_ETHERNET = thing("thing.ds-ethernet-cable", "DRIVER STATION Ethernet cable", (S561,), ThingKind.FIXED_STRUCTURE,
-                    Belonging.EACH_TEAM, Count(1), (DS,))
+                    Belonging.EACH_TEAM, Count(1), (DS,), term=Blank.NOT_STATED)
 DS_ZONE = Zone(id="zone.driver-station", label="DRIVER STATION (space behind it)", sources=(S561, R("G429")),
-               form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,))
+               form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,),
+                  term=Blank.NOT_STATED)
 DS_DIMS = (
-    dim("dim.ds-base-height", "diamond plate base", (S561,), DS, Measure.HEIGHT, nominal=ft(3, Fraction(3, 4))),
+    # READING (amended, WP4): "a 3 ft. ¾ in. (~93 cm) tall diamond plate base": HEIGHT of the base.
+    dim("dim.ds-base-height", "diamond plate base", (S561,), DS_BASE, Measure.HEIGHT, nominal=ft(3, Fraction(3, 4))),
     dim("dim.ds-window-height", "transparent plastic sheet", (S561,), DS_WINDOW, Measure.HEIGHT, nominal=ft(3, 6)),
     dim("dim.ds-shelf-width", "shelf width", (S561,), DS_SHELF, Measure.WIDTH, nominal=ft(5, 9)),
     dim("dim.ds-shelf-depth", "shelf depth", (S561,), DS_SHELF, Measure.DEPTH, nominal=ft(1, Fraction(1, 4))),
@@ -543,7 +671,7 @@ DS_DIMS = (
 S("st.5.6-1", "5.6", "It consists of 3 DRIVER STATIONS.", "IS", "thing.alliance-wall", "consists of", measure="COUNT",
   number=num("3", "3", "items"), rows=ids(ALLIANCE_WALL, DS))
 S("st.5.6.1-1", "5.6.1", "Each DRIVER STATION is made from a 3 ft. ¾ in. (~93 cm) tall diamond plate base topped with a 3 ft. 6 in. (~107 cm) tall transparent plastic sheet and a top rail.",
-  "IS", "thing.driver-station", "is", measure="HEIGHT", number=num("36 3/4", "36 3/4", "in"), rows=ids(DS_WINDOW, *DS_DIMS[0:2]))
+  "IS", "thing.driver-station-base", "is", measure="HEIGHT", number=num("36 3/4", "36 3/4", "in"), rows=ids(DS_BASE, DS_WINDOW, *DS_DIMS[0:2]))
 S("st.5.6.1-2", "5.6.1", "The shelf is 5 ft. 9 in. (~175 cm) wide and 1 ft. ¼ in. (~31 cm) deep. There is a 4 ft. 6 in. (~137 cm) long by 2 in. (nominal) wide strip of hook-and-loop tape (“loop” side) along the center of the support shelf that may be used to secure the OPERATOR CONSOLE to the shelf.",
   "IS", "thing.driver-station-shelf", "is", measure="WIDTH", number=num("69", "69", "in"), rows=ids(DS_SHELF, LOOP_TAPE, *DS_DIMS[2:]))
 S("st.5.6.1-3", "5.6.1", "1 Emergency Stop (E-Stop) button: located on the left side of the DRIVER STATION shelf and is used to deactivate a ROBOT in an emergency",
@@ -555,11 +683,14 @@ S("st.5.6.1-5", "5.6.1", "1 Ethernet cable: attaches to the Ethernet port of the
 S("st.5.6.1-6", "5.6.1", "1 team sign: located at the top of each DRIVER STATION.",
   "IS", "thing.driver-station", "field equipment (no rule tests it)", scope="OUT_NOT_A_RULE")
 
-CORAL_STATION = thing("thing.coral-station", "CORAL STATION", (S562,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(2), ())
+# READING (amended, C1): part of the FIELD, an element it "is populated with and surrounded by" (5.1, l.645-651, p. 20;
+# the owner's ruling of 2026-12-02), as the PROCESSOR is.
+CORAL_STATION = thing("thing.coral-station", "CORAL STATION", (S562, S51), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
+                      Count(2), (FIELD,), term="CORAL STATION")
 CS_OPENING = thing("thing.coral-station-opening", "CORAL STATION opening", (S562,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
-                   Count(2), (CORAL_STATION,))
+                   Count(2), (CORAL_STATION,), term=Blank.NOT_STATED)
 CHUTE = Zone(id="zone.chute", label="CHUTE", sources=(S562,), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE,
-             copies=Count(2), top=NS, tape=NA, part_of=())
+             copies=Count(2), top=NS, tape=NA, part_of=(), term="CHUTE")
 CS_DIMS = (
     dim("dim.coral-station-opening-width", "opening width", (S562,), CS_OPENING, Measure.WIDTH, nominal=ft(6, 4)),
     dim("dim.coral-station-opening-height", "opening height", (S562,), CS_OPENING, Measure.HEIGHT, nominal=inch(7)),
@@ -571,34 +702,49 @@ S("st.5.6.2-1", "5.6.2", "There are 4 CORAL STATIONS, 1 in each corner of the FI
 S("st.5.6.2-2", "5.6.2", "Each CORAL STATION has a 6 ft. 4 in. wide by 7 in. tall (~193 cm wide by ~18 cm tall) opening through which CORAL passes to the FIELD; the bottom of the opening is 3 ft. 1½ in. (~95 cm) from the carpet.",
   "IS", "thing.coral-station-opening", "is", measure="WIDTH", number=num("76", "76", "in"), rows=ids(CS_OPENING, *CS_DIMS[:3]))
 S("st.5.6.2-3", "5.6.2", "A 55° sloped tunnel, called the CHUTE, leads to the opening in the CORAL STATION.", "IS", "zone.chute",
-  "slope", measure="ANGLE", number=num("55", "55", "deg"), rows=ids(CHUTE, CS_DIMS[3]))
+  "slope", measure="ANGLE", number=num("55", "55", "deg"), object=["route.coral-through-coral-station-human-player", "route.coral-through-coral-station-driver"],
+  rows=ids(CHUTE, CS_DIMS[3]))
 
 CORAL = Piece(id="piece.coral", label="CORAL", sources=(S571,), shape=Shape.CYLINDER, firmness=Firmness.RIGID,
-              belongs=Belonging.SHARED)
+              belongs=Belonging.SHARED, term="CORAL")
 ALGAE = Piece(id="piece.algae", label="ALGAE", sources=(S572,), shape=Shape.BALL, firmness=Firmness.INFLATED,
-              belongs=Belonging.SHARED)
+              belongs=Belonging.SHARED, term="ALGAE")
 SCORING_ELEMENT = thing("thing.scoring-element", "SCORING ELEMENT", (S57, gloss("SCORING ELEMENT")), ThingKind.GROUPING,
-                        Belonging.SHARED, NA, (), members=(CORAL, ALGAE))
-CORAL_INNER = thing("thing.coral-inside", "CORAL inside surface", (S571,), ThingKind.FEATURE, Belonging.SHARED, NA, ())
-CORAL_OUTER = thing("thing.coral-outside", "CORAL outside surface", (S571,), ThingKind.FEATURE, Belonging.SHARED, NA, ())
+                        Belonging.SHARED, NA, (), members=(CORAL, ALGAE), term="SCORING ELEMENT")
+# READING (amended, WP4): 5.7.1 "CORAL has a 4-in. (~102 mm) inside diameter and a 4½-in. (~11 cm) outside
+# diameter": the outside diameter is the CORAL's own DIAMETER (distance across a round thing), so it is a Dimension
+# of the piece and the former FEATURE "CORAL outside surface" (thing.coral-outside) is gone; the inside diameter is
+# a size of a part of the CORAL, the FEATURE "CORAL inside surface", part_of the CORAL piece (named in ordinary
+# words: term not stated).
+CORAL_INNER = thing("thing.coral-inside", "CORAL inside surface", (S571,), ThingKind.FEATURE, Belonging.SHARED, NA, (CORAL,),
+                    term=Blank.NOT_STATED)
 PIECE_DIMS = (
     dim("dim.coral-length", "CORAL length", (S571,), CORAL, Measure.LENGTH, nominal=inch(Fraction(95, 8))),
     dim("dim.coral-inside-diameter", "CORAL inside diameter", (S571,), CORAL_INNER, Measure.DIAMETER, nominal=inch(4)),
-    dim("dim.coral-outside-diameter", "CORAL outside diameter", (S571,), CORAL_OUTER, Measure.DIAMETER, nominal=inch(Fraction(9, 2))),
+    # READING (amended, WP4): "a 4½-in. (~11 cm) outside diameter": the CORAL's own DIAMETER.
+    dim("dim.coral-outside-diameter", "CORAL outside diameter", (S571,), CORAL, Measure.DIAMETER, nominal=inch(Fraction(9, 2))),
     dim("dim.coral-weight", "CORAL weight", (S571,), CORAL, Measure.MASS, least=Mass(Fraction(11, 10), "lb"),
         most=Mass(Fraction(9, 5), "lb")),
     dim("dim.algae-diameter", "ALGAE diameter", (S572,), ALGAE, Measure.DIAMETER, nominal=inch(Fraction(65, 4)),
         least=inch(16), most=inch(Fraction(33, 2))))
 # READING: 5.7.2 "16.25 in. ± ¼ in." and "inflated ... between 16 in. and 16.5 in.": the same band, one Dimension
 # citing the section (no conflict).
-# READING: 5.7.1 the CORAL's two diameters are two FEATURES of the CORAL; a Piece cannot be a FEATURE's whole
-# (part_of takes Things), so the features have no part_of; their labels name the CORAL.
+# READING (amended, E1): the ALGAE's weight is NOT_STATED. 5.7.2 (p. 34, l.975-985) gives its diameter and how it
+# is inflated, and its box says only that "the tolerances to which ALGAE are manufactured allow for variances in ...
+# overall weight" (l.985); no line of the manual weighs it. The box sentence, split from the pre-Kickoff note, is the
+# statement that names this row.
+ALGAE_MASS = NotStated(id="notstated.algae-mass", label="ALGAE weight", role=Blank.NOT_APPLICABLE, measure=Measure.MASS,
+                       stage=Blank.NOT_APPLICABLE, piece=ALGAE, sources=(S572,),
+                       reason="5.7.2 gives the ALGAE's diameter but no weight; its box says only that the tolerances "
+                              "ALGAE are made to allow for variances in overall weight.")
+S("st.5.7.2-4", "5.7.2", "The tolerances to which ALGAE are manufactured allow for variances in diameter, wall thickness, weight distribution and overall weight.",
+  "IS", "piece.algae", "weight not stated (varies)", rows=ids(ALGAE_MASS))
 S("st.5.7-1", "5.7", "There are 2 types of SCORING ELEMENTS used in REEFSCAPE: CORAL and ALGAE.", "IS",
   "thing.scoring-element", "types", rows=ids(SCORING_ELEMENT))
 S("st.5.7.1-1", "5.7.1", "A CORAL is a 11 ⅞ in. long (~30 cm) piece of 4 in. diameter Schedule 40 Cellular (Foam) Core PVC pipe.",
   "IS", "piece.coral", "is long", measure="LENGTH", number=num("11 7/8", "11 7/8", "in"), rows=ids(CORAL, PIECE_DIMS[0]))
 S("st.5.7.1-2", "5.7.1", "CORAL has a 4-in. (~102 mm) inside diameter and a 4½-in. (~11 cm) outside diameter.", "IS",
-  "piece.coral", "diameters", measure="DIAMETER", number=num("4", "4", "in"), rows=ids(CORAL_INNER, CORAL_OUTER, *PIECE_DIMS[1:3]))
+  "piece.coral", "diameters", measure="DIAMETER", number=num("4", "4", "in"), rows=ids(CORAL_INNER, *PIECE_DIMS[1:3]))
 S("st.5.7.1-3", "5.7.1", "CORAL in the KOP and at events has a weight of between 1.1-1.8 lbs. (~0.5-0.8 kg)", "IS",
   "piece.coral", "weighs", measure="MASS", number=num("1.1", "1.8", "lb"), rows=ids(PIECE_DIMS[3]))
 S("st.5.7.1-4", "5.7.1", "Generally, a CORAL that still appears to look approximately like a CORAL is considered a CORAL for the purposes of rule evaluation and scoring, whether damaged or not. Small chunks of a CORAL are not considered a CORAL.",
@@ -608,11 +754,19 @@ S("st.5.7.2-1", "5.7.2", "Each ALGAE is a 16.25 in. (~413 mm) ± ¼ in. (~6 mm) 
 S("st.5.7.2-2", "5.7.2", "At events, ALGAE will be inflated using a sizing gauge so that the diameter measures between 16 in. (~406 mm) and 16.5 in. (~419 mm).",
   "IS", "piece.algae", "diameter at events", measure="DIAMETER", number=num("16", "16.5", "in"), rows=ids(PIECE_DIMS[4]))
 
+# READING (amended, B1): terms NOT_STATED (B0's reverted). "AprilTags" is a mixed-case product name, not a defined
+# term: the heading "5.8 AprilTags" (l.995, p. 35) is a caption and the glossary (15) has no entry for it. "CORAL
+# STATION AprilTags (IDs 1, 2, 12, and 13) are mounted to the CORAL STATION." (l.1017) and the captions "Figure 5-25:
+# PROCESSOR AprilTags" (l.1029), "Figure 5-26: REEF AprilTags" (l.1037) and "Figure 5-27: BARGE AprilTags" (l.1047)
+# qualify it with a defined word; no line defines them. The panels and plates are named in ordinary words.
 TAGS = {k: thing(f"thing.apriltag-{k}", f"{k} AprilTag", (S58,), ThingKind.SENSING_TARGET,
-                 Belonging.SHARED, Count(c), ()) for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
+                 Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
+        for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
 TAG_PANEL = {k: thing(f"thing.apriltag-{k}-panel", f"{k} AprilTag panel", (S58,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.SHARED, Count(c), ()) for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
-TAG_GROUP = thing("thing.apriltag", "AprilTag", (S58,), ThingKind.GROUPING, Belonging.SHARED, NA, (), members=tuple(TAGS.values()))
+                      Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
+             for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
+TAG_GROUP = thing("thing.apriltag", "AprilTag", (S58,), ThingKind.GROUPING, Belonging.SHARED, NA, (), members=tuple(TAGS.values()),
+                  term=Blank.NOT_STATED)
 TAG_DIMS = (
     dim("dim.apriltag-size", "AprilTag", (S58,), TAG_GROUP, Measure.WIDTH, nominal=inch(Fraction(65, 8))),
     dim("dim.apriltag-panel-coral-station", "CORAL STATION tag panel bottom", (S58,), TAG_PANEL["coral-station"],
@@ -623,8 +777,9 @@ TAG_DIMS = (
         nominal=inch(Fraction(55, 8)), reference=Datum.FIELD_CARPET),
     dim("dim.apriltag-panel-barge", "BARGE tag plate", (S58,), TAG_PANEL["barge"], Measure.BOTTOM_ABOVE,
         nominal=ft(5, 9), reference=Datum.FIELD_CARPET),
-    dim("dim.apriltag-panel-barge-angle", "BARGE tag plate angle from vertical", (S58,), TAG_PANEL["barge"], Measure.ANGLE,
-        nominal=Angle(30)),
+    # READING (amended, WP4): 5.8 "angled 30° from vertical": ANGLE is from level, so 60 deg.
+    dim("dim.apriltag-panel-barge-angle", "BARGE tag plate angle", (S58,), TAG_PANEL["barge"], Measure.ANGLE,
+        nominal=Angle(60)),
     *(dim(f"dim.apriltag-panel-{k}-size", f"{k} tag panel", (S58,), TAG_PANEL[k], Measure.WIDTH,
           nominal=inch(Fraction(21, 2))) for k in TAGS))
 # READING: 5.8 tag ID numbers (1-22 by place) only say which tag is which; no rule pairs them, so no rows (ledger).
@@ -648,12 +803,14 @@ S("st.5.8-7", "5.8", "All markers are from the 36h11 tag family, IDs 1-22. ... E
 
 # ---- the robot and its people (glossary, 6.2, section 8 introduction)
 S8 = section("8", 75, "A ROBOT is an electromechanical assembly built by the FIRST Robotics Competition team to play the current season’s game and includes all the basic systems required to be an active participant in the game –power, communications, control, BUMPERS, and movement about the FIELD. A BUMPER is a protective assembly designed to attach to the exterior of the ROBOT and constructed as specified in section 8.4 BUMPER Rules.")
-ROBOT = thing("thing.robot", "ROBOT", (S8,), ThingKind.ROBOT, Belonging.EACH_ALLIANCE, Count(3))
-BUMPERS = part("thing.bumpers", "BUMPERS", (S8,), (ROBOT,))
-PERIMETER = part("thing.robot-perimeter", "ROBOT PERIMETER", (gloss("ROBOT PERIMETER"),), (ROBOT,), Count(1))
+ROBOT = thing("thing.robot", "ROBOT", (S8,), ThingKind.ROBOT, Belonging.EACH_ALLIANCE, Count(3), term="ROBOT")
+# READING (amended): roles: BUMPERS (term: the glossary prints BUMPER), PERIMETER, and OPERATOR_CONSOLE below.
+BUMPERS = part("thing.bumpers", "BUMPERS", (S8,), (ROBOT,), term="BUMPER", roles=(PartRole.BUMPERS,))
+PERIMETER = part("thing.robot-perimeter", "ROBOT PERIMETER", (gloss("ROBOT PERIMETER"),), (ROBOT,), Count(1),
+                 term="ROBOT PERIMETER", roles=(PartRole.PERIMETER,))
 PERIMETER_ZONE = Zone(id="zone.robot-perimeter-projection", label="vertical projection of the ROBOT PERIMETER",
                       sources=(R("G422"), R("R105")), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ROBOT, copies=Count(1),
-                      top=UNB, tape=NA, part_of=(ROBOT,))
+                      top=UNB, tape=NA, part_of=(ROBOT,), term=Blank.NOT_STATED)
 S("st.8-1", "8", "A ROBOT is an electromechanical assembly built by the FIRST Robotics Competition team to play the current season’s game",
   "IS", "thing.robot", "is", rows=ids(ROBOT))
 S("st.8-2", "8", "A BUMPER is a protective assembly designed to attach to the exterior of the ROBOT", "IS", "thing.bumpers",
@@ -662,17 +819,18 @@ S("st.gloss-perimeter", "Glossary ROBOT PERIMETER", GLOSS["ROBOT PERIMETER"]["qu
   rows=ids(PERIMETER))
 
 T61, T61T = table_source("Table 6-1")
-DRIVER = thing("thing.driver", "DRIVER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM)
-HP = thing("thing.human-player", "HUMAN PLAYER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM)
+DRIVER = thing("thing.driver", "DRIVER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM, term="DRIVER")
+HP = thing("thing.human-player", "HUMAN PLAYER", (S62, T61), ThingKind.PERSON, Belonging.EACH_TEAM, term="HUMAN PLAYER")
 COACH = thing("thing.coach", "COACH", (T61,), ThingKind.PERSON, Belonging.EACH_TEAM, Count(1))
 TECH = thing("thing.technician", "TECHNICIAN", (T61,), ThingKind.PERSON, Belonging.EACH_TEAM, Count(1))
 DRIVE_TEAM = thing("thing.drive-team", "DRIVE TEAM", (S62,), ThingKind.GROUPING, Belonging.EACH_TEAM, NA, (),
                    members=(DRIVER, HP, COACH, TECH))
 STUDENT_ROLES = thing("thing.drivers-and-human-players", "DRIVERS and HUMAN PLAYERS", (T61,), ThingKind.GROUPING,
                       Belonging.EACH_TEAM, NA, (), members=(DRIVER, HP))
-FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (gloss("FIELD STAFF"),), ThingKind.PERSON, Belonging.SHARED)
+FIELD_STAFF = thing("thing.field-staff", "FIELD STAFF", (gloss("FIELD STAFF"),), ThingKind.PERSON, Belonging.SHARED,
+                    term="FIELD STAFF")
 OC = thing("thing.operator-console", "OPERATOR CONSOLE", (gloss("OPERATOR CONSOLE"),), ThingKind.TEAM_EQUIPMENT,
-           Belonging.EACH_TEAM, Count(1))
+           Belonging.EACH_TEAM, Count(1), term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
 DT_LIMITS = (
     limit("limit.table-6-1-coach", "COACH per DRIVE TEAM", (T61,), COACH, Measure.COUNT, most=Count(1), per=(Per.EACH_TEAM,),
           when=(Stage.MATCH_START,), judged=Judge.OFFICIALS),
@@ -731,7 +889,8 @@ S("st.6.3.4.1-1", "6.3.4.1", "126 CORAL are staged for each MATCH as follows (re
 S("st.6.3.4.1-a-1", "6.3.4.1", "1 CORAL is staged on each CORAL MARK (6 total, CORAL are staged such that each CORAL covers the opposite ends of each CORAL MARK),",
   "IS", "supply.coral-on-marks", "staged", item="A", measure="COUNT", number=num("3", "3", "items"), rows=ids(CORAL_ON_MARK))
 S("st.6.3.4.1-b-1", "6.3.4.1", "1 CORAL may be preloaded in each ROBOT by the ROBOT’S DRIVE TEAM, such that the CORAL is fully supported by the ROBOT (up to 6 total, a CORAL not pre-loaded in a ROBOT is staged with CORAL in the corresponding ALLIANCE AREA), and",
-  "MAY", "supply.coral-preload", "preload", item="B", measure="COUNT", number=num("0", "1", "items"), rows=ids(CORAL_PRELOAD))
+  "MAY", "supply.coral-preload", "preload", item="B", measure="COUNT", number=num("0", "1", "items"),
+  object=["route.coral-through-coral-station-human-player", "route.coral-through-coral-station-driver"], rows=ids(CORAL_PRELOAD))
 S("st.6.3.4.1-c-1", "6.3.4.1", "remaining CORAL are split evenly behind each CORAL STATION (57 to 60 per ALLIANCE, depending on how many are preloaded in ROBOTS).",
   "IS", "supply.coral-behind-coral-stations", "staged", item="C", measure="COUNT", number=num("57", "60", "items"),
   rows=ids(CORAL_BEHIND_CS))
@@ -800,7 +959,7 @@ S("st.6.5-1", "6.5", "ALLIANCES are rewarded for accomplishing various actions t
 # -- 6.5.1 pieces
 BRANCH_SPACE = {lv: Zone(id=f"zone.branch-l{lv}-space", label=f"space of an L{lv} BRANCH", sources=(S651,),
                          form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(12), top=NS, tape=NA,
-                         part_of=(BRANCH[lv],)) for lv in (2, 3, 4)}
+                         part_of=(BRANCH[lv],), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
 # READING: 6.5.1 "the BRANCH is inside the volume of the CORAL": the CORAL partly in the BRANCH's own space
 # (`patterns inside`: an element inside a piece).
 CORAL_ON_BRANCH = {lv: state(f"ach.coral-scored-l{lv}", f"CORAL scored on an L{lv} BRANCH", (S651,), Actor.PIECE,
@@ -823,9 +982,10 @@ CORAL_SCORED = {1: CORAL_L1, **CORAL_ON_BRANCH}
 BRANCH_HOLDING = {lv: state(f"ach.branch-l{lv}-holding-coral", f"L{lv} BRANCH holding a scored CORAL", (S651,),
                             Actor.ELEMENT, involves=(BRANCH[lv], CORAL_ON_BRANCH[lv])) for lv in (2, 3, 4)}
 SCORED = {1: state("ach.alliance-coral-l1", "CORAL scored in the trough (L1)", (S651, T62), Actor.ALLIANCE,
-                   involves=(CORAL_L1, own(TROUGH)))}
+                   involves=(CORAL_L1, own(TROUGH)), term="CORAL scored in trough (L1)")}
 for _lv in (2, 3, 4):
     SCORED[_lv] = state(f"ach.alliance-coral-l{_lv}", f"CORAL scored on L{_lv} BRANCH", (S651, T62), Actor.ALLIANCE,
+                        term=f"CORAL scored on L{_lv} BRANCH",
                         conditions=(Measured(subject=BRANCH_HOLDING[_lv], measure=Measure.COUNT, basis=Basis.MEASURED,
                                              per=(Per.EACH_ALLIANCE, BRANCH[_lv]), least=Count(1), most=UNB,
                                              edges=Edges.ALLOWED),))
@@ -836,9 +996,10 @@ ALGAE_IN_NET = state("ach.algae-scored-in-net", "ALGAE scored in a NET", (S651,)
                                  AnyOf(cases=(touch(A, ALGAE, (own(NET),)), touch(A, ALGAE, (ALGAE_TOUCHING_NET,)))),
                                  touch(A, ALGAE, (own(ROBOT),), touching=False)))
 NET_SCORED = state("ach.alliance-algae-net", "ALGAE scored in NET", (S651, T62), Actor.ALLIANCE,
-                   involves=(ALGAE_IN_NET, own(NET)))
+                   involves=(ALGAE_IN_NET, own(NET)), term="scored in NET")
 IN_PROCESSOR = state("ach.algae-in-processor", "ALGAE scored in PROCESSOR", (S651, T62), Actor.ALLIANCE,
-                     involves=(ALGAE, own(PROCESSOR)), judged=Judge.FIELD_SYSTEM, nature=Nature.EVENT)
+                     involves=(ALGAE, own(PROCESSOR)), judged=Judge.FIELD_SYSTEM, nature=Nature.EVENT,
+                     term="scored in PROCESSOR")
 S("st.6.5.1-1", "6.5.1", "A CORAL is scored in the trough (L1) of the REEF if it is not in contact with a ROBOT on that ALLIANCE, not scored on any other level of the REEF, and",
   "IS", "ach.coral-scored-l1", "scored in the trough", object=["thing.robot:OWN", "ach.coral-scored-l2", "ach.coral-scored-l3", "ach.coral-scored-l4"],
   conditions=[("CONTACT", "not in contact with a ROBOT on that ALLIANCE"), ("STATE", "not scored on any other level of the REEF"),
@@ -855,8 +1016,9 @@ S("st.6.5.1-2", "6.5.1", "A CORAL is scored on L2-L4 BRANCH if the BRANCH is ins
   conditions=[("PLACE", "the BRANCH is inside the volume of the CORAL"), ("CONTACT", "not in contact with a ROBOT on that ALLIANCE or an ALGAE")],
   holds="WHILE", rows=ids(*BRANCH_SPACE.values(), *CORAL_ON_BRANCH.values()))
 S("st.6.5.1-3", "6.5.1", "Only 1 CORAL can be scored per BRANCH.", "IS", "ach.alliance-coral-l2", "one per BRANCH",
-  measure="COUNT", number=num("1", None, "items"), object=["thing.branch-l2"], conditions=[("AMOUNT", "per BRANCH")],
-  rows=ids(*BRANCH_HOLDING.values(), SCORED[2], SCORED[3], SCORED[4]))
+  measure="COUNT", number=num("1", None, "items"), object=["thing.branch"], conditions=[("AMOUNT", "per BRANCH")],
+  rows=[*ids(*BRANCH_HOLDING.values(), SCORED[2], SCORED[3], SCORED[4]), "cap.coral-l2-each-branch",
+        "cap.coral-l3-each-branch", "cap.coral-l4-each-branch"])
 S("st.6.5.1-4", "6.5.1", "An ALGAE is scored in a PROCESSOR once it has passed through the opening of the PROCESSOR and by the sensor array.",
   "IS", "ach.algae-in-processor", "scored", object=["thing.processor:OWN", "thing.processor-opening:OWN"], rows=ids(IN_PROCESSOR))
 S("st.6.5.1-5", "6.5.1", "An ALGAE is scored in a NET if it is above the NET and within the perimeter of the NET, contacting the NET or ALGAE contacting the NET, and not in contact with a ROBOT on that ALLIANCE.",
@@ -874,14 +1036,19 @@ S("st.6.5.1-8", "6.5.1", "Figure 6-5 includes examples of CORAL on the REEF at t
 
 # -- 6.5.2 robots
 LEAVE = state("ach.leave", "LEAVE", (S652, T62), Actor.ROBOT,
-              conditions=(inzone(A, BUMPERS, ZoneTest.NOT_IN, own(START_LINE)),))
+              conditions=(inzone(A, BUMPERS, ZoneTest.NOT_IN, own(START_LINE)),), term="LEAVE")
+# READING (amended, WP4): the manual names the settings only in ordinary words ("shallow CAGE", "deep CAGE"): term
+# not stated.
 CAGE_SHALLOW, CAGE_DEEP = (state(f"ach.cage-{n}", f"CAGE set {n}", (S635, S541), Actor.ELEMENT, involves=(CAGE,),
-                                 decided_at=Instant(0)) for n in ("shallow", "deep"))
+                                 decided_at=Instant(0), term=Blank.NOT_STATED) for n in ("shallow", "deep"))
 CAGE_DIMS = (dim("dim.cage-shallow-bottom", "bottom of a shallow CAGE", (S541,), CAGE_SHALLOW, Measure.BOTTOM_ABOVE,
                  nominal=ft(2, Fraction(49, 8)), reference=Datum.FIELD_CARPET),
              dim("dim.cage-deep-bottom", "bottom of a deep CAGE", (S541,), CAGE_DEEP, Measure.BOTTOM_ABOVE,
                  nominal=inch(Fraction(25, 8)), reference=Datum.FIELD_CARPET),
-             dim("dim.deep-cage-chain-links", "deep CAGE chain links", (S541,), CHAIN, Measure.COUNT, nominal=Count(19)))
+             # READING (amended, WP4): 5.4.1 "Deep CAGES are suspended using chain that is 19 links": COUNT 19 of the
+             # links of each chain, not 19 chains.
+             dim("dim.deep-cage-chain-links", "deep CAGE chain links", (S541,), CHAIN_LINK, Measure.COUNT,
+                 nominal=Count(19)))
 S("st.5.4.1-2", "5.4.1", "CAGES are suspended from the truss structure in specific locations as shown in Figure 5-9 and hang at shallow or deep positions according to the corresponding team’s selection (see section 6.3.5 CAGES for details) such that the bottom of the cage is 2 ft. 6-1/8 in. (~77 cm) and 3-1/8 in. (~79 mm) from the carpet respectively. Deep CAGES are suspended using chain that is 19 links of ¼-in. Grade 43 zinc plated chain.",
   "IS", "ach.cage-shallow", "bottom above the carpet", measure="BOTTOM_ABOVE", number=num("30 1/8", "30 1/8", "in"),
   rows=ids(CAGE_BOTTOM, CHAIN, CHAIN_LINK, *CAGE_DIMS))
@@ -898,7 +1065,9 @@ TOUCHING_CAGE = state("ach.robot-touching-own-cage", "ROBOT contacting a CAGE of
 G428_VICTIM = state("ach.g428-contacted-on-cage", "partner contacted by an opponent in violation of G428",
                     (S652, R("G428")), Actor.ROBOT, ever_in=(LAST20,), conditions=(
                         touch(A, ROBOT, (own(CAGE),)), touch(A, ROBOT, (opp(ROBOT),), via=(CORAL, ALGAE))))
-ON_CAGE = state("ach.on-cage", "qualified for CAGE points", (S652,), Actor.ROBOT, conditions=(
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# 6.5.2 states its criteria in ordinary words; CAGE is the structure's term.
+ON_CAGE = state("ach.on-cage", "qualified for CAGE points", (S652,), Actor.ROBOT, term=Blank.NOT_STATED, conditions=(
     Measured(subject=TOUCHING_CAGE, measure=Measure.COUNT, basis=Basis.MEASURED, per=(Per.EACH_ROBOT,), least=Count(1),
              most=Count(1), edges=Edges.ALLOWED),
     touch(A, ROBOT, (anyc(ANCHOR),), touching=False),
@@ -906,10 +1075,11 @@ ON_CAGE = state("ach.on-cage", "qualified for CAGE points", (S652,), Actor.ROBOT
     touch(A, ROBOT, (), excludes=(own(CAGE), CORAL, ALGAE, ThisState(side=Side.ANY), own(G428_VICTIM), opp(ROBOT)),
           touching=False)))
 ON_SHALLOW, ON_DEEP = (state(f"ach.on-{n}-cage", f"off-the-ground via {n} CAGE", (S652, T62), Actor.ROBOT,
+                             term=f"off-the-ground via {n} CAGE",
                              conditions=(ins(ON_CAGE), touch(A, ROBOT, (own(st),))))
                        for n, st in (("shallow", CAGE_SHALLOW), ("deep", CAGE_DEEP)))
 PARK = state("ach.park", "PARK in the BARGE ZONE", (S652, T62), Actor.ROBOT, conditions=(
-    inzone(A, BUMPERS, ZoneTest.PARTLY_IN, own(BARGE_ZONE)), ins(ON_CAGE, False)))
+    inzone(A, BUMPERS, ZoneTest.PARTLY_IN, own(BARGE_ZONE)), ins(ON_CAGE, False)), term="PARK")
 S("st.6.5.2-1", "6.5.2", "To qualify for LEAVE points, a ROBOT must move such that its BUMPERS no longer overlap its ROBOT STARTING LINE at the end of AUTO.",
   "IS", "ach.leave", "leave", object=["zone.robot-starting-line:OWN", "thing.bumpers"],
   conditions=[("PLACE", "its BUMPERS no longer overlap its ROBOT STARTING LINE"), ("TIME", "at the end of AUTO")],
@@ -933,76 +1103,114 @@ for _it, _q, _obj, _rows in (("A", "SCORING ELEMENTS,", ["piece.coral", "piece.a
       holds="EVER_IN" if _it == "C" else "WHILE", rows=_rows)
 
 # -- awards (Table 6-2), thresholds, coopertition
+# READING (amended): term: each award carries its row's own cell of Table 6-2 (the CORAL, ALGAE and BARGE cells span
+# several rows, so the second cell; "Coopertition Bonus" and the RPs are cut at their dash). credit_event: CORAL on a
+# BRANCH or in the trough and ALGAE in the NET are states kept until the check ("If a CORAL scored in AUTO gets
+# removed ... the AUTO points are removed", 6.5.1): REACHED; ALGAE in the PROCESSOR "once it has passed through the
+# opening of the PROCESSOR and by the sensor array": SENSED; LEAVE "at the end of AUTO", PARK "at the end of the
+# MATCH" and CAGE points (6.5 C) are found at their check: CHECKED.
+_CORAL_TERM = {1: "CORAL scored in trough (L1)", 2: "CORAL scored on L2 BRANCH", 3: "CORAL scored on L3 BRANCH",
+               4: "CORAL scored on L4 BRANCH"}
 AWARDS = {}
 for _lv, (_a, _t) in {1: (3, 2), 2: (4, 3), 3: (6, 4), 4: (7, 5)}.items():
     AWARDS[f"coral-l{_lv}-auto"] = Award(id=f"award.coral-l{_lv}-auto", label=f"CORAL L{_lv}, AUTO", sources=(T62, S65, S651),
                                          achievement=SCORED[_lv], value=Points(_a), during=(AUTO,), assessed=AUTO_HOLD,
-                                         levels=BOTH)
+                                         levels=BOTH, term=_CORAL_TERM[_lv], credit_event=CreditEvent.REACHED)
     AWARDS[f"coral-l{_lv}-teleop"] = Award(id=f"award.coral-l{_lv}-teleop", label=f"CORAL L{_lv}, TELEOP",
                                            sources=(T62, S65, S651), achievement=SCORED[_lv], value=Points(_t),
-                                           during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                                           during=(TELEOP,), assessed=END_HOLD, levels=BOTH, term=_CORAL_TERM[_lv],
+                                           credit_event=CreditEvent.REACHED)
+# READING (amended): 6.5.1 "Only 1 CORAL can be scored per BRANCH": each level's CORAL points (AUTO and TELEOP) pay at
+# most 1 in each copy of that level's BRANCH (12 per ALLIANCE's REEF), for each alliance; a log names the BRANCH.
+BRANCH_CAPS = [Cap(id=f"cap.coral-l{_lv}-each-branch", label=f"Only 1 CORAL can be scored per BRANCH, L{_lv}",
+                   sources=(S651,), over=(AWARDS[f"coral-l{_lv}-auto"], AWARDS[f"coral-l{_lv}-teleop"]),
+                   per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=BRANCH[_lv]) for _lv in (2, 3, 4)]
 AWARDS["leave"] = Award(id="award.leave", label="LEAVE", sources=(T62, S652), achievement=LEAVE, value=Points(3),
-                        during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=NA), levels=BOTH)
+                        during=(AUTO,), assessed=CheckedAt(at=Instant(15), reached_by=NA), levels=BOTH,
+                           term="LEAVE", credit_event=CreditEvent.CHECKED)
 AWARDS["processor-auto"] = Award(id="award.processor-auto", label="ALGAE in PROCESSOR, AUTO", sources=(T62, S65),
                                  achievement=IN_PROCESSOR, value=Points(6), during=(AUTO,),
-                                 assessed=CountedUntil(until=Instant(18)), levels=BOTH)
+                                 assessed=CountedUntil(until=Instant(18)), levels=BOTH,
+                                    term="scored in PROCESSOR", credit_event=CreditEvent.SENSED)
 AWARDS["processor-teleop"] = Award(id="award.processor-teleop", label="ALGAE in PROCESSOR, TELEOP", sources=(T62, S65),
                                    achievement=IN_PROCESSOR, value=Points(6), during=(TELEOP,),
-                                   assessed=CountedUntil(until=Instant(156)), levels=BOTH)
+                                   assessed=CountedUntil(until=Instant(156)), levels=BOTH,
+                                      term="scored in PROCESSOR", credit_event=CreditEvent.SENSED)
 AWARDS["net-auto"] = Award(id="award.net-auto", label="ALGAE in NET, AUTO", sources=(T62, S65), achievement=NET_SCORED,
-                           value=Points(4), during=(AUTO,), assessed=AUTO_HOLD, levels=BOTH)
+                           value=Points(4), during=(AUTO,), assessed=AUTO_HOLD, levels=BOTH,
+                              term="scored in NET", credit_event=CreditEvent.REACHED)
 AWARDS["net-teleop"] = Award(id="award.net-teleop", label="ALGAE in NET, TELEOP", sources=(T62, S65),
-                             achievement=NET_SCORED, value=Points(4), during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                             achievement=NET_SCORED, value=Points(4), during=(TELEOP,), assessed=END_HOLD, levels=BOTH,
+                                term="scored in NET", credit_event=CreditEvent.REACHED)
 AWARDS["park"] = Award(id="award.park", label="PARK in the BARGE ZONE", sources=(T62, S652), achievement=PARK,
-                       value=Points(2), during=(TELEOP,), assessed=CheckedAt(at=Instant(153), reached_by=NA), levels=BOTH)
+                       value=Points(2), during=(TELEOP,), assessed=CheckedAt(at=Instant(153), reached_by=NA), levels=BOTH,
+                          term="PARK in the BARGE ZONE", credit_event=CreditEvent.CHECKED)
 AWARDS["shallow"] = Award(id="award.shallow-cage", label="off-the-ground via shallow CAGE", sources=(T62, S65),
-                          achievement=ON_SHALLOW, value=Points(6), during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                          achievement=ON_SHALLOW, value=Points(6), during=(TELEOP,), assessed=END_HOLD, levels=BOTH,
+                             term="off-the-ground via shallow CAGE", credit_event=CreditEvent.CHECKED)
 AWARDS["deep"] = Award(id="award.deep-cage", label="off-the-ground via deep CAGE", sources=(T62, S65),
-                       achievement=ON_DEEP, value=Points(12), during=(TELEOP,), assessed=END_HOLD, levels=BOTH)
+                       achievement=ON_DEEP, value=Points(12), during=(TELEOP,), assessed=END_HOLD, levels=BOTH,
+                          term="off-the-ground via deep CAGE", credit_event=CreditEvent.CHECKED)
 # READING: Table 6-2 a CORAL in the NET of AUTO points is held at the end (6.5: "assessed and updated throughout");
 # the AUTO credit needs the state by 18 s (reached_by), the check waits for 156 s because play can undo it.
 COOP = Achievement(id="ach.coopertition", label="Coopertition Bonus", sources=(T62, S653), actor=Actor.ALLIANCE,
-                   test=CountAtLeast(counts=(IN_PROCESSOR,), at_least=Count(2), whose=Whose.EACH_ALLIANCE))
+                   test=CountAtLeast(counts=(IN_PROCESSOR,), at_least=Count(2), whose=Whose.EACH_ALLIANCE),
+                      term="Coopertition Bonus")
 COOP_AWARD = Award(id="award.coopertition", label="Coopertition Point", sources=(T62, S653), achievement=COOP,
-                   value=OtherCredit(1), during=(), assessed=END_HOLD, levels=QUAL)
-BYPASSED = state("ach.bypassed", "BYPASSED", (gloss("BYPASSED"), T62), Actor.ROBOT, decided_at=Instant(0))
+                   value=OtherCredit(1), during=(), assessed=END_HOLD, levels=QUAL,
+                      term="Coopertition Bonus", credit_event=Blank.NOT_APPLICABLE)
+# READING (amended, WP4): term: the glossary prints BYPASSED as a defined term: "BYPASSED: a state applied to any
+# ROBOT which is unable or ineligible to participate in that MATCH, as determined by the FTA, LRI, or Head REFEREE".
+BYPASSED = state("ach.bypassed", "BYPASSED", (gloss("BYPASSED"), T62), Actor.ROBOT, decided_at=Instant(0),
+                 term="BYPASSED")
+# READING (amended, WP4): term not stated: Table 6-2 prints only the whole condition, "AUTO RP - all non-BYPASSED
+# ROBOTS LEAVE and at least 1 CORAL scored in AUTO"; a robot that LEAVES and is not BYPASSED has no name of its own.
 LEFT_PLAYING = state("ach.leave-not-bypassed", "LEAVE and not BYPASSED", (T62,), Actor.ROBOT,
-                     conditions=(ins(LEAVE), ins(BYPASSED, False)))
+                     conditions=(ins(LEAVE), ins(BYPASSED, False)), term=Blank.NOT_STATED)
 ALL_LEFT = Achievement(id="ach.all-playing-robots-leave", label="all non-BYPASSED ROBOTS LEAVE", sources=(T62,),
                        actor=Actor.ALLIANCE, test=CountAtLeast(counts=(LEFT_PLAYING, BYPASSED), at_least=Count(3),
-                                                              whose=Whose.OWN))
+                                                              whose=Whose.OWN), term=Blank.NOT_STATED)
+# READING (amended, WP4): term not stated: "at least 1 CORAL scored in AUTO" (Table 6-2) and "If a CORAL scored in
+# AUTO gets removed" (6.5.1) use ordinary words; the manual defines no term for a CORAL scored in AUTO.
 CORAL_IN_AUTO = state("ach.coral-scored-in-auto", "CORAL scored in AUTO", (T62, S651), Actor.ALLIANCE,
-                      decided_at=Instant(18), conditions=(AnyOf(cases=tuple(ins(SCORED[lv]) for lv in (1, 2, 3, 4))),))
+                      decided_at=Instant(18), conditions=(AnyOf(cases=tuple(ins(SCORED[lv]) for lv in (1, 2, 3, 4))),),
+                      term=Blank.NOT_STATED)
 AUTO_CORAL_1 = Achievement(id="ach.auto-coral-1", label="at least 1 CORAL scored in AUTO", sources=(T62,),
                            actor=Actor.ALLIANCE, test=CountAtLeast(counts=(CORAL_IN_AUTO,), at_least=Count(1),
-                                                                  whose=Whose.OWN))
+                                                                  whose=Whose.OWN), term=Blank.NOT_STATED)
 AUTO_RP = Achievement(id="ach.auto-rp", label="AUTO RP", sources=(T62,), actor=Actor.ALLIANCE,
-                      test=CountAtLeast(counts=(ALL_LEFT, AUTO_CORAL_1), at_least=Count(2), whose=Whose.OWN))
+                      test=CountAtLeast(counts=(ALL_LEFT, AUTO_CORAL_1), at_least=Count(2), whose=Whose.OWN),
+                         term="AUTO RP")
 LEVEL_7 = Achievement(id="ach.coral-level-7", label="7 CORAL scored on a level", sources=(T62,), actor=Actor.ALLIANCE,
                       test=CountAtLeast(counts=tuple(SCORED[lv] for lv in (1, 2, 3, 4)), at_least=Count(7),
                                         whose=Whose.OWN, each=True, instead=(
-                                            OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)))
+                                            OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)),
+                         term=Blank.NOT_STATED)
 CORAL_RP = Achievement(id="ach.coral-rp", label="CORAL RP", sources=(T62, S653), actor=Actor.ALLIANCE,
                        test=CountAtLeast(counts=(LEVEL_7,), at_least=Count(4), whose=Whose.OWN, instead=(
                            OtherThreshold(at_least=Count(3), if_reached=(COOP,), events=()),
                            OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),
-                           OtherThreshold(at_least=NS, if_reached=(COOP,), events=CHAMPS))))
+                           OtherThreshold(at_least=NS, if_reached=(COOP,), events=CHAMPS))), term="CORAL RP")
 BARGE_RP = Achievement(id="ach.barge-rp", label="BARGE RP", sources=(T62,), actor=Actor.ALLIANCE,
                        test=PointsAtLeast(sums=(AWARDS["park"], AWARDS["shallow"], AWARDS["deep"]), at_least=Points(16),
-                                          instead=(OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)))
-WIN = Achievement(id="ach.win", label="Win", sources=(T62,), actor=Actor.ALLIANCE, test=Result.WIN)
-TIE = Achievement(id="ach.tie", label="Tie", sources=(T62,), actor=Actor.ALLIANCE, test=Result.TIE)
+                                          instead=(OtherThreshold(at_least=NS, if_reached=(), events=CHAMPS),)),
+                          term="BARGE RP")
+WIN = Achievement(id="ach.win", label="Win", sources=(T62,), actor=Actor.ALLIANCE, test=Result.WIN, term="Win")
+TIE = Achievement(id="ach.tie", label="Tie", sources=(T62,), actor=Actor.ALLIANCE, test=Result.TIE, term="Tie")
 RP_AWARDS = {
     "auto-rp": Award(id="award.auto-rp", label="AUTO RP", sources=(T62,), achievement=AUTO_RP, value=RankingPoints(1),
-                     during=(), assessed=CheckedAt(at=Instant(18), reached_by=NA), levels=QUAL),
+                     during=(), assessed=CheckedAt(at=Instant(18), reached_by=NA), levels=QUAL,
+                        term="AUTO RP", credit_event=Blank.NOT_APPLICABLE),
     "coral-rp": Award(id="award.coral-rp", label="CORAL RP", sources=(T62,), achievement=CORAL_RP,
-                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL),
+                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL,
+                         term="CORAL RP", credit_event=Blank.NOT_APPLICABLE),
     "barge-rp": Award(id="award.barge-rp", label="BARGE RP", sources=(T62,), achievement=BARGE_RP,
-                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL),
+                      value=RankingPoints(1), during=(), assessed=END_HOLD, levels=QUAL,
+                         term="BARGE RP", credit_event=Blank.NOT_APPLICABLE),
     "win": Award(id="award.win", label="Win", sources=(T62,), achievement=WIN, value=RankingPoints(3), during=(),
-                 assessed=END_HOLD, levels=QUAL),
+                 assessed=END_HOLD, levels=QUAL, term="Win", credit_event=Blank.NOT_APPLICABLE),
     "tie": Award(id="award.tie", label="Tie", sources=(T62,), achievement=TIE, value=RankingPoints(1), during=(),
-                 assessed=END_HOLD, levels=QUAL)}
+                 assessed=END_HOLD, levels=QUAL, term="Tie", credit_event=Blank.NOT_APPLICABLE)}
 _t62rows = T62T["rows"]
 _t62map = {
     "LEAVE": ("EARNS", "ach.leave", num("3", "3", "match points"), ids(AWARDS["leave"])),
@@ -1066,8 +1274,35 @@ WARN_THEN_YELLOW = (tier(give(VERBAL, whom=Whom.VIOLATING_ALLIANCE)),
                     tier(give(YELLOW, whom=Whom.VIOLATING_ALLIANCE), if_any=(Trigger.LATER_OFFENSE,)))
 # READING: "VERBAL WARNING. YELLOW CARD if subsequent violations during the event": the card named alone replaces
 # the warning (a cost of the same kind, a warning); subsequent at the event = LATER_OFFENSE (`patterns subsequent`).
-ARENA = thing("thing.arena", "ARENA elements", (S5, R("G103")), ThingKind.GROUPING, Belonging.SHARED, NA, (),
-              members=(FIELD, ALLIANCE_WALL, CORAL_STATION, PROC_AREA, ALLIANCE_AREA))
+S631 = section("6.3.1", 43, "DRIVE TEAMS prepare for a MATCH by staging in the appropriate areas, according to their role on the DRIVE TEAM, and by identifying themselves accordingly. ... 1 HUMAN PLAYER must be staged in their PROCESSOR AREA, ... any number of HUMAN PLAYERS are staged in their CORAL STATION AREAS, ... HUMAN PLAYERS not included in C or D, DRIVERS, and COACHES are in their ALLIANCE AREA and behind the HUMAN STARTING LINE, ... TECHNICIANS are in the event-designated area near the FIELD,")
+TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN area near the FIELD", sources=(S631, R("G401")),
+                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=NS, tape=NS, part_of=(),
+                    term=Blank.NOT_STATED)
+# READING (amended, B4; was WP4/B1's FIELD, ALLIANCE WALL, CORAL STATION, PROCESSOR AREA, ALLIANCE AREA and the
+# TECHNICIAN area): the ARENA's members are exactly 5's list, "The ARENA includes all elements of the game
+# infrastructure that are required to play REEFSCAPE presented by Haas: the FIELD, SCORING ELEMENTS, queue area, team
+# media area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping."
+# (5, l.621, p. 19; the glossary's ARENA says the same, l.5209, p. 159). The queue area, the team media area and the
+# equipment are named only in that list (lower case, no definition): NOT_STATED. The TECHNICIAN area is the event-
+# designated one of 6.3.1 (written above). (Blind row verdict 2025-R19.)
+# READING (amended, C1; B4 read it unordered): ordered by 5 (ordered_by): that line lists the ARENA's members
+# themselves, one after another, so a reader of the manual alone can number them; unordered, its four unnamed members
+# (the queue area, the team media area, the TECHNICIAN area, the equipment) would read the same in the answers. Every
+# other ARENA element is part of one of them (the PROCESSOR, CORAL STATIONS and ALLIANCE WALLS of the FIELD).
+G_ARENA = gloss("ARENA")
+QUEUE_AREA = Zone(id="zone.queue-area", label="queue area", sources=(S5, G_ARENA), form=ZoneForm.VOLUME,
+                  belongs=Belonging.SHARED, copies=NS, top=NS, tape=NS, part_of=(), term=Blank.NOT_STATED)
+MEDIA_AREA = Zone(id="zone.team-media-area", label="team media area", sources=(S5, G_ARENA), form=ZoneForm.VOLUME,
+                  belongs=Belonging.SHARED, copies=NS, top=NS, tape=NS, part_of=(), term=Blank.NOT_STATED)
+CONTROL_EQUIP = thing("thing.arena-control-equipment", "equipment needed for FIELD control, ROBOT control and scorekeeping",
+                      (S5, G_ARENA), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, NS, (), term=Blank.NOT_STATED)
+ARENA = thing("thing.arena", "ARENA", (S5, G_ARENA, R("G103")), ThingKind.GROUPING, Belonging.SHARED, NA, (),
+              members=(FIELD, SCORING_ELEMENT, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP), term="ARENA",
+              ordered_by=(S5,))
+S("st.5-3", "5", "The ARENA includes all elements of the game infrastructure that are required to play REEFSCAPE ... the FIELD, SCORING ELEMENTS, queue area, team media area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping.",
+  "IS", "thing.arena", "includes", rows=ids(ARENA, QUEUE_AREA, MEDIA_AREA, CONTROL_EQUIP))
+S("st.gloss-arena", "Glossary ARENA", GLOSS["ARENA"]["quote"], "IS", "thing.arena", "includes",
+  rows=ids(ARENA, QUEUE_AREA, MEDIA_AREA, CONTROL_EQUIP))
 ARENA_DEFORMED = state("ach.arena-element-deformed", "ARENA element that does not return to its original shape",
                        (R("G103"),), Actor.ELEMENT, involves=(ARENA,), nature=Nature.EVENT)
 ARENA_DAMAGED = state("ach.arena-element-damaged", "ARENA element damaged", (R("G103"),), Actor.ELEMENT,
@@ -1265,15 +1500,16 @@ _g303c = ("STATED", "Violation: If fix is a quick remedy, the MATCH won’t star
 ROBOT_HAZARD = state("ach.robot-hazard", "ROBOT posing a hazard to humans, FIELD elements, or other ROBOTS", (R("G303"),),
                      Actor.ROBOT)
 STARTING_CONFIG = state("ach.starting-configuration", "in its STARTING CONFIGURATION", (R("G303"), gloss("STARTING CONFIGURATION")),
-                        Actor.ROBOT, decided_at=Instant(0))
+                        Actor.ROBOT, decided_at=Instant(0), term="STARTING CONFIGURATION")
 TEAM_ITEM = thing("thing.team-item", "team-provided item", (R("G303"),), ThingKind.TEAM_EQUIPMENT,
                   Belonging.EACH_TEAM)
 TEAM_ITEM_ON_FIELD = state("ach.team-item-on-field", "team-provided item left on the FIELD", (R("G303"),), Actor.PART,
                            involves=(TEAM_ITEM,), conditions=(inzone(A, TEAM_ITEM, ZoneTest.NOT_ENTIRELY_IN, OUTSIDE),))
 CORAL_HELD = state("ach.coral-fully-supported", "CORAL fully and solely supported by that ROBOT", (R("G303"), S6341),
-                   Actor.PIECE, involves=(CORAL,), conditions=(touch(A, CORAL, (ROBOT,), support=Support.ALL),))
+                   Actor.PIECE, involves=(CORAL,), conditions=(touch(A, CORAL, (ROBOT,), support=Support.ALL),),
+                   term=Blank.NOT_STATED)
 ROBOT_LESS_BUMPERS = part("thing.robot-less-bumpers", "ROBOT, BUMPERS excluded", (R("R101"),), (ROBOT,),
-                          Count(1), leaves_out=(BUMPERS,))
+                          Count(1), leaves_out=(BUMPERS,), term=Blank.NOT_STATED)
 G303 = {
     "a": req("req.g303-a", "MATCH start: no hazard to humans, FIELD elements, or other ROBOTS", (R("G303"),), ROBOT,
              Must.MUST_NOT, demands=(ins(ROBOT_HAZARD),), when=(Stage.MATCH_START,), cost=G303_COST),
@@ -1292,21 +1528,17 @@ G303 = {
     "f-suspended": req("req.g303-f-suspended", "MATCH start: suspended from a FIELD element", (R("G303"),), ROBOT,
                        Must.MUST_NOT, demands=(touch(A, ROBOT, (FIELD,), support=Support.HANGING),),
                        when=(Stage.MATCH_START,), cost=G303_COST),
-    "g-perimeter": limit("limit.g303-g-perimeter", "MATCH start: ROBOT PERIMETER at most 120 in.", (R("G303"), R("R104")),
-                         PERIMETER, Measure.PERIMETER, most=inch(120), when=(Stage.MATCH_START,), judged=Judge.OFFICIALS,
-                         conditions=(ins(STARTING_CONFIG),), cost=G303_COST),
-    "g-height": limit("limit.g303-g-height", "MATCH start: at most 3 ft. 6 in. tall", (R("G303"), R("R104")), ROBOT,
-                      Measure.HEIGHT, most=ft(3, 6), when=(Stage.MATCH_START,), judged=Judge.OFFICIALS,
-                      conditions=(ins(STARTING_CONFIG),), cost=G303_COST),
     "h": limit("limit.g303-h", "MATCH start: fully and solely supports at most 1 CORAL", (R("G303"), S6341), CORAL_HELD,
                Measure.COUNT, most=Count(1), per=(Per.EACH_ROBOT,), when=(Stage.MATCH_START,), judged=Judge.OFFICIALS,
                cost=G303_COST),
 }
 # READING: G303-F "attached to, entangled with, or suspended from any FIELD element" are three acts (one row each):
 # attached and entangled are judged acts done through contact with FIELD elements other than the carpet it stands on;
-# suspended is weight borne (HANGING). G303-G points at R102 and R104: R104's two numbers are written again here
-# with G303's time and cost (two rules on one amount with different costs: two rows each); R102's no-overhang
-# Limit is written at R102 and named by this rule's statement with this cost too (see R102).
+# suspended is weight borne (HANGING).
+# READING (amended, C1): G303-G "it’s confined to its STARTING CONFIGURATION (reference R102 and R104)" (7.3, l.1866,
+# p. 64) names the starting configuration of R102 and R104, "the physical configuration in which a ROBOT starts a MATCH"
+# (R102, l.2399): R102's and R104's own Limits are at Stage.MATCH_START and cite G303, as in the other seasons (one
+# form: a starting size is never written at INSPECTION, nor twice); their cost is G303-B's (Pass 8), as every R row's.
 # READING: G303-B ("compliant with all ROBOT rules") is a cost on many rules: a CostOnRules written after the robot
 # rules (Pass 8); G303-C (re-inspection, I104) is inspection procedure: OUT_EVENT.
 S("st.g303-1", "G303", "A ROBOT must meet all following MATCH-start requirements:", "IS", "thing.robot", "MATCH start",
@@ -1332,10 +1564,10 @@ for _k, _w, _d in (("attached", "attached to", "JUDGED"), ("entangled", "entangl
 S("st.g303-g-1", "G303", "G. it’s confined to its STARTING CONFIGURATION (reference R102 and R104), and", "MUST",
   "thing.robot-perimeter", "confined", item="G", measure="PERIMETER", number=num(None, "120", "in"),
   conditions=[("STATE", "its STARTING CONFIGURATION")], consequence=_g303c, when=["MATCH_START"],
-  object=["thing.robot-perimeter"], rows=ids(G303["g-perimeter"], STARTING_CONFIG))
+  object=["thing.robot-perimeter"], rows=["limit.r104-perimeter", "ach.starting-configuration"])
 S("st.g303-g-2", "G303", "G. it’s confined to its STARTING CONFIGURATION (reference R102 and R104), and", "MUST", "thing.robot",
   "confined", item="G", measure="HEIGHT", number=num(None, "3.5", "ft"), conditions=[("STATE", "its STARTING CONFIGURATION")],
-  consequence=_g303c, when=["MATCH_START"], rows=ids(G303["g-height"]))
+  consequence=_g303c, when=["MATCH_START"], rows=["limit.r104-height"])
 S("st.g303-h-1", "G303", "H. it fully and solely supports not more than 1 CORAL (as described in section 6.3.4 SCORING ELEMENTS).",
   "MUST", "ach.coral-fully-supported", "supports", item="H", measure="COUNT", number=num(None, "1", "items"),
   conditions=[("SUPPORT", "fully and solely supports")], consequence=_g303c, when=["MATCH_START"],
@@ -1368,14 +1600,12 @@ S("st.gloss-control", "Glossary CONTROL", GLOSS["CONTROL"]["quote"], "IS", "ach.
 
 # ---------------------------------------------------------------- 7.4.1 AUTO (G401-G405)
 S741 = section("7.4.1", 65, "The AUTO period is the first 15 seconds of the MATCH, and the FMS blocks any DRIVER control, so ROBOTS operate with only their pre-programmed instructions. Rules in this section apply only during the AUTO period.")
-S631 = section("6.3.1", 43, "DRIVE TEAMS prepare for a MATCH by staging in the appropriate areas, according to their role on the DRIVE TEAM, and by identifying themselves accordingly. ... 1 HUMAN PLAYER must be staged in their PROCESSOR AREA, ... any number of HUMAN PLAYERS are staged in their CORAL STATION AREAS, ... HUMAN PLAYERS not included in C or D, DRIVERS, and COACHES are in their ALLIANCE AREA and behind the HUMAN STARTING LINE, ... TECHNICIANS are in the event-designated area near the FIELD,")
 BEHIND_HSL = Zone(id="zone.behind-human-starting-line", label="ALLIANCE AREA behind the HUMAN STARTING LINE", sources=(S631, S52, R("G401")),
                   form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NS,
-                  part_of=(ALLIANCE_AREA,))
+                  part_of=(ALLIANCE_AREA,), term=Blank.NOT_STATED)
 FRONT_HSL = Zone(id="zone.in-front-of-human-starting-line", label="in front of the HUMAN STARTING LINE", sources=(R("G401"),),
-                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NS, part_of=())
-TECH_AREA = Zone(id="zone.technician-area", label="event-designated TECHNICIAN area near the FIELD", sources=(S631, R("G401")),
-                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=NS, tape=NS, part_of=())
+                 form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=UNB, tape=NS, part_of=(),
+                    term=Blank.NOT_STATED)
 STAGED = {
     "behind-hsl": state("ach.staged-behind-human-starting-line", "staged behind the HUMAN STARTING LINE", (S631, R("G401")),
                         Actor.PERSON, decided_at=Instant(0),
@@ -1436,7 +1666,7 @@ S("st.g402-2", "G402", "A HUMAN PLAYER feeding CORAL to a ROBOT is an exception 
 
 SIDE = Zone(id="zone.alliance-side-beyond-barge", label="ALLIANCE's side of the FIELD beyond its BARGE ZONE (containing its REEF)",
             sources=(R("G403"), R("G421")), form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, copies=Count(1),
-            top=UNB, tape=NS, part_of=(FIELD,))
+            top=UNB, tape=NS, part_of=(FIELD,), term=Blank.NOT_STATED)
 G403 = req("req.g403", "in AUTO no contact with an opponent while completely across the BARGE ZONE", (R("G403"), S741), ROBOT,
            Must.MUST_NOT, involves=(), demands=(touch(A, ROBOT, (opp(ROBOT),), via=(CONTROLLED, opp(CONTROLLED))),),
            conditions=(inzone(A, BUMPERS, ZoneTest.ENTIRELY_IN, opp(SIDE)),), when=(AUTO,), judged=Judge.OFFICIALS,
@@ -1458,7 +1688,8 @@ G404 = req("req.g404", "in AUTO a HUMAN PLAYER may not enter ALGAE onto the FIEL
            involves=(ROUTE_HP_ALGAE,), when=(AUTO,), cost=(tier(give(MINOR)),))
 S("st.g404-1", "G404", "In AUTO, a HUMAN PLAYER may not enter ALGAE onto the field.", "MUST_NOT", "thing.human-player",
   "enter ALGAE onto the field", object=["route.human-player-enters-algae"], demand=["JUDGED"],
-  consequence=("STATED", "Violation: MINOR FOUL."), when=["period.auto"], rows=ids(G404, ROUTE_HP_ALGAE))
+  consequence=("STATED", "Violation: MINOR FOUL."), when=["period.auto"],
+  rows=[*ids(G404, ROUTE_HP_ALGAE), "route.algae-from-processor-area"])
 
 G405 = req("req.g405", "in AUTO no contact with an opposing CAGE", (R("G405"), S741), ROBOT, Must.MUST_NOT,
            demands=(touch(A, ROBOT, (opp(CAGE),)),), when=(AUTO,), cost=(tier(give(MAJOR)),))
@@ -1511,11 +1742,12 @@ S("st.g408-4", "G408", "SCORING ELEMENTS are expected to undergo a reasonable am
   "IS", "ach.scoring-element-damaged", "what damage is (judged)", rows=ids(SE_DAMAGED))
 
 CORAL_CONTROLLED = state("ach.coral-controlled", "CORAL the ROBOT CONTROLS", (R("G409"),), Actor.PIECE, involves=(CORAL,),
-                         conditions=(ins(CONTROLLED),))
+                         conditions=(ins(CONTROLLED),), term=Blank.NOT_STATED)
 ALGAE_CONTROLLED = state("ach.algae-controlled", "ALGAE the ROBOT CONTROLS", (R("G409"),), Actor.PIECE, involves=(ALGAE,),
-                         conditions=(ins(CONTROLLED),))
+                         conditions=(ins(CONTROLLED),), term=Blank.NOT_STATED)
 PUSHING_L1 = state("ach.scored-l1-coral-pushed", "scored CORAL on level 1 pushed while attempting to score other CORAL",
-                   (R("G409"),), Actor.PIECE, involves=(CORAL,), conditions=(ins(CORAL_ON_TROUGH), touch(A, CORAL, (ROBOT,))))
+                   (R("G409"),), Actor.PIECE, involves=(CORAL,), conditions=(ins(CORAL_ON_TROUGH), touch(A, CORAL, (ROBOT,))),
+                   term=Blank.NOT_STATED)
 _g409 = (tier(Sanction(penalty=MINOR, times=Times.PER_ITEM_OVER_LIMIT, whom=Whom.VIOLATING_ROBOT)),
          tier(give(YELLOW), if_any=(Trigger.OTHER_STATED,), stated="excessive", combine=Combine.ADD))
 G409 = (limit("limit.g409-coral", "CONTROL more than 1 CORAL", (R("G409"),), CORAL_CONTROLLED, Measure.COUNT, most=Count(1),
@@ -1610,12 +1842,13 @@ S("st.g412-3", "G412", "A CORAL is considered launched if it is shot into the ai
 
 # ---------------------------------------------------------------- 7.4.3 ROBOT (G413-G421)
 GL_BZ = gloss("BUMPER ZONE")
+# READING (amended, WP4): "BUMPER ZONE: a space between 2 ½ in. (~63 mm) and 5 ¾ in. (~146 mm) from the floor": a
+# zone each robot carries reaches 5 ¾ in. above the floor it rests on (top). Its height is written once, as the top:
+# the former TOP_ABOVE Dimension (dim.bumper-zone-top) is gone.
 BUMPER_ZONE = Zone(id="zone.bumper-zone", label="BUMPER ZONE", sources=(GL_BZ, R("R405")), form=ZoneForm.VOLUME,
-                   belongs=Belonging.EACH_ROBOT, copies=Count(1), top=NA, tape=NA, part_of=(ROBOT,))
+                   belongs=Belonging.EACH_ROBOT, copies=Count(1), top=inch(Fraction(23, 4)), tape=NA, part_of=(ROBOT,), term="BUMPER ZONE")
 BZ_DIMS = (dim("dim.bumper-zone-bottom", "BUMPER ZONE bottom", (GL_BZ, R("R405")), BUMPER_ZONE, Measure.BOTTOM_ABOVE,
-               nominal=inch(Fraction(5, 2)), reference=Datum.FLAT_FLOOR),
-           dim("dim.bumper-zone-top", "BUMPER ZONE top", (GL_BZ, R("R405")), BUMPER_ZONE, Measure.TOP_ABOVE,
-               nominal=inch(Fraction(23, 4)), reference=Datum.FLAT_FLOOR))
+               nominal=inch(Fraction(5, 2)), reference=Datum.FLAT_FLOOR),)
 S("st.gloss-bumper-zone", "Glossary BUMPER ZONE", GLOSS["BUMPER ZONE"]["quote"], "IS", "zone.bumper-zone", "is",
   measure="BOTTOM_ABOVE", number=num("2 1/2", "2 1/2", "in"), rows=ids(BUMPER_ZONE, *BZ_DIMS))
 
@@ -1811,7 +2044,7 @@ S("st.g421-1", "G421", "No more than 1 ROBOT may be on the opponent’s side of 
 # ---------------------------------------------------------------- 7.4.4 Opponent Interaction (G422-G428)
 S744 = section("7.4.4", 70, "Note, G422, G423, G424 are mutually exclusive. A single ROBOT to ROBOT interaction which violates more than 1 of these rules results in the most punitive penalty, and only the most punitive penalty, being assessed.")
 OUTSIDE_PARTS = part("thing.parts-outside-perimeter", "COMPONENTS outside the ROBOT PERIMETER, BUMPERS excluded", (R("G422"),),
-                     (ROBOT,), leaves_out=(BUMPERS,))
+                     (ROBOT,), leaves_out=(BUMPERS,), term=Blank.NOT_STATED)
 OUTSIDE_PARTS_DIM = dim("dim.parts-outside-perimeter", "beyond the ROBOT PERIMETER", (R("G422"),), OUTSIDE_PARTS,
                         Measure.EXTENSION, least=Length(0), exact=EXACT, reference=own(PERIMETER))
 G422 = req("req.g422", "initiating contact inside an opponent's ROBOT PERIMETER with a COMPONENT outside its own",
@@ -2056,13 +2289,23 @@ S("st.g432-1", "G432", "A DRIVE TEAM member may not deliberately use a SCORING E
   consequence=("STATED", "Violation: MAJOR FOUL."), when=["period.auto", "period.teleop"], rows=ids(G432))
 S("st.g432-2", "G432", "A. a HUMAN PLAYER uses an ALGAE to disrupt an opponent ROBOT", "IS", "req.g432", "example", rows=ids(G432))
 
+# READING (amended, WP4): 5.6.2 "A 55° sloped tunnel, called the CHUTE, leads to the opening in the CORAL STATION":
+# CORAL passes through the CHUTE, then the opening. 6.3.4.1 "a CORAL not pre-loaded in a ROBOT is staged with CORAL
+# in the corresponding ALLIANCE AREA" and "remaining CORAL are split evenly behind each CORAL STATION": it leaves from
+# the own ALLIANCE AREA.
+# READING (amended, B2): the DRIVER's way is open in TELEOP only. DRIVERS are staged "in their ALLIANCE AREA and behind
+# the HUMAN STARTING LINE" (6.3.1 E, l.1178, p. 43), not in a CORAL STATION AREA, and G401 "In AUTO, each DRIVE TEAM
+# member must remain in their staged areas" (l.1888, p. 65); G402's exception is only "A HUMAN PLAYER feeding CORAL to
+# a ROBOT" (l.1898, p. 65).
 ROUTE_CORAL = tuple(Route(id=f"route.coral-through-coral-station-{k}", label=f"CORAL introduced through the CORAL STATION by a {who.label}",
-                          sources=(R("G433"),), pieces=(CORAL,), from_place=OUTSIDE, to_place=FIELD,
-                          through=(own(CS_OPENING),), moved_by=who, during=PLAY, takes=NS)
-                    for k, who in (("human-player", HP), ("driver", DRIVER)))
+                          sources=(R("G433"), S562, S6341), pieces=(CORAL,), from_place=own(ALLIANCE_AREA), to_place=FIELD,
+                          through=(own(CHUTE), own(CS_OPENING)), moved_by=who, during=during, takes=NS)
+                    for k, who, during in (("human-player", HP, PLAY), ("driver", DRIVER, (TELEOP,))))
+# READING (amended, WP4): G404 "In AUTO, a HUMAN PLAYER may not enter ALGAE onto the field" and G433-B "ALGAE may only
+# be entered onto the FIELD by a HUMAN PLAYER in their PROCESSOR AREA": this way is open in TELEOP only.
 ROUTE_ALGAE_PA = Route(id="route.algae-from-processor-area", label="ALGAE entered by a HUMAN PLAYER in its PROCESSOR AREA",
-                       sources=(R("G433"),), pieces=(ALGAE,), from_place=own(PROC_AREA), to_place=FIELD, through=(),
-                       moved_by=HP, during=PLAY, takes=NS)
+                       sources=(R("G433"), R("G404")), pieces=(ALGAE,), from_place=own(PROC_AREA), to_place=FIELD, through=(),
+                       moved_by=HP, during=(TELEOP,), takes=NS)
 G433 = (req("req.g433-a", "CORAL only through the CORAL STATION by a HUMAN PLAYER or DRIVER", (R("G433"),), DRIVE_TEAM,
             Must.ONLY_THESE, among=(CORAL,), involves=ROUTE_CORAL, when=PLAY, cost=(tier(give(MAJOR)),)),
         req("req.g433-b", "ALGAE only by a HUMAN PLAYER in its PROCESSOR AREA", (R("G433"),), DRIVE_TEAM, Must.ONLY_THESE,
@@ -2083,16 +2326,22 @@ S("st.g434-1", "G434", "COACHES may not touch SCORING ELEMENTS, unless for safet
 
 ALGAE_MOVING = state("ach.algae-being-moved-or-entered", "ALGAE a HUMAN PLAYER is making a good-faith effort to immediately move or enter",
                      (R("G435"),), Actor.PIECE, involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(HP),)),))
+# READING (amended, E1): terms NOT_STATED for G435's four piece states (stored in the PROCESSOR AREA, in a holder, at
+# the end of the exit ramp, stored elsewhere): the answers now name them (limits.piece_counts lists storage limits
+# on anyone), and G435 (p. 73, l.2297) only uses the words inside a numbered rule; no glossary entry or section defines them.
 ALGAE_STORED = state("ach.algae-stored-in-processor-area", "ALGAE stored in the PROCESSOR AREA", (R("G435"),), Actor.PIECE,
                      involves=(ALGAE,), conditions=(inzone(A, ALGAE, ZoneTest.ENTIRELY_IN, own(PROC_AREA)),
-                                                    ins(ALGAE_MOVING, False)))
+                                                    ins(ALGAE_MOVING, False)), term=Blank.NOT_STATED)
 ALGAE_IN_HOLDER = state("ach.algae-in-processor-holder", "ALGAE in a holder on top of the PROCESSOR", (R("G435"),), Actor.PIECE,
-                        involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_HOLDER),), support=Support.SOME),))
+                        involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_HOLDER),), support=Support.SOME),),
+                        term=Blank.NOT_STATED)
 ALGAE_AT_RAMP = state("ach.algae-at-exit-ramp-end", "ALGAE at the end of the PROCESSOR exit ramp", (R("G435"),), Actor.PIECE,
-                      involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_RAMP_END),), support=Support.SOME),))
+                      involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_RAMP_END),), support=Support.SOME),),
+                      term=Blank.NOT_STATED)
 ALGAE_STORED_ELSEWHERE = state("ach.algae-stored-elsewhere", "ALGAE stored in the PROCESSOR AREA elsewhere", (R("G435"),),
                                Actor.PIECE, involves=(ALGAE,),
-                               conditions=(ins(ALGAE_STORED), ins(ALGAE_IN_HOLDER, False), ins(ALGAE_AT_RAMP, False)))
+                               conditions=(ins(ALGAE_STORED), ins(ALGAE_IN_HOLDER, False), ins(ALGAE_AT_RAMP, False)),
+                               term=Blank.NOT_STATED)
 _g435 = (tier(Sanction(penalty=MAJOR, times=Times.PER_ITEM_OVER_LIMIT, whom=Whom.VIOLATING_ALLIANCE)),)
 G435 = (limit("limit.g435", "store more than 4 ALGAE in the PROCESSOR AREA", (R("G435"),), ALGAE_STORED, Measure.COUNT,
               most=Count(4), per=(Per.EACH_ALLIANCE,), when=PLAY, judged=Judge.OFFICIALS, cost=_g435),
@@ -2188,7 +2437,7 @@ S("st.r618-holders", "R618", "Only 1 wire shall be connected to each terminal on
 # ---------------------------------------------------------------- 8.1 General ROBOT Design (R101-R105)
 INSP = (Stage.INSPECTION,)
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets ...)",
-                        (R("R101"), R("R102")), (ROBOT,))
+                        (R("R101"), R("R102")), (ROBOT,), term=Blank.NOT_STATED)
 PROTRUSION_DIM = dim("dim.minor-protrusion", "minor protrusions no greater than 1/4 in.", (R("R101"),), MINOR_PROTRUSION,
                      Measure.EXTENSION, most=inch(Fraction(1, 4)), exact=EXACT, reference=own(PERIMETER))
 PERIM_ARTICULATED = state("ach.perimeter-element-articulated", "ROBOT PERIMETER element that is articulated or not fixed",
@@ -2214,30 +2463,33 @@ S("st.r101-4", "R101", "To determine the ROBOT PERIMETER, wrap a piece of string
   "IS", "thing.robot-perimeter", "how it is found", object=["thing.robot-perimeter"], rows=ids(R101[0]))
 
 ROBOT_CORE = part("thing.robot-less-bumpers-and-protrusions", "ROBOT, BUMPERS and minor protrusions excluded", (R("R102"),),
-                  (ROBOT,), Count(1), leaves_out=(BUMPERS, MINOR_PROTRUSION))
-R102 = limit("limit.r102", "STARTING CONFIGURATION: no overhang beyond the ROBOT PERIMETER", (R("R102"),), ROBOT_CORE,
-             Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),))
-G303_R102 = limit("limit.g303-g-overhang", "MATCH start: no overhang beyond the ROBOT PERIMETER", (R("G303"), R("R102")),
-                  ROBOT_CORE, Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),),
-                  when=(Stage.MATCH_START,), judged=Judge.OFFICIALS, cost=G303_COST)
+                  (ROBOT,), Count(1), leaves_out=(BUMPERS, MINOR_PROTRUSION), term=Blank.NOT_STATED)
+R102 = limit("limit.r102", "STARTING CONFIGURATION: no overhang beyond the ROBOT PERIMETER", (R("R102"), R("G303")),
+             ROBOT_CORE, Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),),
+             when=(Stage.MATCH_START,))
 S("st.r102-1", "R102", "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the ROBOT PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc.",
   "MUST", "thing.robot-less-bumpers-and-protrusions", "extend", measure="EXTENSION", number=num(None, "0", "in"),
   conditions=[("STATE", "In the STARTING CONFIGURATION")], exceptions=[("LEFT_OUT", "its BUMPERS and minor protrusions")],
-  when=["INSPECTION"], rows=ids(R102, ROBOT_CORE))
+  when=["MATCH_START"], rows=ids(R102, ROBOT_CORE))
 S("st.g303-g-3", "G303", "G. it’s confined to its STARTING CONFIGURATION (reference R102 and R104), and", "MUST",
   "thing.robot-less-bumpers-and-protrusions", "confined", item="G", measure="EXTENSION", number=num(None, "0", "in"),
-  conditions=[("STATE", "its STARTING CONFIGURATION")], consequence=_g303c, when=["MATCH_START"], rows=ids(G303_R102))
+  conditions=[("STATE", "its STARTING CONFIGURATION")], consequence=_g303c, when=["MATCH_START"], rows=ids(R102))
 S("st.r102-2", "R102", "If a ROBOT is designed as intended and each side is pushed up against a vertical wall (in STARTING CONFIGURATION and with BUMPERS removed), only the ROBOT PERIMETER (or minor protrusions) will be in contact with the wall. ... If a ROBOT uses interchangeable MECHANISMS per I103, Teams should be prepared to show compliance with this rule and R105 in all configurations.",
   "IS", "limit.r102", "how it is checked (Pass 9 scenario)", rows=ids(R102))
 
-BATTERY = part("thing.robot-battery", "ROBOT battery", (R("R103"), R("R601")), (ROBOT,), Count(1))
-BATTERY_CONNECTOR = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R("R103"),), (BATTERY,))
+# READING (amended): roles: BATTERY (R103 B names the battery's half of the Anderson pair with it: "ROBOT battery and
+# its associated half of the Anderson cable quick connect/disconnect pair"; here a part of the battery, so it plays no
+# BATTERY_CONNECTOR, a role for a half the rules name apart) and LOCATION_TAG (R103 C); no defined term for them.
+BATTERY = part("thing.robot-battery", "ROBOT battery", (R("R103"), R("R601")), (ROBOT,), Count(1),
+               term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+BATTERY_CONNECTOR = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R("R103"),), (BATTERY,),
+                         term=Blank.NOT_STATED)
 BATTERY_LEADS = part("thing.battery-leads", "battery cable, up to 12 in. per leg, with lugs, bolts and insulation", (R("R103"),),
                      (BATTERY,))
 BATTERY_LEADS_DIM = dim("dim.battery-leads-length", "no more than 12 in. of cable per leg", (R("R103"),), BATTERY_LEADS,
                         Measure.LENGTH, most=inch(12), exact=EXACT)
 LOCATION_TAG = part("thing.event-location-tag", "tag used for location detection systems provided by the event", (R("R103"), R("R707")),
-                    (ROBOT,))
+                    (ROBOT,), term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 R103 = limit("limit.r103", "ROBOT weight", (R("R103"),), ROBOT, Measure.MASS, most=Mass(115, "lb"),
              excludes=(BUMPERS, BATTERY, LOCATION_TAG))
 # READING: R103 B "battery and its associated half of the Anderson ... (including no more than 12 in. of cable per
@@ -2256,15 +2508,15 @@ S("st.r103-b-1", "R103", "B. ROBOT battery and its associated half of the Anders
 S("st.r103-c-1", "R103", "C. tags used for location detection systems if provided by the event.", "IS", "thing.event-location-tag",
   "excluded", item="C", rows=ids(LOCATION_TAG))
 
-R104 = (limit("limit.r104-perimeter", "STARTING CONFIGURATION: ROBOT PERIMETER at most 120 in.", (R("R104"),), PERIMETER,
-              Measure.PERIMETER, most=inch(120), conditions=(ins(STARTING_CONFIG),)),
-        limit("limit.r104-height", "STARTING CONFIGURATION: at most 3 ft. 6 in. tall", (R("R104"),), ROBOT, Measure.HEIGHT,
-              most=ft(3, 6), conditions=(ins(STARTING_CONFIG),)))
+R104 = (limit("limit.r104-perimeter", "STARTING CONFIGURATION: ROBOT PERIMETER at most 120 in.", (R("R104"), R("G303")),
+              PERIMETER, Measure.PERIMETER, most=inch(120), conditions=(ins(STARTING_CONFIG),), when=(Stage.MATCH_START,)),
+        limit("limit.r104-height", "STARTING CONFIGURATION: at most 3 ft. 6 in. tall", (R("R104"), R("G303")), ROBOT,
+              Measure.HEIGHT, most=ft(3, 6), conditions=(ins(STARTING_CONFIG),), when=(Stage.MATCH_START,)))
 S("st.r104-1", "R104", "A ROBOT’S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 120 in. (~304 cm)", "MUST",
   "thing.robot-perimeter", "be", measure="PERIMETER", number=num(None, "120", "in"), conditions=[("STATE", "STARTING CONFIGURATION")],
-  when=["INSPECTION"], rows=ids(R104[0]))
+  when=["MATCH_START"], rows=ids(R104[0]))
 S("st.r104-2", "R104", "and may not be more than 3 ft. 6 in. (~106 cm) tall.", "MUST", "thing.robot", "be tall", measure="HEIGHT",
-  number=num(None, "3.5", "ft"), conditions=[("STATE", "STARTING CONFIGURATION")], when=["INSPECTION"], rows=ids(R104[1]))
+  number=num(None, "3.5", "ft"), conditions=[("STATE", "STARTING CONFIGURATION")], when=["MATCH_START"], rows=ids(R104[1]))
 S("st.r104-3", "R104", "Be sure to consider the size of the ROBOT on its cart to make sure it will fit through doors. ... Note that rules contained in section 8.4 BUMPER Rules may impose additional restrictions on ROBOT design.",
   "IS", "limit.r104-height", "advice", scope="OUT_NOT_A_RULE")
 
@@ -2277,6 +2529,15 @@ S("st.r105-2", "R105", "Teams should expect to have to demonstrate a ROBOT’S a
   "IS", "limit.r105", "how shown (inspection procedure)", scope="OUT_EVENT")
 S("st.r105-3", "R105", "See section 7.4.3 ROBOT for height and extension restrictions for various areas of the FIELD.", "IS",
   "limit.r105", "pointer (G415)", scope="OUT_NOT_A_RULE")
+# READING (amended): no rule bounds the ROBOT's height during the MATCH. R104 bounds it only in the STARTING
+# CONFIGURATION (and G303-G at MATCH start); R105 and G415 bound only the extension beyond the ROBOT PERIMETER, and
+# 7.4.3, which R105 points to for "height and extension restrictions", states no height. No source: no one place
+# shows the absence.
+NS_HEIGHT_IN_PLAY = NotStated(id="notstated.height-in-play", label="ROBOT height during the MATCH", role=PartRole.ROBOT,
+                              measure=Measure.HEIGHT, stage=Stage.WHOLE_MATCH,
+                              reason="The manual bounds the ROBOT's height only in its STARTING CONFIGURATION (R104, "
+                                     "G303-G); R105, G415 and section 7.4.3 bound extension beyond the ROBOT PERIMETER "
+                                     "and state no height during the MATCH.")
 
 # ---------------------------------------------------------------- 8.2 ROBOT Safety & Damage Prevention (R201-R206)
 TRACTION = part("thing.traction-device", "traction device", (R("R201"),), (ROBOT,))
@@ -4431,9 +4692,10 @@ S("st.i101-2", "I101", "A MAJOR MECHANISM is a group of COMPONENTS and/or MECHAN
 S("st.i101-3", "I101", "This rule requires that the ROBOT and its MAJOR MECHANISMS were built by its team, but isn’t intended to prohibit or discourage assistance from other teams",
   "IS", "ach.not-built-by-team", "judged; examples (Pass 9)", holds="WHILE", rows=ids(NOT_TEAM_BUILT))
 PRESENTED = thing("thing.presented-for-inspection", "the ROBOT with all MECHANISMS, configurations and decorations to be used in MATCHES",
-                  (R("I103"),), ThingKind.GROUPING, Belonging.EACH_ROBOT, NA, (), members=(ROBOT, MECHANISM))
+                  (R("I103"),), ThingKind.GROUPING, Belonging.EACH_ROBOT, NA, (), members=(ROBOT, MECHANISM),
+                  term=Blank.NOT_STATED)
 I103 = limit("limit.i103", "everything presented for inspection at most 150 lbs.", (R("I103"),), PRESENTED, Measure.MASS,
-             most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY, LOCATION_TAG))
+             most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(OC, BUMPERS, BATTERY, LOCATION_TAG))
 # READING: I103 governs both an event act (presenting at inspection: OUT_EVENT statement) and a number about the robot
 # (a total over everything presented, per EACH_ROBOT: `patterns a total over`), the OPERATOR CONSOLE (not a member)
 # and R103's exceptions left out.
@@ -4455,30 +4717,23 @@ S("st.i103-4", "I103", "The OPERATOR CONSOLE and exceptions listed in R103 are n
 # downstream of the primary relieving regulator": its place is typed by part_of the high-pressure side.
 
 # ================================================================ Pass 8: costs one rule puts on many
-def _rows_in(value, out):
-    if isinstance(value, (Limit, Requirement)):
-        out.append(value)
-    elif isinstance(value, dict):
-        for v in value.values():
-            _rows_in(v, out)
-    elif isinstance(value, (tuple, list)):
-        for v in value:
-            _rows_in(v, out)
-
-
-_robot_keys = {k for k in Q if (k[0] == "R" or k in ("I101", "I103")) and k not in OUT}
-_all_rules = []
-for _name, _value in list(globals().items()):
-    if not _name.startswith("_"):
-        _rows_in(_value, _all_rules)
-_seen = set()
-BUILD_RULES = tuple(r for r in _all_rules if r.id not in _seen and not _seen.add(r.id)
-                    and any(s.key in _robot_keys for s in r.sources) and Stage.MATCH_START not in r.when)
+# READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
+# rule, `rule_rows`) is an R rule of section 8 takes G303-B's cost, the starting-configuration rows R102 and R104
+# (G303 G) among them. An I rule of section 9 carries only G211's cards; a row of another game rule citing an R rule
+# for its bound (G413 E, G414) carries its own tiers and G211's cards.
+# READING (amended, C1): "If a ROBOT not compliant with part B or C participates, its team receives a RED CARD" (l.1872,
+# p. 65): the card is for parts B and C only. G303's own rows (A, D, E, F, H) carry G303_COST, the hold and DISABLED,
+# and are not on this list (nor its card). Part C (I104) is OUT_EVENT.
+BUILD_RULES = rule_rows(globals(), "R")
 G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(R("G303"),),
                      rules=BUILD_RULES, consequences=(*G303_COST, tier(give(RED, whom=Whom.VIOLATING_ROBOT), at=(Stage.WHOLE_MATCH,),
                                                                        combine=Combine.ADD)))
+# READING (amended, B2): G303-B's "all ROBOT rules" (7, l.1856, p. 64) are section 8's "ROBOT Construction Rules (R)"
+# (l.2317, p. 75): the Inspection & Eligibility rules (section 9, l.3742) are not among them, so I103's 150 lbs. (p. 116)
+# states no cost of its own and carries only G211's cards; and a row whose own rule is a game rule (first source a G
+# rule pointing to R405 for its band: G413 E, G414) carries its own tiers and G211's, not G303's hold or DISABLED.
 # READING: G303-B "has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules": one CostOnRules
-# over the robot rules (R and I101/I103 rows; the list is built from the rows those rules made), the match held or,
+# over the robot rules (R rows; the list is built from the rows those rules made), the match held or,
 # if not a quick remedy, the robot DISABLED; "If a ROBOT not compliant with part B or C participates, its team
 # receives a RED CARD": a tier timed WHOLE_MATCH (`patterns plays the match`). Inspection itself is OUT_EVENT.
 
@@ -4498,7 +4753,7 @@ S("st.5.6.2-4", "5.6.2", "There are 2 stools available at events for DRIVE TEAMS
   "IS", "thing.coral-station", "accommodation (event)", scope="OUT_EVENT")
 S("st.5.7.1-5", "5.7.1", "Prior to Kickoff, CORAL was known as “Game Piece 1” and not available for pre-order prior to the season. ... Teams should be aware that CORAL and PVC pipe from different sources may have variances in color, markings, and weight. ... The edge of the CORAL may be rough or sharp.",
   "IS", "piece.coral", "background", scope="OUT_NOT_A_RULE")
-S("st.5.7.2-3", "5.7.2", "Prior to Kickoff, ALGAE was known as “Game Piece 2” and was available for pre-order prior to the season. ... The tolerances to which ALGAE are manufactured allow for variances in diameter, wall thickness, weight distribution and overall weight.",
+S("st.5.7.2-3", "5.7.2", "Prior to Kickoff, ALGAE was known as “Game Piece 2” and was available for pre-order prior to the season.",
   "IS", "piece.algae", "background", scope="OUT_NOT_A_RULE")
 S("st.5.8-8", "5.8", "For further marker locating information please refer to the 2025 ARENA Layout and Marking Diagram.", "IS",
   "thing.apriltag", "pointer", scope="OUT_NOT_A_RULE")

@@ -1,10 +1,12 @@
 """Checks that look across rows. Checks on a single row run when the row is written (see typecheck).
 Loops between rows cannot be written: rows are frozen and point only at rows that already exist,
-and reading a release refuses a loop."""
+and reading a snapshot refuses a loop."""
 
-from dataclasses import dataclass, fields
+from dataclasses import fields
 
 from .base import Fact, Source
+from .forms import CHECKS as FORM_CHECKS, needed, one_form, terms
+from .problem import Problem
 from .serial import encode
 from .field import EventKind, Game, Period, Piece, Thing, Zone, times_meet
 from .pieces import Route, Supply
@@ -64,6 +66,7 @@ CHECKS = {
     "pair-reference": "A size of a state between two robots (its involves names Copy(robot, side)) is not taken from "
                       "Copy(robot, that side) or Copy(robot state, that side), the nearest such robot: the robot "
                       "the state is with is Tested.OTHER_ROBOT ('apart from each other').",
+    **FORM_CHECKS,
 }
 """Every check, by name, with what it demands."""
 
@@ -78,23 +81,12 @@ NOTES = {
 """Notes `check` prints after the problems: each is worth an answer, but none makes the season wrong to load."""
 
 
-@dataclass(frozen=True)
-class Problem:
-    """One thing wrong in a season."""
-    check: str
-    row: str
-    message: str
-
-    def __str__(self) -> str:
-        return f"[{self.check}] {self.row}: {self.message}"
-
-
 def validate(season: Season) -> list[Problem]:
     """Every problem found by the cross-row checks, in a stable order."""
     out: list[Problem] = []
     for fn in (_game, _phases, _assessment, _duplicates, _sources, _copies, _caps,
                _penalties, _disputes, _limit_pairs, _supplies, _tiers, _same_copy, _repeated, _empty_within,
-               _allow_list_kind, _dead_at_check, _pair_reference):
+               _allow_list_kind, _dead_at_check, _pair_reference, needed, terms, one_form):
         out.extend(fn(season))
     return out
 

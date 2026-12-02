@@ -8,6 +8,10 @@ from .base import Checked, record
 from .vocab import Alliance, Blank, MatchLevel
 
 
+class LogError(ValueError):
+    """The match log does not fit the season."""
+
+
 @record
 class Happened(Checked):
     """One line of a match log: an achievement and how many times it happened or held."""
@@ -32,6 +36,10 @@ class Happened(Checked):
             "was given. `score` counts it like any other, checks that the rule deems an Award of this achievement "
             "credited to this period, and does not ask for the states the achievement needs (the robot was not "
             "in them). Blank.NOT_APPLICABLE (the default): it happened.", default=Blank.NOT_APPLICABLE)
+    copy: int | Blank = field(
+        doc="For an achievement a ceiling in each copy covers (Cap.each_copy_of): which copy of that Thing or Zone "
+            "these occurrences are in, numbered 1 up to the copies its owner has; one line per copy. In JSON the key "
+            "\"copy\". Blank.NOT_APPLICABLE (the default) otherwise.", default=Blank.NOT_APPLICABLE)
 
 
 @record
@@ -73,8 +81,29 @@ class MatchLog(Checked):
 
 def read_log(path: str | Path) -> MatchLog:
     """A match log from a JSON file (the form is in MatchLog's meaning)."""
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    return log_from_json(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def _objects(items: object, what: str) -> list[dict]:
+    """A list of JSON objects, or a LogError naming what was not one."""
+    if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
+        raise LogError(f"{what} must be a list of JSON objects, not {json_kind(items)}")
+    return items
+
+
+def json_kind(x: object) -> str:
+    """What a parsed JSON value is, in the words a log writer knows."""
+    if isinstance(x, list):
+        return "a list with " + (", ".join(sorted({json_kind(v) for v in x})) or "nothing") + " in it"
+    return {dict: "an object", str: "text", bool: "true or false", type(None): "null"}.get(type(x), "a number")
+
+
+def log_from_json(raw: dict) -> MatchLog:
+    """A match log from its JSON form, already parsed (one line of a JSON Lines file of logs). A log that is not a
+    JSON object, or whose alliances, happenings or penalties are not lists of objects, is a LogError."""
     na = Blank.NOT_APPLICABLE
+    if not isinstance(raw, dict):
+        raise LogError(f"a match log is a JSON object (`explain MatchLog`), not {json_kind(raw)}")
 
     def opt(x):
         return na if x is None else x
@@ -85,8 +114,8 @@ def read_log(path: str | Path) -> MatchLog:
                     happened=tuple(Happened(achievement=h["achievement"], period=opt(h.get("period")),
                                             robot=opt(h.get("robot")), count=h.get("count", 1),
                                             counted=opt(h.get("counted")), copies=tuple(h.get("copies", ())),
-                                            deemed_by=opt(h.get("deemed_by")))
-                                   for h in a.get("happened", [])),
+                                            deemed_by=opt(h.get("deemed_by")), copy=opt(h.get("copy")))
+                                   for h in _objects(a.get("happened", []), "an alliance's happened")),
                     penalties=tuple(PenaltyGiven(penalty=p["penalty"], robot=opt(p.get("robot")), count=p.get("count", 1))
-                                    for p in a.get("penalties", [])))
-        for a in raw["alliances"]))
+                                    for p in _objects(a.get("penalties", []), "an alliance's penalties")))
+        for a in _objects(raw["alliances"], "alliances")))

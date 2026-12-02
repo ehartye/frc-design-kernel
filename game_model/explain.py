@@ -8,19 +8,22 @@ from dataclasses import MISSING, fields, is_dataclass
 from .catalog import ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from .base import Record
 from .comply import Claim
-from .release import Change, Release
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
+from .needed import ANSWERS_TERM, FIELD_NEEDS, NEEDS, PIECE_NEEDS, ROW_NEEDS, Need
 from .timeline import Step, Timeline
 from .quantities import QUANTITY_TYPES, Quantity, show_number
 from .typecheck import hints, type_name
 from .measures import MEASURE_QUANTITY
-from .vocab import Word
+from .vocab import Blank, Word
 
-INPUT_TYPES: tuple[type, ...] = (MatchLog, AllianceLog, Happened, PenaltyGiven, Claim, Timeline, Step, Release, Change)
-"""What calculators read (logs, claims) and what releases hold. These are not season rows."""
+INPUT_TYPES: tuple[type, ...] = (MatchLog, AllianceLog, Happened, PenaltyGiven, Claim, Timeline, Step)
+"""What calculators read (logs, claims). These are not season rows."""
+
+MODEL_TYPES: tuple[type, ...] = (Need,)
+"""Types of the model's own lists (what the answers need from every season), not of seasons or inputs."""
 
 ALL_TYPES: dict[str, type] = {t.__name__: t for t in (*ROW_TYPES, *VALUE_TYPES, *WORD_TYPES, *QUANTITY_TYPES,
-                                                      *INPUT_TYPES)}
+                                                      *INPUT_TYPES, *MODEL_TYPES)}
 
 
 def meaning(cls: type) -> str:
@@ -90,12 +93,31 @@ def explain_type(name: str) -> str:
         lines.append(f"Write: {name}({example}). Read: .si (exact, in {cls.base}), .value_in(unit), float(x).")
         return "\n".join(lines)
     kind = ("Row type (has id and label)" if issubclass(cls, Record) else
-            "Input or release type (not a season row)" if cls in INPUT_TYPES else "Value type (lives inside a row)")
+            "Input type (not a season row)" if cls in INPUT_TYPES else
+            "The model's own list (not a season row)" if cls in MODEL_TYPES else "Value type (lives inside a row)")
     lines.append(f"{kind}. Fields:")
     for fname, tname, unit, doc in field_docs(cls):
         lines.append(f"  {fname}: {tname}\n      unit: {unit}\n      {doc}")
     lines.append(f"Write: {name}({', '.join(f'{f.name}=...' for f in fields(cls))})")
+    if cls is Need:
+        lines += needed_list()
     return "\n".join(lines)
+
+
+def needed_list() -> list[str]:
+    """The needed selectors and fields, one line each, as `explain Need` prints them."""
+    out = ["What the answers need from every season (`check` reports what is missing; a NotStated row says that a "
+           "selector is not stated):"]
+    for n in NEEDS:
+        sel = n.role.name if isinstance(n.measure, Blank) else f"{n.measure.name} of {n.role.name} at {n.stage.name}"
+        ref = "" if isinstance(n.reference, Blank) else f", from {n.reference.name}"
+        out.append(f"  {n.what}: {sel}{ref}" + (" (or a part of it)" if n.parts else ""))
+    out += [f"  {t.__name__}.{f}: entered for {words}" for t, f, _, words in FIELD_NEEDS]
+    out += [f"  {what}" for what, _ in ROW_NEEDS]
+    out += [f"  {what}: a {m.name} Dimension of each kind of piece (or a group it is in), or a NotStated row naming "
+            f"the piece and {m.name}" for m, what in PIECE_NEEDS]
+    out.append(f"  term: {ANSWERS_TERM}")
+    return out
 
 
 def explain_field(type_name_: str, field_name: str) -> str:
@@ -138,16 +160,27 @@ def all_meanings() -> dict[str, str]:
 
 
 def changed_meanings(old: dict[str, str]) -> list[str]:
-    """Entries of an older snapshot that are now different or gone. Must be empty: old meanings never change."""
+    """Entries of the frozen meanings whose type, field or word still exists but whose text is now different. Must
+    be empty: a meaning never changes."""
     now = all_meanings()
-    return [k for k, v in old.items() if now.get(k) != v]
+    return [k for k, v in old.items() if k in now and now[k] != v]
+
+
+def meaning_problems(old: dict[str, str]) -> list[str]:
+    """Everything the meanings rule forbids, against the frozen meanings: a kept meaning whose text changed
+    ("changed"), an entry whose type, field or word the model no longer has ("stale": a meaning is removed only
+    together with what it describes, in the same pull request), and a name in the model with no entry
+    ("missing")."""
+    now = all_meanings()
+    return ([f"changed: {k}" for k in changed_meanings(old)] + [f"stale: {k}" for k in old if k not in now]
+            + [f"missing: {k}" for k in now if k not in old])
 
 
 def signatures() -> str:
     """Every row, value and input type as one line of its fields (a default after '='), then every word list
     with its words: the whole format at a glance; `explain NAME` gives each meaning."""
     lines = []
-    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES):
+    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES, *MODEL_TYPES):
         parts = [f.name + ("" if f.default is MISSING else f"={_short(f.default)}") for f in fields(t)]
         lines.append(f"{t.__name__}({', '.join(parts)})")
     lines += [f"{w.__name__}: {' '.join(m.name for m in w)}" for w in WORD_TYPES]
@@ -163,7 +196,8 @@ def type_index() -> str:
     groups = (("Row types (a season is a list of these)", ROW_TYPES),
               ("Value types (live inside rows)", VALUE_TYPES),
               ("Quantities (exact amounts with units)", QUANTITY_TYPES),
-              ("Inputs and releases (not season rows)", INPUT_TYPES),
+              ("Inputs (not season rows)", INPUT_TYPES),
+              ("The model's own lists (`explain Need`)", MODEL_TYPES),
               ("Word lists (closed choices)", WORD_TYPES))
     lines = []
     for title, members in groups:

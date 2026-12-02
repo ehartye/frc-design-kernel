@@ -15,10 +15,11 @@ from .pieces import Route, Supply
 from .quantities import (QUANTITY_TYPES, Angle, Capacitance, Charge, Count, Current, DataRate, Density, Duration, Energy,
                          Flow, Frequency, IdNumber, Instant, Length, Mass, Money, OtherCredit, Points, Power, Pressure, Quantity,
                          RankingPoints, Resistance, Version, Voltage, WireGauge)
-from .release import read_release
+from .snapshots import read_snapshot
 from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dispute, Every, Exclusive, Excuse, Gap, InState,
                     InZone, Limit, Measured, Requirement, Sanction, Tier, Touches, Waive, rule_rows)
 from .ceilings import Cap, Penalty
+from .needed import NotStated
 from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, Observed, OtherThreshold,
                       Pause, PointsAtLeast, ThisState)
 from . import statecheck  # noqa: F401  (adds the checks on a state's own definition)
@@ -27,17 +28,18 @@ from .sizes import Dimension, Location
 from .stores import Store, Use
 from .vocab import *  # noqa: F403  (every word list)
 from .vocab_docs import *  # noqa: F403
+from .vocab_select import *  # noqa: F403
 
 
 def load(path: str) -> Season:
-    """Open a season file (.py) or a release (.json). A release's identity is in `.release`."""
+    """Open a season file (.py) or a snapshot (.json). An installed season: installed.load_installed(NAME)."""
     if str(path).endswith(".json"):
-        return read_release(path)[1]
+        return read_snapshot(path)
     return load_season_file(path)
 
 
 __all__ = sorted(n for n, v in dict(globals()).items() if not n.startswith("_") and not isinstance(v, type(sys))
-                 and n not in ("sys", "read_release"))
+                 and n not in ("sys", "read_snapshot"))
 """What `from game_model import *` gives a season file: every type, word list and quantity, plus
 date and Fraction for writing dates and exact numbers, and replace for a row or value with one field changed (a
 Dispute's other reading). Submodules are not exported."""

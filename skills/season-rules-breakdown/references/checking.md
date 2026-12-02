@@ -211,6 +211,10 @@ Each was caught late; catch it early.
 | A Python name bound again ("BRANCH" for a field part, later for a circuit): the first row silently left the season | a new name; `check` notes unkept rows |
 | A state "controls a piece if fully supported by or stuck in it" typed as the contact all cases share: a pushed piece counted | one AnyOf: the typed case typed, the judged case InState of a judged state (`patterns alternatives`) |
 | Three Dimensions of one row for three copies' distances (every copy at all three) | a Location per copy (`patterns at different places`) |
+| "Not modified except as follows" as an allow-list of change states on the motor kind that the motor table already allow-lists (`check` accepts both; each forbids the other's members) | `patterns modified`: a MUST_NOT, exempt parts in `excludes`; one kind, one allow-list |
+| "Another member of its alliance" (people) as Copy(role, OWN) on a per-team role: that team only | a GROUPING of the roles belonging EACH_ALLIANCE, Copy(it, OWN) (`patterns partner`) |
+| A value a pattern writes per case or per rule (points per case of the state that opens the goal; one bound in a build rule and a start rule) reported as a roadblock, or forced into one row that decided a case wrongly | the four sanctioned repeats in SKILL.md, "When something does not fit", item 3, each with a reading line |
+| The field's long size as a LENGTH, a robot's height as a TOP_ABOVE the floor, a starting size only at INSPECTION, an extension measured from a projection Zone (two forms for one fact across seasons) | DEPTH, HEIGHT, Stage.MATCH_START, the perimeter Thing (`check` one-form and needed) |
 
 ## Found missing, then found
 

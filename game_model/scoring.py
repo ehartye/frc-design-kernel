@@ -2,12 +2,14 @@
 
 from dataclasses import field
 
-from .base import Checked, Fact, Record, record
+from .base import Checked, Fact, Named, Record, record
 from .field import (INSTEAD_DOC, PART_KINDS, PLAYERS, CheckedAt, CountedUntil, EventKind, Period, Piece, Thing,
                     ThisState, Zone, is_kind, kinds_of, same_kind)
 from .quantities import Count, Duration, Instant, OtherCredit, Points, Quantity, RankingPoints
 from .typecheck import FieldError, check_bounds, within
 from .measures import NEEDS_REFERENCE
+from .scoring_docs import CREDIT_EVENT_DOC, DURING_DOC, EACH_BEYOND_DOC
+from .vocab_select import CreditEvent
 from .vocab import (Actor, Basis, Belonging, Blank, Edges, Groups, Judge, MatchLevel, Measure, Nature, Per,
                     Result, Side, Support, Tested, ThingKind, Unbounded, Whose, ZoneTest)
 
@@ -247,7 +249,7 @@ class PointsAtLeast(Checked):
 
 
 @record
-class Achievement(Fact):
+class Achievement(Named):
     """Something the rules count, check or reward: a thing robots or people do, a state they reach,
     a threshold of counts or points, or a match result. Awards say what it is worth. A state or action that
     earns nothing but that rules limit or test (a pin, control of a piece, a person's starting area, a piece
@@ -549,29 +551,18 @@ class Pause(Checked):
 
 
 @record
-class Award(Fact):
+class Award(Named):
     """What one achievement is worth, in which periods and kinds of match. One achievement may have
     several awards, for example a different value in each period."""
     achievement: Achievement = field(doc="What earns it.")
     value: Points | RankingPoints | OtherCredit = field(doc="What one occurrence earns: match points, ranking "
                                                             "points, or a credit of a third kind (`explain "
                                                             "OtherCredit`).")
-    during: tuple[Period, ...] = field(
-        doc="Periods (phases, or windows the sources give values for) an occurrence must be credited to for this "
-            "value. The sources say how occurrences are credited (when they happened, when a sensor saw them, or the "
-            "period a state was reached in); the match log lists each under its credit period. A pause or grace "
-            "time is not a credit period unless the sources give it its own value: a grace is CountedUntil.until "
-            "or CheckedAt.reached_by. When the sources list a value under one period only, every occurrence is "
-            "credited to it. Empty for thresholds and results, which belong to the whole match.")
+    during: tuple[Period, ...] = field(doc=DURING_DOC)
     assessed: CountedUntil | CheckedAt = field(doc="When officials count or check it.")
     levels: tuple[MatchLevel, ...] = field(doc="Kinds of match where this award applies. At least one.")
-    each_beyond: Count | Blank = field(
-        doc="For a state defined by a count (its Observed.conditions hold exactly one Measured COUNT): the value is "
-            "earned once for each counted item beyond this many, in each occurrence ('2 points for every robot past "
-            "the first on a bar', the state 'more than 1 robot on one bar': Count(1), so 2 robots earn it once and 3 "
-            "twice). "
-            "A match log then says how many were counted (Happened.counted). Blank.NOT_APPLICABLE (the default): "
-            "once per occurrence.", default=Blank.NOT_APPLICABLE)
+    each_beyond: Count | Blank = field(doc=EACH_BEYOND_DOC, default=Blank.NOT_APPLICABLE)
+    credit_event: CreditEvent | Blank = field(doc=CREDIT_EVENT_DOC, default=Blank.NOT_ENTERED)
 
     def __post_init__(self) -> None:
         Fact.__post_init__(self)
@@ -589,6 +580,9 @@ class Award(Fact):
                 raise FieldError(f"Award {self.id!r}: use CountedUntil for an EVENT and CheckedAt for a STATE")
         elif self.during or not isinstance(self.assessed, CheckedAt):
             raise FieldError(f"Award {self.id!r}: a threshold or result has empty `during` and is CheckedAt")
+        if not self.during and isinstance(self.credit_event, CreditEvent):
+            raise FieldError(f"Award {self.id!r}, field credit_event: a threshold or result is credited to no period; "
+                             f"Blank.NOT_APPLICABLE")
         if isinstance(self.each_beyond, Count) and counted_by(self.achievement) is None:
             raise FieldError(f"Award {self.id!r}, field each_beyond: pays per item a state counts, so its "
                              f"achievement is a STATE whose Observed.conditions hold exactly one Measured COUNT")

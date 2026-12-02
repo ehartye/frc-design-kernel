@@ -24,11 +24,10 @@ CITING = {"st.8.4-1": "8.4", "st.8.6-1": "8.6", "st.8.8-1": "8.8", "st.r501-1": 
 USES = {
     "st.g409-3": ["ach.scoring-element-herded", "ach.scoring-element-stuck"],
     "st.g425-1": ["limit.g211-pin"],
-    "st.r102-1": ["limit.g303-g-overhang", "thing.minor-protrusion"],
-    "st.r104-1": ["limit.g303-g-perimeter"], "st.r104-2": ["limit.g303-g-height"],
+    "st.r102-1": ["thing.minor-protrusion"],
     "st.r105-1": ["zone.robot-perimeter-projection"], "st.r303-1": ["thing.robot-software"],
     "st.r401-1": ["thing.bumper-segment"],
-    "st.r405-1": ["dim.bumper-zone-bottom", "dim.bumper-zone-top", "limit.g413-e-bottom", "limit.g413-e-top",
+    "st.r405-1": ["dim.bumper-zone-bottom", "limit.g413-e-bottom", "limit.g413-e-top",
                   "limit.g414-bottom", "limit.g414-top", "zone.bumper-zone"],
     "st.r406-1": ["thing.robot-perimeter-corner"], "st.r411-1": ["thing.bumper-cover"],
     "st.r504-2": ["thing.motor-controller", "thing.pneumatics-controller", "thing.relay-module", "thing.servo-controller"],

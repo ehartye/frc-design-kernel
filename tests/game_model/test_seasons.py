@@ -1,0 +1,215 @@
+"""The real seasons under seasons/: each one's committed snapshot answers as its expected answers (answers.json, written
+from the manual and reconciled against it), each snapshot is what its season.py writes today, and the installed copy
+answers from the snapshot shipped with it. Seasons are found by folder, so no test names one."""
+
+import copy
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from game_model import Season, load
+from game_model.answers import answers
+from game_model.batch import score_logs
+from game_model.snapshots import read_snapshot, snapshot_text
+
+ROOT = Path(__file__).resolve().parents[2]
+SEASONS = ROOT / "seasons"
+HELPERS = ROOT / "skills" / "season-rules-breakdown" / "references"
+IGNORED = ("trace", "manual")
+"""Keys the comparison drops: `trace` (the command's row ids, labels and sources) and `manual` (the expected answers'
+page and line citations). Everything else is compared exactly."""
+
+
+def comparable(doc: object) -> object:
+    """An answers document without the keys that cite where an answer came from (IGNORED), at every depth."""
+    if isinstance(doc, dict):
+        return {k: comparable(v) for k, v in doc.items() if k not in IGNORED}
+    if isinstance(doc, list):
+        return [comparable(v) for v in doc]
+    return doc
+
+
+def differences(expected: object, got: object, path: str = "") -> list[str]:
+    """Where two answers documents differ (IGNORED keys dropped), as paths; empty when they are equal."""
+    expected, got = comparable(expected), comparable(got)
+    if isinstance(expected, dict) and isinstance(got, dict):
+        return [p for k in sorted(set(expected) | set(got), key=str)
+                for p in (differences(expected[k], got[k], f"{path}.{k}") if k in expected and k in got
+                          else [f"{path}.{k}"])]
+    if isinstance(expected, list) and isinstance(got, list) and len(expected) == len(got):
+        return [p for i, (e, g) in enumerate(zip(expected, got)) for p in differences(e, g, f"{path}[{i}]")]
+    return [] if expected == got else [path or "."]
+
+
+def season_folders() -> list[Path]:
+    """Every season folder: one that holds a season's source (season/season.py)."""
+    return sorted(p.parents[1] for p in SEASONS.glob("*/season/season.py"))
+
+
+def with_manual() -> list[Path]:
+    """The season folders whose converted manual is present (git ignores it, so CI has none)."""
+    return [f for f in season_folders() if (f / "manual" / "manual.md").is_file()]
+
+
+def from_source(folder: Path) -> Season:
+    """A season loaded from its season.py, with the method's statement helpers on the path as each season needs."""
+    sys.path.insert(0, str(HELPERS))
+    try:
+        return load(str(folder / "season" / "season.py"))
+    finally:
+        sys.path.remove(str(HELPERS))
+
+
+def expected(folder: Path) -> dict:
+    return json.loads((folder / "answers.json").read_text(encoding="utf-8"))
+
+
+class ExpectedAnswers(unittest.TestCase):
+    """Criterion 2: each season's committed snapshot answers as its expected answers."""
+
+    def test_every_season_has_a_snapshot_and_expected_answers(self):
+        """Catches a season left out of the comparison, so a loop over the seasons could pass with none checked:
+        every season folder holds a snapshot and an expected answers file. Control: there is a season folder."""
+        folders = season_folders()
+        self.assertTrue(folders)  # control: the comparison has seasons to run on
+        self.assertEqual([f.name for f in folders if not (f / "snapshot.json").is_file()], [])
+        self.assertEqual([f.name for f in folders if not (f / "answers.json").is_file()], [])
+
+    def test_each_snapshot_answers_as_expected(self):
+        """Catches a season whose data answers differently from what its manual says (a wrong row, a wrong
+        selection in the answers code, or a snapshot not regenerated): the answers from each committed snapshot
+        equal its answers.json, `trace` and `manual` dropped. Control: a copy of answers.json with one value
+        changed is reported."""
+        checked = []
+        for folder in season_folders():
+            if not (folder / "snapshot.json").is_file():
+                continue
+            with self.subTest(season=folder.name):
+                got = answers(read_snapshot(folder / "snapshot.json"))
+                self.assertEqual(differences(expected(folder), got), [])
+                checked.append(folder.name)
+        self.assertTrue(checked)
+        folder = SEASONS / checked[0]
+        changed = copy.deepcopy(expected(folder))
+        changed["clock"]["match_end"]["num"] += 1
+        self.assertEqual(differences(changed, answers(read_snapshot(folder / "snapshot.json"))),
+                         [".clock.match_end.num"])  # control
+
+    def test_comparison_drops_only_citations(self):
+        """Catches a comparison that ignores more than the citation keys (a looser check would let a wrong answer
+        through): `trace` and `manual` are dropped at any depth, nothing else. Control: a changed `shown` and a
+        changed not-stated reason are each reported."""
+        doc = {"a": {"shown": "in", "manual": [{"page": 1}]}, "b": [{"not_stated": "none", "trace": {"rows": []}}]}
+        self.assertEqual(differences(doc, {"a": {"shown": "in"}, "b": [{"not_stated": "none"}]}), [])
+        self.assertEqual(differences(doc, {"a": {"shown": "ft"}, "b": [{"not_stated": "none"}]}), [".a.shown"])
+        self.assertEqual(differences(doc, {"a": {"shown": "in"}, "b": [{"not_stated": "other"}]}),
+                         [".b[0].not_stated"])
+
+
+def case_points(season: Season, case: dict) -> list[dict]:
+    """A scoring case's match points per alliance, one dict per reading of an open dispute (or the error)."""
+    result = score_logs(season, [case["log"]])[0]
+    if "error" in result:
+        return [{"error": result["error"]}]
+    return [{a: x["match_points"]["si"] if x["match_points"] else None for a, x in r["alliances"].items()}
+            for r in result["readings"]]
+
+
+class ScoringCases(unittest.TestCase):
+    """Each season's committed scoring cases (score-cases.json, written from the manual: a log and the match points
+    the manual's tables give it) score as written. The cases name the season's rows, so they live with it."""
+
+    def test_each_case_scores_as_the_manual_says(self):
+        """Catches a season or scorer that pays a log other than its manual does, such as a ceiling of one piece in
+        each copy of a target that a season leaves out (two pieces in one copy paid twice): every case's match points,
+        under every reading, equal what the case says. Control: a case whose expected points are changed is
+        reported."""
+        checked = []
+        for folder in season_folders():
+            if not (folder / "score-cases.json").is_file():
+                continue
+            season = read_snapshot(folder / "snapshot.json")
+            for case in json.loads((folder / "score-cases.json").read_text(encoding="utf-8"))["cases"]:
+                with self.subTest(season=folder.name, case=case["case"]):
+                    want = {a: float(n) for a, n in case["match_points"].items()}
+                    got = case_points(season, case)
+                    self.assertTrue(got)
+                    self.assertEqual(got, [want] * len(got))
+                    checked.append(case)
+        self.assertTrue(checked)
+        case, folder = checked[0], next(f for f in season_folders() if (f / "score-cases.json").is_file())
+        got = case_points(read_snapshot(folder / "snapshot.json"), case)
+        wrong = {a: float(n) + 1 for a, n in case["match_points"].items()}
+        self.assertNotEqual(got, [wrong] * len(got))  # control
+
+
+class SnapshotsStayTrue(unittest.TestCase):
+    """Criterion 11: with the manuals present, each committed snapshot is what its season.py writes today."""
+
+    def test_snapshot_is_regenerated_from_its_source(self):
+        """Catches a season.py changed without regenerating its snapshot (the installed data would answer from
+        old rows): with the manual present, the snapshot written from season.py equals the committed bytes, and
+        the snapshot's answers equal the source's (a snapshot lists rows in another order). Skipped where no
+        manual is present (CI). Control: the source with one row left out writes other bytes."""
+        present = with_manual()
+        if not present:
+            self.skipTest("no converted manuals here")
+        for folder in present:
+            with self.subTest(season=folder.name):
+                season = from_source(folder)
+                self.assertNotEqual(snapshot_text(Season(list(season)[:-1])), snapshot_text(season))  # control
+                self.assertTrue((folder / "snapshot.json").is_file())
+                committed = (folder / "snapshot.json").read_bytes()
+                self.assertEqual(snapshot_text(season).encode("utf-8"), committed)
+                self.assertEqual(answers(read_snapshot(folder / "snapshot.json")), answers(season))
+
+
+class InstalledCopy(unittest.TestCase):
+    """Criterion 10 with real data: the kernel installed into a temporary folder answers a real season from the
+    snapshot shipped with it, from a folder outside the checkout."""
+
+    def test_installed_copy_answers_a_real_season(self):
+        """Catches season data that does not reach an installed copy (left out of the package, or read from the
+        checkout instead): `pip install` of a copy of the sources into a temporary target, then `answers --season
+        NAME --json` run from another folder with only that target on the path, equals what the committed snapshot
+        answers in the checkout (whether those answers are right is ExpectedAnswers' question, not this one's).
+        Control: a season that is not installed is refused, naming the installed ones."""
+        names = [f.name for f in season_folders() if (f / "snapshot.json").is_file()]
+        self.assertTrue(names)
+        with tempfile.TemporaryDirectory() as d:
+            src, site, elsewhere = Path(d) / "src", Path(d) / "site", Path(d) / "elsewhere"
+            elsewhere.mkdir()
+            src.mkdir()
+            for name in ("pyproject.toml", "LICENSE", "README.md"):
+                shutil.copy2(ROOT / name, src / name)
+            for top in ("frc_design_kernel", "game_model"):
+                shutil.copytree(ROOT / top, src / top, ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(SEASONS, src / "seasons", ignore=shutil.ignore_patterns("__pycache__", "manual"))
+            pip = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--target",
+                                  str(site), str(src)], capture_output=True, text=True)
+            self.assertEqual(pip.returncode, 0, pip.stderr)
+            env = {**os.environ, "PYTHONPATH": str(site), "PYTHONIOENCODING": "utf-8"}
+
+            def cli(*args):
+                return subprocess.run([sys.executable, "-m", "game_model", *args], cwd=elsewhere, env=env,
+                                      capture_output=True, text=True, encoding="utf-8")
+            listed = cli("seasons")
+            self.assertEqual(listed.stdout.split(), names, listed.stderr)
+            done = cli("answers", "--season", names[0], "--json")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            got = json.loads(done.stdout)
+            here = answers(read_snapshot(SEASONS / names[0] / "snapshot.json"))
+            self.assertEqual(got["identity"], {**here["identity"], "season": names[0]})
+            self.assertEqual(differences({**here, "identity": got["identity"]}, got), [])
+            refused = cli("answers", "--season", "no-such-season", "--json")  # control
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn(names[0], refused.stderr + refused.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,11 +1,13 @@
 # Seasons
 
-Five real seasons written in the rules model (`game_model`). They show that the model fits real games. Nothing in the
-library reads this folder, and it is the only place in the repository that names a game or a season.
+Five real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
+every team (the rules, scoring, clock, piece supply, robot limits and field). Each season's snapshot is installed with
+the package as the data package `game_model_seasons`, so `python -m game_model seasons` lists them and every command
+that reads a season takes `--season YEAR`. Projects hold no rules files. This folder is the only place in the
+repository that names a game or a season.
 
-Each season was written by a tester who had never seen the model, from the season's converted manual alone, by
-following [the method](../skills/season-rules-breakdown/SKILL.md). All five were described cleanly in the same round.
-Each is kept as its tester wrote it.
+Each season was first written by a tester who had never seen the model, from the season's converted manual alone, by
+following [the method](../skills/season-rules-breakdown/SKILL.md). It has since been amended only by sourced rows.
 
 | Folder | What is in it |
 |---|---|
@@ -13,6 +15,48 @@ Each is kept as its tester wrote it.
 | `YEAR/season/quotes.json` | Every numbered rule's words and page, from `python -m game_model quotes`. |
 | `YEAR/season/statements.jsonl` | The statement ledger: each fact of the manual and the rows that carry it. |
 | `YEAR/season/README.*` | The tester's notes on the season. |
+| `YEAR/snapshot.json` | The season's rows as data, written from `season.py` by `python -m game_model snapshot`. It loads without the manual or the skill's helpers, so it is what the installed package, CI and every consumer read. It records the model format it was written in; a snapshot of another format is refused, with the remedy to regenerate it. |
+| `YEAR/answers.json` | The expected answers: the answers document (`python -m game_model answers`) this season must give, written from the manual and not from the rows. Each entry keeps a `manual` key (page and lines) saying where the manual states it. |
+| `YEAR/score-cases.json` | Scoring cases written from the manual (some seasons): a match log and the match points the manual's point table and ceilings give it, each citing its page and lines. `tests/game_model/test_seasons.py` scores each against the committed snapshot. |
+
+## The expected answers
+
+Each `answers.json` was written blind: its author read only the season's manual, never its rows. A second reader then
+compared it with what the season answers, difference by difference, against the manual. Each difference was settled
+in one of three ways: the season was wrong (a sourced amendment), the answers code was wrong (fixed, test first), or
+the expected answers were wrong (corrected, citing the manual passage). Where the manual reads two ways, the season's
+reading is kept and the choice is recorded for the owner. An expected answer is never changed without a manual
+citation.
+
+`tests/game_model/test_seasons.py` checks that the answers from each committed snapshot equal its `answers.json`
+(`trace` and `manual` left out, everything else exact), that each snapshot is what its `season.py` writes today
+(where the manual is present), and that an installed copy answers a real season from its shipped snapshot.
+
+Citations: every answer row, size and limit in `answers.json` carries `manual`, a list of `{page, lines}` naming the
+converted manual's lines (`YEAR/manual/manual.md`) and the page its page markers give where the passage begins. The
+clock's single values are cited in `clock.manual`, a map from each value's name (`alliances`, `robots_per_alliance`,
+`teams_per_alliance`, `match_end`) to such a list. A nested reference to another entry (a `part_of`, a target, a
+member, a penalty, a period, a phase in `in_phases`, a condition) carries no `manual`: it is cited where its own entry
+is. `tests/game_model/test_citations.py` checks each of these and, where the manual is present, that the lines exist
+on that page.
+
+## Regenerate a snapshot
+
+After any change to a season's rows, or to the model, regenerate the snapshot in the same pull request (the manual
+must be present, see below):
+
+```
+export PYTHONPATH=skills/season-rules-breakdown/references PYTHONIOENCODING=utf-8
+python -m game_model snapshot seasons/YEAR/season/season.py --out seasons/YEAR/snapshot.json
+```
+
+A change to what a season's answers should be (a row amended, or the answers code changed) changes `answers.json` in
+the same pull request, with the manual citation for each changed answer.
+
+## Changing a season
+
+A season changes only by a kernel pull request that lists every amended row with its manual source. `check`,
+`todo --manual` and the statement check stay clean, the snapshot is regenerated, and `answers.json` still matches.
 
 ## Check a season
 
@@ -24,9 +68,10 @@ official game manual with the skill's first step into `YEAR/manual/` (git ignore
 export PYTHONPATH=skills/season-rules-breakdown/references        # PowerShell: $env:PYTHONPATH = "skills/season-rules-breakdown/references"
 python -m game_model check seasons/YEAR/season/season.py
 python -m game_model todo seasons/YEAR/season/season.py --manual seasons/YEAR/manual/manual.md
+python skills/season-rules-breakdown/references/check_statements.py seasons/YEAR/season/statements.jsonl seasons/YEAR/season/season.py --manual seasons/YEAR/manual/manual.md
 ```
 
-Each season was `check`-clean, with no numbered rule left not entered, when it was added.
+Each season is `check`-clean, with no numbered rule left not entered and no statement ROW_DIFFERS.
 
 ## The source manuals
 
@@ -34,13 +79,21 @@ Each season was written from the official game manual whose PDF has this SHA-256
 the manual as its tester read it. Convert that same file: another edition (a later team update) may move pages or
 change a rule, and `todo` then reports what differs.
 
-| Season | Pages | SHA-256 of the PDF |
-|---|---|---|
-| 2022 | 136 | `44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad` |
-| 2023 | 142 | `b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8` |
-| 2024 | 153 | `1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94` |
-| 2025 | 164 | `dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523` |
-| 2026 | 166 | `5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139` |
+| Season | Pages | SHA-256 of the PDF | Version as printed (running headers) |
+|---|---|---|---|
+| 2022 | 136 | `44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad` | V0 to V10, per section |
+| 2023 | 142 | `b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8` | V0 to V12, per section |
+| 2024 | 153 | `1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94` | V0 to V13, per section |
+| 2025 | 164 | `dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523` | V0 to V13, per section |
+| 2026 | 166 | `5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139` | Version: TU22 |
+
+These are late-season editions. No manual prints an issue date (not on its cover, in its running headers or footers,
+nor in a revision table), so each season's `Document.issued` and `Game.evidence_cutoff` are Blank.NOT_STATED and the
+SHA-256 identifies the edition; the dates the PDFs' metadata records are not printed on them, so they are not used.
+Each `Document.version` copies the revision marks the PDF's running headers print (the converted manual drops running
+headers). Each `Document.location` is the address the publisher gives for the manual; the file there is replaced
+with each new edition, so it may later serve another edition than the copy with this digest (on 2026-12-01 each
+address still served the copy with the recorded digest).
 
 A season loads the converter's text and tables. Figure descriptions are written by an agent after converting (the
 skill's describe step); a season loads and checks the same without them. This was tried on one season with a fresh

@@ -21,10 +21,24 @@ Q = json.loads((ROOT / "season" / "quotes.json").read_text(encoding="utf-8"))
 BLOCKS = blocks(MD)
 GLOSSARY_TABLE = find_table(MD, "Glossary")
 
+# READING (amended): issued Blank.NOT_STATED. The PDF at `location` was downloaded on 2026-12-01 and its SHA-256
+# matches `sha256` below. It prints no issue date: not on its cover, in its running headers or footers, nor in
+# a revision table (it has none). The only dates it prints are the Kickoff (p. 8) and the Q&A opening (p. 13),
+# which are not issue dates; the PDF's own metadata is not printed on it (`explain Document.issued`: never guess
+# it from another date). The sha256 identifies the edition. version: as printed in its running headers
+# (the converted manual drops running headers). location: the official address FIRST publishes the manual at;
+# FIRST replaces the file there with later editions, so it may later serve another edition than the hashed copy.
 DOC = Document(id="doc.manual", label="2024 CRESCENDO Game Manual (converted, manual/manual.md)", kind=DocKind.MANUAL,
-               version="2024", issued=date(2024, 1, 6))
-# READING: the converted manual prints no issue date or revision marks; the Document's date is the season's Kickoff
-# week and only dates this description (no Dispute is settled by it).
+               version="V0 to V13, per section in the running headers: sections 1-4 V0, 5 V8, 6 V10, 7 V13, 8 V8, 9 V1, 10 V5, 11 V5, 12 V0, 13 V1, 14 V3",
+               issued=Blank.NOT_STATED,
+               location="https://firstfrc.blob.core.windows.net/frc2024/Manual/2024GameManual.pdf",
+               sha256="1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94")
+# READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (BUMPER) or a term section 5
+# defines in capitals (SUBWOOFER) when the row is what the term names; the FIELD ("a carpeted area") names its Zone
+# too. A part, a space or one position of several ("STAGE Left chain", "MICROPHONE above the STAGE Left TRAP", a
+# SPIKE MARK row) is NOT_STATED. An award carries its row's own cell of Table 6-2.
+# READING (amended, C1): an achievement an award pays carries the term the manual defines for it; failing that, when
+# it is the only one its row's awards pay, that row's cell; otherwise none (the owner's ruling of 2026-12-02).
 
 # ============================================================================ helpers
 STATEMENTS: list = []
@@ -133,23 +147,23 @@ def give(p, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT):
     return Sanction(penalty=p, times=times, whom=whom)
 
 
-def thing(i, label, sources, kind, belongs, copies=Count(1), part_of=(), members=(), leaves_out=()):
+def thing(i, label, sources, kind, belongs, copies=Count(1), part_of=(), members=(), leaves_out=(), **kw):
     return Thing(id=i, label=label, sources=tuple(sources), kind=kind, belongs=belongs, copies=copies,
-                 part_of=tuple(part_of), members=tuple(members), leaves_out=tuple(leaves_out))
+                 part_of=tuple(part_of), members=tuple(members), leaves_out=tuple(leaves_out), **kw)
 
 
-def part(i, label, sources, part_of, copies=Blank.NOT_APPLICABLE, belongs=Belonging.EACH_ROBOT, leaves_out=()):
-    return thing(i, label, sources, ThingKind.ROBOT_PART, belongs, copies, part_of, leaves_out=leaves_out)
+def part(i, label, sources, part_of, copies=Blank.NOT_APPLICABLE, belongs=Belonging.EACH_ROBOT, leaves_out=(), **kw):
+    return thing(i, label, sources, ThingKind.ROBOT_PART, belongs, copies, part_of, leaves_out=leaves_out, **kw)
 
 
-def group(i, label, sources, members, belongs=Belonging.EACH_ROBOT):
-    return thing(i, label, sources, ThingKind.GROUPING, belongs, Blank.NOT_APPLICABLE, (), members)
+def group(i, label, sources, members, belongs=Belonging.EACH_ROBOT, **kw):
+    return thing(i, label, sources, ThingKind.GROUPING, belongs, Blank.NOT_APPLICABLE, (), members, **kw)
 
 
 def zone(i, label, sources, belongs=Belonging.EACH_ALLIANCE, top=Unbounded.UNBOUNDED, tape=Tape.INCLUDED, part_of=(),
-         copies=Count(1), form=ZoneForm.VOLUME):
+         copies=Count(1), form=ZoneForm.VOLUME, **kw):
     return Zone(id=i, label=label, sources=tuple(sources), form=form, belongs=belongs, copies=copies, top=top,
-                tape=tape, part_of=tuple(part_of))
+                tape=tape, part_of=tuple(part_of), **kw)
 
 
 def band(nominal, least=Blank.NOT_STATED, most=Blank.NOT_STATED, exactness=Exactness.NOMINAL):
@@ -194,8 +208,8 @@ def measured(subject, measure, *, least=Unbounded.UNBOUNDED, most=Unbounded.UNBO
                     groups=groups)
 
 
-def ach(i, label, sources, actor, test):
-    return Achievement(id=i, label=label, sources=tuple(sources), actor=actor, test=test)
+def ach(i, label, sources, actor, test, **kw):
+    return Achievement(id=i, label=label, sources=tuple(sources), actor=actor, test=test, **kw)
 
 
 def ft(feet, inches=0):
@@ -244,7 +258,8 @@ for _k, _why in OUT_REASONS.items():
 globals().update({k: v for k, v in SRC.items()})   # G101, R501, ... name their Sources
 
 # Sections, tables and glossary entries the rows cite.
-S5 = section("5", "ARENA", "Illustrations included in this section are for a general visual understanding")
+S5 = section("5", "ARENA", "The ARENA includes all elements of the game infrastructure",
+             "Illustrations included in this section are for a general visual understanding")
 S5_1 = section("5.1", "FIELD", "Each FIELD for CRESCENDO is an approximately", "The FIELD is populated with the following",
                "1 AMP per ALLIANCE,", "1 SPEAKER per ALLIANCE,", "1 SOURCE per ALLIANCE, and", "1 STAGE per ALLIANCE.",
                "The surface of the FIELD is low pile carpet", "Guardrails form the long edges of the FIELD.")
@@ -317,9 +332,17 @@ T6_5 = table_source("Table 6-5", "Violation examples")
 S6_5_6 = section("6.5.6", "Point Values", "Point values for tasks in CRESCENDO", "*For District Championship")
 
 # ============================================================================ Pass 4: clock and penalties
+# READING (amended): evidence_cutoff Blank.NOT_STATED: the one document these rows were read from prints no
+# issue date (the Document row says where it was looked for); its sha256 identifies the edition read.
+# READING (amended): Game.year 2024: the year the manual's title names ("2024 FIRST® Robotics Competition" /
+# "Game Manual", the cover's title) and l.299: "This year’s game, and this manual, were presented at the 2024
+# FIRST Robotics Competition Kickoff". Like the Document's version it is the document's own title, not a rule.
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_1, S6_4, S6_8), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(4), match_end=Instant(153), momentary_under=Duration(3),
-            continuous_over=Duration(10))
+            continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
+            year=2024, name="CRESCENDO")
+# READING (amended, E1): Game.name CRESCENDO: section 6 (p. 41, l.1020) names the game as "In CRESCENDO, 2 ALLIANCES ..."; the
+# same name, with a trademark or service mark and its presenting sponsor, is in section 4. Cited by section 6.
 # READING: 6.1 "the 2-minute and 30-second MATCH" is AUTO 15 s + TELEOP 2:15; 6.4's 3-second delay between them is a
 # phase with no control, so the clock (counting every pause) ends at 153 s. Robots per alliance 3 (6.3.3 lists 3
 # DRIVER STATIONS per alliance; 6.3.4 "6 NOTES may be preloaded in ROBOTS, 1 per ROBOT"); teams per alliance 4 (6).
@@ -367,17 +390,20 @@ S("st.6-1", "6", qt("6", "In CRESCENDO, 2 ALLIANCES (an ALLIANCE is a cooperativ
   "IS", GAME, "play", rows=[GAME])
 
 
-def _pen(i, label, srcs, points, effect):
+# READING (amended): term: each penalty's name as its penalty table and glossary print it (FOUL, YELLOW CARD,
+# ...); a cost the manual gives only in ordinary words (a MATCH held, not allowed to participate, a verbal
+# warning where no capitalised term is printed) is NOT_STATED. The answers name a rule's penalties by it.
+def _pen(i, label, srcs, points, effect, term=Blank.NOT_STATED):
     return Penalty(id=i, label=label, sources=tuple(srcs) + (S6_6,) * (T6_3 in srcs), points_to_opponent=Points(points),
-                   effect=effect)
+                   effect=effect, term=term)
 
 
-PEN_FOUL = _pen("pen.foul", "FOUL", (T6_3, T6_5), 2, PenaltyEffect.POINTS_TO_OPPONENT)
-PEN_TECH = _pen("pen.tech-foul", "TECH FOUL", (T6_3, T6_5), 5, PenaltyEffect.POINTS_TO_OPPONENT)
-PEN_YELLOW = _pen("pen.yellow-card", "YELLOW CARD", (T6_3, T6_5), 0, PenaltyEffect.WARNING)
-PEN_RED = _pen("pen.red-card", "RED CARD", (T6_3, T6_5), 0, PenaltyEffect.DISQUALIFIED)
-PEN_DISABLED = _pen("pen.disabled", "DISABLED", (T6_3,), 0, PenaltyEffect.DISABLED)
-PEN_DQ = _pen("pen.disqualified", "DISQUALIFIED", (T6_3,), 0, PenaltyEffect.DISQUALIFIED)
+PEN_FOUL = _pen("pen.foul", "FOUL", (T6_3, T6_5), 2, PenaltyEffect.POINTS_TO_OPPONENT, term="FOUL")
+PEN_TECH = _pen("pen.tech-foul", "TECH FOUL", (T6_3, T6_5), 5, PenaltyEffect.POINTS_TO_OPPONENT, term="TECH FOUL")
+PEN_YELLOW = _pen("pen.yellow-card", "YELLOW CARD", (T6_3, T6_5), 0, PenaltyEffect.WARNING, term="YELLOW CARD")
+PEN_RED = _pen("pen.red-card", "RED CARD", (T6_3, T6_5), 0, PenaltyEffect.DISQUALIFIED, term="RED CARD")
+PEN_DISABLED = _pen("pen.disabled", "DISABLED", (T6_3,), 0, PenaltyEffect.DISABLED, term="DISABLED")
+PEN_DQ = _pen("pen.disqualified", "DISQUALIFIED", (T6_3,), 0, PenaltyEffect.DISQUALIFIED, term="DISQUALIFIED")
 PEN_WARNING = _pen("pen.verbal-warning", "verbal warning", (G103,), 0, PenaltyEffect.WARNING)
 PEN_HELD = _pen("pen.match-held", "MATCH will not start until remedied", (G302, G303), 0, PenaltyEffect.MATCH_HELD)
 S("st.6.6-1", "6.6", qt("6.6", "Upon any instance of a rule violation, unless otherwise noted, 1 or more of the penalties listed in Table 6-3 are assessed."),
@@ -442,17 +468,20 @@ FIG5_9 = Source(id="src.figure-5-9", label="Figure 5-9 Chain designation", key="
 TEXT["Figure 6-2"] = FIG6_2.quote
 TEXT["Figure 5-9"] = FIG5_9.quote
 # --- 5.1 FIELD
-FIELD = thing("thing.field", "FIELD", (S5_1,), F.FIELD, SH)
-CARPET = thing("thing.carpet", "carpet", (S5_1,), FS, SH, part_of=(FIELD,))
-GUARDRAIL = thing("thing.guardrail", "guardrails", (S5_1,), FS, SH, Count(2), (FIELD,))
-GATE = thing("thing.gate", "gate in the guardrail", (S5_1,), MS, SH, Count(4), (GUARDRAIL,))
-ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_1, S5_6), FS, EA, part_of=(FIELD,))
+FIELD = thing("thing.field", "FIELD", (S5_1,), F.FIELD, SH, term="FIELD")
+CARPET = thing("thing.carpet", "carpet", (S5_1,), FS, SH, part_of=(FIELD,), term=Blank.NOT_STATED)
+GUARDRAIL = thing("thing.guardrail", "guardrails", (S5_1,), FS, SH, Count(2), (FIELD,), term=Blank.NOT_STATED)
+# READING (amended, WP4): the gates are FIXED_STRUCTURE: "Gates are closed and shielded during the MATCH" (5.1), and
+# `explain ThingKind` FIXED_STRUCTURE: "a gate closed for the match is fixed".
+GATE = thing("thing.gate", "gate in the guardrail", (S5_1,), FS, SH, Count(4), (GUARDRAIL,), term=Blank.NOT_STATED)
+ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_1, S5_6), FS, EA, part_of=(FIELD,),
+                      term="ALLIANCE WALL")
 WALL_TUBE = thing("thing.alliance-wall-bottom-tube", "bottom square tube of the ALLIANCE WALL", (S5_2,), F.FEATURE, EA,
-                  part_of=(ALLIANCE_WALL,))
-AMP = thing("thing.amp", "AMP", (S5_1, S5_3), FS, EA, part_of=(FIELD,))
-SPEAKER = thing("thing.speaker", "SPEAKER", (S5_1, S5_6_1), FS, EA, part_of=(FIELD,))
-SOURCE = thing("thing.source", "SOURCE", (S5_1, S5_4), FS, EA, part_of=(FIELD,))
-STAGE = thing("thing.stage", "STAGE", (S5_1, S5_5), FS, EA, part_of=(FIELD,))
+                  part_of=(ALLIANCE_WALL,), term=Blank.NOT_STATED)
+AMP = thing("thing.amp", "AMP", (S5_1, S5_3), FS, EA, part_of=(FIELD,), term="AMP")
+SPEAKER = thing("thing.speaker", "SPEAKER", (S5_1, S5_6_1), FS, EA, part_of=(FIELD,), term="SPEAKER")
+SOURCE = thing("thing.source", "SOURCE", (S5_1, S5_4), FS, EA, part_of=(FIELD,), term="SOURCE")
+STAGE = thing("thing.stage", "STAGE", (S5_1, S5_5), FS, EA, part_of=(FIELD,), term="STAGE")
 # READING: the AMP, SPEAKER, SOURCE and STAGE are part of the FIELD ("The FIELD is populated with the following
 # elements"); the ALLIANCE WALL bounds the FIELD and its DRIVER STATIONS face it: part of the FIELD as well.
 S("st.5.1-1", "5.1", qt("5.1", "Each FIELD for CRESCENDO is an approximately 26 ft. 11¼ in. (~821 cm) by 54 ft. 3¼ in. (~1654 cm) carpeted area",
@@ -469,28 +498,45 @@ S("st.5.6-1", "5.6", qt("5.6", "The ALLIANCE WALL separates ROBOTS from DRIVE TE
   "IS", ALLIANCE_WALL, "consists of", rows=[ALLIANCE_WALL, "thing.driver-station"])
 
 # --- 5.2 areas, zones, markings
-ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2,))
-AMP_ZONE = zone("zone.amp-zone", "AMP ZONE", (S5_2,), part_of=(FIELD,))
-START_ZONE = zone("zone.robot-starting-zone", "ROBOT STARTING ZONE", (S5_2,), part_of=(FIELD,))
-SOURCE_AREA = zone("zone.source-area", "SOURCE AREA", (S5_2,))
-SOURCE_ZONE = zone("zone.source-zone", "SOURCE ZONE", (S5_2,), part_of=(FIELD,))
-STAGE_ZONE = zone("zone.stage-zone", "STAGE ZONE", (S5_2,), part_of=(FIELD,))
-WING = zone("zone.wing", "WING", (S5_2,), part_of=(FIELD,))
+ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2,), term="ALLIANCE AREA")
+AMP_ZONE = zone("zone.amp-zone", "AMP ZONE", (S5_2,), part_of=(FIELD,), term="AMP ZONE")
+START_ZONE = zone("zone.robot-starting-zone", "ROBOT STARTING ZONE", (S5_2,), part_of=(FIELD,),
+                  term="ROBOT STARTING ZONE")
+SOURCE_AREA = zone("zone.source-area", "SOURCE AREA", (S5_2,), term="SOURCE AREA")
+SOURCE_ZONE = zone("zone.source-zone", "SOURCE ZONE", (S5_2,), part_of=(FIELD,), term="SOURCE ZONE")
+STAGE_ZONE = zone("zone.stage-zone", "STAGE ZONE", (S5_2,), part_of=(FIELD,), term="STAGE ZONE")
+WING = zone("zone.wing", "WING", (S5_2,), part_of=(FIELD,), term="WING")
 # READING: the ROBOT STARTING ZONE "includes the black tape and excludes the AMP ZONE and SOURCE ZONE tape": its own
 # boundary tape is included (Tape.INCLUDED); the neighbouring zones' tape belongs to those zones.
-TAPE = thing("thing.field-tape", "tape used to mark lines and zones", (S5_2,), MK, SH, Blank.NOT_APPLICABLE, (FIELD,))
-CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2,), MK, SH, part_of=(FIELD,))
-COACH_LINE = thing("thing.coach-line", "COACH LINE", (S5_2,), MK, EA, part_of=(ALLIANCE_AREA,))
-STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2,), MK, EA)
+# READING (amended, WP4): the tape is placed only by where it is ("the tape used to mark lines and zones throughout
+# the FIELD", 5.2); no line says it is part of the FIELD: part_of empty.
+TAPE = thing("thing.field-tape", "tape used to mark lines and zones", (S5_2,), MK, SH, Blank.NOT_APPLICABLE, (),
+             term=Blank.NOT_STATED)
+CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2,), MK, SH, part_of=(FIELD,), term="CENTER LINE")
+# READING (amended, WP4): "COACH LINE: a black line in the ALLIANCE AREA" (5.2) places the line; no line says it is
+# part of the ALLIANCE AREA: part_of empty.
+COACH_LINE = thing("thing.coach-line", "COACH LINE", (S5_2,), MK, EA, part_of=(), term="COACH LINE")
+STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2,), MK, EA, term="STARTING LINE")
 STARTING_LINE_EDGE = thing("thing.starting-line-near-edge", "near edge of the STARTING LINE tape", (S5_2,), F.FEATURE, EA,
-                           part_of=(STARTING_LINE,))
+                           part_of=(STARTING_LINE,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "the ALLIANCE colored line that spans the width of the FIELD" (5.2 WING), "The 3 marks in
+# front of each SPEAKER" and "the 5 marks along the CENTER LINE" (5.2 SPIKE MARK) place these marks only by where they
+# are; no line says they are part of the FIELD or the WING: part_of empty.
 WING_LINE = thing("thing.wing-line", "ALLIANCE colored line that spans the width of the FIELD", (S5_2,), MK, EA,
-                  part_of=(FIELD,))
-SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER", (S5_2, FIG6_2), MK, EA, Count(3),
-                   (WING,))
-SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2), MK, SH, Count(5),
-                     (FIELD,))
-SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH)
+                  part_of=(), term=Blank.NOT_STATED)
+# READING (amended, B1): terms NOT_STATED (B0's reverted). "B. 6 NOTES are staged on WING SPIKE MARKS (3 NOTES in
+# each WING)," (l.1156, p. 45) and "C. 5 NOTES are staged on CENTER LINE SPIKE MARKS," (l.1158, p. 45) join defined
+# words, WING (l.4882) or CENTER LINE (l.4800) and SPIKE MARK (l.4867), that no line defines as one term (the
+# glossary, 14, has neither run). Each row is named through the GROUPING, the glossary's SPIKE MARK; both keep 6.3.4.
+SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER", (S5_2, FIG6_2, S6_3_4), MK, EA,
+                   Count(3), (), term=Blank.NOT_STATED)
+SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2, S6_3_4), MK, SH,
+                     Count(5), (), term=Blank.NOT_STATED)
+# READING (amended, B1): ordered by 5.2: "SPIKE MARK: ... The 3 marks in front of each SPEAKER are made with black
+# tape, and the 5 marks along the CENTER LINE are made with black marker" (l.677, p. 24); 6.3.4 B and C (l.1156-1158)
+# list them in the same order.
+SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH, term="SPIKE MARK",
+               ordered_by=(S5_2,))
 S("st.5.2-1", "5.2", qt("5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2-in.",
                         "or comparable gaffers tape."), "IS", TAPE, "is", measure="WIDTH", number=num("2", "2", "in"),
   rows=[TAPE, "dim.field-tape-width"])
@@ -522,16 +568,24 @@ S("st.5.2-12", "5.2", qt("5.2", "WING: an infinitely tall volume bounded by the 
   "IS", WING, "is", rows=[WING, WING_LINE])
 
 # --- 5.3-5.6 elements
-AMP_POCKET = thing("thing.amp-pocket", "AMP pocket", (S5_3,), FS, EA, part_of=(AMP,))
-AMP_BUTTON = thing("thing.amp-button", "AMP button", (S6_5_3,), MS, EA, part_of=(AMP,))
-COOP_BUTTON = thing("thing.coopertition-button", "Coopertition button", (S6_5_5,), MS, EA, part_of=(AMP,))
-SOURCE_WALL = thing("thing.source-wall", "SOURCE wall", (S5_4,), FS, EA, part_of=(SOURCE,))
-SOURCE_OPENING = thing("thing.source-opening", "opening in the SOURCE wall", (S5_4,), FS, EA, part_of=(SOURCE_WALL,))
-CHUTE = thing("thing.chute", "CHUTE", (S5_4,), FS, EA, part_of=(SOURCE,))
+# READING (amended, WP4): the AMP pocket is an opening the manual measures across ("Each AMP has a vertical pocket that
+# is 3⅞ in. deep (~10 cm), 1 ft. 6 in. tall (~46 cm), and 2 ft. wide", 5.3): a FEATURE of the AMP.
+AMP_POCKET = thing("thing.amp-pocket", "AMP pocket", (S5_3,), F.FEATURE, EA, part_of=(AMP,), term=Blank.NOT_STATED)
+AMP_BUTTON = thing("thing.amp-button", "AMP button", (S6_5_3,), MS, EA, part_of=(AMP,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "by pressing their Coopertition button" (6.5.5) and "the Coopertition button is unused"
+# say whose it is but not where; no line puts it on the AMP: part_of empty.
+COOP_BUTTON = thing("thing.coopertition-button", "Coopertition button", (S6_5_5,), MS, EA, part_of=(),
+                    term=Blank.NOT_STATED)
+SOURCE_WALL = thing("thing.source-wall", "SOURCE wall", (S5_4,), FS, EA, part_of=(SOURCE,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "Each SOURCE has a 6 ft. 3 ¼ in. wide by 6 in. tall (~191 cm by ~15 cm) opening through
+# which NOTES pass to the FIELD" (5.4): an opening the manual measures across, a FEATURE of the SOURCE wall.
+SOURCE_OPENING = thing("thing.source-opening", "opening in the SOURCE wall", (S5_4,), F.FEATURE, EA,
+                       part_of=(SOURCE_WALL,), term=Blank.NOT_STATED)
+CHUTE = thing("thing.chute", "CHUTE", (S5_4,), FS, EA, part_of=(SOURCE,), term="CHUTE")
 CHUTE_TOP = thing("thing.chute-source-area-opening", "bottom edge of the CHUTE's SOURCE AREA opening", (S5_4,),
-                  F.FEATURE, EA, part_of=(CHUTE,))
+                  F.FEATURE, EA, part_of=(CHUTE,), term=Blank.NOT_STATED)
 S("st.5.3-1", "5.3", qt("5.3", "An AMP is a structure used by ROBOTS to pass NOTES to the ALLIANCE AREA.", "There is 1 AMP per ALLIANCE."),
-  "IS", AMP, "is", rows=[AMP])
+  "IS", AMP, "is", rows=[AMP, "route.note-through-amp", "route.note-through-opponent-amp"])
 S("st.5.3-2", "5.3", qt("5.3", "Each AMP has a vertical pocket that is 3⅞ in. deep", "from the closest ALLIANCE WALL."),
   "IS", AMP_POCKET, "is", rows=[AMP_POCKET, "dim.amp-pocket-depth", "dim.amp-pocket-height", "dim.amp-pocket-width",
                                 "dim.amp-pocket-bottom", "dim.amp-distance"])
@@ -545,22 +599,34 @@ S("st.5.4-2", "5.4", qt("5.4", "Each SOURCE has a 6 ft. 3 ¼ in. wide by 6 in. t
 S("st.5.4-3", "5.4", qt("5.4", "A 50° sloped tunnel, called the CHUTE,", "is 4 ft. 4¾ in. (~134 cm) above the carpet."), "IS",
   CHUTE, "is", rows=[CHUTE, CHUTE_TOP, "dim.chute-angle", "dim.chute-opening-bottom"], object=["route.note-through-source"])
 
-LEGS = thing("thing.truss-legs", "STAGE truss legs", (S5_5, S6_5_2), FS, EA, Count(3), (STAGE,))
-CORE = thing("thing.stage-core", "STAGE core", (S5_5,), FS, EA, part_of=(STAGE,))
-CORE_UNDER = thing("thing.core-underside", "carpet-facing surfaces of the core", (S6_5_2,), FS, EA, part_of=(CORE,))
+LEGS = thing("thing.truss-legs", "STAGE truss legs", (S5_5, S6_5_2), FS, EA, Count(3), (STAGE,), term=Blank.NOT_STATED)
+CORE = thing("thing.stage-core", "STAGE core", (S5_5,), FS, EA, part_of=(STAGE,), term=Blank.NOT_STATED)
+CORE_UNDER = thing("thing.core-underside", "carpet-facing surfaces of the core", (S6_5_2,), FS, EA, part_of=(CORE,),
+                   term=Blank.NOT_STATED)
 GUSSETS = thing("thing.core-gusset-plates", "polycarbonate gusset plates above the truss feet", (S5_5,), FS, EA,
-                Blank.NOT_STATED, (CORE,))
+                Blank.NOT_STATED, (CORE,), term=Blank.NOT_STATED)
 POS = (("left", "STAGE Left"), ("right", "STAGE Right"), ("center", "Center STAGE"))
-CHAIN = {k: thing(f"thing.chain-{k}", f"{n} chain", (S5_5, FIG5_9), MS, EA, part_of=(STAGE,)) for k, n in POS}
-CHAINS = group("thing.chains", "STAGE chains", (S5_5,), tuple(CHAIN.values()), EA)
+# READING (amended): term NOT_STATED for each position's chain, core face and MICROPHONE (one row per position; the
+# manual's MICROPHONE names them all, so no single row owns it).
+CHAIN = {k: thing(f"thing.chain-{k}", f"{n} chain", (S5_5, FIG5_9), MS, EA, part_of=(STAGE,), term=Blank.NOT_STATED)
+         for k, n in POS}
+CHAINS = group("thing.chains", "STAGE chains", (S5_5,), tuple(CHAIN.values()), EA, term=Blank.NOT_STATED)
 FACE = {k: thing(f"thing.core-face-{k}", f"{n} chain-facing core surface and nearest flap", (S5_5, S6_5_2), FS, EA,
-                 part_of=(CORE,)) for k, n in POS}
-MIC = {k: thing(f"thing.microphone-{k}", f"MICROPHONE above the {n} TRAP", (S5_5,), FS, EA, part_of=(CORE,))
+                 part_of=(CORE,), term=Blank.NOT_STATED) for k, n in POS}
+MIC = {k: thing(f"thing.microphone-{k}", f"MICROPHONE above the {n} TRAP", (S5_5,), FS, EA, part_of=(CORE,),
+                term=Blank.NOT_STATED)
        for k, n in POS}
-MICS = group("thing.microphones", "MICROPHONES", (S5_5,), tuple(MIC.values()), EA)
-TRAP = thing("thing.trap", "TRAP", (S5_5,), FS, EA, Count(3), (CORE,))
-TRAP_OPENING = thing("thing.trap-opening", "opening to a TRAP, covered by a flap", (S5_5,), FS, EA, Count(3), (CORE,))
-PODIUM = thing("thing.podium", "PODIUM", (S5_5,), FS, EA, part_of=(LEGS,))
+# READING (amended, B1): unordered (no ordered_by): "A MICROPHONE is a vertical post centered above each TRAP"
+# (5.5, l.771) and every other line name the three only together; the chains' order ("STAGE Left, STAGE Right, and
+# Center STAGE", l.751) is the chains', not the MICROPHONES'.
+MICS = group("thing.microphones", "MICROPHONES", (S5_5,), tuple(MIC.values()), EA, term="MICROPHONE")
+TRAP = thing("thing.trap", "TRAP", (S5_5,), FS, EA, Count(3), (CORE,), term="TRAP")
+# READING (amended, WP4): "Each of the 3 wider walls have an opening, covered by a flap, which leads to a TRAP. The
+# bottom of each opening is 4 ft. 8½ in. (~144 cm) above the carpet" (5.5): an opening the manual measures, a FEATURE
+# of the core.
+TRAP_OPENING = thing("thing.trap-opening", "opening to a TRAP, covered by a flap", (S5_5,), F.FEATURE, EA, Count(3), (CORE,),
+                     term=Blank.NOT_STATED)
+PODIUM = thing("thing.podium", "PODIUM", (S5_5,), FS, EA, part_of=(LEGS,), term="PODIUM")
 # READING: Figure 5-9 names the chains as seen from the alliance's own ALLIANCE WALL; the core face, flap, TRAP and
 # MICROPHONE behind each chain take that chain's name (5.5: the TRAP is behind each wide wall, the MICROPHONE
 # "centered above each TRAP"; 6.5.4 pairs ONSTAGE ROBOTS with the MICROPHONE above them).
@@ -581,18 +647,27 @@ S("st.5.5-6", "5.5", qt("5.5", "A PODIUM is an ALLIANCE colored HDPE panel attac
                         "mounted just above the top of the truss foot."), "IS", PODIUM, "is",
   rows=[PODIUM, "dim.podium-height", "dim.podium-width"])
 
-SUBWOOFER = thing("thing.subwoofer", "SUBWOOFER", (S5_6_1,), FS, EA, part_of=(SPEAKER,))
+SUBWOOFER = thing("thing.subwoofer", "SUBWOOFER", (S5_6_1,), FS, EA, part_of=(SPEAKER,), term="SUBWOOFER")
 SUB_PANELS = thing("thing.subwoofer-vertical-panels", "SUBWOOFER vertical panels", (S5_6_1,), FS, EA,
-                   Blank.NOT_STATED, (SUBWOOFER,))
-SPK_OPENING = thing("thing.speaker-opening", "SPEAKER opening", (S5_6_1,), FS, EA, part_of=(SPEAKER,))
-DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_6, S5_6_2), FS, ET, part_of=(ALLIANCE_WALL,))
-DS_BASE = thing("thing.driver-station-base", "DRIVER STATION diamond plate base", (S5_6_2,), FS, ET, part_of=(DRIVER_STATION,))
+                   Blank.NOT_STATED, (SUBWOOFER,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "The SPEAKER features an opening through which ROBOTS score NOTES. ... The opening is 3 ft.
+# 5⅜ in. (~105 cm) wide" (5.6.1): an opening the manual measures across, a FEATURE of the SPEAKER.
+SPK_OPENING = thing("thing.speaker-opening", "SPEAKER opening", (S5_6_1,), F.FEATURE, EA, part_of=(SPEAKER,),
+                    term=Blank.NOT_STATED)
+DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_6, S5_6_2), FS, ET, part_of=(ALLIANCE_WALL,),
+                       term="DRIVER STATION")
+DS_BASE = thing("thing.driver-station-base", "DRIVER STATION diamond plate base", (S5_6_2,), FS, ET, part_of=(DRIVER_STATION,),
+                term=Blank.NOT_STATED)
 DS_WINDOW = thing("thing.driver-station-window", "DRIVER STATION plastic window", (S5_6_2, G202), FS, ET,
-                  part_of=(DRIVER_STATION,))
-DS_SHELF = thing("thing.driver-station-shelf", "DRIVER STATION shelf", (S5_6_2,), FS, ET, part_of=(DRIVER_STATION,))
-LOOP_TAPE = thing("thing.shelf-loop-tape", "hook-and-loop tape strip on the shelf", (S5_6_2,), FS, ET, part_of=(DS_SHELF,))
-E_STOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (S5_6_2,), MS, ET, part_of=(DS_SHELF,))
-A_STOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (S5_6_2,), MS, ET, part_of=(DS_SHELF,))
+                  part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
+DS_SHELF = thing("thing.driver-station-shelf", "DRIVER STATION shelf", (S5_6_2,), FS, ET, part_of=(DRIVER_STATION,),
+                 term=Blank.NOT_STATED)
+LOOP_TAPE = thing("thing.shelf-loop-tape", "hook-and-loop tape strip on the shelf", (S5_6_2,), FS, ET, part_of=(DS_SHELF,),
+                  term=Blank.NOT_STATED)
+E_STOP = thing("thing.e-stop", "Emergency Stop (E-Stop) button", (S5_6_2,), MS, ET, part_of=(DS_SHELF,),
+               term=Blank.NOT_STATED)
+A_STOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (S5_6_2,), MS, ET, part_of=(DS_SHELF,),
+               term=Blank.NOT_STATED)
 # READING: "the DRIVER STATION to which they are assigned" (G425-B) and "their E-Stop or A-Stop" (G426): each team has
 # its own DRIVER STATION (EACH_TEAM), and its buttons with it.
 S("st.5.6.1-1", "5.6.1", qt("5.6.1", "A SPEAKER consists of a SUBWOOFER and all elements above and behind the ALLIANCE WALL.",
@@ -610,24 +685,46 @@ S("st.5.6.2-2", "5.6.2", qt("5.6.2", "1 Emergency Stop (E-Stop) button: located 
 S("st.5.6.2-3", "5.6.2", qt("5.6.2", "1 Autonomous Stop (A-Stop) button: located on the right side of the DRIVER STATION shelf",
                             "used to DISABLE a ROBOT during AUTO"), "IS", A_STOP, "is", rows=[A_STOP])
 
-APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,))
-         for k, n, ids, c, w in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL), ("speaker", "SPEAKER", "3, 4, 7, 8", 2, ALLIANCE_WALL),
+# READING (amended, WP4): "1 tag (IDs 4 and 7) is vertically centered above each SUBWOOFER. The 2nd tag (IDs 3 and 8)
+# is shifted toward DRIVER STATION 2 and the edge of its panel is 1 ft. 5 in. (~43 cm) from the vertical center of the
+# SPEAKER ALLIANCE WALL plastic" (5.8): the two SPEAKER tags are new rows of 1 copy each (thing.apriltag-speaker-centered,
+# thing.apriltag-speaker-shifted), so the offset is the shifted tag's only. thing.apriltag-speaker becomes the GROUPING of
+# the two, which keeps "The bottom of each tag's panel is 4 ft. 3⅞ in." for both.
+# READING (amended, B1): terms NOT_STATED (B0's reverted). "AprilTags" is a mixed-case product name, not a defined
+# term: the heading "5.8 AprilTags" (l.911, p. 35) is a caption and the glossary (14) has no entry for it. "SOURCE
+# AprilTags (IDs 1, 2, 9, and 10) are mounted to the SOURCE wall." (l.937), "SPEAKER AprilTags (IDs 3, 4, 7, and 8)
+# are mounted to the ALLIANCE WALL." (l.945), "Figure 5-23 AMP AprilTag" (l.957) and "Figure 5-24 STAGE AprilTags"
+# (l.967) qualify it with a defined word; no line defines them. No GROUPING here has a term, so each is "no name".
+APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,),
+                  term=Blank.NOT_STATED)
+         for k, n, ids, c, w in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL),
+                                 ("speaker-centered", "SPEAKER", "4 and 7", 1, ALLIANCE_WALL),
+                                 ("speaker-shifted", "SPEAKER", "3 and 8", 1, ALLIANCE_WALL),
                                  ("amp", "AMP", "5, 6", 1, AMP), ("stage", "STAGE", "11-16", 3, CORE))}
-APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA)
+APRIL_SPEAKER = group("thing.apriltag-speaker", "SPEAKER AprilTags (IDs 3, 4, 7, 8)", (S5_8,),
+                      (APRIL["speaker-centered"], APRIL["speaker-shifted"]), EA, term=Blank.NOT_STATED)
+APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA, term=Blank.NOT_STATED)
+# READING (amended, WP4): new row. "AprilTags 1-10 are mounted to and centered on a 10½ in. (~27 cm) square
+# polycarbonate panel; AprilTags 11-16 are mounted to an aluminum plate" (5.8): the panel is a FEATURE of the SOURCE,
+# SPEAKER and AMP tags only (5 per alliance: 2 SOURCE, 2 SPEAKER, 1 AMP), so its width is not given to the STAGE tags.
+APRIL_PANEL = thing("thing.apriltag-panel", "polycarbonate panel of AprilTags 1-10", (S5_8,), F.FEATURE, EA, Count(5),
+                    (APRIL["source"], APRIL["speaker-centered"], APRIL["speaker-shifted"], APRIL["amp"]),
+                    term=Blank.NOT_STATED)
 SOURCE_CENTER = thing("thing.source-vertical-center", "vertical center of the SOURCE", (S5_8,), F.FEATURE, EA,
-                      part_of=(SOURCE,))
+                      part_of=(SOURCE,), term=Blank.NOT_STATED)
 SPEAKER_CENTER = thing("thing.speaker-vertical-center", "vertical center of the SPEAKER ALLIANCE WALL plastic", (S5_8,),
-                       F.FEATURE, EA, part_of=(ALLIANCE_WALL,))
+                       F.FEATURE, EA, part_of=(ALLIANCE_WALL,), term=Blank.NOT_STATED)
 S("st.5.8-1", "5.8", qt("5.8", "AprilTags are 8⅛ in. (~20 cm) square targets", "positioned as shown in Figure 5-19."), "IS",
   APRILTAGS, "is", rows=[APRILTAGS, *APRIL.values(), "dim.apriltag-width"])
 S("st.5.8-2", "5.8", qt("5.8", "All markers are from the 36h11 tag family, IDs 1-16.", "they are repaired with gaffers tape."),
-  "IS", APRILTAGS, "is", rows=["dim.apriltag-panel-width"])
+  "IS", APRILTAGS, "is", rows=[APRIL_PANEL, "dim.apriltag-panel-width"])
 S("st.5.8-3", "5.8", qt("5.8", "SOURCE AprilTags (IDs 1, 2, 9, and 10) are mounted to the SOURCE wall.",
                         "from the vertical center of the SOURCE."), "IS", APRIL["source"], "is",
   rows=[SOURCE_CENTER, "dim.apriltag-source-bottom", "dim.apriltag-source-offset"])
 S("st.5.8-4", "5.8", qt("5.8", "SPEAKER AprilTags (IDs 3, 4, 7, and 8) are mounted to the ALLIANCE WALL.",
-                        "from the vertical center of the SPEAKER ALLIANCE WALL plastic."), "IS", APRIL["speaker"], "is",
-  rows=[SPEAKER_CENTER, "dim.apriltag-speaker-bottom", "dim.apriltag-speaker-offset"])
+                        "from the vertical center of the SPEAKER ALLIANCE WALL plastic."), "IS", APRIL_SPEAKER, "is",
+  rows=[APRIL_SPEAKER, APRIL["speaker-centered"], APRIL["speaker-shifted"], SPEAKER_CENTER, "dim.apriltag-speaker-bottom",
+        "dim.apriltag-speaker-offset"])
 S("st.5.8-5", "5.8", qt("5.8", "AMP AprilTag panels (IDs 5 and 6) are 4 ft. ⅛ in. (~122 cm) above the carpet and centered vertically above the AMP wall."),
   "IS", APRIL["amp"], "is", rows=["dim.apriltag-amp-bottom"])
 S("st.5.8-6", "5.8", qt("5.8", "STAGE AprilTag plates (IDs 11-16) are 3 ft. 11½ in. (~121 cm) above the carpet",
@@ -640,7 +737,10 @@ NOM, APPROX = Exactness.NOMINAL, Exactness.APPROXIMATE
 CARPET_D = Datum.FIELD_CARPET
 _DIMS = (
     ("dim.field-width", "FIELD width", S5_1, FIELD, Measure.WIDTH, ft(26, Fraction(45, 4)), APPROX, Blank.NOT_APPLICABLE),
-    ("dim.field-length", "FIELD length", S5_1, FIELD, Measure.LENGTH, ft(54, Fraction(13, 4)), APPROX, Blank.NOT_APPLICABLE),
+    # READING (amended): the FIELD's long size is its DEPTH (one form: Measure.DEPTH, the x of the field frame); 5.1
+    # prints the two sizes without naming them.
+    ("dim.field-length", "FIELD depth (its long size)", S5_1, FIELD, Measure.DEPTH, ft(54, Fraction(13, 4)), APPROX,
+     Blank.NOT_APPLICABLE),
     ("dim.guardrail-height", "guardrail height", S5_1, GUARDRAIL, Measure.HEIGHT, ft(1, 8), NOM, Blank.NOT_APPLICABLE),
     ("dim.gate-width", "gate passthrough, open", S5_1, GATE, Measure.WIDTH, ft(3, 2), NOM, Blank.NOT_APPLICABLE),
     ("dim.field-tape-width", "tape width", S5_2, TAPE, Measure.WIDTH, inch(2), NOM, Blank.NOT_APPLICABLE),
@@ -686,7 +786,9 @@ _DIMS = (
     ("dim.speaker-opening-angle", "plane of the SPEAKER opening, upward angle", S5_6_1, SPK_OPENING, Measure.ANGLE, Angle(14), NOM, CARPET_D),
     ("dim.subwoofer-height", "SUBWOOFER height", S5_6_1, SUBWOOFER, Measure.HEIGHT, ft(3, 1), NOM, Blank.NOT_APPLICABLE),
     ("dim.subwoofer-panels-height", "SUBWOOFER vertical panels height", S5_6_1, SUB_PANELS, Measure.HEIGHT, inch(Fraction(67, 8)), NOM, Blank.NOT_APPLICABLE),
-    ("dim.subwoofer-depth", "SUBWOOFER extends from the ALLIANCE WALL", S5_6_1, SUBWOOFER, Measure.HORIZONTAL_DISTANCE, ft(3, Fraction(1, 8)), NOM, own(ALLIANCE_WALL)),
+    # READING (amended, WP4): the SUBWOOFER is "positioned against the ALLIANCE WALL" and "extends 3 ft. ⅛ in. (~92 cm)
+    # from the ALLIANCE WALL" (5.6.1): its own front-to-back size, a DEPTH with no reference.
+    ("dim.subwoofer-depth", "SUBWOOFER extends from the ALLIANCE WALL", S5_6_1, SUBWOOFER, Measure.DEPTH, ft(3, Fraction(1, 8)), NOM, Blank.NOT_APPLICABLE),
     ("dim.driver-station-base-height", "DRIVER STATION base height", S5_6_2, DS_BASE, Measure.HEIGHT, ft(3, Fraction(3, 4)), NOM, Blank.NOT_APPLICABLE),
     ("dim.driver-station-window-height", "DRIVER STATION plastic sheet height", S5_6_2, DS_WINDOW, Measure.HEIGHT, ft(3, 6), NOM, Blank.NOT_APPLICABLE),
     ("dim.shelf-width", "DRIVER STATION shelf width", S5_6_2, DS_SHELF, Measure.WIDTH, ft(5, 9), NOM, Blank.NOT_APPLICABLE),
@@ -694,11 +796,15 @@ _DIMS = (
     ("dim.loop-tape-length", "hook-and-loop strip length", S5_6_2, LOOP_TAPE, Measure.LENGTH, ft(4, 6), NOM, Blank.NOT_APPLICABLE),
     ("dim.loop-tape-width", "hook-and-loop strip width", S5_6_2, LOOP_TAPE, Measure.WIDTH, inch(2), NOM, Blank.NOT_APPLICABLE),
     ("dim.apriltag-width", "AprilTag square size", S5_8, APRILTAGS, Measure.WIDTH, inch(Fraction(65, 8)), NOM, Blank.NOT_APPLICABLE),
-    ("dim.apriltag-panel-width", "polycarbonate panel of AprilTags 1-10", S5_8, APRILTAGS, Measure.WIDTH, inch(Fraction(21, 2)), NOM, Blank.NOT_APPLICABLE),
+    # READING (amended, WP4): the 10½ in. square panel is that of AprilTags 1-10 only (5.8): of the panel FEATURE.
+    ("dim.apriltag-panel-width", "polycarbonate panel of AprilTags 1-10", S5_8, APRIL_PANEL, Measure.WIDTH, inch(Fraction(21, 2)), NOM, Blank.NOT_APPLICABLE),
     ("dim.apriltag-source-bottom", "bottom of a SOURCE AprilTag panel above the carpet", S5_8, APRIL["source"], Measure.BOTTOM_ABOVE, ft(4, Fraction(1, 8)), NOM, CARPET_D),
     ("dim.apriltag-source-offset", "SOURCE AprilTag panel from the vertical center of the SOURCE", S5_8, APRIL["source"], Measure.HORIZONTAL_DISTANCE, ft(1, Fraction(59, 8)), NOM, own(SOURCE_CENTER)),
-    ("dim.apriltag-speaker-bottom", "bottom of a SPEAKER AprilTag panel above the carpet", S5_8, APRIL["speaker"], Measure.BOTTOM_ABOVE, ft(4, Fraction(31, 8)), NOM, CARPET_D),
-    ("dim.apriltag-speaker-offset", "2nd SPEAKER AprilTag panel edge from the vertical center", S5_8, APRIL["speaker"], Measure.HORIZONTAL_DISTANCE, ft(1, 5), NOM, own(SPEAKER_CENTER)),
+    # READING (amended, WP4): "The bottom of each tag's panel is 4 ft. 3⅞ in." (5.8): of the GROUPING of both SPEAKER tags.
+    ("dim.apriltag-speaker-bottom", "bottom of a SPEAKER AprilTag panel above the carpet", S5_8, APRIL_SPEAKER, Measure.BOTTOM_ABOVE, ft(4, Fraction(31, 8)), NOM, CARPET_D),
+    # READING (amended, WP4): "The 2nd tag (IDs 3 and 8) is shifted ... the edge of its panel is 1 ft. 5 in." (5.8): of
+    # the shifted tag only.
+    ("dim.apriltag-speaker-offset", "2nd SPEAKER AprilTag panel edge from the vertical center", S5_8, APRIL["speaker-shifted"], Measure.HORIZONTAL_DISTANCE, ft(1, 5), NOM, own(SPEAKER_CENTER)),
     ("dim.apriltag-amp-bottom", "AMP AprilTag panel above the carpet", S5_8, APRIL["amp"], Measure.BOTTOM_ABOVE, ft(4, Fraction(1, 8)), NOM, CARPET_D),
     ("dim.apriltag-stage-bottom", "STAGE AprilTag plate above the carpet", S5_8, APRIL["stage"], Measure.BOTTOM_ABOVE, ft(3, Fraction(23, 2)), NOM, CARPET_D),
     ("dim.spike-mark-center-spacing", "spacing of CENTER LINE SPIKE MARKS", FIG6_2, SPIKE_CENTER, Measure.SPACING, ft(5, 6), NOM, Blank.NOT_APPLICABLE),
@@ -717,29 +823,46 @@ for _n, (_q, _d) in enumerate((("5 ft. 6 in. (~168 cm)", "dim.spike-mark-center-
       object=[SPIKE_CENTER if _n == 1 else SPIKE_WING])
 
 # --- pieces and their staging (5.7, 6.3.4)
-NOTE = Piece(id="piece.note", label="NOTE", sources=(S5_7,), shape=Shape.RING, firmness=Firmness.FLEXIBLE, belongs=SH)
+NOTE = Piece(id="piece.note", label="NOTE", sources=(S5_7,), shape=Shape.RING, firmness=Firmness.FLEXIBLE, belongs=SH,
+                term="NOTE")
 HIGH_NOTE = Piece(id="piece.high-note", label="HIGH NOTE", sources=(S5_7,), shape=Shape.RING, firmness=Firmness.FLEXIBLE,
-                  belongs=EA)
-NOTE_INNER = thing("thing.note-inside", "NOTE inside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE,))
-NOTE_OUTER = thing("thing.note-outside", "NOTE outside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE,))
+                  belongs=EA, term="HIGH NOTE")
+# READING (amended): "A HIGH NOTE is the same size, shape, and material as a NOTE" (5.7): the NOTE's sizes are the
+# HIGH NOTE's too, written once. The edges the diameters are measured on are an edge of either kind (part_of both,
+# copy by copy), and the thickness is of the GAME PIECE ("a NOTE or a HIGH NOTE", glossary), a GROUPING of the two.
+# The weight is the NOTE's only: the HIGH NOTE's tape may change it.
+NOTE_INNER = thing("thing.note-inside", "NOTE inside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE),
+                   term=Blank.NOT_STATED)
+NOTE_OUTER = thing("thing.note-outside", "NOTE outside edge", (S5_7,), F.FEATURE, SH, part_of=(NOTE, HIGH_NOTE),
+                   term=Blank.NOT_STATED)
+NOTE_KINDS = thing("thing.game-piece", "NOTE or HIGH NOTE", (S5_7,), F.GROUPING, SH, Blank.NOT_APPLICABLE,
+                   members=(NOTE, HIGH_NOTE), term="GAME PIECE")
 GAME_PIECES = (NOTE, anyc(HIGH_NOTE))
 # READING: HIGH NOTES belong to each alliance: 3 are staged on each AMP and entered by that alliance's HUMAN PLAYER
 # (G430); NOTES are shared (any alliance may score any NOTE).
 NOTE_DIMS = (
     dim("dim.note-inside-diameter", "NOTE inside diameter", (S5_7,), NOTE_INNER, Measure.DIAMETER, band(inch(10))),
     dim("dim.note-outside-diameter", "NOTE outside diameter", (S5_7,), NOTE_OUTER, Measure.DIAMETER, band(ft(1, 2))),
-    dim("dim.note-thickness", "NOTE thickness", (S5_7,), NOTE, Measure.THICKNESS, band(inch(2))),
+    dim("dim.note-thickness", "NOTE thickness", (S5_7,), NOTE_KINDS, Measure.THICKNESS, band(inch(2))),
     dim("dim.note-mass", "NOTE weight", (S5_7,), NOTE, Measure.MASS,
         band(Mass(Fraction(83, 10), "oz"), Mass(Fraction(81, 10), "oz"), Mass(Fraction(85, 10), "oz"))))
 S("st.5.7-1", "5.7", qt("5.7", "A NOTE is an orange foam torus", "NOTES are available for purchase from AndyMark, am-4999."), "IS",
   NOTE, "is", rows=[NOTE, NOTE_INNER, NOTE_OUTER, *NOTE_DIMS])
 S("st.5.7-2", "5.7", qt("5.7", "Generally, a NOTE that still appears to look approximately like a NOTE is considered a NOTE",
                         "Small chunks of a NOTE are not considered a NOTE."), "IS", NOTE, "is considered", rows=[NOTE])
+# READING (amended, E1): the HIGH NOTE's weight is NOT_STATED. 5.7 (p. 34, l.901) says it "is the same size, shape,
+# and material as a NOTE but also has 3 equidistant pieces of white gaffers tape": size, shape and material are not
+# weight, and the tape adds to it, so the NOTE's "8.3 ± 0.2 oz" (l.897) is not stated for it. No other line weighs it.
+HIGH_NOTE_MASS = NotStated(id="notstated.high-note-mass", label="HIGH NOTE weight", role=Blank.NOT_APPLICABLE,
+                           measure=Measure.MASS, stage=Blank.NOT_APPLICABLE, piece=HIGH_NOTE, sources=(S5_7,),
+                           reason="5.7 says a HIGH NOTE is the same size, shape and material as a NOTE but also has 3 "
+                                  "pieces of white gaffers tape; it gives the NOTE's weight (8.3 ± 0.2 oz), never the "
+                                  "HIGH NOTE's, and the tape adds to it.")
 S("st.5.7-3", "5.7", qt("5.7", "A HIGH NOTE is the same size, shape, and material as a NOTE", "wrap around the circular cross-section."),
-  "IS", HIGH_NOTE, "is", rows=[HIGH_NOTE])
+  "IS", HIGH_NOTE, "is", rows=[HIGH_NOTE, NOTE_KINDS, HIGH_NOTE_MASS], object=[NOTE_INNER, NOTE_OUTER])
 
 G_ROBOT = gloss("ROBOT")
-ROBOT = thing("thing.robot", "ROBOT", (S8, G_ROBOT), F.ROBOT, EA, Count(3))
+ROBOT = thing("thing.robot", "ROBOT", (S8, G_ROBOT), F.ROBOT, EA, Count(3), term="ROBOT")
 NOTES_ALL = Supply(id="supply.notes", label="NOTES staged for each MATCH", sources=(S6_3_4,), piece=NOTE, at=FIELD,
                    whose=SH, least=Count(107), most=Count(107), chosen=Choice.FIXED, share_of=())
 NOTES_SOURCE = Supply(id="supply.notes-source-area", label="NOTES in each SOURCE AREA, with any not preloaded",
@@ -764,9 +887,9 @@ S("st.6.3.4-2", "6.3.4", qt("6.3.4", "107 NOTES are staged for each MATCH as fol
 S("st.6.3.4-3", "6.3.4", qt("6.3.4", "90 NOTES are staged in the SOURCE AREAS (45 NOTES in each SOURCE AREA),"), "IS",
   NOTES_SOURCE, "staged", measure="COUNT", number=num("45", "48", "items"), rows=[NOTES_SOURCE])
 S("st.6.3.4-4", "6.3.4", qt("6.3.4", "6 NOTES are staged on WING SPIKE MARKS (3 NOTES in each WING),"), "IS", NOTES_WING,
-  "staged", measure="COUNT", number=num("3", "3", "items"), rows=[NOTES_WING])
+  "staged", measure="COUNT", number=num("3", "3", "items"), rows=[NOTES_WING, SPIKE_WING])
 S("st.6.3.4-5", "6.3.4", qt("6.3.4", "5 NOTES are staged on CENTER LINE SPIKE MARKS,"), "IS", NOTES_CENTER, "staged",
-  measure="COUNT", number=num("5", "5", "items"), rows=[NOTES_CENTER])
+  measure="COUNT", number=num("5", "5", "items"), rows=[NOTES_CENTER, SPIKE_CENTER])
 S("st.6.3.4-6", "6.3.4", qt("6.3.4", "6 NOTES may be preloaded in ROBOTS, 1 per ROBOT, by the ROBOTS’ DRIVE TEAMS",
                             "is staged with NOTES in the ALLIANCE’S SOURCE AREA."), "IS", NOTES_PRELOAD, "preloaded",
   measure="COUNT", number=num("0", "1", "items"), rows=[NOTES_PRELOAD],
@@ -781,7 +904,7 @@ P = F.PERSON
 COACH = thing("thing.coach", "COACH", (T6_1,), P, ET)
 TECHNICIAN = thing("thing.technician", "TECHNICIAN", (T6_1,), P, ET)
 DRIVER = thing("thing.driver", "DRIVER", (T6_1,), P, ET, Blank.NOT_APPLICABLE)
-HUMAN_PLAYER = thing("thing.human-player", "HUMAN PLAYER", (T6_1,), P, ET, Blank.NOT_APPLICABLE)
+HUMAN_PLAYER = thing("thing.human-player", "HUMAN PLAYER", (T6_1,), P, ET, Blank.NOT_APPLICABLE, term="HUMAN PLAYER")
 DRIVERS_AND_HPS = group("thing.drivers-and-human-players", "DRIVERS and HUMAN PLAYERS", (T6_1,), (DRIVER, HUMAN_PLAYER), ET)
 DRIVE_TEAM = group("thing.drive-team", "DRIVE TEAM member", (S6_2, T6_1), (COACH, TECHNICIAN, DRIVER, HUMAN_PLAYER), ET)
 OTHER_MEMBER = thing("thing.other-team-member", "team member not on the DRIVE TEAM", (G103,), P, ET,
@@ -791,8 +914,9 @@ OTHER_MEMBER = thing("thing.other-team-member", "team member not on the DRIVE TE
 # of that group (its meaning is the group's membership, not its label).
 TEAM_MEMBER = group("thing.team-member", "team member", (G103,), (COACH, TECHNICIAN, DRIVER, HUMAN_PLAYER, OTHER_MEMBER), ET)
 G_OPERATOR_CONSOLE = gloss("OPERATOR CONSOLE")
+# READING (amended): roles: OPERATOR_CONSOLE.
 OPERATOR_CONSOLE = thing("thing.operator-console", "OPERATOR CONSOLE", (G_OPERATOR_CONSOLE,),
-                         F.TEAM_EQUIPMENT, ET)
+                         F.TEAM_EQUIPMENT, ET, term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
 _ROLE_MAX = (("COACH a guide or advisor 1", COACH, 1), ("TECHNICIAN a resource for ROBOT troubleshooting", TECHNICIAN, 1),
              ("DRIVER an operator and controller of the ROBOT 3", DRIVERS_AND_HPS, 3))
 ROLE_LIMITS = []
@@ -821,16 +945,18 @@ S("st.table-6-1-4", "Table 6-1", qt("Table 6-1", "any team member, must wear “
 
 # --- the ROBOT's basic parts (glossary, Section 8)
 G_BUMPER, G_FRAME, G_BUMPER_ZONE = gloss("BUMPER"), gloss("FRAME PERIMETER"), gloss("BUMPER ZONE")
-BUMPERS = part("thing.bumpers", "BUMPERS", (S8, G_BUMPER), (ROBOT,), Count(1))
+# READING (amended): roles: BUMPERS (term: the glossary prints BUMPER) and PERIMETER (the FRAME PERIMETER).
+BUMPERS = part("thing.bumpers", "BUMPERS", (S8, G_BUMPER), (ROBOT,), Count(1), term="BUMPER", roles=(PartRole.BUMPERS,))
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets)",
-                        (R101, R102), (ROBOT,))
-FRAME = part("thing.frame-perimeter", "FRAME PERIMETER", (G_FRAME, R101), (ROBOT,), Count(1), leaves_out=(MINOR_PROTRUSION,))
+                        (R101, R102), (ROBOT,), term=Blank.NOT_STATED)
+FRAME = part("thing.frame-perimeter", "FRAME PERIMETER", (G_FRAME, R101), (ROBOT,), Count(1), leaves_out=(MINOR_PROTRUSION,),
+             term="FRAME PERIMETER", roles=(PartRole.PERIMETER,))
 ROBOT_LESS_BUMPERS = part("thing.robot-less-bumpers", "ROBOT, BUMPERS excluded", (R101, S6_5_2), (ROBOT,), Count(1),
-                          leaves_out=(BUMPERS,))
+                          leaves_out=(BUMPERS,), term=Blank.NOT_STATED)
 BUMPER_ZONE = zone("zone.bumper-zone", "BUMPER ZONE", (G_BUMPER_ZONE, R402), Belonging.EACH_ROBOT, top=inch(Fraction(15, 2)),
-                   tape=Blank.NOT_APPLICABLE)
+                   tape=Blank.NOT_APPLICABLE, term="BUMPER ZONE")
 FRAME_PROJECTION = zone("zone.frame-perimeter-projection", "vertical projection of the FRAME PERIMETER", (R102, G417),
-                        Belonging.EACH_ROBOT, tape=Blank.NOT_APPLICABLE)
+                        Belonging.EACH_ROBOT, tape=Blank.NOT_APPLICABLE, term=Blank.NOT_STATED)
 S("st.glossary-bumper-1", "Glossary BUMPER", qt("Glossary BUMPER", "BUMPER a required assembly which attaches to the ROBOT frame."),
   "IS", BUMPERS, "is", rows=[BUMPERS])
 S("st.glossary-frame-perimeter-1", "Glossary FRAME PERIMETER", qt("Glossary FRAME PERIMETER", "FRAME PERIMETER the part of a ROBOT"),
@@ -882,7 +1008,7 @@ CONTACTED_B = ach("ach.contacted-in-violation-of-g424-b", "contacted by an oppon
 
 # 6.5.2: LEAVE, ONSTAGE, PARK, HARMONY; 6.5.4 SPOTLIGHT; 6.5.1 TRAP.
 LEAVE = ach("ach.leave", "LEAVE", (S6_5_2,), Actor.ROBOT,
-            obs(conditions=(inzone(BUMPERS, ZoneTest.NOT_IN, (own(START_ZONE),)),)))
+            obs(conditions=(inzone(BUMPERS, ZoneTest.NOT_IN, (own(START_ZONE),)),)), term="LEAVE")
 ON_CHAIN_OTHER = {}
 for _k, _ in POS:
     _others = tuple(own(x) for j, x in CHAIN.items() if j != _k) + tuple(own(x) for j, x in FACE.items() if j != _k)
@@ -892,7 +1018,8 @@ for _k, _ in POS:
                                              touches(ROBOT, _others))))
 TOUCHING_CHAIN = ach("ach.touching-a-stage-chain", "touching a STAGE chain", (S6_5_2,), Actor.ROBOT,
                      obs(conditions=(touches(ROBOT, (own(CHAINS),)),)))
-ONSTAGE = ach("ach.onstage", "ONSTAGE", (S6_5_2, G_ONSTAGE), Actor.ROBOT, obs(conditions=(
+# READING (amended): term: the glossary's ONSTAGE (the scoring answers name the state).
+ONSTAGE = ach("ach.onstage", "ONSTAGE", (S6_5_2, G_ONSTAGE), Actor.ROBOT, term="ONSTAGE", test=obs(conditions=(
     touches(ROBOT, (), excludes=(own(LEGS), *GAME_PIECES, *(own(x) for x in FACE.values()), own(CORE_UNDER),
                                  *(own(x) for x in CHAIN.values()), ThisState(side=Side.ANY), own(CONTACTED_A),
                                  own(CONTACTED_B), opp(ROBOT)), touching=False),
@@ -903,34 +1030,44 @@ ONSTAGE = ach("ach.onstage", "ONSTAGE", (S6_5_2, G_ONSTAGE), Actor.ROBOT, obs(co
 # by chain k (directly or through partner ROBOTS) and touching another position's chain or core face" holds False.
 # Item E "a single STAGE chain": at most 1 chain touched (COUNT of the contact state per ROBOT).
 PARK = ach("ach.park", "PARK", (S6_5_2, S6_5), Actor.ROBOT, obs(conditions=(
-    inzone(BUMPERS, ZoneTest.PARTLY_IN, (own(STAGE_ZONE),)), instate(ONSTAGE, False))))
+    inzone(BUMPERS, ZoneTest.PARTLY_IN, (own(STAGE_ZONE),)), instate(ONSTAGE, False))), term="PARK")
 HN_ON_MIC = ach("ach.high-note-on-microphone", "HIGH NOTE scored on a MICROPHONE (encircling it)", (S6_5_4, G408),
                 Actor.PIECE, obs(involves=(HIGH_NOTE,), conditions=(touches(HIGH_NOTE, (anyc(MICS),)),)))
 MIC_LIT = {k: ach(f"ach.microphone-{k}-spotlit", f"HIGH NOTE scored on the {k} MICROPHONE", (S6_5_4,), Actor.ELEMENT,
                   obs(involves=(MIC[k], anyc(HN_ON_MIC)))) for k, _ in POS}
 CHAIN_LIT = {k: ach(f"ach.chain-{k}-below-spotlit-microphone", f"{k} chain below a SPOTLIT MICROPHONE", (S6_5_4,),
                     Actor.ELEMENT, obs(involves=(CHAIN[k],), conditions=(instate(own(MIC_LIT[k])),))) for k, _ in POS}
+# READING (amended, C1): term "ONSTAGE (SPOTLIT)", its Table 6-2 row's own cell (l.1269, p. 49): the manual defines no
+# term for the state (the glossary has ONSTAGE and SPOTLIGHT, l.4868, p. 152, but no SPOTLIT entry, and no section
+# defines it), and it is the only achievement that row's award (award.onstage-spotlit) pays, so it takes the row label
+# as printed, like the award (the owner's ruling of 2026-12-02; ONSTAGE (not SPOTLIT) below is read the same way).
 SPOTLIT = ach("ach.onstage-spotlit", "ONSTAGE (SPOTLIT)", (S6_5_4,), Actor.ROBOT, obs(conditions=(
-    instate(ONSTAGE), touches(ROBOT, tuple(own(c) for c in CHAIN_LIT.values()), via=(own(ROBOT),), support=Support.SOME))))
+    instate(ONSTAGE), touches(ROBOT, tuple(own(c) for c in CHAIN_LIT.values()), via=(own(ROBOT),), support=Support.SOME))),
+              term="ONSTAGE (SPOTLIT)")
 UNLIT = ach("ach.onstage-not-spotlit", "ONSTAGE (not SPOTLIT)", (S6_5_2, T6_2), Actor.ROBOT,
-            obs(conditions=(instate(ONSTAGE), instate(SPOTLIT, False))))
+            obs(conditions=(instate(ONSTAGE), instate(SPOTLIT, False))), term="ONSTAGE (not SPOTLIT)")
 ON_A_CHAIN = ach("ach.onstage-on-a-chain", "ONSTAGE via direct or transitive support from a chain", (S6_5_2,), Actor.ROBOT,
                  obs(conditions=(instate(ONSTAGE), touches(ROBOT, (own(CHAINS),), via=(own(ROBOT),), support=Support.SOME))))
 HARMONY = ach("ach.harmony", "HARMONY", (S6_5_2,), Actor.ALLIANCE, obs(conditions=(
-    measured(ON_A_CHAIN, Measure.COUNT, least=Count(2), per=(Per.EACH_ALLIANCE, CHAINS)),)))
+    measured(ON_A_CHAIN, Measure.COUNT, least=Count(2), per=(Per.EACH_ALLIANCE, CHAINS)),)), term="HARMONY")
 TRAP_HOLDING = ach("ach.trap-holding-note", "TRAP holding a scored NOTE", (S6_5_1, T6_2), Actor.ELEMENT,
                    obs(involves=(TRAP, NOTE)))
 NOTE_IN_TRAP = ach("ach.note-in-trap", "NOTE in TRAP", (S6_5_1, T6_2), Actor.ALLIANCE, obs(conditions=(
-    measured(TRAP_HOLDING, Measure.COUNT, least=Count(1), per=(Per.EACH_ALLIANCE, TRAP)),)))
+    measured(TRAP_HOLDING, Measure.COUNT, least=Count(1), per=(Per.EACH_ALLIANCE, TRAP)),)),
+                   term="NOTE in TRAP (max. 1/TRAP)")
 
 # 6.5.3 AMPLIFICATION, 6.5.1 NOTE scoring, 6.5.5 Coopertition.
-AMPLIFIED = ach("ach.amplified", "AMPLIFIED", (S6_5_3, gloss("AMPLIFIED")), Actor.ALLIANCE, obs(judge=Judge.FIELD_SYSTEM))
+# READING (amended): term: the glossary's AMPLIFIED (the scoring answers name the state).
+AMPLIFIED = ach("ach.amplified", "AMPLIFIED", (S6_5_3, gloss("AMPLIFIED")), Actor.ALLIANCE, obs(judge=Judge.FIELD_SYSTEM),
+                term="AMPLIFIED")
 AMP_NOTE = ach("ach.amp-note", "AMP NOTE", (S6_5_1, T6_2), Actor.ALLIANCE,
-               obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP))))
+               obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP))), term="AMP NOTE")
 SPK_PLAIN = ach("ach.speaker-note", "SPEAKER NOTE (not AMPLIFIED)", (S6_5_1, T6_2), Actor.ALLIANCE,
-                obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED, False),)))
+                obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED, False),)),
+                term="SPEAKER NOTE (not AMPLIFIED)")
 SPK_AMP = ach("ach.speaker-note-amplified", "SPEAKER NOTE (AMPLIFIED)", (S6_5_1, S6_5_3, T6_2), Actor.ALLIANCE,
-              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED),)))
+              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(SPEAKER)), conditions=(instate(AMPLIFIED),)),
+              term="SPEAKER NOTE (AMPLIFIED)")
 AMP_TIME = dim("dim.amplified-time", "AMPLIFIED for 10 seconds", (S6_5_3,), AMPLIFIED, Measure.DURATION,
                band(Duration(10), most=Duration(10)))
 AMP_SIZES = (AMP_TIME,
@@ -939,11 +1076,13 @@ AMP_SIZES = (AMP_TIME,
              dim("dim.amplified-extension", "3-second extension on the end of the nominal AMPLIFICATION time", (S6_5_3,),
                  AMPLIFIED, Measure.GRACE, band(Duration(3), most=Duration(3), exactness=Exactness.EXACT), AMP_TIME))
 AMPLIFY = ach("ach.amplify", "AMP button pressed (AMPLIFY)", (S6_5_3,), Actor.ALLIANCE,
-              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(AMP_BUTTON),)))
+              obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(AMP_BUTTON),)), term=Blank.NOT_STATED)
 COOP_PRESS = ach("ach.coopertition-press", "NOTE used for Coopertition (Coopertition button pressed)", (S6_5_5,),
-                 Actor.ALLIANCE, obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(COOP_BUTTON),), when=(COOP_WINDOW,)))
+                 Actor.ALLIANCE, obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(own(COOP_BUTTON),), when=(COOP_WINDOW,)),
+                 term=Blank.NOT_STATED)
 BANKED = ach("ach.amp-note-banked", "AMP NOTE toward AMPLIFICATION or Coopertition", (S6_5_3,), Actor.ALLIANCE,
-             obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP)), conditions=(instate(AMPLIFIED, False),)))
+             obs(Nature.EVENT, Judge.FIELD_SYSTEM, involves=(NOTE, own(AMP)), conditions=(instate(AMPLIFIED, False),)),
+             term=Blank.NOT_STATED)
 BANK = Store(id="store.amp-bank", label="NOTES banked toward AMPLIFICATION or Coopertition", sources=(S6_5_3, S6_5_5),
              holder=Actor.ALLIANCE, fills=(BANKED,), most=Count(2),
              used_by=(Use(achievement=AMPLIFY, count=Count(2)), Use(achievement=COOP_PRESS, count=Count(1))))
@@ -962,53 +1101,81 @@ def award(i, label, a, value, during, assessed, levels=BOTH, srcs=(T6_2,), **kw)
                  assessed=assessed, levels=levels, **kw)
 
 
+# READING (amended): credit_event. AMP and SPEAKER NOTES "once it passes through the FIELD-facing opening ... and
+# through the sensor array" (6.5.1): SENSED. A NOTE "is scored in the TRAP if it enters the TRAP from above": ENTERED.
+# LEAVE "at any point during AUTO" (6.5.2): REACHED. STAGE points are assessed after 0:00 (6.5 C): CHECKED.
 A_LEAVE = award("award.leave", "LEAVE", LEAVE, Points(2), (AUTO,),
-                CheckedAt(at=Instant(15), reached_by=Blank.NOT_APPLICABLE, any_moment=True), srcs=(T6_2, S6_5_2))
+                CheckedAt(at=Instant(15), reached_by=Blank.NOT_APPLICABLE, any_moment=True), srcs=(T6_2, S6_5_2),
+                term="LEAVE", credit_event=CreditEvent.REACHED)
 A_AMP_AUTO = award("award.amp-note-auto", "AMP NOTE (AUTO)", AMP_NOTE, Points(2), (AUTO,), CountedUntil(until=Instant(15)),
-                   srcs=(T6_2, S6_5))
+                   srcs=(T6_2, S6_5), term="AMP NOTE", credit_event=CreditEvent.SENSED)
 A_AMP_TELE = award("award.amp-note-teleop", "AMP NOTE (TELEOP)", AMP_NOTE, Points(1), (TELEOP,), CountedUntil(until=Instant(153)),
-                   srcs=(T6_2, S6_5))
+                   srcs=(T6_2, S6_5), term="AMP NOTE", credit_event=CreditEvent.SENSED)
 A_SPK_AUTO = award("award.speaker-note-auto", "SPEAKER NOTE (not AMPLIFIED, AUTO)", SPK_PLAIN, Points(5), (AUTO,),
-                   CountedUntil(until=Instant(18)), srcs=(T6_2, S6_5))
+                   CountedUntil(until=Instant(18)), srcs=(T6_2, S6_5),
+                   term="SPEAKER NOTE (not AMPLIFIED)", credit_event=CreditEvent.SENSED)
 A_SPK_TELE = award("award.speaker-note-teleop", "SPEAKER NOTE (not AMPLIFIED, TELEOP)", SPK_PLAIN, Points(2), (TELEOP,),
-                   CountedUntil(until=Instant(158)), srcs=(T6_2, S6_5))
+                   CountedUntil(until=Instant(158)), srcs=(T6_2, S6_5),
+                   term="SPEAKER NOTE (not AMPLIFIED)", credit_event=CreditEvent.SENSED)
 A_SPK_AMP = award("award.speaker-note-amplified", "SPEAKER NOTE (AMPLIFIED)", SPK_AMP, Points(5), (TELEOP,),
-                  CountedUntil(until=Instant(158)), srcs=(T6_2, S6_5))
-A_PARK = award("award.park", "PARK", PARK, Points(1), (TELEOP,), STAGE_CHECK, srcs=(T6_2, S6_5))
-A_ONSTAGE = award("award.onstage", "ONSTAGE (not SPOTLIT)", UNLIT, Points(3), (TELEOP,), STAGE_CHECK, srcs=(T6_2, S6_5))
-A_SPOTLIT = award("award.onstage-spotlit", "ONSTAGE (SPOTLIT)", SPOTLIT, Points(4), (TELEOP,), STAGE_CHECK, srcs=(T6_2, S6_5))
+                  CountedUntil(until=Instant(158)), srcs=(T6_2, S6_5),
+                  term="SPEAKER NOTE (AMPLIFIED)", credit_event=CreditEvent.SENSED)
+A_PARK = award("award.park", "PARK", PARK, Points(1), (TELEOP,), STAGE_CHECK, srcs=(T6_2, S6_5),
+               term="PARK", credit_event=CreditEvent.CHECKED)
+A_ONSTAGE = award("award.onstage", "ONSTAGE (not SPOTLIT)", UNLIT, Points(3), (TELEOP,), STAGE_CHECK, srcs=(T6_2, S6_5),
+                  term="ONSTAGE (not SPOTLIT)", credit_event=CreditEvent.CHECKED)
+A_SPOTLIT = award("award.onstage-spotlit", "ONSTAGE (SPOTLIT)", SPOTLIT, Points(4), (TELEOP,), STAGE_CHECK, srcs=(T6_2, S6_5),
+                  term="ONSTAGE (SPOTLIT)", credit_event=CreditEvent.CHECKED)
 A_HARMONY = award("award.harmony", "HARMONY", HARMONY, Points(2), (TELEOP,), STAGE_CHECK, srcs=(T6_2, S6_5_2, S6_5),
-                  each_beyond=Count(1))
+                  each_beyond=Count(1), term="HARMONY", credit_event=CreditEvent.CHECKED)
 A_TRAP = award("award.note-in-trap", "NOTE in TRAP (max. 1/TRAP)", NOTE_IN_TRAP, Points(5), (TELEOP,), STAGE_CHECK,
-               srcs=(T6_2, S6_5))
-EV_RD = EventKind(id="event.regional-district", label="Regional & District level events", sources=(T6_2,))
-EV_DCMP = EventKind(id="event.district-championship", label="District Championship events", sources=(T6_2, S6_5_6))
-EV_CMP = EventKind(id="event.first-championship", label="FIRST Championship", sources=(T6_2, S6_5_6))
+               srcs=(T6_2, S6_5), term="NOTE in TRAP (max. 1/TRAP)", credit_event=CreditEvent.ENTERED)
+# READING (amended): Table 6-2 "NOTE in TRAP (max. 1/TRAP)": a ceiling of 1 in each copy of the TRAP (3 per ALLIANCE,
+# 5.5 "Each of the 3 wider walls have an opening ... which leads to a TRAP"), for each alliance; a log names the TRAP.
+TRAP_CAP = Cap(id="cap.note-in-trap-each-trap", label="NOTE in TRAP: max. 1 per TRAP", sources=(T6_2,), over=(A_TRAP,),
+               per=CapScope.EACH_ALLIANCE, most=Count(1), each_copy_of=TRAP)
+# READING (amended, B1): each kind of event by its level (EventKind.level), from Table 6-2's MELODY row: "18 (15 if
+# Coopertition Bonus) AMP & SPEAKER NOTES* for Regional & District level events or ... 21 ... for District
+# Championship events, or ... 25 ... for the FIRST Championship" (l.1273, p. 49): REGIONAL_OR_DISTRICT_EVENT,
+# DISTRICT_CHAMPIONSHIP, FIRST_CHAMPIONSHIP. (They have no term: the names are mixed case, l.4238, l.4376.)
+EV_RD = EventKind(id="event.regional-district", label="Regional & District level events", sources=(T6_2,),
+                  level=EventLevel.REGIONAL_OR_DISTRICT_EVENT)
+EV_DCMP = EventKind(id="event.district-championship", label="District Championship events", sources=(T6_2, S6_5_6),
+                    level=EventLevel.DISTRICT_CHAMPIONSHIP)
+EV_CMP = EventKind(id="event.first-championship", label="FIRST Championship", sources=(T6_2, S6_5_6),
+                   level=EventLevel.FIRST_CHAMPIONSHIP)
 COOP = ach("ach.coopertition-bonus", "Coopertition Bonus", (S6_5_5, T6_2), Actor.ALLIANCE,
-           CountAtLeast(counts=(COOP_PRESS,), at_least=Count(1), whose=Whose.EACH_ALLIANCE))
+           CountAtLeast(counts=(COOP_PRESS,), at_least=Count(1), whose=Whose.EACH_ALLIANCE), term="Coopertition Bonus")
 A_COOP = award("award.coopertition-bonus", "Coopertition Bonus", COOP, OtherCredit(1), (), STAGE_CHECK, QUAL,
-               srcs=(T6_2, S6_5_5))
+               srcs=(T6_2, S6_5_5), term="Coopertition Bonus", credit_event=Blank.NOT_APPLICABLE)
 MELODY = ach("ach.melody", "MELODY", (T6_2, S6_5_5), Actor.ALLIANCE, CountAtLeast(
     counts=(A_AMP_AUTO, A_AMP_TELE, A_SPK_AUTO, A_SPK_TELE, A_SPK_AMP), at_least=Count(18), whose=Whose.OWN, instead=(
-        OtherThreshold(at_least=Count(15), if_reached=(COOP,), events=()),
+        OtherThreshold(at_least=Count(15), if_reached=(COOP,), events=(EV_RD,)),
         OtherThreshold(at_least=Count(21), if_reached=(), events=(EV_DCMP,)),
         OtherThreshold(at_least=Count(18), if_reached=(COOP,), events=(EV_DCMP,)),
         OtherThreshold(at_least=Count(25), if_reached=(), events=(EV_CMP,)),
-        OtherThreshold(at_least=Count(21), if_reached=(COOP,), events=(EV_CMP,)))))
-A_MELODY = award("award.melody", "MELODY", MELODY, RankingPoints(1), (), STAGE_CHECK, QUAL)
+        OtherThreshold(at_least=Count(21), if_reached=(COOP,), events=(EV_CMP,)))), term="MELODY")
+A_MELODY = award("award.melody", "MELODY", MELODY, RankingPoints(1), (), STAGE_CHECK, QUAL,
+                 term="MELODY", credit_event=Blank.NOT_APPLICABLE)
 STAGE10 = ach("ach.ensemble-stage-points", "at least 10 STAGE points", (T6_2, S6_5_6), Actor.ALLIANCE, PointsAtLeast(
     sums=(A_PARK, A_ONSTAGE, A_SPOTLIT, A_HARMONY, A_TRAP), at_least=Points(10), instead=(
-        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)))
+        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)), term=Blank.NOT_STATED)
 TWO_ON = ach("ach.ensemble-onstage-robots", "at least 2 ONSTAGE ROBOTS", (T6_2, S6_5_6), Actor.ALLIANCE, CountAtLeast(
     counts=(A_ONSTAGE, A_SPOTLIT), at_least=Count(2), whose=Whose.OWN, instead=(
-        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)))
+        OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(EV_DCMP, EV_CMP)),)), term=Blank.NOT_STATED)
 ENSEMBLE = ach("ach.ensemble", "ENSEMBLE", (T6_2, gloss("ENSEMBLE")), Actor.ALLIANCE,
-               CountAtLeast(counts=(STAGE10, TWO_ON), at_least=Count(2), whose=Whose.OWN))
-A_ENSEMBLE = award("award.ensemble", "ENSEMBLE", ENSEMBLE, RankingPoints(1), (), STAGE_CHECK, QUAL)
-WIN = ach("ach.win", "Win", (T6_2,), Actor.ALLIANCE, Result.WIN)
-TIE = ach("ach.tie", "Tie", (T6_2,), Actor.ALLIANCE, Result.TIE)
-A_WIN = award("award.win", "Win", WIN, RankingPoints(2), (), STAGE_CHECK, QUAL)
-A_TIE = award("award.tie", "Tie", TIE, RankingPoints(1), (), STAGE_CHECK, QUAL)
+               CountAtLeast(counts=(STAGE10, TWO_ON), at_least=Count(2), whose=Whose.OWN), term="ENSEMBLE")
+A_ENSEMBLE = award("award.ensemble", "ENSEMBLE", ENSEMBLE, RankingPoints(1), (), STAGE_CHECK, QUAL,
+                   term="ENSEMBLE", credit_event=Blank.NOT_APPLICABLE)
+WIN = ach("ach.win", "Win", (T6_2,), Actor.ALLIANCE, Result.WIN, term="Win")
+TIE = ach("ach.tie", "Tie", (T6_2,), Actor.ALLIANCE, Result.TIE, term="Tie")
+A_WIN = award("award.win", "Win", WIN, RankingPoints(2), (), STAGE_CHECK, QUAL,
+              term="Win", credit_event=Blank.NOT_APPLICABLE)
+A_TIE = award("award.tie", "Tie", TIE, RankingPoints(1), (), STAGE_CHECK, QUAL,
+              term="Tie", credit_event=Blank.NOT_APPLICABLE)
+# READING (amended, B2): the 15 (if Coopertition Bonus) alternative is stated for "Regional & District level events"
+# only (Table 6-2 MELODY row, l.1273, p. 49: "18 (15 if Coopertition Bonus) AMP & SPEAKER NOTES* for Regional & District
+# level events"): its events are (EV_RD,), so no kind of event has two Coopertition values.
 # READING: MELODY at Regional & District level events is the general value (at_least 18); the District Championship
 # and FIRST Championship numbers are printed, so the footnote's "may increase" leaves them as printed. ENSEMBLE prints
 # no number for those events: NOT_STATED there (patterns may increase). Ranking Points and the Coopertition Bonus are
@@ -1151,9 +1318,28 @@ S("st.glossary-ensemble-1", "Glossary ENSEMBLE", qt("Glossary ENSEMBLE", "ENSEMB
 JUDGED_ = ["JUDGED"]
 WARN_THEN_YELLOW = (tier(give(PEN_WARNING)), tier(give(PEN_YELLOW), if_any=(Trigger.LATER_OFFENSE,), combine=Combine.ADD))
 V_WARN = ("STATED", "Violation: Verbal warning, plus YELLOW CARD if subsequent violations during the event.")
-ARENA = group("thing.arena-elements", "ARENA elements", (G103,), (FIELD, DRIVER_STATION, OPERATOR_CONSOLE), SH)
-# READING: G103 "ARENA elements": the FIELD with all its parts, the DRIVER STATIONS, and (5: "all equipment needed for
-# ... ROBOT control") the OPERATOR CONSOLE; GAME PIECES are named beside the group where a row needs them.
+# READING (amended, C1): the owner's ruling of 2026-12-02. 5 "The ARENA includes all elements of the game
+# infrastructure that are required to play CRESCENDO presented by Haas: the FIELD, GAME PIECES, queue area, team media
+# area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping." (l.603,
+# p. 21; glossary ARENA, l.4791, p. 147): one GROUPING, term ARENA, whose members are exactly those items (the NOTE
+# is the season's GAME PIECE). The queue area, the team media area and the equipment are named only in that list
+# (lower case, no definition): NOT_STATED rows; the TECHNICIAN area is G425's "event-designated area" (6.3.1 E).
+# Every other ARENA element is part of one of them (the DRIVER STATIONS are part of the ALLIANCE WALL, part of the
+# FIELD). Ordered by 5 (ordered_by): that line lists the members themselves, one after another, so a reader of the
+# manual alone can number them. G103 "ARENA elements" are this ARENA's: it cites G103 for them (the OPERATOR
+# CONSOLE, a team's own equipment, was in B's group of G103 and is not an item of 5).
+TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD for TECHNICIANS", (G425, S5), SH,
+                 tape=Blank.NOT_STATED, term=Blank.NOT_STATED)
+QUEUE_AREA = zone("zone.queue-area", "queue area", (S5,), SH, top=Blank.NOT_STATED, tape=Blank.NOT_STATED,
+                  copies=Blank.NOT_STATED, term=Blank.NOT_STATED)
+MEDIA_AREA = zone("zone.team-media-area", "team media area", (S5,), SH, top=Blank.NOT_STATED, tape=Blank.NOT_STATED,
+                  copies=Blank.NOT_STATED, term=Blank.NOT_STATED)
+CONTROL_EQUIP = thing("thing.arena-control-equipment", "all equipment needed for FIELD control, ROBOT control, and "
+                      "scorekeeping", (S5,), F.FIXED_STRUCTURE, SH, Blank.NOT_STATED, term=Blank.NOT_STATED)
+ARENA = thing("thing.arena", "ARENA", (S5, G103), ThingKind.GROUPING, SH, Blank.NOT_APPLICABLE,
+              members=(FIELD, NOTE, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP), term="ARENA", ordered_by=(S5,))
+S("st.5-2", "5", "The ARENA includes all elements of the game infrastructure that are required to play CRESCENDO",
+  "IS", ARENA, "includes", rows=[ARENA, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP], object=[FIELD, NOTE])
 ARENA_DAMAGED = ach("ach.arena-element-damaged", "ARENA element damaged", (G103, G415), Actor.ELEMENT,
                     obs(Nature.EVENT, involves=(ARENA,)))
 ARENA_DEFORMED = ach("ach.arena-element-deformed", "ARENA element not returning to its original shape without human intervention",
@@ -1347,10 +1533,12 @@ S("st.g302-7", "G302", qt("G302", "it may not be employed in a way that breaks a
   "breaks", scope="OUT_NOT_A_RULE")
 
 # G303 MATCH-start requirements (and 6.3.1's starting positions).
-FIELD_VOLUME = zone("zone.field", "the FIELD (the volume above the carpeted area)", (S5_1, G303), SH, tape=Blank.NOT_APPLICABLE)
+FIELD_VOLUME = zone("zone.field", "the FIELD (the volume above the carpeted area)", (S5_1, G303), SH, tape=Blank.NOT_APPLICABLE,
+                    term="FIELD")
 TEAM_ITEM = thing("thing.team-provided-item", "team-provided item (equipment)", (G303,), F.TEAM_EQUIPMENT, ET, Blank.NOT_APPLICABLE)
 FULLY_SOLELY = ach("ach.note-fully-supported-by-robot", "NOTE fully and solely supported by the ROBOT", (G303, S6_3_4),
-                   Actor.PIECE, obs(involves=(NOTE,), conditions=(touches(NOTE, (ROBOT,), support=Support.ALL),)))
+                   Actor.PIECE, obs(involves=(NOTE,), conditions=(touches(NOTE, (ROBOT,), support=Support.ALL),)),
+                   term=Blank.NOT_STATED)
 G303_COST = (tier(give(PEN_HELD), at=(Stage.MATCH_START,)),
              tier(give(PEN_DISABLED), if_any=(Trigger.NOT_QUICK_FIX,), at=(Stage.MATCH_START,)))
 V_G303 = ("STATED", "Violation: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If it is not a quick remedy, DISABLED")
@@ -1388,19 +1576,22 @@ for _n, (_w, _r, _d) in enumerate((("attached to", REQ_G303["F1"], JUDGED_), ("e
 S("st.g303-h-1", "G303", qt("G303", "H. it fully and solely supports not more than 1 NOTE (as described in Section 6.3.4 GAME PIECES)."),
   "MUST", FULLY_SOLELY, "supports not more than", item="H", measure="COUNT", number=num(None, "1", "items"),
   consequence=V_G303, when=["MATCH_START"], rows=[REQ_G303["H"], FULLY_SOLELY])
-S("st.g303-b-1", "G303", qt("G303", "B. has passed initial, complete inspection,"), "MUST", ROBOT, "has passed inspection",
-  item="B", scope="OUT_EVENT")
+S("st.g303-b-1", "G303", qt("G303", "B. has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules"),
+  "MUST", ROBOT, "compliant with all ROBOT rules", item="B", consequence=V_G303, when=["MATCH_START"],
+  rows=["cost.g303-b"])
 S("st.g303-c-1", "G303", qt("G303", "C. if modified after initial Inspection, it’s compliant with I104,"), "MUST", ROBOT,
   "re-inspected", item="C", scope="OUT_EVENT")
 S("st.g303-2", "G303", qt("G303", "If a ROBOT is BYPASSED prior to the start of the MATCH, the DRIVE TEAM may not remove the ROBOT from the FIELD without permission from the Head REFEREE or the FTA."),
   "MUST_NOT", DRIVE_TEAM, "remove", scope="OUT_EVENT")
 S("st.g303-3", "G303", qt("G303", "If a ROBOT not compliant with part B participates, its ALLIANCE receives a RED CARD. If a ROBOT not compliant with part C participates, its team receives a RED CARD."),
   "IS", ROBOT, "red card", scope="OUT_EVENT")
+# READING (amended, WP4): the zone "in front of that STARTING LINE" (G401) has tape NOT_STATED: no passage says
+# whether the STARTING LINE's own tape is in front of it.
 STAGED_BEHIND = ach("ach.staged-behind-starting-line", "DRIVE TEAM member staged behind a STARTING LINE", (S6_3_1, G401),
                     Actor.PERSON, obs(decided_at=Instant(0), conditions=(
                         inzone(DRIVE_TEAM, ZoneTest.NOT_IN, (own(zone("zone.front-of-starting-line",
                                                                       "in front of the STARTING LINE", (S6_3_1, G401),
-                                                                      tape=Tape.EXCLUDED)),)),)))
+                                                                      tape=Blank.NOT_STATED, term=Blank.NOT_STATED)),)),)))
 FRONT_OF_START_LINE = [z for z in [STAGED_BEHIND.test.conditions[0].zones[0].of]][0]
 REQ_6_3_1 = req("req.6.3.1-starting-line", "SOURCE AREA HUMAN PLAYERS and ALLIANCE AREA DRIVE TEAM members behind the STARTING LINE",
                 (S6_3_1,), DRIVE_TEAM, Must.MUST, demands=(inzone(DRIVE_TEAM, ZoneTest.NOT_IN, (own(FRONT_OF_START_LINE),)),),
@@ -1447,7 +1638,7 @@ S("st.g402-1", "G402", qt("G402", "In AUTO, a DRIVE TEAM member may not directly
 CONTROLLED_T = ach("ach.note-controlled-transitively", "NOTE in CONTROL of the ROBOT, directly or transitively", (G403, G409),
                    Actor.PIECE, obs(involves=(NOTE,), conditions=(AnyOf(cases=(
                        touches(NOTE, (ROBOT,), support=Support.ALL, via=(NOTE, anyc(HIGH_NOTE))),
-                       instate(STUCK), instate(HERDED), instate(CONTROLLED))),)))
+                       instate(STUCK), instate(HERDED), instate(CONTROLLED))),)), term=Blank.NOT_STATED)
 LIM_G403 = limit("limit.g403", "CONTROL of at most 1 NOTE in AUTO", (G403, S7_4_1), CONTROLLED_T, Measure.COUNT, most=Count(1),
                  per=(Per.EACH_ROBOT,), when=AUTO_ONLY, consequences=(tier(give(PEN_TECH, Times.PER_ITEM_OVER_LIMIT)),))
 S("st.g403-1", "G403", qt("G403", "In AUTO, a ROBOT may not CONTROL more than 1 NOTE at a time, either directly or transitively through other objects."),
@@ -1477,7 +1668,7 @@ S("st.g404-1", "G404", qt("G404", "In AUTO, a ROBOT whose BUMPERS are completely
   consequence=("STATED", "Violation: TECH FOUL."), when=["period.auto"], rows=[REQ_G404, NOTE_INTO_WING_FREE])
 
 HALF = zone("zone.alliance-half", "side of the CENTER LINE with its ROBOT STARTING ZONE", (G405,), tape=Blank.NOT_STATED,
-            part_of=(FIELD_VOLUME,))
+            part_of=(FIELD_VOLUME,), term=Blank.NOT_STATED)
 NOTE_STAGED = ach("ach.note-still-staged", "NOTE still in its staged location", (G405, G403), Actor.PIECE,
                   obs(involves=(NOTE,)))
 REQ_G405 = req("req.g405", "limited AUTO opponent interaction across the CENTER LINE", (G405, S7_4_1), ROBOT, Must.MUST_NOT,
@@ -1506,22 +1697,33 @@ S("st.g406-1", "G406", qt("G406", "A ROBOT may not deliberately use a GAME PIECE
 S("st.g406-2", "G406", qt("G406", "Examples include, but are not limited to: A. launching NOTES at ROBOTS,",
                           "C. positioning NOTES to impede opponent access to their AMP."), "IS", REQ_G406, "examples",
   rows=[REQ_G406])
-OUTSIDE = zone("zone.outside-field", "outside the FIELD", (G407, G411), SH, tape=Blank.NOT_APPLICABLE)
+OUTSIDE = zone("zone.outside-field", "outside the FIELD", (G407, G411), SH, tape=Blank.NOT_APPLICABLE,
+               term=Blank.NOT_STATED)
 NOTE_LEFT = ach("ach.note-left-field", "NOTE left the FIELD", (G407, S6_8), Actor.PIECE,
                 obs(Nature.EVENT, involves=(NOTE,), conditions=(inzone(NOTE, ZoneTest.ENTIRELY_IN, (OUTSIDE,)),)))
 RT_SPEAKER = Route(id="route.note-through-speaker", label="NOTE leaves the FIELD through a SPEAKER", sources=(G407,),
                    pieces=(NOTE,), from_place=FIELD_VOLUME, to_place=OUTSIDE, through=(anyc(SPEAKER),), moved_by=ROBOT,
                    during=MATCH, takes=Blank.NOT_STATED)
-RT_AMP = Route(id="route.note-through-amp", label="NOTE leaves the FIELD through an AMP", sources=(G407,), pieces=(NOTE,),
-               from_place=FIELD_VOLUME, to_place=OUTSIDE, through=(anyc(AMP),), moved_by=ROBOT, during=MATCH,
-               takes=Blank.NOT_STATED)
+# READING (amended, WP4): "An AMP is a structure used by ROBOTS to pass NOTES to the ALLIANCE AREA" (5.3); the ALLIANCE
+# AREA is "formed by ... the AMP wall" (5.2): a NOTE through an AMP arrives in the ALLIANCE AREA of that AMP's
+# alliance. G407 lets a ROBOT eject a NOTE "through a SPEAKER or AMP", either alliance's: two routes, one through the
+# moving ROBOT's own AMP to its own ALLIANCE AREA, one through the opponent's AMP to the opponent's ALLIANCE AREA.
+RT_AMP = Route(id="route.note-through-amp", label="NOTE passes through an AMP to the ALLIANCE AREA", sources=(G407, S5_3),
+               pieces=(NOTE,), from_place=FIELD_VOLUME, to_place=own(ALLIANCE_AREA), through=(own(AMP),), moved_by=ROBOT,
+               during=MATCH, takes=Blank.NOT_STATED)
+# READING (amended, WP4): new row, the opponent's half of 5.3 and G407 (see the reading above).
+RT_AMP_OPP = Route(id="route.note-through-opponent-amp", label="NOTE passes through an AMP to the ALLIANCE AREA",
+                   sources=(G407, S5_3), pieces=(NOTE,), from_place=FIELD_VOLUME, to_place=opp(ALLIANCE_AREA),
+                   through=(opp(AMP),), moved_by=ROBOT, during=MATCH, takes=Blank.NOT_STATED)
+# READING (amended, WP4): G407's exception "other than through a SPEAKER or AMP" excludes both AMP routes.
 REQ_G407 = req("req.g407", "keep NOTES in bounds", (G407, S6_8), ROBOT, Must.MUST_NOT,
-               demands=(Causes(change=NOTE_LEFT, within=(), prevents=False),), excludes=(RT_SPEAKER, RT_AMP), when=MATCH,
+               demands=(Causes(change=NOTE_LEFT, within=(), prevents=False),), excludes=(RT_SPEAKER, RT_AMP, RT_AMP_OPP),
+               when=MATCH,
                allowance=(Allowance.UNINTENDED,), consequences=(tier(give(PEN_TECH, Times.PER_ITEM)),))
 S("st.g407-1", "G407", qt("G407", "A ROBOT may not intentionally eject a NOTE from the FIELD (either directly or by bouncing off a FIELD element or other ROBOT) other than through a SPEAKER or AMP."),
   "MUST_NOT", ROBOT, "eject", demand=["EFFECT"], exceptions=[("LEFT_OUT", "through a SPEAKER or AMP"), ("EXCUSED", "intentionally")],
   consequence=("STATED", "Violation: TECH FOUL per NOTE"), when=[p.id for p in MATCH],
-  rows=[REQ_G407, NOTE_LEFT, OUTSIDE, RT_SPEAKER, RT_AMP])
+  rows=[REQ_G407, NOTE_LEFT, OUTSIDE, RT_SPEAKER, RT_AMP, RT_AMP_OPP])
 S("st.6.8-4", "6.8", "Except via the SPEAKERS or AMPS, ROBOTS may not deliberately cause NOTES to leave the FIELD (see G407).",
   "MUST_NOT", ROBOT, "cause", demand=["EFFECT"], consequence=("ELSEWHERE", "G407"), when=[p.id for p in MATCH],
   rows=[REQ_G407, NOTE_LEFT])
@@ -1550,7 +1752,8 @@ S("st.g408-4", "G408", qt("G408", "If a ROBOT scores a HIGH NOTE on a MICROPHONE
 # READING: G408's three effects are each forbidden alone ("leave ..., score ..., or enter"): one row each.
 
 LEAVING_SZ = ach("ach.leaving-source-zone", "leaving its SOURCE ZONE", (G409,), Actor.ROBOT,
-                 obs(Nature.EVENT, conditions=(inzone(ROBOT, ZoneTest.PARTLY_IN, (own(SOURCE_ZONE),)),)))
+                 obs(Nature.EVENT, conditions=(inzone(ROBOT, ZoneTest.PARTLY_IN, (own(SOURCE_ZONE),)),)),
+                 term=Blank.NOT_STATED)
 CONTROLS_2 = ach("ach.controls-2-or-more-notes", "CONTROL of 2 or more NOTES", (G409,), Actor.ROBOT, obs(conditions=(
     measured(CONTROLLED_T, Measure.COUNT, least=Count(2), per=(Per.EACH_ROBOT,)),)))
 CONTROLS_3 = ach("ach.controls-3-or-more-notes", "simultaneous CONTROL of 3 or more NOTES", (G409,), Actor.ROBOT, obs(conditions=(
@@ -1611,8 +1814,10 @@ S("st.g410-4", "G410", qt("G410", "NOTES are expected to undergo a reasonable am
 # READING: G410 "TECH FOUL if REPEATED in any subsequent MATCHES during the event": Trigger.LATER_MATCH, a cost named
 # alone (REPLACE); "If via a ROBOT ... DISABLED" only on the robot's row (one row per actor).
 
-CHUTE_INSIDE = zone("zone.chute-inside", "inside the CHUTE", (G411,), part_of=(OUTSIDE,), tape=Blank.NOT_APPLICABLE)
-AMP_INSIDE = zone("zone.amp-inside", "inside the AMP", (G411,), part_of=(OUTSIDE,), tape=Blank.NOT_APPLICABLE)
+CHUTE_INSIDE = zone("zone.chute-inside", "inside the CHUTE", (G411,), part_of=(OUTSIDE,), tape=Blank.NOT_APPLICABLE,
+                    term=Blank.NOT_STATED)
+AMP_INSIDE = zone("zone.amp-inside", "inside the AMP", (G411,), part_of=(OUTSIDE,), tape=Blank.NOT_APPLICABLE,
+                  term=Blank.NOT_STATED)
 BUMPER_SEGMENT = part("thing.bumper-segment", "BUMPER segment", (G411, R401), (BUMPERS,))
 FRAME_CORNER = part("thing.frame-perimeter-corner", "corner of the FRAME PERIMETER", (G411, R401), (FRAME,))
 SEG_DETACHED = ach("ach.bumper-segment-detached", "BUMPER segment completely detached", (G411,), Actor.PART,
@@ -1683,13 +1888,15 @@ S("st.g412-1", "G412", qt("G412", "BUMPERS must be in the BUMPER ZONE (see R402)
 
 G413_COST = (tier(give(PEN_FOUL)), tier(give(PEN_TECH), if_any=(Trigger.GAINS_ADVANTAGE,)))
 G413_EXCUSE = (Excuse(all_of=(Allowance.DAMAGE, Allowance.NO_ADVANTAGE)),)
-LIM_G413 = (limit("limit.g413-a", "height at most 4 ft as if resting on a flat floor", (G413,), ROBOT, Measure.TOP_ABOVE,
-                  most=ft(4), reference=Datum.FLAT_FLOOR, when=MATCH, allowance=G413_EXCUSE, consequences=G413_COST),
+# READING (amended): G413-A "its height, as measured when it's resting normally on a flat floor": the robot's HEIGHT
+# (Measure.HEIGHT is measured as if resting normally on a flat floor), one form; no reference surface.
+LIM_G413 = (limit("limit.g413-a", "height at most 4 ft as if resting on a flat floor", (G413,), ROBOT, Measure.HEIGHT,
+                  most=ft(4), when=MATCH, allowance=G413_EXCUSE, consequences=G413_COST),
             limit("limit.g413-b", "extend at most 1 ft from its FRAME PERIMETER", (G413,), ROBOT, Measure.EXTENSION,
                   most=ft(1), reference=own(FRAME), when=MATCH, allowance=G413_EXCUSE, consequences=G413_COST))
 V_G413 = ("STATED", "Violation: FOUL, or TECH FOUL if the over-expansion is used for strategic benefit, including if it impedes or enables a scoring action.")
 S("st.g413-a-1", "G413", qt("G413", "A. its height, as measured when it’s resting normally on a flat floor, may not exceed 4 ft. (~122 cm) or"),
-  "MUST", ROBOT, "be tall", item="A", measure="TOP_ABOVE", number=num(None, "48", "in"),
+  "MUST", ROBOT, "be tall", item="A", measure="HEIGHT", number=num(None, "48", "in"),
   exceptions=[("EXCUSED", "due to damage and not used for strategic benefit")], consequence=V_G413,
   when=[p.id for p in MATCH], rows=[LIM_G413[0]])
 S("st.g413-b-1", "G413", qt("G413", "B. it may not extend more than 1 ft. (~30 cm) from its FRAME PERIMETER."), "MUST", ROBOT,
@@ -1937,10 +2144,10 @@ S("st.g424-2", "G424", qt("G424", "Violation: 2 TECH FOULS plus the opponent ALL
 # MATCHES (levels QUAL), so in Playoffs the Deem gives nothing; regardless False (G408's Cancel, if any, applies).
 
 # --- 7.4.5 Human
+# READING (amended, WP4): "in front of their COACH LINE" (G425-D) and "a HUMAN PLAYER in front of the COACH LINE"
+# (G430): no passage says whether the COACH LINE's own tape is in front of it: tape NOT_STATED.
 FRONT_OF_COACH_LINE = zone("zone.front-of-coach-line", "in front of the COACH LINE", (G425, G430), part_of=(ALLIANCE_AREA,),
-                           tape=Tape.EXCLUDED)
-TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD for TECHNICIANS", (G425,), SH,
-                 tape=Blank.NOT_STATED)
+                           tape=Blank.NOT_STATED, term=Blank.NOT_STATED)
 STARTED_AA = ach("ach.started-in-alliance-area", "started the MATCH in the ALLIANCE AREA", (G425,), Actor.PERSON,
                  obs(decided_at=Instant(0), conditions=(inzone(DRIVE_TEAM, ZoneTest.ENTIRELY_IN, (own(ALLIANCE_AREA),)),)))
 STARTED_SA = ach("ach.started-in-source-area", "started the MATCH in the SOURCE AREA", (G425,), Actor.PERSON,
@@ -2115,7 +2322,7 @@ RS("st.r101-4", "R101", qt("R101", "To determine the FRAME PERIMETER, wrap a pie
 # starting configuration), the structural quality at inspection.
 LIM_R102 = limit("limit.r102", "STARTING CONFIGURATION: nothing outside the FRAME PERIMETER's projection", (R102, G303), ROBOT,
                  Measure.EXTENSION, most=inch(0), reference=own(FRAME), excludes=(BUMPERS, MINOR_PROTRUSION),
-                 when=(Stage.MATCH_START,), judged_by=INSPECTORS, consequences=G303_COST)
+                 when=(Stage.MATCH_START,), judged_by=INSPECTORS)
 RS("st.r102-1", "R102", qt("R102", "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER",
                            "with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."),
    "MUST", ROBOT, "extend", [LIM_R102], when=("MATCH_START",), measure="EXTENSION", number=num(None, "0", "in"),
@@ -2129,24 +2336,32 @@ S("st.g303-g-1", "G303", qt("G303", "G. it’s confined to its STARTING CONFIGUR
   when=["MATCH_START"], rows=[LIM_R102, "limit.r104-perimeter", "limit.r104-height"])
 # READING: R102 names minor protrusions without a size; R101 sizes them (¼ in.): one Thing for both rules.
 
-BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1))
-ANDERSON_HALF = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R103,), (ROBOT,), Count(1))
+BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1), term=Blank.NOT_STATED,
+               roles=(PartRole.BATTERY,))
+ANDERSON_HALF = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R103,), (BATTERY,), Count(1),
+                     term=Blank.NOT_STATED)
 BATTERY_CABLE = part("thing.battery-cable-leg", "battery cable leg up to 12 in., with lugs, bolts and insulation", (R103,),
-                     (ROBOT,), Count(2))
+                     (BATTERY,), Count(2))
 DIM_BAT_CABLE = dim("dim.battery-cable-leg", "no more than 12 in. of cable per leg", (R103,), BATTERY_CABLE, Measure.LENGTH,
                     band(Blank.NOT_STATED, most=inch(12), exactness=Exactness.EXACT))
-BATTERY_ASSEMBLY = group("thing.battery-assembly", "ROBOT battery assembly (R103-B)", (R103,), (BATTERY, ANDERSON_HALF, BATTERY_CABLE))
-LOCATION_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707), (ROBOT,))
+# READING (amended): roles: LOCATION_TAG on the tag (R103 C); no defined term for it.
+# READING (amended, B3): the owner's ruling of 2026-12-02, one form in every season: the battery row itself plays
+# BATTERY, and its half of the Anderson pair and its cable are part_of it (named with it, so the half plays no
+# BATTERY_CONNECTOR), so R103 B's "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect
+# pair (including no more than 12 in. (~30 cm) of cable per leg ...)" (l.2306, p. 78) leaves out the battery row; no
+# separate assembly row (thing.battery-assembly removed). No defined term for them.
+LOCATION_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707), (ROBOT,),
+                    term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 LIM_R103 = limit("limit.r103", "ROBOT weight at most 125.5 lbs", (R103,), ROBOT, Measure.MASS, most=Mass(Fraction(251, 2), "lb"),
-                 excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG), when=INSP, judged_by=INSPECTORS)
+                 excludes=(BUMPERS, BATTERY, LOCATION_TAG), when=INSP, judged_by=INSPECTORS)
 RS("st.r103-1", "R103", qt("R103", "The ROBOT weight must not exceed 125.5 lbs (~56 kg).", "shall be weighed together (see I103)."),
    "MUST", ROBOT, "weigh", [LIM_R103], measure="MASS", number=num(None, "125.5", "lb"),
    exceptions=[("LEFT_OUT", "ROBOT BUMPERS"), ("LEFT_OUT", "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair"),
                ("LEFT_OUT", "tags used for location detection systems if provided by the event")])
 RS("st.r103-a-1", "R103", qt("R103", "A. ROBOT BUMPERS,"), "IS", LIM_R103, "excluded", [LIM_R103], item="A", object=[BUMPERS])
 RS("st.r103-b-1", "R103", qt("R103", "B. ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair",
-                             "the associated cable lugs, connecting bolts, and insulation), and"), "IS", BATTERY_ASSEMBLY,
-   "excluded", [BATTERY_ASSEMBLY, BATTERY, ANDERSON_HALF, BATTERY_CABLE, DIM_BAT_CABLE], item="B", measure="LENGTH",
+                             "the associated cable lugs, connecting bolts, and insulation), and"), "IS", BATTERY,
+   "excluded", [BATTERY, ANDERSON_HALF, BATTERY_CABLE, DIM_BAT_CABLE], item="B", measure="LENGTH",
    number=num(None, "12", "in"))
 RS("st.r103-c-1", "R103", qt("R103", "C. tags used for location detection systems if provided by the event."), "IS", LOCATION_TAG,
    "excluded", [LOCATION_TAG], item="C")
@@ -2154,9 +2369,9 @@ RS("st.r103-c-1", "R103", qt("R103", "C. tags used for location detection system
 # cable beyond 12 in. is weighed. "In a single configuration": a claim weighs one configuration.
 
 LIM_R104 = (limit("limit.r104-perimeter", "STARTING CONFIGURATION FRAME PERIMETER at most 120 in.", (R104, G303), FRAME,
-                  Measure.PERIMETER, most=inch(120), when=(Stage.MATCH_START,), judged_by=INSPECTORS, consequences=G303_COST),
+                  Measure.PERIMETER, most=inch(120), when=(Stage.MATCH_START,), judged_by=INSPECTORS),
             limit("limit.r104-height", "STARTING CONFIGURATION at most 4 ft tall", (R104, G303), ROBOT, Measure.HEIGHT,
-                  most=ft(4), when=(Stage.MATCH_START,), judged_by=INSPECTORS, consequences=G303_COST))
+                  most=ft(4), when=(Stage.MATCH_START,), judged_by=INSPECTORS))
 RS("st.r104-1", "R104", qt("R104", "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm)"),
    "MUST", FRAME, "be at most", [LIM_R104[0]], when=("MATCH_START",), measure="PERIMETER", number=num(None, "120", "in"),
    consequence=("ELSEWHERE", "G303"))
@@ -2274,7 +2489,7 @@ FAB_EARLY = pstate("ach.fabricated-before-kickoff", "FABRICATED ITEM created bef
 EXC_D = pstate("ach.r302-d", "1 COTS electrical device with attached COMPONENTS modified per R302-D", (R302,), COMPONENT)
 EXC_E = pstate("ach.r302-e", "COTS item or functional equivalent with modifications per R302-E", (R302,), COMPONENT)
 LIM_R302 = limit("limit.r302", "no FABRICATED ITEMS created before Kickoff", (R302,), FAB_EARLY, Measure.COUNT, most=Count(0),
-                 per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY_ASSEMBLY, EXC_D, EXC_E), when=INSP,
+                 per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY, EXC_D, EXC_E), when=INSP,
                  judged_by=INSPECTORS)
 RS("st.r302-1", "R302", qt("R302", "FABRICATED ITEMS created before Kickoff are not permitted."), "MUST", FAB_EARLY, "be created",
    [LIM_R302, FAB_EARLY], measure="COUNT", number=num(None, "0", "items"), object=[FABRICATED])
@@ -2392,13 +2607,15 @@ RS("st.r406-2", "R406", qt("R406", "There is no prohibition against splitting te
                            "will invite close scrutiny."), "IS", REQ_R406[0], "intent", [REQ_R406[0]])
 # READING: R406 "from as far as approximately 60 ft" and the ~4 in. digit-spacing guideline are how inspectors judge
 # legibility (patterns legible): they stay in quotes. "Sharp corners (less than 160°)" is a Dimension of the corner.
-BUMPER_SET = part("thing.bumper-set", "set of BUMPERS with the fasteners and structures attaching them", (R407,), (ROBOT,))
-LIM_R407 = limit("limit.r407", "each set of BUMPERS at most 15 lbs", (R407,), BUMPER_SET, Measure.MASS, most=Mass(15, "lb"),
+# READING (amended, C1): R407 "Each set of BUMPERS (including any fasteners and/or structures that attach them to the
+# ROBOT) must weigh no more than 15 lbs." (l.2609, p. 86), word for word as 2022 and 2023 R407: the subject is the
+# BUMPERS Thing, which plays BUMPERS (one Thing per role); the fasteners and attaching structures are weighed with it.
+LIM_R407 = limit("limit.r407", "each set of BUMPERS at most 15 lbs", (R407,), BUMPERS, Measure.MASS, most=Mass(15, "lb"),
                  when=INSP, judged_by=INSPECTORS)
 RS("st.r407-1", "R407", qt("R407", "Each set of BUMPERS (including any fasteners and/or structures that attach them to the ROBOT) must weigh no more than 15 lbs. (~6 kg)."),
-   "MUST", BUMPER_SET, "weigh", [LIM_R407, BUMPER_SET], measure="MASS", number=num(None, "15", "lb"))
+   "MUST", BUMPERS, "weigh", [LIM_R407], measure="MASS", number=num(None, "15", "lb"))
 RS("st.r407-2", "R407", qt("R407", "If a multi-part attachment system is utilized", "Each element must satisfy all applicable rules for the relevant system."),
-   "IS", BUMPER_SET, "attachment", [BUMPER_SET])
+   "IS", BUMPERS, "attachment", [LIM_R407])
 
 BACKING = part("thing.bumper-backing", "BUMPER wood backing", (R408,), (BUMPERS,))
 CLAMP = part("thing.bumper-cloth-clamp", "metal angle or other fasteners clamping the cloth", (R408,), (BUMPERS,))
@@ -3797,9 +4014,10 @@ RS("st.i101-3", "I101", qt("I101", "This rule requires that the ROBOT and its MA
                            "receiving a mostly complete MAJOR MECHANISM from another team and providing a small piece."), "IS",
    BUILT_BY_TEAM, "examples", [BUILT_BY_TEAM])
 PRESENTED = group("thing.presented-at-inspection", "the ROBOT with all MECHANISMS, configurations and decorations presented",
-                  (I103,), (ROBOT, MECHANISM))
+                  (I103,), (ROBOT, MECHANISM), term=Blank.NOT_STATED)
 LIM_I103 = limit("limit.i103", "everything presented at inspection at most 150 lbs.", (I103,), PRESENTED, Measure.MASS,
-                 most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG), when=INSP,
+                 most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY, LOCATION_TAG),
+                 when=INSP,
                  judged_by=INSPECTORS)
 RS("st.i103-1", "I103", qt("I103", "and may not exceed 150 lbs. (~68 kg)"), "MUST", PRESENTED, "weigh", [LIM_I103, PRESENTED],
    measure="MASS", number=num(None, "150", "lb"), exceptions=[("LEFT_OUT", "The OPERATOR CONSOLE and exceptions listed in R103")])
@@ -3820,11 +4038,11 @@ def SF(sid, key, quote, modality, subject, act, **kw):
 
 
 DS_ETHERNET = thing("thing.driver-station-ethernet-cable", "DRIVER STATION Ethernet cable to the FMS", (S5_6_2,), FS, ET,
-                    part_of=(DRIVER_STATION,))
+                    part_of=(DRIVER_STATION,), term=Blank.NOT_STATED)
 DS_OUTLET = thing("thing.driver-station-outlet", "120VAC NEMA 5-15R power outlet on the DRIVER STATION shelf", (S5_6_2,), FS, ET,
-                  part_of=(DS_SHELF,))
+                  part_of=(DS_SHELF,), term=Blank.NOT_STATED)
 DS_OUTLET_BREAKER = thing("thing.driver-station-outlet-breaker", "the outlet's own circuit breaker", (S5_6_2,), FS, ET,
-                          part_of=(DS_OUTLET,))
+                          part_of=(DS_OUTLET,), term=Blank.NOT_STATED)
 DIM_OUTLET = dim("dim.driver-station-outlet-breaker", "2-Amp circuit breaker", (S5_6_2,), DS_OUTLET_BREAKER, Measure.CURRENT,
                  band(Current(2), exactness=Exactness.NOMINAL))
 SF("st.5.6.2-4", "5.6.2", "1 Ethernet cable: attaches to the Ethernet port of the OPERATOR CONSOLE and provides connectivity to the FIELD Management System (FMS)",
@@ -3846,6 +4064,28 @@ SF("st.6.5.2-6", "6.5.2", "LEAVE and STAGE points are evaluated and scored by hu
    "IS", LEAVE, "judged", rows=[LEAVE, ONSTAGE, PARK, HARMONY, "Judge.OFFICIALS"])
 # READING: 6.3.1-E "TECHNICIANS are in the event-designated area" is a starting condition whose only cost is G301's
 # (OUT_EVENT): a Requirement with no consequences, as for 6.3.1-C and -D.
+
+# ============================================================================ G303-B: a cost on every ROBOT rule
+# READING (amended, B2): G303 B "has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules"
+# (7.3, l.1759, p. 63), "Violation: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If
+# it is not a quick remedy, DISABLED ... If a ROBOT not compliant with part B participates, its ALLIANCE receives a RED
+# CARD." (l.1781, p. 63): one CostOnRules over the ROBOT rules, section 8 "ROBOT Construction Rules" (l.2208, p. 75):
+# every Limit and Requirement citing an R rule, less a row whose own rule is a game rule (first source a G rule).
+# R103, R407 and R601 (no violation of their own) so
+# carry the MATCH hold, DISABLED and the RED CARD, beside G212's cards. Inspection rules (I) are not ROBOT rules.
+# READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
+# rule, `rule_rows`) is an R rule of section 8 takes this cost, the starting-configuration rows (R102, R104) too.
+# Section 9 "Inspection & Eligibility" (l.3601, p. 113) is not ROBOT rules: an I rule carries only G212's cards. A row
+# of another game rule citing an R rule for its bound carries its own tiers and G212's cards.
+# READING (amended, C1): the RED CARD is for non-compliance with parts B and C only: "If a ROBOT not compliant with part
+# B participates, its ALLIANCE receives a RED CARD. If a ROBOT not compliant with part C participates, its team
+# receives a RED CARD." (l.1781, p. 63). G303's own rows (A, D, E, F, H) are not part B: they carry G303_COST, the
+# hold and DISABLED, and are not on this list (nor its card). R102 and R104 (G303-G) are R rows: their hold and DISABLED
+# are this cost's, not tiers of their own as well. Part C (I104) is OUT_EVENT.
+ROBOT_RULE_ROWS = rule_rows(globals(), "R")
+COST_G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(G303,),
+                          rules=ROBOT_RULE_ROWS, consequences=(*G303_COST, tier(
+                              give(PEN_RED, whom=Whom.VIOLATING_ALLIANCE), at=(Stage.WHOLE_MATCH,), combine=Combine.ADD)))
 
 # ============================================================================ Pass 10: background paragraphs
 # READING: every paragraph below was read at its page (scratch/unquoted_items.json lists them in full): each is
@@ -3875,3 +4115,8 @@ BACKGROUND = {
 for _n, ((_key, _scope), _pieces) in enumerate(BACKGROUND.items(), 1):
     STATEMENTS.append(st(f"st.{_key.lower()}-background-{_n}", _key, " ... ".join(_pieces), "IS", "doc.manual",
                          "background", scope=_scope))
+
+# Added after the ledger was first written (its ids above are counted in order, so new statements go last).
+S("st.table-6-2-17", "Table 6-2", qt("Table 6-2", "NOTE in TRAP (max. 1/TRAP)"), "IS", TRAP_CAP, "at most 1 per TRAP",
+  measure="COUNT", number=num(None, "1", "items"), object=["thing.trap:OWN", A_TRAP],
+  conditions=[("AMOUNT", "max. 1/TRAP")], rows=[TRAP_CAP])

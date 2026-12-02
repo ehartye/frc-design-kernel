@@ -1,4 +1,4 @@
-"""Closed word lists about documents, sources, scope, disputes and releases (the rest are in vocab.py)."""
+"""Closed word lists about documents, sources, scope and disputes (the rest are in vocab.py)."""
 
 from .vocab import Word
 
@@ -62,10 +62,3 @@ class Treatment(Word):
     UNRESOLVED = ("Neither source governs. When the Dispute types the other reading (overruled_value), `score`, "
                   "`robot` and `cost` work under each reading and report every result, marked DISPUTED; when it "
                   "does not, calculations that touch the row refuse to give a number.")
-
-
-class ChangeKind(Word):
-    """What a release did to a row."""
-    ADDED = "The row is new in this release."
-    CHANGED = "A field of the row has a new value."
-    WITHDRAWN = "The row was removed. Its id is never reused."

@@ -9,8 +9,9 @@ calculation reads them (a test swaps every label for "x"). Rows are frozen datac
 ```
 Document <- Source <- (every fact row names its sources)
 Game, Period, EventKind ........... match clock (phases tile it, pauses too; windows); kinds of event (`events`)
-Thing, Zone, Piece ................ what rules name; part_of builds wholes and FEATUREs; a GROUPING lists members;
-  a part may be its whole less some parts (leaves_out: "the robot excluding its bumpers")
+Thing, Zone, Piece ................ what rules name; part_of builds wholes and FEATUREs; a GROUPING lists members
+  (in the order its ordered_by sources print them, if any); a part may be its whole less some parts (leaves_out:
+  "the robot excluding its bumpers")
   Supply (totals, shares, defaults), Route (from, through, to), Dimension (sizes; numbers in definitions), Location
 Achievement <- Award <- Cap ....... what is achieved or what state holds (robot, person, piece, field ELEMENT, a
   robot PART's copy, alliance), worth match points, ranking points or OtherCredit (robot, alliance), ceilings;
@@ -32,11 +33,15 @@ Limit(basis, per, only, or_meets: Bound(only: members)...), Requirement(among: k
 Copy(row, OWN|OPPONENT|ANY|SAME_COPY) .. whose copy, at every reference to a row that has one per owner, or
   to a SHARED piece's state whose definition names sides (read from the other side); a piece state's robot bare = that robot
 Exclusive (costliest) ; CostOnRules(rules or all -> Tiers) ; Gap -> rows ; Dispute -> one field (+ other reading)
+Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty ; EventKind.level (EventLevel) ;
+  NotStated(role, measure, stage, reason)
+  answers a needed selector (needed.py: NEEDS, FIELD_NEEDS) ; Award.credit_event ; Cap.each_copy_of -> Happened.copy
 ```
 
-Releases (`Release`, `Change`) and calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`,
-`Timeline`, `Step`) are typed and self-describing too, but are not season rows. Counts: 24 row types, 26 value
-types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields on rows and values; 22 checks.
+Calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`, `Timeline`, `Step`) are typed and
+self-describing too, but are not season rows; so is the model's own list of what
+the answers need (`Need`). Counts: 25 row types, 26 value types, 25 quantity kinds, 45 word lists (211 words), 7 input
+types; 305 fields on rows and values; 25 checks.
 
 ## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
 
@@ -55,9 +60,13 @@ types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields o
 | Requirement | a judged rule; `demands` holds positions, contact, states or effects (Causes); `excludes` its exceptions; ONLY_THESE allow-lists over the kinds in `among` (or what the actor holds or does), only-legal and forbidden routes | D3; play conduct, allow-lists of one kind of part |
 | Exclusive, CostOnRules | rules where one action is charged only the costliest; a cost one rule puts on many (any rule, or a list) | notes on overlapping rules; cards for any repeat, build rules at setup |
 | Gap, Dispute | a rule no type can hold; two sources disagreeing on one field, with the overruled value typed | T4; A5 |
+| NotStated | a needed selector (a part role, or a measure of a role at a stage) the sources state nothing for, with the reason and the source that shows it | the answers; `check` needed |
 
 ## Why it is shaped this way
 
+- **A meaning never changes; it is removed only together with the type, field or word it describes**, in the same
+  pull request. `meanings.json` holds every meaning; `meanings` (and its test) fails when a kept meaning's text
+  changed, when an entry outlives what it describes, or when a name has no entry.
 - **Meaning in types, not in names or settings.** No setting changes how a field is read; `basis` says
   which value is bounded, `or_meets` lists other ways, the same in every season (the one pairing: a holder
   named in both a Limit's and its condition's `per` is one copy). A Blank says why a value is missing.
@@ -102,6 +111,11 @@ types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields o
   per that holder). `robot` judges copy by copy and never fails on worst cases that may sit on different copies.
 - **A cost on many rules is stated once** (`CostOnRules`: "any rule", or a list). Its tiers are read among
   themselves and given on top of each rule's own; copied onto every rule, one fact would look like hundreds.
+  **A list goes by each row's own rule**, its first numbered rule (`rule_rows`): "every build rule" lists the rows
+  of the build rules, never the rows of the rule that states the cost (they carry its tiers as their own, so the
+  list would cost them twice and add what it gives only for breaking the build rules), nor a row of another rule
+  that cites a build rule for its bound, nor a rule of a section the words do not name (inspection rules carry only
+  the any-rule cost).
 - **One test for labels.** A label names a row and never narrows a rule; each qualifier has a field, or it is a roadblock.
   "All of it but one part" is such a qualifier: a part of the whole with `leaves_out`, so contact, sizes and
   `applies` see every other part, and the part left out is never caught by its place (bumpers sit outside the frame).
@@ -144,14 +158,131 @@ types, 25 quantity kinds, 44 word lists (203 words), 9 input types; 287 fields o
   reading (`overruled_value`, of the disputed field's own type, valid in the row), and `score`, `robot` and `cost`
   rebuild the season under each reading and report every result, marked DISPUTED (the requester's decision);
   with no typed reading they refuse. One source read two ways, or one that only adds a condition, is no Dispute.
-- **Releases** freeze JSON with a hash, never reuse an id; the author lists each change (row, field, source).
+- **Season data belongs to the kernel**: each season's snapshot (`seasons/NAME/snapshot.json`, written by
+  `snapshot` only from a season file `check` passes, with every source entered; a snapshot or `--season` given to
+  `snapshot` is refused with the remedy to regenerate from season.py, since a loaded snapshot lists its rows in
+  another order and the same rows would write other bytes) is data that records the model format it
+  was written in; reading another format is refused, naming both formats, with the remedy to regenerate it from the
+  season's source (its season.py); there is no migration. That is a check of the data
+  (`snapshots.check_data_format`), not a gate on the library's own version. A change to the model regenerates the
+  committed snapshots in the same pull request. The snapshots ship inside the installed package (the data package
+  `game_model_seasons`, mapped from `seasons/`); every command takes `--season NAME` in place of a season FILE, and
+  projects hold no rules files. A rule change is an ordinary kernel pull request that lists each amended row with its
+  source; there are no numbered releases.
+- **Answers select by part role, measure and stage, never by id or label.** A Thing lists the roles it plays
+  (`PartRole`); the robot's kind plays ROBOT, and a whole less some parts plays what its whole plays (not a part an
+  EXTENSION Dimension picks out by place: 'its parts outside its frame, except its bumpers'). What is picked out by
+  place is a fact of the season, so every reader that asks `plays` (the answers, `check`'s needed and one-form
+  checks) runs inside `reading(season)` (`needed.read_whole`) and judges a part as the answers do. The needed facts are
+  part of the model (needed.py): each selector (`explain Need`) and each field the answers read. `check` reports
+  a season that neither states one nor says, in a NotStated row with its reason, that its sources do not; `snapshot`
+  refuses it. A role not stated covers every size of it or measured from it. The forms the seasons wrote two ways
+  have one: the starting configuration is Stage.MATCH_START (a Limit at INSPECTION states no starting size, and a
+  starting size at INSPECTION held only in a state of the robot is reported); the field's long size is a DEPTH; the
+  robot's height a HEIGHT, never a TOP_ABOVE from the flat floor; each role is played by one Thing (`check` one-form).
+- **The manual's own name is the identity across authors** (`term`): two rows of one type never share one, an award's
+  term with its credit periods (a table row paid in two periods is two awards of one term). Only a defined term
+  counts: one the glossary defines, or a capitalised name a section introduces or defines (with its short form in
+  parentheses, or in a sentence saying what it is). A capitalised run of defined words that no line introduces (a
+  place word plus a marking's term), a name printed only inside a numbered rule and a mixed-case name (a product, a
+  heading, a caption) are not terms, so two authors cannot read them differently. An award's term is its scoring
+  table's row label, as printed. An achievement takes the defined term the manual gives that state or act; failing
+  that, when it is the only achievement its row's awards pay, that row's label, as printed, like its awards;
+  otherwise none (Blank.NOT_STATED).
+- **A group's order is the manual's or none** (`Thing.ordered_by`): a GROUPING cites the words that list its members
+  in order, or has no order. Copies the manual never tells apart in a list have no place a reader could find, so no
+  number is made up for them.
+- **What credits an occurrence to a period is a word** (`CreditEvent`, settled from the scoring rules of the manuals
+  read so far: the field's sensor, the piece entering, a state first reached and held to its check, a state found at
+  its check); none of them credits by release, so no word does.
+- **A ceiling in each copy of a target** (`Cap.each_copy_of`, a Count): the log names the copy of each line
+  (`Happened.copy`) and `score` keeps the most valuable occurrences per copy, noting what it cut.
+## The answers document
+
+`answers FILE --json` (`game_model.answers.answers(season)`) is every rules fact a design tool reads, so a caller
+never reads rows. Its form:
+
+- **Top:** `"format": "game_model answers"`, `"answers_version"` (the document's own version, apart from
+  MODEL_VERSION), `"model_version"`, `"identity"` (`"year"`, the Game's year, and `"manuals"`, each MANUAL
+  document's sha256: the season's own content, so two documents written from files are told apart; `"season"`, the
+  installed season's name, or null for a season file or snapshot file), and one object per family: `season`,
+  `clock`, `limits`, `scoring`, `supply`, `field`.
+- **Selection:** by part role (`plays`), measure and stage through the needed-facts list (`needed.py`), and by
+  row type and kind (a FIELD Thing, a PHASE, a MANUAL Document). No answers code names a row id.
+- **Values:** an amount is `{"q", "si", "num", "den", "base", "shown"}` (exact: si = num/den); a word its name; a
+  date ISO; Unbounded `{"unbounded": true}`; Blank.NOT_STATED `{"not_stated": reason}`; Blank.NOT_ENTERED
+  `{"missing": reason}`; Blank.NOT_APPLICABLE null. A needed fact with a NotStated row is `"not_stated"` with the
+  row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
+- **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE, and an unnamed row in no named group, adds `part_of`
+  and `copies`, a whole less some parts `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds
+  `"side"`, a period is
+  `{"kind", "start", "end"}`, a kind of event `{"level"}` (its EventLevel word: the manuals print its name in mixed
+  case, so it has no term), a penalty `{"term"}`. A condition is `{its kind: its fields}`
+  with rows so named. Lists are in content order, so the order rows were written in never shows.
+- **An unnamed copy is named through its group:** where the manual prints one name for several rows (two copies
+  it calls only by the group's name), each row's term stays NOT_STATED and, wherever it is an entry or a reference,
+  it adds `"group": {"term", "member", "of"}`: the term of the smallest GROUPING with a printed term that lists it
+  (fewest members, then term), its place in that group's `members` (from 1) and how many members there are
+  (`answer_values.groups`). The place is given only when the group has `ordered_by` (the manual lists its members
+  in that order, so a reader of the manual alone can number them); otherwise the entry is `{"term", "of"}`. A row
+  with a term of its own, or in no named group, has no `"group"`.
+- **An unnamed row in no named group is named through its wholes:** a reference to a Thing or Zone whose term is
+  NOT_STATED and that no named group lists adds `part_of` (the references of the wholes it is part of, each in its
+  own form: a term, a group, or again its wholes) and `copies`, the form a FEATURE's reference has
+  (`answer_values.placed_by_whole`), so it never reads as a bare "no name" (the slots of one shelf: no name, part
+  of shelf 2 of 3).
+- **A list names each row once, by the row, not by its answer** (`answer_places.once`): targets, pieces and
+  penalties keep one entry per row, so two rows the answers write alike (the members of an unordered group, two
+  unnamed places) are two identical entries, and the list's length says how many there are; one row reached twice
+  is one entry. A threshold's counted entries are the exception, by content: an award paid in two periods is two
+  rows and one count.
+- **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
+  `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
+- **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about, or that rests on
+  such a row as `score` follows it (a threshold counting or waiting on it, a state an observed achievement names),
+  carries `"unsettled": ["GAP"]` or `["DISPUTE"]` (the key is there only then); the gap's or dispute's words, with
+  the row it rests on, are in its trace.
+- **Families:** season (the game's name as the manual prints it, `game_name`; documents: kind, edition, issued,
+  location, sha256; the evidence cutoff; a date not stated
+  says that no issue date is printed and that the sha256 identifies the edition); clock
+  (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
+  limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
+  `when`, conditions and exclusions, the penalties breaking it can cost (by term: its own tiers' and those of each
+  CostOnRules that lists it or every rule, as `cost` reads them, those rows in its trace) and, for a further threshold, the
+  bounds of the stricter Limits it only escalates (`escalates`: same subject, measure, holders, times, conditions,
+  exclusions and events; empty for the rule itself); `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
+  `piece_counts`: limits on how many pieces a robot, a person or an alliance may hold or keep, each with whose count
+  it bounds, `per`: a human player's holding, an alliance's storage area); scoring (per award: term, its achievement's term, actor,
+  kind and the states it needs (its InState conditions, each state by term with whether it must hold: what tells
+  apart awards of one play, such as points only for the alliance that led), pieces and targets (what it involves, the zones, things and openings its conditions name, where a
+  count is taken, and the places of a state it is built on, each with whose copy it is seen from the one that
+  scores (answer_places.py); never a state that must not hold or a thing it must touch none of), credit periods,
+  value, each_beyond, levels, credit event, threshold with its alternatives by event (a counted threshold with
+  its own); no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape, firmness and
+  sizes, a group's sizes among each member's, and `mass`: the piece's MASS sizes (of it or a group it is in), the
+  NotStated reason, or "missing", never a missing key; supplies with total, preload and what they are shares of; routes (not one a MUST_NOT
+  forbids); stores; HOLDS
+  capacities); field (the field's depth and width, field things, their groups (a group of field things may also
+  list kinds of piece, as a venue that 'includes the field, the scoring pieces, ...' does; a group of pieces only
+  is a group of pieces, and one with a robot or team part is not on the field) and zones with copies, form, tape
+  and sizes, and the rules placing a robot in a zone of the field at the start, never in a zone each robot carries).
+
+`score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
+when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
+(`game_model.batch.score_logs`); every line is printed, a log that cannot be scored as an `error`
+line (a line that is not a JSON log object too; a single log of that kind stops with a log problem), and the command then exits 3 when any line is an error (0 when all were scored, 1 for a Stop), so a caller
+that checks only the exit status cannot take a partly scored batch as done. A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
+is the rows with a format marker and the model format: the kernel's season data, read by `load` and `--season`, with
+one data-format check, `snapshots.check_data_format`.
+
 ## Tools
 
-Write: `example`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
+Write: `example`, `snapshot`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
 table rows with their page, `<br>` entries and merged cells filled; the statement check reads the same text),
-`check` (22 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
-`release`, `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
-never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `changes`.
+`check` (25 checks, each with a test and a control; 2 notes: empty holders, unkept rows), `todo --manual`,
+`meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
+never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `answers`,
+`seasons`.
 Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
 by copy; by event), `cost`, `timeline` (one timed state through a worked case: the caller says which facts hold
 and who moved; the rows count).
@@ -198,3 +329,16 @@ and who moved; the rows count).
   unkept rows) never fail a season: ten earlier seasons that loaded clean carry them.
 - **A zone's heights are written twice by design** (its `top`, and the two Limits `robot` checks; never also a
   Dimension: `check` repeated-height); a merged cell over bands writes its value once per band, as printed.
+- **The needed facts are the answers' selectors and the rows every manual states, not every fact the answers
+  give**: the field's depth and width, each piece's size, total and mass, where a robot starts, the game's name and
+  the manual's edition are needed (a size whose band is Blank.NOT_STATED is the explicit "not stated"; a piece's mass
+  the manual never gives is a NotStated row naming the piece, with its reason); a window, a route or a store the
+  season leaves out is not. Terms are needed on every row the answers name (awards, the achievements they pay, pieces,
+  zones, field things, role-bearing parts, and whatever else an answer names: `check` builds the document to find
+  them), not on rows no answer names; so a season `check` passes answers nothing "missing". A selector matches by `when` meeting its
+  stage, so a Limit with conditions (only in a zone) answers it too; the answers say the conditions.
+- **An unpaid line is noted, not refused**: a period no award pays may be an intended zero (a target that is off in
+  that period), so `score` says so and pays 0. **A dispute or gap on a state** a paid achievement names withholds that
+  award's totals in the bare call; the readings settle it.
+- **A ceiling in each copy is read per achievement**: once one award of an achievement is under such a ceiling,
+  every log line of that achievement names its copy, even in a period that award does not pay.

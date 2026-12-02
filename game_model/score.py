@@ -2,16 +2,17 @@
 
 from dataclasses import dataclass, field
 
-from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven, read_log  # noqa: F401
+from .matchlog import AllianceLog, Happened, LogError, MatchLog, PenaltyGiven, read_log  # noqa: F401
 from .field import EventKind, Game, Period, at_events, times_meet
 from .quantities import Count, OtherCredit, Points, RankingPoints
 from .rules import AddsUp, Deem, Dispute, Gap
 from .ceilings import Cap, Penalty
 from .measures import groups_made
 from .scoring import Achievement, Award, Copy, CountAtLeast, InState, Measured, Observed, PointsAtLeast, counted_by
-from .season import Season
+from .score_lines import LineCeilings
+from .season import Season, references
 from .stores import Store
-from .vocab import (Actor, Alliance, Blank, CapScope, Groups, MatchLevel, PenaltyEffect, Per, Result, Side, Whose)
+from .vocab import (Actor, Alliance, Blank, Groups, MatchLevel, PenaltyEffect, Per, Result, Side, Whose)
 from .vocab_docs import Treatment
 
 
@@ -37,10 +38,10 @@ class AllianceScore:
 
 @dataclass
 class MatchScore:
-    """A match result, or the reasons it is incomplete. Always names the release it used. When the rows that
+    """A match result, or the reasons it is incomplete. Always names the season it used. When the rows that
     cannot be scored touch only ranking points or other credit, the match points and results stand and `untold`
     names the totals that are not given."""
-    release: str
+    season: str
     level: MatchLevel
     alliances: dict[Alliance, AllianceScore]
     incomplete: list[str]
@@ -49,8 +50,8 @@ class MatchScore:
     def text(self) -> str:
         """The result in plain words."""
         if self.incomplete and not self.alliances:
-            return f"Release {self.release}: INCOMPLETE. These rows cannot be scored yet:\n  " + "\n  ".join(self.incomplete)
-        out = [f"Release {self.release}, {self.level.name.lower()} match."]
+            return f"Season {self.season}: INCOMPLETE. These rows cannot be scored yet:\n  " + "\n  ".join(self.incomplete)
+        out = [f"Season {self.season}, {self.level.name.lower()} match."]
         if self.untold:
             out.append(f"INCOMPLETE for {' and '.join(self.untold)}; match points stand. These rows cannot be scored "
                        f"yet:\n  " + "\n  ".join(self.incomplete))
@@ -67,11 +68,7 @@ class MatchScore:
         return "\n".join(out)
 
 
-class LogError(ValueError):
-    """The match log does not fit the season."""
-
-
-class _Scorer:
+class _Scorer(LineCeilings):
     def __init__(self, season: Season, log: MatchLog) -> None:
         self.s, self.log = season, log
         games = season.of_type(Game)
@@ -90,6 +87,10 @@ class _Scorer:
         self.capped: dict[tuple[Alliance, str], list[tuple[int | None, int]]] = {}
         self.cap_lines: dict[Alliance, dict[str, tuple[str, object]]] = {}
         self.store_notes: dict[Alliance, list[str]] = {a: [] for a in Alliance}
+        self.copied: dict[tuple[Alliance, str], list[tuple[str | None, int | None, int, int]]] = {}
+        self.copy_kept: dict[tuple[Alliance, str], list[tuple[int | None, int]]] = {}
+        self.per_copy = {aw.achievement.id: cap for cap in season.of_type(Cap) if not isinstance(cap.each_copy_of, Blank)
+                         for aw in cap.over}
         self._read_log()
         self._add_up()
 
@@ -121,6 +122,8 @@ class _Scorer:
                     self._check_deem(ach, period, h.deemed_by)
                 occ.setdefault(ach.id, []).append((period, robot, h.count))
                 self.items.setdefault((a.alliance, ach.id), []).append((period, robot, h.count, self._counted(ach, h)))
+                self._copy(a.alliance, ach, h, period, robot)
+                self._unpaid(a.alliance, ach, period)
             self.pens[a.alliance] = []
             for p in a.penalties:
                 pen = self._row(p.penalty, Penalty)
@@ -311,28 +314,10 @@ class _Scorer:
         key = (a, award.id)
         if key not in self.capped:
             self.capped[key] = self.instances(a, award)
-            for cap in self.s.of_type(Cap):
+            for cap in sorted(self.s.of_type(Cap), key=lambda c: isinstance(c.each_copy_of, Blank)):
                 if isinstance(cap.most, Count) and award in cap.over:
                     self._apply_count_cap(a, cap)
         return self.capped[key]
-
-    def _apply_count_cap(self, a: Alliance, cap: Cap) -> None:
-        units = []
-        for aw in sorted(cap.over, key=lambda x: -x.value.si):
-            got = self.capped.get((a, aw.id))
-            got = self.instances(a, aw) if got is None else got
-            units += [(aw.id, r) for r, n in got for _ in range(n)]
-        if units:
-            self._touch(cap)
-        limit, kept, used = cap.most.si, {}, {}
-        for aw_id, r in units:
-            scope = r if cap.per is CapScope.EACH_ROBOT else None
-            if used.get(scope, 0) < limit:
-                used[scope] = used.get(scope, 0) + 1
-                kept.setdefault(aw_id, {}).setdefault(r, 0)
-                kept[aw_id][r] += 1
-        for aw in cap.over:
-            self.capped[(a, aw.id)] = [(r, n) for r, n in kept.get(aw.id, {}).items()]
 
     def amount(self, a: Alliance, award: Award):
         total = sum(n for _, n in self.paid(a, award))
@@ -466,7 +451,8 @@ def _holder(robot: int | None) -> str:
 
 
 def unscorable(season: Season, bad_ids: set[str]) -> set[str]:
-    """These rows, and every threshold that counts, sums or waits on one of them (through awards too)."""
+    """These rows, every threshold that counts, sums or waits on one of them (through awards too), and every
+    observed achievement whose definition names one of them (a state it needs)."""
     bad, changed = set(bad_ids), True
     while changed:
         changed = False
@@ -476,6 +462,8 @@ def unscorable(season: Season, bad_ids: set[str]) -> set[str]:
                 deps = {x.id for o in t.instead for x in o.if_reached}
                 items = t.sums if isinstance(t, PointsAtLeast) else t.counts
                 deps |= {y for x in items for y in ((x.id, x.achievement.id) if isinstance(x, Award) else (x.id,))}
+            elif isinstance(t, Observed):  # the states its definition names: a paid state needs them
+                deps = {x.id for x in references(t) if isinstance(x, Achievement)}
             if ach.id not in bad and deps & bad:
                 bad.add(ach.id)
                 changed = True
@@ -510,7 +498,7 @@ def score(season: Season, log: MatchLog) -> MatchScore:
     that has something to limit. A gap on awards the log never earns does not stop the score."""
     sc = _Scorer(season, log)
     results = {a: sc.alliance(a) for a in Alliance}
-    name = season.release.name if season.release else "(unreleased season file)"
+    name = season.name or "(season file)"
     if sc.incomplete:
         notes = []
         for rid in sorted(sc.incomplete):

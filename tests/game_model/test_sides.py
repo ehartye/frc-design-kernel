@@ -48,15 +48,25 @@ class SharedPieceStates(unittest.TestCase):
         src = s.get("src.x142")
         self.robot = s.get("thing.robot")
         self.ball = Piece(id="piece.ball", label="ball", sources=(src,), shape=Shape.BALL, firmness=Firmness.RIGID,
-                          belongs=Belonging.SHARED)
+                          belongs=Belonging.SHARED, term=Blank.NOT_STATED)
         self.inside = Zone(id="zone.bin-inside", label="inside the bin", sources=(src,), form=ZoneForm.VOLUME,
                            belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=Blank.NOT_STATED,
-                           tape=Blank.NOT_STATED, part_of=(s.get("thing.bin"),))
+                           tape=Blank.NOT_STATED, part_of=(s.get("thing.bin"),), term=Blank.NOT_STATED)
         self.scored = state("ach.ball-scored", Actor.PIECE, (self.ball,), (
             InZone(robot=Tested.ACTOR, part=self.ball, test=ZoneTest.ENTIRELY_IN, zones=(own(self.inside),)),
             touches(self.ball, (own(self.robot),), touching=False)))
         self.on_floor = state("ach.ball-on-floor", Actor.PIECE, (self.ball,),
                               (touches(self.ball, (s.get("thing.floor"),)),))
+        # the needed facts of a kind of piece: its size, its total and its mass (here not stated)
+        self.s = plus(s, NotStated(id="notstated.ball-mass", label="ball weight", role=Blank.NOT_APPLICABLE,
+                                   measure=Measure.MASS, stage=Blank.NOT_APPLICABLE, piece=self.ball,
+                                   reason="no weight is given for the ball"),
+                      Dimension(id="dim.ball-diameter", label="ball", sources=(src,), of=self.ball,
+                                   measure=Measure.DIAMETER, reference=Blank.NOT_APPLICABLE,
+                                   value=Band(nominal=Length(1), least=Blank.NOT_STATED, most=Blank.NOT_STATED,
+                                              exactness=Exactness.NOMINAL)),
+                      Supply(id="supply.balls", label="balls", sources=(src,), piece=self.ball, at=s.get("thing.field"),
+                             whose=Belonging.SHARED, least=Count(4), most=Count(4), chosen=Choice.FIXED, share_of=()))
 
     def test_opponent_view_of_a_side_relative_state(self):
         no_touch = rule("req.ball-hands-off", (touches(self.robot, (opp(self.scored),)),))

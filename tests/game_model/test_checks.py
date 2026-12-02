@@ -219,7 +219,7 @@ class CrossRowChecks(unittest.TestCase):
 
     def test_repeated_height(self):
         dock = self.s.get("zone.dock")
-        tall = replace(dock, id="zone.tall-dock", top=Length(2))
+        tall = replace(dock, id="zone.tall-dock", top=Length(2), term=Blank.NOT_STATED)  # a term is one row's
 
         def height(metres):
             return Dimension(id="dim.tall-dock-height", label="2 m tall", sources=dock.sources, of=tall,
@@ -236,7 +236,8 @@ class CrossRowChecks(unittest.TestCase):
                   "empty-within",  # empty-within: test_sides.SharedPieceStates.test_empty_within
                   "allow-list-kind",  # allow-list-kind: test_kinds.AllowListKinds.test_check_asks_for_the_kind
                   "dead-at-check",  # dead-at-check: test_timing.Timing.test_dead_at_check
-                  "pair-reference"}  # pair-reference: test_pairs.Pairs.test_pair_reference_check
+                  "pair-reference",  # pair-reference: test_pairs.Pairs.test_pair_reference_check
+                  "needed", "term", "one-form"}  # test_needed: NeededFacts, Terms, OneForm
         self.assertEqual(tested, set(CHECKS))
         self.assertEqual({"empty-holder", "unkept"}, set(NOTES))  # notes: Notes.test_empty_holder, test_unkept
 

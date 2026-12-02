@@ -1,0 +1,10841 @@
+{
+ "format": "game_model answers",
+ "answers_version": 1,
+ "model_version": 26,
+ "identity": {
+  "season": null,
+  "year": 2025,
+  "manuals": [
+   "dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523"
+  ]
+ },
+ "season": {
+  "game_name": "REEFSCAPE",
+  "documents": [
+   {
+    "kind": "MANUAL",
+    "edition": "V0 to V13, per section in the running headers: section 1 V1, 2-4 V0, 5 V4, 6 V13, 7 V11, 8 V11, 9 V2, 10 V6, 11 V3, 12 V3, 13 V0, 14 V5, 15 V2",
+    "issued": {
+     "not_stated": "the document prints no issue date; its sha256 identifies the edition"
+    },
+    "location": "https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf",
+    "sha256": "dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523",
+    "manual": [
+     {
+      "page": 1,
+      "lines": "cover and running headers of the official PDF (its sha256 matches)"
+     }
+    ]
+   }
+  ],
+  "evidence_cutoff": {
+   "not_stated": "the documents the rows were read from print no issue date; each document's sha256 identifies the edition read"
+  }
+ },
+ "clock": {
+  "alliances": {
+   "q": "Count",
+   "si": 2.0,
+   "num": 2,
+   "den": 1,
+   "base": "items",
+   "shown": "items"
+  },
+  "robots_per_alliance": {
+   "q": "Count",
+   "si": 3.0,
+   "num": 3,
+   "den": 1,
+   "base": "items",
+   "shown": "items"
+  },
+  "teams_per_alliance": {
+   "q": "Count",
+   "si": 4.0,
+   "num": 4,
+   "den": 1,
+   "base": "items",
+   "shown": "items"
+  },
+  "match_end": {
+   "q": "Instant",
+   "si": 153.0,
+   "num": 153,
+   "den": 1,
+   "base": "s",
+   "shown": "s"
+  },
+  "phases": [
+   {
+    "kind": "PHASE",
+    "start": {
+     "q": "Instant",
+     "si": 0.0,
+     "num": 0,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "end": {
+     "q": "Instant",
+     "si": 15.0,
+     "num": 15,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "control": "AUTONOMOUS",
+    "manual": [
+     {
+      "page": 46,
+      "lines": "1272-1276"
+     }
+    ]
+   },
+   {
+    "kind": "PHASE",
+    "start": {
+     "q": "Instant",
+     "si": 15.0,
+     "num": 15,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "end": {
+     "q": "Instant",
+     "si": 18.0,
+     "num": 18,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "control": "NO_CONTROL",
+    "manual": [
+     {
+      "page": 46,
+      "lines": "1272-1276"
+     }
+    ]
+   },
+   {
+    "kind": "PHASE",
+    "start": {
+     "q": "Instant",
+     "si": 18.0,
+     "num": 18,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "end": {
+     "q": "Instant",
+     "si": 153.0,
+     "num": 153,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "control": "DRIVER_OPERATED",
+    "manual": [
+     {
+      "page": 46,
+      "lines": "1272-1276"
+     }
+    ]
+   }
+  ],
+  "windows": [
+   {
+    "kind": "WINDOW",
+    "start": {
+     "q": "Instant",
+     "si": 133.0,
+     "num": 133,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "end": {
+     "q": "Instant",
+     "si": 153.0,
+     "num": 153,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "in_phases": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "manual": [
+     {
+      "page": 25,
+      "lines": "753"
+     },
+     {
+      "page": 72,
+      "lines": "2231-2233"
+     }
+    ]
+   }
+  ],
+  "manual": {
+   "alliances": [
+    {
+     "page": 41,
+     "lines": "1098"
+    }
+   ],
+   "teams_per_alliance": [
+    {
+     "page": 41,
+     "lines": "1098"
+    }
+   ],
+   "robots_per_alliance": [
+    {
+     "page": 44,
+     "lines": "1200-1212"
+    },
+    {
+     "page": 121,
+     "lines": "3979"
+    },
+    {
+     "page": 130,
+     "lines": "4271"
+    }
+   ],
+   "match_end": [
+    {
+     "page": 46,
+     "lines": "1272"
+    },
+    {
+     "page": 47,
+     "lines": "1274"
+    },
+    {
+     "page": 47,
+     "lines": "1276"
+    }
+   ]
+  }
+ },
+ "limits": {
+  "roles": [
+   {
+    "what": "the robot",
+    "role": "ROBOT",
+    "measure": null,
+    "stage": null,
+    "reference": null,
+    "parts": false,
+    "played_by": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "ROBOT"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "leaves_out": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "roles": [],
+        "part_of": [
+         {
+          "term": "ROBOT",
+          "roles": [
+           "ROBOT"
+          ]
+         }
+        ],
+        "copies": null
+       },
+       {
+        "term": "BUMPER",
+        "roles": [
+         "BUMPERS"
+        ]
+       }
+      ]
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "ROBOT"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "leaves_out": [
+       {
+        "term": "BUMPER",
+        "roles": [
+         "BUMPERS"
+        ]
+       }
+      ]
+     },
+     {
+      "term": "ROBOT",
+      "roles": [
+       "ROBOT"
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 75,
+      "lines": "2319"
+     },
+     {
+      "page": 77,
+      "lines": "2384"
+     },
+     {
+      "page": 78,
+      "lines": "2399-2407"
+     }
+    ]
+   },
+   {
+    "what": "the robot's perimeter",
+    "role": "PERIMETER",
+    "measure": null,
+    "stage": null,
+    "reference": null,
+    "parts": false,
+    "played_by": [
+     {
+      "term": "ROBOT PERIMETER",
+      "roles": [
+       "PERIMETER"
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 163,
+      "lines": "5277"
+     }
+    ]
+   },
+   {
+    "what": "the bumpers",
+    "role": "BUMPERS",
+    "measure": null,
+    "stage": null,
+    "reference": null,
+    "parts": false,
+    "played_by": [
+     {
+      "term": "BUMPER",
+      "roles": [
+       "BUMPERS"
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 75,
+      "lines": "2319"
+     }
+    ]
+   },
+   {
+    "what": "the battery",
+    "role": "BATTERY",
+    "measure": null,
+    "stage": null,
+    "reference": null,
+    "parts": false,
+    "played_by": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "BATTERY"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "manual": [
+     {
+      "page": 78,
+      "lines": "2409-2417"
+     },
+     {
+      "page": 94,
+      "lines": "2952-2999"
+     }
+    ]
+   }
+  ],
+  "envelope": [
+   {
+    "what": "starting perimeter",
+    "role": "PERIMETER",
+    "measure": "PERIMETER",
+    "stage": "MATCH_START",
+    "reference": null,
+    "parts": false,
+    "limits": [
+     {
+      "subject": {
+       "term": "ROBOT PERIMETER",
+       "roles": [
+        "PERIMETER"
+       ]
+      },
+      "measure": "PERIMETER",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Length",
+       "si": 3.048,
+       "num": 381,
+       "den": 125,
+       "base": "m",
+       "shown": "in"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": null,
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       "MATCH_START"
+      ],
+      "events": [],
+      "conditions": [
+       {
+        "in_state": {
+         "robot": "ACTOR",
+         "state": {
+          "term": "STARTING CONFIGURATION"
+         },
+         "holds": true
+        }
+       }
+      ],
+      "penalties": [
+       {
+        "term": "DISABLED"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       },
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        }
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 78,
+        "lines": "2419"
+       },
+       {
+        "page": 78,
+        "lines": "2419-2419"
+       },
+       {
+        "page": 64,
+        "lines": "1852-1868"
+       },
+       {
+        "page": 65,
+        "lines": "1872-1872"
+       },
+       {
+        "page": 61,
+        "lines": "1704-1710"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "what": "starting height",
+    "role": "ROBOT",
+    "measure": "HEIGHT",
+    "stage": "MATCH_START",
+    "reference": null,
+    "parts": false,
+    "limits": [
+     {
+      "subject": {
+       "term": "ROBOT",
+       "roles": [
+        "ROBOT"
+       ]
+      },
+      "measure": "HEIGHT",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Length",
+       "si": 1.0668,
+       "num": 2667,
+       "den": 2500,
+       "base": "m",
+       "shown": "in"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": null,
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       "MATCH_START"
+      ],
+      "events": [],
+      "conditions": [
+       {
+        "in_state": {
+         "robot": "ACTOR",
+         "state": {
+          "term": "STARTING CONFIGURATION"
+         },
+         "holds": true
+        }
+       }
+      ],
+      "penalties": [
+       {
+        "term": "DISABLED"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       },
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        }
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 78,
+        "lines": "2419"
+       },
+       {
+        "page": 78,
+        "lines": "2419-2419"
+       },
+       {
+        "page": 64,
+        "lines": "1852-1868"
+       },
+       {
+        "page": 65,
+        "lines": "1872-1872"
+       },
+       {
+        "page": 61,
+        "lines": "1704-1710"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "what": "height in play",
+    "role": "ROBOT",
+    "measure": "HEIGHT",
+    "stage": "WHOLE_MATCH",
+    "reference": null,
+    "parts": false,
+    "not_stated": "The manual bounds the ROBOT's height only in its STARTING CONFIGURATION (R104, G303-G); R105, G415 and section 7.4.3 bound extension beyond the ROBOT PERIMETER and state no height during the MATCH."
+   },
+   {
+    "what": "extension beyond the perimeter at the start",
+    "role": "ROBOT",
+    "measure": "EXTENSION",
+    "stage": "MATCH_START",
+    "reference": "PERIMETER",
+    "parts": false,
+    "limits": [
+     {
+      "subject": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [
+        "ROBOT"
+       ],
+       "part_of": [
+        {
+         "term": "ROBOT",
+         "roles": [
+          "ROBOT"
+         ]
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       },
+       "leaves_out": [
+        {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         },
+         "roles": [],
+         "part_of": [
+          {
+           "term": "ROBOT",
+           "roles": [
+            "ROBOT"
+           ]
+          }
+         ],
+         "copies": null
+        },
+        {
+         "term": "BUMPER",
+         "roles": [
+          "BUMPERS"
+         ]
+        }
+       ]
+      },
+      "measure": "EXTENSION",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Length",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "m",
+       "shown": "m"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": {
+       "term": "ROBOT PERIMETER",
+       "roles": [
+        "PERIMETER"
+       ],
+       "side": "OWN"
+      },
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       "MATCH_START"
+      ],
+      "events": [],
+      "conditions": [
+       {
+        "in_state": {
+         "robot": "ACTOR",
+         "state": {
+          "term": "STARTING CONFIGURATION"
+         },
+         "holds": true
+        }
+       }
+      ],
+      "penalties": [
+       {
+        "term": "DISABLED"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       },
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        }
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 61,
+        "lines": "1704-1740"
+       },
+       {
+        "page": 64,
+        "lines": "1852-1878"
+       },
+       {
+        "page": 78,
+        "lines": "2399-2407"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "what": "extension beyond the perimeter in play",
+    "role": "ROBOT",
+    "measure": "EXTENSION",
+    "stage": "WHOLE_MATCH",
+    "reference": "PERIMETER",
+    "parts": false,
+    "limits": [
+     {
+      "subject": {
+       "term": "ROBOT",
+       "roles": [
+        "ROBOT"
+       ]
+      },
+      "measure": "EXTENSION",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Length",
+       "si": 0.4572,
+       "num": 1143,
+       "den": 2500,
+       "base": "m",
+       "shown": "in"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": {
+       "term": "ROBOT PERIMETER",
+       "roles": [
+        "PERIMETER"
+       ],
+       "side": "OWN"
+      },
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 0.0,
+         "num": 0,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 15.0,
+         "num": 15,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       },
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 18.0,
+         "num": 18,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 153.0,
+         "num": 153,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       }
+      ],
+      "events": [],
+      "conditions": [],
+      "penalties": [
+       {
+        "term": "MAJOR FOUL"
+       },
+       {
+        "term": "MINOR FOUL"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 68,
+        "lines": "2032-2036"
+       },
+       {
+        "page": 61,
+        "lines": "1704-1710"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "what": "bumper top height in play",
+    "role": "BUMPERS",
+    "measure": "TOP_ABOVE",
+    "stage": "WHOLE_MATCH",
+    "reference": null,
+    "parts": true,
+    "limits": [
+     {
+      "subject": {
+       "term": "BUMPER",
+       "roles": [
+        "BUMPERS"
+       ]
+      },
+      "measure": "TOP_ABOVE",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "q": "Length",
+       "si": 0.14605,
+       "num": 2921,
+       "den": 20000,
+       "base": "m",
+       "shown": "in"
+      },
+      "most": {
+       "unbounded": true
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": "FLAT_FLOOR",
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 0.0,
+         "num": 0,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 15.0,
+         "num": 15,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       },
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 18.0,
+         "num": 18,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 153.0,
+         "num": 153,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       }
+      ],
+      "events": [],
+      "conditions": [],
+      "penalties": [
+       {
+        "term": "DISABLED"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 68,
+        "lines": "2028"
+       },
+       {
+        "page": 86,
+        "lines": "2671"
+       },
+       {
+        "page": 86,
+        "lines": "2671-2671"
+       },
+       {
+        "page": 64,
+        "lines": "1852-1868"
+       },
+       {
+        "page": 65,
+        "lines": "1872-1872"
+       },
+       {
+        "page": 61,
+        "lines": "1704-1710"
+       }
+      ]
+     },
+     {
+      "subject": {
+       "term": "BUMPER",
+       "roles": [
+        "BUMPERS"
+       ]
+      },
+      "measure": "TOP_ABOVE",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "q": "Length",
+       "si": 0.14605,
+       "num": 2921,
+       "den": 20000,
+       "base": "m",
+       "shown": "in"
+      },
+      "most": {
+       "unbounded": true
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": "FLAT_FLOOR",
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 0.0,
+         "num": 0,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 15.0,
+         "num": 15,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       },
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 18.0,
+         "num": 18,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 153.0,
+         "num": 153,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       }
+      ],
+      "events": [],
+      "conditions": [],
+      "penalties": [
+       {
+        "term": "MINOR FOUL"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 67,
+        "lines": "2007"
+       },
+       {
+        "page": 86,
+        "lines": "2671"
+       },
+       {
+        "page": 68,
+        "lines": "2028-2030"
+       },
+       {
+        "page": 61,
+        "lines": "1704-1710"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "what": "bumper bottom height in play",
+    "role": "BUMPERS",
+    "measure": "BOTTOM_ABOVE",
+    "stage": "WHOLE_MATCH",
+    "reference": null,
+    "parts": true,
+    "limits": [
+     {
+      "subject": {
+       "term": "BUMPER",
+       "roles": [
+        "BUMPERS"
+       ]
+      },
+      "measure": "BOTTOM_ABOVE",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Length",
+       "si": 0.0635,
+       "num": 127,
+       "den": 2000,
+       "base": "m",
+       "shown": "in"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": "FLAT_FLOOR",
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 0.0,
+         "num": 0,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 15.0,
+         "num": 15,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       },
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 18.0,
+         "num": 18,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 153.0,
+         "num": 153,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       }
+      ],
+      "events": [],
+      "conditions": [],
+      "penalties": [
+       {
+        "term": "DISABLED"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 68,
+        "lines": "2028"
+       },
+       {
+        "page": 86,
+        "lines": "2671"
+       },
+       {
+        "page": 86,
+        "lines": "2671-2671"
+       },
+       {
+        "page": 64,
+        "lines": "1852-1868"
+       },
+       {
+        "page": 65,
+        "lines": "1872-1872"
+       },
+       {
+        "page": 61,
+        "lines": "1704-1710"
+       }
+      ]
+     },
+     {
+      "subject": {
+       "term": "BUMPER",
+       "roles": [
+        "BUMPERS"
+       ]
+      },
+      "measure": "BOTTOM_ABOVE",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Length",
+       "si": 0.0635,
+       "num": 127,
+       "den": 2000,
+       "base": "m",
+       "shown": "in"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": "FLAT_FLOOR",
+      "tolerance": null,
+      "excludes": [],
+      "when": [
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 0.0,
+         "num": 0,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 15.0,
+         "num": 15,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       },
+       {
+        "kind": "PHASE",
+        "start": {
+         "q": "Instant",
+         "si": 18.0,
+         "num": 18,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        },
+        "end": {
+         "q": "Instant",
+         "si": 153.0,
+         "num": 153,
+         "den": 1,
+         "base": "s",
+         "shown": "s"
+        }
+       }
+      ],
+      "events": [],
+      "conditions": [],
+      "penalties": [
+       {
+        "term": "MINOR FOUL"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 67,
+        "lines": "2007"
+       },
+       {
+        "page": 86,
+        "lines": "2671"
+       },
+       {
+        "page": 68,
+        "lines": "2028-2030"
+       },
+       {
+        "page": 61,
+        "lines": "1704-1710"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "what": "robot mass",
+    "role": "ROBOT",
+    "measure": "MASS",
+    "stage": "INSPECTION",
+    "reference": null,
+    "parts": false,
+    "limits": [
+     {
+      "subject": {
+       "term": "ROBOT",
+       "roles": [
+        "ROBOT"
+       ]
+      },
+      "measure": "MASS",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Mass",
+       "si": 52.16312255,
+       "num": 1043262451,
+       "den": 20000000,
+       "base": "kg",
+       "shown": "lb"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": null,
+      "tolerance": null,
+      "excludes": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "roles": [
+         "LOCATION_TAG"
+        ],
+        "part_of": [
+         {
+          "term": "ROBOT",
+          "roles": [
+           "ROBOT"
+          ]
+         }
+        ],
+        "copies": null
+       },
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "roles": [
+         "BATTERY"
+        ],
+        "part_of": [
+         {
+          "term": "ROBOT",
+          "roles": [
+           "ROBOT"
+          ]
+         }
+        ],
+        "copies": {
+         "q": "Count",
+         "si": 1.0,
+         "num": 1,
+         "den": 1,
+         "base": "items",
+         "shown": "items"
+        }
+       },
+       {
+        "term": "BUMPER",
+        "roles": [
+         "BUMPERS"
+        ]
+       }
+      ],
+      "when": [
+       "INSPECTION"
+      ],
+      "events": [],
+      "conditions": [],
+      "penalties": [
+       {
+        "term": "DISABLED"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       },
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        }
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 61,
+        "lines": "1704-1740"
+       },
+       {
+        "page": 64,
+        "lines": "1852-1878"
+       },
+       {
+        "page": 78,
+        "lines": "2409-2417"
+       }
+      ]
+     },
+     {
+      "subject": {
+       "term": "ROBOT",
+       "roles": [
+        "ROBOT"
+       ]
+      },
+      "measure": "MASS",
+      "basis": "MEASURED",
+      "per": [
+       "EACH_ITEM"
+      ],
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Mass",
+       "si": 61.23496995,
+       "num": 1224699399,
+       "den": 20000000,
+       "base": "kg",
+       "shown": "lb"
+      },
+      "edges": "ALLOWED",
+      "or_meets": [],
+      "reference": null,
+      "tolerance": null,
+      "excludes": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "roles": [
+         "LOCATION_TAG"
+        ],
+        "part_of": [
+         {
+          "term": "ROBOT",
+          "roles": [
+           "ROBOT"
+          ]
+         }
+        ],
+        "copies": null
+       },
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "roles": [
+         "BATTERY"
+        ],
+        "part_of": [
+         {
+          "term": "ROBOT",
+          "roles": [
+           "ROBOT"
+          ]
+         }
+        ],
+        "copies": {
+         "q": "Count",
+         "si": 1.0,
+         "num": 1,
+         "den": 1,
+         "base": "items",
+         "shown": "items"
+        }
+       }
+      ],
+      "when": [
+       "INSPECTION"
+      ],
+      "events": [],
+      "conditions": [],
+      "penalties": [
+       {
+        "term": "DISABLED"
+       },
+       {
+        "term": "RED CARD"
+       },
+       {
+        "term": "YELLOW CARD"
+       },
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        }
+       }
+      ],
+      "escalates": [],
+      "manual": [
+       {
+        "page": 61,
+        "lines": "1704-1740"
+       },
+       {
+        "page": 64,
+        "lines": "1852-1878"
+       },
+       {
+        "page": 84,
+        "lines": "2605-2609"
+       },
+       {
+        "page": 88,
+        "lines": "2719"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "mass": [
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     },
+     "roles": [],
+     "part_of": [],
+     "copies": null
+    },
+    "measure": "MASS",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ROBOT"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Mass",
+     "si": 68.0388555,
+     "num": 136077711,
+     "den": 2000000,
+     "base": "kg",
+     "shown": "lb"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "LOCATION_TAG"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": null
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "BATTERY"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     },
+     {
+      "term": "BUMPER",
+      "roles": [
+       "BUMPERS"
+      ]
+     },
+     {
+      "term": "OPERATOR CONSOLE",
+      "roles": [
+       "OPERATOR_CONSOLE"
+      ]
+     }
+    ],
+    "when": [
+     "INSPECTION"
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "manual": [
+     {
+      "page": 116,
+      "lines": "3799-3799"
+     },
+     {
+      "page": 61,
+      "lines": "1704-1710"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": "ROBOT",
+     "roles": [
+      "ROBOT"
+     ]
+    },
+    "measure": "MASS",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ITEM"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Mass",
+     "si": 52.16312255,
+     "num": 1043262451,
+     "den": 20000000,
+     "base": "kg",
+     "shown": "lb"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "LOCATION_TAG"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": null
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "BATTERY"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     },
+     {
+      "term": "BUMPER",
+      "roles": [
+       "BUMPERS"
+      ]
+     }
+    ],
+    "when": [
+     "INSPECTION"
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "DISABLED"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "escalates": [],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 64,
+      "lines": "1852-1878"
+     },
+     {
+      "page": 78,
+      "lines": "2409-2417"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": "ROBOT",
+     "roles": [
+      "ROBOT"
+     ]
+    },
+    "measure": "MASS",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ITEM"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Mass",
+     "si": 61.23496995,
+     "num": 1224699399,
+     "den": 20000000,
+     "base": "kg",
+     "shown": "lb"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "LOCATION_TAG"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": null
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [
+       "BATTERY"
+      ],
+      "part_of": [
+       {
+        "term": "ROBOT",
+        "roles": [
+         "ROBOT"
+        ]
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "when": [
+     "INSPECTION"
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "DISABLED"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "escalates": [],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 64,
+      "lines": "1852-1878"
+     },
+     {
+      "page": 84,
+      "lines": "2605-2609"
+     },
+     {
+      "page": 88,
+      "lines": "2719"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     },
+     "roles": [
+      "BATTERY"
+     ],
+     "part_of": [
+      {
+       "term": "ROBOT",
+       "roles": [
+        "ROBOT"
+       ]
+      }
+     ],
+     "copies": {
+      "q": "Count",
+      "si": 1.0,
+      "num": 1,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+     }
+    },
+    "measure": "MASS",
+    "basis": "STATED_BY_MAKER",
+    "per": [
+     "EACH_ITEM"
+    ],
+    "least": {
+     "q": "Mass",
+     "si": 4.98951607,
+     "num": 498951607,
+     "den": 100000000,
+     "base": "kg",
+     "shown": "lb"
+    },
+    "most": {
+     "q": "Mass",
+     "si": 6.577089365,
+     "num": 1315417873,
+     "den": 200000000,
+     "base": "kg",
+     "shown": "lb"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     "ALWAYS"
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "DISABLED"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "escalates": [],
+    "manual": [
+     {
+      "page": 94,
+      "lines": "2952-2962"
+     },
+     {
+      "page": 64,
+      "lines": "1852-1868"
+     },
+     {
+      "page": 65,
+      "lines": "1872-1872"
+     },
+     {
+      "page": 61,
+      "lines": "1704-1710"
+     }
+    ]
+   }
+  ],
+  "piece_counts": [
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 0.0,
+     "num": 0,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ROBOT"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     "MATCH_START"
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "DISABLED"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1234"
+     },
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 64,
+      "lines": "1852-1878"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ROBOT"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MINOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 66,
+      "lines": "1948-1956"
+     },
+     {
+      "page": 61,
+      "lines": "1704-1710"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ALLIANCE"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MAJOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "manual": [
+     {
+      "page": 61,
+      "lines": "1704-1740"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2305"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ROBOT"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "MINOR FOUL"
+     },
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [],
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "manual": [
+     {
+      "page": 66,
+      "lines": "1948-1954"
+     },
+     {
+      "page": 66,
+      "lines": "1948-1956"
+     },
+     {
+      "page": 61,
+      "lines": "1704-1710"
+     }
+    ]
+   },
+   {
+    "subject": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     }
+    },
+    "measure": "COUNT",
+    "basis": "MEASURED",
+    "per": [
+     "EACH_ROBOT"
+    ],
+    "least": {
+     "unbounded": true
+    },
+    "most": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "edges": "ALLOWED",
+    "or_meets": [],
+    "reference": null,
+    "tolerance": null,
+    "excludes": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      }
+     }
+    ],
+    "when": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "events": [],
+    "conditions": [],
+    "penalties": [
+     {
+      "term": "RED CARD"
+     },
+     {
+      "term": "YELLOW CARD"
+     }
+    ],
+    "escalates": [
+     {
+      "least": {
+       "unbounded": true
+      },
+      "most": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "manual": [
+     {
+      "page": 67,
+      "lines": "1971-1971"
+     },
+     {
+      "page": 66,
+      "lines": "1948-1956"
+     },
+     {
+      "page": 61,
+      "lines": "1704-1710"
+     }
+    ]
+   }
+  ]
+ },
+ "scoring": {
+  "awards": [
+   {
+    "term": "AUTO RP",
+    "achievement": {
+     "term": "AUTO RP",
+     "actor": "ALLIANCE",
+     "kind": "COUNT_THRESHOLD",
+     "states": []
+    },
+    "pieces": [],
+    "targets": [],
+    "periods": [],
+    "value": {
+     "q": "RankingPoints",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "ranking points",
+     "shown": "ranking points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "QUALIFICATION"
+    ],
+    "credit_event": null,
+    "threshold": {
+     "at_least": {
+      "q": "Count",
+      "si": 2.0,
+      "num": 2,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+     },
+     "instead": [],
+     "counts": [
+      {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "threshold": {
+        "at_least": {
+         "q": "Count",
+         "si": 1.0,
+         "num": 1,
+         "den": 1,
+         "base": "items",
+         "shown": "items"
+        },
+        "instead": [],
+        "counts": [
+         {
+          "term": {
+           "not_stated": "the manual prints no name for it"
+          }
+         }
+        ],
+        "whose": "OWN",
+        "each": false
+       }
+      },
+      {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "threshold": {
+        "at_least": {
+         "q": "Count",
+         "si": 3.0,
+         "num": 3,
+         "den": 1,
+         "base": "items",
+         "shown": "items"
+        },
+        "instead": [],
+        "counts": [
+         {
+          "term": "BYPASSED"
+         },
+         {
+          "term": {
+           "not_stated": "the manual prints no name for it"
+          }
+         }
+        ],
+        "whose": "OWN",
+        "each": false
+       }
+      }
+     ],
+     "whose": "OWN",
+     "each": false
+    },
+    "result": null,
+    "manual": [
+     {
+      "page": 50,
+      "lines": "1376"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL RP",
+    "achievement": {
+     "term": "CORAL RP",
+     "actor": "ALLIANCE",
+     "kind": "COUNT_THRESHOLD",
+     "states": []
+    },
+    "pieces": [],
+    "targets": [],
+    "periods": [],
+    "value": {
+     "q": "RankingPoints",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "ranking points",
+     "shown": "ranking points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "QUALIFICATION"
+    ],
+    "credit_event": null,
+    "threshold": {
+     "at_least": {
+      "q": "Count",
+      "si": 4.0,
+      "num": 4,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+     },
+     "instead": [
+      {
+       "at_least": {
+        "q": "Count",
+        "si": 3.0,
+        "num": 3,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       },
+       "if_reached": [
+        {
+         "term": "Coopertition Bonus"
+        }
+       ],
+       "events": []
+      },
+      {
+       "at_least": {
+        "not_stated": "the sources state none"
+       },
+       "if_reached": [],
+       "events": [
+        {
+         "level": "DISTRICT_CHAMPIONSHIP"
+        },
+        {
+         "level": "FIRST_CHAMPIONSHIP"
+        }
+       ]
+      },
+      {
+       "at_least": {
+        "not_stated": "the sources state none"
+       },
+       "if_reached": [
+        {
+         "term": "Coopertition Bonus"
+        }
+       ],
+       "events": [
+        {
+         "level": "DISTRICT_CHAMPIONSHIP"
+        },
+        {
+         "level": "FIRST_CHAMPIONSHIP"
+        }
+       ]
+      }
+     ],
+     "counts": [
+      {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "threshold": {
+        "at_least": {
+         "q": "Count",
+         "si": 7.0,
+         "num": 7,
+         "den": 1,
+         "base": "items",
+         "shown": "items"
+        },
+        "instead": [
+         {
+          "at_least": {
+           "not_stated": "the sources state none"
+          },
+          "if_reached": [],
+          "events": [
+           {
+            "level": "DISTRICT_CHAMPIONSHIP"
+           },
+           {
+            "level": "FIRST_CHAMPIONSHIP"
+           }
+          ]
+         }
+        ],
+        "counts": [
+         {
+          "term": "CORAL scored in trough (L1)"
+         },
+         {
+          "term": "CORAL scored on L2 BRANCH"
+         },
+         {
+          "term": "CORAL scored on L3 BRANCH"
+         },
+         {
+          "term": "CORAL scored on L4 BRANCH"
+         }
+        ],
+        "whose": "OWN",
+        "each": true
+       }
+      }
+     ],
+     "whose": "OWN",
+     "each": false
+    },
+    "result": null,
+    "manual": [
+     {
+      "page": 50,
+      "lines": "1377"
+     },
+     {
+      "page": 50,
+      "lines": "1381"
+     },
+     {
+      "page": 49,
+      "lines": "1350"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "Coopertition Bonus",
+    "achievement": {
+     "term": "Coopertition Bonus",
+     "actor": "ALLIANCE",
+     "kind": "COUNT_THRESHOLD",
+     "states": []
+    },
+    "pieces": [],
+    "targets": [],
+    "periods": [],
+    "value": {
+     "q": "OtherCredit",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "credits",
+     "shown": "credits"
+    },
+    "each_beyond": null,
+    "levels": [
+     "QUALIFICATION"
+    ],
+    "credit_event": null,
+    "threshold": {
+     "at_least": {
+      "q": "Count",
+      "si": 2.0,
+      "num": 2,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+     },
+     "instead": [],
+     "counts": [
+      {
+       "term": "scored in PROCESSOR"
+      }
+     ],
+     "whose": "EACH_ALLIANCE",
+     "each": false
+    },
+    "result": null,
+    "manual": [
+     {
+      "page": 49,
+      "lines": "1350"
+     },
+     {
+      "page": 50,
+      "lines": "1375"
+     },
+     {
+      "page": 49,
+      "lines": "1350-1350"
+     }
+    ]
+   },
+   {
+    "term": "scored in PROCESSOR",
+    "achievement": {
+     "term": "scored in PROCESSOR",
+     "actor": "ALLIANCE",
+     "kind": "EVENT",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "targets": [
+     {
+      "term": "PROCESSOR",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "SENSED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 50,
+      "lines": "1370"
+     },
+     {
+      "page": 48,
+      "lines": "1326"
+     },
+     {
+      "page": 47,
+      "lines": "1286"
+     },
+     {
+      "page": 48,
+      "lines": "1326-1326"
+     }
+    ]
+   },
+   {
+    "term": "scored in PROCESSOR",
+    "achievement": {
+     "term": "scored in PROCESSOR",
+     "actor": "ALLIANCE",
+     "kind": "EVENT",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "targets": [
+     {
+      "term": "PROCESSOR",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "SENSED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 48,
+      "lines": "1326-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1370-1370"
+     },
+     {
+      "page": 47,
+      "lines": "1274-1276"
+     },
+     {
+      "page": 28,
+      "lines": "813-813"
+     }
+    ]
+   },
+   {
+    "term": "BARGE RP",
+    "achievement": {
+     "term": "BARGE RP",
+     "actor": "ALLIANCE",
+     "kind": "POINTS_THRESHOLD",
+     "states": []
+    },
+    "pieces": [],
+    "targets": [],
+    "periods": [],
+    "value": {
+     "q": "RankingPoints",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "ranking points",
+     "shown": "ranking points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "QUALIFICATION"
+    ],
+    "credit_event": null,
+    "threshold": {
+     "at_least": {
+      "q": "Points",
+      "si": 16.0,
+      "num": 16,
+      "den": 1,
+      "base": "match points",
+      "shown": "match points"
+     },
+     "instead": [
+      {
+       "at_least": {
+        "not_stated": "the sources state none"
+       },
+       "if_reached": [],
+       "events": [
+        {
+         "level": "DISTRICT_CHAMPIONSHIP"
+        },
+        {
+         "level": "FIRST_CHAMPIONSHIP"
+        }
+       ]
+      }
+     ],
+     "sums": [
+      {
+       "term": "PARK in the BARGE ZONE"
+      },
+      {
+       "term": "off-the-ground via deep CAGE"
+      },
+      {
+       "term": "off-the-ground via shallow CAGE"
+      }
+     ]
+    },
+    "result": null,
+    "manual": [
+     {
+      "page": 50,
+      "lines": "1378"
+     },
+     {
+      "page": 50,
+      "lines": "1381"
+     },
+     {
+      "page": 50,
+      "lines": "1372-1374"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "Tie",
+    "achievement": {
+     "term": "Tie",
+     "actor": "ALLIANCE",
+     "kind": "RESULT",
+     "states": []
+    },
+    "pieces": [],
+    "targets": [],
+    "periods": [],
+    "value": {
+     "q": "RankingPoints",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "ranking points",
+     "shown": "ranking points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "QUALIFICATION"
+    ],
+    "credit_event": null,
+    "threshold": null,
+    "result": "TIE",
+    "manual": [
+     {
+      "page": 50,
+      "lines": "1380-1380"
+     },
+     {
+      "page": 47,
+      "lines": "1282-1282"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "Win",
+    "achievement": {
+     "term": "Win",
+     "actor": "ALLIANCE",
+     "kind": "RESULT",
+     "states": []
+    },
+    "pieces": [],
+    "targets": [],
+    "periods": [],
+    "value": {
+     "q": "RankingPoints",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "ranking points",
+     "shown": "ranking points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "QUALIFICATION"
+    ],
+    "credit_event": null,
+    "threshold": null,
+    "result": "WIN",
+    "manual": [
+     {
+      "page": 50,
+      "lines": "1379"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored in trough (L1)",
+    "achievement": {
+     "term": "CORAL scored in trough (L1)",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L1",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored in trough (L1)",
+    "achievement": {
+     "term": "CORAL scored in trough (L1)",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L1",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored on L2 BRANCH",
+    "achievement": {
+     "term": "CORAL scored on L2 BRANCH",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L2",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored on L2 BRANCH",
+    "achievement": {
+     "term": "CORAL scored on L2 BRANCH",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L2",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored on L3 BRANCH",
+    "achievement": {
+     "term": "CORAL scored on L3 BRANCH",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L3",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored on L3 BRANCH",
+    "achievement": {
+     "term": "CORAL scored on L3 BRANCH",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L3",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored on L4 BRANCH",
+    "achievement": {
+     "term": "CORAL scored on L4 BRANCH",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L4",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 7.0,
+     "num": 7,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "CORAL scored on L4 BRANCH",
+    "achievement": {
+     "term": "CORAL scored on L4 BRANCH",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "targets": [
+     {
+      "term": "L4",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 5.0,
+     "num": 5,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "scored in NET",
+    "achievement": {
+     "term": "scored in NET",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "targets": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": "NET",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": "NET",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "scored in NET",
+    "achievement": {
+     "term": "scored in NET",
+     "actor": "ALLIANCE",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "targets": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": "NET",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": "NET",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "REACHED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1284-1290"
+     },
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "LEAVE",
+    "achievement": {
+     "term": "LEAVE",
+     "actor": "ROBOT",
+     "kind": "STATE",
+     "states": []
+    },
+    "pieces": [],
+    "targets": [
+     {
+      "term": "ROBOT STARTING LINE",
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "CHECKED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 48,
+      "lines": "1332-1332"
+     }
+    ]
+   },
+   {
+    "term": "PARK in the BARGE ZONE",
+    "achievement": {
+     "term": "PARK",
+     "actor": "ROBOT",
+     "kind": "STATE",
+     "states": [
+      {
+       "in_state": {
+        "robot": "ACTOR",
+        "state": {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         }
+        },
+        "holds": false
+       }
+      }
+     ]
+    },
+    "pieces": [],
+    "targets": [
+     {
+      "term": "BARGE ZONE",
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "CHECKED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 48,
+      "lines": "1334-1334"
+     },
+     {
+      "page": 50,
+      "lines": "1360-1381"
+     }
+    ]
+   },
+   {
+    "term": "off-the-ground via deep CAGE",
+    "achievement": {
+     "term": "off-the-ground via deep CAGE",
+     "actor": "ROBOT",
+     "kind": "STATE",
+     "states": [
+      {
+       "in_state": {
+        "robot": "ACTOR",
+        "state": {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         }
+        },
+        "holds": true
+       }
+      }
+     ]
+    },
+    "pieces": [],
+    "targets": [
+     {
+      "term": "CAGE",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "CHECKED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 49,
+      "lines": "1338-1346"
+     }
+    ]
+   },
+   {
+    "term": "off-the-ground via shallow CAGE",
+    "achievement": {
+     "term": "off-the-ground via shallow CAGE",
+     "actor": "ROBOT",
+     "kind": "STATE",
+     "states": [
+      {
+       "in_state": {
+        "robot": "ACTOR",
+        "state": {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         }
+        },
+        "holds": true
+       }
+      }
+     ]
+    },
+    "pieces": [],
+    "targets": [
+     {
+      "term": "CAGE",
+      "roles": [],
+      "side": "OWN"
+     }
+    ],
+    "periods": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "value": {
+     "q": "Points",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "match points",
+     "shown": "match points"
+    },
+    "each_beyond": null,
+    "levels": [
+     "PLAYOFF",
+     "QUALIFICATION"
+    ],
+    "credit_event": "CHECKED",
+    "threshold": null,
+    "result": null,
+    "manual": [
+     {
+      "page": 49,
+      "lines": "1338-1346"
+     }
+    ]
+   }
+  ]
+ },
+ "supply": {
+  "pieces": [
+   {
+    "term": "ALGAE",
+    "shape": "BALL",
+    "firmness": "INFLATED",
+    "belongs": "SHARED",
+    "sizes": [
+     {
+      "of": {
+       "term": "ALGAE"
+      },
+      "measure": "DIAMETER",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.41275,
+        "num": 1651,
+        "den": 4000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "q": "Length",
+        "si": 0.4064,
+        "num": 254,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "most": {
+        "q": "Length",
+        "si": 0.4191,
+        "num": 4191,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 34,
+        "lines": "975"
+       }
+      ]
+     }
+    ],
+    "mass": {
+     "not_stated": "5.7.2 gives the ALGAE's diameter but no weight; its box says only that the tolerances ALGAE are made to allow for variances in overall weight."
+    },
+    "manual": [
+     {
+      "page": 34,
+      "lines": "975"
+     }
+    ]
+   },
+   {
+    "term": "CORAL",
+    "shape": "CYLINDER",
+    "firmness": "RIGID",
+    "belongs": "SHARED",
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "CORAL"
+        }
+       ],
+       "copies": null
+      },
+      "measure": "DIAMETER",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.1016,
+        "num": 127,
+        "den": 1250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 33,
+        "lines": "947"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CORAL"
+      },
+      "measure": "DIAMETER",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.1143,
+        "num": 1143,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 33,
+        "lines": "947"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CORAL"
+      },
+      "measure": "LENGTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.301625,
+        "num": 2413,
+        "den": 8000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 33,
+        "lines": "947"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CORAL"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "not_stated": "the sources state none"
+       },
+       "least": {
+        "q": "Mass",
+        "si": 0.498951607,
+        "num": 498951607,
+        "den": 1000000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "most": {
+        "q": "Mass",
+        "si": 0.816466266,
+        "num": 408233133,
+        "den": 500000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 33,
+        "lines": "947"
+       }
+      ]
+     }
+    ],
+    "mass": [
+     {
+      "of": {
+       "term": "CORAL"
+      },
+      "measure": "MASS",
+      "value": {
+       "nominal": {
+        "not_stated": "the sources state none"
+       },
+       "least": {
+        "q": "Mass",
+        "si": 0.498951607,
+        "num": 498951607,
+        "den": 1000000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "most": {
+        "q": "Mass",
+        "si": 0.816466266,
+        "num": 408233133,
+        "den": 500000000,
+        "base": "kg",
+        "shown": "lb"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null
+     }
+    ],
+    "manual": [
+     {
+      "page": 33,
+      "lines": "947"
+     }
+    ]
+   }
+  ],
+  "supplies": [
+   {
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "at": {
+     "term": "ROBOT",
+     "roles": [
+      "ROBOT"
+     ],
+     "side": "OWN"
+    },
+    "whose": "EACH_ROBOT",
+    "least": {
+     "q": "Count",
+     "si": 0.0,
+     "num": 0,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "most": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "chosen": "TEAMS_CHOOSE",
+    "total": false,
+    "preload": true,
+    "share_of": [
+     {
+      "pieces": [
+       {
+        "term": "CORAL"
+       }
+      ],
+      "at": {
+       "term": "FIELD",
+       "roles": []
+      },
+      "whose": "SHARED"
+     }
+    ],
+    "events": [],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1238-1238"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "at": {
+     "term": "CORAL MARK",
+     "roles": [],
+     "side": "OWN"
+    },
+    "whose": "EACH_ALLIANCE",
+    "least": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "most": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "chosen": "FIXED",
+    "total": false,
+    "preload": false,
+    "share_of": [
+     {
+      "pieces": [
+       {
+        "term": "ALGAE"
+       }
+      ],
+      "at": {
+       "term": "FIELD",
+       "roles": []
+      },
+      "whose": "SHARED"
+     }
+    ],
+    "events": [],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1248-1248"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "at": {
+     "term": "CORAL MARK",
+     "roles": [],
+     "side": "OWN"
+    },
+    "whose": "EACH_ALLIANCE",
+    "least": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "most": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "chosen": "FIXED",
+    "total": false,
+    "preload": false,
+    "share_of": [
+     {
+      "pieces": [
+       {
+        "term": "CORAL"
+       }
+      ],
+      "at": {
+       "term": "FIELD",
+       "roles": []
+      },
+      "whose": "SHARED"
+     }
+    ],
+    "events": [],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1236-1236"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "at": {
+     "term": "CORAL STATION",
+     "roles": [],
+     "side": "OWN"
+    },
+    "whose": "EACH_ALLIANCE",
+    "least": {
+     "q": "Count",
+     "si": 57.0,
+     "num": 57,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "most": {
+     "q": "Count",
+     "si": 60.0,
+     "num": 60,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "chosen": "TEAMS_CHOOSE",
+    "total": false,
+    "preload": false,
+    "share_of": [
+     {
+      "pieces": [
+       {
+        "term": "CORAL"
+       }
+      ],
+      "at": {
+       "term": "FIELD",
+       "roles": []
+      },
+      "whose": "SHARED"
+     }
+    ],
+    "events": [],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1240-1240"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "at": {
+     "term": "REEF",
+     "roles": [],
+     "side": "OWN"
+    },
+    "whose": "EACH_ALLIANCE",
+    "least": {
+     "q": "Count",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "most": {
+     "q": "Count",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "chosen": "FIXED",
+    "total": false,
+    "preload": false,
+    "share_of": [
+     {
+      "pieces": [
+       {
+        "term": "ALGAE"
+       }
+      ],
+      "at": {
+       "term": "FIELD",
+       "roles": []
+      },
+      "whose": "SHARED"
+     }
+    ],
+    "events": [],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1246-1246"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "at": {
+     "term": "FIELD",
+     "roles": []
+    },
+    "whose": "SHARED",
+    "least": {
+     "q": "Count",
+     "si": 126.0,
+     "num": 126,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "most": {
+     "q": "Count",
+     "si": 126.0,
+     "num": 126,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "chosen": "FIXED",
+    "total": true,
+    "preload": false,
+    "share_of": [],
+    "events": [],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1234-1234"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "at": {
+     "term": "FIELD",
+     "roles": []
+    },
+    "whose": "SHARED",
+    "least": {
+     "q": "Count",
+     "si": 18.0,
+     "num": 18,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "most": {
+     "q": "Count",
+     "si": 18.0,
+     "num": 18,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "chosen": "FIXED",
+    "total": true,
+    "preload": false,
+    "share_of": [],
+    "events": [],
+    "manual": [
+     {
+      "page": 45,
+      "lines": "1244-1244"
+     }
+    ]
+   }
+  ],
+  "routes": [
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     },
+     {
+      "term": "CORAL"
+     }
+    ],
+    "from": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     },
+     "part_of": [],
+     "copies": {
+      "q": "Count",
+      "si": 1.0,
+      "num": 1,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+     }
+    },
+    "to": {
+     "term": "FIELD",
+     "roles": []
+    },
+    "through": [],
+    "moved_by": {
+     "term": "FIELD STAFF",
+     "roles": []
+    },
+    "during": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "takes": {
+     "not_stated": "the sources state none"
+    },
+    "manual": [
+     {
+      "page": 54,
+      "lines": "1496"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "from": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     },
+     "part_of": [],
+     "copies": {
+      "q": "Count",
+      "si": 1.0,
+      "num": 1,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+     }
+    },
+    "to": {
+     "term": "FIELD",
+     "roles": []
+    },
+    "through": [],
+    "moved_by": {
+     "term": "FIELD STAFF",
+     "roles": []
+    },
+    "during": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "takes": {
+     "not_stated": "the sources state none"
+    },
+    "manual": [
+     {
+      "page": 54,
+      "lines": "1496"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "from": {
+     "term": {
+      "not_stated": "the manual prints no name for it"
+     },
+     "part_of": [],
+     "copies": {
+      "q": "Count",
+      "si": 1.0,
+      "num": 1,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+     }
+    },
+    "to": {
+     "term": "PROCESSOR AREA",
+     "side": "OWN"
+    },
+    "through": [],
+    "moved_by": {
+     "term": "FIELD STAFF",
+     "roles": []
+    },
+    "during": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "takes": {
+     "not_stated": "the sources state none"
+    },
+    "manual": [
+     {
+      "page": 54,
+      "lines": "1496"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "from": {
+     "term": "PROCESSOR",
+     "roles": [],
+     "side": "OWN"
+    },
+    "to": {
+     "term": "PROCESSOR AREA",
+     "side": "OPPONENT"
+    },
+    "through": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "PROCESSOR",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     }
+    ],
+    "moved_by": {
+     "term": "PROCESSOR",
+     "roles": []
+    },
+    "during": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "takes": {
+     "not_stated": "the sources state none"
+    },
+    "manual": [
+     {
+      "page": 28,
+      "lines": "813-815"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "from": {
+     "term": "ALLIANCE AREA",
+     "side": "OWN"
+    },
+    "to": {
+     "term": "FIELD",
+     "roles": []
+    },
+    "through": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "CORAL STATION",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 2.0,
+       "num": 2,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": "CHUTE",
+      "side": "OWN"
+     }
+    ],
+    "moved_by": {
+     "term": "HUMAN PLAYER",
+     "roles": []
+    },
+    "during": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 0.0,
+       "num": 0,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 15.0,
+       "num": 15,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     },
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "takes": {
+     "not_stated": "the sources state none"
+    },
+    "manual": [
+     {
+      "page": 73,
+      "lines": "2285-2287"
+     },
+     {
+      "page": 32,
+      "lines": "921-921"
+     },
+     {
+      "page": 45,
+      "lines": "1238-1240"
+     },
+     {
+      "page": 65,
+      "lines": "1898-1898"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "CORAL"
+     }
+    ],
+    "from": {
+     "term": "ALLIANCE AREA",
+     "side": "OWN"
+    },
+    "to": {
+     "term": "FIELD",
+     "roles": []
+    },
+    "through": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "CORAL STATION",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 2.0,
+       "num": 2,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": "CHUTE",
+      "side": "OWN"
+     }
+    ],
+    "moved_by": {
+     "term": "DRIVER",
+     "roles": []
+    },
+    "during": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "takes": {
+     "not_stated": "the sources state none"
+    },
+    "manual": [
+     {
+      "page": 73,
+      "lines": "2285-2287"
+     },
+     {
+      "page": 65,
+      "lines": "1888"
+     },
+     {
+      "page": 43,
+      "lines": "1178"
+     },
+     {
+      "page": 22,
+      "lines": "691"
+     }
+    ]
+   },
+   {
+    "pieces": [
+     {
+      "term": "ALGAE"
+     }
+    ],
+    "from": {
+     "term": "PROCESSOR AREA",
+     "side": "OWN"
+    },
+    "to": {
+     "term": "FIELD",
+     "roles": []
+    },
+    "through": [],
+    "moved_by": {
+     "term": "HUMAN PLAYER",
+     "roles": []
+    },
+    "during": [
+     {
+      "kind": "PHASE",
+      "start": {
+       "q": "Instant",
+       "si": 18.0,
+       "num": 18,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      },
+      "end": {
+       "q": "Instant",
+       "si": 153.0,
+       "num": 153,
+       "den": 1,
+       "base": "s",
+       "shown": "s"
+      }
+     }
+    ],
+    "takes": {
+     "not_stated": "the sources state none"
+    },
+    "manual": [
+     {
+      "page": 65,
+      "lines": "1906"
+     },
+     {
+      "page": 73,
+      "lines": "2285"
+     }
+    ]
+   }
+  ],
+  "stores": [],
+  "capacities": []
+ },
+ "field": {
+  "size": {
+   "depth": [
+    {
+     "of": {
+      "term": "FIELD",
+      "roles": []
+     },
+     "measure": "DEPTH",
+     "value": {
+      "nominal": {
+       "q": "Length",
+       "si": 17.548225,
+       "num": 701929,
+       "den": 40000,
+       "base": "m",
+       "shown": "in"
+      },
+      "least": {
+       "not_stated": "the sources state none"
+      },
+      "most": {
+       "not_stated": "the sources state none"
+      },
+      "exactness": "APPROXIMATE"
+     },
+     "reference": null,
+     "manual": [
+      {
+       "page": 19,
+       "lines": "635"
+      }
+     ]
+    }
+   ],
+   "width": [
+    {
+     "of": {
+      "term": "FIELD",
+      "roles": []
+     },
+     "measure": "WIDTH",
+     "value": {
+      "nominal": {
+       "q": "Length",
+       "si": 8.0518,
+       "num": 40259,
+       "den": 5000,
+       "base": "m",
+       "shown": "in"
+      },
+      "least": {
+       "not_stated": "the sources state none"
+      },
+      "most": {
+       "not_stated": "the sources state none"
+      },
+      "exactness": "APPROXIMATE"
+     },
+     "reference": null,
+     "manual": [
+      {
+       "page": 19,
+       "lines": "635-635"
+      }
+     ]
+    }
+   ]
+  },
+  "things": [
+   {
+    "term": "BRANCH",
+    "kind": "GROUPING",
+    "belongs": "EACH_ALLIANCE",
+    "copies": null,
+    "part_of": [],
+    "members": [
+     {
+      "term": "L2",
+      "roles": []
+     },
+     {
+      "term": "L3",
+      "roles": []
+     },
+     {
+      "term": "L4",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 23,
+      "lines": "709"
+     },
+     {
+      "page": 24,
+      "lines": "727-733"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "MOVING_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": null,
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "BARGE",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 3.0,
+       "num": 3,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         },
+         "roles": [],
+         "part_of": [
+          {
+           "term": "BARGE",
+           "roles": []
+          }
+         ],
+         "copies": {
+          "q": "Count",
+          "si": 3.0,
+          "num": 3,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+         }
+        }
+       ],
+       "copies": null
+      },
+      "measure": "COUNT",
+      "value": {
+       "nominal": {
+        "q": "Count",
+        "si": 19.0,
+        "num": 19,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 26,
+        "lines": "767-767"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "767"
+     },
+     {
+      "page": 26,
+      "lines": "775"
+     }
+    ]
+   },
+   {
+    "term": "NET",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "BARGE",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "NET",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.9304,
+        "num": 2413,
+        "den": 1250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 27,
+        "lines": "801"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "NET",
+       "roles": []
+      },
+      "measure": "LENGTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 3.6576,
+        "num": 2286,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 27,
+        "lines": "801-801"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "NET",
+       "roles": []
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.2192,
+        "num": 762,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 27,
+        "lines": "801"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 27,
+      "lines": "801"
+     },
+     {
+      "page": 25,
+      "lines": "753"
+     }
+    ]
+   },
+   {
+    "term": "ALLIANCE WALL",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "827"
+     },
+     {
+      "page": 19,
+      "lines": "635"
+     },
+     {
+      "page": 22,
+      "lines": "683"
+     }
+    ]
+   },
+   {
+    "term": "PROCESSOR",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "PROCESSOR",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.1778,
+        "num": 889,
+        "den": 5000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 28,
+        "lines": "813"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "PROCESSOR",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HEIGHT",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.508,
+        "num": 127,
+        "den": 250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 28,
+        "lines": "813"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "PROCESSOR",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.7112,
+        "num": 889,
+        "den": 1250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 28,
+        "lines": "813"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 28,
+      "lines": "813"
+     },
+     {
+      "page": 19,
+      "lines": "635"
+     },
+     {
+      "page": 20,
+      "lines": "645-649"
+     }
+    ]
+   },
+   {
+    "term": "REEF",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "REEF",
+       "roles": []
+      },
+      "measure": "DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 3.6576,
+        "num": 2286,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": "ALLIANCE WALL",
+       "roles": [],
+       "side": "OWN"
+      },
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "REEF",
+       "roles": []
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.6637,
+        "num": 16637,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 23,
+      "lines": "709-733"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "PROCESSOR",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 73,
+      "lines": "2297-2301"
+     },
+     {
+      "page": 28,
+      "lines": "815"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "REEF",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 23,
+      "lines": "717"
+     },
+     {
+      "page": 24,
+      "lines": "727"
+     }
+    ]
+   },
+   {
+    "term": "L1",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "REEF",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "L1",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "TOP_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.4572,
+        "num": 1143,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 23,
+      "lines": "709-733"
+     }
+    ]
+   },
+   {
+    "term": "HUMAN STARTING LINE",
+    "kind": "MARKING",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "HUMAN STARTING LINE",
+       "roles": []
+      },
+      "measure": "DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.6096,
+        "num": 381,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "ALLIANCE WALL",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       },
+       "side": "OWN"
+      },
+      "manual": [
+       {
+        "page": 21,
+        "lines": "673-697"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 22,
+      "lines": "691"
+     }
+    ]
+   },
+   {
+    "term": "L2",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "REEF",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 12.0,
+       "num": 12,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "L2",
+       "roles": []
+      },
+      "measure": "ANGLE",
+      "value": {
+       "nominal": {
+        "q": "Angle",
+        "si": 35.0,
+        "num": 35,
+        "den": 1,
+        "base": "deg",
+        "shown": "deg"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "L2",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HORIZONTAL_DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.041275,
+        "num": 1651,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "REEF",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       },
+       "side": "OWN"
+      },
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "L2",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "TOP_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.809625,
+        "num": 6477,
+        "den": 8000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 23,
+      "lines": "709-733"
+     }
+    ]
+   },
+   {
+    "term": "L3",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "REEF",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 12.0,
+       "num": 12,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "L3",
+       "roles": []
+      },
+      "measure": "ANGLE",
+      "value": {
+       "nominal": {
+        "q": "Angle",
+        "si": 35.0,
+        "num": 35,
+        "den": 1,
+        "base": "deg",
+        "shown": "deg"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "L3",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HORIZONTAL_DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.041275,
+        "num": 1651,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "REEF",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       },
+       "side": "OWN"
+      },
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "L3",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "TOP_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.209675,
+        "num": 48387,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 23,
+      "lines": "709-733"
+     }
+    ]
+   },
+   {
+    "term": "L4",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "REEF",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 12.0,
+       "num": 12,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "L4",
+       "roles": []
+      },
+      "measure": "ANGLE",
+      "value": {
+       "nominal": {
+        "q": "Angle",
+        "si": 90.0,
+        "num": 90,
+        "den": 1,
+        "base": "deg",
+        "shown": "deg"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "L4",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HORIZONTAL_DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.028575,
+        "num": 1143,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "REEF",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       },
+       "side": "OWN"
+      },
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "L4",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "TOP_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.8288,
+        "num": 1143,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 23,
+      "lines": "709-733"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "REEF",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "REEF",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "SPACING",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.3302,
+        "num": 1651,
+        "den": 5000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 23,
+        "lines": "709-733"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 24,
+      "lines": "727"
+     },
+     {
+      "page": 24,
+      "lines": "741"
+     }
+    ]
+   },
+   {
+    "term": "CORAL STATION",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "CORAL STATION",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 2.0,
+        "num": 2,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.9525,
+        "num": 381,
+        "den": 400,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 32,
+        "lines": "921-921"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "CORAL STATION",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 2.0,
+        "num": 2,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HEIGHT",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.1778,
+        "num": 889,
+        "den": 5000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 32,
+        "lines": "921"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "CORAL STATION",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 2.0,
+        "num": 2,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.9304,
+        "num": 2413,
+        "den": 1250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 32,
+        "lines": "921-921"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 32,
+      "lines": "921"
+     },
+     {
+      "page": 20,
+      "lines": "651"
+     }
+    ]
+   },
+   {
+    "term": "CORAL MARK",
+    "kind": "MARKING",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "CORAL MARK",
+       "roles": []
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.1016,
+        "num": 127,
+        "den": 1250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 21,
+        "lines": "673-697"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 21,
+      "lines": "673-697"
+     }
+    ]
+   },
+   {
+    "term": "ANCHOR",
+    "kind": "MOVING_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "BARGE",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "769-783"
+     },
+     {
+      "page": 25,
+      "lines": "753"
+     },
+     {
+      "page": 69,
+      "lines": "2102"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "MOVING_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "BARGE",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "767-769"
+     },
+     {
+      "page": 25,
+      "lines": "753-753"
+     }
+    ]
+   },
+   {
+    "term": "CAGE",
+    "kind": "MOVING_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "BARGE",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.079375,
+        "num": 127,
+        "den": 1600,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 26,
+        "lines": "767-769"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.765175,
+        "num": 30607,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 26,
+        "lines": "767-769"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CAGE",
+       "roles": []
+      },
+      "measure": "HEIGHT",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.6096,
+        "num": 381,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 26,
+        "lines": "767-769"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CAGE",
+       "roles": []
+      },
+      "measure": "HORIZONTAL_DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.0541,
+        "num": 10541,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "manual": [
+       {
+        "page": 25,
+        "lines": "753"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CAGE",
+       "roles": []
+      },
+      "measure": "HORIZONTAL_DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 2.143125,
+        "num": 3429,
+        "den": 1600,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "manual": [
+       {
+        "page": 25,
+        "lines": "753"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CAGE",
+       "roles": []
+      },
+      "measure": "HORIZONTAL_DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 3.235325,
+        "num": 129413,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "manual": [
+       {
+        "page": 25,
+        "lines": "753"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CAGE",
+       "roles": []
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.187325,
+        "num": 7493,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 26,
+        "lines": "767-769"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "767-767"
+     },
+     {
+      "page": 25,
+      "lines": "753-753"
+     },
+     {
+      "page": 20,
+      "lines": "653-653"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [
+     {
+      "term": "PROCESSOR",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 28,
+      "lines": "815"
+     },
+     {
+      "page": 73,
+      "lines": "2297-2299"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "DRIVER STATION",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         },
+         "roles": [],
+         "part_of": [
+          {
+           "term": "DRIVER STATION",
+           "roles": []
+          }
+         ],
+         "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+         }
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "LENGTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.3716,
+        "num": 3429,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 30,
+        "lines": "839"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         },
+         "roles": [],
+         "part_of": [
+          {
+           "term": "DRIVER STATION",
+           "roles": []
+          }
+         ],
+         "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+         }
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.0508,
+        "num": 127,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 30,
+        "lines": "839"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 30,
+      "lines": "839"
+     }
+    ]
+   },
+   {
+    "term": "DRIVER STATION",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "ALLIANCE WALL",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "837-837"
+     },
+     {
+      "page": 43,
+      "lines": "1188-1188"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "DRIVER STATION",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "837"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "DRIVER STATION",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "837"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "DRIVER STATION",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "837"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "DRIVER STATION",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "DRIVER STATION",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.31115,
+        "num": 6223,
+        "den": 20000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 30,
+        "lines": "839"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "DRIVER STATION",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.7526,
+        "num": 8763,
+        "den": 5000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 30,
+        "lines": "839"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "837"
+     },
+     {
+      "page": 30,
+      "lines": "839"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "DRIVER STATION",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "DRIVER STATION",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HEIGHT",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.93345,
+        "num": 18669,
+        "den": 20000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 29,
+        "lines": "837"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "837"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "DRIVER STATION",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "DRIVER STATION",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HEIGHT",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.0668,
+        "num": 2667,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 29,
+        "lines": "837"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "837-837"
+     },
+     {
+      "page": 58,
+      "lines": "1598-1598"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "GROUPING",
+    "belongs": "SHARED",
+    "copies": null,
+    "part_of": [],
+    "members": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [],
+      "copies": {
+       "q": "Count",
+       "si": 12.0,
+       "num": 12,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [],
+      "copies": {
+       "q": "Count",
+       "si": 2.0,
+       "num": 2,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [],
+      "copies": {
+       "q": "Count",
+       "si": 4.0,
+       "num": 4,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [],
+      "copies": {
+       "q": "Count",
+       "si": 4.0,
+       "num": 4,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": null
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.206375,
+        "num": 1651,
+        "den": 8000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 35,
+        "lines": "997"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 35,
+      "lines": "997"
+     }
+    ]
+   },
+   {
+    "term": "ARENA",
+    "kind": "GROUPING",
+    "belongs": "SHARED",
+    "copies": null,
+    "part_of": [],
+    "members": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "ARENA",
+       "member": 3,
+       "of": 6
+      }
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "ARENA",
+       "member": 4,
+       "of": 6
+      }
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "ARENA",
+       "member": 5,
+       "of": 6
+      }
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "ARENA",
+       "member": 6,
+       "of": 6
+      },
+      "roles": []
+     },
+     {
+      "term": "FIELD",
+      "roles": []
+     },
+     {
+      "term": "SCORING ELEMENT",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 19,
+      "lines": "621"
+     }
+    ]
+   },
+   {
+    "term": "FIELD",
+    "kind": "FIELD",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "FIELD",
+       "roles": []
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 17.548225,
+        "num": 701929,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "APPROXIMATE"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 19,
+        "lines": "635"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "FIELD",
+       "roles": []
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 8.0518,
+        "num": 40259,
+        "den": 5000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "APPROXIMATE"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 19,
+        "lines": "635"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 19,
+      "lines": "635"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "BARGE",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "BARGE",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.5748,
+        "num": 3937,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 25,
+        "lines": "753"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 25,
+      "lines": "753-753"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 20,
+      "lines": "655"
+     }
+    ]
+   },
+   {
+    "term": "BARGE",
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "BARGE",
+       "roles": []
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.1176,
+        "num": 1397,
+        "den": 1250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 25,
+        "lines": "753"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "BARGE",
+       "roles": []
+      },
+      "measure": "HEIGHT",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 2.5654,
+        "num": 12827,
+        "den": 5000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 25,
+        "lines": "753"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "BARGE",
+       "roles": []
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 8.89,
+        "num": 889,
+        "den": 100,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 25,
+        "lines": "753"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 25,
+      "lines": "753-753"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.174625,
+        "num": 1397,
+        "den": 8000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 38,
+        "lines": "1035"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 12.0,
+        "num": 12,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.2667,
+        "num": 2667,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 36,
+        "lines": "1007"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 38,
+      "lines": "1035"
+     },
+     {
+      "page": 36,
+      "lines": "1007"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "SENSING_TARGET",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 38,
+      "lines": "1035"
+     },
+     {
+      "page": 35,
+      "lines": "997"
+     },
+     {
+      "page": 37,
+      "lines": "1017-1017"
+     },
+     {
+      "page": 37,
+      "lines": "1025-1025"
+     },
+     {
+      "page": 38,
+      "lines": "1035-1035"
+     },
+     {
+      "page": 39,
+      "lines": "1045-1045"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 2.0,
+        "num": 2,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.165225,
+        "num": 46609,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 37,
+        "lines": "1025-1025"
+       },
+       {
+        "page": 38,
+        "lines": "1033-1033"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 2.0,
+        "num": 2,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.2667,
+        "num": 2667,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 36,
+        "lines": "1007-1007"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 37,
+      "lines": "1025"
+     },
+     {
+      "page": 36,
+      "lines": "1007"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 2.0,
+        "num": 2,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "HEIGHT",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.508,
+        "num": 127,
+        "den": 250,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 19,
+        "lines": "635-659"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 20,
+      "lines": "659-659"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "SENSING_TARGET",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 37,
+      "lines": "1025"
+     },
+     {
+      "page": 35,
+      "lines": "997"
+     },
+     {
+      "page": 37,
+      "lines": "1017-1017"
+     },
+     {
+      "page": 37,
+      "lines": "1025-1025"
+     },
+     {
+      "page": 38,
+      "lines": "1035-1035"
+     },
+     {
+      "page": 39,
+      "lines": "1045-1045"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 4.0,
+        "num": 4,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "ANGLE",
+      "value": {
+       "nominal": {
+        "q": "Angle",
+        "si": 60.0,
+        "num": 60,
+        "den": 1,
+        "base": "deg",
+        "shown": "deg"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 39,
+        "lines": "1045"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 4.0,
+        "num": 4,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.7526,
+        "num": 8763,
+        "den": 5000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 39,
+        "lines": "1045-1051"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 4.0,
+        "num": 4,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.2667,
+        "num": 2667,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 36,
+        "lines": "1007"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 39,
+      "lines": "1045"
+     },
+     {
+      "page": 36,
+      "lines": "1007"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 4.0,
+        "num": 4,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.35255,
+        "num": 27051,
+        "den": 20000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 37,
+        "lines": "1017"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [],
+       "copies": {
+        "q": "Count",
+        "si": 4.0,
+        "num": 4,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.2667,
+        "num": 2667,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 36,
+        "lines": "1007"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 37,
+      "lines": "1017"
+     },
+     {
+      "page": 36,
+      "lines": "1007"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "FIELD",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 2.0,
+       "num": 2,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "members": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": {
+          "not_stated": "the manual prints no name for it"
+         },
+         "roles": [],
+         "part_of": [
+          {
+           "term": "FIELD",
+           "roles": []
+          }
+         ],
+         "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+         }
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 4.0,
+        "num": 4,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.9652,
+        "num": 2413,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 19,
+        "lines": "635-659"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 20,
+      "lines": "659"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "SENSING_TARGET",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 35,
+      "lines": "997"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "SENSING_TARGET",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 4.0,
+     "num": 4,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 35,
+      "lines": "997"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "group": {
+     "term": "ARENA",
+     "member": 6,
+     "of": 6
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "SHARED",
+    "copies": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 19,
+      "lines": "621-631"
+     },
+     {
+      "page": 159,
+      "lines": "5209"
+     }
+    ]
+   }
+  ],
+  "zones": [
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 65,
+      "lines": "1888"
+     }
+    ]
+   },
+   {
+    "term": "ALLIANCE AREA",
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": "INCLUDED",
+    "part_of": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "ALLIANCE AREA"
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 4.175125,
+        "num": 33401,
+        "den": 8000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "683"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "ALLIANCE AREA"
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 9.144,
+        "num": 1143,
+        "den": 125,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "683"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 21,
+      "lines": "673-697"
+     }
+    ]
+   },
+   {
+    "term": "PROCESSOR AREA",
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": "INCLUDED",
+    "part_of": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "PROCESSOR AREA"
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 2.286,
+        "num": 1143,
+        "den": 500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "693-693"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "PROCESSOR AREA"
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.101725,
+        "num": 44069,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "693-693"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 21,
+      "lines": "673-697"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 70,
+      "lines": "2110"
+     },
+     {
+      "page": 65,
+      "lines": "1902"
+     }
+    ]
+   },
+   {
+    "term": "BARGE ZONE",
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": "INCLUDED",
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": "BARGE ZONE"
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.1684,
+        "num": 2921,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "685"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "BARGE ZONE"
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 3.7211,
+        "num": 37211,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "685"
+       },
+       {
+        "page": 19,
+        "lines": "631"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 21,
+      "lines": "673-697"
+     }
+    ]
+   },
+   {
+    "term": "ROBOT STARTING LINE",
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": "INCLUDED",
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": "ROBOT STARTING LINE"
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.0508,
+        "num": 127,
+        "den": 2500,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 21,
+        "lines": "673-697"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "ROBOT STARTING LINE"
+      },
+      "measure": "DISTANCE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 2.2352,
+        "num": 1397,
+        "den": 625,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": {
+       "term": "REEF",
+       "roles": [],
+       "side": "OWN"
+      },
+      "manual": [
+       {
+        "page": 21,
+        "lines": "673-697"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 22,
+      "lines": "697"
+     },
+     {
+      "page": 21,
+      "lines": "673"
+     },
+     {
+      "page": 64,
+      "lines": "1860"
+     },
+     {
+      "page": 48,
+      "lines": "1332"
+     }
+    ]
+   },
+   {
+    "term": "REEF ZONE",
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": "INCLUDED",
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": "REEF ZONE"
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 2.3749,
+        "num": 23749,
+        "den": 10000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 21,
+        "lines": "673-697"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 21,
+      "lines": "673-697"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "NET",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 48,
+      "lines": "1326"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [
+     {
+      "term": "ALLIANCE AREA"
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 43,
+      "lines": "1178"
+     },
+     {
+      "page": 22,
+      "lines": "691"
+     },
+     {
+      "page": 65,
+      "lines": "1888"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "L2",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "L3",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 12.0,
+     "num": 12,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "L4",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 47,
+      "lines": "1298-1326"
+     }
+    ]
+   },
+   {
+    "term": "CHUTE",
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [],
+    "sizes": [
+     {
+      "of": {
+       "term": "CHUTE"
+      },
+      "measure": "ANGLE",
+      "value": {
+       "nominal": {
+        "q": "Angle",
+        "si": 55.0,
+        "num": 55,
+        "den": 1,
+        "base": "deg",
+        "shown": "deg"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 32,
+        "lines": "921"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 32,
+      "lines": "921"
+     },
+     {
+      "page": 67,
+      "lines": "1999"
+     },
+     {
+      "page": 73,
+      "lines": "2271"
+     }
+    ]
+   },
+   {
+    "term": "CORAL STATION AREA",
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 2.0,
+     "num": 2,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [
+     {
+      "term": "ALLIANCE AREA"
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": "CORAL STATION AREA"
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 4.175125,
+        "num": 33401,
+        "den": 8000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "689-689"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": "CORAL STATION AREA"
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.800225,
+        "num": 72009,
+        "den": 40000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 22,
+        "lines": "689"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 21,
+      "lines": "673-697"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ROBOT",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "ROBOT",
+      "roles": [
+       "ROBOT"
+      ]
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 70,
+      "lines": "2118"
+     },
+     {
+      "page": 78,
+      "lines": "2427"
+     }
+    ]
+   },
+   {
+    "term": "BUMPER ZONE",
+    "form": "VOLUME",
+    "belongs": "EACH_ROBOT",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "q": "Length",
+     "si": 0.14605,
+     "num": 2921,
+     "den": 20000,
+     "base": "m",
+     "shown": "in"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "ROBOT",
+      "roles": [
+       "ROBOT"
+      ]
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": "BUMPER ZONE"
+      },
+      "measure": "BOTTOM_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 0.0635,
+        "num": 127,
+        "den": 2000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FLAT_FLOOR",
+      "manual": [
+       {
+        "page": 86,
+        "lines": "2671-2687"
+       },
+       {
+        "page": 160,
+        "lines": "5219"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 86,
+      "lines": "2671"
+     },
+     {
+      "page": 84,
+      "lines": "2609"
+     },
+     {
+      "page": 87,
+      "lines": "2683-2687"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "group": {
+     "term": "ARENA",
+     "member": 5,
+     "of": 6
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 43,
+      "lines": "1168-1180"
+     },
+     {
+      "page": 65,
+      "lines": "1888-1896"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_TEAM",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [
+     {
+      "term": "ALLIANCE AREA"
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 72,
+      "lines": "2241"
+     },
+     {
+      "page": 73,
+      "lines": "2261"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "unbounded": true
+    },
+    "tape": null,
+    "part_of": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 67,
+      "lines": "1999"
+     },
+     {
+      "page": 19,
+      "lines": "635"
+     },
+     {
+      "page": 67,
+      "lines": "2019-2023"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "group": {
+     "term": "ARENA",
+     "member": 3,
+     "of": 6
+    },
+    "form": "VOLUME",
+    "belongs": "SHARED",
+    "copies": {
+     "not_stated": "the sources state none"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 19,
+      "lines": "621-631"
+     },
+     {
+      "page": 159,
+      "lines": "5209"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "group": {
+     "term": "ARENA",
+     "member": 4,
+     "of": 6
+    },
+    "form": "VOLUME",
+    "belongs": "SHARED",
+    "copies": {
+     "not_stated": "the sources state none"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": {
+     "not_stated": "the sources state none"
+    },
+    "part_of": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 19,
+      "lines": "621-631"
+     },
+     {
+      "page": 159,
+      "lines": "5209"
+     }
+    ]
+   }
+  ],
+  "starting": [
+   {
+    "who": {
+     "term": "ROBOT",
+     "roles": [
+      "ROBOT"
+     ]
+    },
+    "must": "MUST",
+    "demands": [
+     {
+      "in_zone": {
+       "robot": "ACTOR",
+       "part": {
+        "term": "BUMPER",
+        "roles": [
+         "BUMPERS"
+        ]
+       },
+       "test": "PARTLY_IN",
+       "zones": [
+        {
+         "term": "ROBOT STARTING LINE",
+         "side": "OWN"
+        }
+       ]
+      }
+     }
+    ],
+    "conditions": [],
+    "when": [
+     "MATCH_START"
+    ],
+    "manual": [
+     {
+      "page": 64,
+      "lines": "1852-1878"
+     }
+    ]
+   }
+  ]
+ }
+}

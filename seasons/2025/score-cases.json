@@ -1,0 +1,100 @@
+{
+ "about": "Scoring cases written from the manual: each log's match points per alliance, under every reading of an open dispute, as the manual's point table and its ceilings give them. tests/game_model/test_seasons.py scores each against this season's committed snapshot.",
+ "cases": [
+  {
+   "case": "two CORAL on one L4 BRANCH in AUTO pay for one: 'Only 1 CORAL can be scored per BRANCH', 'CORAL scored on L4 BRANCH' 7 in AUTO",
+   "manual": [
+    {
+     "page": 48,
+     "lines": "1324"
+    },
+    {
+     "page": 50,
+     "lines": "1369"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [
+     "event.other",
+     "event.outside-china"
+    ],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "ach.alliance-coral-l4",
+        "period": "period.auto",
+        "robot": null,
+        "count": 2,
+        "copy": 1
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {
+    "RED": 7,
+    "BLUE": 0
+   }
+  },
+  {
+   "case": "control: two CORAL on two L4 BRANCHES in AUTO pay for both",
+   "manual": [
+    {
+     "page": 48,
+     "lines": "1324"
+    },
+    {
+     "page": 50,
+     "lines": "1369"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [
+     "event.other",
+     "event.outside-china"
+    ],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "ach.alliance-coral-l4",
+        "period": "period.auto",
+        "robot": null,
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "ach.alliance-coral-l4",
+        "period": "period.auto",
+        "robot": null,
+        "count": 1,
+        "copy": 2
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {
+    "RED": 14,
+    "BLUE": 0
+   }
+  }
+ ]
+}
