@@ -42,11 +42,14 @@ MANUAL = Document(id="doc.manual", label="2023 FIRST Robotics Competition Game M
                   issued=Blank.NOT_STATED,
                   location="https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf",
                   sha256="b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8")
-# READING (amended, B1): terms. A Thing, Zone or Piece carries a defined term only: the glossary's as printed (BUMPER,
-# FMS, HYBRID NODE) or one a section defines in capitals (SUBSTATION AREA, the DOUBLE SUBSTATION PORTAL) when the row
-# is what the term names; the FIELD ("a carpeted area") names its Zone too. A capitalised run of defined words that
-# no line defines (CO-OP GRID) and a mixed-case name (AprilTags) are not terms: NOT_STATED. A part, a space, or one ROW's NODES of a kind ("middle ROW
-# CUBE NODE") is NOT_STATED. An award carries its row's own cell of Table 6-2.
+# READING (amended, B3): terms. A Thing, Zone or Piece carries a defined term only: the glossary's as printed (BUMPER,
+# FMS, HYBRID NODE) or a capitalised name a section introduces or defines (the owner's ruling of 2026-12-02: SUBSTATION
+# AREA, the DOUBLE SUBSTATION PORTAL, l.845 "The DOUBLE SUBSTATION PORTAL is ...", the CO-OP GRID, l.751 "a
+# Coopertition (CO-OP) GRID", l.761 "The CO-OP GRID is ...") when the row is what the term names; the FIELD ("a
+# carpeted area") names its Zone too. A name used only inside a rule (SINGLE SUBSTATION PORTAL, only in H505), a
+# capitalised run of defined words no line introduces, and a mixed-case name (AprilTags) are not terms: NOT_STATED. A
+# part, a space, or one ROW's NODES of a kind ("middle ROW CUBE NODE") is NOT_STATED. An award carries its row's own
+# cell of Table 6-2.
 
 OUT = {
     # READING: H101 governs conduct at the event (civility); its only cost is a talk with the team.
@@ -1079,6 +1082,9 @@ _ds5 = para("Each DOUBLE SUBSTATION is located between")[1]
 # SINGLE SUBSTATION is defined by the flap, ..." (l.829), ordinary words around the glossary's PORTAL (l.4619):
 # NOT_STATED. 5.6.2 defines the other in capitals: "The DOUBLE SUBSTATION PORTAL is the volume contained between the
 # window and the bent polycarbonate guard" (l.845, p. 37): its term stays.
+# READING (amended, B3): the owner's ruling of 2026-12-02: the run is printed once, but only inside a rule, H505 "DRIVE
+# TEAMS may not extend any body part into the SINGLE SUBSTATION PORTAL" (l.2296, p. 73); no section introduces or
+# defines it, so it is not a term: NOT_STATED stays.
 PORTAL_SINGLE = zone("zone.portal-single", "SINGLE SUBSTATION PORTAL", (S5_6, S5_6_1, gloss("PORTAL")),
                      Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (SINGLE_SUB,),
                      term=Blank.NOT_STATED)

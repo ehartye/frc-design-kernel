@@ -28,9 +28,13 @@ BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE)", kind=
                 issued=Blank.NOT_STATED,
                 location="https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf",
                 sha256="dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523")
-# READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (BUMPER) when the row is what
-# the term names, and the level names 5.3 prints ("L2 BRANCH"); a part or a space the manual names in ordinary words
-# ("REEF base", "space of an L2 BRANCH", "trough (L1)") is NOT_STATED. An award carries its row's own cell of Table 6-2.
+# READING (amended, B3): terms. A Thing, Zone or Piece carries a defined term only, when the row is what it names: the
+# glossary's as printed (BUMPER), or a capitalised name a section introduces or defines (the owner's ruling of
+# 2026-12-02): 5.3's levels "Level 1 (L1), Level 2 (L2), Level 3 (L3), and Level 4 (L4)" (l.709, p. 23), "a trough
+# (L1)" (l.717), "L2 is the 12 lowest level BRANCHES" (l.729, p. 24). A capitalised run of defined words no line
+# introduces ("L2 BRANCH": L2 plus BRANCH), a name used only inside a rule, a mixed-case name (AprilTags), and a part or
+# a space the manual names in ordinary words ("REEF base", "space of an L2 BRANCH") are NOT_STATED. An award carries
+# its row's own cell of Table 6-2.
 
 # ---------------------------------------------------------------- statements (written beside their rows)
 ST: list[dict] = []
@@ -459,18 +463,23 @@ for _n, (_s, _q, _subj, _m, _num, _rows) in enumerate(_zq, 1):
 S("st.5.2-9", "5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2 in. (~51 mm) 3M™ Premium Matte Cloth (Gaffers) Tape (GT2)",
   "IS", "zone.robot-starting-line", "tape is", measure="DEPTH", number=num("2", "2", "in"), rows=ids(START_LINE_TAPE))
 
+# READING (amended, B3): term "L1", the owner's ruling of 2026-12-02 (a capitalised name a section introduces): 5.3
+# "Each REEF has 4 levels to score on: Level 1 (L1), ..." (l.709, p. 23) and "The base of each REEF has a trough (L1)
+# into which ROBOTS can score CORAL." (l.717, p. 23): the trough is the level 5.3 names L1. ("trough" itself is lower
+# case.)
 TROUGH = thing("thing.trough", "trough (L1)", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,),
-               term=Blank.NOT_STATED)
+               term="L1")
 PIPE = thing("thing.reef-pipe", "REEF vertical pipe", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(12), (REEF,),
              term=Blank.NOT_STATED)
 REEF_BASE = thing("thing.reef-base", "REEF base", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (REEF,),
                   term=Blank.NOT_STATED)
-# READING (amended, B1): terms NOT_STATED. "L2 BRANCH", "L3 BRANCH" and "L4 BRANCH" join a level's short name
-# (5.3: "Level 2 (L2)", l.709) and the glossary's BRANCH (l.5216); no line defines the run ("The highest point of the
-# L2 BRANCH is ...", l.729, gives a size; "L2 is the 12 lowest level BRANCHES", l.729, defines the level). Each is
-# named through the GROUPING BRANCH, whose members 5.3 orders L2, L3, L4.
+# READING (amended, B3; NOT_STATED in B1): terms "L2", "L3", "L4", the owner's ruling of 2026-12-02 (a capitalised
+# name a section introduces or defines counts). 5.3 introduces the levels: "Each REEF has 4 levels to score on: Level 1
+# (L1), Level 2 (L2), Level 3 (L3), and Level 4 (L4)." (l.709, p. 23), and defines each as these rows: "L2 is the 12
+# lowest level BRANCHES" (l.729, p. 24), "L3 is the 12 mid-level BRANCHES" (l.731), "L4 is the 12 highest-level
+# BRANCHES" (l.733). The term is the level's name, not "L2 BRANCH" (a run of L2 and BRANCH no line introduces).
 BRANCH = {lv: thing(f"thing.branch-l{lv}", f"L{lv} BRANCH", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE,
-                    Count(12), (PIPE,), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
+                    Count(12), (PIPE,), term=f"L{lv}") for lv in (2, 3, 4)}
 BRANCH_TOP = {lv: thing(f"thing.branch-l{lv}-top", f"highest point of an L{lv} BRANCH", (S53,), ThingKind.FEATURE,
                         Belonging.EACH_ALLIANCE, Count(12), (BRANCH[lv],), term=Blank.NOT_STATED) for lv in (2, 3, 4)}
 # READING (amended, WP4): the glossary defines BRANCH ("angled or compound extensions from the REEF vertical pipes")

@@ -180,9 +180,11 @@ types; 305 fields on rows and values; 25 checks.
   by one Thing (`check` one-form).
 - **The manual's own name is the identity across authors** (`term`): two rows of one type never share one, an award's
   term with its credit periods (a table row paid in two periods is two awards of one term). Only a defined term
-  counts: one the glossary defines, or one a section defines in capitals. A capitalised run of defined words that no
-  line defines (a place word plus a marking's term) and a mixed-case name (a product, a heading, a caption) are not
-  terms, so two authors cannot read them differently; an award's term is its scoring table's row label, as printed.
+  counts: one the glossary defines, or a capitalised name a section introduces or defines (with its short form in
+  parentheses, or in a sentence saying what it is). A capitalised run of defined words that no line introduces (a
+  place word plus a marking's term), a name printed only inside a numbered rule and a mixed-case name (a product, a
+  heading, a caption) are not terms, so two authors cannot read them differently; an award's term is its scoring
+  table's row label, as printed.
 - **A group's order is the manual's or none** (`Thing.ordered_by`): a GROUPING cites the words that list its members
   in order, or has no order. Copies the manual never tells apart in a list have no place a reader could find, so no
   number is made up for them.

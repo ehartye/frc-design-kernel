@@ -37,13 +37,18 @@ a rule number cannot tell them apart.
 - A Thing, Zone, Piece or GROUPING whose row IS what a defined term names takes that term, copied as
   the glossary prints it (singular or plural as printed, not as your label has it), or as the section that defines
   it in capitals prints it.
-- **Only a defined term is a term.** A defined term is one the glossary defines, or one a section defines in
-  capitals: a definition list entry ("LOADING BAY: a 4 ft. wide area ...") or a sentence that says what it is
-  ("The DOCK RAMP is the volume between ..."). Before you write a term, find that entry or sentence; when it is not
-  the glossary's, quote its line in a reading line. These are not terms, so the row is Blank.NOT_STATED:
-  - a capitalised run of defined words that no line defines, however often it is printed: "NORTH LOADING BAYS" is
-    NORTH plus LOADING BAYS, "L3 RAIL" a level's short name plus RAIL. A sentence that only uses the run ("pieces
-    are staged on NORTH LOADING BAYS", "the top of the L3 RAIL is 4 ft. high") does not define it;
+- **Only a defined term is a term.** A defined term is one the glossary defines, or a capitalised name a section
+  (not a numbered rule) introduces or defines: a definition list entry ("LOADING BAY: a 4 ft. wide area ..."), a
+  sentence that says what it is ("The DOCK RAMP is the volume between ...", "T2 is the 6 middle SHELVES"), or a
+  sentence that introduces the name, often with its short form in parentheses ("2 side DOCKS and a Shared (S-) DOCK"
+  makes S-DOCK a term; "3 tiers: Tier 1 (T1), Tier 2 (T2) and Tier 3 (T3)" makes T1, T2 and T3 terms, each on the row
+  that is that tier). Before you write a term, find that entry or sentence; when it is not the glossary's, quote its
+  line in a reading line. These are not terms, so the row is Blank.NOT_STATED:
+  - a capitalised run of defined words that no line introduces, however often it is printed: "NORTH LOADING BAYS" is
+    NORTH plus LOADING BAYS, "T3 RAIL" a tier's short name plus RAIL (the row for that tier's rails takes "T3" when a
+    section says "T3 is the ... RAILS", never "T3 RAIL"). A sentence that only uses the run ("pieces are staged on
+    NORTH LOADING BAYS", "the top of the T3 RAIL is 4 ft. high") neither introduces nor defines it;
+  - a name printed only inside a numbered rule ("may not reach into the SIDE DOCK OPENING"), however it is printed;
   - a mixed-case name: a product name, a heading, a figure caption.
   A reading line at the row names the defined words it joins, or says it is mixed case, and gives the line.
 - A part, a space or a region the manual names only in ordinary words ("the top opening of the goal", "the space

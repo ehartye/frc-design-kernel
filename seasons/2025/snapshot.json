@@ -7217,10 +7217,7 @@
      "ref": "src.5.3"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "L1",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -7334,10 +7331,7 @@
      "ref": "src.5.3"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "L2",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -7373,10 +7367,7 @@
      "ref": "src.5.3"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "L3",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -7412,10 +7403,7 @@
      "ref": "src.5.3"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "L4",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
