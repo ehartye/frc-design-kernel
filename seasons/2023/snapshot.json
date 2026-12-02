@@ -10470,10 +10470,7 @@
      "ref": "src.glossary-arena"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_ENTERED"
-   },
+   "term": "ARENA",
    "kind": {
     "word": "ThingKind",
     "name": "GROUPING"

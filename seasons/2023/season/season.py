@@ -1449,8 +1449,12 @@ FMS_SENSORS = thing("thing.fms-sensors", "FMS sensors (automated scoring hardwar
                     ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Blank.NOT_STATED, (FMS,), term=Blank.NOT_STATED)
 _fms = para("The FIELD Management System (FMS) is all electronics")[1]
 fact("st.5.10-1", "5.10", _fms, "thing.fms", ["thing.fms", "thing.fms-sensors"])
+# READING (B4): term "ARENA", the glossary's: this row is the ARENA 5 defines, "The ARENA includes all elements of the
+# game infrastructure that are required to play CHARGED UP presented by Haas: the FIELD, GAME PIECES, and all
+# equipment needed for FIELD control, ROBOT control, and scorekeeping." (l.583, p. 17), which st.5-1 cites.
 ARENA = thing("thing.arena", "ARENA elements", (S5, gloss("ARENA")), ThingKind.GROUPING, Belonging.SHARED,
-              Blank.NOT_APPLICABLE, members=(FIELD, ALLIANCE_WALL, SINGLE_SUB, DOUBLE_SUB, HOLDER, FMS, CONE, CUBE))
+              Blank.NOT_APPLICABLE, members=(FIELD, ALLIANCE_WALL, SINGLE_SUB, DOUBLE_SUB, HOLDER, FMS, CONE, CUBE),
+              term="ARENA")
 fact("st.5-1", "5", para("The ARENA includes all elements")[1], "thing.arena", ["thing.arena"],
      object=["thing.field", "thing.game-piece", "thing.fms"])
 # st.5-2 ("dimensions included in the manual are nominal") names every Dimension citing 5: written at the end.

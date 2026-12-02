@@ -1004,8 +1004,12 @@ G101 = req("req.g101", "Humans, remain outside the FIELD", (SRC["G101"],), T_TEA
 # G103: ARENA elements (5: the FIELD, SCORING ELEMENTS, ...) and the FIELD elements a rule names.
 T_FIELD_ELEMENTS = thing("thing.field-elements", "FIELD elements", (SRC["G103"], SRC["G411"], SRC["G412"]), GR, SH, NA,
                          members=(T_FIELD, T_GUARDRAIL, T_ALLIANCE_WALL, T_TOWER), term=Blank.NOT_STATED)
+# READING (B4): term NOT_STATED: this is the set G103 binds ("interaction with ARENA elements", l.1602, p. 55): the
+# FIELD elements a rule names and the FUEL, not the ARENA's own list in 5 ("the FIELD, SCORING ELEMENTS, queue area,
+# team media area (when available), designated TECHNICIAN area, and all equipment ...", l.578, p. 17). "ARENA
+# elements" is a glossary word run into a lower-case one that no line introduces or defines.
 T_ARENA_ELEMENTS = thing("thing.arena-elements", "ARENA elements", (SRC["G103"], SEC["5"]), GR, SH, NA,
-                         members=(T_FIELD_ELEMENTS, FUEL))
+                         members=(T_FIELD_ELEMENTS, FUEL), term=Blank.NOT_STATED)
 ACH_ARENA_DEFORMED = ach("ach.arena-element-deformed", "ARENA element not returning to its original shape without human intervention",
                          (SRC["G103"],), Actor.ELEMENT, OBS(nature=EVENT, judged_by=OFF, involves=(T_ARENA_ELEMENTS,)))
 ACH_ARENA_DAMAGED = ach("ach.arena-element-damaged", "ARENA element damaged", (SRC["G103"],), Actor.ELEMENT,

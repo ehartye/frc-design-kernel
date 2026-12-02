@@ -94,14 +94,24 @@ def pieces_of(row: object, side: Side | None = None, seen: frozenset = frozenset
     return []
 
 
+def _pieces_only(row: object) -> bool:
+    """A kind of piece, or a group of kinds of piece only."""
+    return isinstance(row, Piece) or (isinstance(row, Thing) and row.kind is ThingKind.GROUPING
+                                      and all(_pieces_only(m) for m in row.members))
+
+
 def field_side(row: object) -> bool:
-    """A zone, a field thing, or a group of them."""
+    """A zone, a field thing, or a group of them, which may also list kinds of piece (the manual's venue: 'the
+    field, the scoring pieces, ...'); a group of pieces only is a group of pieces, not a field thing."""
     row = unwrap(row)
     if isinstance(row, Zone):
         return True
     if not isinstance(row, Thing):
         return False
-    return row.kind in FIELD_SIDE or (row.kind is ThingKind.GROUPING and all(field_side(m) for m in row.members))
+    if row.kind is not ThingKind.GROUPING:
+        return row.kind in FIELD_SIDE
+    return (all(field_side(m) or _pieces_only(m) for m in row.members)
+            and any(field_side(m) for m in row.members))
 
 
 def target(row: object) -> bool:

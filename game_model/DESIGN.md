@@ -249,7 +249,9 @@ never reads rows. Its form:
   its own); no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape, firmness and
   sizes, a group's sizes among each member's; supplies with total, preload and what they are shares of; routes (not one a MUST_NOT
   forbids); stores; HOLDS
-  capacities); field (the field's depth and width, field things, their groups and zones with copies, form, tape
+  capacities); field (the field's depth and width, field things, their groups (a group of field things may also
+  list kinds of piece, as a venue that 'includes the field, the scoring pieces, ...' does; a group of pieces only
+  is a group of pieces, and one with a robot or team part is not on the field) and zones with copies, form, tape
   and sizes, and the rules placing a robot in a zone of the field at the start, never in a zone each robot carries).
 
 `score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null

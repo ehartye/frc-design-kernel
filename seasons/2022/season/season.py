@@ -2542,8 +2542,10 @@ ST += [
 # ---- 7.3 FIELD interaction
 CONSOLE = thing("thing.operator-console", "OPERATOR CONSOLE", (G301, R902, glossary("OPERATOR CONSOLE")),
                 ThingKind.TEAM_EQUIPMENT, ET, Count(1), term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
+# READING (B4): term NOT_STATED: this is the set G301 binds ("interaction with ARENA elements", l.1503, p. 54), a
+# glossary word run into a lower-case one that no line introduces or defines; the ARENA itself is thing.arena.
 ARENA_ELEMENTS = thing("thing.arena-elements", "ARENA elements", (G301,), ThingKind.GROUPING, SH, NS,
-                       members=(ARENA, CARGO))
+                       members=(ARENA, CARGO), term=Blank.NOT_STATED)
 # READING: G301 "ARENA elements ... Items A-C exclude CARGO": CARGO counts as an ARENA element (5: the ARENA includes the
 # FIELD, CARGO and equipment): a GROUPING of the ARENA and CARGO.
 ARENA_DAMAGED = state("ach.arena-element-damaged", "ARENA element damaged", (G301,), Actor.ELEMENT,
