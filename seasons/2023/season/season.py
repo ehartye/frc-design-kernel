@@ -516,8 +516,14 @@ GUARDRAIL_TRAD = thing("thing.guardrail-traditional", "guardrail (traditional de
                        term=Blank.NOT_STATED)
 GUARDRAIL_AM = thing("thing.guardrail-andymark", "guardrail (AndyMark design)", (S5_1,), ThingKind.FIXED_STRUCTURE,
                      Belonging.SHARED, Blank.NOT_STATED, (GUARDRAIL, FIELD_AM), term=Blank.NOT_STATED)
-GATE = thing("thing.gate", "gate", (S5_1,), ThingKind.MOVING_STRUCTURE, Belonging.SHARED, 4, (GUARDRAIL,),
+# READING (amended, WP4): kind FIXED_STRUCTURE: "Gates are closed and shielded during the MATCH." (5.1); a gate
+# closed for the match does not move during it.
+GATE = thing("thing.gate", "gate", (S5_1,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, 4, (GUARDRAIL,),
              term=Blank.NOT_STATED)
+# READING (amended, WP4): "The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide." (5.1): the width is of
+# the passthrough (the opening of each gate), not of the gate: a FEATURE of the gate, one per gate.
+GATE_PASSTHROUGH = thing("thing.gate-passthrough", "gate passthrough", (S5_1,), ThingKind.FEATURE, Belonging.SHARED, 4,
+                         (GATE,), term=Blank.NOT_STATED)
 CABLE_RUN = thing("thing.cable-protector-run", "cable protector run", (S5_1,), ThingKind.FIXED_STRUCTURE,
                   Belonging.EACH_ALLIANCE, 1, (FIELD,), term=Blank.NOT_STATED)
 CABLE_FLOOR = thing("thing.cable-protector-floor-segment", "cable protector floor segment", (S5_1,),
@@ -525,9 +531,14 @@ CABLE_FLOOR = thing("thing.cable-protector-floor-segment", "cable protector floo
                     term=Blank.NOT_STATED)
 CABLE_EXIT = thing("thing.cable-protector-exit-segment", "cable protector exit segment", (S5_1,),
                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (CABLE_RUN,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "The floor segments are ¾ in. (~19 mm) tall, 7 in. (~18 cm) wide, with ~45° lead in ramps on
+# each leading edge" (5.1): the segment lies flat; the ~45° is the slope of its lead-in ramps, a sloped face of each
+# segment's leading edges (a FEATURE; how many the manual does not count).
+CABLE_RAMP = thing("thing.cable-protector-lead-in-ramp", "lead in ramp on each leading edge of a floor segment", (S5_1,),
+                   ThingKind.FEATURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CABLE_FLOOR,), term=Blank.NOT_STATED)
 fact("st.5.1-1", "5.1", words(_p["Each FIELD for CHARGED UP is"], "Each FIELD for CHARGED UP is an approximately",
                               "carpeted area"), "thing.field",
-     ["thing.field", "dim.field-width", "dim.field-length", "thing.carpet"])
+     ["thing.field", "dim.field-width", "dim.field-length", "thing.carpet", "zone.field"])
 FIELD_DIMS = (dim("dim.field-width", "FIELD width", (S5_1,) + NOM, FIELD, Measure.WIDTH,
                   band(ft(26, Fraction(7, 2)), exact=Exactness.APPROXIMATE)),
               dim("dim.field-length", "FIELD length", (S5_1,) + NOM, FIELD, Measure.DEPTH,
@@ -546,10 +557,11 @@ fact("st.5.1-6", "5.1", words(_p["Guardrails form the long edges"], "There are 4
                               "placement and removal of ROBOTS."), "thing.gate", ["thing.gate"],
      measure="COUNT", number=num("4", "4", "items"))
 D("st.5.1-7", "5.1", words(_p["Guardrails form the long edges"], "The gate passthrough, when open", "wide."),
-  "dim.gate-passthrough", "gate passthrough when open", (S5_1,), GATE, Measure.WIDTH, nominal_len(ft(3, 2)),
-  least="38", most="38")
+  "dim.gate-passthrough", "gate passthrough when open", (S5_1,), GATE_PASSTHROUGH, Measure.WIDTH,
+  nominal_len(ft(3, 2)), least="38", most="38", extra=["thing.gate-passthrough"])
+# READING (amended, WP4): the sentence decides the gate's kind (FIXED_STRUCTURE), so it names the gate's row.
 S("st.5.1-8", "5.1", words(_p["Guardrails form the long edges"], "Gates are closed and shielded during the MATCH."),
-  "IS", "thing.gate", "closed", scope="OUT_NOT_A_RULE")
+  "IS", "thing.gate", "closed", rows=["thing.gate"])
 fact("st.5.1-9", "5.1", words(_p["There are 2 versions of guardrails"], "There are 2 versions of guardrails",
                               "the same unless otherwise noted."), "thing.field",
      ["thing.field-design-traditional", "thing.field-design-andymark", "thing.guardrail-traditional",
@@ -571,8 +583,9 @@ CABLE_DIMS = (
       "dim.cable-floor-width", "floor segment width", (S5_1,), CABLE_FLOOR, Measure.WIDTH, nominal_len(inch(7)),
       least="7", most="7"),
     D("st.5.1-15", "5.1", words(_p["Runs of black HDPE cable protectors"], "with ~45° lead in ramps on each leading edge"),
-      "dim.cable-floor-ramp-angle", "floor segment lead-in ramp angle", (S5_1,), CABLE_FLOOR, Measure.ANGLE,
-      band(Angle(45), exact=Exactness.APPROXIMATE), least="45", most="45", unit="deg"),
+      "dim.cable-floor-ramp-angle", "floor segment lead-in ramp angle", (S5_1,), CABLE_RAMP, Measure.ANGLE,
+      band(Angle(45), exact=Exactness.APPROXIMATE), least="45", most="45", unit="deg",
+      extra=["thing.cable-protector-lead-in-ramp"]),
     D("st.5.1-16", "5.1", words(_p["Runs of black HDPE cable protectors"], "which increases the height to approximately ⅞ in."),
       "dim.cable-floor-height-fastened", "floor segment height on hook fastener", (S5_1,), CABLE_FLOOR,
       Measure.TOP_ABOVE, band(inch(Fraction(7, 8)), exact=Exactness.APPROXIMATE), reference=CARPET,
@@ -588,8 +601,14 @@ CABLE_DIMS = (
       nominal_len(inch(Fraction(7, 4))), reference=GUARDRAIL, least="1 3/4", most="1 3/4"))
 
 # ---- 5.7 ALLIANCE WALL and DRIVER STATIONS come first: the field is bounded by them
-ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_7, gloss("ALLIANCE WALL")), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 1, (FIELD,), term="ALLIANCE WALL")
+ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2, gloss("ALLIANCE AREA")), Belonging.EACH_ALLIANCE, 1,
+                     Unbounded.UNBOUNDED, Tape.INCLUDED, term="ALLIANCE AREA")
+# READING (amended, WP4): part_of the ALLIANCE AREA, not the FIELD: the FIELD is "bound by and including the inward-
+# and upward-facing surfaces of the guardrails, inward-facing surfaces of the ALLIANCE WALLS" (5.1), only the wall's
+# inward faces (bounded by is not part of, as for the SUBSTATIONS below); the ALLIANCE AREA is a "volume formed by,
+# and including the ALLIANCE WALL" (5.2).
+ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_7, gloss("ALLIANCE WALL"), S5_2),
+                      ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (ALLIANCE_AREA,), term="ALLIANCE WALL")
 # READING 5.7.1/H307: each team uses the DRIVER STATION "to which the team is assigned": EACH_TEAM, 1 copy.
 DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_7_1, gloss("DRIVER STATION")),
                        ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (ALLIANCE_WALL,), term="DRIVER STATION")
@@ -610,9 +629,14 @@ fact("st.5.7-1", "5.7", para("The ALLIANCE WALL separates ROBOTS")[1], "thing.al
      ["thing.alliance-wall"], object=["thing.driver-station"])
 fact("st.5.7.1-1", "5.7.1", words(_p571, "A DRIVER STATION is 1 of 3 assemblies", "operates their ROBOT."),
      "thing.driver-station", ["thing.driver-station"])
+# READING (amended, WP4): "Each DRIVER STATION is made from a 3 ft. ¾ in. (~93 cm) tall diamond plate base topped
+# with a 3 ft. 6 in. (~107 cm) tall transparent plastic sheet and a top rail" (5.7.1): the 3 ft. ¾ in. is the
+# base's height, a part of the DRIVER STATION (which is taller, with the sheet and rail on top).
+DS_BASE = thing("thing.driver-station-base", "DRIVER STATION diamond plate base", (S5_7_1,), ThingKind.FIXED_STRUCTURE,
+                Belonging.EACH_TEAM, 1, (DRIVER_STATION,), term=Blank.NOT_STATED)
 D("st.5.7.1-2", "5.7.1", words(_p571, "Each DRIVER STATION is made from a 3 ft. ¾ in."), "dim.driver-station-base-height",
-  "diamond plate base height", (S5_7_1,), DRIVER_STATION, Measure.HEIGHT, nominal_len(ft(3, Fraction(3, 4))),
-  least="36 3/4", most="36 3/4")
+  "diamond plate base height", (S5_7_1,), DS_BASE, Measure.HEIGHT, nominal_len(ft(3, Fraction(3, 4))),
+  least="36 3/4", most="36 3/4", extra=["thing.driver-station-base"])
 fact("st.5.7.1-3", "5.7.1", words(_p571, "topped with a 3 ft. 6 in. (~107 cm) tall transparent plastic sheet"),
      "thing.driver-station-window", ["thing.driver-station-window", "dim.driver-station-window-height"])
 KEPT.append(dim("dim.driver-station-window-height", "transparent plastic sheet height", (S5_7_1,) + NOM, DS_WINDOW,
@@ -644,8 +668,11 @@ fact("st.5.7.1-9", "5.7.1", para("1 Emergency Stop (E-Stop) button")[1], "thing.
      ["thing.driver-station-e-stop"])
 
 # ---- 5.1 elements, 5.2 areas and zones
+# READING (amended, WP4): part_of none: "The FIELD is populated with the following elements: 3 red GRIDS and 3
+# blue GRIDS located in front of their corresponding ALLIANCE WALLS" (5.1) places the GRIDS on the FIELD; no words
+# make them a portion of it. The sizes are the full assembly's as printed (5.5).
 GRIDS = thing("thing.grids", "set of GRIDS", (S5_1, S5_5), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1,
-              (FIELD,), term=Blank.NOT_STATED)
+              (), term=Blank.NOT_STATED)
 CHARGE_STATION = thing("thing.charge-station", "CHARGE STATION", (S5_1, S5_4, gloss("CHARGE STATION")),
                        ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (FIELD,), term="CHARGE STATION")
 # READING 5.1: the SUBSTATIONS stand outside the guardrail/ALLIANCE WALL line; only the surfaces the FIELD
@@ -674,13 +701,13 @@ fact("st.5.1-24", "5.1", para("2 BARRIERS, 1 separating each COMMUNITY")[1], "th
 fact("st.5.1-25", "5.1", para("The FIELD is populated with")[1], "thing.field", [], object=["thing.field"],
      scope="OUT_NOT_A_RULE")
 
+# READING (amended, WP4): part_of none: "the tape used to mark lines and zones throughout the FIELD is 2-in. (~5 cm)
+# ... Tape" (5.2): the tape lies on the FIELD; no words make it a portion of the FIELD.
 TAPE = thing("thing.field-tape", "tape used to mark lines and zones", (S5_2,), ThingKind.MARKING, Belonging.SHARED,
-             Blank.NOT_STATED, (FIELD,), term=Blank.NOT_STATED)
+             Blank.NOT_STATED, (), term=Blank.NOT_STATED)
 D("st.5.2-1", "5.2", words(para("FIELD areas, zones, and markings of consequence")[1], "Unless otherwise specified"),
   "dim.field-tape-width", "line and zone tape width", (S5_2,), TAPE, Measure.WIDTH, nominal_len(inch(2)),
   least="2", most="2")
-ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2, gloss("ALLIANCE AREA")), Belonging.EACH_ALLIANCE, 1,
-                     Unbounded.UNBOUNDED, Tape.INCLUDED, term="ALLIANCE AREA")
 COMMUNITY = zone("zone.community", "COMMUNITY", (S5_2, gloss("COMMUNITY")), Belonging.EACH_ALLIANCE, 1,
                  Unbounded.UNBOUNDED, Tape.INCLUDED, (FIELD,), term="COMMUNITY")
 LOADING_ZONE = zone("zone.loading-zone", "LOADING ZONE", (S5_2, gloss("LOADING ZONE")), Belonging.EACH_ALLIANCE, 1,
@@ -715,6 +742,8 @@ for _stid, _q, _z, _w, _d1, _d2, _ws, _ds in (
         ("st.5.2-9", _sa, SUBSTATION_AREA, ft(12), ft(18, 7), None, "144", "223")):
     _zid = _z.id.split(".", 1)[1]
     _rows = [_z.id, f"dim.{_zid}-width", f"dim.{_zid}-depth"]
+    if _z is ALLIANCE_AREA:   # "formed by, and including the ALLIANCE WALL": the wall is part_of it (amended, WP4)
+        _rows.append("thing.alliance-wall")
     KEPT.append(dim(f"dim.{_zid}-width", f"{_z.label} width", (_z.sources[0],) + NOM, _z, Measure.WIDTH,
                     nominal_len(_w)))
     KEPT.append(dim(f"dim.{_zid}-depth", f"{_z.label} depth", (_z.sources[0],) + NOM, _z, Measure.DEPTH,
@@ -722,8 +751,13 @@ for _stid, _q, _z, _w, _d1, _d2, _ws, _ds in (
     fact(_stid, "5.2", _q, _z.id, _rows, measure="WIDTH", number=num(_ws, _ws, "in"))
 fact("st.5.2-3", "5.2", para("CENTER LINE: a white tape line")[1], "thing.center-line", ["thing.center-line"])
 fact("st.5.2-6", "5.2", words(_sm, "STAGING MARK: 1 of 8 marks", "black tape."), "thing.staging-mark",
-     ["thing.staging-mark", "dim.staging-mark-size"], measure="COUNT", number=num("8", "8", "items"))
+     ["thing.staging-mark", "dim.staging-mark-size", "dim.staging-mark-depth"], measure="COUNT",
+     number=num("8", "8", "items"))
 KEPT.append(dim("dim.staging-mark-size", "4 in. by 4 in. cross", (S5_2,) + NOM, STAGING_MARK, Measure.WIDTH,
+                nominal_len(inch(4))))
+# READING (amended, WP4): "Marks are 4 in. (~10 cm) by 4 in. (~10 cm) crosses made from black tape." (5.2): two
+# sides; for a floor mark WIDTH is across the field and DEPTH along it, so the second 4 in. is the DEPTH.
+KEPT.append(dim("dim.staging-mark-depth", "4 in. by 4 in. cross", (S5_2,) + NOM, STAGING_MARK, Measure.DEPTH,
                 nominal_len(inch(4))))
 D("st.5.2-7", "5.2", words(_sm, "Marks are spaced 4 ft. (~122 cm) apart from each other."), "dim.staging-mark-spacing",
   "STAGING MARK spacing", (S5_2,), STAGING_MARK, Measure.SPACING, nominal_len(ft(4)), least="48", most="48")
@@ -776,7 +810,10 @@ CS_HINGE = thing("thing.charge-station-hinge", "CHARGE STATION double hinge", (S
                  Belonging.EACH_ALLIANCE, 4, (CHARGE_STATION,), term=Blank.NOT_STATED)
 CS_GUARD = thing("thing.charge-station-guard", "CHARGE STATION short-edge guard", (S5_4,), ThingKind.FIXED_STRUCTURE,
                  Belonging.EACH_ALLIANCE, 2, (CHARGE_STATION,), term=Blank.NOT_STATED)
-CS_LIGHTS = thing("thing.charge-station-lights", "CHARGE STATION lights", (S5_4_1,), ThingKind.SENSING_TARGET,
+# READING (amended, WP4): kind MOVING_STRUCTURE, not a sensing target: "ALLIANCE colored lights located along the short
+# edges of the CHARGE STATION and at the 4 corners of the top surface indicate if it is LEVEL" (5.4.1): the field's
+# own indicator for people, part of the CHARGE STATION; the corner lights ride on the pivoting top surface.
+CS_LIGHTS = thing("thing.charge-station-lights", "CHARGE STATION lights", (S5_4_1,), ThingKind.MOVING_STRUCTURE,
                   Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (CHARGE_STATION,), term=Blank.NOT_STATED)
 D("st.5.4-1", "5.4", words(_cs1, "A CHARGE STATION is an 8 ft. 1¼ in. (~247 cm) wide"), "dim.charge-station-width",
   "CHARGE STATION width", (S5_4, gloss("CHARGE STATION")), CHARGE_STATION, Measure.WIDTH,
@@ -1070,6 +1107,10 @@ fact("st.5.6.1-5", "5.6.1", words(_ss, "Each SINGLE SUBSTATION includes a flap")
      ["thing.single-substation-flap", "zone.portal-single"])
 DS_GRATE = thing("thing.double-substation-grate", "DOUBLE SUBSTATION grate", (S5_6_2,), ThingKind.FIXED_STRUCTURE,
                  Belonging.EACH_ALLIANCE, 1, (DOUBLE_SUB,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "Each DOUBLE SUBSTATION contains a grate with 5 openings" (5.6.2): one grate; the 5 are its
+# openings (a COUNT of the grate would say 5 grates): a FEATURE of the grate, 5 per alliance.
+DS_GRATE_OPENING = thing("thing.double-substation-grate-opening", "grate opening", (S5_6_2,), ThingKind.FEATURE,
+                         Belonging.EACH_ALLIANCE, 5, (DS_GRATE,), term=Blank.NOT_STATED)
 DS_PIPE = thing("thing.double-substation-grate-pipe", "grate pipe", (S5_6_2,), ThingKind.FIXED_STRUCTURE,
                 Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (DS_GRATE,), term=Blank.NOT_STATED)
 DS_RAMP = thing("thing.double-substation-ramp", "DOUBLE SUBSTATION ramp", (S5_6_2,), ThingKind.FIXED_STRUCTURE,
@@ -1091,7 +1132,7 @@ KEPT.extend((
         nominal_len(ft(8))),
     dim("dim.double-substation-extends", "extends into the FIELD", (S5_6_2,) + NOM, DOUBLE_SUB, Measure.EXTENSION,
         nominal_len(ft(1, 2)), opp(ALLIANCE_WALL)),
-    dim("dim.double-substation-grate-openings", "grate openings", (S5_6_2,) + NOM, DS_GRATE, Measure.COUNT,
+    dim("dim.double-substation-grate-openings", "grate openings", (S5_6_2,) + NOM, DS_GRATE_OPENING, Measure.COUNT,
         band(Count(5), exact=Exactness.EXACT)),
     dim("dim.double-substation-pipe-diameter", "grate pipe outer diameter", (S5_6_2,) + NOM, DS_PIPE,
         Measure.DIAMETER, nominal_len(inch(Fraction(166, 100)))),
@@ -1107,8 +1148,10 @@ KEPT.extend((
         nominal_len(ft(1, 1))),
     dim("dim.double-substation-shelf-top", "shelf top surface above carpet", (S5_6_2,) + NOM, DS_SLIDE,
         Measure.TOP_ABOVE, nominal_len(ft(3, Fraction(11, 8))), CARPET),
+    # READING (amended, WP4): "The distance from the edge of the PORTAL to the GRID is 2 ft. 10¼ in. +/- 1 in."
+    # (5.6.2): least 2 ft. 9¼ in. (was written 1 ft. 9¼ in., a slip in the feet).
     dim("dim.double-substation-portal-to-grid", "PORTAL edge to the GRID", (S5_6_2,) + NOM, DS_PORTAL_EDGE,
-        Measure.HORIZONTAL_DISTANCE, band(ft(2, Fraction(41, 4)), ft(1, Fraction(37, 4)), ft(2, Fraction(45, 4))),
+        Measure.HORIZONTAL_DISTANCE, band(ft(2, Fraction(41, 4)), ft(2, Fraction(37, 4)), ft(2, Fraction(45, 4))),
         opp(GRIDS)),
     dim("dim.double-substation-portal-to-guardrail-traditional", "PORTAL edge to the guardrail (traditional FIELD)",
         (S5_6_2,) + NOM, DS_PORTAL_EDGE_T, Measure.HORIZONTAL_DISTANCE, nominal_len(ft(2, Fraction(87, 8))),
@@ -1120,7 +1163,7 @@ fact("st.5.6.2-1", "5.6.2", words(_ds1, "A DOUBLE SUBSTATION is a 6 ft. 6 in.", 
                                  "dim.double-substation-extends"])
 fact("st.5.6.2-2", "5.6.2", words(_ds1, "Each DOUBLE SUBSTATION contains a grate"), "thing.double-substation",
      ["thing.double-substation-grate", "thing.double-substation-ramp", "thing.double-substation-shelf",
-      "zone.portal-double", "dim.double-substation-grate-openings"])
+      "zone.portal-double", "dim.double-substation-grate-openings", "thing.double-substation-grate-opening"])
 fact("st.5.6.2-3", "5.6.2", words(_ds2, "Grate openings are defined", "(~38 cm)."), "thing.double-substation-grate",
      ["thing.double-substation-grate-pipe", "dim.double-substation-pipe-diameter", "dim.double-substation-pipe-spacing"])
 fact("st.5.6.2-4", "5.6.2", words(_ds2, "A polycarbonate ramp spans the width"), "thing.double-substation-ramp",
@@ -1205,28 +1248,38 @@ CONE_TOTAL = Supply(id="supply.cones", label="CONES", sources=(S6_1_1,), piece=C
                     least=Count(54), most=Count(54), chosen=Choice.FIXED, share_of=())
 CUBE_TOTAL = Supply(id="supply.cubes", label="CUBES", sources=(S6_1_1,), piece=CUBE, at=FIELD, whose=Belonging.SHARED,
                     least=Count(44), most=Count(44), chosen=Choice.FIXED, share_of=())
+# READING (amended, WP4): "54 CONES and 44 CUBES, divided evenly between the 2 ALLIANCES, are staged as follows"
+# (6.1.1): each alliance's share is 27 CONES and 22 CUBES; the preload, STAGING MARK and SUBSTATION AREA supplies
+# (A-C) are drawn from that alliance's share, not from the shared totals.
+ALLIANCE_CONES = Supply(id="supply.alliance-cones", label="each ALLIANCE's half of the CONES", sources=(S6_1_1,),
+                        piece=CONE, at=FIELD, whose=Belonging.EACH_ALLIANCE, least=Count(27), most=Count(27),
+                        chosen=Choice.FIXED, share_of=(CONE_TOTAL,))
+ALLIANCE_CUBES = Supply(id="supply.alliance-cubes", label="each ALLIANCE's half of the CUBES", sources=(S6_1_1,),
+                        piece=CUBE, at=FIELD, whose=Belonging.EACH_ALLIANCE, least=Count(22), most=Count(22),
+                        chosen=Choice.FIXED, share_of=(CUBE_TOTAL,))
 ROBOT = thing("thing.robot", "ROBOT", (S9, gloss("ROBOT")), ThingKind.ROBOT, Belonging.EACH_ALLIANCE, 3, term="ROBOT")
 PRELOAD = Supply(id="supply.preload", label="preload 1 CONE or 1 CUBE in each ROBOT", sources=(S6_1_1,),
                  piece=GAME_PIECE, at=own(ROBOT), whose=Belonging.EACH_ROBOT, least=Count(0), most=Count(1),
-                 chosen=Choice.TEAMS_CHOOSE, share_of=(CONE_TOTAL, CUBE_TOTAL))
+                 chosen=Choice.TEAMS_CHOOSE, share_of=(ALLIANCE_CONES, ALLIANCE_CUBES))
 STAGED = Supply(id="supply.staging-marks", label="4 GAME PIECES of their choice on the STAGING MARKS", sources=(S6_1_1,),
                 piece=GAME_PIECE, at=own(STAGING_MARK), whose=Belonging.EACH_ALLIANCE, least=Count(4), most=Count(4),
-                chosen=Choice.FIXED, share_of=(CONE_TOTAL, CUBE_TOTAL))
+                chosen=Choice.FIXED, share_of=(ALLIANCE_CONES, ALLIANCE_CUBES))
 STAGED_CUBES = Supply(id="supply.staging-default-cubes", label="no team decision: CUBES on the 2 outer marks",
                       sources=(S6_1_1,), piece=CUBE, at=own(MARK_OUTER), whose=Belonging.EACH_ALLIANCE, least=Count(2),
-                      most=Count(2), chosen=Choice.DEFAULT, share_of=(CUBE_TOTAL,))
+                      most=Count(2), chosen=Choice.DEFAULT, share_of=(ALLIANCE_CUBES,))
 STAGED_CONES = Supply(id="supply.staging-default-cones", label="no team decision: CONES on the 2 inner marks",
                       sources=(S6_1_1,), piece=CONE, at=own(MARK_INNER), whose=Belonging.EACH_ALLIANCE, least=Count(2),
-                      most=Count(2), chosen=Choice.DEFAULT, share_of=(CONE_TOTAL,))
+                      most=Count(2), chosen=Choice.DEFAULT, share_of=(ALLIANCE_CONES,))
 SA_CONES = Supply(id="supply.substation-area-cones", label="remaining CONES in the SUBSTATION AREA", sources=(S6_1_1,),
                   piece=CONE, at=own(SUBSTATION_AREA), whose=Belonging.EACH_ALLIANCE, least=Count(20), most=Count(27),
-                  chosen=Choice.TEAMS_CHOOSE, share_of=(CONE_TOTAL,))
+                  chosen=Choice.TEAMS_CHOOSE, share_of=(ALLIANCE_CONES,))
 SA_CUBES = Supply(id="supply.substation-area-cubes", label="remaining CUBES in the SUBSTATION AREA", sources=(S6_1_1,),
                   piece=CUBE, at=own(SUBSTATION_AREA), whose=Belonging.EACH_ALLIANCE, least=Count(15), most=Count(22),
-                  chosen=Choice.TEAMS_CHOOSE, share_of=(CUBE_TOTAL,))
+                  chosen=Choice.TEAMS_CHOOSE, share_of=(ALLIANCE_CUBES,))
 _611 = para("54 CONES and 44 CUBES")[1]
 S("st.6.1.1-1", "6.1.1", words(_611, "54 CONES and 44 CUBES", "divided evenly between the 2 ALLIANCES"), "IS",
-  "supply.cones", "staged", measure="COUNT", number=num("54", "54", "items"), rows=["supply.cones", "supply.cubes"])
+  "supply.cones", "staged", measure="COUNT", number=num("54", "54", "items"),
+  rows=["supply.cones", "supply.cubes", "supply.alliance-cones", "supply.alliance-cubes"])
 S("st.6.1.1-a-1", "6.1.1", para("each ALLIANCE may preload 1 CONE or 1 CUBE")[1], "MAY", "thing.robot", "preload",
   item="A", measure="COUNT", number=num(None, "1", "items"), rows=["supply.preload"],
   object=["ach.piece-fully-and-solely-supported-by-robot"])
@@ -1260,8 +1313,10 @@ APRILTAG_GRID = thing("thing.apriltag-grid", "GRID AprilTag", (S5_9_2,), ThingKi
                       Belonging.EACH_ALLIANCE, 3, (APRILTAG, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
 APRILTAG_DS = thing("thing.apriltag-double-substation", "DOUBLE SUBSTATION AprilTag", (S5_9_2,),
                     ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 1, (APRILTAG, DOUBLE_SUB), term=Blank.NOT_STATED)
+# READING (amended, WP4): part_of none: "AprilTags are mounted to and centered on a 10½ in. (~27 cm) square piece of
+# polycarbonate" (5.9.2): the panel carries the tag; it is not a part of the tag.
 APRILTAG_PANEL = thing("thing.apriltag-panel", "AprilTag polycarbonate panel", (S5_9_2,), ThingKind.FIXED_STRUCTURE,
-                       Belonging.EACH_ALLIANCE, 4, (APRILTAG,), term=Blank.NOT_STATED)
+                       Belonging.EACH_ALLIANCE, 4, (), term=Blank.NOT_STATED)
 APRILTAG_SQUARE = thing("thing.apriltag-black-square", "central black square region of the AprilTag", (S5_9_2,),
                         ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 4, (APRILTAG,), term=Blank.NOT_STATED)
 VISION = thing("thing.vision-target", "vision targets", (S5_9,), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
@@ -1271,13 +1326,20 @@ fact("st.5.9-1", "5.9", para("Vision targets are located on each GRID")[1], "thi
 fact("st.5.9.1-1", "5.9.1", _rt1, "thing.reflective-tape", ["dim.reflective-tape-strip-width"])
 KEPT.append(dim("dim.reflective-tape-strip-width", "reflective tape strip", (S5_9_1,) + NOM, REFLECTIVE, Measure.WIDTH,
                 nominal_len(inch(2))))
+# READING (amended, WP4): "The tape is ³⁄₁₆ in. (~5 mm) from the top of Top ROW CONE NODES and 8 in. (~20 cm) from the
+# top of Middle ROW CONE NODES." (5.9.1): measured from the top of the CONE NODE (the tape is wrapped on the CONE
+# NODE, 0 from it): the top of each is a FEATURE of that CONE NODE, the reference of the distance.
+CONE_NODE_TOP_TOP = thing("thing.cone-node-top-top-end", "top of a top ROW CONE NODE", (S5_9_1,), ThingKind.FEATURE,
+                          Belonging.EACH_ALLIANCE, 6, (CONE_NODE_TOP,), term=Blank.NOT_STATED)
+CONE_NODE_MID_TOP = thing("thing.cone-node-middle-top-end", "top of a middle ROW CONE NODE", (S5_9_1,),
+                          ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 6, (CONE_NODE_MID,), term=Blank.NOT_STATED)
 KEPT.extend((
     dim("dim.reflective-tape-height", "reflective tape portion height", (S5_9_1,) + NOM, REFLECTIVE, Measure.HEIGHT,
         nominal_len(inch(4))),
     dim("dim.reflective-tape-top-from-top", "tape from the top of a top ROW CONE NODE", (S5_9_1,) + NOM, REFLECTIVE_TOP,
-        Measure.DISTANCE, nominal_len(inch(Fraction(3, 16))), own(CONE_NODE_TOP)),
+        Measure.DISTANCE, nominal_len(inch(Fraction(3, 16))), own(CONE_NODE_TOP_TOP)),
     dim("dim.reflective-tape-middle-from-top", "tape from the top of a middle ROW CONE NODE", (S5_9_1,) + NOM,
-        REFLECTIVE_MID, Measure.DISTANCE, nominal_len(inch(8)), own(CONE_NODE_MID)),
+        REFLECTIVE_MID, Measure.DISTANCE, nominal_len(inch(8)), own(CONE_NODE_MID_TOP)),
     dim("dim.reflective-tape-top-bottom", "bottom of the top ROW target above carpet", (S5_9_1,) + NOM, REFLECTIVE_TOP,
         Measure.BOTTOM_ABOVE, nominal_len(ft(3, Fraction(47, 8))), CARPET),
     dim("dim.reflective-tape-middle-bottom", "bottom of the middle ROW target above carpet", (S5_9_1,) + NOM,
@@ -1285,7 +1347,8 @@ KEPT.extend((
 fact("st.5.9.1-2", "5.9.1", words(_rt2, "A 4 in. (~10 cm) tall portion", "as shown in Figure 5-30."),
      "thing.reflective-tape", ["thing.reflective-tape-middle", "thing.reflective-tape-top", "dim.reflective-tape-height",
                                "dim.reflective-tape-top-from-top", "dim.reflective-tape-middle-from-top",
-                               "dim.reflective-tape-top-bottom", "dim.reflective-tape-middle-bottom"])
+                               "dim.reflective-tape-top-bottom", "dim.reflective-tape-middle-bottom",
+                               "thing.cone-node-top-top-end", "thing.cone-node-middle-top-end"])
 S("st.5.9.1-3", "5.9.1", words(_rt2, "Note that the reflective tape is likely hidden"), "IS", "thing.reflective-tape",
   "hidden", scope="OUT_NOT_A_RULE")
 KEPT.extend((
@@ -1514,35 +1577,62 @@ S("st.table-6-1-1", "Table 6-1", tq("Table 6-1", 1), "IS", "ach.piece-scored-bot
   conditions=[("PLACE", "Fully contained in GRIDS"),
               ("CONTACT", "touching FIELD carpet, BARRIER ... and/or GAME PIECES touching FIELD carpet and/or BARRIER"),
               ("AMOUNT", "in only 1 HYBRID NODE")], holds="WHILE",
-  rows=["ach.piece-on-carpet-in-hybrid-node", "ach.piece-scored-bottom"])
+  rows=["ach.piece-on-carpet-in-hybrid-node", "ach.piece-scored-bottom", "ach.piece-scored-bottom-row"])
 S("st.table-6-1-2", "Table 6-1", tq("Table 6-1", 2), "IS", "ach.cone-scored-on-cone-node", "scored on a CONE NODE",
   object=["piece.cone", "thing.cone-node:OWN"], holds="WHILE",
   conditions=[("PLACE", "The top of the CONE NODE is contained within the volume defined by the conical surface")],
-  rows=["ach.cone-scored-on-cone-node", "zone.cone-node-top-end"])
+  rows=["ach.cone-scored-on-cone-node", "zone.cone-node-top-end", "ach.piece-scored-middle-or-top-row"])
 S("st.table-6-1-3", "Table 6-1", tq("Table 6-1", 3), "IS", "ach.cube-scored-on-cube-node", "scored on a CUBE NODE",
   object=["piece.cube", "thing.cube-node:OWN"], holds="WHILE",
   conditions=[("SUPPORT", "partially or completely ... supported by a CUBE NODE and/or by a CUBE at least partially "
                           "supported by a CUBE NODE")],
-  rows=["ach.cube-supported-by-cube-node", "ach.cube-scored-on-cube-node"])
+  rows=["ach.cube-supported-by-cube-node", "ach.cube-scored-on-cube-node", "ach.piece-scored-middle-or-top-row"])
 _p641 = {k: para(k)[1] for k in ("ALLIANCES earn points by scoring GAME PIECES", "An ALLIANCE earns 1 LINK",
                                  "To be considered scored", "If all ALLIANCE’S NODES are populated",
                                  "On an incomplete set of GRIDS")}
 S("st.6.4.1-1", "6.4.1", _p641["To be considered scored"], "IS", "ach.piece-scored", "may not be supported",
   object=["thing.robot:OWN", "thing.game-piece"], holds="WHILE",
   conditions=[("SUPPORT", "may not be supported directly or transitively by an ALLIANCE ROBOT")],
-  rows=["ach.piece-scored"])
+  rows=["ach.piece-scored", "ach.piece-scored-bottom-row", "ach.piece-scored-middle-or-top-row"])
 # A NODE (one copy of the place) holds or does not hold a scored piece: counted once per copy (patterns only 1).
 NODE_FILLED = state("ach.node-holding-scored-piece", "NODE containing a scored GAME PIECE", (S6_4_1,), Actor.ELEMENT,
                     count(SCORED, (NODE,), least=1), involves=(NODE, SCORED))
 NODE_EMPTY = state("ach.node-empty", "NODE not populated with a scored GAME PIECE", (S6_4_1,), Actor.ELEMENT,
                    count(SCORED, (NODE,), most=0), involves=(NODE, SCORED))
+# READING (amended, WP4): involves its own set of GRIDS: "If all ALLIANCE’S NODES are populated with a scored GAME
+# PIECE, i.e. the set of GRIDS is complete" (6.4.1); Table 6-2: "each SUPERCHARGED NODE in a completed set of
+# ALLIANCE GRIDS".
 GRIDS_COMPLETE = state("ach.grids-complete", "set of GRIDS is complete", (S6_4_1,), Actor.ALLIANCE,
-                       count(NODE_EMPTY, (Per.EACH_ALLIANCE,), most=0))
+                       count(NODE_EMPTY, (Per.EACH_ALLIANCE,), most=0), involves=(own(GRIDS),))
+# READING (amended, WP4): each ROW's award counts its own Table 6-1 criterion. Table 6-1 gives "Bottom: CONE or CUBE:
+# Fully contained in GRIDS and touching FIELD carpet, BARRIER in only 1 HYBRID NODE ..." and "Middle or Top: CONE: The
+# top of the CONE NODE is contained within the volume ..." / "CUBE: ... supported by a CUBE NODE ...", and 6.4.1
+# "To be considered scored, a GAME PIECE ... may not be supported directly or transitively by an ALLIANCE ROBOT".
+# So a piece state per criterion (bottom; middle or top), each with the not-supported condition of 'scored', and a
+# NODE state per criterion counting it once per NODE copy ("only 1 GAME PIECE is counted per NODE", 6.4.1); each
+# ROW's award counts its criterion's NODE state on that ROW's NODES. The one 'scored' state (all criteria) stays for
+# LINK, SUPERCHARGED NODE and the complete set of GRIDS.
+SCORED_BOTTOM_ROW = state("ach.piece-scored-bottom-row", "GAME PIECE scored by the bottom ROW criterion",
+                          (T6_1, S6_4_1), Actor.PIECE, instate(SCORED_BOTTOM),
+                          touches(GAME_PIECE, (own(ROBOT),), via=(GAME_PIECE,), touching=False, support=Support.SOME),
+                          involves=(GAME_PIECE,), term=Blank.NOT_STATED)
+SCORED_UPPER_ROW = state("ach.piece-scored-middle-or-top-row", "GAME PIECE scored by the middle or top ROW criteria",
+                         (T6_1, S6_4_1), Actor.PIECE,
+                         AnyOf(cases=(instate(SCORED_CONE), instate(SCORED_CUBE))),
+                         touches(GAME_PIECE, (own(ROBOT),), via=(GAME_PIECE,), touching=False, support=Support.SOME),
+                         involves=(GAME_PIECE,), term=Blank.NOT_STATED)
+NODE_FILLED_BOTTOM = state("ach.node-holding-bottom-scored-piece", "NODE containing a GAME PIECE scored by the bottom ROW "
+                           "criterion", (T6_2, S6_4_1), Actor.ELEMENT, count(SCORED_BOTTOM_ROW, (NODE,), least=1),
+                           involves=(NODE,), term=Blank.NOT_STATED)
+NODE_FILLED_UPPER = state("ach.node-holding-upper-scored-piece", "NODE containing a GAME PIECE scored by the middle or top "
+                          "ROW criteria", (T6_2, S6_4_1), Actor.ELEMENT, count(SCORED_UPPER_ROW, (NODE,), least=1),
+                          involves=(NODE,), term=Blank.NOT_STATED)
+ROW_NODE_FILLED = {"bottom": NODE_FILLED_BOTTOM, "middle": NODE_FILLED_UPPER, "top": NODE_FILLED_UPPER}
 ROW_STATES, ROW_AWARDS = {}, []
 for _i, (_node, _name, _a, _t) in enumerate(((NODE_BOTTOM, "bottom", 3, 2), (NODE_MIDDLE, "middle", 4, 3),
                                              (NODE_TOP, "top", 6, 5)), 2):
     _ach = state(f"ach.piece-{_name}-row", f"GAME PIECE scored on a {_name} ROW", (T6_2, S6_4_1), Actor.ALLIANCE,
-                 count(NODE_FILLED, (Per.EACH_ALLIANCE, _node), least=1), term=f"scored on a {_name} ROW")
+                 count(ROW_NODE_FILLED[_name], (Per.EACH_ALLIANCE, _node), least=1), term=f"scored on a {_name} ROW")
     ROW_STATES[_name] = _ach
     # READING (amended): term: the row's own cell of Table 6-2 ("scored on a bottom ROW"; GAME PIECES spans the three
     # rows). credit_event REACHED: "If a GAME PIECE scored in AUTO gets removed from its NODE during TELEOP, the AUTO
@@ -1556,8 +1646,8 @@ for _i, (_node, _name, _a, _t) in enumerate(((NODE_BOTTOM, "bottom", 3, 2), (NOD
                          credit_event=CreditEvent.REACHED)]
     S(f"st.table-6-2-{_i}", "Table 6-2", tq("Table 6-2", _i), "EARNS", _ach.id, "earn", measure="",
       number=num(str(_t), str(_a), "match points"), when=["period.auto", "period.teleop"],
-      object=[_node.id + ":OWN", "ach.node-holding-scored-piece"], groups="WHOLE",
-      rows=[_ach.id, f"award.piece-{_name}-auto", f"award.piece-{_name}-teleop"])
+      object=[_node.id + ":OWN", ROW_NODE_FILLED[_name].id], groups="WHOLE",
+      rows=[_ach.id, f"award.piece-{_name}-auto", f"award.piece-{_name}-teleop", ROW_NODE_FILLED[_name].id])
 S("st.6.4.1-2", "6.4.1", _p641["ALLIANCES earn points by scoring GAME PIECES"], "EARNS", "ach.piece-bottom-row", "earn",
   object=["thing.node:OWN", "thing.row"], rows=["ach.piece-bottom-row", "ach.piece-middle-row", "ach.piece-top-row"])
 LINK = state("ach.link", "LINK", (S6_4_1, gloss("LINK"), T6_2), Actor.ALLIANCE,
@@ -1581,7 +1671,7 @@ SUPERCHARGED_AWARD = Award(id="award.supercharged-node", label="SUPERCHARGED NOD
                            levels=BOTH, term="SUPERCHARGED NODE", credit_event=CreditEvent.CHECKED)
 _p4 = _p641["If all ALLIANCE’S NODES are populated"]
 S("st.6.4.1-4", "6.4.1", words(_p4, "If all ALLIANCE’S NODES are populated", "NODES may become SUPERCHARGED."), "IS",
-  "ach.grids-complete", "is complete", measure="COUNT", number=num(None, "0", "items"),
+  "ach.grids-complete", "is complete", measure="COUNT", number=num(None, "0", "items"), object=["thing.grids:OWN"],
   conditions=[("AMOUNT", "all ALLIANCE’S NODES are populated with a scored GAME PIECE")],
   rows=["ach.node-empty", "ach.grids-complete"])
 S("st.6.4.1-5", "6.4.1", words(_p4, "A NODE is SUPERCHARGED if it contains more than 1 scored GAME PIECE",
@@ -1594,7 +1684,9 @@ S("st.6.4.1-6", "6.4.1", words(_p4, "A GAME PIECE may only SUPERCHARGE 1 NODE.")
   "only 1 NODE", rows=["ach.supercharged-node"])
 _p5 = _p641["On an incomplete set of GRIDS"]
 S("st.6.4.1-7", "6.4.1", words(_p5, "On an incomplete set of GRIDS, only 1 GAME PIECE is counted per NODE."), "IS",
-  "ach.node-holding-scored-piece", "counted per NODE", rows=["ach.node-holding-scored-piece"])
+  "ach.node-holding-scored-piece", "counted per NODE",
+  rows=["ach.node-holding-scored-piece", "ach.node-holding-bottom-scored-piece",
+        "ach.node-holding-upper-scored-piece"])
 S("st.6.4.1-8", "6.4.1", words(_p5, "On a complete set of GRIDS, additional GAME PIECES are only used to SUPERCHARGE NODES",
                                "contribute to LINKS)."), "IS", "ach.supercharged-node", "only used to SUPERCHARGE",
   rows=["ach.supercharged-node"], object=["ach.link", "ach.node-holding-scored-piece"])
@@ -2557,7 +2649,11 @@ S("st.h201-5", "H201", rq("H201", "The Head REFEREE may assign a YELLOW or RED C
   "cost.h201", "may assign", rows=["cost.h201"])
 
 # ---- 8.3 Before/After the MATCH (in scope: H302, H303, H307-H311)
-FIELD_SPACE = zone("zone.field", "space of the FIELD", (H["H302"],), Belonging.SHARED, 1, Unbounded.UNBOUNDED,
+# READING (amended, WP4): top NOT_STATED, not unbounded: the FIELD is "an approximately 26 ft. 3½ in. (~802 cm) by
+# 54 ft. 3¼ in. (~1654 cm) carpeted area bound by and including the inward- and upward-facing surfaces of the
+# guardrails ..." (5.1); the manual prints no height for it, where it calls the ALLIANCE AREA, COMMUNITY, LOADING
+# ZONE and SUBSTATION AREA "infinitely tall" (5.2).
+FIELD_SPACE = zone("zone.field", "space of the FIELD", (H["H302"], S5_1), Belonging.SHARED, 1, Blank.NOT_STATED,
                    Blank.NOT_APPLICABLE, (FIELD,), term="FIELD")
 TETHER = thing("thing.tether", "tether (wired or wireless connection to energize or control the ROBOT)", (H["H302"],),
                ThingKind.TEAM_EQUIPMENT, Belonging.EACH_TEAM, Blank.NOT_STATED)
@@ -4422,8 +4518,11 @@ R705 = rreq("req.r705", "roboRIO, Driver Station Software and wireless bridge co
 S("st.r705-1", "R705", rq("R705", "The roboRIO, Driver Station Software, and wireless bridge must be configured"), "MUST",
   "thing.robot", "configure for the team number", demand=["JUDGED"], when=INSPW,
   rows=["req.r705", "thing.driver-station-software"])
-ARENA_NET = thing("thing.arena-ethernet-network", "ARENA Ethernet network", (R["R706"], gloss("ARENA")), ThingKind.FIELD,
-                  Belonging.SHARED, 1, term=Blank.NOT_STATED)
+# READING (amended, WP4): kind FIXED_STRUCTURE, not FIELD: "All signals must originate from the OPERATOR CONSOLE and be
+# transmitted to the ROBOT via the ARENA Ethernet network." (R706): equipment of the ARENA, not the playing field or
+# a version of it.
+ARENA_NET = thing("thing.arena-ethernet-network", "ARENA Ethernet network", (R["R706"], gloss("ARENA")),
+                  ThingKind.FIXED_STRUCTURE, Belonging.SHARED, 1, term=Blank.NOT_STATED)
 R706 = rreq("req.r706", "all signals originate from the OPERATOR CONSOLE, through the ARENA Ethernet network",
             (R["R706"],), ROBOT, must=Must.MUST, involves=(own(OPERATOR_CONSOLE), ARENA_NET), when=PLAY)
 S("st.r706-1", "R706", rq("R706", "All signals must originate from the OPERATOR CONSOLE"), "MUST", "thing.robot",
