@@ -726,6 +726,13 @@ SUBSTATION_AREA = zone("zone.substation-area", "SUBSTATION AREA", (S5_2,), Belon
                        Unbounded.UNBOUNDED, Tape.INCLUDED, term="SUBSTATION AREA")
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2, gloss("CENTER LINE")), ThingKind.MARKING,
                     Belonging.SHARED, 1, (FIELD,), term="CENTER LINE")
+# READING (amended, B2): the CENTER LINE is "a white tape line" (5.2, l.661, p. 20) and no width is specified for it, so
+# it is the 5.2 tape: "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is
+# 2-in. (~5 cm) ... Tape" (l.651, p. 20): 2 in. wide, nominal.
+D("st.5.2-center-line-width", "5.2", words(para("FIELD areas, zones, and markings of consequence")[1],
+                                             "Unless otherwise specified"),
+  "dim.center-line-width", "CENTER LINE width (the 5.2 tape)", (S5_2, gloss("CENTER LINE")), CENTER_LINE,
+  Measure.WIDTH, nominal_len(inch(2)), least="2", most="2")
 STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2, gloss("STARTING LINE")), ThingKind.MARKING,
                       Belonging.EACH_ALLIANCE, 1, term="STARTING LINE")
 STAGING_MARK = thing("thing.staging-mark", "STAGING MARK", (S5_2, gloss("STAGING MARK")), ThingKind.MARKING,
@@ -882,11 +889,13 @@ _g5 = para("Each CUBE NODE is a polycarbonate shelf")[1]
 _g6 = para("Each CONE NODE is a 1¼ in.")[1]
 GRID_OUTER = thing("thing.grid-outer", "outer GRID", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 2,
                    (GRIDS,), term=Blank.NOT_STATED)
-# READING (amended, B1): term NOT_STATED. "CO-OP GRID" is CO-OP (5.5's short form of the mixed-case "Coopertition
-# (CO-OP) GRID", l.751) plus the glossary's GRID; the glossary (12, l.4592 GRID) has no entry for it and no line
-# defines it ("The CO-OP GRID is 5 ft. 6 in. (~168 cm) wide.", l.761, gives a size). Named through the GRID group.
+# READING (amended, B2; was NOT_STATED in B1): term "CO-OP GRID". 5.5 introduces it by name in capitals: "A
+# collection of 3 GRIDS consisting of 2 outer GRIDS and a Coopertition (CO-OP) GRID" (l.751, p. 25), and the manual
+# prints it on its own wherever it is used: "The CO-OP GRID is 5 ft. 6 in. (~168 cm) wide." (l.761, p. 26), Figures
+# 5-12 and 5-13 ("CO-OP GRID"), Table 6-2 "each ALLIANCE'S CO-OP GRID" (l.1303, p. 48). The outer GRIDS ("outer" in
+# lower case) stay named through the GRID group. (Blind settlement 2023-S024, judged ambiguous.)
 GRID_COOP = thing("thing.grid-coop", "CO-OP GRID", (S5_5,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1,
-                  (GRIDS,), term=Blank.NOT_STATED)
+                  (GRIDS,), term="CO-OP GRID")
 # READING (amended, B1): ordered by 5.5: "A collection of 3 GRIDS consisting of 2 outer GRIDS and a Coopertition
 # (CO-OP) GRID" (l.751, p. 25), and again "Outer GRIDS are 6 ft. 3 in. ... The CO-OP GRID is 5 ft. 6 in." (l.761).
 GRID = thing("thing.grid", "GRID", (S5_5, gloss("GRID")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
@@ -933,17 +942,19 @@ NODE_TOP = thing("thing.node-top", "top ROW NODE", (S5_5,), ThingKind.FIXED_STRU
                  (ROW_TOP, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
 NODE = thing("thing.node", "NODE", (S5_5, gloss("NODE")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
              Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP), term="NODE", ordered_by=(S5_5,))
+# READING (amended, B2): a middle or top ROW CONE or CUBE NODE is part of its ROW, not of that ROW's NODES (it is one
+# kind of them): "The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES." (5.5, l.771, p. 26).
 CONE_NODE_MID = thing("thing.cone-node-middle", "middle ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 6, (NODE_MIDDLE,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 6, (ROW_MIDDLE,), term=Blank.NOT_STATED)
 CONE_NODE_TOP = thing("thing.cone-node-top", "top ROW CONE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 6, (NODE_TOP,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 6, (ROW_TOP,), term=Blank.NOT_STATED)
 CONE_NODE = thing("thing.cone-node", "CONE NODE", (S5_5, gloss("CONE NODE")), ThingKind.GROUPING,
                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CONE_NODE_MID, CONE_NODE_TOP),
                   term="CONE NODE", ordered_by=(S5_5,))
 CUBE_NODE_MID = thing("thing.cube-node-middle", "middle ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 3, (NODE_MIDDLE,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 3, (ROW_MIDDLE,), term=Blank.NOT_STATED)
 CUBE_NODE_TOP = thing("thing.cube-node-top", "top ROW CUBE NODE", (S5_5,), ThingKind.FIXED_STRUCTURE,
-                      Belonging.EACH_ALLIANCE, 3, (NODE_TOP,), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 3, (ROW_TOP,), term=Blank.NOT_STATED)
 CUBE_NODE = thing("thing.cube-node", "CUBE NODE", (S5_5, gloss("CUBE NODE")), ThingKind.GROUPING,
                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CUBE_NODE_MID, CUBE_NODE_TOP),
                   term="CUBE NODE", ordered_by=(S5_5,))
@@ -1350,8 +1361,11 @@ VISION = thing("thing.vision-target", "vision targets", (S5_9,), ThingKind.GROUP
 fact("st.5.9-1", "5.9", para("Vision targets are located on each GRID")[1], "thing.vision-target",
      ["thing.vision-target", "thing.reflective-tape", "thing.apriltag"])
 fact("st.5.9.1-1", "5.9.1", _rt1, "thing.reflective-tape", ["dim.reflective-tape-strip-width"])
-KEPT.append(dim("dim.reflective-tape-strip-width", "reflective tape strip", (S5_9_1,) + NOM, REFLECTIVE, Measure.WIDTH,
-                nominal_len(inch(2))))
+# READING (amended, B2): THICKNESS, the manual's own word: "Reflective tape vision targets are made of 2 in. (~5 cm)
+# thick strips" (5.9.1, l.1071, p. 39); `explain Measure.THICKNESS` "how thick a sheet, plate or tape is", WIDTH
+# "what the source calls wide". The id keeps its first name (ids are never reused).
+KEPT.append(dim("dim.reflective-tape-strip-width", "reflective tape strip (2 in. thick)", (S5_9_1,) + NOM, REFLECTIVE,
+                Measure.THICKNESS, nominal_len(inch(2))))
 # READING (amended, WP4): "The tape is ³⁄₁₆ in. (~5 mm) from the top of Top ROW CONE NODES and 8 in. (~20 cm) from the
 # top of Middle ROW CONE NODES." (5.9.1): measured from the top of the CONE NODE (the tape is wrapped on the CONE
 # NODE, 0 from it): the top of each is a FEATURE of that CONE NODE, the reference of the distance.

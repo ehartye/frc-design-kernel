@@ -6663,6 +6663,45 @@
   },
   {
    "type": "Thing",
+   "id": "thing.center-line",
+   "label": "CENTER LINE",
+   "sources": [
+    {
+     "ref": "src.5.2"
+    },
+    {
+     "ref": "src.glossary-center-line"
+    }
+   ],
+   "term": "CENTER LINE",
+   "kind": {
+    "word": "ThingKind",
+    "name": "MARKING"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
    "id": "thing.staging-mark",
    "label": "STAGING MARK",
    "sources": [
@@ -7223,10 +7262,7 @@
      "ref": "src.5.5"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "CO-OP GRID",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -7445,52 +7481,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.node-middle"
-    }
-   ],
-   "members": [],
-   "leaves_out": [],
-   "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.node-middle",
-   "label": "middle ROW NODE",
-   "sources": [
-    {
-     "ref": "src.5.5"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "FIXED_STRUCTURE"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ALLIANCE"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 9.0,
-    "num": 9,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "part_of": [
-    {
      "ref": "thing.row-middle"
-    },
-    {
-     "ref": "thing.grid-outer"
-    },
-    {
-     "ref": "thing.grid-coop"
     }
    ],
    "members": [],
@@ -7571,52 +7562,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.node-top"
-    }
-   ],
-   "members": [],
-   "leaves_out": [],
-   "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.node-top",
-   "label": "top ROW NODE",
-   "sources": [
-    {
-     "ref": "src.5.5"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "FIXED_STRUCTURE"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ALLIANCE"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 9.0,
-    "num": 9,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "part_of": [
-    {
      "ref": "thing.row-top"
-    },
-    {
-     "ref": "thing.grid-outer"
-    },
-    {
-     "ref": "thing.grid-coop"
     }
    ],
    "members": [],
@@ -7816,7 +7762,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.node-middle"
+     "ref": "thing.row-middle"
     }
    ],
    "members": [],
@@ -7855,7 +7801,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.node-top"
+     "ref": "thing.row-top"
     }
    ],
    "members": [],
@@ -9861,45 +9807,6 @@
   },
   {
    "type": "Thing",
-   "id": "thing.center-line",
-   "label": "CENTER LINE",
-   "sources": [
-    {
-     "ref": "src.5.2"
-    },
-    {
-     "ref": "src.glossary-center-line"
-    }
-   ],
-   "term": "CENTER LINE",
-   "kind": {
-    "word": "ThingKind",
-    "name": "MARKING"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "SHARED"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 1.0,
-    "num": 1,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "part_of": [
-    {
-     "ref": "thing.field"
-    }
-   ],
-   "members": [],
-   "leaves_out": [],
-   "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
    "id": "thing.staging-mark-outer",
    "label": "outer STAGING MARK",
    "sources": [
@@ -10757,6 +10664,96 @@
      "ref": "src.5.5"
     }
    ]
+  },
+  {
+   "type": "Thing",
+   "id": "thing.node-middle",
+   "label": "middle ROW NODE",
+   "sources": [
+    {
+     "ref": "src.5.5"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 9.0,
+    "num": 9,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.row-middle"
+    },
+    {
+     "ref": "thing.grid-outer"
+    },
+    {
+     "ref": "thing.grid-coop"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.node-top",
+   "label": "top ROW NODE",
+   "sources": [
+    {
+     "ref": "src.5.5"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 9.0,
+    "num": 9,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.row-top"
+    },
+    {
+     "ref": "thing.grid-outer"
+    },
+    {
+     "ref": "thing.grid-coop"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
   },
   {
    "type": "Thing",
@@ -27324,6 +27321,56 @@
   },
   {
    "type": "Dimension",
+   "id": "dim.center-line-width",
+   "label": "CENTER LINE width (the 5.2 tape)",
+   "sources": [
+    {
+     "ref": "src.5.2"
+    },
+    {
+     "ref": "src.glossary-center-line"
+    },
+    {
+     "ref": "src.5"
+    }
+   ],
+   "of": {
+    "ref": "thing.center-line"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "WIDTH"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 0.0508,
+     "num": 127,
+     "den": 2500,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   }
+  },
+  {
+   "type": "Dimension",
    "id": "dim.alliance-area-width",
    "label": "ALLIANCE AREA width",
    "sources": [
@@ -31458,7 +31505,7 @@
   {
    "type": "Dimension",
    "id": "dim.reflective-tape-strip-width",
-   "label": "reflective tape strip",
+   "label": "reflective tape strip (2 in. thick)",
    "sources": [
     {
      "ref": "src.5.9.1"
@@ -31472,7 +31519,7 @@
    },
    "measure": {
     "word": "Measure",
-    "name": "WIDTH"
+    "name": "THICKNESS"
    },
    "value": {
     "value": "Band",
