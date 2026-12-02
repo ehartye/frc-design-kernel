@@ -2,7 +2,7 @@
 measure, stage, row type and kind, never by a row's id or label (answers.py assembles the document)."""
 
 from .answer_places import award_pieces, field_side, targets, unique
-from .answer_values import band, canon, ordered, plain, ref, term, times, trace, value
+from .answer_values import band, canon, named, ordered, plain, ref, term, times, trace, value
 from .field import Piece, Thing, Zone
 from .needed import NEEDS, answering, not_stated, places_robot, plays
 from .pieces import Route, Supply
@@ -202,7 +202,7 @@ def _groups_of(s: Season, p: Piece) -> set[int]:
 def supply(s: Season) -> dict:
     """Pieces with shape, firmness and sizes; where they start (totals, shares, preloads); the routes the rules let
     them take (not one a rule forbids); stores; and the stated capacities (HOLDS) of things."""
-    pieces = ordered({"term": term(p), "shape": p.shape.name, "firmness": p.firmness.name, "belongs": p.belongs.name,
+    pieces = ordered({**named(p), "shape": p.shape.name, "firmness": p.firmness.name, "belongs": p.belongs.name,
                       "sizes": sizes_of(s, {id(p)} | _groups_of(s, p)), "trace": trace(p)} for p in s.of_type(Piece))
     supplies = ordered({**_supply_key(x), "least": value(x.least), "most": value(x.most), "chosen": x.chosen.name,
                         "total": not x.share_of, "preload": plays(unwrap(x.at), PartRole.ROBOT),
@@ -227,10 +227,10 @@ def field(s: Season) -> dict:
     size = {m.name.lower(): [d for d in sizes_of(s, fields_) if d["measure"] == m.name]
             for m in (Measure.DEPTH, Measure.WIDTH)}
     size = {k: v or {"missing": MISSING} for k, v in size.items()}
-    things = ordered({"term": term(t), "kind": t.kind.name, "belongs": t.belongs.name, "copies": value(t.copies),
+    things = ordered({**named(t), "kind": t.kind.name, "belongs": t.belongs.name, "copies": value(t.copies),
                       "part_of": value(t.part_of), "members": value(t.members), "sizes": sizes_of(s, {id(t)}),
                       "trace": trace(t)} for t in s.of_type(Thing) if field_side(t))
-    zones = ordered({"term": term(z), "form": z.form.name, "belongs": z.belongs.name, "copies": value(z.copies),
+    zones = ordered({**named(z), "form": z.form.name, "belongs": z.belongs.name, "copies": value(z.copies),
                      "top": value(z.top), "tape": value(z.tape), "part_of": value(z.part_of),
                      "sizes": sizes_of(s, {id(z)}), "trace": trace(z)} for z in s.of_type(Zone))
     starting = ordered({"who": ref(r.actor), "must": r.must.name, "demands": value(r.demands),

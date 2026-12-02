@@ -107,13 +107,16 @@ class NamedThroughItsGroup(unittest.TestCase):
     def test_the_smallest_named_group_names_it(self):
         """Catches a copy named through a wider group it also belongs to (all the zones of an alliance) when a
         narrower named group lists it. Control: with the narrow group unnamed, the wider one names it."""
+        def with_wide(s):
+            wide = Thing(id="thing.alliance-zones", label="alliance zones", term="alliance zones",
+                         sources=s.get("zone.start").sources, kind=ThingKind.GROUPING,
+                         belongs=Belonging.EACH_ALLIANCE, copies=Count(3), part_of=(),
+                         members=(s.get("zone.dock"), s.get("zone.start"), s.get("zone.start-2")))
+            return plus(s, wide)
         s = two_start_zones()
-        wide = Thing(id="thing.alliance-zones", label="alliance zones", term="alliance zones",
-                     sources=s.get("zone.start").sources, kind=ThingKind.GROUPING, belongs=Belonging.EACH_ALLIANCE,
-                     copies=Count(3), part_of=(), members=(s.get("zone.dock"), s.get("zone.start"), s.get("zone.start-2")))
-        groups = {z["group"]["term"] for z in zone_entries(answers(plus(s, wide)))}
+        groups = {z["group"]["term"] for z in zone_entries(answers(with_wide(s)))}
         self.assertEqual(groups, {"start zones"})
-        unnamed = plus(swap(s, "thing.start-zones", term=Blank.NOT_STATED), wide)
+        unnamed = with_wide(swap(s, "thing.start-zones", term=Blank.NOT_STATED))
         first = sorted((z["group"] for z in zone_entries(answers(unnamed))), key=lambda g: g["member"])
         self.assertEqual(first, [{"term": "alliance zones", "member": 2, "of": 3},
                                  {"term": "alliance zones", "member": 3, "of": 3}])  # control

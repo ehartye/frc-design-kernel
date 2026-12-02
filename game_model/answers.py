@@ -6,7 +6,7 @@ envelope, scoring, pieces and field."""
 from fractions import Fraction
 
 from .answer_families import MISSING, field, limits, scoring, supply
-from .answer_values import UNTERMED, blank, ordered, period, trace, value
+from .answer_values import UNTERMED, blank, naming, ordered, period, trace, value
 from .base import Document
 from .catalog import MODEL_VERSION
 from .quantities import QUANTITY_TYPES
@@ -64,7 +64,7 @@ def clock(s: Season) -> dict:
 def answers(season: Season) -> dict:
     """The answers document for a season (a season file, a snapshot, or an installed season): its format, its own
     version, the model version, the season's identity and one section per family."""
-    with reading(season):
+    with reading(season), naming(season):
         doc = {"format": "game_model answers", "answers_version": ANSWERS_VERSION, "model_version": MODEL_VERSION,
                "identity": identity(season), "season": season_family(season), "clock": clock(season),
                "limits": limits(season), "scoring": scoring(season), "supply": supply(season),

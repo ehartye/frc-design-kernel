@@ -4,15 +4,16 @@ and tracing; the rest is what someone reading only the manual could write, in an
 
 import json
 import re
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import fields
 from datetime import date
 
 from .base import Band, Checked, Named, Record
-from .field import Period, Piece, Thing, Zone
+from .field import Period, Thing
 from .needed import plays
 from .quantities import Quantity
-from .scoring import Achievement, Award, Copy, ThisState
+from .scoring import Copy, ThisState
 from .serial import encode
 from .vocab import Blank, ThingKind, Unbounded, Word
 from .vocab_select import PartRole
@@ -26,6 +27,38 @@ the needed ones). NOT_APPLICABLE is null: there is nothing to state."""
 UNBOUNDED = {"unbounded": True}
 UNTERMED: ContextVar[list | None] = ContextVar("untermed", default=None)
 """While answers.untermed() builds a document: the rows it names whose term is not entered."""
+GROUPED: ContextVar[dict[int, dict]] = ContextVar("grouped", default={})
+"""While a document is built (`naming`): each unnamed row's group entry, by the row's identity."""
+
+
+def groups(season) -> dict[int, dict]:
+    """For each row whose term is Blank.NOT_STATED and that a GROUPING with a printed term lists: that group's term,
+    which member the row is (its place in the group's `members`, from 1) and how many members there are. The
+    smallest such group names it (fewest members, then its term), so a narrow group of copies wins over a wide one."""
+    named = sorted((g for g in season.of_type(Thing) if g.kind is ThingKind.GROUPING and isinstance(g.term, str)),
+                   key=lambda g: (len(g.members), g.term))
+    out: dict[int, dict] = {}
+    for g in named:
+        for n, m in enumerate(g.members, 1):
+            if getattr(m, "term", None) is Blank.NOT_STATED and id(m) not in out:
+                out[id(m)] = {"term": g.term, "member": n, "of": len(g.members)}
+    return out
+
+
+@contextmanager
+def naming(season):
+    """While building a season's answers, an unnamed member of a named group is named through it (`named`)."""
+    token = GROUPED.set(groups(season))
+    try:
+        yield
+    finally:
+        GROUPED.reset(token)
+
+
+def named(row: object) -> dict:
+    """A row's name: {"term"}, and for an unnamed member of a named group also "group" (`groups`)."""
+    group = GROUPED.get().get(id(row))
+    return {"term": term(row), "group": group} if group else {"term": term(row)}
 
 
 def blank(b: Blank, reason: str = "") -> dict | None:
@@ -90,17 +123,15 @@ def ref(row: object) -> object:
     if isinstance(row, Period):
         return period(row)
     if isinstance(row, Thing):
-        out = {"term": term(row), "roles": roles(row)}
+        out = {**named(row), "roles": roles(row)}
         if row.kind is ThingKind.FEATURE:
             out["part_of"] = ordered(ref(w) for w in row.part_of)
             out["copies"] = value(row.copies)
         if row.leaves_out:
             out["leaves_out"] = ordered(ref(x) for x in row.leaves_out)
         return out
-    if isinstance(row, (Zone, Piece, Achievement, Award)):
-        return {"term": term(row)}
-    if isinstance(row, Named):
-        return {"term": term(row)}
+    if isinstance(row, Named):  # a zone, piece, achievement, award, kind of event or penalty
+        return named(row)
     if isinstance(row, Record):  # a row the manual never names (a Dimension a grace follows): by its type
         return {"type": type(row).__name__}
     return value(row)

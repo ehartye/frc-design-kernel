@@ -200,6 +200,11 @@ never reads rows. Its form:
   `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
   `{"kind", "start", "end"}`, a kind of event or a penalty `{"term"}`. A condition is `{its kind: its fields}`
   with rows so named. Lists are in content order, so the order rows were written in never shows.
+- **An unnamed copy is named through its group:** where the manual prints one name for several rows (two copies
+  it calls only by the group's name), each row's term stays NOT_STATED and, wherever it is an entry or a reference,
+  it adds `"group": {"term", "member", "of"}`: the term of the smallest GROUPING with a printed term that lists it
+  (fewest members, then term), its place in that group's `members` (from 1) and how many members there are
+  (`answer_values.groups`). A row with a term of its own, or in no named group, has no `"group"`.
 - **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
   `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
 - **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about, or that rests on
