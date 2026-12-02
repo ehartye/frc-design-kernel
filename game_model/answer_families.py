@@ -11,7 +11,7 @@ from .scoring import (Achievement, AnyOf, Award, CountAtLeast, InState, InZone, 
 from .season import Season
 from .sizes import Dimension
 from .stores import Store
-from .vocab import Actor, Blank, Measure, Nature, Per, Result, Stage, Tested, ThingKind
+from .vocab import Actor, Blank, Measure, Must, Nature, Per, Result, Stage, Tested, ThingKind
 from .vocab_select import PartRole
 
 MISSING = ("no row states it and no NotStated row says the sources give none; `check` reports it")
@@ -186,9 +186,14 @@ def _supply_key(x: Supply) -> dict:
     return {"pieces": _unique(pieces_of(x.piece)), "at": ref(x.at), "whose": x.whose.name}
 
 
+def forbidden(s: Season, r: Route) -> bool:
+    """A way the rules forbid: a MUST_NOT Requirement names it ('may not hand pieces to an opponent robot')."""
+    return any(q.must is Must.MUST_NOT and any(unwrap(x) is r for x in q.involves) for q in s.of_type(Requirement))
+
+
 def supply(s: Season) -> dict:
-    """Pieces with shape, firmness and sizes; where they start (totals, shares, preloads); routes; stores; and the
-    stated capacities (HOLDS) of things."""
+    """Pieces with shape, firmness and sizes; where they start (totals, shares, preloads); the routes the rules let
+    them take (not one a rule forbids); stores; and the stated capacities (HOLDS) of things."""
     pieces = ordered({"term": term(p), "shape": p.shape.name, "firmness": p.firmness.name, "belongs": p.belongs.name,
                       "sizes": sizes_of(s, {id(p)}), "trace": trace(p)} for p in s.of_type(Piece))
     supplies = ordered({**_supply_key(x), "least": value(x.least), "most": value(x.most), "chosen": x.chosen.name,
@@ -197,7 +202,8 @@ def supply(s: Season) -> dict:
                         "trace": trace(x)} for x in s.of_type(Supply))
     routes = ordered({"pieces": _unique([p for x in r.pieces for p in pieces_of(x)]), "from": ref(r.from_place),
                       "to": ref(r.to_place), "through": value(r.through), "moved_by": ref(r.moved_by),
-                      "during": times(r.during), "takes": value(r.takes), "trace": trace(r)} for r in s.of_type(Route))
+                      "during": times(r.during), "takes": value(r.takes), "trace": trace(r)} for r in s.of_type(Route)
+                     if not forbidden(s, r))
     stores = ordered({"holder": x.holder.name, "most": value(x.most), "fills": value(x.fills),
                       "used_by": ordered({"achievement": ref(u.achievement), "count": value(u.count)}
                                          for u in x.used_by), "trace": trace(x)} for x in s.of_type(Store))

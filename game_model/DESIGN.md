@@ -207,7 +207,8 @@ never reads rows. Its form:
   and kind, pieces and targets (what it involves, the zones and things its conditions name, and the places of a
   state it is built on), credit periods, value, each_beyond, levels, credit event, threshold with its
   alternatives by event; no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape,
-  firmness and sizes; supplies with total, preload and what they are shares of; routes; stores; HOLDS
+  firmness and sizes; supplies with total, preload and what they are shares of; routes (not one a MUST_NOT
+  forbids); stores; HOLDS
   capacities); field (the field's depth and width, field things, their groups and zones with copies, form, tape
   and sizes, and the rules placing a robot in a zone of the field at the start, never in a zone each robot carries).
 
