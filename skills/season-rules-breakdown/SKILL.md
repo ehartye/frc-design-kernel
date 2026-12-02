@@ -247,7 +247,8 @@ resumption or end ("until the pinning robot moves back", "a re-pin within 3 s re
 (`patterns pauses`); and "a pinned robot" is InState of Copy(pin, OPPONENT) (`check` reports a state with
 `when` that can never hold where it is used). Points "for each robot beyond the first" on one bar are the
 Award's `each_beyond` (`patterns additional`); "3 adjacent ... make one, each piece in one" a count in
-groups (`patterns adjacent`). Write each definition from the
+groups (`patterns adjacent`). Write each
+definition from the
 side of the one it is about (its own goal, robots of its alliance, that robot bare in a piece state); rules
 that use it from the other side name Copy(state, OPPONENT), never a mirrored copy.
 
@@ -322,8 +323,7 @@ paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; 
 (keep one only if no row can hold the meaning and nobody needs to calculate with it); the reading log complete. Then
 report. On the requester's approval the season ships with the kernel: `python -m game_model snapshot FILE --out
 seasons/NAME/snapshot.json` (refused unless `check` passes and every source is entered; `guide`, WRITING A SEASON),
-in a kernel pull request that lists every amended row with its manual source, as does every later change. Then
-give the season its field geometry (its `field/` files, from the official field CAD): `references/field-geometry.md`.
+in a kernel pull request that lists every amended row with its manual source, as does every later change. Then its field geometry: `references/field-geometry.md`.
 
 ## Step 6. Splitting one provision into its parts
 
