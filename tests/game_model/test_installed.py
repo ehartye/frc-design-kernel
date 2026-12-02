@@ -52,11 +52,13 @@ class InstalledData(unittest.TestCase):
 
     def test_season_names_an_installed_snapshot(self):
         """Catches a command that cannot read the kernel's own season data: `--season NAME` reads the installed
-        snapshot, and answers as the same season read from its file, naming the season. Control: a name that is
-        not installed is refused, listing what is."""
+        snapshot, and answers as the same season read from its file, naming the season besides what the season's
+        own content identifies it by (its year and manuals). Control: a name that is not installed is refused,
+        listing what is."""
         doc = json.loads(run(["answers", "--season", NAME, "--json"]))
         same = json.loads(run(["answers", "example", "--json"]))
-        self.assertEqual(doc["identity"], {"season": NAME})
+        self.assertEqual(doc["identity"], {**same["identity"], "season": NAME})
+        self.assertEqual(same["identity"]["season"], None)
         self.assertEqual({k: v for k, v in doc.items() if k != "identity"},
                          {k: v for k, v in same.items() if k != "identity"})
         self.assertEqual(run(["seasons"]).split(), [NAME])

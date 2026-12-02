@@ -86,6 +86,20 @@ class Document(unittest.TestCase):
         self.assertNotIn("rules", doc)  # control
         self.assertEqual(doc, json.loads(json.dumps(self.doc)))
 
+    def test_identity_from_the_seasons_own_content(self):
+        """Catches an identity that only an installed name fills, so two documents written from files cannot be told
+        apart (F6): a document from a season file names the game's year and each manual's sha256, with no installed
+        season (null), and two seasons that differ only in their manual's sha256 or their year differ in identity.
+        Control: the same season answers the same identity twice."""
+        s = example()
+        book = s.get("doc.book")
+        self.assertEqual(answers(s)["identity"], {"season": None, "year": 2000, "manuals": [book.sha256]})
+        self.assertEqual(answers(s)["identity"], answers(example())["identity"])  # control
+        other_manual = swap(s, "doc.book", sha256="0" * 64)
+        other_year = swap(s, "game", year=2001)
+        self.assertNotEqual(answers(other_manual)["identity"], answers(s)["identity"])
+        self.assertNotEqual(answers(other_year)["identity"], answers(s)["identity"])
+
     def test_text_for_people(self):
         """Catches `answers` without --json printing nothing a person can read. Control: the JSON is not the text."""
         text = run(["answers", "example"])

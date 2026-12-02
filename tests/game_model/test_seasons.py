@@ -203,8 +203,8 @@ class InstalledCopy(unittest.TestCase):
             done = cli("answers", "--season", names[0], "--json")
             self.assertEqual(done.returncode, 0, done.stderr)
             got = json.loads(done.stdout)
-            self.assertEqual(got["identity"], {"season": names[0]})
             here = answers(read_snapshot(SEASONS / names[0] / "snapshot.json"))
+            self.assertEqual(got["identity"], {**here["identity"], "season": names[0]})
             self.assertEqual(differences({**here, "identity": got["identity"]}, got), [])
             refused = cli("answers", "--season", "no-such-season", "--json")  # control
             self.assertNotEqual(refused.returncode, 0)
