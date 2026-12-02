@@ -1,17 +1,17 @@
 """The answers families that read the robot's envelope, scoring, pieces and the field. Each selects rows by part role,
 measure, stage, row type and kind, never by a row's id or label (answers.py assembles the document)."""
 
+from .answer_places import award_pieces, field_side, targets, unique
 from .answer_values import band, canon, ordered, plain, ref, term, times, trace, value
-from .field import FIELD_SIDE, Piece, Thing, Zone
+from .field import Piece, Thing, Zone
 from .needed import NEEDS, answering, not_stated, places_robot, plays
 from .pieces import Route, Supply
 from .rules import Limit, Requirement
-from .scoring import (Achievement, AnyOf, Award, CountAtLeast, InState, InZone, Measured, Observed,
-                      PointsAtLeast, Touches, unwrap)
+from .scoring import Achievement, Award, CountAtLeast, Observed, PointsAtLeast, unwrap
 from .season import Season
 from .sizes import Dimension
 from .stores import Store
-from .vocab import Actor, Blank, Measure, Must, Nature, Per, Result, Stage, Tested, ThingKind
+from .vocab import Actor, Blank, Measure, Must, Per, Result, ThingKind
 from .vocab_select import PartRole
 
 MISSING = ("no row states it and no NotStated row says the sources give none; `check` reports it")
@@ -104,54 +104,17 @@ def _threshold(a: Achievement) -> dict | None:
         {"at_least": value(o.at_least), "if_reached": value(o.if_reached), "events": value(o.events)}
         for o in t.instead)}
     if isinstance(t, CountAtLeast):
-        out.update(counts=value(t.counts), whose=t.whose.name, each=t.each)
+        out.update(counts=_counted(t.counts), whose=t.whose.name, each=t.each)
     else:
-        out.update(sums=value(t.sums))
+        out.update(sums=_counted(t.sums))
     return out
 
 
-def named_in(a: Achievement, seen: frozenset = frozenset()) -> list:
-    """What an observed achievement is about, as written (a Copy keeps its side): what it involves, the zones it
-    must be in or out of, what it touches (not what it must touch none of) and where, what it counts; and the same
-    of the states it names that way (an element's setting, a piece in a slot). A state built on another state of
-    its own (InState: 'in the climbing state, and ...') reaches that state's places too; an event's InState is a
-    condition on who scores ('while its alliance surges'), not a place, and is not followed."""
-    if not isinstance(a.test, Observed) or a.id in seen:
-        return []
-    seen, out = seen | {a.id}, list(a.test.involves)
-    stack = list(a.test.conditions) + list(a.test.begun_by)
-    while stack:
-        c = stack.pop()
-        if isinstance(c, AnyOf):
-            stack.extend(c.cases)
-        elif isinstance(c, InState) and a.test.nature is Nature.STATE and c.robot is Tested.ACTOR:
-            out.append(c.state)
-        elif isinstance(c, InZone):
-            out.extend(c.zones)
-        elif isinstance(c, Touches) and c.touching:
-            out.extend(x for x in (*c.things, *c.within) if isinstance(unwrap(x), (Thing, Zone, Piece, Achievement)))
-        elif isinstance(c, Measured):
-            out.append(c.subject)
-    found = []
-    for x in out:
-        row = unwrap(x)
-        found.extend(named_in(row, seen) if isinstance(row, Achievement) else [x])
-    return found
-
-
-def field_side(row: object) -> bool:
-    """A zone, a field thing, or a group of them."""
-    row = unwrap(row)
-    if isinstance(row, Zone):
-        return True
-    if not isinstance(row, Thing):
-        return False
-    return row.kind in FIELD_SIDE or (row.kind is ThingKind.GROUPING and all(field_side(m) for m in row.members))
-
-
-def _targets(a: Achievement) -> list:
-    """The field things and zones an achievement is about (named_in), with whose copy."""
-    return _unique([ref(x) for x in named_in(a) if field_side(x)])
+def _counted(rows: tuple) -> list:
+    """What a threshold counts or sums, each once; a counted threshold with its own threshold ('3 full shelves',
+    each full at 4)."""
+    return unique([{**value(x), "threshold": _threshold(unwrap(x))}
+                   if isinstance(unwrap(x), Achievement) and _threshold(unwrap(x)) else value(x) for x in rows])
 
 
 def scoring(s: Season) -> dict:
@@ -162,7 +125,7 @@ def scoring(s: Season) -> dict:
     for aw in s.of_type(Award):
         a = aw.achievement
         out.append({"term": term(aw), "achievement": {"term": term(a), "actor": a.actor.name, "kind": _kind(a)},
-                    "pieces": _unique([p for x in named_in(a) for p in pieces_of(x)]), "targets": _targets(a), "periods": times(aw.during),
+                    "pieces": award_pieces(a), "targets": targets(a), "periods": times(aw.during),
                     "value": value(aw.value), "each_beyond": value(aw.each_beyond), "levels": value(aw.levels),
                     "credit_event": value(aw.credit_event) if aw.during else None, "threshold": _threshold(a),
                     "result": a.test.name if isinstance(a.test, Result) else None, "trace": trace(aw, a)})
@@ -191,11 +154,16 @@ def forbidden(s: Season, r: Route) -> bool:
     return any(q.must is Must.MUST_NOT and any(unwrap(x) is r for x in q.involves) for q in s.of_type(Requirement))
 
 
+def _groups_of(s: Season, p: Piece) -> set[int]:
+    """The groups a kind of piece is a member of: a size of a group is each member's (`explain Dimension.of`)."""
+    return {id(g) for g in s.of_type(Thing) if g.kind is ThingKind.GROUPING and p in g.members}
+
+
 def supply(s: Season) -> dict:
     """Pieces with shape, firmness and sizes; where they start (totals, shares, preloads); the routes the rules let
     them take (not one a rule forbids); stores; and the stated capacities (HOLDS) of things."""
     pieces = ordered({"term": term(p), "shape": p.shape.name, "firmness": p.firmness.name, "belongs": p.belongs.name,
-                      "sizes": sizes_of(s, {id(p)}), "trace": trace(p)} for p in s.of_type(Piece))
+                      "sizes": sizes_of(s, {id(p)} | _groups_of(s, p)), "trace": trace(p)} for p in s.of_type(Piece))
     supplies = ordered({**_supply_key(x), "least": value(x.least), "most": value(x.most), "chosen": x.chosen.name,
                         "total": not x.share_of, "preload": plays(unwrap(x.at), PartRole.ROBOT),
                         "share_of": ordered(_supply_key(t) for t in x.share_of), "events": value(x.events),

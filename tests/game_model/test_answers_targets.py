@@ -102,12 +102,12 @@ class WhereACountIsTaken(unittest.TestCase):
 
 class PiecesAndOpenings(unittest.TestCase):
     def test_an_awards_pieces_keep_their_side(self):
-        """Catches an award's piece written with no side when the achievement names a copy ('a crate of its own
-        alliance in its bin'), so either alliance's would look as if it scores. Control: the award's target keeps
+        """Catches an award's piece written with no side when the achievement names a copy ('a crate of either
+        color in its bin': any_copy), so a reader cannot tell whose pieces score. Control: the award's target keeps
         its side as before."""
         entry = next(a for a in answers(example())["scoring"]["awards"]
                      if a["term"] == "crate in bin" and a["periods"][0]["start"]["num"] == 0)
-        self.assertEqual(entry["pieces"], [{"term": "crate", "side": "OWN"}])
+        self.assertEqual(entry["pieces"], [{"term": "crate", "side": "ANY"}])
         self.assertEqual(places(entry), [("bin", "OWN")])  # control
 
     def test_an_opening_of_a_field_thing_is_a_target(self):

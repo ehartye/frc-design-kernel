@@ -204,10 +204,12 @@ never reads rows. Its form:
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
   `when`, conditions and exclusions; `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
   `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor
-  and kind, pieces and targets (what it involves, the zones and things its conditions name, and the places of a
-  state it is built on), credit periods, value, each_beyond, levels, credit event, threshold with its
-  alternatives by event; no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape,
-  firmness and sizes; supplies with total, preload and what they are shares of; routes (not one a MUST_NOT
+  and kind, pieces and targets (what it involves, the zones, things and openings its conditions name, where a
+  count is taken, and the places of a state it is built on, each with whose copy it is seen from the one that
+  scores (answer_places.py); never a state that must not hold or a thing it must touch none of), credit periods,
+  value, each_beyond, levels, credit event, threshold with its alternatives by event (a counted threshold with
+  its own); no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape, firmness and
+  sizes, a group's sizes among each member's; supplies with total, preload and what they are shares of; routes (not one a MUST_NOT
   forbids); stores; HOLDS
   capacities); field (the field's depth and width, field things, their groups and zones with copies, form, tape
   and sizes, and the rules placing a robot in a zone of the field at the start, never in a zone each robot carries).

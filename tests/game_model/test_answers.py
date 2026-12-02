@@ -206,7 +206,7 @@ class Families(unittest.TestCase):
         awards = self.doc["scoring"]["awards"]
         bins = [a for a in awards if a["term"] == "crate in bin"]
         self.assertEqual(sorted((a["value"]["si"], a["periods"][0]["start"]["si"]) for a in bins), [(3, 20), (5, 0)])
-        self.assertEqual(bins[0]["pieces"], [{"term": "crate"}])
+        self.assertEqual(bins[0]["pieces"], [{"term": "crate", "side": "ANY"}])
         self.assertEqual([t["term"] for t in bins[0]["targets"]], ["bin"])
         self.assertEqual(bins[0]["credit_event"], "SENSED")
         self.assertEqual(bins[0]["achievement"], {"term": "crate in bin", "actor": "ALLIANCE", "kind": "EVENT"})
@@ -262,7 +262,7 @@ class StatesAndUnsettled(unittest.TestCase):
         self.assertIn("perch", [t["term"] for t in by_term["on perch"]["targets"]])
         self.assertIn("start zone", [t["term"] for t in by_term["left start zone"]["targets"]])
         self.assertIn("slot", [t["term"] for t in by_term["chain"]["targets"]])
-        self.assertEqual(by_term["chain"]["pieces"], [{"term": "crate"}])
+        self.assertEqual(by_term["chain"]["pieces"], [{"term": "crate", "side": "ANY"}])
         self.assertNotIn("posts", [t["term"] for t in by_term["on perch"]["targets"]])  # touching none of: no target
         self.assertEqual([t["term"] for t in by_term["full bin"]["targets"]], [])  # control: a threshold has none
 
@@ -328,7 +328,8 @@ class BlindForm(unittest.TestCase):
 
 
 class SeasonNeutral(unittest.TestCase):
-    ANSWERS = ("answers.py", "answer_values.py", "answer_families.py")
+    ANSWERS = tuple(sorted(p.name for p in (ROOT / "game_model").glob("answer*.py")))
+    """Every answers module, found by name, so a new one is scanned too."""
 
     def literals(self, path):
         tree = ast.parse(path.read_text(encoding="utf-8"))

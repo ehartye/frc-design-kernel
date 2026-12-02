@@ -548,7 +548,7 @@ ALLIANCE_CARDS = AddsUp(id="addsup.alliance-cards", label="second card to an all
 # reaches 4), counted by the bonus; 4 is written once.
 SHELVES = [Thing(id=f"thing.shelf-{k}", label=f"shelf {k}", term=f"shelf {k}", sources=(X144,), kind=ThingKind.FIXED_STRUCTURE,
                  belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(BIN,)) for k in (1, 2, 3)]
-ON_SHELF = [Achievement(id=f"ach.crate-on-shelf-{k}", label=f"crate on shelf {k}", sources=(X144,),
+ON_SHELF = [Achievement(id=f"ach.crate-on-shelf-{k}", label=f"crate on shelf {k}", sources=(X144,), term=Blank.NOT_STATED,
                         actor=Actor.ALLIANCE, test=Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS,
                                                            involves=(any_copy(CRATE), own(shelf))))
             for k, shelf in enumerate(SHELVES, 1)]
