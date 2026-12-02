@@ -171,7 +171,7 @@ def scoring(s: Season) -> dict:
 
 def sizes_of(s: Season, rows: set[int]) -> list:
     """Dimensions of these rows, of a FEATURE that is part of one of them, or of a state of one of them as a field
-    element (Actor.ELEMENT, the element in involves: 'the bottom of a cage set low is 3 in. above the carpet')."""
+    element (Actor.ELEMENT, the element in involves: 'the top of a perch set high is 1 m above the carpet')."""
     def about(d: Dimension) -> bool:
         of = unwrap(d.of)
         return id(of) in rows or (isinstance(of, Thing) and of.kind is ThingKind.FEATURE
