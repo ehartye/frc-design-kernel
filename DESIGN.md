@@ -1206,8 +1206,21 @@ python -m frc_design_kernel field-geometry --cad FIELD.step --map cad.json --out
 turns a field's official CAD file into the field items a game's rules name: structures as convex pieces with height
 bands, and points and poses. A map, written by hand and reviewed, says which CAD parts make which item. The record is
 in the field frame of `game_model` (section 17): origin at the middle of the carpet, on the carpet, +x toward the blue
-end, +y to the left of +x seen from above, z up, in metres; a heading is in degrees from +x toward +y. Nothing is kept
-between runs. The record is committed, and the extraction runs again when the map or the CAD file changes.
+end, +y to the left of +x seen from above, z up, in metres; a heading is in degrees from +x toward +y, in (-180, 180],
+so a face looking along -x is 180, never -180. Nothing is kept between runs. The record is committed, and the extraction runs again when the map or the CAD file changes.
+
+**Listing the parts.** A map is written from the CAD file's part names, listed without measuring anything:
+
+```
+python -m frc_design_kernel field-geometry --cad FIELD.step --list-parts > parts.tsv
+```
+
+prints two lines starting `#` (the file's name, its part count and how many are empty, its SHA-256 and the CAD kernel
+version; then the frame and unit), a header `part xmin ymin zmin xmax ymax zmax empty`, and one row per part in the
+file's order, tab-separated. `part` is the name a map's patterns match, place included where two parts share a name.
+The box is a rough box round the part's solids in the file's own frame, in millimetres to 0.1 mm (it may stand a
+little outside a curved face); an empty part has empty box cells and says why in `empty`. No volume is worked out, so
+a whole field lists in about the time it takes to read the file. A progress line goes to the error stream.
 
 **The map** (`cad.json`) has four parts, and every key in it is checked, so a misspelt key is refused:
 
@@ -1281,8 +1294,10 @@ fitted to the solids' true surfaces.
 `top` or `bottom`. A pose is the flat face of the chosen parts that looks most nearly along `facing` (a direction in
 the field frame), among the faces at least half the area of the largest: its centre, its heading and its pitch (up is
 positive). A face looking straight up or down has heading 0. Of faces that look equally nearly along `facing`, the
-larger wins when they look the same way. A facing that lies equally between faces looking different ways, or between
-faces of one size looking the same way, is refused, because the choice would hang on the order the file lists them.
+larger wins when they look the same way from different planes. A facing that lies equally between faces looking
+different ways, or between faces of one size looking the same way, is refused, because the choice would hang on the
+order the file lists them. So is a front face split into pieces in one plane, because no one piece's centre is the
+face's: name a part whose front face is one face, or author the pose.
 
 **Empty parts.** A part the CAD kernel reads as holding no solid is listed under `skipped.parts`, with the reason, for
 every part in the file. A part an item names whose solids enclose no volume is listed there too (volumes are worked
@@ -1294,7 +1309,8 @@ name, while the item keeps its other configurations.
 **The record** is the same bytes every run for the same file and map. It names the map file (`map`) and holds the CAD
 file's SHA-256 (in `cad`), and holds no kernel commit, library version or date, unlike the manifest
 (section 7): it is committed season data, so it changes only when the map, the CAD file or the extraction's own code
-changes, and never because another part of the kernel did.
+changes, and never because another part of the kernel did. The run prints the CAD kernel version it read with
+(`cadquery-ocp`), for the map's notes: another version's mesher can move outline corners.
 
 ```json
 {"schema": "frc-design-kernel/field-geometry@1",

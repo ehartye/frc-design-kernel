@@ -1,6 +1,7 @@
 """Field geometry from a field's CAD file: the items a map names, as convex pieces with height bands, points and poses.
 
     extract(cad_path, map_path, meter) -> the record (DESIGN.md section 12.6d)
+    part_list(cad_path) -> (SHA-256, [(name, rough box or None, why it is empty or "")]), for writing a map
 
 The STEP file's SHA-256 is checked against the map before the file is read, and a file that differs is refused,
 naming both. Every part is then read, and every pattern of the map checked, before anything slow is measured. A part
@@ -14,12 +15,14 @@ and the extraction runs again only when the map or the CAD file changes.
 The record holds the map's file name and the CAD file's SHA-256, and no kernel commit, library version or date, so it
 changes only when the map or the CAD file changes (or the extraction's own code does).
 
-Lengths are millimetres inside and metres in the record, rounded to 0.01 mm; angles are degrees.
+Lengths are millimetres inside and metres in the record, rounded to 0.01 mm; angles are degrees, a heading in
+(-180, 180].
 """
 import difflib
 import hashlib
 import json
 import math
+from importlib import metadata
 from pathlib import Path
 
 from ..errors import DesignError
@@ -37,6 +40,17 @@ PLACES_M, PLACES_DEG = 5, 3
 AUTHOR = "every part it names was read as empty, so it must be authored instead"
 BIG_FACE_SHARE = 0.5        # a pose's front face is among the flat faces at least this share of the largest one's area
 SAME = 1e-6                 # faces whose normals, centres (mm) or share of area differ by less are alike
+PLANE_MM = 0.01             # faces looking one way whose planes are nearer than this lie in one plane
+IDENTITY = (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0)
+
+
+def kernel_version():
+    """The CAD kernel package the extraction runs with, for the map's author to note: another version's mesher can move
+    outline corners. It is said, never written into the record."""
+    try:
+        return f"cadquery-ocp {metadata.version('cadquery-ocp')}"
+    except metadata.PackageNotFoundError:
+        return "cadquery-ocp (version not known)"
 
 
 def digest(path):
@@ -103,6 +117,15 @@ def read_parts(path, transform):
         name = path_name if counts[path_name] == 1 else f"{path_name} [{occurrence}]"
         parts[name] = Part(name, path_name, shape, transform)
     return parts
+
+
+def part_list(path):
+    """(the file's SHA-256, [(name, rough box in the file's own frame in mm or None, why it is empty or "")]) for every
+    part of a STEP file, in the file's order, named as a map's patterns match them. No volume is worked out."""
+    found = []
+    for name, part in read_parts(path, IDENTITY).items():
+        found.append((name, footprint.rough_box([part.shape]) if part.held else None, part.reason or ""))
+    return digest(path), found
 
 
 def matching(chosen, parts, where):
@@ -209,8 +232,10 @@ def point_of(spec, parts, names):
 def pose_of(spec, parts, names, where):
     """The pose of the big flat face looking most nearly along the map's facing: its centre, heading and pitch.
 
-    Of faces looking equally nearly along the facing, the larger wins when they look the same way. Faces looking
-    different ways, or the same way with one size, are refused: the choice would hang on the order the file lists them."""
+    Of faces looking equally nearly along the facing, the larger wins when they look the same way from different
+    planes. Faces looking different ways, or the same way with one size, are refused: the choice would hang on the order
+    the file lists them. So are faces in one plane, a front face split in pieces: the largest piece's centre is not the
+    face's."""
     faces = [face for n in names for s in parts[n].solids() for face in footprint.flat_faces(s)]
     if not faces:
         raise DesignError(where, "names parts with no flat face to take a facing from", "Name the part whose front face is flat")
@@ -226,29 +251,44 @@ def pose_of(spec, parts, names, where):
                           "Give a facing nearer the front face")
     most = max(area for area, _, _ in tied)
     front = [f for f in tied if f[0] >= most * (1 - SAME)]
+    flush = [f for f in tied if f is not front[0] and math.dist(f[1], front[0][1]) > SAME
+             and abs(sum((a - b) * n for a, b, n in zip(f[1], front[0][1], front[0][2]))) <= PLANE_MM]
+    if flush:
+        raise DesignError(where, f"has its front face in {len(flush) + 1} flat pieces in one plane, so no one piece's centre is the face's",
+                          "Name a part whose front face is one face, or author the pose instead")
     if any(math.dist(f[1], front[0][1]) > SAME for f in front):
         raise DesignError(where, f"has {len(front)} flat faces of the same size looking along its facing",
                           "Name only the part whose face gives the pose, or narrow the parts with within")
     area, centre, normal = front[0]
     flat = math.hypot(normal[0], normal[1])
-    heading = math.degrees(math.atan2(normal[1], normal[0])) if flat > 1e-9 else 0.0
     pitch = math.degrees(math.atan2(normal[2], flat))
-    return {"at": [metres(v) for v in centre], "heading": round(heading, PLACES_DEG) + 0.0, "pitch": round(pitch, PLACES_DEG) + 0.0}
+    return {"at": [metres(v) for v in centre], "heading": heading_of(normal), "pitch": round(pitch, PLACES_DEG) + 0.0}
+
+
+def heading_of(normal):
+    """The heading of a direction in degrees from +x toward +y, rounded, in (-180, 180]: -180 is written as 180, so one
+    facing has one heading whatever the sign of a zero. Straight up or down is 0."""
+    if math.hypot(normal[0], normal[1]) <= 1e-9:
+        return 0.0
+    heading = round(math.degrees(math.atan2(normal[1], normal[0])), PLACES_DEG)
+    return (heading + 360.0 if heading <= -180.0 else heading) + 0.0
 
 
 class Claims:
-    """Which shape item and piece each part already belongs to: a part may make only one shape."""
+    """Which shape item each part belongs to, and which piece of each of its configurations: a part makes one shape item
+    and one piece in each configuration of it."""
 
     def __init__(self):
-        self.owner = {}
+        self.item, self.piece = {}, {}
 
     def for_item(self, where, configuration):
         def claim(names, piece_index):
             for name in names:
-                mine = (where, configuration, piece_index)
-                held = self.owner.setdefault(name, mine)
-                if held != mine and (held[0] != where or held[1] == configuration):
-                    raise DesignError(where, f'takes the part "{name}", which {held[0]} already takes',
+                item = self.item.setdefault(name, where)
+                piece = self.piece.setdefault((name, configuration), piece_index) if item == where else piece_index
+                if item != where or piece != piece_index:
+                    held = item if item != where else f"piece {piece} of the same configuration"
+                    raise DesignError(where, f'takes the part "{name}", which {held} already takes',
                                       "Give each part to one shape item and one piece; narrow a pattern or a region")
         return claim
 
