@@ -213,8 +213,9 @@ never reads rows. Its form:
   date ISO; Unbounded `{"unbounded": true}`; Blank.NOT_STATED `{"not_stated": reason}`; Blank.NOT_ENTERED
   `{"missing": reason}`; Blank.NOT_APPLICABLE null. A needed fact with a NotStated row is `"not_stated"` with the
   row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
-- **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of` and `copies`, a whole less some parts
-  `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
+- **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE, and an unnamed row in no named group, adds `part_of`
+  and `copies`, a whole less some parts `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds
+  `"side"`, a period is
   `{"kind", "start", "end"}`, a kind of event `{"level"}` (its EventLevel word: the manuals print its name in mixed
   case, so it has no term), a penalty `{"term"}`. A condition is `{its kind: its fields}`
   with rows so named. Lists are in content order, so the order rows were written in never shows.
@@ -225,6 +226,11 @@ never reads rows. Its form:
   (`answer_values.groups`). The place is given only when the group has `ordered_by` (the manual lists its members
   in that order, so a reader of the manual alone can number them); otherwise the entry is `{"term", "of"}`. A row
   with a term of its own, or in no named group, has no `"group"`.
+- **An unnamed row in no named group is named through its wholes:** a reference to a Thing or Zone whose term is
+  NOT_STATED and that no named group lists adds `part_of` (the references of the wholes it is part of, each in its
+  own form: a term, a group, or again its wholes) and `copies`, the form a FEATURE's reference has
+  (`answer_values.placed_by_whole`), so it never reads as a bare "no name" (the NODES of one ROW: no name, part of
+  ROW 2/3).
 - **A list names each row once, by the row, not by its answer** (`answer_places.once`): targets, pieces and
   penalties keep one entry per row, so two rows the answers write alike (the members of an unordered group, two
   unnamed places) are two identical entries, and the list's length says how many there are; one row reached twice

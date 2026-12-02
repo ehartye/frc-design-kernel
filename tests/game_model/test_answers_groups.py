@@ -183,5 +183,32 @@ class NumberedOnlyWhereTheManualOrders(unittest.TestCase):
         self.assertEqual(len(targets(left_from(s, "zone.start", "zone.start"))), 1)  # control
 
 
+def bin_targets(doc) -> list[dict]:
+    """The targets of the example's 'crate in bin' awards."""
+    return [t for a in doc["scoring"]["awards"] if a["term"] == "crate in bin" for t in a["targets"]]
+
+
+class NamedThroughItsWhole(unittest.TestCase):
+    def test_an_unnamed_ungrouped_reference_names_its_wholes(self):
+        """Catches a reference to a row the manual does not name and no named group lists (the NODES of one ROW, an
+        unnamed wall): it read as a bare 'no name', which no reader of the manual can match. It carries `part_of`,
+        the references of the wholes it is part of, and `copies`, as a FEATURE does. Controls: the named bin, and
+        the unnamed bin in a named group, carry neither."""
+        unnamed = swap(example(), "thing.bin", term=Blank.NOT_STATED)
+        got = bin_targets(answers(unnamed))
+        self.assertTrue(got)
+        for t in got:
+            self.assertEqual(t["part_of"], [{"term": "field", "roles": []}])
+            self.assertIn("copies", t)
+        for t in bin_targets(answers(example())):  # control: a named row
+            self.assertNotIn("part_of", t)
+        bin_ = unnamed.get("thing.bin")
+        group = Thing(id="thing.bins", label="bins", term="bins", sources=bin_.sources, kind=ThingKind.GROUPING,
+                      belongs=Belonging.EACH_ALLIANCE, copies=Blank.NOT_APPLICABLE, part_of=(), members=(bin_,))
+        for t in bin_targets(answers(plus(unnamed, group))):  # control: named through its group
+            self.assertEqual(t["group"], {"term": "bins", "of": 1})
+            self.assertNotIn("part_of", t)
+
+
 if __name__ == "__main__":
     unittest.main()

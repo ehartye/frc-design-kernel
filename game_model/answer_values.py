@@ -10,7 +10,7 @@ from dataclasses import fields
 from datetime import date
 
 from .base import Band, Checked, Named, Record
-from .field import EventKind, Period, Thing
+from .field import EventKind, Period, Thing, Zone
 from .needed import plays
 from .quantities import Quantity
 from .scoring import Copy, ThisState
@@ -115,10 +115,19 @@ def roles(row: Thing) -> list[str]:
     return [r.name for r in PartRole if plays(row, r)]
 
 
+def placed_by_whole(row: object) -> bool:
+    """A Thing or Zone a reference names by the wholes it is part of: a FEATURE, or a row the manual does not name
+    (term Blank.NOT_STATED) that no named group lists, so its name alone would read as a bare 'no name'."""
+    if isinstance(row, Thing) and row.kind is ThingKind.FEATURE:
+        return True
+    return isinstance(row, (Thing, Zone)) and row.term is Blank.NOT_STATED and id(row) not in GROUPED.get()
+
+
 def ref(row: object) -> object:
-    """A row as other answers name it: a Thing by term and roles (a FEATURE also by what it is part of and how many
-    there are, a whole less some parts by what it leaves out), a period by kind and times, a Copy with its side,
-    a kind of event by its level, anything else (a penalty too) by term."""
+    """A row as other answers name it: a Thing by term and roles (a FEATURE, and an unnamed row no named group
+    lists, also by what it is part of and how many there are; a whole less some parts by what it leaves out), a
+    period by kind and times, a Copy with its side, a kind of event by its level, anything else (a penalty too) by
+    term."""
     if isinstance(row, Copy):
         return {**ref(row.of), "side": row.side.name}
     if isinstance(row, ThisState):
@@ -127,7 +136,7 @@ def ref(row: object) -> object:
         return period(row)
     if isinstance(row, Thing):
         out = {**named(row), "roles": roles(row)}
-        if row.kind is ThingKind.FEATURE:
+        if placed_by_whole(row):
             out["part_of"] = ordered(ref(w) for w in row.part_of)
             out["copies"] = value(row.copies)
         if row.leaves_out:
@@ -135,6 +144,8 @@ def ref(row: object) -> object:
         return out
     if isinstance(row, EventKind):
         return level(row)
+    if isinstance(row, Zone) and placed_by_whole(row):
+        return {**named(row), "part_of": ordered(ref(w) for w in row.part_of), "copies": value(row.copies)}
     if isinstance(row, Named):  # a zone, piece, achievement, award or penalty
         return named(row)
     if isinstance(row, Record):  # a row the manual never names (a Dimension a grace follows): by its type
