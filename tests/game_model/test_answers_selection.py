@@ -3,10 +3,12 @@ mass limit on the robot or its parts, starting rules that place the robot on the
 carries with it), and a part with a role of its own that never stands in for the whole robot."""
 
 import unittest
+from dataclasses import replace
 
 from game_model import *
 from game_model.answers import answers
-from game_model.needed import lacking, plays
+from game_model import forms
+from game_model.needed import lacking, plays, reading
 
 from .helpers import example, plus
 from .test_answers import without
@@ -129,6 +131,36 @@ class RolesOfTheirOwn(unittest.TestCase):
             return next(e for e in answers(season)["limits"]["roles"] if e["role"] == "ROBOT")["trace"]["rows"]
         self.assertNotIn("thing.inside", robot_rows(plus(s, outside, inside, place)))
         self.assertIn("thing.inside", robot_rows(plus(s, outside, inside)))  # control
+
+
+    def test_the_checks_judge_a_part_picked_out_by_place_as_the_answers_do(self):
+        """Catches a check that calls `plays` outside `reading(season)` (F16), so it takes a part picked out by
+        place ('its parts outside its frame, except its bumpers') for the robot less its bumpers while the answers
+        do not: a TOP_ABOVE-from-the-floor limit on that part is not the robot's height to the one-form check, and
+        a mass limit on it asks no role of the parts it leaves out, the same whether the check runs inside
+        `reading(season)` or not. Control: with no Dimension placing the part, both checks take it for the robot
+        less its bumpers."""
+        s = example()
+        robot, bumpers = s.get("thing.robot"), s.get("thing.bumpers")
+        outside = thing("thing.outside", ThingKind.ROBOT_PART, part_of=(robot,), leaves_out=(bumpers,))
+        loose = thing("thing.loose", ThingKind.ROBOT_PART, part_of=(robot,))
+        place = Dimension(id="dim.outside", label="beyond the robot's outline", sources=(s.get("src.x110"),),
+                          of=outside, measure=Measure.EXTENSION, reference=Copy(of=robot, side=Side.OWN),
+                          value=Band(nominal=Blank.NOT_STATED, least=Length(0), most=Blank.NOT_STATED,
+                                     exactness=Exactness.EXACT))
+        top = replace(s.get("limit.height"), id="limit.outside-top", subject=outside, measure=Measure.TOP_ABOVE,
+                      reference=Datum.FLAT_FLOOR)
+        mass = limit("limit.outside-mass", outside, Mass(5), excludes=(loose,))
+
+        def flagged(season):
+            return sorted((p.check, p.row) for p in forms.one_form(season) + forms.needed(season)
+                          if p.row in ("limit.outside-top", "limit.outside-mass"))
+        placed_season = plus(s, outside, loose, place, top, mass)
+        self.assertEqual(flagged(placed_season), [])
+        with reading(placed_season):
+            self.assertEqual(flagged(placed_season), [])
+        self.assertEqual(flagged(plus(s, outside, loose, top, mass)),
+                         [("needed", "limit.outside-mass"), ("one-form", "limit.outside-top")])  # control
 
 
 class SizesInAState(unittest.TestCase):
