@@ -196,9 +196,10 @@ never reads rows. Its form:
   with rows so named. Lists are in content order, so the order rows were written in never shows.
 - **trace:** each answer's row ids, labels and cited source keys, for people and `trace`. Everything outside
   `trace` is what someone reading only the manual could write; drop `trace` to compare two documents.
-- **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about carries
-  `"unsettled": ["GAP"]` or `["DISPUTE"]` (the key is there only then); the gap's or dispute's words are in its
-  trace.
+- **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about, or that rests on
+  such a row as `score` follows it (a threshold counting or waiting on it, a state an observed achievement names),
+  carries `"unsettled": ["GAP"]` or `["DISPUTE"]` (the key is there only then); the gap's or dispute's words, with
+  the row it rests on, are in its trace.
 - **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff; a date not stated
   says that no issue date is printed and that the sha256 identifies the edition); clock
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);

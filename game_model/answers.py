@@ -13,6 +13,7 @@ from .quantities import QUANTITY_TYPES
 from .field import Game, Period
 from .needed import reading
 from .rules import Dispute, Gap
+from .score import unscorable
 from .season import Season
 from .vocab import Blank, PeriodKind
 from .vocab_docs import Treatment
@@ -85,7 +86,9 @@ def untermed(season: Season) -> list:
 
 def mark_unsettled(season: Season, doc: object) -> None:
     """Add "unsettled" (GAP, DISPUTE) to each answer whose own rows a Gap touches or an unresolved Dispute is about,
-    so no caller takes it as settled; the gap's or dispute's id and words go in its trace."""
+    or rest on such a row as `score` follows them (`unscorable`: a threshold that counts or waits on it, a state an
+    observed achievement names), so no caller takes it as settled; the gap's or dispute's id and words go in its
+    trace, with the row it rests on."""
     why: dict[str, list[tuple[str, str]]] = {}
     for g in season.of_type(Gap):
         for r in g.touches:
@@ -93,6 +96,9 @@ def mark_unsettled(season: Season, doc: object) -> None:
     for d in season.of_type(Dispute):
         if d.treatment is Treatment.UNRESOLVED:
             why.setdefault(d.about.id, []).append(("DISPUTE", f"{d.id}: {d.field_name}, {d.overruled_says}"))
+    for rid, words in [(r, tuple(w)) for r, w in why.items()]:  # the own rows only, not what this adds
+        for built in sorted(unscorable(season, {rid}) - {rid}):
+            why.setdefault(built, []).extend((k, f"{w} (rests on {rid})") for k, w in words)
     stack = [doc]
     while stack:
         x = stack.pop()
