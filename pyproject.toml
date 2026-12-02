@@ -32,4 +32,4 @@ game_model_seasons = "seasons"
 [tool.setuptools.package-data]
 frc_design_kernel = ["source/*.json"]
 game_model = ["meanings.json"]
-game_model_seasons = ["*/snapshot.json", "*/field/geometry.json"]
+game_model_seasons = ["*/snapshot.json", "*/field/*.json"]

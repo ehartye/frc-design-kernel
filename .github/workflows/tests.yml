@@ -35,6 +35,7 @@ jobs:
           python -m game_model seasons
           for season in $(python -m game_model seasons); do
             python -m game_model check --season "$season"
+            python -m game_model geometry --season "$season" > /dev/null || test $? -eq 2  # 2: no field files yet
             python -m game_model answers --season "$season" --json > "answers-$season.json"
             python - "answers-$season.json" "$GITHUB_WORKSPACE/seasons/$season/answers.json" <<'PY'
           import json, sys
@@ -43,6 +44,8 @@ jobs:
                   return {k: bare(v) for k, v in d.items() if k not in ("trace", "manual", "identity")}
               return [bare(v) for v in d] if isinstance(d, list) else d
           got, want = (json.load(open(f, encoding="utf-8")) for f in sys.argv[1:])
+          for doc in (got, want):  # answers.json is written from the manual and holds no field geometry
+              doc["field"].pop("geometry", None)
           assert bare(got) == bare(want), f"{sys.argv[1]}: the installed snapshot does not answer as {sys.argv[2]}"
           PY
           done

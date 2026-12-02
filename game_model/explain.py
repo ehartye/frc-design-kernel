@@ -5,7 +5,7 @@ import types
 import typing
 from dataclasses import MISSING, fields, is_dataclass
 
-from .catalog import ROW_TYPES, VALUE_TYPES, WORD_TYPES
+from .catalog import GEOMETRY, ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from .base import Record
 from .comply import Claim
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
@@ -23,7 +23,7 @@ MODEL_TYPES: tuple[type, ...] = (Need,)
 """Types of the model's own lists (what the answers need from every season), not of seasons or inputs."""
 
 ALL_TYPES: dict[str, type] = {t.__name__: t for t in (*ROW_TYPES, *VALUE_TYPES, *WORD_TYPES, *QUANTITY_TYPES,
-                                                      *INPUT_TYPES, *MODEL_TYPES)}
+                                                      *INPUT_TYPES, *MODEL_TYPES, *GEOMETRY)}
 
 
 def meaning(cls: type) -> str:
@@ -94,7 +94,9 @@ def explain_type(name: str) -> str:
         return "\n".join(lines)
     kind = ("Row type (has id and label)" if issubclass(cls, Record) else
             "Input type (not a season row)" if cls in INPUT_TYPES else
-            "The model's own list (not a season row)" if cls in MODEL_TYPES else "Value type (lives inside a row)")
+            "The model's own list (not a season row)" if cls in MODEL_TYPES else
+            "Field geometry type (a season's field files, read; not a row)" if cls in GEOMETRY else
+            "Value type (lives inside a row)")
     lines.append(f"{kind}. Fields:")
     for fname, tname, unit, doc in field_docs(cls):
         lines.append(f"  {fname}: {tname}\n      unit: {unit}\n      {doc}")
@@ -180,7 +182,7 @@ def signatures() -> str:
     """Every row, value and input type as one line of its fields (a default after '='), then every word list
     with its words: the whole format at a glance; `explain NAME` gives each meaning."""
     lines = []
-    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES, *MODEL_TYPES):
+    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES, *MODEL_TYPES, *GEOMETRY):
         parts = [f.name + ("" if f.default is MISSING else f"={_short(f.default)}") for f in fields(t)]
         lines.append(f"{t.__name__}({', '.join(parts)})")
     lines += [f"{w.__name__}: {' '.join(m.name for m in w)}" for w in WORD_TYPES]
@@ -198,6 +200,7 @@ def type_index() -> str:
               ("Quantities (exact amounts with units)", QUANTITY_TYPES),
               ("Inputs (not season rows)", INPUT_TYPES),
               ("The model's own lists (`explain Need`)", MODEL_TYPES),
+              ("Field geometry (a season's field files, read: `geometry`)", GEOMETRY),
               ("Word lists (closed choices)", WORD_TYPES))
     lines = []
     for title, members in groups:
