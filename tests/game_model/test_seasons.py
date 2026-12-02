@@ -14,6 +14,7 @@ from pathlib import Path
 
 from game_model import Season, load
 from game_model.answers import answers
+from game_model.batch import score_logs
 from game_model.snapshots import read_snapshot, snapshot_text
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -108,6 +109,43 @@ class ExpectedAnswers(unittest.TestCase):
         self.assertEqual(differences(doc, {"a": {"shown": "ft"}, "b": [{"not_stated": "none"}]}), [".a.shown"])
         self.assertEqual(differences(doc, {"a": {"shown": "in"}, "b": [{"not_stated": "other"}]}),
                          [".b[0].not_stated"])
+
+
+def case_points(season: Season, case: dict) -> list[dict]:
+    """A scoring case's match points per alliance, one dict per reading of an open dispute (or the error)."""
+    result = score_logs(season, [case["log"]])[0]
+    if "error" in result:
+        return [{"error": result["error"]}]
+    return [{a: x["match_points"]["si"] if x["match_points"] else None for a, x in r["alliances"].items()}
+            for r in result["readings"]]
+
+
+class ScoringCases(unittest.TestCase):
+    """Each season's committed scoring cases (score-cases.json, written from the manual: a log and the match points
+    the manual's tables give it) score as written. The cases name the season's rows, so they live with it."""
+
+    def test_each_case_scores_as_the_manual_says(self):
+        """Catches a season or scorer that pays a log other than its manual does, such as a ceiling of one piece in
+        each copy of a target that a season leaves out (two pieces in one copy paid twice): every case's match points,
+        under every reading, equal what the case says. Control: a case whose expected points are changed is
+        reported."""
+        checked = []
+        for folder in season_folders():
+            if not (folder / "score-cases.json").is_file():
+                continue
+            season = read_snapshot(folder / "snapshot.json")
+            for case in json.loads((folder / "score-cases.json").read_text(encoding="utf-8"))["cases"]:
+                with self.subTest(season=folder.name, case=case["case"]):
+                    want = {a: float(n) for a, n in case["match_points"].items()}
+                    got = case_points(season, case)
+                    self.assertTrue(got)
+                    self.assertEqual(got, [want] * len(got))
+                    checked.append(case)
+        self.assertTrue(checked)
+        case, folder = checked[0], next(f for f in season_folders() if (f / "score-cases.json").is_file())
+        got = case_points(read_snapshot(folder / "snapshot.json"), case)
+        wrong = {a: float(n) + 1 for a, n in case["match_points"].items()}
+        self.assertNotEqual(got, [wrong] * len(got))  # control
 
 
 class SnapshotsStayTrue(unittest.TestCase):
