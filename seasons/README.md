@@ -33,9 +33,12 @@ citation.
 (where the manual is present), and that an installed copy answers a real season from its shipped snapshot.
 
 Citations: every answer row, size and limit in `answers.json` carries `manual`, a list of `{page, lines}` naming the
-converted manual's lines (`YEAR/manual/manual.md`) and the page its page markers give where the passage begins;
-`tests/game_model/test_citations.py` checks each is there and, where the manual is present, that the lines exist on
-that page.
+converted manual's lines (`YEAR/manual/manual.md`) and the page its page markers give where the passage begins. The
+clock's single values are cited in `clock.manual`, a map from each value's name (`alliances`, `robots_per_alliance`,
+`teams_per_alliance`, `match_end`) to such a list. A nested reference to another entry (a `part_of`, a target, a
+member, a penalty, a period, a phase in `in_phases`, a condition) carries no `manual`: it is cited where its own entry
+is. `tests/game_model/test_citations.py` checks each of these and, where the manual is present, that the lines exist
+on that page.
 
 ## Regenerate a snapshot
 

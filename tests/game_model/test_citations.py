@@ -1,7 +1,8 @@
 """The expected answers cite the manual: each answer row of a season's answers.json, each size and each limit says
-where the manual states it (`manual`: a list of {page, lines}), and where the converted manual is present, each cited
-line exists in it and lies on the cited page by its page markers. The comparison drops `manual`, so only this checks
-the citations themselves."""
+where the manual states it (`manual`: a list of {page, lines}), and so does each clock value (`clock.manual`, a map
+from the value's name to such a list); a nested reference to another entry carries no `manual` (it is cited where
+its own entry is). Where the converted manual is present, each cited line exists in it and lies on the cited page by
+its page markers. The comparison drops `manual`, so only this checks the citations themselves."""
 
 import json
 import re
@@ -12,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SEASONS = ROOT / "seasons"
 FAMILIES = ("season", "clock", "limits", "scoring", "supply", "field")
 PAGE_MARK = re.compile(r"<!-- page (\d+) -->")
+CLOCK_VALUES = ("alliances", "robots_per_alliance", "teams_per_alliance", "match_end")
+"""The clock's single values, cited in `clock.manual` (each the name of its value)."""
 
 
 def _entries(path: str, value: object):
@@ -98,12 +101,51 @@ def uncited(doc: dict) -> list[str]:
     return found
 
 
+def _cites(c: object) -> bool:
+    """A usable citation: {page, lines} with a page and numbered lines."""
+    return (isinstance(c, dict) and set(c) == {"page", "lines"} and page_numbers(c["page"]) is not None
+            and line_numbers(c["lines"]) is not None)
+
+
+def clock_uncited(doc: dict) -> list[str]:
+    """The clock values `clock.manual` does not cite with a non-empty list of usable citations."""
+    cites = doc.get("clock", {}).get("manual")
+    if not isinstance(cites, dict):
+        return ["clock.manual"]
+    return [f"clock.manual.{k}" for k in CLOCK_VALUES
+            if not isinstance(cites.get(k), list) or not cites[k] or not all(_cites(c) for c in cites[k])]
+
+
+def _holders(x: object, path: str):
+    """The path of every dict in the document that holds a `manual` key (`trace` skipped)."""
+    if isinstance(x, dict):
+        if "manual" in x:
+            yield path
+        for k, v in x.items():
+            if k not in ("trace", "manual"):
+                yield from _holders(v, f"{path}.{k}" if path else k)
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from _holders(v, f"{path}[{i}]")
+
+
+def stray_citations(doc: dict) -> list[str]:
+    """Paths of `manual` keys on anything but an answer row (`cited_rows`) or the clock's map: a nested reference
+    (part_of, targets, members, penalties, periods, in_phases, played_by, conditions) carries none."""
+    allowed = {path for path, _ in cited_rows(doc)} | {"clock"}
+    return [p for p in _holders(doc, "") if p not in allowed]
+
+
 def every_citation(x: object, path: str = ""):
-    """(path, citation) for every entry of every `manual` list in the document, at any depth."""
+    """(path, citation) for every entry of every `manual` list in the document, at any depth, and of each list in
+    the clock's `manual` map."""
     if isinstance(x, dict):
         for k, v in x.items():
             if k == "manual" and isinstance(v, list):
                 yield from ((path, c) for c in v)
+            elif k == "manual" and isinstance(v, dict):
+                for name, cites in v.items():
+                    yield from ((f"{path}.manual.{name}", c) for c in (cites if isinstance(cites, list) else ()))
             elif k != "trace":
                 yield from every_citation(v, f"{path}.{k}")
     elif isinstance(x, list):
@@ -189,6 +231,52 @@ class EveryAnswerCitesTheManual(unittest.TestCase):
         self.assertEqual(len(uncited(words)), 1)  # control
 
 
+class CitationsSitOnlyOnAnswers(unittest.TestCase):
+    def test_manual_only_on_answer_entries(self):
+        """Catches a citation copied onto a nested reference (a `part_of`, a target, a member, a penalty, a period,
+        a phase in `in_phases`, a condition): the reference is cited where its own entry is, so a copy there
+        cites a passage that does not state it (round 2's G1). Control: on an invented document, `manual` on a
+        part_of reference, a penalty and a period is reported exactly there, and `manual` on an entry, a size,
+        an envelope limit and the clock's map is not."""
+        for folder in season_folders():
+            with self.subTest(season=folder.name):
+                self.assertEqual(stray_citations(expected(folder)), [])
+        cited = [{"page": 2, "lines": "4"}]
+        ok = invented(field__things=[{"term": "bin", "manual": cited, "part_of": [{"term": "field"}],
+                                      "sizes": [{"measure": "WIDTH", "manual": cited}]}],
+                      limits__envelope=[{"what": "width", "limits": [{"measure": "WIDTH", "manual": cited}]}])
+        ok["clock"]["manual"] = {"alliances": cited}
+        self.assertEqual(stray_citations(ok), [])
+        bad = invented(field__things=[{"term": "bin", "manual": cited,
+                                       "part_of": [{"term": "field", "manual": cited}]}],
+                       limits__mass=[{"measure": "MASS", "manual": cited,
+                                      "penalties": [{"term": "FOUL", "manual": cited}],
+                                      "when": [{"kind": "PHASE", "manual": cited}]}])
+        self.assertEqual(stray_citations(bad), ["limits.mass[0].penalties[0]", "limits.mass[0].when[0]",
+                                                "field.things[0].part_of[0]"])  # control
+
+    def test_clock_values_are_cited(self):
+        """Catches a clock value (alliances, robots and teams per alliance, the match's end) with no citation, the
+        only answers no reviewer could check against the manual (round 2's G7): `clock.manual` maps each to a list
+        of {page, lines}. Control: an invented clock citing three of the four, and one citing a page in words,
+        are each reported; one citing all four is not."""
+        for folder in season_folders():
+            with self.subTest(season=folder.name):
+                self.assertEqual(clock_uncited(expected(folder)), [])
+        cite = [{"page": 2, "lines": "4"}]
+        full = invented()
+        full["clock"]["manual"] = {k: cite for k in CLOCK_VALUES}
+        self.assertEqual(clock_uncited(full), [])
+        short = invented()
+        short["clock"]["manual"] = {k: cite for k in CLOCK_VALUES[:3]}
+        self.assertEqual(clock_uncited(short), ["clock.manual.match_end"])  # control: one left out
+        words = invented()
+        words["clock"]["manual"] = {**{k: cite for k in CLOCK_VALUES},
+                                    "alliances": [{"page": 2, "lines": "the cover"}]}
+        self.assertEqual(len(clock_uncited(words)), 1)  # control: no numbered lines
+        self.assertEqual(clock_uncited(invented()), ["clock.manual"])  # control: no map at all
+
+
 class CitationsMatchTheManual(unittest.TestCase):
     def test_cited_lines_are_in_the_manual_on_the_cited_page(self):
         """Catches a citation to a line the manual does not have, or to the wrong page (a reviewer would read the
@@ -206,6 +294,9 @@ class CitationsMatchTheManual(unittest.TestCase):
         self.assertEqual(len(misplaced(past, INVENTED_MANUAL)), 1)  # control: past the end
         wrong = invented(supply__pieces=[{"term": "crate", "manual": [{"page": 1, "lines": [4]}]}])
         self.assertEqual(len(misplaced(wrong, INVENTED_MANUAL)), 1)  # control: wrong page
+        clock = invented()
+        clock["clock"]["manual"] = {"alliances": [{"page": 1, "lines": "4"}]}
+        self.assertEqual(len(misplaced(clock, INVENTED_MANUAL)), 1)  # control: the clock's map is read too
 
 
 if __name__ == "__main__":
