@@ -19,6 +19,17 @@ def example() -> Season:
     return _CACHE["s"]
 
 
+def season_file(season: Season, folder: str | Path) -> Path:
+    """A season file (.py) that gives these rows, for `snapshot`, which takes only a season file: it reads them from
+    a snapshot written beside it."""
+    from game_model.snapshots import snapshot_text
+    rows, source = Path(folder) / "rows.json", Path(folder) / "source.py"
+    rows.write_bytes(snapshot_text(season).encode("utf-8"))
+    source.write_text(f"from game_model.snapshots import read_snapshot\nROWS = list(read_snapshot({str(rows)!r}))\n",
+                      encoding="utf-8")
+    return source
+
+
 def without_gaps() -> Season:
     """The example season with its gap rows removed, so it scores."""
     return Season([r for r in example() if not isinstance(r, Gap)])

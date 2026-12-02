@@ -10,11 +10,10 @@ from pathlib import Path
 from game_model import *
 from game_model.needed import FIELD_NEEDS, NEEDS, answering, not_stated, plays
 from game_model.cli import Stop, run
-from game_model.snapshots import snapshot_text
 from game_model.typecheck import FieldError
 from game_model.validate import CHECKS, validate
 
-from .helpers import example, plus, swap
+from .helpers import example, plus, season_file, swap
 
 
 def problems(season, check):
@@ -26,10 +25,8 @@ def without(season, *ids):
 
 
 def snapshot(season, folder):
-    """Write the season's snapshot (refused unless the season is clean), through a snapshot file of its rows."""
-    source = Path(folder) / "source.json"
-    source.write_bytes(snapshot_text(season).encode("utf-8"))
-    return run(["snapshot", str(source), "--out", str(Path(folder) / "out.json")])
+    """Write the season's snapshot (refused unless the season is clean), through a season file of its rows."""
+    return run(["snapshot", str(season_file(season, folder)), "--out", str(Path(folder) / "out.json")])
 
 
 def need(role, measure=Blank.NOT_APPLICABLE, stage=Blank.NOT_APPLICABLE):

@@ -336,8 +336,14 @@ def cmd_answers(a) -> str:
 
 
 def cmd_snapshot(a) -> str:
-    """Write the season's snapshot, the kernel's season data: only from a season `check` passes, with every source
-    entered (and, with --manual, every numbered rule of the manual)."""
+    """Write the season's snapshot, the kernel's season data: only from a season file (a snapshot or an installed
+    season gives its rows in the order it builds them, so the same rows would write other bytes) that `check`
+    passes, with every source entered (and, with --manual, every numbered rule of the manual)."""
+    if a.file.startswith(INSTALLED) or Path(a.file).suffix == ".json":
+        given = f"--season {a.file[len(INSTALLED):]}" if a.file.startswith(INSTALLED) else a.file
+        raise Stop(f"snapshot refused: {given} is a snapshot, not a season file; one written from it lists the rows in "
+                   f"another order, so the same rows give other bytes: regenerate from season.py "
+                   f"(`python -m game_model snapshot SEASON.py --out PATH`)")
     season = load(a.file)
     problems = [str(p) for p in validate(season)]
     problems += [f"{s.key}: {s.status}" for s in unfinished(report(season, manual_text(a.manual)))]
@@ -400,7 +406,8 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("snapshot", help="write a season's snapshot, the kernel's season data (its rows as JSON with "
                                         "the model format), refused unless `check` passes; `load` and every "
                                         "command read it")
-    s.add_argument("file", help=FILE_HELP), s.add_argument("--out", required=True)
+    s.add_argument("file", help="the season file (.py) or `example`; a snapshot (.json) or --season is refused: "
+                                "regenerate from season.py"), s.add_argument("--out", required=True)
     s.add_argument("--manual", help="the converted manual: also refuse a numbered rule with no Source row")
     sub.add_parser("seasons", help="the seasons installed with the kernel, for --season NAME")
     s = sub.add_parser("cost", help="what breaking a rule costs")

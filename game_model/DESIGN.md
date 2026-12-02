@@ -152,7 +152,9 @@ types; 305 fields on rows and values; 25 checks.
   rebuild the season under each reading and report every result, marked DISPUTED (the requester's decision);
   with no typed reading they refuse. One source read two ways, or one that only adds a condition, is no Dispute.
 - **Season data belongs to the kernel**: each season's snapshot (`seasons/NAME/snapshot.json`, written by
-  `snapshot` only from a season `check` passes, with every source entered) is data that records the model format it
+  `snapshot` only from a season file `check` passes, with every source entered; a snapshot or `--season` given to
+  `snapshot` is refused with the remedy to regenerate from season.py, since a loaded snapshot lists its rows in
+  another order and the same rows would write other bytes) is data that records the model format it
   was written in; reading another format is refused, naming both formats, with the remedy to regenerate it from the
   season's source (its season.py); there is no migration. That is a check of the data
   (`snapshots.check_data_format`), not a gate on the library's own version. A change to the model regenerates the
@@ -184,7 +186,8 @@ never reads rows. Its form:
 - **Top:** `"format": "game_model answers"`, `"answers_version"` (the document's own version, apart from
   MODEL_VERSION), `"model_version"`, `"identity"` (`"year"`, the Game's year, and `"manuals"`, each MANUAL
   document's sha256: the season's own content, so two documents written from files are told apart; `"season"`, the
-  installed season's name, or null for a season file or snapshot file), and one object per family: `season`, `clock`, `limits`, `scoring`, `supply`, `field`.
+  installed season's name, or null for a season file or snapshot file), and one object per family: `season`,
+  `clock`, `limits`, `scoring`, `supply`, `field`.
 - **Selection:** by part role (`plays`), measure and stage through the needed-facts list (`needed.py`), and by
   row type and kind (a FIELD Thing, a PHASE, a MANUAL Document). No answers code names a row id.
 - **Values:** an amount is `{"q", "si", "num", "den", "base", "shown"}` (exact: si = num/den); a word its name; a

@@ -17,7 +17,7 @@ from game_model.catalog import MODEL_VERSION
 from game_model.cli import Stop, parser, run
 from game_model.snapshots import snapshot_text
 
-from .helpers import example
+from .helpers import example, season_file
 from .test_results_json import log_json
 from .helpers import main_match
 
@@ -103,10 +103,8 @@ class SnapshotsAreCheckedData(unittest.TestCase):
         written."""
         gone = Season([r for r in example() if not (isinstance(r, NotStated) and r.id == "notstated.perimeter")])
         with tempfile.TemporaryDirectory() as d:
-            source = Path(d) / "gone.json"
-            source.write_bytes(snapshot_text(gone).encode("utf-8"))
             with self.assertRaisesRegex(Stop, r"\[needed\]"):
-                run(["snapshot", str(source), "--out", str(Path(d) / "out.json")])
+                run(["snapshot", str(season_file(gone, d)), "--out", str(Path(d) / "out.json")])
             self.assertIn("wrote", run(["snapshot", "example", "--out", str(Path(d) / "ok.json")]))  # control
 
 
