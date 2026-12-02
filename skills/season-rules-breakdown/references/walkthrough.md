@@ -98,6 +98,19 @@ card, citing X113 for both. Both are charged when both are broken; `cost` names 
 One CostOnRules with rules=() and one OTHER_STATED tier (the official's choice). Never a tier copied onto
 every rule. Check: `cost FILE limit.x108 --holds N` with N the number `cost` prints for that tier.
 
+> **X118** (second sentence) At match setup a robot must still meet every build rule (X110, X114, X115): the
+> match is held until it does; if that is not a quick fix, the robot is disabled.
+
+A second CostOnRules, listing the rules it names **by each row's own rule**, its first numbered rule:
+`rule_rows(globals(), "X11")`, joined with the rows of the rule that states the cost when it has limits or
+requirements of its own (a piece count at match start). Not listed:
+- a row of another rule that cites a build rule only for its bound ("during play the robot must stay within the
+  height of X110"): it carries its own rule's cost and the any-rule cards;
+- a rule of a section the words do not name: "every build rule" is the build section's rules, so an inspection
+  rule (a weight checked at inspection) carries only the any-rule cards.
+
+Write the source sentence in a reading line beside the list, and check one row of each kind with `cost`.
+
 ## 7. A box inside a rule that is out of scope
 
 > **X130** (conduct; out of scope) Be courteous. *Box: examples of rude acts include throwing a crate at a
