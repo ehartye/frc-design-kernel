@@ -57,7 +57,8 @@ def named_in(a: Achievement, seen: frozenset = frozenset(), outer: Side | None =
         elif isinstance(c, Measured):
             mine = Side.OWN if Per.EACH_ALLIANCE in c.per else None
             out.append((c.subject, mine, False))
-            out.extend((p, mine if getattr(p, "belongs", None) is Belonging.EACH_ALLIANCE else None, False)
+            out.extend((p, outer, True) if element and p in a.test.involves else  # per the element itself
+                       (p, mine if getattr(p, "belongs", None) is Belonging.EACH_ALLIANCE else None, False)
                        for p in c.per if isinstance(p, (Thing, Zone)))
     found = []
     for row, side, done in out:
