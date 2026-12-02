@@ -569,8 +569,17 @@ S("st.5.4-1", "5.4", "The BARGE is a 29 ft. 2 in. (889 cm) wide, 3 ft. 8 in. (~1
   "IS", "thing.barge", "is", measure="WIDTH", number=num("350", "350", "in"), rows=ids(BARGE, *BARGE_DIMS[0:3]))
 S("st.5.4-2", "5.4", "The horizontal truss structure is 5 ft. 2 in. (~157 cm) above the carpet", "IS", "thing.barge-truss",
   "above the carpet", measure="BOTTOM_ABOVE", number=num("62", "62", "in"), rows=ids(TRUSS, BARGE_DIMS[3]))
+# READING (amended, B2): the three distances are also sizes of the CAGE, measured from mid field (a point of the FIELD
+# the manual names in lower case: no term), one per CAGE copy in the order printed: "The BARGE has three CAGE locations
+# on each side located 3 ft. 5½ in., 7 ft. ⅜ in., 10 ft. 7⅜ in. ... from mid field to the center of the CAGE." (5.4,
+# l.753, p. 25).
+MID_FIELD = thing("thing.mid-field", "mid field (the FIELD's center line across its width)", (S54,), ThingKind.FEATURE,
+                  Belonging.SHARED, Count(1), (FIELD,), term=Blank.NOT_STATED)
+CAGE_FROM_MID = tuple(dim(f"dim.cage-{n}-from-mid-field", f"CAGE {n} center from mid field", (S54,), CAGE,
+                          Measure.HORIZONTAL_DISTANCE, nominal=d, reference=MID_FIELD)
+                      for n, d in ((1, ft(3, Fraction(11, 2))), (2, ft(7, Fraction(3, 8))), (3, ft(10, Fraction(59, 8)))))
 S("st.5.4-3", "5.4", "The BARGE has three CAGE locations on each side located 3 ft. 5½ in., 7 ft. ⅜ in., 10 ft. 7⅜ in. (~105 cm, ~214 cm, ~324 cm) from mid field to the center of the CAGE.",
-  "IS", "thing.cage", "located", measure="DISTANCE", rows=ids(*CAGE_LOCS))
+  "IS", "thing.cage", "located", measure="DISTANCE", rows=ids(*CAGE_LOCS, MID_FIELD, *CAGE_FROM_MID))
 S("st.5.4-4", "5.4", "The BARGE includes 6 CAGES, a red and blue NET, and all structure supporting CAGES and NETS.", "IS",
   "thing.barge", "includes", measure="COUNT", number=num("3", "3", "items"), rows=ids(CAGE, NET))
 S("st.5.4-5", "5.4", "The BARGE has three segments of lights on each side of the truss which indicate progression toward and completion of the Coopertition Bonus and the final 20 seconds in the match.",
@@ -586,7 +595,10 @@ S("st.5.4.2-1", "5.4.2", "The NET is ¼ in. (~6 mm) knit polyester mesh, 4 ft. (
 S("st.5.4.2-2", "5.4.2", "It is suspended from the top of the BARGE such that its lowest point hangs 6 ft. 4 in. (~193 cm) above the FIELD carpet. There is a NET for the Blue ALLIANCE and for the Red ALLIANCE.",
   "IS", "thing.net", "lowest point", measure="BOTTOM_ABOVE", number=num("76", "76", "in"), rows=ids(NET_LOW, BARGE_DIMS[8]))
 
-PROCESSOR = thing("thing.processor", "PROCESSOR", (S55,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (FIELD,),
+# READING (amended, B2): part_of none. The FIELD is the "carpeted area bounded by inward facing surfaces of the ALLIANCE
+# WALLS, CORAL STATIONS, PROCESSORS and PROCESSOR openings, and guardrails" (5.1, l.635, p. 19), and "The PROCESSOR is
+# integrated into the guardrail" (5.5, l.813, p. 28): it bounds the FIELD and is not a portion of it.
+PROCESSOR = thing("thing.processor", "PROCESSOR", (S55,), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Count(1), (),
                   term="PROCESSOR")
 PROC_OPENING = thing("thing.processor-opening", "PROCESSOR opening", (S55,), ThingKind.FEATURE, Belonging.EACH_ALLIANCE,
                      Count(1), (PROCESSOR,), term=Blank.NOT_STATED)
@@ -2235,10 +2247,14 @@ S("st.g432-2", "G432", "A. a HUMAN PLAYER uses an ALGAE to disrupt an opponent R
 # CORAL passes through the CHUTE, then the opening. 6.3.4.1 "a CORAL not pre-loaded in a ROBOT is staged with CORAL
 # in the corresponding ALLIANCE AREA" and "remaining CORAL are split evenly behind each CORAL STATION": it leaves from
 # the own ALLIANCE AREA.
+# READING (amended, B2): the DRIVER's way is open in TELEOP only. DRIVERS are staged "in their ALLIANCE AREA and behind
+# the HUMAN STARTING LINE" (6.3.1 E, l.1178, p. 43), not in a CORAL STATION AREA, and G401 "In AUTO, each DRIVE TEAM
+# member must remain in their staged areas" (l.1888, p. 65); G402's exception is only "A HUMAN PLAYER feeding CORAL to
+# a ROBOT" (l.1898, p. 65).
 ROUTE_CORAL = tuple(Route(id=f"route.coral-through-coral-station-{k}", label=f"CORAL introduced through the CORAL STATION by a {who.label}",
                           sources=(R("G433"), S562, S6341), pieces=(CORAL,), from_place=own(ALLIANCE_AREA), to_place=FIELD,
-                          through=(own(CHUTE), own(CS_OPENING)), moved_by=who, during=PLAY, takes=NS)
-                    for k, who in (("human-player", HP), ("driver", DRIVER)))
+                          through=(own(CHUTE), own(CS_OPENING)), moved_by=who, during=during, takes=NS)
+                    for k, who, during in (("human-player", HP, PLAY), ("driver", DRIVER, (TELEOP,))))
 # READING (amended, WP4): G404 "In AUTO, a HUMAN PLAYER may not enter ALGAE onto the field" and G433-B "ALGAE may only
 # be entered onto the FIELD by a HUMAN PLAYER in their PROCESSOR AREA": this way is open in TELEOP only.
 ROUTE_ALGAE_PA = Route(id="route.algae-from-processor-area", label="ALGAE entered by a HUMAN PLAYER in its PROCESSOR AREA",

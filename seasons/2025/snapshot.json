@@ -7986,6 +7986,45 @@
   },
   {
    "type": "Thing",
+   "id": "thing.mid-field",
+   "label": "mid field (the FIELD's center line across its width)",
+   "sources": [
+    {
+     "ref": "src.5.4"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FEATURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
    "id": "thing.processor",
    "label": "PROCESSOR",
    "sources": [
@@ -8010,11 +8049,7 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [
-    {
-     "ref": "thing.field"
-    }
-   ],
+   "part_of": [],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -22231,9 +22266,6 @@
    },
    "during": [
     {
-     "ref": "period.auto"
-    },
-    {
      "ref": "period.teleop"
     }
    ],
@@ -24036,6 +24068,135 @@
    "reference": {
     "word": "Datum",
     "name": "FIELD_CARPET"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.cage-1-from-mid-field",
+   "label": "CAGE 1 center from mid field",
+   "sources": [
+    {
+     "ref": "src.5.4"
+    }
+   ],
+   "of": {
+    "ref": "thing.cage"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "HORIZONTAL_DISTANCE"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 1.0541,
+     "num": 10541,
+     "den": 10000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "ref": "thing.mid-field"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.cage-2-from-mid-field",
+   "label": "CAGE 2 center from mid field",
+   "sources": [
+    {
+     "ref": "src.5.4"
+    }
+   ],
+   "of": {
+    "ref": "thing.cage"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "HORIZONTAL_DISTANCE"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 2.143125,
+     "num": 3429,
+     "den": 1600,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "ref": "thing.mid-field"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.cage-3-from-mid-field",
+   "label": "CAGE 3 center from mid field",
+   "sources": [
+    {
+     "ref": "src.5.4"
+    }
+   ],
+   "of": {
+    "ref": "thing.cage"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "HORIZONTAL_DISTANCE"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 3.235325,
+     "num": 129413,
+     "den": 40000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "ref": "thing.mid-field"
    }
   },
   {
