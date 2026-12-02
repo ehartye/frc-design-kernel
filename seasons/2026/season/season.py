@@ -310,7 +310,8 @@ T_CARPET = thing("thing.carpet", "FIELD carpet", (SEC["5.2"],), FS, SH, 1, (T_FI
 # FIELD, so part_of is empty (G409: "anything outside the FIELD").
 T_GUARDRAIL = thing("thing.guardrail", "guardrail", (SEC["5.2"],), FS, SH, 2, term=Blank.NOT_STATED)
 D_GUARDRAIL_H = dim("dim.guardrail-height", "guardrail height", (SEC["5.2"],), T_GUARDRAIL, Measure.HEIGHT, nominal(L(20.0)))
-T_GATE = thing("thing.gate", "gate in the guardrail", (SEC["5.2"],), MS, SH, 4, (T_GUARDRAIL,), term=Blank.NOT_STATED)
+# READING (amended, WP4): "Gates are closed and shielded during the MATCH": a gate closed for the match is fixed.
+T_GATE = thing("thing.gate", "gate in the guardrail", (SEC["5.2"],), FS, SH, 4, (T_GUARDRAIL,), term=Blank.NOT_STATED)
 D_GATE_W = dim("dim.gate-width", "gate passthrough, when open", (SEC["5.2"],), T_GATE, Measure.WIDTH, nominal(L(38.0)))
 
 # ---- ALLIANCE WALL (5.9): 3 DRIVER STATIONS, an OUTPOST, a TOWER WALL
@@ -372,11 +373,13 @@ T_OUTPOST = thing("thing.outpost", "OUTPOST", (SEC["5.9.2"], GLO["OUTPOST"], SEC
 T_OUTPOST_FACE = thing("thing.outpost-field-wall", "FIELD-facing wall of the OUTPOST", (SEC["5.9.2"],), FT, EA, 1, (T_OUTPOST,),
                        term=Blank.NOT_STATED)
 T_CHUTE = thing("thing.chute", "CHUTE", (SEC["5.9.2"], GLO["CHUTE"]), FS, EA, 1, (T_OUTPOST,), term="CHUTE")
-T_CHUTE_OPENING = thing("thing.chute-opening", "OUTPOST upper opening", (SEC["5.9.2"],), FS, EA, 1, (T_CHUTE,),
+# READING (amended, WP4): "Each OUTPOST has a ... opening": the openings are FEATUREs of the OUTPOST (an opening the
+# manual measures across has no mass); the CHUTE only leads to the upper one.
+T_CHUTE_OPENING = thing("thing.chute-opening", "OUTPOST upper opening", (SEC["5.9.2"],), FT, EA, 1, (T_OUTPOST,),
                         term=Blank.NOT_STATED)
 T_CHUTE_DOOR = thing("thing.chute-door", "CHUTE DOOR", (SEC["5.9.2"], GLO["CHUTE DOOR"]), MS, EA, 1, (T_CHUTE,),
                      term="CHUTE DOOR")
-T_OUTPOST_LOW = thing("thing.outpost-bottom-opening", "opening at the base of the OUTPOST", (SEC["5.9.2"],), FS, EA, 1,
+T_OUTPOST_LOW = thing("thing.outpost-bottom-opening", "opening at the base of the OUTPOST", (SEC["5.9.2"],), FT, EA, 1,
                       (T_OUTPOST,), term=Blank.NOT_STATED)
 T_OUTPOST_PIPE = thing("thing.outpost-bottom-opening-divider", "vertical pipe dividing the base opening", (SEC["5.9.2"],),
                        FS, EA, 1, (T_OUTPOST_LOW,), term=Blank.NOT_STATED)
@@ -398,8 +401,8 @@ OUTPOST_DIMS = (
         Measure.BOTTOM_ABOVE, nominal(L(28.1)), Datum.FIELD_CARPET),
     dim("dim.chute-slope", "CHUTE slope", (SEC["5.9.2"], GLO["CHUTE"]), T_CHUTE, Measure.ANGLE, nominal(Angle(15))),
     dim("dim.chute-holds", "CHUTE holds approximately 25 FUEL", (SEC["5.9.2"],), T_CHUTE, Measure.HOLDS, approx(Count(25))),
-    dim("dim.chute-door-rotation", "CHUTE DOOR rotates approximately 90 degrees", (SEC["5.9.2"], GLO["CHUTE DOOR"]),
-        T_CHUTE_DOOR, Measure.ANGLE, approx(Angle(90))),
+    # READING (amended, WP4): "can be rotated approximately 90 degrees" is how far the door turns, not its angle from
+    # level (Measure.ANGLE); the model has no measure for a part's angular travel (finding on st.5.9.2-4).
     dim("dim.outpost-bottom-opening-width", "base opening", (SEC["5.9.2"],), T_OUTPOST_LOW, Measure.WIDTH, nominal(L(32.0))),
     dim("dim.outpost-bottom-opening-height", "base opening", (SEC["5.9.2"],), T_OUTPOST_LOW, Measure.HEIGHT, nominal(L(7.0))),
     dim("dim.outpost-bottom-opening-bottom", "bottom of the base opening off the ground", (SEC["5.9.2"],), T_OUTPOST_LOW,
@@ -419,10 +422,12 @@ OUTPOST_DIMS = (
 
 # ---- HUB (5.4)
 T_HUB = thing("thing.hub", "HUB", (SEC["5.4"], GLO["HUB"]), FS, EA, 1, (T_FIELD,), term="HUB")
-T_HUB_OPENING = thing("thing.hub-opening", "HUB top opening", (SEC["5.4"], SEC["6.5.1"]), FS, EA, 1, (T_HUB,),
+# READING (amended, WP4): the HUB's top opening is a FEATURE of the HUB (an opening measured across); its front edge is
+# where the opening meets the HUB, so it is part of both.
+T_HUB_OPENING = thing("thing.hub-opening", "HUB top opening", (SEC["5.4"], SEC["6.5.1"]), FT, EA, 1, (T_HUB,),
                       term=Blank.NOT_STATED)
 T_HUB_OPENING_FRONT = thing("thing.hub-opening-front-edge", "front edge of the HUB opening", (SEC["5.4"],), FT, EA, 1,
-                            (T_HUB_OPENING,), term=Blank.NOT_STATED)
+                            (T_HUB_OPENING, T_HUB), term=Blank.NOT_STATED)
 T_HUB_SENSORS = thing("thing.hub-sensor-array", "HUB sensor array", (SEC["6.5.1"],), FS, EA, 1, (T_HUB,),
                       term=Blank.NOT_STATED)
 T_HUB_EXIT = thing("thing.hub-exit", "HUB exit", (SEC["5.4"],), FS, EA, 4, (T_HUB,), term=Blank.NOT_STATED)
@@ -492,6 +497,10 @@ for _t, _h in ((T_RUNG_LOW, 27.0), (T_RUNG_MID, 45.0), (T_RUNG_HIGH, 63.0)):
     _c = thing(f"{_t.id}-center", f"center of the {_t.label}", (SEC["5.8"],), FT, EA, 1, (_t,), term=NS)
     RUNG_CENTERS[_t.id] = (_c, dim(f"dim.{_t.id[6:]}-center-height", f"center of the {_t.label} from the floor",
                                    (SEC["5.8"], GLO[_t.label]), _c, Measure.TOP_ABOVE, nominal(L(_h)), Datum.FIELD_CARPET))
+# READING (amended, WP4): "The edges of the TOWER BASE are approximately 0.2in ... to 0.3in ... tall": a size of the
+# base's edges, not of the whole base.
+T_TOWER_BASE_EDGE = thing("thing.tower-base-edge", "edges of the TOWER BASE", (SEC["5.8"],), FT, EA, NS, (T_TOWER_BASE,),
+                          term=Blank.NOT_STATED)
 TOWER_DIMS = (
     dim("dim.tower-width", "TOWER", (SEC["5.8"], GLO["TOWER"]), T_TOWER, Measure.WIDTH, nominal(L(49.25))),
     dim("dim.tower-depth", "TOWER", (SEC["5.8"], GLO["TOWER"]), T_TOWER, Measure.DEPTH, nominal(L(45.0))),
@@ -499,7 +508,7 @@ TOWER_DIMS = (
     dim("dim.tower-base-width", "TOWER BASE", (SEC["5.8"], GLO["TOWER BASE"]), T_TOWER_BASE, Measure.WIDTH, nominal(L(39.0))),
     dim("dim.tower-base-depth", "TOWER BASE", (SEC["5.8"], GLO["TOWER BASE"]), T_TOWER_BASE, Measure.DEPTH,
         nominal(L(45.18))),
-    dim("dim.tower-base-edge-height", "TOWER BASE edges", (SEC["5.8"],), T_TOWER_BASE, Measure.HEIGHT,
+    dim("dim.tower-base-edge-height", "TOWER BASE edges", (SEC["5.8"],), T_TOWER_BASE_EDGE, Measure.HEIGHT,
         Band(nominal=NS, least=L(0.2), most=L(0.3), exactness=Exactness.APPROXIMATE)),
     dim("dim.upright-height", "UPRIGHT", (SEC["5.8"], GLO["UPRIGHTS"]), T_UPRIGHT, Measure.HEIGHT, nominal(L(72.1))),
     dim("dim.upright-thickness", "UPRIGHT", (SEC["5.8"], GLO["UPRIGHTS"]), T_UPRIGHT, Measure.THICKNESS, nominal(L(1.5))),
@@ -535,8 +544,9 @@ T_CENTER_LINE = thing("thing.center-line", "CENTER LINE", (SEC["5.3"], GLO["CENT
                       term="CENTER LINE")
 T_ROBOT_LINE = thing("thing.robot-starting-line", "ROBOT STARTING LINE", (SEC["5.3"], GLO["ROBOT STARTING LINE"]), MK,
                      EA, 1, (Z_ALLIANCE_ZONE,), term="ROBOT STARTING LINE")
+# READING (amended, WP4): the HUMAN STARTING LINE only "spans" the ALLIANCE AREA; no zone is said to include it.
 T_HUMAN_LINE = thing("thing.human-starting-line", "HUMAN STARTING LINE", (SEC["5.3"], GLO["HUMAN STARTING LINE"]), MK,
-                     EA, 1, (Z_ALLIANCE_AREA,), term="HUMAN STARTING LINE")
+                     EA, 1, (), term="HUMAN STARTING LINE")
 T_HUMAN_LINE_EDGE = thing("thing.human-starting-line-near-edge", "near edge of the HUMAN STARTING LINE tape", (SEC["5.3"],),
                           FT, EA, 1, (T_HUMAN_LINE,), term=Blank.NOT_STATED)
 T_TAPE_LINES = thing("thing.field-tape-lines", "tape marking lines and zones", (SEC["5.3"],), GR, SH, NA,
@@ -731,9 +741,11 @@ SUP_NEUTRAL = Supply(id="supply.neutral-zone", label="remaining FUEL in the NEUT
                      share_of=(SUP_TOTAL,))
 # READING: the NEUTRAL ZONE count follows from how many FUEL the teams preload ("360 to 408, depending on how many are
 # preloaded"): TEAMS_CHOOSE, as the teams' preload decides it.
-T_NZ_BOX = thing("thing.neutral-zone-bounding-box", "NEUTRAL ZONE staging bounding box", (SEC["6.3.4.1"],), MS, SH, 1,
-                 (Z_NEUTRAL,), term=Blank.NOT_STATED)
-T_NZ_DIVIDER = thing("thing.neutral-zone-divider", "bounding box divider", (SEC["6.3.4.1"],), MS, SH, 1, (T_NZ_BOX,),
+# READING (amended, WP4): the bounding box and its divider are removed before the MATCH and nothing moves in play
+# (fixed); FUEL is only staged within the box, which is not said to be part of the NEUTRAL ZONE.
+T_NZ_BOX = thing("thing.neutral-zone-bounding-box", "NEUTRAL ZONE staging bounding box", (SEC["6.3.4.1"],), FS, SH, 1,
+                 (), term=Blank.NOT_STATED)
+T_NZ_DIVIDER = thing("thing.neutral-zone-divider", "bounding box divider", (SEC["6.3.4.1"],), FS, SH, 1, (T_NZ_BOX,),
                      term=Blank.NOT_STATED)
 NZ_DIMS = (
     dim("dim.neutral-zone-box-width", "bounding box", (SEC["6.3.4.1"],), T_NZ_BOX, Measure.WIDTH, approx(L(206.0))),
