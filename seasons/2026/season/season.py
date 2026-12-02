@@ -1685,6 +1685,11 @@ R106 = (limit("limit.r106", "Horizontal extension - one direction at a time", (S
 R104_HEIGHT = limit("limit.r104-height", "STARTING CONFIGURATION - max size (height)", (SRC["R104"],), T_ROBOT,
                     Measure.HEIGHT, most=L(30), conditions=(holds(ACH_START_CONFIG),), when=(MATCH_START,))
 R107 = limit("limit.r107", "ROBOT vertical extension limit", (SRC["R107"],), T_ROBOT, Measure.HEIGHT, most=L(30.0))
+# READING (amended, B3): the owner's ruling of 2026-12-02. R108 "ROBOT extensions may not interact with the carpet,
+# BUMPS, or TOWER BASE such that the BUMPERS are lifted out of the BUMPER ZONE (see R405)" (8.1, l.2546, p. 81) applies
+# in play (AUTO and TELEOP), not at INSPECTION: what it bounds is an interaction with the carpet, the BUMPS and the
+# TOWER BASE, which happens only while the ROBOT plays on the FIELD. It is a ROBOT rule all the same (its own rule is
+# R108), so it carries G303-B's cost and G211's cards.
 R108 = (limit("limit.r108-bottom", "ROBOT extension floor interaction (bottom)", (SRC["R108"],) + _BZ_SRC, T_BUMPER_PADDING,
               Measure.BOTTOM_ABOVE, most=L(2.5), reference=Datum.FLAT_FLOOR, when=PLAY, judged_by=OFF,
               conditions=(touches(T_EXTENSION, _FLOOR_ITEMS),)),
@@ -2812,34 +2817,20 @@ I103 = limit("limit.i103", "everything presented at inspection may not exceed 15
 # PASS 8. Costs one rule puts on many
 # ======================================================================================================
 # G303-B ("has passed initial, complete inspection, i.e. it's compliant with all ROBOT rules") and G303-H (its
-# STARTING CONFIGURATION per R102 and R104): at MATCH start every ROBOT rule (section 8 and I101, I103) is checked again
+# STARTING CONFIGURATION per R102 and R104): at MATCH start every ROBOT rule (section 8) is checked again
 # with G303's cost: held while a quick remedy is made, DISABLED otherwise; "If a ROBOT not compliant with part B or C
 # participates, its team receives a RED CARD" (the RED CARD for a robot that plays: at the AUTO and TELEOP times).
-def _robot_rule_rows():
-    seen, out = set(), []
-
-    def walk(x):
-        if isinstance(x, (Limit, Requirement)):
-            if x.id not in seen and any(s.key[0] in "RI" and s.key[1:].isdigit() for s in x.sources):
-                seen.add(x.id)
-                out.append(x)
-        elif isinstance(x, (tuple, list)):
-            for y in x:
-                walk(y)
-        elif isinstance(x, dict):
-            for y in x.values():
-                walk(y)
-    for _v in list(globals().values()):
-        walk(_v)
-    return tuple(r for r in out if not r.sources[0].key.startswith("G"))
-
-
 # READING (amended, B2): G303 B "has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules"
 # (7.3, l.1902, p. 63) reaches every ROBOT rule, whatever time it states: R108 "ROBOT extensions may not interact with
 # the carpet, BUMPS, or TOWER BASE such that the BUMPERS are lifted out of the BUMPER ZONE" (8.1, l.2546, p. 81) is
 # checked in play and is a ROBOT rule, so it carries the MATCH hold, DISABLED and RED CARD. A row whose own rule is a
 # game rule (first source a G rule pointing to an R rule for its bound: G409 E, G410, G413) is not a ROBOT rule.
-ROBOT_RULE_ROWS = _robot_rule_rows()
+# READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
+# rule, `rule_rows`) is an R rule of section 8, "ROBOT Construction Rules (R)" (l.2377, p. 75), takes this cost, and so
+# do G303's own rows (A, D, F, G, I), the rule that states it. Section 9, "Inspection & Eligibility (I)" (l.3798,
+# p. 115), is not ROBOT rules: I101 and I103 carry only G211's cards.
+ROBOT_RULE_ROWS = tuple(sorted({r.id: r for r in rule_rows(globals(), "R") + rule_rows(globals(), "G303")}.values(),
+                               key=lambda r: r.id))
 G303_ROBOT_RULES = CostOnRules(
     id="cost.g303-robot-rules", label="MATCH start: compliant with all ROBOT rules (G303-B, G303-H)", sources=(SRC["G303"],),
     rules=ROBOT_RULE_ROWS, consequences=(

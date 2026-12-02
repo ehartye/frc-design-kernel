@@ -70390,7 +70390,19 @@
    ],
    "rules": [
     {
+     "ref": "limit.g303-h"
+    },
+    {
+     "ref": "limit.r102"
+    },
+    {
      "ref": "limit.r103"
+    },
+    {
+     "ref": "limit.r104-height"
+    },
+    {
+     "ref": "limit.r104-perimeter"
     },
     {
      "ref": "limit.r105"
@@ -70888,7 +70900,28 @@
      "ref": "limit.r904-c"
     },
     {
+     "ref": "req.g303-a"
+    },
+    {
+     "ref": "req.g303-d"
+    },
+    {
+     "ref": "req.g303-e"
+    },
+    {
+     "ref": "req.g303-f-attached"
+    },
+    {
+     "ref": "req.g303-f-entangled"
+    },
+    {
+     "ref": "req.g303-f-suspended"
+    },
+    {
      "ref": "req.r101-fixed"
+    },
+    {
+     "ref": "req.r101-zone"
     },
     {
      "ref": "req.r202"
@@ -71225,6 +71258,9 @@
     },
     {
      "ref": "req.r903-port"
+    },
+    {
+     "ref": "req.r904-d"
     },
     {
      "ref": "req.r905"

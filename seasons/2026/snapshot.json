@@ -72921,7 +72921,10 @@
    ],
    "rules": [
     {
-     "ref": "req.r101"
+     "ref": "limit.g303-f"
+    },
+    {
+     "ref": "limit.g303-i"
     },
     {
      "ref": "limit.r102"
@@ -72933,6 +72936,9 @@
      "ref": "limit.r104"
     },
     {
+     "ref": "limit.r104-height"
+    },
+    {
      "ref": "limit.r105"
     },
     {
@@ -72940,9 +72946,6 @@
     },
     {
      "ref": "limit.r106-projection"
-    },
-    {
-     "ref": "limit.r104-height"
     },
     {
      "ref": "limit.r107"
@@ -72955,12 +72958,6 @@
     },
     {
      "ref": "limit.r201"
-    },
-    {
-     "ref": "req.r202"
-    },
-    {
-     "ref": "req.r203"
     },
     {
      "ref": "limit.r203-e"
@@ -72978,73 +72975,34 @@
      "ref": "limit.r203-k"
     },
     {
-     "ref": "req.r203-d"
-    },
-    {
      "ref": "limit.r203-m"
-    },
-    {
-     "ref": "req.r204"
-    },
-    {
-     "ref": "req.r205-field"
-    },
-    {
-     "ref": "req.r205-robots"
-    },
-    {
-     "ref": "req.r206"
     },
     {
      "ref": "limit.r301"
     },
     {
-     "ref": "req.r302"
-    },
-    {
-     "ref": "req.r303"
-    },
-    {
-     "ref": "req.r401"
-    },
-    {
-     "ref": "limit.r401-single-gap"
+     "ref": "limit.r401-arc"
     },
     {
      "ref": "limit.r401-corner-cover"
     },
     {
-     "ref": "limit.r401-arc"
-    },
-    {
-     "ref": "req.r402"
+     "ref": "limit.r401-single-gap"
     },
     {
      "ref": "limit.r402-a-depth"
     },
     {
-     "ref": "limit.r402-a-height"
+     "ref": "limit.r402-a-eva-density"
     },
     {
-     "ref": "req.r402-a-materials"
+     "ref": "limit.r402-a-height"
     },
     {
      "ref": "limit.r402-a-polyethylene-density"
     },
     {
-     "ref": "limit.r402-a-eva-density"
-    },
-    {
      "ref": "limit.r402-b-height"
-    },
-    {
-     "ref": "req.r402-b"
-    },
-    {
-     "ref": "req.r402-c"
-    },
-    {
-     "ref": "req.r402-d"
     },
     {
      "ref": "limit.r403"
@@ -73065,46 +73023,16 @@
      "ref": "limit.r406"
     },
     {
-     "ref": "req.r406"
-    },
-    {
-     "ref": "req.r407"
-    },
-    {
      "ref": "limit.r408"
-    },
-    {
-     "ref": "req.r409"
-    },
-    {
-     "ref": "limit.r409-moving"
     },
     {
      "ref": "limit.r409-electrical"
     },
     {
-     "ref": "req.r410"
-    },
-    {
-     "ref": "req.r411"
-    },
-    {
-     "ref": "req.r411-markings"
+     "ref": "limit.r409-moving"
     },
     {
      "ref": "limit.r411-c"
-    },
-    {
-     "ref": "limit.r412-count"
-    },
-    {
-     "ref": "limit.r412-spacing"
-    },
-    {
-     "ref": "req.r412-readable"
-    },
-    {
-     "ref": "req.r412-a"
     },
     {
      "ref": "limit.r412-a-height"
@@ -73113,37 +73041,34 @@
      "ref": "limit.r412-a-stroke"
     },
     {
-     "ref": "req.r412-b"
+     "ref": "limit.r412-count"
     },
     {
-     "ref": "req.r412-c"
+     "ref": "limit.r412-spacing"
     },
     {
-     "ref": "req.r412-d"
+     "ref": "limit.r501-brushed-12v"
     },
     {
-     "ref": "req.r501"
-    },
-    {
-     "ref": "limit.r501-fan-size"
-    },
-    {
-     "ref": "limit.r501-fan-power"
-    },
-    {
-     "ref": "limit.r501-servo-stall"
-    },
-    {
-     "ref": "limit.r501-servo-power"
-    },
-    {
-     "ref": "limit.r501-linear-servo-stall"
+     "ref": "limit.r501-brushed-breaker"
     },
     {
      "ref": "limit.r501-compressor-count"
     },
     {
-     "ref": "limit.r501-brushed-12v"
+     "ref": "limit.r501-fan-power"
+    },
+    {
+     "ref": "limit.r501-fan-size"
+    },
+    {
+     "ref": "limit.r501-linear-servo-stall"
+    },
+    {
+     "ref": "limit.r501-servo-power"
+    },
+    {
+     "ref": "limit.r501-servo-stall"
     },
     {
      "ref": "limit.r501-solenoid-12v"
@@ -73152,40 +73077,13 @@
      "ref": "limit.r501-solenoid-24v"
     },
     {
-     "ref": "limit.r501-brushed-breaker"
-    },
-    {
      "ref": "limit.r502"
     },
     {
-     "ref": "req.r503"
+     "ref": "limit.r505-channel"
     },
     {
-     "ref": "req.r504"
-    },
-    {
-     "ref": "req.r504-controlled"
-    },
-    {
-     "ref": "req.r504-talon-fx"
-    },
-    {
-     "ref": "req.r504-venom"
-    },
-    {
-     "ref": "req.r504-pdh-switched"
-    },
-    {
-     "ref": "req.r504-ad-bidirectional"
-    },
-    {
-     "ref": "req.r505-motor-controller"
-    },
-    {
-     "ref": "req.r505-relay"
-    },
-    {
-     "ref": "req.r505-pneumatics"
+     "ref": "limit.r505-compressor-output"
     },
     {
      "ref": "limit.r505-motor-controller-one"
@@ -73197,40 +73095,13 @@
      "ref": "limit.r505-relay-one"
     },
     {
-     "ref": "limit.r505-compressor-output"
-    },
-    {
-     "ref": "limit.r505-channel"
-    },
-    {
-     "ref": "req.r505-integrated-ctr-electronics-vex-robotics-falcon-500"
-    },
-    {
-     "ref": "req.r505-integrated-playing-with-fusion-venom"
-    },
-    {
-     "ref": "req.r505-integrated-west-coast-products-kraken-x44"
-    },
-    {
-     "ref": "req.r505-integrated-west-coast-products-kraken-x60"
-    },
-    {
-     "ref": "req.r506"
-    },
-    {
-     "ref": "req.r601"
-    },
-    {
-     "ref": "limit.r601-count"
-    },
-    {
      "ref": "limit.r601-a"
     },
     {
      "ref": "limit.r601-b"
     },
     {
-     "ref": "req.r601-c"
+     "ref": "limit.r601-count"
     },
     {
      "ref": "limit.r601-d-1"
@@ -73245,46 +73116,13 @@
      "ref": "limit.r601-e"
     },
     {
-     "ref": "req.r601-f"
+     "ref": "limit.r602-current"
     },
     {
      "ref": "limit.r602-energy"
     },
     {
-     "ref": "limit.r602-current"
-    },
-    {
      "ref": "limit.r602-voltage"
-    },
-    {
-     "ref": "req.r602-powers"
-    },
-    {
-     "ref": "req.r602-a"
-    },
-    {
-     "ref": "req.r602-b"
-    },
-    {
-     "ref": "req.r605"
-    },
-    {
-     "ref": "req.r606"
-    },
-    {
-     "ref": "req.r607"
-    },
-    {
-     "ref": "req.r608"
-    },
-    {
-     "ref": "limit.r609-wire"
-    },
-    {
-     "ref": "req.r609-copper"
-    },
-    {
-     "ref": "limit.r609-connector"
     },
     {
      "ref": "limit.r609-breaker"
@@ -73293,37 +73131,19 @@
      "ref": "limit.r609-breaker-rating"
     },
     {
+     "ref": "limit.r609-connector"
+    },
+    {
      "ref": "limit.r609-pd"
     },
     {
-     "ref": "req.r609-pd-models"
-    },
-    {
-     "ref": "req.r609-no-additional"
-    },
-    {
-     "ref": "req.r610"
-    },
-    {
-     "ref": "req.r610-main-input"
-    },
-    {
-     "ref": "req.r611"
+     "ref": "limit.r609-wire"
     },
     {
      "ref": "limit.r611-resistance"
     },
     {
-     "ref": "req.r612"
-    },
-    {
-     "ref": "req.r613"
-    },
-    {
      "ref": "limit.r614"
-    },
-    {
-     "ref": "req.r615"
     },
     {
      "ref": "limit.r615-breaker"
@@ -73332,22 +73152,13 @@
      "ref": "limit.r615-no-other-load"
     },
     {
-     "ref": "req.r616-a"
-    },
-    {
      "ref": "limit.r616-a-count"
-    },
-    {
-     "ref": "req.r616-b"
     },
     {
      "ref": "limit.r616-b-count"
     },
     {
      "ref": "limit.r616-b-only-load"
-    },
-    {
-     "ref": "req.r617"
     },
     {
      "ref": "limit.r617-breaker"
@@ -73359,16 +73170,13 @@
      "ref": "limit.r617-shared-breaker"
     },
     {
-     "ref": "limit.r617-shared-pcm"
-    },
-    {
      "ref": "limit.r617-shared-other"
     },
     {
-     "ref": "limit.r618"
+     "ref": "limit.r617-shared-pcm"
     },
     {
-     "ref": "req.r619"
+     "ref": "limit.r618"
     },
     {
      "ref": "limit.r619-a-d"
@@ -73377,70 +73185,16 @@
      "ref": "limit.r619-e-pdh"
     },
     {
-     "ref": "req.r619-e-pdp"
-    },
-    {
-     "ref": "req.r620"
-    },
-    {
-     "ref": "req.r620-a"
-    },
-    {
      "ref": "limit.r620-b"
     },
     {
      "ref": "limit.r620-c"
     },
     {
-     "ref": "limit.r620-c-single"
-    },
-    {
      "ref": "limit.r620-c-pcm"
     },
     {
-     "ref": "limit.r621-one-protection"
-    },
-    {
-     "ref": "limit.r621-motor-controller-breaker"
-    },
-    {
-     "ref": "limit.r621-motor-controller-quantity"
-    },
-    {
-     "ref": "limit.r621-custom-circuit-breaker"
-    },
-    {
-     "ref": "limit.r621-automation-direct-relay-40a-6m40-breaker"
-    },
-    {
-     "ref": "limit.r621-automation-direct-relay-40a-6m40-quantity"
-    },
-    {
-     "ref": "limit.r621-fans-permitted-per-r501-and-not-already--breaker"
-    },
-    {
-     "ref": "limit.r621-spike-relay-module-breaker"
-    },
-    {
-     "ref": "limit.r621-spike-relay-module-quantity"
-    },
-    {
-     "ref": "limit.r621-automation-direct-relay-25a-6m25-breaker"
-    },
-    {
-     "ref": "limit.r621-automation-direct-relay-25a-6m25-quantity"
-    },
-    {
-     "ref": "limit.r621-pcm-ph-with-compressor-breaker"
-    },
-    {
-     "ref": "limit.r621-pcm-ph-with-compressor-quantity"
-    },
-    {
-     "ref": "limit.r621-servo-power-module-servo-hub-breaker"
-    },
-    {
-     "ref": "limit.r621-servo-power-module-servo-hub-quantity"
+     "ref": "limit.r620-c-single"
     },
     {
      "ref": "limit.r621-additional-vrm-non-radio-additional-pcm--breaker"
@@ -73455,22 +73209,82 @@
      "ref": "limit.r621-automation-direct-relay-12a-6m12-quantity"
     },
     {
-     "ref": "req.r622"
+     "ref": "limit.r621-automation-direct-relay-25a-6m25-breaker"
     },
     {
-     "ref": "limit.r622-31-40a-breaker-protected-circuit"
+     "ref": "limit.r621-automation-direct-relay-25a-6m25-quantity"
     },
     {
-     "ref": "limit.r622-21-30a-breaker-protected-circuit"
+     "ref": "limit.r621-automation-direct-relay-40a-6m40-breaker"
     },
     {
-     "ref": "limit.r622-6-20a-breaker-protected-circuit"
+     "ref": "limit.r621-automation-direct-relay-40a-6m40-quantity"
+    },
+    {
+     "ref": "limit.r621-custom-circuit-breaker"
+    },
+    {
+     "ref": "limit.r621-fans-permitted-per-r501-and-not-already--breaker"
+    },
+    {
+     "ref": "limit.r621-motor-controller-breaker"
+    },
+    {
+     "ref": "limit.r621-motor-controller-quantity"
+    },
+    {
+     "ref": "limit.r621-one-protection"
+    },
+    {
+     "ref": "limit.r621-pcm-ph-with-compressor-breaker"
+    },
+    {
+     "ref": "limit.r621-pcm-ph-with-compressor-quantity"
+    },
+    {
+     "ref": "limit.r621-servo-power-module-servo-hub-breaker"
+    },
+    {
+     "ref": "limit.r621-servo-power-module-servo-hub-quantity"
+    },
+    {
+     "ref": "limit.r621-spike-relay-module-breaker"
+    },
+    {
+     "ref": "limit.r621-spike-relay-module-quantity"
+    },
+    {
+     "ref": "limit.r622-10a-fuse-protected-circuit"
     },
     {
      "ref": "limit.r622-11-20a-fuse-protected-circuit"
     },
     {
+     "ref": "limit.r622-1a-fuse-protected-circuit"
+    },
+    {
+     "ref": "limit.r622-21-30a-breaker-protected-circuit"
+    },
+    {
+     "ref": "limit.r622-2a-fuse-protected-circuit"
+    },
+    {
+     "ref": "limit.r622-31-40a-breaker-protected-circuit"
+    },
+    {
+     "ref": "limit.r622-5a-breaker-protected-circuit"
+    },
+    {
+     "ref": "limit.r622-6-20a-breaker-protected-circuit"
+    },
+    {
      "ref": "limit.r622-between-the-pdp-dedicated-terminals-and-"
+    },
+    {
+     "ref": "limit.r622-cat-single-pair"
+    },
+    {
+     "ref": "limit.r622-cat-two-pairs"
     },
     {
      "ref": "limit.r622-compressor-outputs-from-the-pcm-ph"
@@ -73479,58 +73293,22 @@
      "ref": "limit.r622-motor-power-adapter-board-protected-circ"
     },
     {
-     "ref": "limit.r622-5a-breaker-protected-circuit"
-    },
-    {
-     "ref": "limit.r622-10a-fuse-protected-circuit"
-    },
-    {
-     "ref": "limit.r622-vrm-2a-circuits"
-    },
-    {
-     "ref": "limit.r622-2a-fuse-protected-circuit"
-    },
-    {
-     "ref": "limit.r622-vh-109-passthrough-per-r626"
-    },
-    {
      "ref": "limit.r622-roborio-pwm-port-outputs"
-    },
-    {
-     "ref": "limit.r622-1a-fuse-protected-circuit"
     },
     {
      "ref": "limit.r622-signal-level-circuits-i-e-circuits-which"
     },
     {
-     "ref": "limit.r622-cat-two-pairs"
+     "ref": "limit.r622-vh-109-passthrough-per-r626"
     },
     {
-     "ref": "limit.r622-cat-single-pair"
-    },
-    {
-     "ref": "req.r623"
-    },
-    {
-     "ref": "req.r624-a"
-    },
-    {
-     "ref": "req.r624-b"
-    },
-    {
-     "ref": "req.r625"
+     "ref": "limit.r622-vrm-2a-circuits"
     },
     {
      "ref": "limit.r625-filter"
     },
     {
-     "ref": "req.r626-a"
-    },
-    {
      "ref": "limit.r626-a"
-    },
-    {
-     "ref": "req.r626-b"
     },
     {
      "ref": "limit.r626-c"
@@ -73539,34 +73317,13 @@
      "ref": "limit.r626-c-present"
     },
     {
-     "ref": "req.r701"
-    },
-    {
      "ref": "limit.r701-count"
     },
     {
      "ref": "limit.r701-image"
     },
     {
-     "ref": "req.r702"
-    },
-    {
      "ref": "limit.r702-count"
-    },
-    {
-     "ref": "req.r702-china"
-    },
-    {
-     "ref": "req.r702-key"
-    },
-    {
-     "ref": "req.r703-a"
-    },
-    {
-     "ref": "req.r703-b"
-    },
-    {
-     "ref": "req.r703-c"
     },
     {
      "ref": "limit.r704-a"
@@ -73578,64 +73335,10 @@
      "ref": "limit.r704-ports"
     },
     {
-     "ref": "req.r705"
-    },
-    {
-     "ref": "req.r706"
-    },
-    {
-     "ref": "req.r707"
-    },
-    {
-     "ref": "req.r708"
-    },
-    {
-     "ref": "req.r709"
-    },
-    {
      "ref": "limit.r709-count"
     },
     {
-     "ref": "req.r709-a"
-    },
-    {
-     "ref": "req.r709-b"
-    },
-    {
-     "ref": "req.r709-c"
-    },
-    {
-     "ref": "req.r710"
-    },
-    {
-     "ref": "req.r711"
-    },
-    {
-     "ref": "req.r712"
-    },
-    {
-     "ref": "req.r713"
-    },
-    {
      "ref": "limit.r713-c"
-    },
-    {
-     "ref": "req.r714"
-    },
-    {
-     "ref": "req.r714-not-both"
-    },
-    {
-     "ref": "req.r715"
-    },
-    {
-     "ref": "req.r716"
-    },
-    {
-     "ref": "req.r801"
-    },
-    {
-     "ref": "req.r802-cots"
     },
     {
      "ref": "limit.r802-a"
@@ -73644,7 +73347,7 @@
      "ref": "limit.r802-b"
     },
     {
-     "ref": "req.r803"
+     "ref": "limit.r804-b-flow"
     },
     {
      "ref": "limit.r804-c"
@@ -73654,15 +73357,6 @@
     },
     {
      "ref": "limit.r804-h"
-    },
-    {
-     "ref": "limit.r804-b-flow"
-    },
-    {
-     "ref": "req.r804-a"
-    },
-    {
-     "ref": "req.r804-f"
     },
     {
      "ref": "limit.r805-a"
@@ -73689,61 +73383,19 @@
      "ref": "limit.r806-flow"
     },
     {
-     "ref": "req.r806"
-    },
-    {
      "ref": "limit.r807"
-    },
-    {
-     "ref": "req.r807-off-board"
     },
     {
      "ref": "limit.r808"
     },
     {
-     "ref": "req.r809"
-    },
-    {
-     "ref": "req.r810"
-    },
-    {
      "ref": "limit.r811"
-    },
-    {
-     "ref": "req.r811"
-    },
-    {
-     "ref": "req.r812"
-    },
-    {
-     "ref": "req.r812-wiring"
-    },
-    {
-     "ref": "req.r812-roborio-program"
     },
     {
      "ref": "limit.r812-ph-firmware"
     },
     {
-     "ref": "req.r812-rev-ph-only"
-    },
-    {
-     "ref": "req.r813"
-    },
-    {
-     "ref": "req.r814"
-    },
-    {
-     "ref": "req.r901"
-    },
-    {
      "ref": "limit.r901"
-    },
-    {
-     "ref": "req.r902"
-    },
-    {
-     "ref": "req.r903"
     },
     {
      "ref": "limit.r904-a"
@@ -73755,6 +73407,378 @@
      "ref": "limit.r904-c"
     },
     {
+     "ref": "limit.r907"
+    },
+    {
+     "ref": "req.g303-a"
+    },
+    {
+     "ref": "req.g303-d"
+    },
+    {
+     "ref": "req.g303-g-attached"
+    },
+    {
+     "ref": "req.g303-g-entangled"
+    },
+    {
+     "ref": "req.g303-g-suspended"
+    },
+    {
+     "ref": "req.r101"
+    },
+    {
+     "ref": "req.r202"
+    },
+    {
+     "ref": "req.r203"
+    },
+    {
+     "ref": "req.r203-d"
+    },
+    {
+     "ref": "req.r204"
+    },
+    {
+     "ref": "req.r205-field"
+    },
+    {
+     "ref": "req.r205-robots"
+    },
+    {
+     "ref": "req.r206"
+    },
+    {
+     "ref": "req.r302"
+    },
+    {
+     "ref": "req.r303"
+    },
+    {
+     "ref": "req.r401"
+    },
+    {
+     "ref": "req.r402"
+    },
+    {
+     "ref": "req.r402-a-materials"
+    },
+    {
+     "ref": "req.r402-b"
+    },
+    {
+     "ref": "req.r402-c"
+    },
+    {
+     "ref": "req.r402-d"
+    },
+    {
+     "ref": "req.r406"
+    },
+    {
+     "ref": "req.r407"
+    },
+    {
+     "ref": "req.r409"
+    },
+    {
+     "ref": "req.r410"
+    },
+    {
+     "ref": "req.r411"
+    },
+    {
+     "ref": "req.r411-markings"
+    },
+    {
+     "ref": "req.r412-a"
+    },
+    {
+     "ref": "req.r412-b"
+    },
+    {
+     "ref": "req.r412-c"
+    },
+    {
+     "ref": "req.r412-d"
+    },
+    {
+     "ref": "req.r412-readable"
+    },
+    {
+     "ref": "req.r501"
+    },
+    {
+     "ref": "req.r503"
+    },
+    {
+     "ref": "req.r504"
+    },
+    {
+     "ref": "req.r504-ad-bidirectional"
+    },
+    {
+     "ref": "req.r504-controlled"
+    },
+    {
+     "ref": "req.r504-pdh-switched"
+    },
+    {
+     "ref": "req.r504-talon-fx"
+    },
+    {
+     "ref": "req.r504-venom"
+    },
+    {
+     "ref": "req.r505-integrated-ctr-electronics-vex-robotics-falcon-500"
+    },
+    {
+     "ref": "req.r505-integrated-playing-with-fusion-venom"
+    },
+    {
+     "ref": "req.r505-integrated-west-coast-products-kraken-x44"
+    },
+    {
+     "ref": "req.r505-integrated-west-coast-products-kraken-x60"
+    },
+    {
+     "ref": "req.r505-motor-controller"
+    },
+    {
+     "ref": "req.r505-pneumatics"
+    },
+    {
+     "ref": "req.r505-relay"
+    },
+    {
+     "ref": "req.r506"
+    },
+    {
+     "ref": "req.r601"
+    },
+    {
+     "ref": "req.r601-c"
+    },
+    {
+     "ref": "req.r601-f"
+    },
+    {
+     "ref": "req.r602-a"
+    },
+    {
+     "ref": "req.r602-b"
+    },
+    {
+     "ref": "req.r602-powers"
+    },
+    {
+     "ref": "req.r605"
+    },
+    {
+     "ref": "req.r606"
+    },
+    {
+     "ref": "req.r607"
+    },
+    {
+     "ref": "req.r608"
+    },
+    {
+     "ref": "req.r609-copper"
+    },
+    {
+     "ref": "req.r609-no-additional"
+    },
+    {
+     "ref": "req.r609-pd-models"
+    },
+    {
+     "ref": "req.r610"
+    },
+    {
+     "ref": "req.r610-main-input"
+    },
+    {
+     "ref": "req.r611"
+    },
+    {
+     "ref": "req.r612"
+    },
+    {
+     "ref": "req.r613"
+    },
+    {
+     "ref": "req.r615"
+    },
+    {
+     "ref": "req.r616-a"
+    },
+    {
+     "ref": "req.r616-b"
+    },
+    {
+     "ref": "req.r617"
+    },
+    {
+     "ref": "req.r619"
+    },
+    {
+     "ref": "req.r619-e-pdp"
+    },
+    {
+     "ref": "req.r620"
+    },
+    {
+     "ref": "req.r620-a"
+    },
+    {
+     "ref": "req.r622"
+    },
+    {
+     "ref": "req.r623"
+    },
+    {
+     "ref": "req.r624-a"
+    },
+    {
+     "ref": "req.r624-b"
+    },
+    {
+     "ref": "req.r625"
+    },
+    {
+     "ref": "req.r626-a"
+    },
+    {
+     "ref": "req.r626-b"
+    },
+    {
+     "ref": "req.r701"
+    },
+    {
+     "ref": "req.r702"
+    },
+    {
+     "ref": "req.r702-china"
+    },
+    {
+     "ref": "req.r702-key"
+    },
+    {
+     "ref": "req.r703-a"
+    },
+    {
+     "ref": "req.r703-b"
+    },
+    {
+     "ref": "req.r703-c"
+    },
+    {
+     "ref": "req.r705"
+    },
+    {
+     "ref": "req.r706"
+    },
+    {
+     "ref": "req.r707"
+    },
+    {
+     "ref": "req.r708"
+    },
+    {
+     "ref": "req.r709"
+    },
+    {
+     "ref": "req.r709-a"
+    },
+    {
+     "ref": "req.r709-b"
+    },
+    {
+     "ref": "req.r709-c"
+    },
+    {
+     "ref": "req.r710"
+    },
+    {
+     "ref": "req.r711"
+    },
+    {
+     "ref": "req.r712"
+    },
+    {
+     "ref": "req.r713"
+    },
+    {
+     "ref": "req.r714"
+    },
+    {
+     "ref": "req.r714-not-both"
+    },
+    {
+     "ref": "req.r715"
+    },
+    {
+     "ref": "req.r716"
+    },
+    {
+     "ref": "req.r801"
+    },
+    {
+     "ref": "req.r802-cots"
+    },
+    {
+     "ref": "req.r803"
+    },
+    {
+     "ref": "req.r804-a"
+    },
+    {
+     "ref": "req.r804-f"
+    },
+    {
+     "ref": "req.r806"
+    },
+    {
+     "ref": "req.r807-off-board"
+    },
+    {
+     "ref": "req.r809"
+    },
+    {
+     "ref": "req.r810"
+    },
+    {
+     "ref": "req.r811"
+    },
+    {
+     "ref": "req.r812"
+    },
+    {
+     "ref": "req.r812-rev-ph-only"
+    },
+    {
+     "ref": "req.r812-roborio-program"
+    },
+    {
+     "ref": "req.r812-wiring"
+    },
+    {
+     "ref": "req.r813"
+    },
+    {
+     "ref": "req.r814"
+    },
+    {
+     "ref": "req.r901"
+    },
+    {
+     "ref": "req.r902"
+    },
+    {
+     "ref": "req.r903"
+    },
+    {
      "ref": "req.r904-d"
     },
     {
@@ -73762,15 +73786,6 @@
     },
     {
      "ref": "req.r906"
-    },
-    {
-     "ref": "limit.r907"
-    },
-    {
-     "ref": "req.i101"
-    },
-    {
-     "ref": "limit.i103"
     }
    ],
    "consequences": [

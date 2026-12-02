@@ -5291,28 +5291,19 @@ S("st.i103-2", "I103", rq("I103", "The OPERATOR CONSOLE and exceptions listed in
 # since section 9 is titled ROBOT CONSTRUCTION RULES and numbers them all R.
 
 
-def _rows_in(value, out):
-    if isinstance(value, (Limit, Requirement)):
-        out[value.id] = value
-    elif isinstance(value, (list, tuple)):
-        for v in value:
-            _rows_in(v, out)
-    elif isinstance(value, dict):
-        for v in value.values():
-            _rows_in(v, out)
-
-
-_found = {}
-for _v in list(globals().values()):
-    _rows_in(_v, _found)
-ROBOT_RULE_ROWS = tuple(sorted((r for r in _found.values()
-                                if any(len(s.key) == 4 and s.key[0] == "R" and s.key[1:].isdigit() for s in r.sources)
-                                and not r.sources[0].key.startswith("G")),
+ROBOT_RULE_ROWS = tuple(sorted({r.id: r for r in rule_rows(globals(), "R") + rule_rows(globals(), "H309")}.values(),
                                key=lambda r: r.id))
 # READING (amended, B2): a row whose own rule is a game rule (its first source is a G rule pointing to the ROBOT rule
 # for its band: G103 "BUMPERS must be in the BUMPER ZONE (see R402) during the MATCH", 7, l.1448, p. 52) is not a
 # ROBOT rule; H309 A's "all ROBOT rules" (l.2196, p. 71) are section 9's, so G103's Limits carry FOUL/DISABLED and
 # H201's cards only.
+# READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. H309 "When placed on the FIELD for a MATCH,
+# each ROBOT must be: A. in compliance with all ROBOT rules, i.e. has passed inspection" (l.2194-2196, p. 71), with
+# "Violation: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If it is not a quick
+# remedy, the offending ROBOT will be DISABLED" (l.2210, p. 71). "ROBOT rules" are section 9's, "9 ROBOT CONSTRUCTION
+# RULES" (l.2314, p. 74): each row whose own rule (its first numbered rule, `rule_rows`) is an R rule takes this cost,
+# and so do H309's own rows (B, D to G), the rule that states it. Section 10's "INSPECTION & ELIGIBILITY RULES"
+# (l.3676, p. 112: I103) are not ROBOT rules and carry only H201's cards.
 H309_COST = CostOnRules(id="cost.h309", label="ROBOT rules at MATCH setup: MATCH held; DISABLED if not a quick remedy",
                         sources=(H["H309"],), rules=ROBOT_RULE_ROWS, consequences=H309_TIERS)
 S("st.h309-a-1", "H309", _h309_lead + " ... " + rq("H309", "A. in compliance with all ROBOT rules", "Inspection & Eligibility Rules),"),

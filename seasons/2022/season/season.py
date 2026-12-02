@@ -6194,20 +6194,23 @@ add_object("st.r902-1", "thing.operator-console")
 # =====================================================================================================================
 # Pass 8. Costs on many rules; cross-references
 # =====================================================================================================================
-ROBOT_RULE_KEYS = {k for k in QUOTES if k[0] == "R" and k not in OUT_EVENT_RULES} | {"I101", "I103"}
-ROBOT_RULES = tuple(sorted({x.id: x for v in list(globals().values())
-                            for x in (v if isinstance(v, (list, tuple)) else [v])
-                            if isinstance(x, (Limit, Requirement))
-                            and any(getattr(src_, "key", "") in ROBOT_RULE_KEYS for src_ in x.sources)
-                            and not getattr(x.sources[0], "key", "").startswith("G")}.values(),
+ROBOT_RULES = tuple(sorted({x.id: x for x in rule_rows(globals(), "R") + rule_rows(globals(), "H309")}.values(),
                            key=lambda r: r.id))
+# READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. H309 "When placed on the FIELD for a MATCH,
+# each ROBOT must be: A. in compliance with all ROBOT rules, i.e. has passed inspection" (l.1917-1919, p. 64), with
+# "Violation: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If it is not a quick
+# remedy, the offending ROBOT will be DISABLED" (l.1929, p. 64). "ROBOT rules" are section 9's, "9 ROBOT CONSTRUCTION
+# RULES" (l.2039, p. 67): each row whose own rule (its first numbered rule, `rule_rows`) is an R rule takes this cost,
+# and so do H309's own rows (B, D, E), the rule that states it. Section 10's "INSPECTION & ELIGIBILITY RULES" (l.3369,
+# p. 105: I101, I103) are not ROBOT rules and carry only H201's cards; a row of another game rule citing an R rule for
+# its bound (G103) carries its own tiers and H201's cards.
 COST_H309 = CostOnRules(id="cost.h309-robot-rules", label="When placed on the FIELD, in compliance with all ROBOT rules",
                         sources=(H309,), rules=ROBOT_RULES,
                         consequences=(tier(give(HELD), at=(Stage.MATCH_START,)),
                                       tier(give(DISABLED), if_any=(Trigger.NOT_QUICK_FIX,), at=(Stage.MATCH_START,))))
 # READING: H309 A ("in compliance with all ROBOT rules, i.e. has passed inspection") and C ("confined to its STARTING
-# CONFIGURATION (reference R102 and R104)", which are robot rules too): one CostOnRules on every robot rule (R and the
-# in-scope I rules), built from the ledger's list (`patterns any rule`); a quick fix holds the MATCH, else DISABLED.
+# CONFIGURATION (reference R102 and R104)", which are robot rules too): one CostOnRules on every robot rule (R),
+# built from the ledger's list (`patterns any rule`); a quick fix holds the MATCH, else DISABLED.
 # READING (amended, B2): a row whose own rule is a game rule (its first source is a G rule, which points to the ROBOT
 # rule for its band, e.g. G103 "BUMPERS must be in the BUMPER ZONE (see R402) during the MATCH", 7, l.1314, p. 49) is
 # not a ROBOT rule: H309 A's "all ROBOT rules" (l.1919, p. 64) are section 9's, so the G103 in-MATCH Limits carry

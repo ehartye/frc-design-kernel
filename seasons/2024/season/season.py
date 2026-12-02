@@ -4037,37 +4037,18 @@ SF("st.6.5.2-6", "6.5.2", "LEAVE and STAGE points are evaluated and scored by hu
 # (7.3, l.1759, p. 63), "Violation: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If
 # it is not a quick remedy, DISABLED ... If a ROBOT not compliant with part B participates, its ALLIANCE receives a RED
 # CARD." (l.1781, p. 63): one CostOnRules over the ROBOT rules, section 8 "ROBOT Construction Rules" (l.2208, p. 75):
-# every Limit and Requirement citing an R rule, less a row whose own rule is a game rule (first source a G rule) and
-# the starting-configuration rows, which carry G303's own cost. R103, R407 and R601 (no violation of their own) so
+# every Limit and Requirement citing an R rule, less a row whose own rule is a game rule (first source a G rule).
+# R103, R407 and R601 (no violation of their own) so
 # carry the MATCH hold, DISABLED and the RED CARD, beside G212's cards. Inspection rules (I) are not ROBOT rules.
-def _is_robot_rule(s):
-    k = getattr(s, "key", "")
-    return len(k) == 4 and k[0] == "R" and k[1:].isdigit()
-
-
-def _robot_rule_rows():
-    seen, out = set(), []
-
-    def walk(x):
-        if isinstance(x, (Limit, Requirement)):
-            own = getattr(x.sources[0], "key", "")
-            if x.id not in seen and any(_is_robot_rule(s) for s in x.sources) and not own.startswith("G") \
-                    and Stage.MATCH_START not in x.when:
-                seen.add(x.id)
-                out.append(x)
-        elif isinstance(x, (tuple, list)):
-            for y in x:
-                walk(y)
-        elif isinstance(x, dict):
-            for y in x.values():
-                walk(y)
-    for _v in list(globals().values()):
-        walk(_v)
-    return tuple(sorted(out, key=lambda r: r.id))
-
-
+# READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
+# rule, `rule_rows`) is an R rule of section 8 takes this cost, the starting-configuration rows (R102, R104) too, and so
+# do G303's own rows (A, D, F, H), the rule that states it. Section 9 "Inspection & Eligibility" (l.3601, p. 113) is not
+# ROBOT rules: an I rule carries only G212's cards. A row of another game rule citing an R rule for its bound carries
+# its own tiers and G212's cards.
+ROBOT_RULE_ROWS = tuple(sorted({r.id: r for r in rule_rows(globals(), "R") + rule_rows(globals(), "G303")}.values(),
+                               key=lambda r: r.id))
 COST_G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(G303,),
-                          rules=_robot_rule_rows(), consequences=(*G303_COST, tier(
+                          rules=ROBOT_RULE_ROWS, consequences=(*G303_COST, tier(
                               give(PEN_RED, whom=Whom.VIOLATING_ALLIANCE), at=(Stage.WHOLE_MATCH,), combine=Combine.ADD)))
 
 # ============================================================================ Pass 10: background paragraphs

@@ -4667,26 +4667,13 @@ S("st.i103-4", "I103", "The OPERATOR CONSOLE and exceptions listed in R103 are n
 # downstream of the primary relieving regulator": its place is typed by part_of the high-pressure side.
 
 # ================================================================ Pass 8: costs one rule puts on many
-def _rows_in(value, out):
-    if isinstance(value, (Limit, Requirement)):
-        out.append(value)
-    elif isinstance(value, dict):
-        for v in value.values():
-            _rows_in(v, out)
-    elif isinstance(value, (tuple, list)):
-        for v in value:
-            _rows_in(v, out)
-
-
-_robot_keys = {k for k in Q if k[0] == "R" and k not in OUT}
-_all_rules = []
-for _name, _value in list(globals().items()):
-    if not _name.startswith("_"):
-        _rows_in(_value, _all_rules)
-_seen = set()
-BUILD_RULES = tuple(r for r in _all_rules if r.id not in _seen and not _seen.add(r.id)
-                    and any(s.key in _robot_keys for s in r.sources) and not r.sources[0].key.startswith("G")
-                    and Stage.MATCH_START not in r.when)
+# READING (amended, B3): the owner's ruling of 2026-12-02, by rule number. Each row whose own rule (its first numbered
+# rule, `rule_rows`) is an R rule of section 8 takes G303-B's cost, and so do G303's own rows (A, D, E, F, G, H), the
+# rule that states it: the starting-configuration rows G303 G writes with R102 and R104 among them. An I rule of
+# section 9 carries only G211's cards; a row of another game rule citing an R rule for its bound (G413 E, G414) carries
+# its own tiers and G211's cards.
+BUILD_RULES = tuple(sorted({r.id: r for r in rule_rows(globals(), "R") + rule_rows(globals(), "G303")}.values(),
+                           key=lambda r: r.id))
 G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(R("G303"),),
                      rules=BUILD_RULES, consequences=(*G303_COST, tier(give(RED, whom=Whom.VIOLATING_ROBOT), at=(Stage.WHOLE_MATCH,),
                                                                        combine=Combine.ADD)))
