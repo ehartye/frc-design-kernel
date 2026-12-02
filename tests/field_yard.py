@@ -3,7 +3,9 @@
 The yard is drawn in a frame unlike the field frame: Y up, millimetres, its origin off the middle, and +X pointing to
 the field's -x. Its two bins are one sub-assembly placed twice, so two parts share a name, and the two copies are not
 placed by a half turn of each other, so a transform that swaps the ends cannot pass. One part is only a face, which the
-CAD kernel reads as holding no solid. Every number the extraction should find is worked out here from the drawing.
+CAD kernel reads as holding no solid. The hut has a ring-shaped groove in its top, a face the convex split cannot cut,
+so its piece is rough while its outline stays its plain box. The ball has no flat face. Every number the extraction
+should find is worked out here from the drawing.
 """
 import math
 
@@ -27,11 +29,25 @@ AXES = ["-X", "+Z", "+Y"]
 OFFSET_MM = [4000, 1500, -10]
 FIELD_FROM_CAD = (-1.0, 0.0, 0.0, 4000.0, 0.0, 0.0, 1.0, 1500.0, 0.0, 1.0, 0.0, -10.0)
 CAD_FROM_FIELD = matrix.inverse(FIELD_FROM_CAD)
-# The same transform followed by a half turn about the field's middle: the ends swapped. A rigid transform, but wrong.
-SWAPPED_AXES, SWAPPED_OFFSET_MM = ["+X", "-Z", "+Y"], [-4000, -1500, -10]
+HALF_TURN = matrix.rotation((0, 0, 0), (0, 0, 1), 180)     # a half turn about the vertical through the field's centre
+
+
+def half_turned(field_from_cad=FIELD_FROM_CAD):
+    """(axes, offsetMm) of the map transform that does field_from_cad and then a half turn about the field's centre: the
+    two ends swapped by a rigid transform, which the map accepts. It is the control for every comparison of items."""
+    turned = matrix.compose(HALF_TURN, field_from_cad)
+    axes = []
+    for row in range(3):
+        column = max(range(3), key=lambda k: abs(turned[4 * row + k]))
+        axes.append(("+" if turned[4 * row + column] > 0 else "-") + "XYZ"[column])
+    return axes, [round(turned[4 * row + 3], 6) + 0.0 for row in range(3)]
+
+
+SWAPPED_AXES, SWAPPED_OFFSET_MM = half_turned()
 
 BIN_AT = {"blue": ((2500, 700, 0), 0), "red": ((-2500, -900, 0), 180)}    # where each bin copy stands, and its turn
 SIGN_CENTRE, SIGN_HEADING, SIGN_PITCH = (-1500, 1000, 800), 30.0, 20.0
+BALL_CENTRE, BALL_RADIUS = (1800, -1300, 900), 100
 
 
 def bin_body():
@@ -40,6 +56,12 @@ def bin_body():
     found = props.solids(fused)
     assert len(found) == 1, "the bin body must be one solid"
     return found[0]
+
+
+def hut():
+    """A box with a ring-shaped groove sunk in its top: the groove's face is part of a torus, which the convex split
+    cannot cut, so the hut stays one rough piece. The groove lies inside the top face, so the outline is the box's."""
+    return booleans.difference(shapes.box((-2000, -1500, 0), (-1600, -1200, 300)), [shapes.torus((-1800, -1350, 300), (0, 0, 1), 80, 30)])
 
 
 def sign_turn():
@@ -63,6 +85,8 @@ def loose_parts():
         "Crate": shapes.box((0, 0, 0), (200, 200, 200)),
         "Sign": settled(moved(shapes.box((-5, -150, -100), (5, 150, 100)), sign)),
         "Lamp": face,
+        "Hut": hut(),
+        "Ball": shapes.sphere(BALL_CENTRE, BALL_RADIUS),
     }
 
 
@@ -100,7 +124,8 @@ def write_yard(path, unit="MM"):
 
 
 def yard_map(sha256, axes=AXES, offset_mm=OFFSET_MM):
-    """The map for the yard: every kind of item, each way of making pieces, and an item whose only part is empty."""
+    """The map for the yard: every kind of item, each way of making pieces, and an item whose only part is empty (the
+    last, so tests can find it by place)."""
     return {
         "schema": "frc-design-kernel/field-cad-map@1",
         "cad": {"url": "https://example.invalid/yard-step.zip", "file": "yard.step", "sha256": sha256, "variant": "invented",
@@ -117,6 +142,9 @@ def yard_map(sha256, axes=AXES, offset_mm=OFFSET_MM):
              "shape": {"configurations": {"lowered": {"parts": ["*/Gate down"]}, "raised": {"parts": ["*/Gate up"]}}}},
             {"of": "SPOT", "alliance": "red", "copy": 1, "point": {"parts": ["*/Spot"], "at": "top"}},
             {"of": "SIGN", "alliance": "red", "copy": 2, "pose": {"parts": ["*/Sign"], "facing": [1, 0, 0]}},
+            {"of": "HUT", "alliance": "none", "copy": 1, "shape": {"parts": ["*/Hut"], "split": "convex"}},
+            {"of": "BALL", "alliance": "blue", "copy": 1, "point": {"parts": ["*/Ball"]}},
+            {"of": "BALL", "alliance": "blue", "copy": 2, "point": {"parts": ["*/Ball"], "at": "bottom"}},
             {"of": "LAMP", "alliance": "blue", "copy": 1, "shape": {"parts": ["*/Lamp"]}},
         ],
     }
@@ -145,6 +173,9 @@ EXPECTED = {
     ("GATE", "none", 1): {"kind": "shape", "configurations": {
         "lowered": [{"plan": rect(-0.2, -1.2, 0.2, -1.0), "band": [0, 0.3]}],
         "raised": [{"plan": rect(-0.2, -1.2, 0.2, -1.0), "band": [0.7, 1.0]}]}},
+    ("HUT", "none", 1): {"kind": "shape", "pieces": [{"plan": rect(-2.0, -1.5, -1.6, -1.2), "band": [0, 0.3], "rough": True}]},
     ("SPOT", "red", 1): {"kind": "point", "at": [1.05, -0.25, 0.002]},
+    ("BALL", "blue", 1): {"kind": "point", "at": [1.8, -1.3, 0.9]},          # at: centre, the default
+    ("BALL", "blue", 2): {"kind": "point", "at": [1.8, -1.3, 0.8]},          # at: bottom
     ("SIGN", "red", 2): {"kind": "pose", "at": sign_face_centre(), "heading": SIGN_HEADING, "pitch": SIGN_PITCH},
 }

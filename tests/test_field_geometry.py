@@ -4,14 +4,20 @@ import hashlib
 import io
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
+from frc_design_kernel import DesignError, version
 from frc_design_kernel.cli import main
-from frc_design_kernel.kernel import footprint
+from frc_design_kernel.kernel import footprint, shapes
+from frc_design_kernel.measure import field_geometry, field_map
+from frc_design_kernel.motion import matrix
 from tests import field_yard
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,7 +62,7 @@ def piece_differences(where, found, wanted):
         return [f"{where}: {len(found)} pieces, not {len(wanted)}"]
     out, left = [], list(found)
     for piece in wanted:
-        match = next((p for p in left if same_outline(p["plan"], piece["plan"])
+        match = next((p for p in left if same_outline(p["plan"], piece["plan"]) and p.get("rough", False) == piece.get("rough", False)
                       and all(abs(a - b) <= TOLERANCE_M for a, b in zip(p["band"], piece["band"]))), None)
         if match is None:
             out.append(f"{where}: no piece {piece}")
@@ -114,16 +120,28 @@ class Extraction(unittest.TestCase):
         self.assertEqual((CODE, STDERR), (0, ""))
         self.assertEqual(differences(RECORD, field_yard.EXPECTED), [])
 
-    def test_a_wrong_transform_fails_the_comparison(self):
-        """Control: a rigid transform that swaps the ends gives items the comparison refuses, so the check above can fail."""
+    def test_a_half_turn_about_the_centre_fails_the_comparison_for_every_item(self):
+        """Control: the map's transform followed by a half turn about the field's centre, which swaps the ends and which the
+        map accepts because it mirrors nothing, gives items the comparison refuses, every one of them, so the check above
+        can fail wherever an item stands."""
         swapped = write_map(FOLDER.name, "swapped.json",
                             field_yard.yard_map(sha256(STEP), field_yard.SWAPPED_AXES, field_yard.SWAPPED_OFFSET_MM))
         out = Path(FOLDER.name) / "swapped-geometry.json"
         code, _, err = run("--cad", STEP, "--map", swapped, "--out", out)
         self.assertEqual((code, err), (0, ""))
         found = differences(json.loads(out.read_text(encoding="utf-8")), field_yard.EXPECTED)
-        self.assertTrue(any(line.startswith("('RAIL'") for line in found), found)
-        self.assertTrue(any(line.startswith("('SIGN'") for line in found), found)
+        for key in field_yard.EXPECTED:
+            self.assertTrue(any(line.startswith(str(key)) for line in found), (key, found))
+
+    def test_the_control_transform_is_a_half_turn_about_the_field_centre(self):
+        """Catches a control that is not the half turn criterion 1 asks for: one turned about another point or axis, or
+        hand-typed numbers that drift from the yard's transform. The map reads it back as the yard's transform followed by
+        a half turn about the vertical through the field's centre, which keeps the centre where it is."""
+        turned = field_map.matrix({"axes": field_yard.SWAPPED_AXES, "offsetMm": field_yard.SWAPPED_OFFSET_MM})
+        wanted = matrix.compose(field_yard.HALF_TURN, field_map.matrix({"axes": field_yard.AXES, "offsetMm": field_yard.OFFSET_MM}))
+        self.assertTrue(all(abs(a - b) < 1e-9 for a, b in zip(turned, wanted)), (turned, wanted))
+        self.assertTrue(all(abs(v) < 1e-9 for v in matrix.apply(field_yard.HALF_TURN, (0, 0, 0))))
+        self.assertTrue(all(abs(a - b) < 1e-9 for a, b in zip(matrix.apply(field_yard.HALF_TURN, (1, 2, 3)), (-1, -2, 3))))
 
     def test_the_record_says_where_its_numbers_came_from(self):
         """Catches a record that does not carry the CAD reference, the transform and the units it was made with, or an item
@@ -176,7 +194,7 @@ class Extraction(unittest.TestCase):
 
     def test_the_run_says_how_far_it_is_and_what_it_wrote(self):
         """Catches a run that is silent while it works, or does not say where it wrote."""
-        self.assertIn("1 of 8", STDOUT)
+        self.assertIn(f"1 of {len(field_yard.yard_map('0' * 64)['items'])}", STDOUT)
         self.assertIn(str(OUT), STDOUT)
 
 
@@ -201,6 +219,85 @@ class Determinism(unittest.TestCase):
         out = Path(FOLDER.name) / "noted.json"
         self.assertEqual(run("--cad", STEP, "--map", write_map(FOLDER.name, "noted-map.json", data), "--out", out)[0], 0)
         self.assertNotEqual(out.read_bytes(), OUT.read_bytes())
+
+
+STAMP_KEYS = {"generator", "commit", "version", "library", "date", "time", "made", "created", "when"}
+COMMIT = re.compile(r"[0-9a-f]{7,40}")
+DATE = re.compile(r".*\d{4}-\d{2}-\d{2}.*|.*\d{2}:\d{2}.*")
+
+
+def stamps(value, where="record"):
+    """Every key or text in a record that could hold a kernel commit, a library version or a time: [] when none does.
+    The CAD file's own SHA-256 (64 digits) and the texts the map gave are not stamps."""
+    found = []
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key.lower() in STAMP_KEYS:
+                found.append(f"{where}.{key}")
+            found += stamps(item, f"{where}.{key}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            found += stamps(item, f"{where}[{i}]")
+    elif isinstance(value, str) and (COMMIT.fullmatch(value) or DATE.fullmatch(value)):
+        found.append(f"{where} = {value}")
+    return found
+
+
+IDENTITIES = ((("1.0.0", "a" * 40), 1.7e9), (("2.0.0", "b" * 40), 1.9e9))      # (version, commit), clock in seconds
+
+
+def as_made_by(identity, clock):
+    """Run as if a different kernel commit, at a different time, were making the record."""
+    stack = contextlib.ExitStack()
+    stack.enter_context(mock.patch.object(version, "_installed", return_value=identity))
+    stack.enter_context(mock.patch("time.time", return_value=clock))
+    stack.enter_context(mock.patch("time.time_ns", return_value=int(clock * 1e9)))
+    return stack
+
+
+class Stable(unittest.TestCase):
+    """Criterion 2: the record changes only when the map or the CAD file changes (Decision 3)."""
+
+    def test_two_kernel_commits_at_two_times_give_the_same_bytes(self):
+        """Catches a record holding the kernel's commit, its version or the time it was made, any of which changes the
+        committed record on every kernel commit or run although the map and the CAD file did not change."""
+        outs = []
+        for n, (identity, clock) in enumerate(IDENTITIES):
+            out = Path(FOLDER.name) / f"made-{n}.json"
+            with as_made_by(identity, clock):
+                self.assertEqual(run("--cad", STEP, "--map", MAP, "--out", out)[0], 0)
+            outs.append(out.read_bytes())
+        self.assertEqual(outs[0], outs[1])
+        self.assertEqual(outs[0], OUT.read_bytes())
+
+    def test_the_record_holds_no_commit_version_or_time(self):
+        """Catches a stamp in the record (a key such as generator, commit, version or date, or a text that looks like a
+        commit or a date) that the two commits above happen not to change, such as the library's name or a date field."""
+        self.assertEqual(stamps(RECORD), [])
+        self.assertEqual(RECORD["map"], MAP.name)
+        self.assertEqual(RECORD["cad"]["sha256"], sha256(STEP))
+
+    def test_the_same_map_from_another_folder_gives_the_same_bytes(self):
+        """Catches a record that holds where the map or the record was on the machine that made it."""
+        folder = Path(FOLDER.name) / "elsewhere"
+        folder.mkdir(exist_ok=True)
+        moved_map = folder / MAP.name
+        moved_map.write_bytes(MAP.read_bytes())
+        out = folder / "geometry.json"
+        self.assertEqual(run("--cad", STEP, "--map", moved_map, "--out", out)[0], 0)
+        self.assertEqual(out.read_bytes(), OUT.read_bytes())
+
+    def test_control_the_stamp_check_and_the_two_commits_can_fail(self):
+        """Control: the two commits above report different versions and commits, so a record holding either would differ
+        between them; and the stamp check finds a generator block, a commit and a date."""
+        made = []
+        for identity, clock in IDENTITIES:
+            with as_made_by(identity, clock):
+                made.append(version.generator())
+        self.assertNotEqual(made[0], made[1])
+        self.assertTrue(stamps({**RECORD, "generator": made[0]}))
+        self.assertTrue(stamps({**RECORD, "note": "a" * 40}))
+        self.assertTrue(stamps({**RECORD, "note": "2026-12-02T10:00:00"}))
 
 
 class HashCheck(unittest.TestCase):
@@ -296,6 +393,106 @@ class MapRefusals(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("map", err)
         self.assertEqual(json.loads(MAP.read_text(encoding="utf-8"))["schema"], "frc-design-kernel/field-cad-map@1")
+
+
+def item_of(record, of, alliance, copy):
+    return next(i for i in record["items"] if (i["of"], i["alliance"], i["copy"]) == (of, alliance, copy))
+
+
+class RoughPieces(unittest.TestCase):
+    def test_a_piece_the_convex_split_cannot_make_convex_is_marked_rough(self):
+        """Catches a rough piece from split convex written without its mark, so a reader takes a hull for an exact
+        convex piece, or with an outline or band that no longer holds the solid. The hut's grooved top cannot be cut
+        convex; its outline is still its box."""
+        hut = item_of(RECORD, "HUT", "none", 1)
+        self.assertEqual([p.get("rough") for p in hut["pieces"]], [True])
+        self.assertEqual(piece_differences("HUT", hut["pieces"], field_yard.EXPECTED[("HUT", "none", 1)]["pieces"]), [])
+
+    def test_control_exact_convex_pieces_carry_no_rough_mark_and_the_mark_is_compared(self):
+        """Control: the red bin, split convex at its own flat faces, gives pieces with no mark, and the comparison fails
+        when the hut's mark is dropped or a mark is added to the bin."""
+        self.assertTrue(all("rough" not in p for p in item_of(RECORD, "BIN", "red", 1)["pieces"]))
+        unmarked = json.loads(json.dumps(RECORD))
+        del item_of(unmarked, "HUT", "none", 1)["pieces"][0]["rough"]
+        item_of(unmarked, "BIN", "red", 1)["pieces"][0]["rough"] = True
+        found = differences(unmarked, field_yard.EXPECTED)
+        self.assertTrue(any(line.startswith("('HUT'") for line in found), found)
+        self.assertTrue(any(line.startswith("('BIN', 'red'") for line in found), found)
+
+
+class Points(unittest.TestCase):
+    def test_a_point_is_taken_at_the_centre_by_default_and_at_the_bottom_when_asked(self):
+        """Catches a point's at being ignored or read wrongly: the default not the box's middle, or bottom taken as the
+        middle or the top. The ball's centre and bottom are 100 mm apart."""
+        self.assertEqual(differences({"items": [item_of(RECORD, "BALL", "blue", n) for n in (1, 2)]},
+                                     {k: v for k, v in field_yard.EXPECTED.items() if k[0] == "BALL"}), [])
+
+    def test_control_a_point_at_the_wrong_height_fails_the_comparison(self):
+        """Control: with centre and bottom swapped, the comparison fails for both points."""
+        swapped = json.loads(json.dumps(RECORD))
+        centre, bottom = item_of(swapped, "BALL", "blue", 1), item_of(swapped, "BALL", "blue", 2)
+        centre["at"], bottom["at"] = bottom["at"], centre["at"]
+        found = differences(swapped, field_yard.EXPECTED)
+        self.assertEqual(sorted(line.split(":")[0] for line in found), ["('BALL', 'blue', 1)", "('BALL', 'blue', 2)"], found)
+
+
+def stand_in(*solids):
+    """A part already in the field frame, as pose_of asks it for its solids."""
+    return SimpleNamespace(solids=lambda: list(solids))
+
+
+def pose(parts, facing, names=None):
+    size = math.sqrt(sum(v * v for v in facing))
+    return field_geometry.pose_of({"facing": [v / size for v in facing]}, parts, names or sorted(parts), "pose")
+
+
+class Poses(unittest.TestCase):
+    def refused(self, item):
+        data = field_yard.yard_map(sha256(STEP))
+        data["items"].insert(0, item)
+        out = Path(FOLDER.name) / f"{item['of']}.json"
+        code, _, err = run("--cad", STEP, "--map", write_map(FOLDER.name, f"{item['of']}-map.json", data), "--out", out)
+        return code, err, json.loads(out.read_text(encoding="utf-8")) if out.is_file() else None
+
+    def test_a_pose_on_a_part_with_no_flat_face_is_refused(self):
+        """Catches a pose taken from a part with no flat face (the ball) being written with a made-up facing, or ending in
+        a traceback, instead of a refusal that says why."""
+        code, err, record = self.refused({"of": "ORB", "alliance": "none", "copy": 1, "pose": {"parts": ["*/Ball"], "facing": [1, 0, 0]}})
+        self.assertEqual((code, record), (1, None))
+        self.assertTrue(err.startswith("Error: ") and "no flat face" in err, err)
+
+    def test_a_facing_that_lies_equally_between_two_faces_is_refused(self):
+        """Catches a pose whose facing is as near one face as another (the crate's +x and +y faces, both 45 degrees from
+        the facing) being given whichever face the CAD kernel lists first, so its heading hangs on the file's order."""
+        code, err, record = self.refused({"of": "BOX", "alliance": "none", "copy": 1, "pose": {"parts": ["*/Crate"], "facing": [1, 1, 0]}})
+        self.assertEqual((code, record), (1, None))
+        self.assertIn("equally", err)
+
+    def test_control_a_facing_nearer_one_face_gives_that_face(self):
+        """Control for both refusals above: the crate, which has flat faces, with a facing nearer its +x face, gives the
+        middle of that face, looking along +x."""
+        code, err, record = self.refused({"of": "BOX", "alliance": "none", "copy": 1, "pose": {"parts": ["*/Crate"], "facing": [1, 0.9, 0]}})
+        self.assertEqual((code, err), (0, ""))
+        box = item_of(record, "BOX", "none", 1)
+        self.assertTrue(math.dist(box["at"], [0.2, 0.1, 0.1]) <= TOLERANCE_M, box)
+        self.assertEqual((box["heading"], box["pitch"]), (0.0, 0.0))
+
+    def test_of_two_faces_looking_the_same_way_the_larger_gives_the_pose_whatever_their_order(self):
+        """Catches a tie between parallel faces looking along the facing being settled by the order the parts or faces
+        are listed in, not by size: the larger plate's face wins with the parts named in either order."""
+        parts = {"a": stand_in(shapes.box((0, 0, 0), (1000, 20, 500))), "b": stand_in(shapes.box((2000, 100, 0), (2800, 120, 500)))}
+        for names in (["a", "b"], ["b", "a"]):
+            found = pose(parts, [0, -1, 0], names)
+            self.assertTrue(math.dist(found["at"], [0.5, 0.0, 0.25]) < 1e-6, (names, found))
+            self.assertEqual(found["heading"], -90.0)
+
+    def test_two_faces_of_one_size_looking_the_same_way_are_refused(self):
+        """Catches two equal front faces (two plates of one size, side by side) being settled by the order they are
+        listed in. The test above, with unequal plates, is its control."""
+        parts = {"a": stand_in(shapes.box((0, 0, 0), (1000, 20, 500))), "b": stand_in(shapes.box((2000, 100, 0), (3000, 120, 500)))}
+        with self.assertRaises(DesignError) as caught:
+            pose(parts, [0, -1, 0])
+        self.assertIn("same size", str(caught.exception))
 
 
 class LevelCuts(unittest.TestCase):
