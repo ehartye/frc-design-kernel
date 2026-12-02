@@ -76586,18 +76586,6 @@
    ],
    "rules": [
     {
-     "ref": "limit.g413-e-bottom"
-    },
-    {
-     "ref": "limit.g413-e-top"
-    },
-    {
-     "ref": "limit.g414-bottom"
-    },
-    {
-     "ref": "limit.g414-top"
-    },
-    {
      "ref": "limit.r101-perimeter"
     },
     {
@@ -77391,12 +77379,6 @@
     },
     {
      "ref": "limit.r907"
-    },
-    {
-     "ref": "limit.i101"
-    },
-    {
-     "ref": "limit.i103"
     }
    ],
    "consequences": [

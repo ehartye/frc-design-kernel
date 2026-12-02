@@ -73567,12 +73567,6 @@
    ],
    "rules": [
     {
-     "ref": "limit.g103-bottom"
-    },
-    {
-     "ref": "limit.g103-top"
-    },
-    {
      "ref": "limit.i101"
     },
     {

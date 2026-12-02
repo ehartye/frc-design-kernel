@@ -5292,8 +5292,13 @@ _found = {}
 for _v in list(globals().values()):
     _rows_in(_v, _found)
 ROBOT_RULE_ROWS = tuple(sorted((r for r in _found.values()
-                                if any(len(s.key) == 4 and s.key[0] == "R" and s.key[1:].isdigit() for s in r.sources)),
+                                if any(len(s.key) == 4 and s.key[0] == "R" and s.key[1:].isdigit() for s in r.sources)
+                                and not r.sources[0].key.startswith("G")),
                                key=lambda r: r.id))
+# READING (amended, B2): a row whose own rule is a game rule (its first source is a G rule pointing to the ROBOT rule
+# for its band: G103 "BUMPERS must be in the BUMPER ZONE (see R402) during the MATCH", 7, l.1448, p. 52) is not a
+# ROBOT rule; H309 A's "all ROBOT rules" (l.2196, p. 71) are section 9's, so G103's Limits carry FOUL/DISABLED and
+# H201's cards only.
 H309_COST = CostOnRules(id="cost.h309", label="ROBOT rules at MATCH setup: MATCH held; DISABLED if not a quick remedy",
                         sources=(H["H309"],), rules=ROBOT_RULE_ROWS, consequences=H309_TIERS)
 S("st.h309-a-1", "H309", _h309_lead + " ... " + rq("H309", "A. in compliance with all ROBOT rules", "Inspection & Eligibility Rules),"),

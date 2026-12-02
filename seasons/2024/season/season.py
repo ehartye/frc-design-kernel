@@ -1537,8 +1537,9 @@ for _n, (_w, _r, _d) in enumerate((("attached to", REQ_G303["F1"], JUDGED_), ("e
 S("st.g303-h-1", "G303", qt("G303", "H. it fully and solely supports not more than 1 NOTE (as described in Section 6.3.4 GAME PIECES)."),
   "MUST", FULLY_SOLELY, "supports not more than", item="H", measure="COUNT", number=num(None, "1", "items"),
   consequence=V_G303, when=["MATCH_START"], rows=[REQ_G303["H"], FULLY_SOLELY])
-S("st.g303-b-1", "G303", qt("G303", "B. has passed initial, complete inspection,"), "MUST", ROBOT, "has passed inspection",
-  item="B", scope="OUT_EVENT")
+S("st.g303-b-1", "G303", qt("G303", "B. has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules"),
+  "MUST", ROBOT, "compliant with all ROBOT rules", item="B", consequence=V_G303, when=["MATCH_START"],
+  rows=["cost.g303-b"])
 S("st.g303-c-1", "G303", qt("G303", "C. if modified after initial Inspection, it’s compliant with I104,"), "MUST", ROBOT,
   "re-inspected", item="C", scope="OUT_EVENT")
 S("st.g303-2", "G303", qt("G303", "If a ROBOT is BYPASSED prior to the start of the MATCH, the DRIVE TEAM may not remove the ROBOT from the FIELD without permission from the Head REFEREE or the FTA."),
@@ -4024,6 +4025,44 @@ SF("st.6.5.2-6", "6.5.2", "LEAVE and STAGE points are evaluated and scored by hu
    "IS", LEAVE, "judged", rows=[LEAVE, ONSTAGE, PARK, HARMONY, "Judge.OFFICIALS"])
 # READING: 6.3.1-E "TECHNICIANS are in the event-designated area" is a starting condition whose only cost is G301's
 # (OUT_EVENT): a Requirement with no consequences, as for 6.3.1-C and -D.
+
+# ============================================================================ G303-B: a cost on every ROBOT rule
+# READING (amended, B2): G303 B "has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules"
+# (7.3, l.1759, p. 63), "Violation: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If
+# it is not a quick remedy, DISABLED ... If a ROBOT not compliant with part B participates, its ALLIANCE receives a RED
+# CARD." (l.1781, p. 63): one CostOnRules over the ROBOT rules, section 8 "ROBOT Construction Rules" (l.2208, p. 75):
+# every Limit and Requirement citing an R rule, less a row whose own rule is a game rule (first source a G rule) and
+# the starting-configuration rows, which carry G303's own cost. R103, R407 and R601 (no violation of their own) so
+# carry the MATCH hold, DISABLED and the RED CARD, beside G212's cards. Inspection rules (I) are not ROBOT rules.
+def _is_robot_rule(s):
+    k = getattr(s, "key", "")
+    return len(k) == 4 and k[0] == "R" and k[1:].isdigit()
+
+
+def _robot_rule_rows():
+    seen, out = set(), []
+
+    def walk(x):
+        if isinstance(x, (Limit, Requirement)):
+            own = getattr(x.sources[0], "key", "")
+            if x.id not in seen and any(_is_robot_rule(s) for s in x.sources) and not own.startswith("G") \
+                    and Stage.MATCH_START not in x.when:
+                seen.add(x.id)
+                out.append(x)
+        elif isinstance(x, (tuple, list)):
+            for y in x:
+                walk(y)
+        elif isinstance(x, dict):
+            for y in x.values():
+                walk(y)
+    for _v in list(globals().values()):
+        walk(_v)
+    return tuple(sorted(out, key=lambda r: r.id))
+
+
+COST_G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(G303,),
+                          rules=_robot_rule_rows(), consequences=(*G303_COST, tier(
+                              give(PEN_RED, whom=Whom.VIOLATING_ALLIANCE), at=(Stage.WHOLE_MATCH,), combine=Combine.ADD)))
 
 # ============================================================================ Pass 10: background paragraphs
 # READING: every paragraph below was read at its page (scratch/unquoted_items.json lists them in full): each is

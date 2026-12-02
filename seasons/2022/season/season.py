@@ -6198,7 +6198,8 @@ ROBOT_RULE_KEYS = {k for k in QUOTES if k[0] == "R" and k not in OUT_EVENT_RULES
 ROBOT_RULES = tuple(sorted({x.id: x for v in list(globals().values())
                             for x in (v if isinstance(v, (list, tuple)) else [v])
                             if isinstance(x, (Limit, Requirement))
-                            and any(getattr(src_, "key", "") in ROBOT_RULE_KEYS for src_ in x.sources)}.values(),
+                            and any(getattr(src_, "key", "") in ROBOT_RULE_KEYS for src_ in x.sources)
+                            and not getattr(x.sources[0], "key", "").startswith("G")}.values(),
                            key=lambda r: r.id))
 COST_H309 = CostOnRules(id="cost.h309-robot-rules", label="When placed on the FIELD, in compliance with all ROBOT rules",
                         sources=(H309,), rules=ROBOT_RULES,
@@ -6207,6 +6208,10 @@ COST_H309 = CostOnRules(id="cost.h309-robot-rules", label="When placed on the FI
 # READING: H309 A ("in compliance with all ROBOT rules, i.e. has passed inspection") and C ("confined to its STARTING
 # CONFIGURATION (reference R102 and R104)", which are robot rules too): one CostOnRules on every robot rule (R and the
 # in-scope I rules), built from the ledger's list (`patterns any rule`); a quick fix holds the MATCH, else DISABLED.
+# READING (amended, B2): a row whose own rule is a game rule (its first source is a G rule, which points to the ROBOT
+# rule for its band, e.g. G103 "BUMPERS must be in the BUMPER ZONE (see R402) during the MATCH", 7, l.1314, p. 49) is
+# not a ROBOT rule: H309 A's "all ROBOT rules" (l.1919, p. 64) are section 9's, so the G103 in-MATCH Limits carry
+# their own FOUL/DISABLED and H201's cards, not H309's MATCH hold.
 # READING (Pass 8 sweep): "see"/"per" pointers with a place: G103 -> R402 (the same band, both cited), G106/G107 ->
 # hangar levels, G208 -> 6.4.1's list, G404 box -> G202 (condition), 6.7 box -> G401, R302-C -> R103-B (the battery
 # assembly), R302-D-d -> R625's box (the filter capacitor; a judged state), R609 -> R625 (monitoring circuitry), R610 ->

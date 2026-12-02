@@ -70373,6 +70373,973 @@
    ]
   },
   {
+   "type": "CostOnRules",
+   "id": "cost.g303-b",
+   "label": "MATCH start: compliant with all ROBOT rules (G303-B)",
+   "sources": [
+    {
+     "ref": "src.g303"
+    }
+   ],
+   "rules": [
+    {
+     "ref": "limit.r103"
+    },
+    {
+     "ref": "limit.r105"
+    },
+    {
+     "ref": "limit.r106"
+    },
+    {
+     "ref": "limit.r201"
+    },
+    {
+     "ref": "limit.r203-a"
+    },
+    {
+     "ref": "limit.r203-b"
+    },
+    {
+     "ref": "limit.r203-c"
+    },
+    {
+     "ref": "limit.r203-d"
+    },
+    {
+     "ref": "limit.r203-e"
+    },
+    {
+     "ref": "limit.r203-f"
+    },
+    {
+     "ref": "limit.r203-g"
+    },
+    {
+     "ref": "limit.r203-h"
+    },
+    {
+     "ref": "limit.r203-i"
+    },
+    {
+     "ref": "limit.r203-j"
+    },
+    {
+     "ref": "limit.r203-k"
+    },
+    {
+     "ref": "limit.r203-l"
+    },
+    {
+     "ref": "limit.r203-m"
+    },
+    {
+     "ref": "limit.r301"
+    },
+    {
+     "ref": "limit.r302"
+    },
+    {
+     "ref": "limit.r303"
+    },
+    {
+     "ref": "limit.r401-gap"
+    },
+    {
+     "ref": "limit.r402-bottom"
+    },
+    {
+     "ref": "limit.r402-top"
+    },
+    {
+     "ref": "limit.r403"
+    },
+    {
+     "ref": "limit.r405-c"
+    },
+    {
+     "ref": "limit.r406-a-height"
+    },
+    {
+     "ref": "limit.r406-a-stroke"
+    },
+    {
+     "ref": "limit.r407"
+    },
+    {
+     "ref": "limit.r408-a-balsa"
+    },
+    {
+     "ref": "limit.r408-a-height"
+    },
+    {
+     "ref": "limit.r408-a-thickness"
+    },
+    {
+     "ref": "limit.r408-b"
+    },
+    {
+     "ref": "limit.r408-c-diameter"
+    },
+    {
+     "ref": "limit.r408-c-pair"
+    },
+    {
+     "ref": "limit.r408-c-unmodified"
+    },
+    {
+     "ref": "limit.r410-ends"
+    },
+    {
+     "ref": "limit.r410-gap"
+    },
+    {
+     "ref": "limit.r501-compressor-count"
+    },
+    {
+     "ref": "limit.r501-fan-power"
+    },
+    {
+     "ref": "limit.r501-fan-size"
+    },
+    {
+     "ref": "limit.r501-linear-actuator-breaker"
+    },
+    {
+     "ref": "limit.r501-linear-actuator-voltage"
+    },
+    {
+     "ref": "limit.r501-neo-version"
+    },
+    {
+     "ref": "limit.r501-servo-cost"
+    },
+    {
+     "ref": "limit.r501-solenoid-24v"
+    },
+    {
+     "ref": "limit.r501-solenoid-power"
+    },
+    {
+     "ref": "limit.r502"
+    },
+    {
+     "ref": "limit.r503"
+    },
+    {
+     "ref": "limit.r504-ad-bidirectional"
+    },
+    {
+     "ref": "limit.r504-controlled"
+    },
+    {
+     "ref": "limit.r505-compressor-output-default"
+    },
+    {
+     "ref": "limit.r505-motor-controller-default"
+    },
+    {
+     "ref": "limit.r505-per-channel"
+    },
+    {
+     "ref": "limit.r505-relay-default"
+    },
+    {
+     "ref": "limit.r505-row-2"
+    },
+    {
+     "ref": "limit.r505-row-3"
+    },
+    {
+     "ref": "limit.r506"
+    },
+    {
+     "ref": "limit.r601-a"
+    },
+    {
+     "ref": "limit.r601-b"
+    },
+    {
+     "ref": "limit.r601-count"
+    },
+    {
+     "ref": "limit.r601-d-height"
+    },
+    {
+     "ref": "limit.r601-d-length"
+    },
+    {
+     "ref": "limit.r601-d-width"
+    },
+    {
+     "ref": "limit.r601-e"
+    },
+    {
+     "ref": "limit.r602-current"
+    },
+    {
+     "ref": "limit.r602-energy"
+    },
+    {
+     "ref": "limit.r602-voltage"
+    },
+    {
+     "ref": "limit.r609-connector-pair"
+    },
+    {
+     "ref": "limit.r609-main-breaker"
+    },
+    {
+     "ref": "limit.r609-main-breaker-rating"
+    },
+    {
+     "ref": "limit.r609-pdd"
+    },
+    {
+     "ref": "limit.r609-wire"
+    },
+    {
+     "ref": "limit.r610"
+    },
+    {
+     "ref": "limit.r611-resistance"
+    },
+    {
+     "ref": "limit.r612-only-120a"
+    },
+    {
+     "ref": "limit.r615-r617-fuse"
+    },
+    {
+     "ref": "limit.r616-only-load"
+    },
+    {
+     "ref": "limit.r617-only-load"
+    },
+    {
+     "ref": "limit.r617-single-pcm"
+    },
+    {
+     "ref": "limit.r618"
+    },
+    {
+     "ref": "limit.r619"
+    },
+    {
+     "ref": "limit.r620-b"
+    },
+    {
+     "ref": "limit.r620-b-pcm"
+    },
+    {
+     "ref": "limit.r620-b-pcm-rating"
+    },
+    {
+     "ref": "limit.r621-one-protection"
+    },
+    {
+     "ref": "limit.r621-row-1-no-other"
+    },
+    {
+     "ref": "limit.r621-row-1-quantity"
+    },
+    {
+     "ref": "limit.r621-row-1-rating"
+    },
+    {
+     "ref": "limit.r621-row-10-no-other"
+    },
+    {
+     "ref": "limit.r621-row-10-quantity"
+    },
+    {
+     "ref": "limit.r621-row-10-rating"
+    },
+    {
+     "ref": "limit.r621-row-2-no-other"
+    },
+    {
+     "ref": "limit.r621-row-2-rating"
+    },
+    {
+     "ref": "limit.r621-row-3-no-other"
+    },
+    {
+     "ref": "limit.r621-row-3-quantity"
+    },
+    {
+     "ref": "limit.r621-row-3-rating"
+    },
+    {
+     "ref": "limit.r621-row-4-no-other"
+    },
+    {
+     "ref": "limit.r621-row-4-rating"
+    },
+    {
+     "ref": "limit.r621-row-5-no-other"
+    },
+    {
+     "ref": "limit.r621-row-5-quantity"
+    },
+    {
+     "ref": "limit.r621-row-5-rating"
+    },
+    {
+     "ref": "limit.r621-row-6-no-other"
+    },
+    {
+     "ref": "limit.r621-row-6-quantity"
+    },
+    {
+     "ref": "limit.r621-row-6-rating"
+    },
+    {
+     "ref": "limit.r621-row-7-no-other"
+    },
+    {
+     "ref": "limit.r621-row-7-quantity"
+    },
+    {
+     "ref": "limit.r621-row-7-rating"
+    },
+    {
+     "ref": "limit.r621-row-8-no-other"
+    },
+    {
+     "ref": "limit.r621-row-8-quantity"
+    },
+    {
+     "ref": "limit.r621-row-8-rating"
+    },
+    {
+     "ref": "limit.r621-row-9-no-other"
+    },
+    {
+     "ref": "limit.r621-row-9-quantity"
+    },
+    {
+     "ref": "limit.r621-row-9-rating"
+    },
+    {
+     "ref": "limit.r622-row-1"
+    },
+    {
+     "ref": "limit.r622-row-10"
+    },
+    {
+     "ref": "limit.r622-row-11"
+    },
+    {
+     "ref": "limit.r622-row-12"
+    },
+    {
+     "ref": "limit.r622-row-13"
+    },
+    {
+     "ref": "limit.r622-row-14"
+    },
+    {
+     "ref": "limit.r622-row-15"
+    },
+    {
+     "ref": "limit.r622-row-2"
+    },
+    {
+     "ref": "limit.r622-row-3"
+    },
+    {
+     "ref": "limit.r622-row-4"
+    },
+    {
+     "ref": "limit.r622-row-5"
+    },
+    {
+     "ref": "limit.r622-row-6"
+    },
+    {
+     "ref": "limit.r622-row-7"
+    },
+    {
+     "ref": "limit.r622-row-8"
+    },
+    {
+     "ref": "limit.r622-row-9"
+    },
+    {
+     "ref": "limit.r625"
+    },
+    {
+     "ref": "limit.r625-filter-capacitance"
+    },
+    {
+     "ref": "limit.r701-count"
+    },
+    {
+     "ref": "limit.r701-image"
+    },
+    {
+     "ref": "limit.r702-count"
+    },
+    {
+     "ref": "limit.r704-bandwidth"
+    },
+    {
+     "ref": "limit.r704-ports"
+    },
+    {
+     "ref": "limit.r709"
+    },
+    {
+     "ref": "limit.r710"
+    },
+    {
+     "ref": "limit.r710-driver-station"
+    },
+    {
+     "ref": "limit.r713-one-active"
+    },
+    {
+     "ref": "limit.r802-a"
+    },
+    {
+     "ref": "limit.r802-b"
+    },
+    {
+     "ref": "limit.r803"
+    },
+    {
+     "ref": "limit.r804-b-flow"
+    },
+    {
+     "ref": "limit.r804-b-setting"
+    },
+    {
+     "ref": "limit.r804-c-port"
+    },
+    {
+     "ref": "limit.r804-c-quick-connect"
+    },
+    {
+     "ref": "limit.r804-d"
+    },
+    {
+     "ref": "limit.r804-h"
+    },
+    {
+     "ref": "limit.r804-j"
+    },
+    {
+     "ref": "limit.r805-a"
+    },
+    {
+     "ref": "limit.r805-b"
+    },
+    {
+     "ref": "limit.r805-c"
+    },
+    {
+     "ref": "limit.r805-d"
+    },
+    {
+     "ref": "limit.r805-e1"
+    },
+    {
+     "ref": "limit.r805-e2"
+    },
+    {
+     "ref": "limit.r805-f"
+    },
+    {
+     "ref": "limit.r806"
+    },
+    {
+     "ref": "limit.r807"
+    },
+    {
+     "ref": "limit.r808"
+    },
+    {
+     "ref": "limit.r811"
+    },
+    {
+     "ref": "limit.r812-b-firmware"
+    },
+    {
+     "ref": "limit.r812-b-input"
+    },
+    {
+     "ref": "limit.r901"
+    },
+    {
+     "ref": "limit.r904-a"
+    },
+    {
+     "ref": "limit.r904-b"
+    },
+    {
+     "ref": "limit.r904-c"
+    },
+    {
+     "ref": "req.r101-fixed"
+    },
+    {
+     "ref": "req.r202"
+    },
+    {
+     "ref": "req.r203-hazardous"
+    },
+    {
+     "ref": "req.r203-interfere"
+    },
+    {
+     "ref": "req.r203-unsafe"
+    },
+    {
+     "ref": "req.r203-unsafe-condition"
+    },
+    {
+     "ref": "req.r204"
+    },
+    {
+     "ref": "req.r205-contaminate"
+    },
+    {
+     "ref": "req.r205-use"
+    },
+    {
+     "ref": "req.r206"
+    },
+    {
+     "ref": "req.r401"
+    },
+    {
+     "ref": "req.r404"
+    },
+    {
+     "ref": "req.r405-color"
+    },
+    {
+     "ref": "req.r405-markings"
+    },
+    {
+     "ref": "req.r406"
+    },
+    {
+     "ref": "req.r406-a-white"
+    },
+    {
+     "ref": "req.r406-b"
+    },
+    {
+     "ref": "req.r406-c"
+    },
+    {
+     "ref": "req.r406-d"
+    },
+    {
+     "ref": "req.r408-a-material"
+    },
+    {
+     "ref": "req.r408-c-same"
+    },
+    {
+     "ref": "req.r408-c-shape"
+    },
+    {
+     "ref": "req.r408-d-cloth"
+    },
+    {
+     "ref": "req.r408-d-color"
+    },
+    {
+     "ref": "req.r408-d-enclose"
+    },
+    {
+     "ref": "req.r408-g-rigid"
+    },
+    {
+     "ref": "req.r408-g-vigorous"
+    },
+    {
+     "ref": "req.r409"
+    },
+    {
+     "ref": "req.r410"
+    },
+    {
+     "ref": "req.r501"
+    },
+    {
+     "ref": "req.r504"
+    },
+    {
+     "ref": "req.r504-nidec"
+    },
+    {
+     "ref": "req.r504-pdh-switched"
+    },
+    {
+     "ref": "req.r504-talon-fx"
+    },
+    {
+     "ref": "req.r504-venom"
+    },
+    {
+     "ref": "req.r505-falcon-500-integrated"
+    },
+    {
+     "ref": "req.r505-kraken-x60-integrated"
+    },
+    {
+     "ref": "req.r505-motor-controller"
+    },
+    {
+     "ref": "req.r505-nidec-dynamo-integrated"
+    },
+    {
+     "ref": "req.r505-pneumatics-controller"
+    },
+    {
+     "ref": "req.r505-relay"
+    },
+    {
+     "ref": "req.r505-venom-integrated"
+    },
+    {
+     "ref": "req.r506"
+    },
+    {
+     "ref": "req.r601-c"
+    },
+    {
+     "ref": "req.r601-f"
+    },
+    {
+     "ref": "req.r601-sla"
+    },
+    {
+     "ref": "req.r602-a"
+    },
+    {
+     "ref": "req.r602-b"
+    },
+    {
+     "ref": "req.r602-use"
+    },
+    {
+     "ref": "req.r605"
+    },
+    {
+     "ref": "req.r606"
+    },
+    {
+     "ref": "req.r607"
+    },
+    {
+     "ref": "req.r608"
+    },
+    {
+     "ref": "req.r609-breaker-model"
+    },
+    {
+     "ref": "req.r609-copper"
+    },
+    {
+     "ref": "req.r609-pdd-model"
+    },
+    {
+     "ref": "req.r609-sb"
+    },
+    {
+     "ref": "req.r610-m6"
+    },
+    {
+     "ref": "req.r611"
+    },
+    {
+     "ref": "req.r612"
+    },
+    {
+     "ref": "req.r613"
+    },
+    {
+     "ref": "req.r615"
+    },
+    {
+     "ref": "req.r616"
+    },
+    {
+     "ref": "req.r617"
+    },
+    {
+     "ref": "req.r617-pdp-loads"
+    },
+    {
+     "ref": "req.r619"
+    },
+    {
+     "ref": "req.r620-a"
+    },
+    {
+     "ref": "req.r620-atm"
+    },
+    {
+     "ref": "req.r622"
+    },
+    {
+     "ref": "req.r623"
+    },
+    {
+     "ref": "req.r624-a"
+    },
+    {
+     "ref": "req.r624-b"
+    },
+    {
+     "ref": "req.r625-filters"
+    },
+    {
+     "ref": "req.r701"
+    },
+    {
+     "ref": "req.r702"
+    },
+    {
+     "ref": "req.r703"
+    },
+    {
+     "ref": "req.r705"
+    },
+    {
+     "ref": "req.r706"
+    },
+    {
+     "ref": "req.r707"
+    },
+    {
+     "ref": "req.r708"
+    },
+    {
+     "ref": "req.r709-a"
+    },
+    {
+     "ref": "req.r709-b"
+    },
+    {
+     "ref": "req.r709-c"
+    },
+    {
+     "ref": "req.r709-model"
+    },
+    {
+     "ref": "req.r711"
+    },
+    {
+     "ref": "req.r712"
+    },
+    {
+     "ref": "req.r712-nidec"
+    },
+    {
+     "ref": "req.r712-other-sources"
+    },
+    {
+     "ref": "req.r713"
+    },
+    {
+     "ref": "req.r714"
+    },
+    {
+     "ref": "req.r714-not-both"
+    },
+    {
+     "ref": "req.r715"
+    },
+    {
+     "ref": "req.r716"
+    },
+    {
+     "ref": "req.r717"
+    },
+    {
+     "ref": "req.r802"
+    },
+    {
+     "ref": "req.r804"
+    },
+    {
+     "ref": "req.r806"
+    },
+    {
+     "ref": "req.r807"
+    },
+    {
+     "ref": "req.r808"
+    },
+    {
+     "ref": "req.r809"
+    },
+    {
+     "ref": "req.r810"
+    },
+    {
+     "ref": "req.r811"
+    },
+    {
+     "ref": "req.r812-a"
+    },
+    {
+     "ref": "req.r812-b-ph-only"
+    },
+    {
+     "ref": "req.r812-high-pressure"
+    },
+    {
+     "ref": "req.r812-kind"
+    },
+    {
+     "ref": "req.r813-a"
+    },
+    {
+     "ref": "req.r813-b"
+    },
+    {
+     "ref": "req.r814"
+    },
+    {
+     "ref": "req.r901"
+    },
+    {
+     "ref": "req.r902"
+    },
+    {
+     "ref": "req.r903"
+    },
+    {
+     "ref": "req.r903-port"
+    },
+    {
+     "ref": "req.r905"
+    },
+    {
+     "ref": "req.r906-hazardous"
+    },
+    {
+     "ref": "req.r906-interfere"
+    },
+    {
+     "ref": "req.r906-unsafe"
+    },
+    {
+     "ref": "req.r906-unsafe-condition"
+    }
+   ],
+   "consequences": [
+    {
+     "value": "Tier",
+     "when": [
+      {
+       "word": "Stage",
+       "name": "MATCH_START"
+      }
+     ],
+     "applies_if": [],
+     "stated": "",
+     "combine": {
+      "word": "Combine",
+      "name": "REPLACE"
+     },
+     "effects": [
+      {
+       "value": "Sanction",
+       "penalty": {
+        "ref": "pen.match-held"
+       },
+       "times": {
+        "word": "Times",
+        "name": "ONCE"
+       },
+       "whom": {
+        "word": "Whom",
+        "name": "VIOLATING_ROBOT"
+       }
+      }
+     ],
+     "officials_choose": false
+    },
+    {
+     "value": "Tier",
+     "when": [
+      {
+       "word": "Stage",
+       "name": "MATCH_START"
+      }
+     ],
+     "applies_if": [
+      {
+       "word": "Trigger",
+       "name": "NOT_QUICK_FIX"
+      }
+     ],
+     "stated": "",
+     "combine": {
+      "word": "Combine",
+      "name": "REPLACE"
+     },
+     "effects": [
+      {
+       "value": "Sanction",
+       "penalty": {
+        "ref": "pen.disabled"
+       },
+       "times": {
+        "word": "Times",
+        "name": "ONCE"
+       },
+       "whom": {
+        "word": "Whom",
+        "name": "VIOLATING_ROBOT"
+       }
+      }
+     ],
+     "officials_choose": false
+    },
+    {
+     "value": "Tier",
+     "when": [
+      {
+       "word": "Stage",
+       "name": "WHOLE_MATCH"
+      }
+     ],
+     "applies_if": [],
+     "stated": "",
+     "combine": {
+      "word": "Combine",
+      "name": "ADD"
+     },
+     "effects": [
+      {
+       "value": "Sanction",
+       "penalty": {
+        "ref": "pen.red-card"
+       },
+       "times": {
+        "word": "Times",
+        "name": "ONCE"
+       },
+       "whom": {
+        "word": "Whom",
+        "name": "VIOLATING_ALLIANCE"
+       }
+      }
+     ],
+     "officials_choose": false
+    }
+   ]
+  },
+  {
    "type": "Dispute",
    "id": "dispute.onstage-item-g",
    "label": "ONSTAGE: partner contacted in violation of G424, or ROBOT awarded ENSEMBLE",

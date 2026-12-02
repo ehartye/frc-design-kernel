@@ -2814,9 +2814,14 @@ def _robot_rule_rows():
                 walk(y)
     for _v in list(globals().values()):
         walk(_v)
-    return tuple(r for r in out if not (set(PLAY) & set(r.when)) or ALWAYS in r.when or INSPECTION in r.when)
+    return tuple(r for r in out if not r.sources[0].key.startswith("G"))
 
 
+# READING (amended, B2): G303 B "has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules"
+# (7.3, l.1902, p. 63) reaches every ROBOT rule, whatever time it states: R108 "ROBOT extensions may not interact with
+# the carpet, BUMPS, or TOWER BASE such that the BUMPERS are lifted out of the BUMPER ZONE" (8.1, l.2546, p. 81) is
+# checked in play and is a ROBOT rule, so it carries the MATCH hold, DISABLED and RED CARD. A row whose own rule is a
+# game rule (first source a G rule pointing to an R rule for its bound: G409 E, G410, G413) is not a ROBOT rule.
 ROBOT_RULE_ROWS = _robot_rule_rows()
 G303_ROBOT_RULES = CostOnRules(
     id="cost.g303-robot-rules", label="MATCH start: compliant with all ROBOT rules (G303-B, G303-H)", sources=(SRC["G303"],),

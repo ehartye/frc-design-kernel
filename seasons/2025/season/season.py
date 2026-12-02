@@ -4662,19 +4662,24 @@ def _rows_in(value, out):
             _rows_in(v, out)
 
 
-_robot_keys = {k for k in Q if (k[0] == "R" or k in ("I101", "I103")) and k not in OUT}
+_robot_keys = {k for k in Q if k[0] == "R" and k not in OUT}
 _all_rules = []
 for _name, _value in list(globals().items()):
     if not _name.startswith("_"):
         _rows_in(_value, _all_rules)
 _seen = set()
 BUILD_RULES = tuple(r for r in _all_rules if r.id not in _seen and not _seen.add(r.id)
-                    and any(s.key in _robot_keys for s in r.sources) and Stage.MATCH_START not in r.when)
+                    and any(s.key in _robot_keys for s in r.sources) and not r.sources[0].key.startswith("G")
+                    and Stage.MATCH_START not in r.when)
 G303_B = CostOnRules(id="cost.g303-b", label="MATCH start: compliant with all ROBOT rules (G303-B)", sources=(R("G303"),),
                      rules=BUILD_RULES, consequences=(*G303_COST, tier(give(RED, whom=Whom.VIOLATING_ROBOT), at=(Stage.WHOLE_MATCH,),
                                                                        combine=Combine.ADD)))
+# READING (amended, B2): G303-B's "all ROBOT rules" (7, l.1856, p. 64) are section 8's "ROBOT Construction Rules (R)"
+# (l.2317, p. 75): the Inspection & Eligibility rules (section 9, l.3742) are not among them, so I103's 150 lbs. (p. 116)
+# states no cost of its own and carries only G211's cards; and a row whose own rule is a game rule (first source a G
+# rule pointing to R405 for its band: G413 E, G414) carries its own tiers and G211's, not G303's hold or DISABLED.
 # READING: G303-B "has passed initial, complete inspection, i.e. it’s compliant with all ROBOT rules": one CostOnRules
-# over the robot rules (R and I101/I103 rows; the list is built from the rows those rules made), the match held or,
+# over the robot rules (R rows; the list is built from the rows those rules made), the match held or,
 # if not a quick remedy, the robot DISABLED; "If a ROBOT not compliant with part B or C participates, its team
 # receives a RED CARD": a tier timed WHOLE_MATCH (`patterns plays the match`). Inspection itself is OUT_EVENT.
 
