@@ -2713,7 +2713,7 @@ R907 = limit("limit.r907", "No AC inverters", (SRC["R907"],), T_INVERTER, Measur
 I101 = req("req.i101", "It's your team's ROBOT: the ROBOT and its MAJOR MECHANISMS built by the team", (SRC["I101"],), T_ROBOT, MUST,
            involves=(own(T_MAJOR_MECH),), when=(INSPECTION,), judged_by=INSP)
 T_PRESENTED = thing("thing.robot-and-mechanisms-presented", "ROBOT and all MECHANISMS presented at inspection", (SRC["I103"],), GR,
-                    ER, NA, members=(T_ROBOT, T_MECHANISM))
+                    ER, NA, members=(T_ROBOT, T_MECHANISM), term=Blank.NOT_STATED)
 I103 = limit("limit.i103", "everything presented at inspection may not exceed 150.0lb", (SRC["I103"],), T_PRESENTED, Measure.MASS,
              most=Mass(Fraction("150.0"), "lb"), per=(Per.EACH_ROBOT,),
              excludes=(T_CONSOLE, T_BUMPERS, T_BATTERY, T_APP_BATT_HALF, T_LOC_TAG))

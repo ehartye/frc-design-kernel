@@ -3028,7 +3028,7 @@ BATTERY_ASSEMBLY = thing("thing.battery-assembly", "ROBOT battery and its half o
                          (R["R103"],), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,),
                          term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
 BATTERY = thing("thing.battery", "ROBOT battery", (R["R103"], R["R601"]), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT,
-                Blank.NOT_STATED, (BATTERY_ASSEMBLY,))
+                Blank.NOT_STATED, (BATTERY_ASSEMBLY,), term=Blank.NOT_STATED)
 BATTERY_LEG = thing("thing.battery-assembly-cable-leg", "cable leg of the battery's Anderson connector half", (R["R103"],),
                     ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 2, (BATTERY_ASSEMBLY,))
 KEPT.append(dim("dim.battery-assembly-cable-leg", "no more than 12 in. of cable per leg", (R["R103"],), BATTERY_LEG,
@@ -3482,9 +3482,9 @@ def part(ident, label, sources, part_of=(ROBOT,), copies=Blank.NOT_APPLICABLE, k
     return thing(ident, label, sources, kind, Belonging.EACH_ROBOT, copies, part_of, **kw)
 
 
-def group(ident, label, sources, members) -> Thing:
+def group(ident, label, sources, members, **kw) -> Thing:
     return thing(ident, label, sources, ThingKind.GROUPING, Belonging.EACH_ROBOT, Blank.NOT_APPLICABLE,
-                 members=tuple(members))
+                 members=tuple(members), **kw)
 
 
 MAIN_BREAKER = part("thing.main-breaker", "120A main circuit breaker", (R["R609"], R["R612"]), copies=Blank.NOT_STATED)
@@ -5119,7 +5119,7 @@ S("st.i101-3", "I101", rq("I101", "This rule requires that the ROBOT and its MAJ
 ALT_MECH = thing("thing.alternate-mechanism", "MECHANISM presented at inspection, off the ROBOT", (R["I103"],),
                  ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_STATED, ())
 INSPECTED = group("thing.inspected-robot-and-mechanisms", "ROBOT and every MECHANISM presented at inspection",
-                  (R["I103"],), (ROBOT, ALT_MECH))
+                  (R["I103"],), (ROBOT, ALT_MECH), term=Blank.NOT_STATED)
 I103 = rlim("limit.i103", "everything presented at inspection at most 150 lb", (R["I103"],), INSPECTED,
             Measure.MASS, most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG))
 S("st.i103-1", "I103", rq("I103", "At the time of inspection, the OPERATOR CONSOLE and the ROBOT must be presented",

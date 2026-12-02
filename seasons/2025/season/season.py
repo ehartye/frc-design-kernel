@@ -4529,7 +4529,8 @@ S("st.i101-2", "I101", "A MAJOR MECHANISM is a group of COMPONENTS and/or MECHAN
 S("st.i101-3", "I101", "This rule requires that the ROBOT and its MAJOR MECHANISMS were built by its team, but isn’t intended to prohibit or discourage assistance from other teams",
   "IS", "ach.not-built-by-team", "judged; examples (Pass 9)", holds="WHILE", rows=ids(NOT_TEAM_BUILT))
 PRESENTED = thing("thing.presented-for-inspection", "the ROBOT with all MECHANISMS, configurations and decorations to be used in MATCHES",
-                  (R("I103"),), ThingKind.GROUPING, Belonging.EACH_ROBOT, NA, (), members=(ROBOT, MECHANISM))
+                  (R("I103"),), ThingKind.GROUPING, Belonging.EACH_ROBOT, NA, (), members=(ROBOT, MECHANISM),
+                  term=Blank.NOT_STATED)
 I103 = limit("limit.i103", "everything presented for inspection at most 150 lbs.", (R("I103"),), PRESENTED, Measure.MASS,
              most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY, LOCATION_TAG))
 # READING: I103 governs both an event act (presenting at inspection: OUT_EVENT statement) and a number about the robot

@@ -2202,7 +2202,7 @@ S("st.g303-g-1", "G303", qt("G303", "G. it’s confined to its STARTING CONFIGUR
   when=["MATCH_START"], rows=[LIM_R102, "limit.r104-perimeter", "limit.r104-height"])
 # READING: R102 names minor protrusions without a size; R101 sizes them (¼ in.): one Thing for both rules.
 
-BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1))
+BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1), term=Blank.NOT_STATED)
 ANDERSON_HALF = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R103,), (ROBOT,), Count(1),
                      term=Blank.NOT_STATED, roles=(PartRole.BATTERY_CONNECTOR,))
 BATTERY_CABLE = part("thing.battery-cable-leg", "battery cable leg up to 12 in., with lugs, bolts and insulation", (R103,),
@@ -2470,7 +2470,8 @@ RS("st.r406-2", "R406", qt("R406", "There is no prohibition against splitting te
                            "will invite close scrutiny."), "IS", REQ_R406[0], "intent", [REQ_R406[0]])
 # READING: R406 "from as far as approximately 60 ft" and the ~4 in. digit-spacing guideline are how inspectors judge
 # legibility (patterns legible): they stay in quotes. "Sharp corners (less than 160°)" is a Dimension of the corner.
-BUMPER_SET = part("thing.bumper-set", "set of BUMPERS with the fasteners and structures attaching them", (R407,), (ROBOT,))
+BUMPER_SET = part("thing.bumper-set", "set of BUMPERS with the fasteners and structures attaching them", (R407,), (ROBOT,),
+                  term=Blank.NOT_STATED)
 LIM_R407 = limit("limit.r407", "each set of BUMPERS at most 15 lbs", (R407,), BUMPER_SET, Measure.MASS, most=Mass(15, "lb"),
                  when=INSP, judged_by=INSPECTORS)
 RS("st.r407-1", "R407", qt("R407", "Each set of BUMPERS (including any fasteners and/or structures that attach them to the ROBOT) must weigh no more than 15 lbs. (~6 kg)."),
@@ -3875,7 +3876,7 @@ RS("st.i101-3", "I101", qt("I101", "This rule requires that the ROBOT and its MA
                            "receiving a mostly complete MAJOR MECHANISM from another team and providing a small piece."), "IS",
    BUILT_BY_TEAM, "examples", [BUILT_BY_TEAM])
 PRESENTED = group("thing.presented-at-inspection", "the ROBOT with all MECHANISMS, configurations and decorations presented",
-                  (I103,), (ROBOT, MECHANISM))
+                  (I103,), (ROBOT, MECHANISM), term=Blank.NOT_STATED)
 LIM_I103 = limit("limit.i103", "everything presented at inspection at most 150 lbs.", (I103,), PRESENTED, Measure.MASS,
                  most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG), when=INSP,
                  judged_by=INSPECTORS)

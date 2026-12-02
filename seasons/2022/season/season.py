@@ -3544,7 +3544,7 @@ ST += [
        "limit.r102", "box", rows=["limit.r102"]),
 ]
 
-BATTERY = part("thing.robot-battery", "ROBOT battery", (R103, R601), copies=Count(1))
+BATTERY = part("thing.robot-battery", "ROBOT battery", (R103, R601), copies=Count(1), term=NS)
 ANDERSON_HALF = part("thing.battery-connector-half", "the battery's half of the Anderson quick connect pair", (R103,),
                      part_of=(BATTERY,))
 BATTERY_LEG = part("thing.battery-cable-leg-excluded", "battery cable, per leg, counted with the battery", (R103,),
@@ -6043,7 +6043,7 @@ NOT_TEAM_BUILT = state("ach.not-built-by-team", "built by someone other than the
 LIMIT_I101 = limit("limit.i101", "It's your team's ROBOT", (I101,), NOT_TEAM_BUILT, Measure.COUNT, most=Count(0),
                    per=(Per.EACH_ROBOT,), when=INSP, judged=IJ)
 PRESENTED = thing("thing.inspected-robot-and-mechanisms", "ROBOT with all MECHANISMS presented at inspection", (I103,),
-                  ThingKind.GROUPING, ER, NS, members=(ROBOT, MECHANISM))
+                  ThingKind.GROUPING, ER, NS, members=(ROBOT, MECHANISM), term=NS)
 LIMIT_I103 = limit("limit.i103", "may not exceed 150 lbs.", (I103,), PRESENTED, Measure.MASS, most=Mass(150, "lb"),
                    per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, EVENT_TAG), when=INSP, judged=IJ)
 # READING: I101 "The ROBOT and its MAJOR MECHANISMS must be built by the FIRST Robotics Competition team": what the robot
