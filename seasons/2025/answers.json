@@ -187,7 +187,7 @@
     "manual": [
      {
       "page": 25,
-      "lines": "753"
+      "lines": "755"
      },
      {
       "page": 72,
@@ -971,8 +971,8 @@
       "escalates": [],
       "manual": [
        {
-        "page": 68,
-        "lines": "2028"
+        "page": 67,
+        "lines": "2007"
        },
        {
         "page": 86,
@@ -1080,16 +1080,12 @@
       "escalates": [],
       "manual": [
        {
-        "page": 67,
-        "lines": "2007"
+        "page": 68,
+        "lines": "2028-2030"
        },
        {
         "page": 86,
         "lines": "2671"
-       },
-       {
-        "page": 68,
-        "lines": "2028-2030"
        },
        {
         "page": 61,
@@ -1191,8 +1187,8 @@
       "escalates": [],
       "manual": [
        {
-        "page": 68,
-        "lines": "2028"
+        "page": 67,
+        "lines": "2007"
        },
        {
         "page": 86,
@@ -1300,16 +1296,12 @@
       "escalates": [],
       "manual": [
        {
-        "page": 67,
-        "lines": "2007"
+        "page": 68,
+        "lines": "2028-2030"
        },
        {
         "page": 86,
         "lines": "2671"
-       },
-       {
-        "page": 68,
-        "lines": "2028-2030"
        },
        {
         "page": 61,
@@ -4237,7 +4229,7 @@
       "manual": [
        {
         "page": 33,
-        "lines": "947"
+        "lines": "953"
        }
       ]
      }
@@ -4246,6 +4238,10 @@
      {
       "page": 33,
       "lines": "947"
+     },
+     {
+      "page": 33,
+      "lines": "953"
      }
     ]
    }
