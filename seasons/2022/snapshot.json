@@ -5710,6 +5710,9 @@
     },
     {
      "ref": "src.glossary-alliance-wall"
+    },
+    {
+     "ref": "src.5.1"
     }
    ],
    "term": "ALLIANCE WALL",
@@ -5729,7 +5732,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -5764,7 +5771,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -9047,6 +9058,40 @@
   },
   {
    "type": "Thing",
+   "id": "thing.arena-management-equipment",
+   "label": "all equipment needed for FIELD and ROBOT management",
+   "sources": [
+    {
+     "ref": "src.5"
+    },
+    {
+     "ref": "src.glossary-arena"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": [],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
    "id": "thing.field-wireless-system",
    "label": "the wireless system provided by the FIELD",
    "sources": [
@@ -9074,7 +9119,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.arena-management-equipment"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -9114,18 +9163,16 @@
      "ref": "piece.cargo"
     },
     {
-     "ref": "thing.alliance-wall"
-    },
-    {
-     "ref": "thing.terminal"
-    },
-    {
-     "ref": "thing.field-wireless-system"
+     "ref": "thing.arena-management-equipment"
     }
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
+   "ordered_by": [
+    {
+     "ref": "src.5"
+    }
+   ]
   },
   {
    "type": "Thing",
@@ -10899,44 +10946,6 @@
      "name": "OPERATOR_CONSOLE"
     }
    ],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.arena-elements",
-   "label": "ARENA elements",
-   "sources": [
-    {
-     "ref": "src.g301"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "GROUPING"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "SHARED"
-   },
-   "copies": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "part_of": [],
-   "members": [
-    {
-     "ref": "thing.arena"
-    },
-    {
-     "ref": "piece.cargo"
-    }
-   ],
-   "leaves_out": [],
-   "roles": [],
    "ordered_by": []
   },
   {
@@ -35089,7 +35098,7 @@
     },
     "involves": [
      {
-      "ref": "thing.arena-elements"
+      "ref": "thing.arena"
      }
     ],
     "conditions": [],
@@ -35994,7 +36003,7 @@
     },
     "involves": [
      {
-      "ref": "thing.arena-elements"
+      "ref": "thing.arena"
      }
     ],
     "conditions": [],
@@ -36050,7 +36059,7 @@
       },
       "things": [
        {
-        "ref": "thing.arena-elements"
+        "ref": "thing.arena"
        }
       ],
       "excludes": [],
@@ -37941,7 +37950,7 @@
     },
     "involves": [
      {
-      "ref": "thing.arena-elements"
+      "ref": "thing.arena"
      }
     ],
     "conditions": [],
@@ -57737,7 +57746,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58002,7 +58011,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58267,7 +58276,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58562,7 +58571,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58804,7 +58813,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -59271,7 +59280,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -59497,7 +59506,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -59723,7 +59732,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -59979,7 +59988,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -60182,7 +60191,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -61356,7 +61365,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [],

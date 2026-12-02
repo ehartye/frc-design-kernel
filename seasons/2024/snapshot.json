@@ -4078,7 +4078,7 @@
     "ref": "doc.manual"
    },
    "page": 21,
-   "quote": "Illustrations included in this section are for a general visual understanding of the CRESCENDO ARENA, and dimensions included in the manual are nominal. Please refer to the official drawings for exact dimensions, tolerances, and construction details. The official drawings, CAD models, and drawings for low-cost versions of important elements of the CRESCENDO FIELD are posted on the CRESCENDO Playing FIELD web page on the FIRST website.",
+   "quote": "The ARENA includes all elements of the game infrastructure that are required to play CRESCENDOSM presented by Haas: the FIELD, GAME PIECES, queue area, team media area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping. ... Illustrations included in this section are for a general visual understanding of the CRESCENDO ARENA, and dimensions included in the manual are nominal. Please refer to the official drawings for exact dimensions, tolerances, and construction details. The official drawings, CAD models, and drawings for low-cost versions of important elements of the CRESCENDO FIELD are posted on the CRESCENDO Playing FIELD web page on the FIRST website.",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -9991,17 +9991,48 @@
   },
   {
    "type": "Thing",
-   "id": "thing.arena-elements",
-   "label": "ARENA elements",
+   "id": "thing.arena-control-equipment",
+   "label": "all equipment needed for FIELD control, ROBOT control, and scorekeeping",
    "sources": [
     {
-     "ref": "src.g103"
+     "ref": "src.5"
     }
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": [],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.arena",
+   "label": "ARENA",
+   "sources": [
+    {
+     "ref": "src.5"
+    },
+    {
+     "ref": "src.g103"
+    }
+   ],
+   "term": "ARENA",
    "kind": {
     "word": "ThingKind",
     "name": "GROUPING"
@@ -10020,15 +10051,28 @@
      "ref": "thing.field"
     },
     {
-     "ref": "thing.driver-station"
+     "ref": "piece.note"
     },
     {
-     "ref": "thing.operator-console"
+     "ref": "zone.queue-area"
+    },
+    {
+     "ref": "zone.team-media-area"
+    },
+    {
+     "ref": "zone.technician-area"
+    },
+    {
+     "ref": "thing.arena-control-equipment"
     }
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
+   "ordered_by": [
+    {
+     "ref": "src.5"
+    }
+   ]
   },
   {
    "type": "Thing",
@@ -11256,41 +11300,6 @@
    "part_of": [
     {
      "ref": "thing.team-number"
-    }
-   ],
-   "members": [],
-   "leaves_out": [],
-   "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.bumper-set",
-   "label": "set of BUMPERS with the fasteners and structures attaching them",
-   "sources": [
-    {
-     "ref": "src.r407"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "ROBOT_PART"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ROBOT"
-   },
-   "copies": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
-   },
-   "part_of": [
-    {
-     "ref": "thing.robot"
     }
    ],
    "members": [],
@@ -20030,6 +20039,118 @@
   },
   {
    "type": "Zone",
+   "id": "zone.technician-area",
+   "label": "event-designated area near the FIELD for TECHNICIANS",
+   "sources": [
+    {
+     "ref": "src.g425"
+    },
+    {
+     "ref": "src.5"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "top": {
+    "word": "Unbounded",
+    "name": "UNBOUNDED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": []
+  },
+  {
+   "type": "Zone",
+   "id": "zone.queue-area",
+   "label": "queue area",
+   "sources": [
+    {
+     "ref": "src.5"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": []
+  },
+  {
+   "type": "Zone",
+   "id": "zone.team-media-area",
+   "label": "team media area",
+   "sources": [
+    {
+     "ref": "src.5"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": []
+  },
+  {
+   "type": "Zone",
    "id": "zone.field",
    "label": "the FIELD (the volume above the carpeted area)",
    "sources": [
@@ -20325,45 +20446,6 @@
      "ref": "zone.alliance-area"
     }
    ]
-  },
-  {
-   "type": "Zone",
-   "id": "zone.technician-area",
-   "label": "event-designated area near the FIELD for TECHNICIANS",
-   "sources": [
-    {
-     "ref": "src.g425"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "form": {
-    "word": "ZoneForm",
-    "name": "VOLUME"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "SHARED"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 1.0,
-    "num": 1,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "top": {
-    "word": "Unbounded",
-    "name": "UNBOUNDED"
-   },
-   "tape": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "part_of": []
   },
   {
    "type": "Piece",
@@ -26958,10 +27040,7 @@
      "ref": "src.6.5.4"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "ONSTAGE (SPOTLIT)",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -28439,7 +28518,7 @@
     },
     "involves": [
      {
-      "ref": "thing.arena-elements"
+      "ref": "thing.arena"
      }
     ],
     "conditions": [],
@@ -28484,7 +28563,7 @@
     },
     "involves": [
      {
-      "ref": "thing.arena-elements"
+      "ref": "thing.arena"
      }
     ],
     "conditions": [],
@@ -38227,77 +38306,7 @@
     "name": "INSPECTORS"
    },
    "allowance": [],
-   "consequences": [
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.match-held"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    },
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [
-      {
-       "word": "Trigger",
-       "name": "NOT_QUICK_FIX"
-      }
-     ],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.disabled"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    }
-   ]
+   "consequences": []
   },
   {
    "type": "Limit",
@@ -38446,77 +38455,7 @@
     "name": "INSPECTORS"
    },
    "allowance": [],
-   "consequences": [
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.match-held"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    },
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [
-      {
-       "word": "Trigger",
-       "name": "NOT_QUICK_FIX"
-      }
-     ],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.disabled"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    }
-   ]
+   "consequences": []
   },
   {
    "type": "Limit",
@@ -38587,77 +38526,7 @@
     "name": "INSPECTORS"
    },
    "allowance": [],
-   "consequences": [
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.match-held"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    },
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [
-      {
-       "word": "Trigger",
-       "name": "NOT_QUICK_FIX"
-      }
-     ],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.disabled"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    }
-   ]
+   "consequences": []
   },
   {
    "type": "Limit",
@@ -40473,7 +40342,7 @@
     }
    ],
    "subject": {
-    "ref": "thing.bumper-set"
+    "ref": "thing.bumpers"
    },
    "measure": {
     "word": "Measure",
@@ -52991,7 +52860,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       },
       {
        "ref": "piece.note"
@@ -53116,7 +52985,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [],
@@ -54341,7 +54210,7 @@
        }
       },
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [],
@@ -58282,7 +58151,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58460,7 +58329,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58638,7 +58507,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58816,7 +58685,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -58982,7 +58851,7 @@
      },
      "things": [
       {
-       "ref": "thing.arena-elements"
+       "ref": "thing.arena"
       }
      ],
      "excludes": [
@@ -62734,7 +62603,7 @@
    "among": [],
    "involves": [
     {
-     "ref": "thing.arena-elements"
+     "ref": "thing.arena"
     },
     {
      "ref": "piece.note"
@@ -70349,7 +70218,16 @@
    ],
    "rules": [
     {
-     "ref": "limit.g303-h"
+     "ref": "limit.r804-j"
+    },
+    {
+     "ref": "req.r906-interfere"
+    },
+    {
+     "ref": "req.r101-zone"
+    },
+    {
+     "ref": "req.r101-fixed"
     },
     {
      "ref": "limit.r102"
@@ -70358,10 +70236,10 @@
      "ref": "limit.r103"
     },
     {
-     "ref": "limit.r104-height"
+     "ref": "limit.r104-perimeter"
     },
     {
-     "ref": "limit.r104-perimeter"
+     "ref": "limit.r104-height"
     },
     {
      "ref": "limit.r105"
@@ -70371,6 +70249,21 @@
     },
     {
      "ref": "limit.r201"
+    },
+    {
+     "ref": "req.r202"
+    },
+    {
+     "ref": "req.r203-hazardous"
+    },
+    {
+     "ref": "req.r203-unsafe"
+    },
+    {
+     "ref": "req.r203-unsafe-condition"
+    },
+    {
+     "ref": "req.r203-interfere"
     },
     {
      "ref": "limit.r203-a"
@@ -70397,9 +70290,6 @@
      "ref": "limit.r203-h"
     },
     {
-     "ref": "limit.r203-i"
-    },
-    {
      "ref": "limit.r203-j"
     },
     {
@@ -70412,6 +70302,21 @@
      "ref": "limit.r203-m"
     },
     {
+     "ref": "limit.r203-i"
+    },
+    {
+     "ref": "req.r204"
+    },
+    {
+     "ref": "req.r205-use"
+    },
+    {
+     "ref": "req.r205-contaminate"
+    },
+    {
+     "ref": "req.r206"
+    },
+    {
      "ref": "limit.r301"
     },
     {
@@ -70421,19 +70326,37 @@
      "ref": "limit.r303"
     },
     {
-     "ref": "limit.r401-gap"
+     "ref": "req.r401"
     },
     {
-     "ref": "limit.r402-bottom"
+     "ref": "limit.r401-gap"
     },
     {
      "ref": "limit.r402-top"
     },
     {
+     "ref": "limit.r402-bottom"
+    },
+    {
      "ref": "limit.r403"
     },
     {
+     "ref": "req.r404"
+    },
+    {
+     "ref": "req.r405-color"
+    },
+    {
+     "ref": "req.r405-markings"
+    },
+    {
      "ref": "limit.r405-c"
+    },
+    {
+     "ref": "req.r406"
+    },
+    {
+     "ref": "req.r406-a-white"
     },
     {
      "ref": "limit.r406-a-height"
@@ -70442,16 +70365,22 @@
      "ref": "limit.r406-a-stroke"
     },
     {
+     "ref": "req.r406-b"
+    },
+    {
+     "ref": "req.r406-c"
+    },
+    {
+     "ref": "req.r406-d"
+    },
+    {
      "ref": "limit.r407"
     },
     {
-     "ref": "limit.r408-a-balsa"
+     "ref": "limit.r408-a-thickness"
     },
     {
      "ref": "limit.r408-a-height"
-    },
-    {
-     "ref": "limit.r408-a-thickness"
     },
     {
      "ref": "limit.r408-b"
@@ -70466,37 +70395,73 @@
      "ref": "limit.r408-c-unmodified"
     },
     {
+     "ref": "limit.r408-a-balsa"
+    },
+    {
+     "ref": "req.r408-a-material"
+    },
+    {
+     "ref": "req.r408-c-shape"
+    },
+    {
+     "ref": "req.r408-c-same"
+    },
+    {
+     "ref": "req.r408-d-cloth"
+    },
+    {
+     "ref": "req.r408-d-enclose"
+    },
+    {
+     "ref": "req.r408-d-color"
+    },
+    {
+     "ref": "req.r408-g-rigid"
+    },
+    {
+     "ref": "req.r408-g-vigorous"
+    },
+    {
+     "ref": "req.r409"
+    },
+    {
      "ref": "limit.r410-ends"
     },
     {
      "ref": "limit.r410-gap"
     },
     {
-     "ref": "limit.r501-compressor-count"
+     "ref": "req.r410"
     },
     {
-     "ref": "limit.r501-fan-power"
-    },
-    {
-     "ref": "limit.r501-fan-size"
-    },
-    {
-     "ref": "limit.r501-linear-actuator-breaker"
-    },
-    {
-     "ref": "limit.r501-linear-actuator-voltage"
+     "ref": "req.r501"
     },
     {
      "ref": "limit.r501-neo-version"
     },
     {
-     "ref": "limit.r501-servo-cost"
+     "ref": "limit.r501-solenoid-power"
     },
     {
      "ref": "limit.r501-solenoid-24v"
     },
     {
-     "ref": "limit.r501-solenoid-power"
+     "ref": "limit.r501-fan-size"
+    },
+    {
+     "ref": "limit.r501-fan-power"
+    },
+    {
+     "ref": "limit.r501-servo-cost"
+    },
+    {
+     "ref": "limit.r501-compressor-count"
+    },
+    {
+     "ref": "limit.r501-linear-actuator-voltage"
+    },
+    {
+     "ref": "limit.r501-linear-actuator-breaker"
     },
     {
      "ref": "limit.r502"
@@ -70505,22 +70470,43 @@
      "ref": "limit.r503"
     },
     {
-     "ref": "limit.r504-ad-bidirectional"
+     "ref": "req.r504"
+    },
+    {
+     "ref": "req.r504-nidec"
+    },
+    {
+     "ref": "req.r504-talon-fx"
+    },
+    {
+     "ref": "req.r504-venom"
+    },
+    {
+     "ref": "req.r504-pdh-switched"
     },
     {
      "ref": "limit.r504-controlled"
     },
     {
-     "ref": "limit.r505-compressor-output-default"
+     "ref": "limit.r504-ad-bidirectional"
+    },
+    {
+     "ref": "req.r505-motor-controller"
+    },
+    {
+     "ref": "req.r505-relay"
+    },
+    {
+     "ref": "req.r505-pneumatics-controller"
     },
     {
      "ref": "limit.r505-motor-controller-default"
     },
     {
-     "ref": "limit.r505-per-channel"
+     "ref": "limit.r505-relay-default"
     },
     {
-     "ref": "limit.r505-relay-default"
+     "ref": "limit.r505-compressor-output-default"
     },
     {
      "ref": "limit.r505-row-2"
@@ -70529,7 +70515,28 @@
      "ref": "limit.r505-row-3"
     },
     {
+     "ref": "limit.r505-per-channel"
+    },
+    {
+     "ref": "req.r505-falcon-500-integrated"
+    },
+    {
+     "ref": "req.r505-kraken-x60-integrated"
+    },
+    {
+     "ref": "req.r505-nidec-dynamo-integrated"
+    },
+    {
+     "ref": "req.r505-venom-integrated"
+    },
+    {
+     "ref": "req.r506"
+    },
+    {
      "ref": "limit.r506"
+    },
+    {
+     "ref": "limit.r601-count"
     },
     {
      "ref": "limit.r601-a"
@@ -70538,22 +70545,25 @@
      "ref": "limit.r601-b"
     },
     {
-     "ref": "limit.r601-count"
-    },
-    {
-     "ref": "limit.r601-d-height"
-    },
-    {
      "ref": "limit.r601-d-length"
     },
     {
      "ref": "limit.r601-d-width"
     },
     {
+     "ref": "limit.r601-d-height"
+    },
+    {
      "ref": "limit.r601-e"
     },
     {
-     "ref": "limit.r602-current"
+     "ref": "req.r601-sla"
+    },
+    {
+     "ref": "req.r601-c"
+    },
+    {
+     "ref": "req.r601-f"
     },
     {
      "ref": "limit.r602-energy"
@@ -70562,10 +70572,37 @@
      "ref": "limit.r602-voltage"
     },
     {
+     "ref": "limit.r602-current"
+    },
+    {
+     "ref": "req.r602-use"
+    },
+    {
+     "ref": "req.r602-a"
+    },
+    {
+     "ref": "req.r602-b"
+    },
+    {
+     "ref": "req.r605"
+    },
+    {
+     "ref": "req.r606"
+    },
+    {
+     "ref": "req.r607"
+    },
+    {
+     "ref": "req.r608"
+    },
+    {
      "ref": "limit.r609-connector-pair"
     },
     {
      "ref": "limit.r609-main-breaker"
+    },
+    {
+     "ref": "limit.r612-only-120a"
     },
     {
      "ref": "limit.r609-main-breaker-rating"
@@ -70577,31 +70614,73 @@
      "ref": "limit.r609-wire"
     },
     {
+     "ref": "req.r609-breaker-model"
+    },
+    {
+     "ref": "req.r609-pdd-model"
+    },
+    {
+     "ref": "req.r609-copper"
+    },
+    {
+     "ref": "req.r609-sb"
+    },
+    {
      "ref": "limit.r610"
+    },
+    {
+     "ref": "req.r610-m6"
+    },
+    {
+     "ref": "req.r611"
     },
     {
      "ref": "limit.r611-resistance"
     },
     {
-     "ref": "limit.r612-only-120a"
+     "ref": "req.r612"
+    },
+    {
+     "ref": "req.r613"
+    },
+    {
+     "ref": "req.r615"
     },
     {
      "ref": "limit.r615-r617-fuse"
     },
     {
+     "ref": "req.r616"
+    },
+    {
      "ref": "limit.r616-only-load"
     },
     {
-     "ref": "limit.r617-only-load"
+     "ref": "req.r617"
+    },
+    {
+     "ref": "req.r617-pdp-loads"
     },
     {
      "ref": "limit.r617-single-pcm"
     },
     {
+     "ref": "limit.r617-only-load"
+    },
+    {
      "ref": "limit.r618"
     },
     {
+     "ref": "req.r619"
+    },
+    {
      "ref": "limit.r619"
+    },
+    {
+     "ref": "req.r620-atm"
+    },
+    {
+     "ref": "req.r620-a"
     },
     {
      "ref": "limit.r620-b"
@@ -70616,109 +70695,91 @@
      "ref": "limit.r621-one-protection"
     },
     {
-     "ref": "limit.r621-row-1-no-other"
+     "ref": "limit.r621-row-1-rating"
     },
     {
      "ref": "limit.r621-row-1-quantity"
     },
     {
-     "ref": "limit.r621-row-1-rating"
-    },
-    {
-     "ref": "limit.r621-row-10-no-other"
-    },
-    {
-     "ref": "limit.r621-row-10-quantity"
-    },
-    {
-     "ref": "limit.r621-row-10-rating"
-    },
-    {
-     "ref": "limit.r621-row-2-no-other"
+     "ref": "limit.r621-row-1-no-other"
     },
     {
      "ref": "limit.r621-row-2-rating"
     },
     {
-     "ref": "limit.r621-row-3-no-other"
-    },
-    {
-     "ref": "limit.r621-row-3-quantity"
+     "ref": "limit.r621-row-2-no-other"
     },
     {
      "ref": "limit.r621-row-3-rating"
     },
     {
-     "ref": "limit.r621-row-4-no-other"
+     "ref": "limit.r621-row-3-quantity"
+    },
+    {
+     "ref": "limit.r621-row-3-no-other"
     },
     {
      "ref": "limit.r621-row-4-rating"
     },
     {
-     "ref": "limit.r621-row-5-no-other"
-    },
-    {
-     "ref": "limit.r621-row-5-quantity"
+     "ref": "limit.r621-row-4-no-other"
     },
     {
      "ref": "limit.r621-row-5-rating"
     },
     {
-     "ref": "limit.r621-row-6-no-other"
+     "ref": "limit.r621-row-5-quantity"
     },
     {
-     "ref": "limit.r621-row-6-quantity"
+     "ref": "limit.r621-row-5-no-other"
     },
     {
      "ref": "limit.r621-row-6-rating"
     },
     {
-     "ref": "limit.r621-row-7-no-other"
+     "ref": "limit.r621-row-6-quantity"
     },
     {
-     "ref": "limit.r621-row-7-quantity"
+     "ref": "limit.r621-row-6-no-other"
     },
     {
      "ref": "limit.r621-row-7-rating"
     },
     {
-     "ref": "limit.r621-row-8-no-other"
+     "ref": "limit.r621-row-7-quantity"
     },
     {
-     "ref": "limit.r621-row-8-quantity"
+     "ref": "limit.r621-row-7-no-other"
     },
     {
      "ref": "limit.r621-row-8-rating"
     },
     {
-     "ref": "limit.r621-row-9-no-other"
+     "ref": "limit.r621-row-8-quantity"
     },
     {
-     "ref": "limit.r621-row-9-quantity"
+     "ref": "limit.r621-row-8-no-other"
     },
     {
      "ref": "limit.r621-row-9-rating"
     },
     {
+     "ref": "limit.r621-row-9-quantity"
+    },
+    {
+     "ref": "limit.r621-row-9-no-other"
+    },
+    {
+     "ref": "limit.r621-row-10-rating"
+    },
+    {
+     "ref": "limit.r621-row-10-quantity"
+    },
+    {
+     "ref": "limit.r621-row-10-no-other"
+    },
+    {
      "ref": "limit.r622-row-1"
-    },
-    {
-     "ref": "limit.r622-row-10"
-    },
-    {
-     "ref": "limit.r622-row-11"
-    },
-    {
-     "ref": "limit.r622-row-12"
-    },
-    {
-     "ref": "limit.r622-row-13"
-    },
-    {
-     "ref": "limit.r622-row-14"
-    },
-    {
-     "ref": "limit.r622-row-15"
     },
     {
      "ref": "limit.r622-row-2"
@@ -70745,10 +70806,43 @@
      "ref": "limit.r622-row-9"
     },
     {
+     "ref": "limit.r622-row-10"
+    },
+    {
+     "ref": "limit.r622-row-11"
+    },
+    {
+     "ref": "limit.r622-row-12"
+    },
+    {
+     "ref": "limit.r622-row-13"
+    },
+    {
+     "ref": "limit.r622-row-14"
+    },
+    {
+     "ref": "limit.r622-row-15"
+    },
+    {
+     "ref": "req.r622"
+    },
+    {
+     "ref": "req.r623"
+    },
+    {
+     "ref": "req.r624-a"
+    },
+    {
+     "ref": "req.r624-b"
+    },
+    {
      "ref": "limit.r625"
     },
     {
      "ref": "limit.r625-filter-capacitance"
+    },
+    {
+     "ref": "req.r625-filters"
     },
     {
      "ref": "limit.r701-count"
@@ -70757,16 +70851,49 @@
      "ref": "limit.r701-image"
     },
     {
+     "ref": "req.r701"
+    },
+    {
+     "ref": "req.r702"
+    },
+    {
      "ref": "limit.r702-count"
     },
     {
-     "ref": "limit.r704-bandwidth"
+     "ref": "req.r703"
     },
     {
      "ref": "limit.r704-ports"
     },
     {
+     "ref": "limit.r704-bandwidth"
+    },
+    {
+     "ref": "req.r705"
+    },
+    {
+     "ref": "req.r706"
+    },
+    {
+     "ref": "req.r707"
+    },
+    {
+     "ref": "req.r708"
+    },
+    {
      "ref": "limit.r709"
+    },
+    {
+     "ref": "req.r709-model"
+    },
+    {
+     "ref": "req.r709-a"
+    },
+    {
+     "ref": "req.r709-b"
+    },
+    {
+     "ref": "req.r709-c"
     },
     {
      "ref": "limit.r710"
@@ -70775,22 +70902,46 @@
      "ref": "limit.r710-driver-station"
     },
     {
+     "ref": "req.r711"
+    },
+    {
+     "ref": "req.r712"
+    },
+    {
+     "ref": "req.r712-other-sources"
+    },
+    {
+     "ref": "req.r712-nidec"
+    },
+    {
+     "ref": "req.r713"
+    },
+    {
      "ref": "limit.r713-one-active"
     },
     {
-     "ref": "limit.r802-a"
+     "ref": "req.r714"
     },
     {
-     "ref": "limit.r802-b"
+     "ref": "req.r714-not-both"
     },
     {
-     "ref": "limit.r803"
+     "ref": "req.r715"
     },
     {
-     "ref": "limit.r804-b-flow"
+     "ref": "req.r716"
+    },
+    {
+     "ref": "req.r717"
+    },
+    {
+     "ref": "req.r804"
     },
     {
      "ref": "limit.r804-b-setting"
+    },
+    {
+     "ref": "limit.r804-b-flow"
     },
     {
      "ref": "limit.r804-c-port"
@@ -70805,7 +70956,16 @@
      "ref": "limit.r804-h"
     },
     {
-     "ref": "limit.r804-j"
+     "ref": "req.r802"
+    },
+    {
+     "ref": "limit.r802-a"
+    },
+    {
+     "ref": "limit.r802-b"
+    },
+    {
+     "ref": "limit.r803"
     },
     {
      "ref": "limit.r805-a"
@@ -70829,349 +70989,19 @@
      "ref": "limit.r805-f"
     },
     {
+     "ref": "req.r806"
+    },
+    {
      "ref": "limit.r806"
     },
     {
      "ref": "limit.r807"
     },
     {
-     "ref": "limit.r808"
-    },
-    {
-     "ref": "limit.r811"
-    },
-    {
-     "ref": "limit.r812-b-firmware"
-    },
-    {
-     "ref": "limit.r812-b-input"
-    },
-    {
-     "ref": "limit.r901"
-    },
-    {
-     "ref": "limit.r904-a"
-    },
-    {
-     "ref": "limit.r904-b"
-    },
-    {
-     "ref": "limit.r904-c"
-    },
-    {
-     "ref": "req.g303-a"
-    },
-    {
-     "ref": "req.g303-d"
-    },
-    {
-     "ref": "req.g303-e"
-    },
-    {
-     "ref": "req.g303-f-attached"
-    },
-    {
-     "ref": "req.g303-f-entangled"
-    },
-    {
-     "ref": "req.g303-f-suspended"
-    },
-    {
-     "ref": "req.r101-fixed"
-    },
-    {
-     "ref": "req.r101-zone"
-    },
-    {
-     "ref": "req.r202"
-    },
-    {
-     "ref": "req.r203-hazardous"
-    },
-    {
-     "ref": "req.r203-interfere"
-    },
-    {
-     "ref": "req.r203-unsafe"
-    },
-    {
-     "ref": "req.r203-unsafe-condition"
-    },
-    {
-     "ref": "req.r204"
-    },
-    {
-     "ref": "req.r205-contaminate"
-    },
-    {
-     "ref": "req.r205-use"
-    },
-    {
-     "ref": "req.r206"
-    },
-    {
-     "ref": "req.r401"
-    },
-    {
-     "ref": "req.r404"
-    },
-    {
-     "ref": "req.r405-color"
-    },
-    {
-     "ref": "req.r405-markings"
-    },
-    {
-     "ref": "req.r406"
-    },
-    {
-     "ref": "req.r406-a-white"
-    },
-    {
-     "ref": "req.r406-b"
-    },
-    {
-     "ref": "req.r406-c"
-    },
-    {
-     "ref": "req.r406-d"
-    },
-    {
-     "ref": "req.r408-a-material"
-    },
-    {
-     "ref": "req.r408-c-same"
-    },
-    {
-     "ref": "req.r408-c-shape"
-    },
-    {
-     "ref": "req.r408-d-cloth"
-    },
-    {
-     "ref": "req.r408-d-color"
-    },
-    {
-     "ref": "req.r408-d-enclose"
-    },
-    {
-     "ref": "req.r408-g-rigid"
-    },
-    {
-     "ref": "req.r408-g-vigorous"
-    },
-    {
-     "ref": "req.r409"
-    },
-    {
-     "ref": "req.r410"
-    },
-    {
-     "ref": "req.r501"
-    },
-    {
-     "ref": "req.r504"
-    },
-    {
-     "ref": "req.r504-nidec"
-    },
-    {
-     "ref": "req.r504-pdh-switched"
-    },
-    {
-     "ref": "req.r504-talon-fx"
-    },
-    {
-     "ref": "req.r504-venom"
-    },
-    {
-     "ref": "req.r505-falcon-500-integrated"
-    },
-    {
-     "ref": "req.r505-kraken-x60-integrated"
-    },
-    {
-     "ref": "req.r505-motor-controller"
-    },
-    {
-     "ref": "req.r505-nidec-dynamo-integrated"
-    },
-    {
-     "ref": "req.r505-pneumatics-controller"
-    },
-    {
-     "ref": "req.r505-relay"
-    },
-    {
-     "ref": "req.r505-venom-integrated"
-    },
-    {
-     "ref": "req.r506"
-    },
-    {
-     "ref": "req.r601-c"
-    },
-    {
-     "ref": "req.r601-f"
-    },
-    {
-     "ref": "req.r601-sla"
-    },
-    {
-     "ref": "req.r602-a"
-    },
-    {
-     "ref": "req.r602-b"
-    },
-    {
-     "ref": "req.r602-use"
-    },
-    {
-     "ref": "req.r605"
-    },
-    {
-     "ref": "req.r606"
-    },
-    {
-     "ref": "req.r607"
-    },
-    {
-     "ref": "req.r608"
-    },
-    {
-     "ref": "req.r609-breaker-model"
-    },
-    {
-     "ref": "req.r609-copper"
-    },
-    {
-     "ref": "req.r609-pdd-model"
-    },
-    {
-     "ref": "req.r609-sb"
-    },
-    {
-     "ref": "req.r610-m6"
-    },
-    {
-     "ref": "req.r611"
-    },
-    {
-     "ref": "req.r612"
-    },
-    {
-     "ref": "req.r613"
-    },
-    {
-     "ref": "req.r615"
-    },
-    {
-     "ref": "req.r616"
-    },
-    {
-     "ref": "req.r617"
-    },
-    {
-     "ref": "req.r617-pdp-loads"
-    },
-    {
-     "ref": "req.r619"
-    },
-    {
-     "ref": "req.r620-a"
-    },
-    {
-     "ref": "req.r620-atm"
-    },
-    {
-     "ref": "req.r622"
-    },
-    {
-     "ref": "req.r623"
-    },
-    {
-     "ref": "req.r624-a"
-    },
-    {
-     "ref": "req.r624-b"
-    },
-    {
-     "ref": "req.r625-filters"
-    },
-    {
-     "ref": "req.r701"
-    },
-    {
-     "ref": "req.r702"
-    },
-    {
-     "ref": "req.r703"
-    },
-    {
-     "ref": "req.r705"
-    },
-    {
-     "ref": "req.r706"
-    },
-    {
-     "ref": "req.r707"
-    },
-    {
-     "ref": "req.r708"
-    },
-    {
-     "ref": "req.r709-a"
-    },
-    {
-     "ref": "req.r709-b"
-    },
-    {
-     "ref": "req.r709-c"
-    },
-    {
-     "ref": "req.r709-model"
-    },
-    {
-     "ref": "req.r711"
-    },
-    {
-     "ref": "req.r712"
-    },
-    {
-     "ref": "req.r712-nidec"
-    },
-    {
-     "ref": "req.r712-other-sources"
-    },
-    {
-     "ref": "req.r713"
-    },
-    {
-     "ref": "req.r714"
-    },
-    {
-     "ref": "req.r714-not-both"
-    },
-    {
-     "ref": "req.r715"
-    },
-    {
-     "ref": "req.r716"
-    },
-    {
-     "ref": "req.r717"
-    },
-    {
-     "ref": "req.r802"
-    },
-    {
-     "ref": "req.r804"
-    },
-    {
-     "ref": "req.r806"
-    },
-    {
      "ref": "req.r807"
+    },
+    {
+     "ref": "limit.r808"
     },
     {
      "ref": "req.r808"
@@ -71186,16 +71016,25 @@
      "ref": "req.r811"
     },
     {
-     "ref": "req.r812-a"
-    },
-    {
-     "ref": "req.r812-b-ph-only"
+     "ref": "limit.r811"
     },
     {
      "ref": "req.r812-high-pressure"
     },
     {
      "ref": "req.r812-kind"
+    },
+    {
+     "ref": "req.r812-a"
+    },
+    {
+     "ref": "req.r812-b-ph-only"
+    },
+    {
+     "ref": "limit.r812-b-input"
+    },
+    {
+     "ref": "limit.r812-b-firmware"
     },
     {
      "ref": "req.r813-a"
@@ -71210,6 +71049,9 @@
      "ref": "req.r901"
     },
     {
+     "ref": "limit.r901"
+    },
+    {
      "ref": "req.r902"
     },
     {
@@ -71219,6 +71061,15 @@
      "ref": "req.r903-port"
     },
     {
+     "ref": "limit.r904-a"
+    },
+    {
+     "ref": "limit.r904-b"
+    },
+    {
+     "ref": "limit.r904-c"
+    },
+    {
      "ref": "req.r904-d"
     },
     {
@@ -71226,9 +71077,6 @@
     },
     {
      "ref": "req.r906-hazardous"
-    },
-    {
-     "ref": "req.r906-interfere"
     },
     {
      "ref": "req.r906-unsafe"

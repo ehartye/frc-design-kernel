@@ -6147,6 +6147,9 @@
    "sources": [
     {
      "ref": "src.5.6"
+    },
+    {
+     "ref": "src.5.1"
     }
    ],
    "term": "ALLIANCE WALL",
@@ -6166,7 +6169,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -8037,6 +8044,9 @@
    "sources": [
     {
      "ref": "src.5.5"
+    },
+    {
+     "ref": "src.5.1"
     }
    ],
    "term": "PROCESSOR",
@@ -8056,7 +8066,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -8500,6 +8514,9 @@
    "sources": [
     {
      "ref": "src.5.6.2"
+    },
+    {
+     "ref": "src.5.1"
     }
    ],
    "term": "CORAL STATION",
@@ -8519,7 +8536,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -9403,7 +9424,11 @@
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
+   "ordered_by": [
+    {
+     "ref": "src.5"
+    }
+   ]
   },
   {
    "type": "Thing",
@@ -28944,7 +28969,7 @@
      "ref": "src.table-6-2"
     }
    ],
-   "term": "PARK",
+   "term": "PARK in the BARGE ZONE",
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -43021,312 +43046,6 @@
   },
   {
    "type": "Limit",
-   "id": "limit.g303-g-perimeter",
-   "label": "MATCH start: ROBOT PERIMETER at most 120 in.",
-   "sources": [
-    {
-     "ref": "src.g303"
-    },
-    {
-     "ref": "src.r104"
-    }
-   ],
-   "subject": {
-    "ref": "thing.robot-perimeter"
-   },
-   "measure": {
-    "word": "Measure",
-    "name": "PERIMETER"
-   },
-   "basis": {
-    "word": "Basis",
-    "name": "MEASURED"
-   },
-   "per": [
-    {
-     "word": "Per",
-     "name": "EACH_ITEM"
-    }
-   ],
-   "least": {
-    "word": "Unbounded",
-    "name": "UNBOUNDED"
-   },
-   "most": {
-    "q": "Length",
-    "si": 3.048,
-    "num": 381,
-    "den": 125,
-    "base": "m",
-    "shown": "in"
-   },
-   "edges": {
-    "word": "Edges",
-    "name": "ALLOWED"
-   },
-   "or_meets": [],
-   "only": [],
-   "reference": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
-   },
-   "tolerance": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
-   },
-   "events": [],
-   "excludes": [],
-   "when": [
-    {
-     "word": "Stage",
-     "name": "MATCH_START"
-    }
-   ],
-   "conditions": [
-    {
-     "value": "InState",
-     "robot": {
-      "word": "Tested",
-      "name": "ACTOR"
-     },
-     "state": {
-      "ref": "ach.starting-configuration"
-     },
-     "holds": true
-    }
-   ],
-   "judged_by": {
-    "word": "Judge",
-    "name": "OFFICIALS"
-   },
-   "allowance": [],
-   "consequences": [
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.match-held"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    },
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [
-      {
-       "word": "Trigger",
-       "name": "NOT_QUICK_FIX"
-      }
-     ],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.disabled"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    }
-   ]
-  },
-  {
-   "type": "Limit",
-   "id": "limit.g303-g-height",
-   "label": "MATCH start: at most 3 ft. 6 in. tall",
-   "sources": [
-    {
-     "ref": "src.g303"
-    },
-    {
-     "ref": "src.r104"
-    }
-   ],
-   "subject": {
-    "ref": "thing.robot"
-   },
-   "measure": {
-    "word": "Measure",
-    "name": "HEIGHT"
-   },
-   "basis": {
-    "word": "Basis",
-    "name": "MEASURED"
-   },
-   "per": [
-    {
-     "word": "Per",
-     "name": "EACH_ITEM"
-    }
-   ],
-   "least": {
-    "word": "Unbounded",
-    "name": "UNBOUNDED"
-   },
-   "most": {
-    "q": "Length",
-    "si": 1.0668,
-    "num": 2667,
-    "den": 2500,
-    "base": "m",
-    "shown": "in"
-   },
-   "edges": {
-    "word": "Edges",
-    "name": "ALLOWED"
-   },
-   "or_meets": [],
-   "only": [],
-   "reference": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
-   },
-   "tolerance": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
-   },
-   "events": [],
-   "excludes": [],
-   "when": [
-    {
-     "word": "Stage",
-     "name": "MATCH_START"
-    }
-   ],
-   "conditions": [
-    {
-     "value": "InState",
-     "robot": {
-      "word": "Tested",
-      "name": "ACTOR"
-     },
-     "state": {
-      "ref": "ach.starting-configuration"
-     },
-     "holds": true
-    }
-   ],
-   "judged_by": {
-    "word": "Judge",
-    "name": "OFFICIALS"
-   },
-   "allowance": [],
-   "consequences": [
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.match-held"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    },
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [
-      {
-       "word": "Trigger",
-       "name": "NOT_QUICK_FIX"
-      }
-     ],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.disabled"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    }
-   ]
-  },
-  {
-   "type": "Limit",
    "id": "limit.g303-h",
    "label": "MATCH start: fully and solely supports at most 1 CORAL",
    "sources": [
@@ -45615,95 +45334,9 @@
    "sources": [
     {
      "ref": "src.r102"
-    }
-   ],
-   "subject": {
-    "ref": "thing.robot-less-bumpers-and-protrusions"
-   },
-   "measure": {
-    "word": "Measure",
-    "name": "EXTENSION"
-   },
-   "basis": {
-    "word": "Basis",
-    "name": "MEASURED"
-   },
-   "per": [
-    {
-     "word": "Per",
-     "name": "EACH_ITEM"
-    }
-   ],
-   "least": {
-    "word": "Unbounded",
-    "name": "UNBOUNDED"
-   },
-   "most": {
-    "q": "Length",
-    "si": 0.0,
-    "num": 0,
-    "den": 1,
-    "base": "m",
-    "shown": "m"
-   },
-   "edges": {
-    "word": "Edges",
-    "name": "ALLOWED"
-   },
-   "or_meets": [],
-   "only": [],
-   "reference": {
-    "value": "Copy",
-    "of": {
-     "ref": "thing.robot-perimeter"
     },
-    "side": {
-     "word": "Side",
-     "name": "OWN"
-    }
-   },
-   "tolerance": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
-   },
-   "events": [],
-   "excludes": [],
-   "when": [
-    {
-     "word": "Stage",
-     "name": "INSPECTION"
-    }
-   ],
-   "conditions": [
-    {
-     "value": "InState",
-     "robot": {
-      "word": "Tested",
-      "name": "ACTOR"
-     },
-     "state": {
-      "ref": "ach.starting-configuration"
-     },
-     "holds": true
-    }
-   ],
-   "judged_by": {
-    "word": "Judge",
-    "name": "INSPECTORS"
-   },
-   "allowance": [],
-   "consequences": []
-  },
-  {
-   "type": "Limit",
-   "id": "limit.g303-g-overhang",
-   "label": "MATCH start: no overhang beyond the ROBOT PERIMETER",
-   "sources": [
     {
      "ref": "src.g303"
-    },
-    {
-     "ref": "src.r102"
     }
    ],
    "subject": {
@@ -45778,80 +45411,10 @@
    ],
    "judged_by": {
     "word": "Judge",
-    "name": "OFFICIALS"
+    "name": "INSPECTORS"
    },
    "allowance": [],
-   "consequences": [
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.match-held"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    },
-    {
-     "value": "Tier",
-     "when": [
-      {
-       "word": "Stage",
-       "name": "MATCH_START"
-      }
-     ],
-     "applies_if": [
-      {
-       "word": "Trigger",
-       "name": "NOT_QUICK_FIX"
-      }
-     ],
-     "stated": "",
-     "combine": {
-      "word": "Combine",
-      "name": "REPLACE"
-     },
-     "effects": [
-      {
-       "value": "Sanction",
-       "penalty": {
-        "ref": "pen.disabled"
-       },
-       "times": {
-        "word": "Times",
-        "name": "ONCE"
-       },
-       "whom": {
-        "word": "Whom",
-        "name": "VIOLATING_ROBOT"
-       }
-      }
-     ],
-     "officials_choose": false
-    }
-   ]
+   "consequences": []
   },
   {
    "type": "Limit",
@@ -45938,6 +45501,9 @@
    "sources": [
     {
      "ref": "src.r104"
+    },
+    {
+     "ref": "src.g303"
     }
    ],
    "subject": {
@@ -45988,7 +45554,7 @@
    "when": [
     {
      "word": "Stage",
-     "name": "INSPECTION"
+     "name": "MATCH_START"
     }
    ],
    "conditions": [
@@ -46018,6 +45584,9 @@
    "sources": [
     {
      "ref": "src.r104"
+    },
+    {
+     "ref": "src.g303"
     }
    ],
    "subject": {
@@ -46068,7 +45637,7 @@
    "when": [
     {
      "word": "Stage",
-     "name": "INSPECTION"
+     "name": "MATCH_START"
     }
    ],
    "conditions": [
@@ -76867,25 +76436,16 @@
    ],
    "rules": [
     {
-     "ref": "limit.g303-e"
+     "ref": "limit.table-8-3-ad-relay-12a-value"
     },
     {
-     "ref": "limit.g303-g-height"
-    },
-    {
-     "ref": "limit.g303-g-overhang"
-    },
-    {
-     "ref": "limit.g303-g-perimeter"
-    },
-    {
-     "ref": "limit.g303-h"
-    },
-    {
-     "ref": "limit.r101-fixed"
+     "ref": "limit.table-8-3-ad-relay-12a-quantity"
     },
     {
      "ref": "limit.r101-perimeter"
+    },
+    {
+     "ref": "limit.r101-fixed"
     },
     {
      "ref": "limit.r102"
@@ -76894,10 +76454,10 @@
      "ref": "limit.r103"
     },
     {
-     "ref": "limit.r104-height"
+     "ref": "limit.r104-perimeter"
     },
     {
-     "ref": "limit.r104-perimeter"
+     "ref": "limit.r104-height"
     },
     {
      "ref": "limit.r105"
@@ -76909,19 +76469,25 @@
      "ref": "limit.r202"
     },
     {
-     "ref": "limit.r203-causes-unsafe-condition"
-    },
-    {
      "ref": "limit.r203-hazardous-material"
-    },
-    {
-     "ref": "limit.r203-interferes-with-robots"
     },
     {
      "ref": "limit.r203-unsafe"
     },
     {
+     "ref": "limit.r203-causes-unsafe-condition"
+    },
+    {
+     "ref": "limit.r203-interferes-with-robots"
+    },
+    {
+     "ref": "req.r204"
+    },
+    {
      "ref": "limit.r205-use"
+    },
+    {
+     "ref": "req.r205-contaminate"
     },
     {
      "ref": "limit.r206"
@@ -76945,13 +76511,16 @@
      "ref": "limit.r402-a-depth"
     },
     {
-     "ref": "limit.r402-a-eva-density"
-    },
-    {
      "ref": "limit.r402-a-height"
     },
     {
+     "ref": "req.r402-a-materials"
+    },
+    {
      "ref": "limit.r402-a-polyethylene-density"
+    },
+    {
+     "ref": "limit.r402-a-eva-density"
     },
     {
      "ref": "limit.r402-b-height"
@@ -76999,13 +76568,22 @@
      "ref": "limit.r410"
     },
     {
+     "ref": "req.r411-colors"
+    },
+    {
+     "ref": "req.r411-markings"
+    },
+    {
      "ref": "limit.r411-logo-width"
     },
     {
-     "ref": "limit.r412-a-height"
+     "ref": "req.r412-visible"
     },
     {
      "ref": "limit.r412-a-numerals"
+    },
+    {
+     "ref": "limit.r412-a-height"
     },
     {
      "ref": "limit.r412-a-stroke"
@@ -77020,19 +76598,28 @@
      "ref": "limit.r412-d"
     },
     {
-     "ref": "limit.r501-breaker-20a"
-    },
-    {
-     "ref": "limit.r501-compressor-count"
-    },
-    {
-     "ref": "limit.r501-fan-power"
+     "ref": "req.r501"
     },
     {
      "ref": "limit.r501-fan-size"
     },
     {
+     "ref": "limit.r501-fan-power"
+    },
+    {
+     "ref": "limit.r501-rotational-servo-stall"
+    },
+    {
+     "ref": "limit.r501-rotational-servo-power"
+    },
+    {
      "ref": "limit.r501-linear-servo-stall"
+    },
+    {
+     "ref": "limit.r501-sensor-unmodified"
+    },
+    {
+     "ref": "limit.r501-compressor-count"
     },
     {
      "ref": "limit.r501-rated-12v"
@@ -77041,19 +76628,37 @@
      "ref": "limit.r501-rated-24v"
     },
     {
-     "ref": "limit.r501-rotational-servo-power"
-    },
-    {
-     "ref": "limit.r501-rotational-servo-stall"
-    },
-    {
-     "ref": "limit.r501-sensor-unmodified"
+     "ref": "limit.r501-breaker-20a"
     },
     {
      "ref": "limit.r502"
     },
     {
+     "ref": "req.r503"
+    },
+    {
      "ref": "limit.r504-each-actuator"
+    },
+    {
+     "ref": "req.r504"
+    },
+    {
+     "ref": "req.r504-talon-fx"
+    },
+    {
+     "ref": "req.r504-nidec"
+    },
+    {
+     "ref": "req.r504-venom"
+    },
+    {
+     "ref": "req.r505-motor-controller"
+    },
+    {
+     "ref": "req.r505-relay-module"
+    },
+    {
+     "ref": "req.r505-pneumatics-controller"
     },
     {
      "ref": "limit.r505-motor-controller-one"
@@ -77062,16 +76667,40 @@
      "ref": "limit.r505-motor-controller-up-to-2"
     },
     {
+     "ref": "limit.r505-relay-one"
+    },
+    {
      "ref": "limit.r505-pneumatics-channel"
     },
     {
      "ref": "limit.r505-pneumatics-compressor"
     },
     {
-     "ref": "limit.r505-relay-one"
+     "ref": "req.r505-motor-ctr-electronics-vex-robotics-falcon-500-integrated"
+    },
+    {
+     "ref": "req.r505-motor-nidec-dynamo-bldc-motor-integrated"
+    },
+    {
+     "ref": "req.r505-motor-playing-with-fusion-venom-integrated"
+    },
+    {
+     "ref": "req.r505-motor-west-coast-products-kraken-x44-integrated"
+    },
+    {
+     "ref": "req.r505-motor-west-coast-products-kraken-x60-integrated"
+    },
+    {
+     "ref": "req.r506"
     },
     {
      "ref": "limit.r506-one"
+    },
+    {
+     "ref": "limit.r601-one"
+    },
+    {
+     "ref": "limit.r601-sla"
     },
     {
      "ref": "limit.r601-a-voltage"
@@ -77083,13 +76712,13 @@
      "ref": "limit.r601-c-shape"
     },
     {
-     "ref": "limit.r601-d-height"
-    },
-    {
      "ref": "limit.r601-d-length"
     },
     {
      "ref": "limit.r601-d-width"
+    },
+    {
+     "ref": "limit.r601-d-height"
     },
     {
      "ref": "limit.r601-e-weight"
@@ -77098,10 +76727,19 @@
      "ref": "limit.r601-f-terminals"
     },
     {
-     "ref": "limit.r601-one"
+     "ref": "limit.r602-usb-capacity"
     },
     {
-     "ref": "limit.r601-sla"
+     "ref": "limit.r602-usb-current"
+    },
+    {
+     "ref": "limit.r602-usb-5v"
+    },
+    {
+     "ref": "limit.r602-usb-pd-12v"
+    },
+    {
+     "ref": "req.r602-loads"
     },
     {
      "ref": "limit.r602-a-secured"
@@ -77110,16 +76748,7 @@
      "ref": "limit.r602-b-cables"
     },
     {
-     "ref": "limit.r602-usb-5v"
-    },
-    {
-     "ref": "limit.r602-usb-capacity"
-    },
-    {
-     "ref": "limit.r602-usb-current"
-    },
-    {
-     "ref": "limit.r602-usb-pd-12v"
+     "ref": "req.r605"
     },
     {
      "ref": "limit.r606"
@@ -77128,25 +76757,34 @@
      "ref": "limit.r607"
     },
     {
+     "ref": "req.r608"
+    },
+    {
+     "ref": "limit.r609-wire"
+    },
+    {
+     "ref": "req.r609-devices"
+    },
+    {
+     "ref": "limit.r609-sb-pair"
+    },
+    {
      "ref": "limit.r609-main-breaker"
     },
     {
      "ref": "limit.r609-pd"
     },
     {
-     "ref": "limit.r609-sb-pair"
-    },
-    {
-     "ref": "limit.r609-wire"
+     "ref": "req.r609-pd-kinds"
     },
     {
      "ref": "limit.r610"
     },
     {
-     "ref": "limit.r611-frame-current"
+     "ref": "limit.r611-isolation"
     },
     {
-     "ref": "limit.r611-isolation"
+     "ref": "limit.r611-frame-current"
     },
     {
      "ref": "limit.r612-accessible"
@@ -77161,7 +76799,19 @@
      "ref": "limit.r614"
     },
     {
+     "ref": "req.r615"
+    },
+    {
+     "ref": "req.r616"
+    },
+    {
+     "ref": "req.r616-om5p"
+    },
+    {
      "ref": "limit.r616-vrm-only-load"
+    },
+    {
+     "ref": "req.r617"
     },
     {
      "ref": "limit.r617-a-other-loads"
@@ -77173,7 +76823,16 @@
      "ref": "limit.r618"
     },
     {
+     "ref": "req.r619"
+    },
+    {
      "ref": "limit.r619-40a"
+    },
+    {
+     "ref": "req.r620"
+    },
+    {
+     "ref": "req.r620-a"
     },
     {
      "ref": "limit.r620-b"
@@ -77182,298 +76841,70 @@
      "ref": "limit.r620-c"
     },
     {
-     "ref": "limit.r620-c-20a"
+     "ref": "limit.r620-c-single-20a"
     },
     {
-     "ref": "limit.r620-c-single-20a"
+     "ref": "limit.r620-c-20a"
     },
     {
      "ref": "limit.r621-one-protection"
     },
     {
-     "ref": "limit.r622-copper"
-    },
-    {
-     "ref": "limit.r623"
-    },
-    {
-     "ref": "limit.r625"
-    },
-    {
-     "ref": "limit.r625-filter-capacitor"
-    },
-    {
-     "ref": "limit.r626-a-cots"
-    },
-    {
-     "ref": "limit.r626-a-current"
-    },
-    {
-     "ref": "limit.r626-b-cable"
-    },
-    {
-     "ref": "limit.r626-c-input"
-    },
-    {
-     "ref": "limit.r701-image"
-    },
-    {
-     "ref": "limit.r701-one"
-    },
-    {
-     "ref": "limit.r702-one"
-    },
-    {
-     "ref": "limit.r703-b-insulated"
-    },
-    {
-     "ref": "limit.r704-a-bandwidth"
-    },
-    {
-     "ref": "limit.r704-b-bandwidth"
-    },
-    {
-     "ref": "limit.r704-ports"
-    },
-    {
-     "ref": "limit.r708"
-    },
-    {
-     "ref": "limit.r709-a"
-    },
-    {
-     "ref": "limit.r709-b"
-    },
-    {
-     "ref": "limit.r709-c"
-    },
-    {
-     "ref": "limit.r709-count"
-    },
-    {
-     "ref": "limit.r711"
-    },
-    {
-     "ref": "limit.r712-nidec"
-    },
-    {
-     "ref": "limit.r713-one-active"
-    },
-    {
-     "ref": "limit.r714-not-both"
-    },
-    {
-     "ref": "limit.r716"
-    },
-    {
-     "ref": "limit.r802-a"
-    },
-    {
-     "ref": "limit.r802-b"
-    },
-    {
-     "ref": "limit.r802-cots"
-    },
-    {
-     "ref": "limit.r804-b-relief-flow"
-    },
-    {
-     "ref": "limit.r804-c-ports"
-    },
-    {
-     "ref": "limit.r804-d-tubing"
-    },
-    {
-     "ref": "limit.r804-h-regulator"
-    },
-    {
-     "ref": "limit.r805-a-compressor"
-    },
-    {
-     "ref": "limit.r805-b-relief"
-    },
-    {
-     "ref": "limit.r805-c-switch"
-    },
-    {
-     "ref": "limit.r805-d-vent"
-    },
-    {
-     "ref": "limit.r805-e-stored-gauge"
-    },
-    {
-     "ref": "limit.r805-e-working-gauge"
-    },
-    {
-     "ref": "limit.r805-f-regulator"
-    },
-    {
-     "ref": "limit.r806-flow"
-    },
-    {
-     "ref": "limit.r806-source"
-    },
-    {
-     "ref": "limit.r807"
-    },
-    {
-     "ref": "limit.r808"
-    },
-    {
-     "ref": "limit.r810-units"
-    },
-    {
-     "ref": "limit.r810-visible"
-    },
-    {
-     "ref": "limit.r811-attached"
-    },
-    {
-     "ref": "limit.r811-relief-setting"
-    },
-    {
-     "ref": "limit.r812-a-wiring"
-    },
-    {
-     "ref": "limit.r812-b-firmware"
-    },
-    {
-     "ref": "limit.r812-b-wiring"
-    },
-    {
-     "ref": "limit.r812-high-side"
-    },
-    {
-     "ref": "limit.r813-a"
-    },
-    {
-     "ref": "limit.r813-b"
-    },
-    {
-     "ref": "limit.r814"
-    },
-    {
-     "ref": "limit.r901-version"
-    },
-    {
-     "ref": "limit.r902-display"
-    },
-    {
-     "ref": "limit.r902-visible"
-    },
-    {
-     "ref": "limit.r903-port"
-    },
-    {
-     "ref": "limit.r904-a"
-    },
-    {
-     "ref": "limit.r904-b"
-    },
-    {
-     "ref": "limit.r904-c"
-    },
-    {
-     "ref": "limit.r905"
-    },
-    {
-     "ref": "limit.r906-causes-unsafe-condition"
-    },
-    {
-     "ref": "limit.r906-hazardous-material"
-    },
-    {
-     "ref": "limit.r906-interferes"
-    },
-    {
-     "ref": "limit.r906-unsafe"
-    },
-    {
-     "ref": "limit.r907"
-    },
-    {
-     "ref": "limit.table-8-3-ad-relay-12a-quantity"
-    },
-    {
-     "ref": "limit.table-8-3-ad-relay-12a-value"
-    },
-    {
-     "ref": "limit.table-8-3-ad-relay-25a-quantity"
-    },
-    {
-     "ref": "limit.table-8-3-ad-relay-25a-value"
-    },
-    {
-     "ref": "limit.table-8-3-ad-relay-40a-quantity"
-    },
-    {
-     "ref": "limit.table-8-3-ad-relay-40a-value"
-    },
-    {
-     "ref": "limit.table-8-3-additional-vrm-pcm-quantity"
-    },
-    {
-     "ref": "limit.table-8-3-additional-vrm-pcm-value"
-    },
-    {
-     "ref": "limit.table-8-3-custom-circuit-no-other-load"
-    },
-    {
-     "ref": "limit.table-8-3-custom-circuit-value"
-    },
-    {
-     "ref": "limit.table-8-3-fan-no-other-load"
-    },
-    {
-     "ref": "limit.table-8-3-fan-value"
+     "ref": "limit.table-8-3-motor-controller-value"
     },
     {
      "ref": "limit.table-8-3-motor-controller-quantity"
     },
     {
-     "ref": "limit.table-8-3-motor-controller-value"
+     "ref": "limit.table-8-3-custom-circuit-value"
     },
     {
-     "ref": "limit.table-8-3-pcm-ph-compressor-quantity"
+     "ref": "limit.table-8-3-custom-circuit-no-other-load"
     },
     {
-     "ref": "limit.table-8-3-pcm-ph-compressor-value"
+     "ref": "limit.table-8-3-ad-relay-40a-value"
     },
     {
-     "ref": "limit.table-8-3-servo-power-quantity"
+     "ref": "limit.table-8-3-ad-relay-40a-quantity"
     },
     {
-     "ref": "limit.table-8-3-servo-power-value"
+     "ref": "limit.table-8-3-fan-value"
     },
     {
-     "ref": "limit.table-8-3-spike-quantity"
+     "ref": "limit.table-8-3-fan-no-other-load"
     },
     {
      "ref": "limit.table-8-3-spike-value"
     },
     {
+     "ref": "limit.table-8-3-spike-quantity"
+    },
+    {
+     "ref": "limit.table-8-3-ad-relay-25a-value"
+    },
+    {
+     "ref": "limit.table-8-3-ad-relay-25a-quantity"
+    },
+    {
+     "ref": "limit.table-8-3-pcm-ph-compressor-value"
+    },
+    {
+     "ref": "limit.table-8-3-pcm-ph-compressor-quantity"
+    },
+    {
+     "ref": "limit.table-8-3-servo-power-value"
+    },
+    {
+     "ref": "limit.table-8-3-servo-power-quantity"
+    },
+    {
+     "ref": "limit.table-8-3-additional-vrm-pcm-value"
+    },
+    {
+     "ref": "limit.table-8-3-additional-vrm-pcm-quantity"
+    },
+    {
      "ref": "limit.table-8-4-1"
-    },
-    {
-     "ref": "limit.table-8-4-10"
-    },
-    {
-     "ref": "limit.table-8-4-11"
-    },
-    {
-     "ref": "limit.table-8-4-12"
-    },
-    {
-     "ref": "limit.table-8-4-13"
-    },
-    {
-     "ref": "limit.table-8-4-13-fuse"
-    },
-    {
-     "ref": "limit.table-8-4-14"
-    },
-    {
-     "ref": "limit.table-8-4-15"
     },
     {
      "ref": "limit.table-8-4-2"
@@ -77500,124 +76931,61 @@
      "ref": "limit.table-8-4-9"
     },
     {
-     "ref": "req.g303-a"
+     "ref": "limit.table-8-4-10"
     },
     {
-     "ref": "req.g303-d"
+     "ref": "limit.table-8-4-11"
     },
     {
-     "ref": "req.g303-f-attached"
+     "ref": "limit.table-8-4-12"
     },
     {
-     "ref": "req.g303-f-entangled"
+     "ref": "limit.table-8-4-13"
     },
     {
-     "ref": "req.g303-f-suspended"
+     "ref": "limit.table-8-4-13-fuse"
     },
     {
-     "ref": "req.r204"
+     "ref": "limit.table-8-4-14"
     },
     {
-     "ref": "req.r205-contaminate"
+     "ref": "limit.table-8-4-15"
     },
     {
-     "ref": "req.r402-a-materials"
+     "ref": "limit.r622-copper"
     },
     {
-     "ref": "req.r411-colors"
-    },
-    {
-     "ref": "req.r411-markings"
-    },
-    {
-     "ref": "req.r412-visible"
-    },
-    {
-     "ref": "req.r501"
-    },
-    {
-     "ref": "req.r503"
-    },
-    {
-     "ref": "req.r504"
-    },
-    {
-     "ref": "req.r504-nidec"
-    },
-    {
-     "ref": "req.r504-talon-fx"
-    },
-    {
-     "ref": "req.r504-venom"
-    },
-    {
-     "ref": "req.r505-motor-controller"
-    },
-    {
-     "ref": "req.r505-motor-ctr-electronics-vex-robotics-falcon-500-integrated"
-    },
-    {
-     "ref": "req.r505-motor-nidec-dynamo-bldc-motor-integrated"
-    },
-    {
-     "ref": "req.r505-motor-playing-with-fusion-venom-integrated"
-    },
-    {
-     "ref": "req.r505-motor-west-coast-products-kraken-x44-integrated"
-    },
-    {
-     "ref": "req.r505-motor-west-coast-products-kraken-x60-integrated"
-    },
-    {
-     "ref": "req.r505-pneumatics-controller"
-    },
-    {
-     "ref": "req.r505-relay-module"
-    },
-    {
-     "ref": "req.r506"
-    },
-    {
-     "ref": "req.r602-loads"
-    },
-    {
-     "ref": "req.r605"
-    },
-    {
-     "ref": "req.r608"
-    },
-    {
-     "ref": "req.r609-devices"
-    },
-    {
-     "ref": "req.r609-pd-kinds"
-    },
-    {
-     "ref": "req.r615"
-    },
-    {
-     "ref": "req.r616"
-    },
-    {
-     "ref": "req.r616-om5p"
-    },
-    {
-     "ref": "req.r617"
-    },
-    {
-     "ref": "req.r619"
-    },
-    {
-     "ref": "req.r620"
-    },
-    {
-     "ref": "req.r620-a"
+     "ref": "limit.r623"
     },
     {
      "ref": "req.r624-a"
     },
     {
      "ref": "req.r624-b"
+    },
+    {
+     "ref": "limit.r625"
+    },
+    {
+     "ref": "limit.r625-filter-capacitor"
+    },
+    {
+     "ref": "limit.r626-a-current"
+    },
+    {
+     "ref": "limit.r626-a-cots"
+    },
+    {
+     "ref": "limit.r626-b-cable"
+    },
+    {
+     "ref": "limit.r626-c-input"
+    },
+    {
+     "ref": "limit.r701-one"
+    },
+    {
+     "ref": "limit.r701-image"
     },
     {
      "ref": "req.r701-controlled"
@@ -77629,10 +76997,25 @@
      "ref": "req.r702-china"
     },
     {
+     "ref": "limit.r702-one"
+    },
+    {
      "ref": "req.r703"
     },
     {
      "ref": "req.r703-om5p"
+    },
+    {
+     "ref": "limit.r703-b-insulated"
+    },
+    {
+     "ref": "limit.r704-ports"
+    },
+    {
+     "ref": "limit.r704-a-bandwidth"
+    },
+    {
+     "ref": "limit.r704-b-bandwidth"
     },
     {
      "ref": "req.r705"
@@ -77644,52 +77027,208 @@
      "ref": "req.r707"
     },
     {
+     "ref": "limit.r708"
+    },
+    {
+     "ref": "limit.r709-count"
+    },
+    {
      "ref": "req.r709-models"
+    },
+    {
+     "ref": "limit.r709-a"
+    },
+    {
+     "ref": "limit.r709-b"
+    },
+    {
+     "ref": "limit.r709-c"
     },
     {
      "ref": "req.r710"
     },
     {
-     "ref": "req.r712-pwm"
+     "ref": "limit.r711"
     },
     {
      "ref": "req.r712-relays"
     },
     {
-     "ref": "req.r713-active"
+     "ref": "req.r712-pwm"
+    },
+    {
+     "ref": "limit.r712-nidec"
     },
     {
      "ref": "req.r713-way"
     },
     {
+     "ref": "req.r713-active"
+    },
+    {
+     "ref": "limit.r713-one-active"
+    },
+    {
      "ref": "req.r714"
+    },
+    {
+     "ref": "limit.r714-not-both"
     },
     {
      "ref": "req.r715"
     },
     {
-     "ref": "req.r803"
+     "ref": "limit.r716"
     },
     {
      "ref": "req.r804"
     },
     {
+     "ref": "limit.r804-c-ports"
+    },
+    {
+     "ref": "limit.r804-d-tubing"
+    },
+    {
+     "ref": "limit.r804-h-regulator"
+    },
+    {
+     "ref": "limit.r804-b-relief-flow"
+    },
+    {
+     "ref": "limit.r811-relief-setting"
+    },
+    {
+     "ref": "limit.r802-cots"
+    },
+    {
+     "ref": "limit.r802-a"
+    },
+    {
+     "ref": "limit.r802-b"
+    },
+    {
+     "ref": "req.r803"
+    },
+    {
+     "ref": "limit.r805-a-compressor"
+    },
+    {
+     "ref": "limit.r805-b-relief"
+    },
+    {
+     "ref": "limit.r805-c-switch"
+    },
+    {
+     "ref": "limit.r805-d-vent"
+    },
+    {
+     "ref": "limit.r805-e-stored-gauge"
+    },
+    {
+     "ref": "limit.r805-e-working-gauge"
+    },
+    {
+     "ref": "limit.r805-f-regulator"
+    },
+    {
+     "ref": "limit.r806-source"
+    },
+    {
+     "ref": "limit.r806-flow"
+    },
+    {
+     "ref": "limit.r807"
+    },
+    {
      "ref": "req.r807-off-board"
+    },
+    {
+     "ref": "limit.r808"
     },
     {
      "ref": "req.r809"
     },
     {
+     "ref": "limit.r810-visible"
+    },
+    {
+     "ref": "limit.r810-units"
+    },
+    {
+     "ref": "limit.r811-attached"
+    },
+    {
+     "ref": "limit.r812-high-side"
+    },
+    {
      "ref": "req.r812-kind"
+    },
+    {
+     "ref": "limit.r812-a-wiring"
+    },
+    {
+     "ref": "limit.r812-b-wiring"
+    },
+    {
+     "ref": "limit.r812-b-firmware"
+    },
+    {
+     "ref": "limit.r813-a"
+    },
+    {
+     "ref": "limit.r813-b"
+    },
+    {
+     "ref": "limit.r814"
     },
     {
      "ref": "req.r901"
     },
     {
+     "ref": "limit.r901-version"
+    },
+    {
+     "ref": "limit.r902-display"
+    },
+    {
+     "ref": "limit.r902-visible"
+    },
+    {
      "ref": "req.r903"
     },
     {
+     "ref": "limit.r903-port"
+    },
+    {
+     "ref": "limit.r904-a"
+    },
+    {
+     "ref": "limit.r904-b"
+    },
+    {
+     "ref": "limit.r904-c"
+    },
+    {
      "ref": "req.r904-d"
+    },
+    {
+     "ref": "limit.r905"
+    },
+    {
+     "ref": "limit.r906-hazardous-material"
+    },
+    {
+     "ref": "limit.r906-unsafe"
+    },
+    {
+     "ref": "limit.r906-causes-unsafe-condition"
+    },
+    {
+     "ref": "limit.r906-interferes"
+    },
+    {
+     "ref": "limit.r907"
     }
    ],
    "consequences": [

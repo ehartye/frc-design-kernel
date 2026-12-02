@@ -4010,25 +4010,6 @@
   },
   {
    "type": "Source",
-   "id": "src.glossary-fms",
-   "label": "glossary: FMS",
-   "key": "FMS",
-   "kind": {
-    "word": "SourceKind",
-    "name": "GLOSSARY"
-   },
-   "document": {
-    "ref": "doc.manual"
-   },
-   "page": 139,
-   "quote": "FMS all electronics responsible for sensing and controlling the FIRST Robotics Competition FIELD",
-   "coverage": {
-    "word": "Coverage",
-    "name": "COVERED"
-   }
-  },
-  {
-   "type": "Source",
    "id": "src.glossary-arena",
    "label": "glossary: ARENA",
    "key": "ARENA",
@@ -4041,6 +4022,25 @@
    },
    "page": 137,
    "quote": "ARENA a space which includes all elements of the game infrastructure that are required to play CHARGED UPSM presented by Haas: the FIELD, GAME PIECES, and all equipment needed for FIELD control, ROBOT control, and scorekeeping.",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.glossary-fms",
+   "label": "glossary: FMS",
+   "key": "FMS",
+   "kind": {
+    "word": "SourceKind",
+    "name": "GLOSSARY"
+   },
+   "document": {
+    "ref": "doc.manual"
+   },
+   "page": 139,
+   "quote": "FMS all electronics responsible for sensing and controlling the FIRST Robotics Competition FIELD",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -6407,6 +6407,9 @@
     },
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.5.1"
     }
    ],
    "term": "ALLIANCE WALL",
@@ -6429,6 +6432,9 @@
    "part_of": [
     {
      "ref": "zone.alliance-area"
+    },
+    {
+     "ref": "thing.field"
     }
    ],
    "members": [],
@@ -6624,7 +6630,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -6813,7 +6823,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -7975,7 +7989,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -10479,7 +10497,11 @@
     "word": "Blank",
     "name": "NOT_STATED"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "zone.substation-area"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -10525,6 +10547,40 @@
   },
   {
    "type": "Thing",
+   "id": "thing.arena-equipment",
+   "label": "all equipment needed for FIELD control, ROBOT control, and scorekeeping",
+   "sources": [
+    {
+     "ref": "src.5"
+    },
+    {
+     "ref": "src.glossary-arena"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "part_of": [],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
    "id": "thing.fms",
    "label": "FIELD Management System (FMS)",
    "sources": [
@@ -10552,7 +10608,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.arena-equipment"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
@@ -10596,7 +10656,7 @@
   {
    "type": "Thing",
    "id": "thing.arena",
-   "label": "ARENA elements",
+   "label": "ARENA",
    "sources": [
     {
      "ref": "src.5"
@@ -10624,30 +10684,19 @@
      "ref": "thing.field"
     },
     {
-     "ref": "thing.alliance-wall"
+     "ref": "thing.game-piece"
     },
     {
-     "ref": "thing.single-substation"
-    },
-    {
-     "ref": "thing.double-substation"
-    },
-    {
-     "ref": "thing.game-piece-holder"
-    },
-    {
-     "ref": "thing.fms"
-    },
-    {
-     "ref": "piece.cone"
-    },
-    {
-     "ref": "piece.cube"
+     "ref": "thing.arena-equipment"
     }
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
+   "ordered_by": [
+    {
+     "ref": "src.5"
+    }
+   ]
   },
   {
    "type": "Thing",
@@ -20883,7 +20932,11 @@
     "base": "items",
     "shown": "items"
    },
-   "part_of": [],
+   "part_of": [
+    {
+     "ref": "thing.arena-equipment"
+    }
+   ],
    "members": [],
    "leaves_out": [],
    "roles": [],
