@@ -35,6 +35,8 @@ BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE)", kind=
 # introduces ("L2 BRANCH": L2 plus BRANCH), a name used only inside a rule, a mixed-case name (AprilTags), and a part or
 # a space the manual names in ordinary words ("REEF base", "space of an L2 BRANCH") are NOT_STATED. An award carries
 # its row's own cell of Table 6-2.
+# READING (amended, C1): an achievement that is the only one its row's awards pay carries that row's cell too; any other
+# achievement an award pays carries a defined term or none (the owner's ruling of 2026-12-02).
 
 # ---------------------------------------------------------------- statements (written beside their rows)
 ST: list[dict] = []
@@ -1064,8 +1066,11 @@ ON_SHALLOW, ON_DEEP = (state(f"ach.on-{n}-cage", f"off-the-ground via {n} CAGE",
                              term=f"off-the-ground via {n} CAGE",
                              conditions=(ins(ON_CAGE), touch(A, ROBOT, (own(st),))))
                        for n, st in (("shallow", CAGE_SHALLOW), ("deep", CAGE_DEEP)))
+# READING (amended, C1): term "PARK in the BARGE ZONE", its Table 6-2 row's own cell (l.1372, p. 50): it is the only
+# achievement that row's award pays, so it takes the row label as printed, like the award, though the glossary also
+# defines PARK (the owner's ruling of 2026-12-02).
 PARK = state("ach.park", "PARK in the BARGE ZONE", (S652, T62), Actor.ROBOT, conditions=(
-    inzone(A, BUMPERS, ZoneTest.PARTLY_IN, own(BARGE_ZONE)), ins(ON_CAGE, False)), term="PARK")
+    inzone(A, BUMPERS, ZoneTest.PARTLY_IN, own(BARGE_ZONE)), ins(ON_CAGE, False)), term="PARK in the BARGE ZONE")
 S("st.6.5.2-1", "6.5.2", "To qualify for LEAVE points, a ROBOT must move such that its BUMPERS no longer overlap its ROBOT STARTING LINE at the end of AUTO.",
   "IS", "ach.leave", "leave", object=["zone.robot-starting-line:OWN", "thing.bumpers"],
   conditions=[("PLACE", "its BUMPERS no longer overlap its ROBOT STARTING LINE"), ("TIME", "at the end of AUTO")],

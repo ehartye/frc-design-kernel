@@ -185,8 +185,10 @@ types; 305 fields on rows and values; 25 checks.
   counts: one the glossary defines, or a capitalised name a section introduces or defines (with its short form in
   parentheses, or in a sentence saying what it is). A capitalised run of defined words that no line introduces (a
   place word plus a marking's term), a name printed only inside a numbered rule and a mixed-case name (a product, a
-  heading, a caption) are not terms, so two authors cannot read them differently; an award's term is its scoring
-  table's row label, as printed.
+  heading, a caption) are not terms, so two authors cannot read them differently. An award's term is its scoring
+  table's row label, as printed; so is the term of an achievement that is the only achievement its row's awards pay
+  (the owner's ruling, 2026-12-02), even where the state also has a defined term. Any other achievement takes a
+  defined term, or none (Blank.NOT_STATED).
 - **A group's order is the manual's or none** (`Thing.ordered_by`): a GROUPING cites the words that list its members
   in order, or has no order. Copies the manual never tells apart in a list have no place a reader could find, so no
   number is made up for them.

@@ -37,6 +37,8 @@ DOC = Document(id="doc.manual", label="2024 CRESCENDO Game Manual (converted, ma
 # defines in capitals (SUBWOOFER) when the row is what the term names; the FIELD ("a carpeted area") names its Zone
 # too. A part, a space or one position of several ("STAGE Left chain", "MICROPHONE above the STAGE Left TRAP", a
 # SPIKE MARK row) is NOT_STATED. An award carries its row's own cell of Table 6-2.
+# READING (amended, C1): an achievement that is the only one its row's awards pay carries that row's cell too; any other
+# achievement an award pays carries a defined term or none (the owner's ruling of 2026-12-02).
 
 # ============================================================================ helpers
 STATEMENTS: list = []
@@ -1025,12 +1027,13 @@ MIC_LIT = {k: ach(f"ach.microphone-{k}-spotlit", f"HIGH NOTE scored on the {k} M
                   obs(involves=(MIC[k], anyc(HN_ON_MIC)))) for k, _ in POS}
 CHAIN_LIT = {k: ach(f"ach.chain-{k}-below-spotlit-microphone", f"{k} chain below a SPOTLIT MICROPHONE", (S6_5_4,),
                     Actor.ELEMENT, obs(involves=(CHAIN[k],), conditions=(instate(own(MIC_LIT[k])),))) for k, _ in POS}
-# READING (amended, B2): term NOT_STATED. "ONSTAGE (SPOTLIT)" is a Table 6-2 row label (l.1269, p. 49), the term of
-# its award (award.onstage-spotlit), not a defined term: the glossary (14) has ONSTAGE and SPOTLIGHT ("a scoring
-# achievement for a HIGH NOTE on a MICROPHONE", l.4868, p. 152) but no SPOTLIT entry, and no section defines it.
+# READING (amended, C1): term "ONSTAGE (SPOTLIT)", its Table 6-2 row's own cell (l.1269, p. 49): it is the only
+# achievement that row's award (award.onstage-spotlit) pays, so it takes the row label as printed, like the award (the
+# owner's ruling of 2026-12-02; ONSTAGE (not SPOTLIT) below is read the same way). B2 left it NOT_STATED because the
+# glossary has no SPOTLIT entry.
 SPOTLIT = ach("ach.onstage-spotlit", "ONSTAGE (SPOTLIT)", (S6_5_4,), Actor.ROBOT, obs(conditions=(
     instate(ONSTAGE), touches(ROBOT, tuple(own(c) for c in CHAIN_LIT.values()), via=(own(ROBOT),), support=Support.SOME))),
-              term=Blank.NOT_STATED)
+              term="ONSTAGE (SPOTLIT)")
 UNLIT = ach("ach.onstage-not-spotlit", "ONSTAGE (not SPOTLIT)", (S6_5_2, T6_2), Actor.ROBOT,
             obs(conditions=(instate(ONSTAGE), instate(SPOTLIT, False))), term="ONSTAGE (not SPOTLIT)")
 ON_A_CHAIN = ach("ach.onstage-on-a-chain", "ONSTAGE via direct or transitive support from a chain", (S6_5_2,), Actor.ROBOT,
