@@ -114,6 +114,22 @@ class RuleLists(unittest.TestCase):
         self.assertTrue(all(isinstance(example().get(i), (Limit, Requirement)) for i in ids))
         self.assertEqual(rule_rows(ns, "Z"), ())  # control: no rule key starts so
 
+    def test_a_row_is_listed_by_its_own_rule(self):
+        """Catches a row whose own rule is another one, citing a listed rule only for its bound ('during play,
+        see X110'), put on the list: it would take the build rules' cost. A row's own rule is its first numbered
+        rule."""
+        import runpy
+        from .helpers import EXAMPLE
+        ns = runpy.run_path(str(EXAMPLE))
+        mass, height = ns["MASS"], example().get("limit.height")
+        x108, x110 = height.sources[0], mass.sources[0]
+        ns["IN_PLAY"] = replace(mass, id="limit.mass-in-play", sources=(x108, x110))
+        ns["CITED"] = replace(mass, id="limit.mass-also-x108", sources=(x110, x108))
+        ids = {r.id for r in rule_rows(ns, "X11")}
+        self.assertNotIn("limit.mass-in-play", ids)
+        self.assertIn("limit.mass-also-x108", ids)  # control: its own rule is X110
+        self.assertIn("limit.mass-in-play", {r.id for r in rule_rows(ns, "X108")})  # control: listed by X108
+
 
 if __name__ == "__main__":
     unittest.main()
