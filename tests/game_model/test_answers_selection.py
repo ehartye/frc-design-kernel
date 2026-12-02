@@ -48,7 +48,7 @@ class MassLimits(unittest.TestCase):
                       limit("limit.brought-mass", brought, Mass(70)),
                       limit("limit.perch-mass", perch, Mass(200)))
         mass = answers(season)["limits"]["mass"]
-        rows = sorted(r for e in mass for r in e["trace"]["rows"])
+        rows = sorted(e["trace"]["rows"][0] for e in mass)  # the limit itself; rules costing it follow it
         self.assertEqual(rows, ["limit.brought-mass", "limit.cell-mass", "limit.mass"])
 
 
