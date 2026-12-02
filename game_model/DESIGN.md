@@ -199,7 +199,8 @@ never reads rows. Its form:
 - **unsettled:** an answer whose own rows a Gap touches or an unresolved Dispute is about carries
   `"unsettled": ["GAP"]` or `["DISPUTE"]` (the key is there only then); the gap's or dispute's words are in its
   trace.
-- **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff); clock
+- **Families:** season (documents: kind, edition, issued, location, sha256; the evidence cutoff; a date not stated
+  says that no issue date is printed and that the sha256 identifies the edition); clock
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
   `when`, conditions and exclusions; `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;

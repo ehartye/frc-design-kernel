@@ -6,7 +6,7 @@ envelope, scoring, pieces and field."""
 from fractions import Fraction
 
 from .answer_families import MISSING, field, limits, scoring, supply
-from .answer_values import UNTERMED, ordered, period, trace, value
+from .answer_values import UNTERMED, blank, ordered, period, trace, value
 from .base import Document
 from .catalog import MODEL_VERSION
 from .quantities import QUANTITY_TYPES
@@ -14,7 +14,7 @@ from .field import Game, Period
 from .needed import reading
 from .rules import Dispute, Gap
 from .season import Season
-from .vocab import PeriodKind
+from .vocab import Blank, PeriodKind
 from .vocab_docs import Treatment
 
 ANSWERS_VERSION = 1
@@ -23,14 +23,26 @@ FAMILIES = ("season", "clock", "limits", "scoring", "supply", "field")
 QUANTITIES = {t.__name__: t for t in QUANTITY_TYPES}
 
 
+UNDATED = {
+    "issued": "the document prints no issue date; its sha256 identifies the edition",
+    "evidence_cutoff": "the documents the rows were read from print no issue date; each document's sha256 identifies "
+                       "the edition read",
+}
+"""Why an issue date or the evidence cutoff is Blank.NOT_STATED: by their meanings, the one reason either can be."""
+
+
+def _dated(v: object, why: str) -> object:
+    return blank(v, UNDATED[why]) if v is Blank.NOT_STATED else value(v)
+
+
 def season_family(s: Season) -> dict:
     """The documents the season was read from (kind, edition, issue date, location, digest) and its evidence
-    cutoff."""
+    cutoff; a date not stated says why (UNDATED)."""
     docs = ordered({"kind": d.kind.name, "edition": d.version.strip() or {"missing": "no edition entered"},
-                    "issued": value(d.issued), "location": value(d.location), "sha256": value(d.sha256),
+                    "issued": _dated(d.issued, "issued"), "location": value(d.location), "sha256": value(d.sha256),
                     "trace": trace(d)} for d in s.of_type(Document))
     games = s.of_type(Game)
-    cutoff = value(games[0].evidence_cutoff) if games else {"missing": MISSING}
+    cutoff = _dated(games[0].evidence_cutoff, "evidence_cutoff") if games else {"missing": MISSING}
     return {"documents": docs, "evidence_cutoff": cutoff}
 
 
