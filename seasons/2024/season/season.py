@@ -2576,14 +2576,15 @@ RS("st.r406-2", "R406", qt("R406", "There is no prohibition against splitting te
                            "will invite close scrutiny."), "IS", REQ_R406[0], "intent", [REQ_R406[0]])
 # READING: R406 "from as far as approximately 60 ft" and the ~4 in. digit-spacing guideline are how inspectors judge
 # legibility (patterns legible): they stay in quotes. "Sharp corners (less than 160°)" is a Dimension of the corner.
-BUMPER_SET = part("thing.bumper-set", "set of BUMPERS with the fasteners and structures attaching them", (R407,), (ROBOT,),
-                  term=Blank.NOT_STATED)
-LIM_R407 = limit("limit.r407", "each set of BUMPERS at most 15 lbs", (R407,), BUMPER_SET, Measure.MASS, most=Mass(15, "lb"),
+# READING (amended, C1): R407 "Each set of BUMPERS (including any fasteners and/or structures that attach them to the
+# ROBOT) must weigh no more than 15 lbs." (l.2609, p. 86), word for word as 2022 and 2023 R407: the subject is the
+# BUMPERS Thing, which plays BUMPERS (one Thing per role); the fasteners and attaching structures are weighed with it.
+LIM_R407 = limit("limit.r407", "each set of BUMPERS at most 15 lbs", (R407,), BUMPERS, Measure.MASS, most=Mass(15, "lb"),
                  when=INSP, judged_by=INSPECTORS)
 RS("st.r407-1", "R407", qt("R407", "Each set of BUMPERS (including any fasteners and/or structures that attach them to the ROBOT) must weigh no more than 15 lbs. (~6 kg)."),
-   "MUST", BUMPER_SET, "weigh", [LIM_R407, BUMPER_SET], measure="MASS", number=num(None, "15", "lb"))
+   "MUST", BUMPERS, "weigh", [LIM_R407], measure="MASS", number=num(None, "15", "lb"))
 RS("st.r407-2", "R407", qt("R407", "If a multi-part attachment system is utilized", "Each element must satisfy all applicable rules for the relevant system."),
-   "IS", BUMPER_SET, "attachment", [BUMPER_SET])
+   "IS", BUMPERS, "attachment", [LIM_R407])
 
 BACKING = part("thing.bumper-backing", "BUMPER wood backing", (R408,), (BUMPERS,))
 CLAMP = part("thing.bumper-cloth-clamp", "metal angle or other fasteners clamping the cloth", (R408,), (BUMPERS,))
