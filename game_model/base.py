@@ -119,10 +119,14 @@ class Fact(Record):
 class Named(Fact):
     """A fact row the manual may print a name for (its term), which identifies it across authors."""
     term: str | Blank = field(
-        doc="The name the manual prints for it: its defined, capitalised term ('FRAME PERIMETER'), or for an award "
-            "the row label of its scoring table, as printed, one line. Two rows of one type never share a term (an "
-            "award's term with its credit periods): it is how two authors' rows of one season are matched, where a "
-            "rule number cannot tell them apart. Blank.NOT_STATED when the manual prints no name for it; "
+        doc="The name the manual prints for it, as printed, one line. Only a defined term counts: one the glossary "
+            "defines, or a capitalised name a section introduces or defines ('FRAME PERIMETER'). A name printed only "
+            "inside a numbered rule, a capitalised run of defined words that no line introduces, and a mixed-case "
+            "name (a product, a heading) are not terms. An award's term is its scoring table's row label. An "
+            "achievement takes its defined term; failing that, when it is the only achievement its row's awards "
+            "pay, that row's label; otherwise Blank.NOT_STATED. Two rows of one type never share a term (an award's "
+            "term with its credit periods): it is how two authors' rows of one season are matched, where a rule "
+            "number cannot tell them apart. Blank.NOT_STATED when the manual prints no name for it; "
             "Blank.NOT_ENTERED (the default) until someone enters it. For people and matching only: no calculation "
             "reads it.", default=Blank.NOT_ENTERED)
 

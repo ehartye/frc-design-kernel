@@ -22,7 +22,9 @@ class Game(Fact):
     evidence_cutoff: date | Blank = field(
         doc="The season's evidence cutoff: the last issue date of the documents its rows were read from (the "
             "manual, updates and answers issued up to this day; later ones are not in it). Set by the season's "
-            "author, never guessed from a document's date. Blank.NOT_ENTERED (the default) until someone enters it.",
+            "author, never guessed from a document's other dates. Blank.NOT_STATED when none of those documents "
+            "prints an issue date (each document's sha256 then identifies the edition read); Blank.NOT_ENTERED (the "
+            "default) until someone enters it.",
         default=Blank.NOT_ENTERED)
     year: int | Blank = field(
         doc="The year the manual's title names for its game (the season's year), as printed, so an answers document "
