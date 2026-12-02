@@ -190,6 +190,30 @@ class SnapshotsStayTrue(unittest.TestCase):
                 self.assertEqual(answers(read_snapshot(folder / "snapshot.json")), answers(season))
 
 
+class CommittedFieldGeometry(unittest.TestCase):
+    """H1-14: each committed season's field geometry passes `geometry` against its committed snapshot."""
+
+    def test_each_season_with_field_files_passes_geometry(self):
+        """Catches committed field geometry that no longer fits its season (a row renamed, a snapshot regenerated
+        with other identity, a size or a Location changed, a check tightened): every season folder with a field
+        folder passes every check from its snapshot, and its problems are listed when it does not. Control: the
+        same geometry turned half way round fails the orientation check."""
+        from game_model.geometry import half_turn, season_geometry
+        from game_model.geometry_checks import check_geometry
+        from game_model.geometry_cli import geometry_report
+        folders = [f for f in season_folders() if (f / "field").is_dir()]
+        if not folders:
+            self.skipTest("no season has field files")
+        for folder in folders:
+            with self.subTest(season=folder.name):
+                season = read_snapshot(folder / "snapshot.json")
+                report = geometry_report(season)
+                self.assertIsNotNone(report, "the field folder holds neither file")
+                self.assertEqual(report["problems"], [])
+                turned = check_geometry(season, half_turn(season_geometry(season)))  # control
+                self.assertTrue(turned["checks"]["orientation"]["problems"])
+
+
 class InstalledCopy(unittest.TestCase):
     """Criterion 10 with real data: the kernel installed into a temporary folder answers a real season from the
     snapshot shipped with it, from a folder outside the checkout."""

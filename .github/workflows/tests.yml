@@ -35,7 +35,11 @@ jobs:
           python -m game_model seasons
           for season in $(python -m game_model seasons); do
             python -m game_model check --season "$season"
-            python -m game_model geometry --season "$season" > /dev/null || test $? -eq 2  # 2: no field files yet
+            if [ -d "$GITHUB_WORKSPACE/seasons/$season/field" ]; then
+              python -m game_model geometry --season "$season" > /dev/null
+            else  # 2: no field files yet, and only then
+              python -m game_model geometry --season "$season" > /dev/null || test $? -eq 2
+            fi
             python -m game_model answers --season "$season" --json > "answers-$season.json"
             python - "answers-$season.json" "$GITHUB_WORKSPACE/seasons/$season/answers.json" <<'PY'
           import json, sys
