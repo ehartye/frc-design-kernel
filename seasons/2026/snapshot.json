@@ -6570,7 +6570,8 @@
     "word": "Blank",
     "name": "NOT_STATED"
    },
-   "year": 2026
+   "year": 2026,
+   "name": "REBUILT"
   },
   {
    "type": "Period",
@@ -9897,10 +9898,7 @@
      "ref": "src.glossary-human-player"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_ENTERED"
-   },
+   "term": "HUMAN PLAYER",
    "kind": {
     "word": "ThingKind",
     "name": "PERSON"
@@ -33830,7 +33828,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",
@@ -33906,7 +33904,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",
@@ -33982,7 +33980,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",

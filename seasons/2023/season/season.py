@@ -348,7 +348,9 @@ def tq(caption: str, n: int) -> str:
 GAME = Game(id="game", label="MATCH", sources=(S6, S6_2, S6_3, S6_5, S6_7, gloss("MATCH")), alliances=Count(2),
             robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(153),
             momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
-            year=2023)
+            year=2023, name="CHARGED UP")
+# READING (amended, E1): Game.name CHARGED UP: section 6 (p. 43, l.1147) names the game as "During CHARGED UP, 2 ALLIANCES ..."; the
+# same name, with a trademark or service mark and its presenting sponsor, is in section 4. Cited by section 6.
 # READING 6.2/6.3: AUTO is 15 s, then a 3 s delay "for scoring purposes" (no control), then TELEOP's 2:15; the
 # clock counts the delay, so TELEOP runs 18-153 s and ENDGAME (its final 30 s) 123-153 s.
 AUTO = Period(id="period.auto", label="AUTO", sources=(S6_2, T5_3, gloss("AUTO")), kind=PeriodKind.PHASE,

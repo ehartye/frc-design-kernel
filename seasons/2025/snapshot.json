@@ -5712,7 +5712,8 @@
     "word": "Blank",
     "name": "NOT_STATED"
    },
-   "year": 2025
+   "year": 2025,
+   "name": "REEFSCAPE"
   },
   {
    "type": "Period",
@@ -33236,7 +33237,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",
@@ -33319,7 +33320,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",
@@ -33395,7 +33396,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",
@@ -33471,7 +33472,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "actor": {
     "word": "Actor",
@@ -77369,6 +77370,32 @@
   },
   {
    "type": "NotStated",
+   "id": "notstated.algae-mass",
+   "label": "ALGAE weight",
+   "role": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "MASS"
+   },
+   "stage": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "reason": "5.7.2 gives the ALGAE's diameter but no weight; its box says only that the tolerances ALGAE are made to allow for variances in overall weight.",
+   "sources": [
+    {
+     "ref": "src.5.7.2"
+    }
+   ],
+   "piece": {
+    "ref": "piece.algae"
+   }
+  },
+  {
+   "type": "NotStated",
    "id": "notstated.height-in-play",
    "label": "ROBOT height during the MATCH",
    "role": {
@@ -77384,7 +77411,11 @@
     "name": "WHOLE_MATCH"
    },
    "reason": "The manual bounds the ROBOT's height only in its STARTING CONFIGURATION (R104, G303-G); R105, G415 and section 7.4.3 bound extension beyond the ROBOT PERIMETER and state no height during the MATCH.",
-   "sources": []
+   "sources": [],
+   "piece": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   }
   }
  ]
 }

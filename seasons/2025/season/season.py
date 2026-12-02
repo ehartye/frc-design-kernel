@@ -235,7 +235,9 @@ S62 = section("6.2", 41, "A DRIVE TEAM is a set of up to 5 people from the same 
 GAME = Game(id="game", label="MATCH", sources=(S6, S61, S64, S68), alliances=Count(2), robots_per_alliance=Count(3),
             teams_per_alliance=Count(4), match_end=Instant(153), momentary_under=Duration(3),
             continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
-            year=2025)
+            year=2025, name="REEFSCAPE")
+# READING (amended, E1): Game.name REEFSCAPE: section 6 (p. 41, l.1098) names the game as "In REEFSCAPE, 2 ALLIANCES ..."; the
+# same name, with a trademark or service mark and its presenting sponsor, is in section 4. Cited by section 6.
 # READING: 6.4 a 3-second delay between AUTO and TELEOP: a PHASE with no control; the match clock counts it, so
 # TELEOP runs 18-153 s and the MATCH ends at 153 s (2:30 of play plus the delay).
 AUTO = Period(id="period.auto", label="AUTO", sources=(S64,), kind=PeriodKind.PHASE, start=Instant(0), end=Instant(15),
@@ -727,6 +729,16 @@ PIECE_DIMS = (
         least=inch(16), most=inch(Fraction(33, 2))))
 # READING: 5.7.2 "16.25 in. ± ¼ in." and "inflated ... between 16 in. and 16.5 in.": the same band, one Dimension
 # citing the section (no conflict).
+# READING (amended, E1): the ALGAE's weight is NOT_STATED. 5.7.2 (p. 34, l.975-985) gives its diameter and how it
+# is inflated, and its box says only that "the tolerances to which ALGAE are manufactured allow for variances in ...
+# overall weight" (l.985); no line of the manual weighs it. The box sentence, split from the pre-Kickoff note, is the
+# statement that names this row.
+ALGAE_MASS = NotStated(id="notstated.algae-mass", label="ALGAE weight", role=Blank.NOT_APPLICABLE, measure=Measure.MASS,
+                       stage=Blank.NOT_APPLICABLE, piece=ALGAE, sources=(S572,),
+                       reason="5.7.2 gives the ALGAE's diameter but no weight; its box says only that the tolerances "
+                              "ALGAE are made to allow for variances in overall weight.")
+S("st.5.7.2-4", "5.7.2", "The tolerances to which ALGAE are manufactured allow for variances in diameter, wall thickness, weight distribution and overall weight.",
+  "IS", "piece.algae", "weight not stated (varies)", rows=ids(ALGAE_MASS))
 S("st.5.7-1", "5.7", "There are 2 types of SCORING ELEMENTS used in REEFSCAPE: CORAL and ALGAE.", "IS",
   "thing.scoring-element", "types", rows=ids(SCORING_ELEMENT))
 S("st.5.7.1-1", "5.7.1", "A CORAL is a 11 ⅞ in. long (~30 cm) piece of 4 in. diameter Schedule 40 Cellular (Foam) Core PVC pipe.",
@@ -2314,16 +2326,22 @@ S("st.g434-1", "G434", "COACHES may not touch SCORING ELEMENTS, unless for safet
 
 ALGAE_MOVING = state("ach.algae-being-moved-or-entered", "ALGAE a HUMAN PLAYER is making a good-faith effort to immediately move or enter",
                      (R("G435"),), Actor.PIECE, involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(HP),)),))
+# READING (amended, E1): terms NOT_STATED for G435's four piece states (stored in the PROCESSOR AREA, in a holder, at
+# the end of the exit ramp, stored elsewhere): the answers now name them (limits.piece_counts lists storage limits
+# on anyone), and G435 (p. 73, l.2297) only uses the words inside a numbered rule; no glossary entry or section defines them.
 ALGAE_STORED = state("ach.algae-stored-in-processor-area", "ALGAE stored in the PROCESSOR AREA", (R("G435"),), Actor.PIECE,
                      involves=(ALGAE,), conditions=(inzone(A, ALGAE, ZoneTest.ENTIRELY_IN, own(PROC_AREA)),
-                                                    ins(ALGAE_MOVING, False)))
+                                                    ins(ALGAE_MOVING, False)), term=Blank.NOT_STATED)
 ALGAE_IN_HOLDER = state("ach.algae-in-processor-holder", "ALGAE in a holder on top of the PROCESSOR", (R("G435"),), Actor.PIECE,
-                        involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_HOLDER),), support=Support.SOME),))
+                        involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_HOLDER),), support=Support.SOME),),
+                        term=Blank.NOT_STATED)
 ALGAE_AT_RAMP = state("ach.algae-at-exit-ramp-end", "ALGAE at the end of the PROCESSOR exit ramp", (R("G435"),), Actor.PIECE,
-                      involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_RAMP_END),), support=Support.SOME),))
+                      involves=(ALGAE,), conditions=(touch(A, ALGAE, (own(PROC_RAMP_END),), support=Support.SOME),),
+                      term=Blank.NOT_STATED)
 ALGAE_STORED_ELSEWHERE = state("ach.algae-stored-elsewhere", "ALGAE stored in the PROCESSOR AREA elsewhere", (R("G435"),),
                                Actor.PIECE, involves=(ALGAE,),
-                               conditions=(ins(ALGAE_STORED), ins(ALGAE_IN_HOLDER, False), ins(ALGAE_AT_RAMP, False)))
+                               conditions=(ins(ALGAE_STORED), ins(ALGAE_IN_HOLDER, False), ins(ALGAE_AT_RAMP, False)),
+                               term=Blank.NOT_STATED)
 _g435 = (tier(Sanction(penalty=MAJOR, times=Times.PER_ITEM_OVER_LIMIT, whom=Whom.VIOLATING_ALLIANCE)),)
 G435 = (limit("limit.g435", "store more than 4 ALGAE in the PROCESSOR AREA", (R("G435"),), ALGAE_STORED, Measure.COUNT,
               most=Count(4), per=(Per.EACH_ALLIANCE,), when=PLAY, judged=Judge.OFFICIALS, cost=_g435),
@@ -4735,7 +4753,7 @@ S("st.5.6.2-4", "5.6.2", "There are 2 stools available at events for DRIVE TEAMS
   "IS", "thing.coral-station", "accommodation (event)", scope="OUT_EVENT")
 S("st.5.7.1-5", "5.7.1", "Prior to Kickoff, CORAL was known as “Game Piece 1” and not available for pre-order prior to the season. ... Teams should be aware that CORAL and PVC pipe from different sources may have variances in color, markings, and weight. ... The edge of the CORAL may be rough or sharp.",
   "IS", "piece.coral", "background", scope="OUT_NOT_A_RULE")
-S("st.5.7.2-3", "5.7.2", "Prior to Kickoff, ALGAE was known as “Game Piece 2” and was available for pre-order prior to the season. ... The tolerances to which ALGAE are manufactured allow for variances in diameter, wall thickness, weight distribution and overall weight.",
+S("st.5.7.2-3", "5.7.2", "Prior to Kickoff, ALGAE was known as “Game Piece 2” and was available for pre-order prior to the season.",
   "IS", "piece.algae", "background", scope="OUT_NOT_A_RULE")
 S("st.5.8-8", "5.8", "For further marker locating information please refer to the 2025 ARENA Layout and Marking Diagram.", "IS",
   "thing.apriltag", "pointer", scope="OUT_NOT_A_RULE")

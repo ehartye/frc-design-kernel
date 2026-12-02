@@ -194,7 +194,9 @@ GLO = _Glossary()
 GAME = Game(id="game", label="REBUILT MATCH", sources=(SEC["6"], SEC["6.1"], SEC["6.4"], SEC["6.8"], GLO["LINEUP"]),
             alliances=Count(2), robots_per_alliance=Count(3), teams_per_alliance=Count(4), match_end=Instant(163),
             momentary_under=Duration(3), continuous_over=Duration(10), evidence_cutoff=Blank.NOT_STATED,
-            year=2026)
+            year=2026, name="REBUILT")
+# READING (amended, E1): Game.name REBUILT: section 6 (p. 39, l.1124) names the game as "In REBUILT, 2 ALLIANCES ..."; the
+# same name, with a trademark or service mark and its presenting sponsor, is in section 4. Cited by section 6.
 P_AUTO = Period(id="period.auto", label="AUTO", sources=(SEC["6.4"], TAB["Table 6-2"]), kind=PeriodKind.PHASE,
                 start=Instant(0), end=Instant(20), control=Control.AUTONOMOUS)
 P_DELAY = Period(id="period.auto-teleop-delay", label="3-second delay between AUTO and TELEOP", sources=(SEC["6.4"],),
@@ -678,8 +680,10 @@ PERSON = ThingKind.PERSON
 T_COACH = thing("thing.drive-coach", "DRIVE COACH", (SEC["6.2"], TAB["Table 6-1"], GLO["DRIVE COACH"]), PERSON, ET, NA)
 T_TECHNICIAN = thing("thing.technician", "TECHNICIAN", (SEC["6.2"], TAB["Table 6-1"], GLO["TECHNICIAN"]), PERSON, ET, NA)
 T_DRIVER = thing("thing.driver", "DRIVER", (SEC["6.2"], TAB["Table 6-1"], GLO["DRIVER"]), PERSON, ET, NA)
+# READING (amended, E1): term HUMAN PLAYER, as the glossary prints it (p. 163, l.5332, "HUMAN PLAYER | a SCORING ELEMENT
+# manager"): the answers now name it, as whose count G427's holding limit bounds (`per`).
 T_HUMAN_PLAYER = thing("thing.human-player", "HUMAN PLAYER", (SEC["6.2"], TAB["Table 6-1"], GLO["HUMAN PLAYER"]), PERSON,
-                       ET, NA)
+                       ET, NA, term="HUMAN PLAYER")
 T_DRIVE_TEAM = thing("thing.drive-team", "DRIVE TEAM", (SEC["6.2"], GLO["DRIVE TEAM"]), GR, ET, NA,
                      members=(T_COACH, T_TECHNICIAN, T_DRIVER, T_HUMAN_PLAYER))
 T_DRIVERS_HP = thing("thing.drivers-and-human-players", "DRIVERS and HUMAN PLAYERS", (TAB["Table 6-1"],), GR, ET, NA,
@@ -1621,18 +1625,23 @@ G425 = req("req.g425", "SCORING ELEMENT delivery", (SRC["G425"],), T_DRIVERS_HP,
            consequences=MAJOR_ONCE)
 G426 = req("req.g426", "DRIVE COACHES, SCORING ELEMENTS are off limits", (SRC["G426"],), T_COACH, MUST_NOT,
            demands=(touches(T_COACH, (FUEL,)),), allowance=(SAFETY,), consequences=MINOR_ONCE)
+# READING (amended, E1): terms NOT_STATED for G427's three piece states (held by a HUMAN PLAYER, being moved or
+# entered, off-FIELD outside the CHUTE and CORRAL): the answers now name them (limits.piece_counts lists limits on
+# anyone), and G427 only uses the words inside a numbered rule; no glossary entry or section defines them.
 # G427: off-FIELD FUEL is FUEL in the ALLIANCE's own areas; it may only be stored in the CHUTE and CORRAL. Exception:
 # HUMAN PLAYERS holding up to 2 FUEL (counted per HUMAN PLAYER: the copy its contact names), or moving or entering
 # FUEL at once in good faith (judged).
 ACH_HP_HOLDING = ach("ach.fuel-held-by-human-player", "FUEL held by a HUMAN PLAYER", (SRC["G427"],), Actor.PIECE,
-                     OBS(nature=STATE, judged_by=OFF, involves=(FUEL,), conditions=(touches(FUEL, (own(T_HUMAN_PLAYER),)),)))
+                     OBS(nature=STATE, judged_by=OFF, involves=(FUEL,), conditions=(touches(FUEL, (own(T_HUMAN_PLAYER),)),)),
+                     term=Blank.NOT_STATED)
 ACH_FUEL_MOVING = ach("ach.fuel-being-entered", "FUEL a HUMAN PLAYER is immediately moving or entering onto the FIELD",
                       (SRC["G427"],), Actor.PIECE, OBS(nature=STATE, judged_by=OFF, involves=(FUEL,),
-                                                      conditions=(touches(FUEL, (own(T_HUMAN_PLAYER),)),)))
+                                                      conditions=(touches(FUEL, (own(T_HUMAN_PLAYER),)),)),
+                      term=Blank.NOT_STATED)
 ACH_OFF_FIELD = ach("ach.off-field-fuel-outside-storage", "off-FIELD FUEL not in the CHUTE or the CORRAL", (SRC["G427"],),
                     Actor.PIECE, OBS(nature=STATE, judged_by=OFF, involves=(FUEL,), conditions=(
                         in_zone(FUEL, ZoneTest.ENTIRELY_IN, (own(Z_ALLIANCE_AREA), own(Z_OUTPOST_AREA))),
-                        in_zone(FUEL, ZoneTest.NOT_IN, (own(Z_CHUTE), own(Z_CORRAL))))))
+                        in_zone(FUEL, ZoneTest.NOT_IN, (own(Z_CHUTE), own(Z_CORRAL))))), term=Blank.NOT_STATED)
 G427_COST = (tier(give(PEN_MINOR)), tier(give(PEN_MAJOR), if_any=(Trigger.CONTINUOUS,), combine=ADD))
 G427 = limit("limit.g427", "The OUTPOST has a storage limit", (SRC["G427"],), ACH_OFF_FIELD, Measure.COUNT, most=Count(0),
              per=(Per.EACH_ALLIANCE,), excludes=(ACH_HP_HOLDING, ACH_FUEL_MOVING), when=(WHOLE_MATCH,), judged_by=OFF,
