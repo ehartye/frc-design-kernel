@@ -9,12 +9,15 @@ import unittest
 from game_model import *
 from game_model.answers import answers
 
+from game_model.typecheck import FieldError
+
 from .helpers import example, plus, swap
 
 
-def two_start_zones(group_term=None) -> Season:
+def two_start_zones(group_term=None, ordered=True) -> Season:
     """The example with its start zone split into two unnamed copies, grouped by a GROUPING the manual names (or,
-    with group_term=Blank.NOT_STATED, does not). The second copy holds a share of the crates."""
+    with group_term=Blank.NOT_STATED, does not) and lists in order (or, with ordered=False, never orders). The
+    second copy holds a share of the crates."""
     s = swap(example(), "zone.start", term=Blank.NOT_STATED)
     first = s.get("zone.start")
     second = Zone(id="zone.start-2", label="second start zone", term=Blank.NOT_STATED, sources=first.sources,
@@ -22,7 +25,8 @@ def two_start_zones(group_term=None) -> Season:
                   part_of=first.part_of)
     group = Thing(id="thing.start-zones", label="start zones", term="start zones" if group_term is None else group_term,
                   sources=first.sources, kind=ThingKind.GROUPING, belongs=Belonging.EACH_ALLIANCE,
-                  copies=Count(2), part_of=(), members=(first, second))
+                  copies=Count(2), part_of=(), members=(first, second),
+                  ordered_by=first.sources[:1] if ordered else ())
     held = Supply(id="supply.in-start-2", label="crates in the second start zone", sources=first.sources,
                   piece=s.get("piece.crate"), at=Copy(of=second, side=Side.OWN), whose=Belonging.EACH_ALLIANCE,
                   least=Count(0), most=Count(1), chosen=Choice.TEAMS_CHOOSE, share_of=(s.get("supply.crates"),))
@@ -111,7 +115,8 @@ class NamedThroughItsGroup(unittest.TestCase):
             wide = Thing(id="thing.alliance-zones", label="alliance zones", term="alliance zones",
                          sources=s.get("zone.start").sources, kind=ThingKind.GROUPING,
                          belongs=Belonging.EACH_ALLIANCE, copies=Count(3), part_of=(),
-                         members=(s.get("zone.dock"), s.get("zone.start"), s.get("zone.start-2")))
+                         members=(s.get("zone.dock"), s.get("zone.start"), s.get("zone.start-2")),
+                         ordered_by=s.get("zone.start").sources[:1])
             return plus(s, wide)
         s = two_start_zones()
         groups = {z["group"]["term"] for z in zone_entries(answers(with_wide(s)))}
@@ -120,6 +125,45 @@ class NamedThroughItsGroup(unittest.TestCase):
         first = sorted((z["group"] for z in zone_entries(answers(unnamed))), key=lambda g: g["member"])
         self.assertEqual(first, [{"term": "alliance zones", "member": 2, "of": 3},
                                  {"term": "alliance zones", "member": 3, "of": 3}])  # control
+
+
+START_UNORDERED = {"term": "start zones", "of": 2}
+
+
+class NumberedOnlyWhereTheManualOrders(unittest.TestCase):
+    """A member's number is written only where the manual lists the group's members in an order (`ordered_by`): a
+    reader of the manual alone could not number copies it never orders."""
+
+    def test_an_unordered_group_numbers_no_member(self):
+        """Catches a member number made up from the order a season happened to list copies in, where the manual
+        never orders them (two start zones it calls only 'start zones'): each entry and reference names the group and
+        how many members it has, and no member. Control: the same group, ordered by the manual, numbers them."""
+        doc = answers(two_start_zones(ordered=False))
+        groups = [r["group"] for r in every_ref(doc) if "group" in r]
+        self.assertTrue(groups)
+        self.assertEqual([g for g in groups if g != START_UNORDERED], [])
+        start = doc["field"]["starting"][0]["demands"][0]["in_zone"]["zones"][0]
+        self.assertEqual(start["group"], START_UNORDERED)
+        ordered = answers(two_start_zones())["field"]["starting"][0]["demands"][0]["in_zone"]["zones"][0]
+        self.assertEqual(ordered["group"], START_1)  # control
+
+    def test_only_a_group_is_ordered_and_only_by_its_own_source(self):
+        """Catches a group marked ordered with no citation among its sources, or an order given to a row that is
+        not a group: the row is refused when written. Control: a group ordered by one of its own sources is
+        accepted."""
+        s = two_start_zones()
+        group = s.get("thing.start-zones")
+        stray = next(x for x in s.of_type(Source) if x not in group.sources)
+        fields = {f: getattr(group, f) for f in ("id", "label", "term", "sources", "kind", "belongs", "copies",
+                                                 "part_of", "members")}
+        with self.assertRaises(FieldError):
+            Thing(**fields, ordered_by=(stray,))
+        dock = s.get("zone.dock")
+        with self.assertRaises(FieldError):
+            Thing(id="thing.marker", label="marker", term=Blank.NOT_STATED, sources=dock.sources,
+                  kind=ThingKind.MARKING, belongs=Belonging.SHARED, copies=Count(1), part_of=(),
+                  ordered_by=dock.sources[:1])
+        self.assertEqual(Thing(**fields, ordered_by=group.sources[:1]).ordered_by, group.sources[:1])  # control
 
 
 if __name__ == "__main__":
