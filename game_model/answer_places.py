@@ -3,7 +3,7 @@ copy it is as seen from the one that scores. A copy of a state lends its side to
 opponent's state is seen from the opponent, a count per alliance is the alliance's own, and a state that must not hold
 or a thing that must not be touched names nothing."""
 
-from .answer_values import canon, ordered, ref
+from .answer_values import ordered, ref
 from .field import FIELD_SIDE, Piece, Thing, Zone
 from .scoring import Achievement, AnyOf, Copy, InState, InZone, Measured, Observed, Touches, unwrap
 from .vocab import Actor, Belonging, Nature, Per, Side, Tested, ThingKind
@@ -82,11 +82,11 @@ def place(row: object, side: Side | None) -> dict:
 
 def pieces_of(row: object, side: Side | None = None, seen: frozenset = frozenset()) -> list:
     """The kinds of piece a row names (a piece, a group's members, a piece state's pieces and its states'), each
-    with the side it was named with, seen through the copies that lead to it."""
+    with the side it was named with, seen through the copies that lead to it: (piece, side) pairs."""
     inner, own = _split(row)
     side = seen_from(own, side) if own is not None else side
     if isinstance(inner, Piece):
-        return [place(inner, side)]
+        return [(inner, side)]
     if isinstance(inner, Thing) and inner.kind is ThingKind.GROUPING:
         return [p for m in inner.members for p in pieces_of(m, side, seen)]
     if isinstance(inner, Achievement) and isinstance(inner.test, Observed) and inner.id not in seen:
@@ -111,15 +111,17 @@ def target(row: object) -> bool:
                                and any(field_side(w) for w in row.part_of))
 
 
-def unique(items: list) -> list:
-    return ordered({canon(i): i for i in items}.values())
+def once(pairs) -> list:
+    """Each row once, by its identity (and side), never by its answer: two rows the answers write alike (members of
+    an unordered group) stay two entries, and one row reached twice is one. Pairs are (key, entry)."""
+    return ordered({key: entry for key, entry in pairs}.values())
 
 
 def targets(a: Achievement) -> list:
     """The field things, zones and their openings an achievement is about, with whose copy."""
-    return unique([place(r, s) for r, s in named_in(a) if target(r)])
+    return once(((id(r), s), place(r, s)) for r, s in named_in(a) if target(r))
 
 
 def award_pieces(a: Achievement) -> list:
     """The kinds of piece an achievement is about, with the side they are named with."""
-    return unique([p for r, s in named_in(a) for p in pieces_of(r, s)])
+    return once(((id(p), ps), place(p, ps)) for r, s in named_in(a) for p, ps in pieces_of(r, s))

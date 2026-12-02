@@ -1,7 +1,7 @@
 """The answers families that read the robot's envelope, scoring, pieces and the field. Each selects rows by part role,
 measure, stage, row type and kind, never by a row's id or label (answers.py assembles the document)."""
 
-from .answer_places import award_pieces, field_side, targets, unique
+from .answer_places import award_pieces, field_side, once, targets
 from .comply import all_tiers
 from .answer_values import band, canon, named, ordered, plain, ref, term, times, trace, value
 from .field import Piece, Thing, Zone
@@ -31,8 +31,8 @@ def limit_entry(x: Limit, s: Season) -> dict:
             "or_meets": ordered(plain(b)["bound"] for b in x.or_meets),
             "reference": value(x.reference), "tolerance": value(x.tolerance), "excludes": value(x.excludes),
             "when": times(x.when), "events": value(x.events), "conditions": value(x.conditions),
-            "penalties": _unique([ref(e.penalty) for _, tier in tiers for e in tier.effects
-                                  if isinstance(e, Sanction)]),
+            "penalties": once((id(e.penalty), ref(e.penalty)) for _, tier in tiers for e in tier.effects
+                              if isinstance(e, Sanction)),
             "escalates": ordered({"least": value(o.least), "most": value(o.most)} for o in stricter(s, x)),
             "trace": trace(x, *others)}
 
@@ -89,7 +89,7 @@ def pieces_of(row: object, seen: frozenset = frozenset()) -> list:
     """The kinds of piece a row names: a piece, a group's members, a piece state's pieces (and its states')."""
     row = unwrap(row)
     if isinstance(row, Piece):
-        return [ref(row)]
+        return [row]
     if isinstance(row, Thing) and row.kind is ThingKind.GROUPING:
         return [p for m in row.members for p in pieces_of(m, seen)]
     if isinstance(row, Achievement) and isinstance(row.test, Observed) and row.id not in seen:
@@ -97,8 +97,9 @@ def pieces_of(row: object, seen: frozenset = frozenset()) -> list:
     return []
 
 
-def _unique(items: list) -> list:
-    return ordered({canon(i): i for i in items}.values())
+def _pieces(*rows: object) -> list:
+    """The kinds of piece these rows name, each once (`once`)."""
+    return once((id(p), ref(p)) for row in rows for p in pieces_of(row))
 
 
 def robot_side(row: object) -> bool:
@@ -119,7 +120,7 @@ def limits(s: Season) -> dict:
     counts = [x for x in s.of_type(Limit) if _piece_count(s, x)]
     return {"roles": [_need(s, n) for n in role_needs], "envelope": [_need(s, n) for n in measured],
             "mass": ordered(limit_entry(x, s) for x in mass),
-            "piece_counts": ordered({**limit_entry(x, s), "pieces": _unique(pieces_of(x.subject))} for x in counts)}
+            "piece_counts": ordered({**limit_entry(x, s), "pieces": _pieces(x.subject)} for x in counts)}
 
 
 def _kind(a: Achievement) -> str:
@@ -148,8 +149,9 @@ def _threshold(a: Achievement) -> dict | None:
 def _counted(rows: tuple) -> list:
     """What a threshold counts or sums, each once; a counted threshold with its own threshold ('3 full shelves',
     each full at 4)."""
-    return unique([{**value(x), "threshold": _threshold(unwrap(x))}
-                   if isinstance(unwrap(x), Achievement) and _threshold(unwrap(x)) else value(x) for x in rows])
+    entries = ({**value(x), "threshold": _threshold(unwrap(x))}
+               if isinstance(unwrap(x), Achievement) and _threshold(unwrap(x)) else value(x) for x in rows)
+    return once((canon(e), e) for e in entries)  # by content: an award paid in two periods is two rows, one count
 
 
 def _states(a: Achievement) -> list:
@@ -190,7 +192,7 @@ def sizes_of(s: Season, rows: set[int]) -> list:
 
 
 def _supply_key(x: Supply) -> dict:
-    return {"pieces": _unique(pieces_of(x.piece)), "at": ref(x.at), "whose": x.whose.name}
+    return {"pieces": _pieces(x.piece), "at": ref(x.at), "whose": x.whose.name}
 
 
 def forbidden(s: Season, r: Route) -> bool:
@@ -212,7 +214,7 @@ def supply(s: Season) -> dict:
                         "total": not x.share_of, "preload": plays(unwrap(x.at), PartRole.ROBOT),
                         "share_of": ordered(_supply_key(t) for t in x.share_of), "events": value(x.events),
                         "trace": trace(x)} for x in s.of_type(Supply))
-    routes = ordered({"pieces": _unique([p for x in r.pieces for p in pieces_of(x)]), "from": ref(r.from_place),
+    routes = ordered({"pieces": _pieces(*r.pieces), "from": ref(r.from_place),
                       "to": ref(r.to_place), "through": value(r.through), "moved_by": ref(r.moved_by),
                       "during": times(r.during), "takes": value(r.takes), "trace": trace(r)} for r in s.of_type(Route)
                      if not forbidden(s, r))
