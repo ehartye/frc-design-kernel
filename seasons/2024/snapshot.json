@@ -10711,7 +10711,12 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": [],
+   "roles": [
+    {
+     "word": "PartRole",
+     "name": "BATTERY"
+    }
+   ],
    "ordered_by": []
   },
   {
@@ -10745,7 +10750,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.robot"
+     "ref": "thing.battery"
     }
    ],
    "members": [],
@@ -10784,58 +10789,12 @@
    },
    "part_of": [
     {
-     "ref": "thing.robot"
+     "ref": "thing.battery"
     }
    ],
    "members": [],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.battery-assembly",
-   "label": "ROBOT battery assembly (R103-B)",
-   "sources": [
-    {
-     "ref": "src.r103"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "GROUPING"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ROBOT"
-   },
-   "copies": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
-   },
-   "part_of": [],
-   "members": [
-    {
-     "ref": "thing.battery"
-    },
-    {
-     "ref": "thing.battery-anderson-half"
-    },
-    {
-     "ref": "thing.battery-cable-leg"
-    }
-   ],
-   "leaves_out": [],
-   "roles": [
-    {
-     "word": "PartRole",
-     "name": "BATTERY"
-    }
-   ],
    "ordered_by": []
   },
   {
@@ -38398,7 +38357,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.battery"
     },
     {
      "ref": "thing.location-tag"
@@ -39933,7 +39892,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.battery"
     },
     {
      "ref": "ach.r302-d"
@@ -52974,7 +52933,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.battery"
     },
     {
      "ref": "thing.location-tag"

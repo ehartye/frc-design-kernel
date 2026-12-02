@@ -3652,22 +3652,23 @@ ST += [
        "limit.r102", "box", rows=["limit.r102"]),
 ]
 
-BATTERY = part("thing.robot-battery", "ROBOT battery", (R103, R601), copies=Count(1), term=NS)
+BATTERY = part("thing.robot-battery", "ROBOT battery", (R103, R601), copies=Count(1), term=NS,
+               roles=(PartRole.BATTERY,))
 ANDERSON_HALF = part("thing.battery-connector-half", "the battery's half of the Anderson quick connect pair", (R103,),
                      part_of=(BATTERY,))
 BATTERY_LEG = part("thing.battery-cable-leg-excluded", "battery cable, per leg, counted with the battery", (R103,),
                    part_of=(BATTERY,))
 BATTERY_LEG_LEN = dim("dim.battery-cable-leg", "no more than 12 in. of cable per leg", (R103,), BATTERY_LEG,
                       Measure.LENGTH, Band(nominal=NS, least=NS, most=Length(12, "in"), exactness=Exactness.EXACT))
-# READING (amended): roles: BATTERY on the battery with its half of the Anderson pair (what R103 B leaves out; the
-# bare thing.robot-battery plays none, one Thing per role) and LOCATION_TAG on the tag (R103 C); no defined term.
-BATTERY_ASSEMBLY = thing("thing.battery-assembly", "ROBOT battery and its half of the Anderson pair", (R103,),
-                         ThingKind.GROUPING, ER, NS, members=(BATTERY, ANDERSON_HALF, BATTERY_LEG),
-                         term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+# READING (amended, B3): the owner's ruling of 2026-12-02, one form in every season: the battery row itself plays
+# BATTERY, and its half of the Anderson pair and the cable counted with it are part_of it, so R103 B's "ROBOT battery and
+# its associated half of the Anderson cable quick connect/disconnect pair (including no more than 12 in. (~30 cm) of
+# cable per leg ...)" (l.2139, p. 70) leaves out the battery row; no separate assembly row (thing.battery-assembly
+# removed). LOCATION_TAG on the tag (R103 C). No defined term for them.
 EVENT_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707),
                  term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 LIMIT_R103 = limit("limit.r103", "ROBOT weight limit", (R103,), ROBOT, Measure.MASS, most=Mass(125, "lb"),
-                   per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, EVENT_TAG), when=INSP, judged=IJ)
+                   per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY, EVENT_TAG), when=INSP, judged=IJ)
 # READING: R103 "the basic ROBOT structure and all elements of all additional MECHANISMS that might be used in a single
 # configuration ... weighed together": the robot's total in any one configuration (per EACH_ROBOT). Excluded: A
 # BUMPERS; B the battery and its half of the Anderson pair "including no more than 12 in. of cable per leg, the
@@ -3684,9 +3685,9 @@ ST += [
        "IS", "limit.r103", "weighed together", rows=["limit.r103"]),
     st("st.r103-3", "R103", "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair "
        "(including no more than 12 in. (~30 cm) of cable per leg, the associated cable lugs, connecting bolts, and "
-       "insulation), and", "IS", "thing.battery-assembly", "excluded", item="B", measure="LENGTH",
+       "insulation), and", "IS", "thing.robot-battery", "excluded", item="B", measure="LENGTH",
        number=num(None, "12", "in"),
-       rows=["thing.battery-assembly", "thing.robot-battery", "thing.battery-connector-half",
+       rows=["thing.robot-battery", "thing.battery-connector-half",
              "thing.battery-cable-leg-excluded", "dim.battery-cable-leg"]),
     st("st.r103-4", "R103", "tags used for location detection systems if provided by the event.", "IS",
        "thing.location-tag", "excluded", item="C", rows=["thing.location-tag"]),
@@ -3818,7 +3819,7 @@ R302_E = state("ach.r302-e-cots-modified", "COTS item with only the modification
                involves=(ROBOT_ITEMS,), conditions=(in_state(A, COTS),), judged=IJ)
 LIMIT_R302 = limit("limit.r302", "Custom parts, generally from this year only", (R302,), BEFORE_KICKOFF, Measure.COUNT,
                    most=Count(0), per=(Per.EACH_TEAM,),
-                   excludes=(CONSOLE, BUMPERS, BATTERY_ASSEMBLY, R302_D, R302_E), when=INSP, judged=IJ)
+                   excludes=(CONSOLE, BUMPERS, BATTERY, R302_D, R302_E), when=INSP, judged=IJ)
 # READING: R302 "FABRICATED ITEMS created before Kickoff are not permitted. Exceptions are: A. OPERATOR CONSOLE, B.
 # BUMPERS, C. battery assemblies as described in R103-B, D. FABRICATED ITEMS consisting of 1 COTS electrical device ...
 # and attached COMPONENTS associated with any of the following modifications: a-d, E. COTS items with any of the
@@ -6153,7 +6154,7 @@ LIMIT_I101 = limit("limit.i101", "It's your team's ROBOT", (I101,), NOT_TEAM_BUI
 PRESENTED = thing("thing.inspected-robot-and-mechanisms", "ROBOT with all MECHANISMS presented at inspection", (I103,),
                   ThingKind.GROUPING, ER, NS, members=(ROBOT, MECHANISM), term=NS)
 LIMIT_I103 = limit("limit.i103", "may not exceed 150 lbs.", (I103,), PRESENTED, Measure.MASS, most=Mass(150, "lb"),
-                   per=(Per.EACH_ROBOT,), excludes=(CONSOLE, BUMPERS, BATTERY_ASSEMBLY, EVENT_TAG), when=INSP, judged=IJ)
+                   per=(Per.EACH_ROBOT,), excludes=(CONSOLE, BUMPERS, BATTERY, EVENT_TAG), when=INSP, judged=IJ)
 # READING: I101 "The ROBOT and its MAJOR MECHANISMS must be built by the FIRST Robotics Competition team": what the robot
 # is (who built it): a judged part state, COUNT 0. I103 "may not exceed 150 lbs. ... The OPERATOR CONSOLE and exceptions
 # listed in R103 are not included in this weight": a total over the robot and every mechanism presented (per EACH_ROBOT,

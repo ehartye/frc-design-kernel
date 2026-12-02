@@ -2305,31 +2305,32 @@ S("st.g303-g-1", "G303", qt("G303", "G. it’s confined to its STARTING CONFIGUR
   when=["MATCH_START"], rows=[LIM_R102, "limit.r104-perimeter", "limit.r104-height"])
 # READING: R102 names minor protrusions without a size; R101 sizes them (¼ in.): one Thing for both rules.
 
-BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1), term=Blank.NOT_STATED)
-ANDERSON_HALF = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R103,), (ROBOT,), Count(1),
+BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1), term=Blank.NOT_STATED,
+               roles=(PartRole.BATTERY,))
+ANDERSON_HALF = part("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R103,), (BATTERY,), Count(1),
                      term=Blank.NOT_STATED)
 BATTERY_CABLE = part("thing.battery-cable-leg", "battery cable leg up to 12 in., with lugs, bolts and insulation", (R103,),
-                     (ROBOT,), Count(2))
+                     (BATTERY,), Count(2))
 DIM_BAT_CABLE = dim("dim.battery-cable-leg", "no more than 12 in. of cable per leg", (R103,), BATTERY_CABLE, Measure.LENGTH,
                     band(Blank.NOT_STATED, most=inch(12), exactness=Exactness.EXACT))
-# READING (amended): roles: BATTERY on the battery assembly R103 B leaves out (the battery, its half of the Anderson
-# pair and its cable: "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair",
-# named together, so the half plays no BATTERY_CONNECTOR, a role for a half the rules name apart), LOCATION_TAG on the
-# tag (R103 C); no defined term for them.
-BATTERY_ASSEMBLY = group("thing.battery-assembly", "ROBOT battery assembly (R103-B)", (R103,), (BATTERY, ANDERSON_HALF, BATTERY_CABLE),
-                         term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+# READING (amended): roles: LOCATION_TAG on the tag (R103 C); no defined term for it.
+# READING (amended, B3): the owner's ruling of 2026-12-02, one form in every season: the battery row itself plays
+# BATTERY, and its half of the Anderson pair and its cable are part_of it (named with it, so the half plays no
+# BATTERY_CONNECTOR), so R103 B's "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect
+# pair (including no more than 12 in. (~30 cm) of cable per leg ...)" (l.2306, p. 78) leaves out the battery row; no
+# separate assembly row (thing.battery-assembly removed). No defined term for them.
 LOCATION_TAG = part("thing.location-tag", "tag used for location detection systems, provided by the event", (R103, R707), (ROBOT,),
                     term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 LIM_R103 = limit("limit.r103", "ROBOT weight at most 125.5 lbs", (R103,), ROBOT, Measure.MASS, most=Mass(Fraction(251, 2), "lb"),
-                 excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG), when=INSP, judged_by=INSPECTORS)
+                 excludes=(BUMPERS, BATTERY, LOCATION_TAG), when=INSP, judged_by=INSPECTORS)
 RS("st.r103-1", "R103", qt("R103", "The ROBOT weight must not exceed 125.5 lbs (~56 kg).", "shall be weighed together (see I103)."),
    "MUST", ROBOT, "weigh", [LIM_R103], measure="MASS", number=num(None, "125.5", "lb"),
    exceptions=[("LEFT_OUT", "ROBOT BUMPERS"), ("LEFT_OUT", "ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair"),
                ("LEFT_OUT", "tags used for location detection systems if provided by the event")])
 RS("st.r103-a-1", "R103", qt("R103", "A. ROBOT BUMPERS,"), "IS", LIM_R103, "excluded", [LIM_R103], item="A", object=[BUMPERS])
 RS("st.r103-b-1", "R103", qt("R103", "B. ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair",
-                             "the associated cable lugs, connecting bolts, and insulation), and"), "IS", BATTERY_ASSEMBLY,
-   "excluded", [BATTERY_ASSEMBLY, BATTERY, ANDERSON_HALF, BATTERY_CABLE, DIM_BAT_CABLE], item="B", measure="LENGTH",
+                             "the associated cable lugs, connecting bolts, and insulation), and"), "IS", BATTERY,
+   "excluded", [BATTERY, ANDERSON_HALF, BATTERY_CABLE, DIM_BAT_CABLE], item="B", measure="LENGTH",
    number=num(None, "12", "in"))
 RS("st.r103-c-1", "R103", qt("R103", "C. tags used for location detection systems if provided by the event."), "IS", LOCATION_TAG,
    "excluded", [LOCATION_TAG], item="C")
@@ -2457,7 +2458,7 @@ FAB_EARLY = pstate("ach.fabricated-before-kickoff", "FABRICATED ITEM created bef
 EXC_D = pstate("ach.r302-d", "1 COTS electrical device with attached COMPONENTS modified per R302-D", (R302,), COMPONENT)
 EXC_E = pstate("ach.r302-e", "COTS item or functional equivalent with modifications per R302-E", (R302,), COMPONENT)
 LIM_R302 = limit("limit.r302", "no FABRICATED ITEMS created before Kickoff", (R302,), FAB_EARLY, Measure.COUNT, most=Count(0),
-                 per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY_ASSEMBLY, EXC_D, EXC_E), when=INSP,
+                 per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY, EXC_D, EXC_E), when=INSP,
                  judged_by=INSPECTORS)
 RS("st.r302-1", "R302", qt("R302", "FABRICATED ITEMS created before Kickoff are not permitted."), "MUST", FAB_EARLY, "be created",
    [LIM_R302, FAB_EARLY], measure="COUNT", number=num(None, "0", "items"), object=[FABRICATED])
@@ -3983,7 +3984,7 @@ RS("st.i101-3", "I101", qt("I101", "This rule requires that the ROBOT and its MA
 PRESENTED = group("thing.presented-at-inspection", "the ROBOT with all MECHANISMS, configurations and decorations presented",
                   (I103,), (ROBOT, MECHANISM), term=Blank.NOT_STATED)
 LIM_I103 = limit("limit.i103", "everything presented at inspection at most 150 lbs.", (I103,), PRESENTED, Measure.MASS,
-                 most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG),
+                 most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY, LOCATION_TAG),
                  when=INSP,
                  judged_by=INSPECTORS)
 RS("st.i103-1", "I103", qt("I103", "and may not exceed 150 lbs. (~68 kg)"), "MUST", PRESENTED, "weigh", [LIM_I103, PRESENTED],

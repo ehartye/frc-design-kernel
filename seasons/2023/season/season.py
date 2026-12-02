@@ -3169,29 +3169,32 @@ S("st.r102-2", "R102", rq("R102", "If a ROBOT is designed as intended", "minor i
   "IS", "thing.minor-protrusion", "minor", rows=["thing.minor-protrusion"])
 S("st.r102-3", "R102", rq("R102", "If a ROBOT uses interchangeable MECHANISMS per I103"), "IS", "limit.r102",
   "show compliance at inspection", scope="OUT_EVENT")
-# READING (amended): roles: BATTERY on the battery with its half of the Anderson pair, LOCATION_TAG on the tag: the
-# two parts R103 B and C leave out of the ROBOT weight; no defined term for them.
-BATTERY_ASSEMBLY = thing("thing.battery-assembly", "ROBOT battery and its half of the Anderson quick connect pair",
-                         (R["R103"],), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (ROBOT,),
-                         term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+# READING (amended): roles: LOCATION_TAG on the tag R103 C leaves out of the ROBOT weight; no defined term for it.
+# READING (amended, B3): the owner's ruling of 2026-12-02, one form in every season: the battery row itself plays
+# BATTERY, and its half of the Anderson pair and the cable counted with it are part_of it, so R103 B's "ROBOT battery and
+# its associated half of the Anderson cable quick connect/disconnect pair (including no more than 12 in. (~30 cm) of
+# cable per leg ...)" (l.2412, p. 77) leaves out the battery row; no separate assembly row (thing.battery-assembly
+# removed; the half, which it stood for, is a row of its own). No defined term for them.
 BATTERY = thing("thing.battery", "ROBOT battery", (R["R103"], R["R601"]), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT,
-                Blank.NOT_STATED, (BATTERY_ASSEMBLY,), term=Blank.NOT_STATED)
+                1, (ROBOT,), term=Blank.NOT_STATED, roles=(PartRole.BATTERY,))
+BATTERY_HALF = thing("thing.battery-anderson-half", "battery's half of the Anderson quick connect pair", (R["R103"],),
+                     ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 1, (BATTERY,), term=Blank.NOT_STATED)
 BATTERY_LEG = thing("thing.battery-assembly-cable-leg", "cable leg of the battery's Anderson connector half", (R["R103"],),
-                    ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 2, (BATTERY_ASSEMBLY,))
+                    ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, 2, (BATTERY,))
 KEPT.append(dim("dim.battery-assembly-cable-leg", "no more than 12 in. of cable per leg", (R["R103"],), BATTERY_LEG,
                 Measure.LENGTH, band(most=inch(12))))
 LOCATION_TAG = thing("thing.location-tag", "tag used for location detection systems (provided by the event)",
                      (R["R103"], R["R707"]), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_STATED, (ROBOT,),
                      term=Blank.NOT_STATED, roles=(PartRole.LOCATION_TAG,))
 R103 = rlim("limit.r103", "ROBOT weight limit", (R["R103"],), ROBOT, Measure.MASS, most=Mass(125, "lb"),
-            per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG))
+            per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY, LOCATION_TAG))
 S("st.r103-1", "R103", rq("R103", "The ROBOT weight must not exceed 125 lbs.", "(see I103)."), "MUST", "thing.robot",
   "weigh", measure="MASS", number=num(None, "125", "lb"), when=["INSPECTION"],
   exceptions=[("LEFT_OUT", "A. ROBOT BUMPERS, B. ROBOT battery and its associated half of the Anderson cable ... "
                            "C. tags used for location detection systems")], rows=["limit.r103"])
 S("st.r103-2", "R103", rq("R103", "For the purposes of determining compliance with the weight limitations"), "IS",
   "limit.r103", "excluded", measure="LENGTH", number=num(None, "12", "in"),
-  rows=["thing.battery-assembly", "thing.battery", "thing.battery-assembly-cable-leg", "dim.battery-assembly-cable-leg",
+  rows=["thing.battery", "thing.battery-anderson-half", "thing.battery-assembly-cable-leg", "dim.battery-assembly-cable-leg",
         "thing.location-tag"])
 R104 = (rlim("limit.r104-perimeter", "STARTING CONFIGURATION: FRAME PERIMETER at most 120 in.", (R["R104"],),
              FRAME_PERIMETER, Measure.PERIMETER, most=inch(120), when=START),
@@ -3299,7 +3302,7 @@ FAB_COTS_MODS = state("ach.r302-e-cots-modified", "COTS item with only R302-E mo
 # READING R302 / R303 (patterns `started`): when a part or design was made is the inspectors' to judge; the model
 # has no calendar, so "created before Kickoff" stays in the quote of a judged Requirement on the part kind.
 R302 = rreq("req.r302", "Custom parts, generally from this year only", (R["R302"],), ROBOT, involves=(own(FABRICATED),),
-            excludes=(own(OPERATOR_CONSOLE), own(BUMPERS), own(BATTERY_ASSEMBLY), own(FAB_DEVICE_MODS),
+            excludes=(own(OPERATOR_CONSOLE), own(BUMPERS), own(BATTERY), own(FAB_DEVICE_MODS),
                       own(FAB_COTS_MODS)))
 S("st.r302-1", "R302", rq("R302", "FABRICATED ITEMS created before Kickoff are not permitted.", "holes in a COTS part)."),
   "MUST_NOT", "thing.robot", "use FABRICATED ITEMS created before Kickoff", demand=["JUDGED"], when=["INSPECTION"],
@@ -5272,14 +5275,14 @@ INSPECTED = group("thing.inspected-robot-and-mechanisms", "ROBOT and every MECHA
                   (R["I103"],), (ROBOT, ALT_MECH), term=Blank.NOT_STATED)
 I103 = rlim("limit.i103", "everything presented at inspection at most 150 lb", (R["I103"],), INSPECTED,
             Measure.MASS, most=Mass(150, "lb"), per=(Per.EACH_ROBOT,),
-            excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG))
+            excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY, LOCATION_TAG))
 S("st.i103-1", "I103", rq("I103", "At the time of inspection, the OPERATOR CONSOLE and the ROBOT must be presented",
                           "the ROBOT configuration used in a MATCH may not violate R103)."), "MUST",
   "thing.inspected-robot-and-mechanisms", "weigh at most", measure="MASS", number=num(None, "150", "lb"), when=INSPW,
   rows=["limit.i103", "thing.inspected-robot-and-mechanisms", "thing.alternate-mechanism"], object=["limit.r103"])
 S("st.i103-2", "I103", rq("I103", "The OPERATOR CONSOLE and exceptions listed in R103 are not included in this weight."),
   "IS", "limit.i103", "excluded", exceptions=[("LEFT_OUT", "The OPERATOR CONSOLE and exceptions listed in R103")],
-  rows=["limit.i103"], object=["thing.bumpers", "thing.battery-assembly", "thing.location-tag"])
+  rows=["limit.i103"], object=["thing.bumpers", "thing.battery", "thing.location-tag"])
 
 # =====================================================================================================
 # Pass 8. Cross-rule costs

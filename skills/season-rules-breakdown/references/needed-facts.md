@@ -87,8 +87,10 @@ name it, so `check` reports one they do name. Two kinds never share a level.
 
 - the outline the rules call the robot's or the frame's perimeter (PERIMETER), the bumpers (BUMPERS), the battery
   (BATTERY), and every part a robot mass limit leaves out (BATTERY_CONNECTOR, LOCATION_TAG, OPERATOR_CONSOLE);
-- one Thing per role: where a weight rule leaves out an assembly (the battery with its leads and its half of the
-  connector), the assembly plays BATTERY, not the bare battery inside it;
+- one Thing per role, and one form for the battery: the battery row itself plays BATTERY. Its leads and its half of
+  the connector are parts of it (`part_of` the battery), so a weight rule that leaves out "the battery and its half of
+  the connector" leaves out the battery row, and a limit on the battery's own weight has a subject that plays
+  BATTERY. Write no separate assembly row for the role;
 - the robot itself plays ROBOT by its kind; never list it.
 
 A row with a role needs a term too (Blank.NOT_STATED when the manual prints none for it).

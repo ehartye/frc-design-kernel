@@ -11864,7 +11864,12 @@
    ],
    "members": [],
    "leaves_out": [],
-   "roles": [],
+   "roles": [
+    {
+     "word": "PartRole",
+     "name": "BATTERY"
+    }
+   ],
    "ordered_by": []
   },
   {
@@ -11935,52 +11940,6 @@
    "members": [],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.battery-assembly",
-   "label": "ROBOT battery and its half of the Anderson pair",
-   "sources": [
-    {
-     "ref": "src.r103"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "kind": {
-    "word": "ThingKind",
-    "name": "GROUPING"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_ROBOT"
-   },
-   "copies": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "part_of": [],
-   "members": [
-    {
-     "ref": "thing.robot-battery"
-    },
-    {
-     "ref": "thing.battery-connector-half"
-    },
-    {
-     "ref": "thing.battery-cable-leg-excluded"
-    }
-   ],
-   "leaves_out": [],
-   "roles": [
-    {
-     "word": "PartRole",
-     "name": "BATTERY"
-    }
-   ],
    "ordered_by": []
   },
   {
@@ -44323,7 +44282,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.robot-battery"
     },
     {
      "ref": "thing.location-tag"
@@ -44893,7 +44852,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.robot-battery"
     },
     {
      "ref": "ach.r302-d-electrical-device"
@@ -54689,7 +54648,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.robot-battery"
     },
     {
      "ref": "thing.location-tag"

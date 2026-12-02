@@ -9412,7 +9412,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.battery"
     }
    ],
    "members": [],
@@ -9422,11 +9422,14 @@
   },
   {
    "type": "Thing",
-   "id": "thing.battery-assembly",
-   "label": "ROBOT battery and its half of the Anderson quick connect pair",
+   "id": "thing.battery",
+   "label": "ROBOT battery",
    "sources": [
     {
      "ref": "src.r103"
+    },
+    {
+     "ref": "src.r601"
     }
    ],
    "term": {
@@ -11895,14 +11898,11 @@
   },
   {
    "type": "Thing",
-   "id": "thing.battery",
-   "label": "ROBOT battery",
+   "id": "thing.battery-anderson-half",
+   "label": "battery's half of the Anderson quick connect pair",
    "sources": [
     {
      "ref": "src.r103"
-    },
-    {
-     "ref": "src.r601"
     }
    ],
    "term": {
@@ -11918,12 +11918,16 @@
     "name": "EACH_ROBOT"
    },
    "copies": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
    },
    "part_of": [
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.battery"
     }
    ],
    "members": [],
@@ -46196,7 +46200,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.battery"
     },
     {
      "ref": "thing.location-tag"
@@ -58795,7 +58799,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.battery-assembly"
+     "ref": "thing.battery"
     },
     {
      "ref": "thing.location-tag"
@@ -71402,7 +71406,7 @@
     {
      "value": "Copy",
      "of": {
-      "ref": "thing.battery-assembly"
+      "ref": "thing.battery"
      },
      "side": {
       "word": "Side",
