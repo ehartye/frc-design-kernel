@@ -190,7 +190,7 @@ never reads rows. Its form:
   date ISO; Unbounded `{"unbounded": true}`; Blank.NOT_STATED `{"not_stated": reason}`; Blank.NOT_ENTERED
   `{"missing": reason}`; Blank.NOT_APPLICABLE null. A needed fact with a NotStated row is `"not_stated"` with the
   row's reason; with neither a row nor a NotStated row it is `"missing"`, which `check` reports.
-- **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of`, a whole less some parts
+- **Names, not ids:** a Thing is `{"term", "roles"}` (a FEATURE adds `part_of` and `copies`, a whole less some parts
   `leaves_out`), a zone, piece, achievement or award `{"term"}`, a Copy adds `"side"`, a period is
   `{"kind", "start", "end"}`, a kind of event its label (it has no term). A condition is `{its kind: its fields}`
   with rows so named. Lists are in content order, so the order rows were written in never shows.
