@@ -616,12 +616,13 @@ CABLE_DIMS = (
 # ---- 5.7 ALLIANCE WALL and DRIVER STATIONS come first: the field is bounded by them
 ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2, gloss("ALLIANCE AREA")), Belonging.EACH_ALLIANCE, 1,
                      Unbounded.UNBOUNDED, Tape.INCLUDED, term="ALLIANCE AREA")
-# READING (amended, WP4): part_of the ALLIANCE AREA, not the FIELD: the FIELD is "bound by and including the inward-
-# and upward-facing surfaces of the guardrails, inward-facing surfaces of the ALLIANCE WALLS" (5.1), only the wall's
-# inward faces (bounded by is not part of, as for the SUBSTATIONS below); the ALLIANCE AREA is a "volume formed by,
-# and including the ALLIANCE WALL" (5.2).
-ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_7, gloss("ALLIANCE WALL"), S5_2),
-                      ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (ALLIANCE_AREA,), term="ALLIANCE WALL")
+# READING (amended, C1): part of the ALLIANCE AREA, a "volume formed by, and including the ALLIANCE WALL" (5.2), and of
+# the FIELD, "bound by and including ... inward-facing surfaces of the ALLIANCE WALLS" (5.1, l.597, p. 17). The
+# owner's ruling of 2026-12-02 makes the ARENA's members exactly its definition's items, so the ALLIANCE WALL ("an
+# ARENA element", glossary) is an ARENA element as part of the FIELD.
+ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_7, gloss("ALLIANCE WALL"), S5_2, S5_1),
+                      ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (ALLIANCE_AREA, FIELD),
+                      term="ALLIANCE WALL")
 # READING 5.7.1/H307: each team uses the DRIVER STATION "to which the team is assigned": EACH_TEAM, 1 copy.
 DRIVER_STATION = thing("thing.driver-station", "DRIVER STATION", (S5_7_1, gloss("DRIVER STATION")),
                        ThingKind.FIXED_STRUCTURE, Belonging.EACH_TEAM, 1, (ALLIANCE_WALL,), term="DRIVER STATION")
@@ -681,19 +682,22 @@ fact("st.5.7.1-9", "5.7.1", para("1 Emergency Stop (E-Stop) button")[1], "thing.
      ["thing.driver-station-e-stop"])
 
 # ---- 5.1 elements, 5.2 areas and zones
-# READING (amended, WP4): part_of none: "The FIELD is populated with the following elements: 3 red GRIDS and 3
-# blue GRIDS located in front of their corresponding ALLIANCE WALLS" (5.1) places the GRIDS on the FIELD; no words
-# make them a portion of it. The sizes are the full assembly's as printed (5.5).
+# READING (amended, C1): the owner's ruling of 2026-12-02. "The FIELD is populated with the following elements: 3 red
+# GRIDS and 3 blue GRIDS ..., 1 red CHARGE STATION and 1 blue CHARGE STATION ..., 1 red SINGLE SUBSTATION and 1 Blue
+# SINGLE SUBSTATION ..., 1 red DOUBLE SUBSTATION and 1 blue DOUBLE SUBSTATION ..., 2 BARRIERS" (5.1, l.613-623,
+# p. 18): every element listed is part of the FIELD, the set of GRIDS and both SUBSTATIONS too (this reverses the
+# reading that only the surfaces the FIELD's boundary names make them part of it). The sizes are the full assembly's
+# as printed (5.5).
 GRIDS = thing("thing.grids", "set of GRIDS", (S5_1, S5_5), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1,
-              (), term=Blank.NOT_STATED)
+              (FIELD,), term=Blank.NOT_STATED)
 CHARGE_STATION = thing("thing.charge-station", "CHARGE STATION", (S5_1, S5_4, gloss("CHARGE STATION")),
                        ThingKind.MOVING_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (FIELD,), term="CHARGE STATION")
-# READING 5.1: the SUBSTATIONS stand outside the guardrail/ALLIANCE WALL line; only the surfaces the FIELD
-# definition names bound the FIELD, so the SUBSTATIONS are not part_of the FIELD.
+# READING (amended, C1): the SUBSTATIONS are elements the FIELD "is populated with" (5.1, l.619-621, p. 18), so part
+# of the FIELD (the owner's ruling of 2026-12-02), though they stand on the guardrail/ALLIANCE WALL line.
 SINGLE_SUB = thing("thing.single-substation", "SINGLE SUBSTATION", (S5_1, S5_6_1, gloss("SINGLE SUBSTATION")),
-                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, term="SINGLE SUBSTATION")
+                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (FIELD,), term="SINGLE SUBSTATION")
 DOUBLE_SUB = thing("thing.double-substation", "DOUBLE SUBSTATION", (S5_1, S5_6_2, gloss("DOUBLE SUBSTATION")),
-                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, term="DOUBLE SUBSTATION")
+                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (FIELD,), term="DOUBLE SUBSTATION")
 SUBSTATION = thing("thing.substation", "SUBSTATION", (S5_6, gloss("SUBSTATION")), ThingKind.GROUPING,
                    Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(SINGLE_SUB, DOUBLE_SUB), term="SUBSTATION")
 BARRIER = thing("thing.barrier", "BARRIER", (S5_1, S5_3, gloss("BARRIER")), ThingKind.FIXED_STRUCTURE,
@@ -1291,8 +1295,11 @@ S("st.5.8.2-5", "5.8.2", words(_cube, "The inflatable cube is a modified version
   scope="OUT_NOT_A_RULE")
 S("st.5.8.2-6", "5.8.2", para("Note that Flaghouse part number 17810 is not identical")[1], "IS", "piece.cube", "is not",
   scope="OUT_NOT_A_RULE")
+# READING (amended, C1): "GAME PIECES that begin the MATCH in the SUBSTATION AREA are stored in containers ... located
+# along the back edge each SUBSTATION AREA" (5.8.3, l.1041, p. 37): part of the SUBSTATION AREA, where the manual puts
+# them; no ARENA item names them (the ARENA's members are only its definition's items).
 HOLDER = thing("thing.game-piece-holder", "GAME PIECE holder (container)", (S5_8_3,), ThingKind.FIXED_STRUCTURE,
-               Belonging.EACH_ALLIANCE, Blank.NOT_STATED, term=Blank.NOT_STATED)
+               Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (SUBSTATION_AREA,), term=Blank.NOT_STATED)
 fact("st.5.8.3-1", "5.8.3", para("GAME PIECES that begin the MATCH in the SUBSTATION AREA")[1],
      "thing.game-piece-holder", ["thing.game-piece-holder"], object=["zone.substation-area"])
 
@@ -1448,19 +1455,27 @@ for _al, _ids in ((Alliance.BLUE, ((APRILTAG_GRID, 6), (APRILTAG_GRID, 7), (APRI
                              heading=Blank.NOT_STATED))
 S("st.5.9.2-6", "5.9.2", "Tag ID 6 Tag ID 7 Tag ID 8 Tag ID 5 Tag ID 3 Tag ID 2 Tag ID 1 Tag ID 4", "IS",
   "thing.apriltag", "carries ID", read_from="IMAGE", rows=[f"loc.apriltag-{i}" for i in range(1, 9)])
+# READING (amended, C1): 5 "the FIELD, GAME PIECES, and all equipment needed for FIELD control, ROBOT control, and
+# scorekeeping" (l.583, p. 17): the equipment is the ARENA's third item, one Thing the manual does not name; the FMS
+# ("all electronics that make up the FIELD control system") and the ARENA Ethernet network are parts of it.
+ARENA_EQUIPMENT = thing("thing.arena-equipment", "all equipment needed for FIELD control, ROBOT control, and scorekeeping",
+                        (S5, gloss("ARENA")), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Blank.NOT_STATED,
+                        term=Blank.NOT_STATED)
 FMS = thing("thing.fms", "FIELD Management System (FMS)", (S5_10, gloss("FMS")), ThingKind.FIXED_STRUCTURE,
-            Belonging.SHARED, 1, term="FMS")
+            Belonging.SHARED, 1, (ARENA_EQUIPMENT,), term="FMS")
 FMS_SENSORS = thing("thing.fms-sensors", "FMS sensors (automated scoring hardware)", (S5_10,),
                     ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Blank.NOT_STATED, (FMS,), term=Blank.NOT_STATED)
 _fms = para("The FIELD Management System (FMS) is all electronics")[1]
 fact("st.5.10-1", "5.10", _fms, "thing.fms", ["thing.fms", "thing.fms-sensors"])
-# READING (B4): term "ARENA", the glossary's: this row is the ARENA 5 defines, "The ARENA includes all elements of the
-# game infrastructure that are required to play CHARGED UP presented by Haas: the FIELD, GAME PIECES, and all
-# equipment needed for FIELD control, ROBOT control, and scorekeeping." (l.583, p. 17), which st.5-1 cites.
-ARENA = thing("thing.arena", "ARENA elements", (S5, gloss("ARENA")), ThingKind.GROUPING, Belonging.SHARED,
-              Blank.NOT_APPLICABLE, members=(FIELD, ALLIANCE_WALL, SINGLE_SUB, DOUBLE_SUB, HOLDER, FMS, CONE, CUBE),
-              term="ARENA")
-fact("st.5-1", "5", para("The ARENA includes all elements")[1], "thing.arena", ["thing.arena"],
+# READING (amended, C1): the owner's ruling of 2026-12-02. Term "ARENA", the glossary's: this row is the ARENA 5
+# defines, "The ARENA includes all elements of the game infrastructure that are required to play CHARGED UP presented
+# by Haas: the FIELD, GAME PIECES, and all equipment needed for FIELD control, ROBOT control, and scorekeeping."
+# (l.583, p. 17; glossary l.4551, p. 137): its members are exactly those three items; every other ARENA element (the
+# ALLIANCE WALL, the SUBSTATIONS, the FMS) is part of one of them. Ordered by 5 (ordered_by): that line lists the
+# members themselves, one after another, so a reader of the manual alone can number them.
+ARENA = thing("thing.arena", "ARENA", (S5, gloss("ARENA")), ThingKind.GROUPING, Belonging.SHARED,
+              Blank.NOT_APPLICABLE, members=(FIELD, GAME_PIECE, ARENA_EQUIPMENT), term="ARENA", ordered_by=(S5,))
+fact("st.5-1", "5", para("The ARENA includes all elements")[1], "thing.arena", ["thing.arena", "thing.arena-equipment"],
      object=["thing.field", "thing.game-piece", "thing.fms"])
 # st.5-2 ("dimensions included in the manual are nominal") names every Dimension citing 5: written at the end.
 _S5_NOMINAL = words(para("Illustrations included in this section")[1], "Illustrations included in this section",
@@ -4603,7 +4618,7 @@ S("st.r705-1", "R705", rq("R705", "The roboRIO, Driver Station Software, and wir
 # transmitted to the ROBOT via the ARENA Ethernet network." (R706): equipment of the ARENA, not the playing field or
 # a version of it.
 ARENA_NET = thing("thing.arena-ethernet-network", "ARENA Ethernet network", (R["R706"], gloss("ARENA")),
-                  ThingKind.FIXED_STRUCTURE, Belonging.SHARED, 1, term=Blank.NOT_STATED)
+                  ThingKind.FIXED_STRUCTURE, Belonging.SHARED, 1, (ARENA_EQUIPMENT,), term=Blank.NOT_STATED)
 R706 = rreq("req.r706", "all signals originate from the OPERATOR CONSOLE, through the ARENA Ethernet network",
             (R["R706"],), ROBOT, must=Must.MUST, involves=(own(OPERATOR_CONSOLE), ARENA_NET), when=PLAY)
 S("st.r706-1", "R706", rq("R706", "All signals must originate from the OPERATOR CONSOLE"), "MUST", "thing.robot",
