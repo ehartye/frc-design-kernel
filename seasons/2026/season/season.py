@@ -1649,12 +1649,13 @@ R106 = (limit("limit.r106", "Horizontal extension - one direction at a time", (S
               most=Count(1), per=(Per.EACH_ROBOT,)),
         limit("limit.r106-projection", "extension within the projection of that side", (SRC["R106"],), T_BEYOND_SIDE,
               Measure.EXTENSION, most=L(0), per=(Per.EACH_ITEM, T_PERIM_SIDE), reference=own(Z_SIDE_PROJ)))
-# READING: R104's "may not be more than 30in tall" in the STARTING CONFIGURATION is inside R107's 30.0in at all times,
-# at the same cost (none): one Limit citing both (`patterns same bound`).
-# READING (amended): R104's "may not be more than 30in tall" is the STARTING CONFIGURATION's, so this Limit holds at
-# MATCH_START too (R107 holds at all times; G413 bounds it during play).
-R107 = limit("limit.r107", "ROBOT vertical extension limit", (SRC["R107"], SRC["R104"]), T_ROBOT, Measure.HEIGHT, most=L(30.0),
-             when=(INSPECTION, MATCH_START))
+# READING (amended): R104's "may not be more than 30in (76.2cm) tall" is the STARTING CONFIGURATION's height: its own
+# Limit at MATCH_START, as R104's perimeter and every season's starting height (one stage form for the starting
+# configuration). R107 "ROBOTS may not extend such that their total height exceeds 30.0in (76.2cm)" names no
+# starting stage: it is checked at INSPECTION, and G413 bounds it during play (limit.g413-r107).
+R104_HEIGHT = limit("limit.r104-height", "STARTING CONFIGURATION - max size (height)", (SRC["R104"],), T_ROBOT,
+                    Measure.HEIGHT, most=L(30), conditions=(holds(ACH_START_CONFIG),), when=(MATCH_START,))
+R107 = limit("limit.r107", "ROBOT vertical extension limit", (SRC["R107"],), T_ROBOT, Measure.HEIGHT, most=L(30.0))
 R108 = (limit("limit.r108-bottom", "ROBOT extension floor interaction (bottom)", (SRC["R108"],) + _BZ_SRC, T_BUMPER_PADDING,
               Measure.BOTTOM_ABOVE, most=L(2.5), reference=Datum.FLAT_FLOOR, when=PLAY, judged_by=OFF,
               conditions=(touches(T_EXTENSION, _FLOOR_ITEMS),)),

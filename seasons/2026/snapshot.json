@@ -40677,12 +40677,9 @@
   },
   {
    "type": "Limit",
-   "id": "limit.r107",
-   "label": "ROBOT vertical extension limit",
+   "id": "limit.r104-height",
+   "label": "STARTING CONFIGURATION - max size (height)",
    "sources": [
-    {
-     "ref": "src.r107"
-    },
     {
      "ref": "src.r104"
     }
@@ -40735,11 +40732,87 @@
    "when": [
     {
      "word": "Stage",
-     "name": "INSPECTION"
-    },
+     "name": "MATCH_START"
+    }
+   ],
+   "conditions": [
+    {
+     "value": "InState",
+     "robot": {
+      "word": "Tested",
+      "name": "ACTOR"
+     },
+     "state": {
+      "ref": "ach.robot-in-starting-configuration"
+     },
+     "holds": true
+    }
+   ],
+   "judged_by": {
+    "word": "Judge",
+    "name": "INSPECTORS"
+   },
+   "allowance": [],
+   "consequences": []
+  },
+  {
+   "type": "Limit",
+   "id": "limit.r107",
+   "label": "ROBOT vertical extension limit",
+   "sources": [
+    {
+     "ref": "src.r107"
+    }
+   ],
+   "subject": {
+    "ref": "thing.robot"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "HEIGHT"
+   },
+   "basis": {
+    "word": "Basis",
+    "name": "MEASURED"
+   },
+   "per": [
+    {
+     "word": "Per",
+     "name": "EACH_ITEM"
+    }
+   ],
+   "least": {
+    "word": "Unbounded",
+    "name": "UNBOUNDED"
+   },
+   "most": {
+    "q": "Length",
+    "si": 0.762,
+    "num": 381,
+    "den": 500,
+    "base": "m",
+    "shown": "in"
+   },
+   "edges": {
+    "word": "Edges",
+    "name": "ALLOWED"
+   },
+   "or_meets": [],
+   "only": [],
+   "reference": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "tolerance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "events": [],
+   "excludes": [],
+   "when": [
     {
      "word": "Stage",
-     "name": "MATCH_START"
+     "name": "INSPECTION"
     }
    ],
    "conditions": [],
@@ -72238,6 +72311,9 @@
     },
     {
      "ref": "limit.r106-projection"
+    },
+    {
+     "ref": "limit.r104-height"
     },
     {
      "ref": "limit.r107"
