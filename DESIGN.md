@@ -1200,7 +1200,7 @@ a disc with a hole drilled off its centre is not a body of revolution (`general`
 ### 12.6d Field geometry from a field's CAD file
 
 ```
-python -m frc_design_kernel field-geometry --cad FIELD.step --map cad.json --out geometry.json
+python -m frc_design_kernel field-geometry --cad FIELD.step --map cad.json --out extracted.json
 ```
 
 turns a field's official CAD file into the field items a game's rules name: structures as convex pieces with height
@@ -1280,7 +1280,9 @@ fitted to the solids' true surfaces.
 **Points and poses.** A point is the middle of the box fitted round the chosen parts, at its `centre` (the default),
 `top` or `bottom`. A pose is the flat face of the chosen parts that looks most nearly along `facing` (a direction in
 the field frame), among the faces at least half the area of the largest: its centre, its heading and its pitch (up is
-positive). A face looking straight up or down has heading 0.
+positive). A face looking straight up or down has heading 0. Of faces that look equally nearly along `facing`, the
+larger wins when they look the same way. A facing that lies equally between faces looking different ways, or between
+faces of one size looking the same way, is refused, because the choice would hang on the order the file lists them.
 
 **Empty parts.** A part the CAD kernel reads as holding no solid is listed under `skipped.parts`, with the reason, for
 every part in the file. A part an item names whose solids enclose no volume is listed there too (volumes are worked
@@ -1289,11 +1291,13 @@ parts in its source's `skippedParts`; an item whose every part is empty is not w
 `skipped.items`, to be authored instead. So is a configuration whose every part is empty, with its `configuration`
 name, while the item keeps its other configurations.
 
-**The record**, the same bytes every run for the same file and map:
+**The record** is the same bytes every run for the same file and map. It names the map file (`map`) and holds the CAD
+file's SHA-256 (in `cad`), and holds no kernel commit, library version or date, unlike the manifest
+(section 7): it is committed season data, so it changes only when the map, the CAD file or the extraction's own code
+changes, and never because another part of the kernel did.
 
 ```json
 {"schema": "frc-design-kernel/field-geometry@1",
- "generator": {"library": "frc-design-kernel", "version": "0.1.0", "commit": "..."},
  "map": "cad.json", "cad": {...}, "transform": {...}, "units": {"length": "m", "angle": "deg"}, "planToleranceMm": 1.0,
  "items": [
   {"of": "BIN", "alliance": "blue", "copy": 1, "kind": "shape", "source": {"cadParts": ["Yard/Bin/Bin body [1.10.1]"]},
@@ -1316,8 +1320,8 @@ so a committed record reads easily in a review.
 
 **What it does not do.** It does not check the item keys against a season, compare sizes with the manual, or check
 which way the field faces: those belong to `game_model`, which reads the record. It does not write openings,
-tape zones or clearance volumes, which CAD cannot give; they are authored. The extraction's output is merged with the
-authored items into the committed record.
+tape zones or clearance volumes, which CAD cannot give; they are authored. A season commits the extraction's output
+as it is, and `game_model` reads it together with the authored items; no merged file is written.
 
 ### 12.6 What the measure layer leaves out
 

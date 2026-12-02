@@ -149,7 +149,7 @@ volume, symmetry, a convex hull that holds the whole piece, and any hole straigh
 To turn a field's official CAD file into field items, through a map that names which parts make which item:
 
 ```
-python -m frc_design_kernel field-geometry --cad field.step --map cad.json --out geometry.json
+python -m frc_design_kernel field-geometry --cad field.step --map cad.json --out extracted.json
 ```
 
 The map gives the CAD file's SHA-256 (a different file is refused), the turn into the field frame, and the parts of
