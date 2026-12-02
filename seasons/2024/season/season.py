@@ -256,7 +256,8 @@ for _k, _why in OUT_REASONS.items():
 globals().update({k: v for k, v in SRC.items()})   # G101, R501, ... name their Sources
 
 # Sections, tables and glossary entries the rows cite.
-S5 = section("5", "ARENA", "Illustrations included in this section are for a general visual understanding")
+S5 = section("5", "ARENA", "The ARENA includes all elements of the game infrastructure",
+             "Illustrations included in this section are for a general visual understanding")
 S5_1 = section("5.1", "FIELD", "Each FIELD for CRESCENDO is an approximately", "The FIELD is populated with the following",
                "1 AMP per ALLIANCE,", "1 SPEAKER per ALLIANCE,", "1 SOURCE per ALLIANCE, and", "1 STAGE per ALLIANCE.",
                "The surface of the FIELD is low pile carpet", "Guardrails form the long edges of the FIELD.")
@@ -1304,9 +1305,28 @@ S("st.glossary-ensemble-1", "Glossary ENSEMBLE", qt("Glossary ENSEMBLE", "ENSEMB
 JUDGED_ = ["JUDGED"]
 WARN_THEN_YELLOW = (tier(give(PEN_WARNING)), tier(give(PEN_YELLOW), if_any=(Trigger.LATER_OFFENSE,), combine=Combine.ADD))
 V_WARN = ("STATED", "Violation: Verbal warning, plus YELLOW CARD if subsequent violations during the event.")
-ARENA = group("thing.arena-elements", "ARENA elements", (G103,), (FIELD, DRIVER_STATION, OPERATOR_CONSOLE), SH)
-# READING: G103 "ARENA elements": the FIELD with all its parts, the DRIVER STATIONS, and (5: "all equipment needed for
-# ... ROBOT control") the OPERATOR CONSOLE; GAME PIECES are named beside the group where a row needs them.
+# READING (amended, C1): the owner's ruling of 2026-12-02. 5 "The ARENA includes all elements of the game
+# infrastructure that are required to play CRESCENDO presented by Haas: the FIELD, GAME PIECES, queue area, team media
+# area, designated TECHNICIAN area, and all equipment needed for FIELD control, ROBOT control, and scorekeeping." (l.603,
+# p. 21; glossary ARENA, l.4791, p. 147): one GROUPING, term ARENA, whose members are exactly those items (the NOTE
+# is the season's GAME PIECE). The queue area, the team media area and the equipment are named only in that list
+# (lower case, no definition): NOT_STATED rows; the TECHNICIAN area is G425's "event-designated area" (6.3.1 E).
+# Every other ARENA element is part of one of them (the DRIVER STATIONS are part of the ALLIANCE WALL, part of the
+# FIELD). Ordered by 5 (ordered_by): that line lists the members themselves, one after another, so a reader of the
+# manual alone can number them. G103 "ARENA elements" are this ARENA's: it cites G103 for them (the OPERATOR
+# CONSOLE, a team's own equipment, was in B's group of G103 and is not an item of 5).
+TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD for TECHNICIANS", (G425, S5), SH,
+                 tape=Blank.NOT_STATED, term=Blank.NOT_STATED)
+QUEUE_AREA = zone("zone.queue-area", "queue area", (S5,), SH, top=Blank.NOT_STATED, tape=Blank.NOT_STATED,
+                  copies=Blank.NOT_STATED, term=Blank.NOT_STATED)
+MEDIA_AREA = zone("zone.team-media-area", "team media area", (S5,), SH, top=Blank.NOT_STATED, tape=Blank.NOT_STATED,
+                  copies=Blank.NOT_STATED, term=Blank.NOT_STATED)
+CONTROL_EQUIP = thing("thing.arena-control-equipment", "all equipment needed for FIELD control, ROBOT control, and "
+                      "scorekeeping", (S5,), F.FIXED_STRUCTURE, SH, Blank.NOT_STATED, term=Blank.NOT_STATED)
+ARENA = thing("thing.arena", "ARENA", (S5, G103), ThingKind.GROUPING, SH, Blank.NOT_APPLICABLE,
+              members=(FIELD, NOTE, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP), term="ARENA", ordered_by=(S5,))
+S("st.5-2", "5", "The ARENA includes all elements of the game infrastructure that are required to play CRESCENDO",
+  "IS", ARENA, "includes", rows=[ARENA, QUEUE_AREA, MEDIA_AREA, TECH_AREA, CONTROL_EQUIP], object=[FIELD, NOTE])
 ARENA_DAMAGED = ach("ach.arena-element-damaged", "ARENA element damaged", (G103, G415), Actor.ELEMENT,
                     obs(Nature.EVENT, involves=(ARENA,)))
 ARENA_DEFORMED = ach("ach.arena-element-deformed", "ARENA element not returning to its original shape without human intervention",
@@ -2115,8 +2135,6 @@ S("st.g424-2", "G424", qt("G424", "Violation: 2 TECH FOULS plus the opponent ALL
 # (G430): no passage says whether the COACH LINE's own tape is in front of it: tape NOT_STATED.
 FRONT_OF_COACH_LINE = zone("zone.front-of-coach-line", "in front of the COACH LINE", (G425, G430), part_of=(ALLIANCE_AREA,),
                            tape=Blank.NOT_STATED, term=Blank.NOT_STATED)
-TECH_AREA = zone("zone.technician-area", "event-designated area near the FIELD for TECHNICIANS", (G425,), SH,
-                 tape=Blank.NOT_STATED, term=Blank.NOT_STATED)
 STARTED_AA = ach("ach.started-in-alliance-area", "started the MATCH in the ALLIANCE AREA", (G425,), Actor.PERSON,
                  obs(decided_at=Instant(0), conditions=(inzone(DRIVE_TEAM, ZoneTest.ENTIRELY_IN, (own(ALLIANCE_AREA),)),)))
 STARTED_SA = ach("ach.started-in-source-area", "started the MATCH in the SOURCE AREA", (G425,), Actor.PERSON,
