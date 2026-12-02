@@ -212,5 +212,25 @@ class FeatureCopies(unittest.TestCase):
                                         if e["term"] == "on perch")["targets"][0])  # control
 
 
+class PieceStatesInAnElementsState(unittest.TestCase):
+    def test_an_elements_state_is_its_own_place_not_its_piece_states(self):
+        """Catches a place widened by a general piece state ('a crate on any shelf') that an element's state pairs
+        with its own element ('shelf 1 holding a crate': shelf 1 and that piece state), so a reward for one's own
+        shelf lists every shelf of either alliance. Control: the piece state's crate is still among the pieces."""
+        s = example()
+        crate, shelf1 = s.get("piece.crate"), s.get("thing.shelf-1")
+        shelves = Thing(id="thing.shelves", label="shelves", term="shelves", sources=(s.get("src.x144"),),
+                        kind=ThingKind.GROUPING, belongs=Belonging.EACH_ALLIANCE, copies=Blank.NOT_APPLICABLE,
+                        part_of=(), members=tuple(s.get(f"thing.shelf-{k}") for k in (1, 2, 3)))
+        on_any = state("ach.crate-on-any-shelf", Touches(robot=Tested.ACTOR, part=crate, things=(
+            Copy(of=shelves, side=Side.ANY),), excludes=(), via=(), within=(), touching=True, support=Support.SOME),
+                       involves=(crate,), actor=Actor.PIECE)
+        held = state("ach.shelf-1-held", involves=(shelf1, Copy(of=on_any, side=Side.ANY)), actor=Actor.ELEMENT)
+        mine = state("ach.mine-held", touch((Copy(of=held, side=Side.OWN),)))
+        entry = award(plus(s, shelves, on_any, held, mine, paid(mine, "mine held")), "mine held")
+        self.assertEqual(places(entry), [("shelf 1", "OWN")])
+        self.assertEqual([p["term"] for p in entry["pieces"]], ["crate"])  # control
+
+
 if __name__ == "__main__":
     unittest.main()
