@@ -3878,7 +3878,8 @@ RS("st.i101-3", "I101", qt("I101", "This rule requires that the ROBOT and its MA
 PRESENTED = group("thing.presented-at-inspection", "the ROBOT with all MECHANISMS, configurations and decorations presented",
                   (I103,), (ROBOT, MECHANISM), term=Blank.NOT_STATED)
 LIM_I103 = limit("limit.i103", "everything presented at inspection at most 150 lbs.", (I103,), PRESENTED, Measure.MASS,
-                 most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG), when=INSP,
+                 most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG),
+                 when=INSP,
                  judged_by=INSPECTORS)
 RS("st.i103-1", "I103", qt("I103", "and may not exceed 150 lbs. (~68 kg)"), "MUST", PRESENTED, "weigh", [LIM_I103, PRESENTED],
    measure="MASS", number=num(None, "150", "lb"), exceptions=[("LEFT_OUT", "The OPERATOR CONSOLE and exceptions listed in R103")])

@@ -5121,7 +5121,8 @@ ALT_MECH = thing("thing.alternate-mechanism", "MECHANISM presented at inspection
 INSPECTED = group("thing.inspected-robot-and-mechanisms", "ROBOT and every MECHANISM presented at inspection",
                   (R["I103"],), (ROBOT, ALT_MECH), term=Blank.NOT_STATED)
 I103 = rlim("limit.i103", "everything presented at inspection at most 150 lb", (R["I103"],), INSPECTED,
-            Measure.MASS, most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG))
+            Measure.MASS, most=Mass(150, "lb"), per=(Per.EACH_ROBOT,),
+            excludes=(OPERATOR_CONSOLE, BUMPERS, BATTERY_ASSEMBLY, LOCATION_TAG))
 S("st.i103-1", "I103", rq("I103", "At the time of inspection, the OPERATOR CONSOLE and the ROBOT must be presented",
                           "the ROBOT configuration used in a MATCH may not violate R103)."), "MUST",
   "thing.inspected-robot-and-mechanisms", "weigh at most", measure="MASS", number=num(None, "150", "lb"), when=INSPW,

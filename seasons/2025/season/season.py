@@ -4532,7 +4532,7 @@ PRESENTED = thing("thing.presented-for-inspection", "the ROBOT with all MECHANIS
                   (R("I103"),), ThingKind.GROUPING, Belonging.EACH_ROBOT, NA, (), members=(ROBOT, MECHANISM),
                   term=Blank.NOT_STATED)
 I103 = limit("limit.i103", "everything presented for inspection at most 150 lbs.", (R("I103"),), PRESENTED, Measure.MASS,
-             most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(BUMPERS, BATTERY, LOCATION_TAG))
+             most=Mass(150, "lb"), per=(Per.EACH_ROBOT,), excludes=(OC, BUMPERS, BATTERY, LOCATION_TAG))
 # READING: I103 governs both an event act (presenting at inspection: OUT_EVENT statement) and a number about the robot
 # (a total over everything presented, per EACH_ROBOT: `patterns a total over`), the OPERATOR CONSOLE (not a member)
 # and R103's exceptions left out.
