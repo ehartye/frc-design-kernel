@@ -113,5 +113,27 @@ class RolesOfTheirOwn(unittest.TestCase):
         self.assertIn("thing.outside", robot_rows(plus(s, outside)))  # control
 
 
+class SizesInAState(unittest.TestCase):
+    def test_a_size_of_a_field_elements_state_is_among_its_sizes(self):
+        """Catches a size the manual states for a field element in one of its settings (a perch's top when set high,
+        written as a Dimension of the element's state) left out of the field answers, because it is not a size of
+        the thing itself. Control: the size is listed under that element only, not under another field thing."""
+        s = example()
+        high = s.get("ach.perch-set-high")
+        top = Dimension(id="dim.perch-high-top", label="perch top when set high", sources=(s.get("src.x110"),),
+                        of=high, measure=Measure.TOP_ABOVE, reference=Datum.FIELD_CARPET,
+                        value=Band(nominal=Length(1), least=Blank.NOT_STATED, most=Blank.NOT_STATED,
+                                   exactness=Exactness.NOMINAL))
+        things = answers(plus(s, top))["field"]["things"]
+
+        def sized(term):
+            return [r for e in things if e["term"] == term for x in e["sizes"] for r in x["trace"]["rows"]]
+        perch, bin_ = s.get("thing.perch").term, s.get("thing.bin").term
+        self.assertIn("dim.perch-high-top", sized(perch))
+        self.assertNotIn("dim.perch-high-top", sized(bin_))  # control
+        self.assertNotIn("dim.perch-high-top", [r for e in answers(s)["field"]["things"] for x in e["sizes"]
+                                                for r in x["trace"]["rows"]])  # control: only when stated
+
+
 if __name__ == "__main__":
     unittest.main()
