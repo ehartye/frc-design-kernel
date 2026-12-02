@@ -112,6 +112,24 @@ class RolesOfTheirOwn(unittest.TestCase):
         self.assertIn("thing.robot-less-bumpers", robot_rows(plus(s, outside, place)))
         self.assertIn("thing.outside", robot_rows(plus(s, outside)))  # control
 
+    def test_the_rest_of_a_part_picked_out_by_place_never_plays_the_robot(self):
+        """Catches the complement of a part picked out by place ('its bumpers and parts inside its frame': the robot
+        less its parts outside the frame) answered as the robot: it is picked out by the same place. Control: with no
+        Dimension placing the outside parts, the robot less them plays the robot."""
+        s = example()
+        robot, bumpers = s.get("thing.robot"), s.get("thing.bumpers")
+        outside = thing("thing.outside", ThingKind.ROBOT_PART, part_of=(robot,), leaves_out=(bumpers,))
+        inside = thing("thing.inside", ThingKind.ROBOT_PART, part_of=(robot,), leaves_out=(outside,))
+        place = Dimension(id="dim.outside", label="beyond the robot's outline", sources=(s.get("src.x110"),),
+                          of=outside, measure=Measure.EXTENSION, reference=Copy(of=robot, side=Side.OWN),
+                          value=Band(nominal=Blank.NOT_STATED, least=Length(0), most=Blank.NOT_STATED,
+                                     exactness=Exactness.EXACT))
+
+        def robot_rows(season):
+            return next(e for e in answers(season)["limits"]["roles"] if e["role"] == "ROBOT")["trace"]["rows"]
+        self.assertNotIn("thing.inside", robot_rows(plus(s, outside, inside, place)))
+        self.assertIn("thing.inside", robot_rows(plus(s, outside, inside)))  # control
+
 
 class SizesInAState(unittest.TestCase):
     def test_a_size_of_a_field_elements_state_is_among_its_sizes(self):
