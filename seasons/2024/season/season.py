@@ -519,10 +519,13 @@ STARTING_LINE_EDGE = thing("thing.starting-line-near-edge", "near edge of the ST
 # are; no line says they are part of the FIELD or the WING: part_of empty.
 WING_LINE = thing("thing.wing-line", "ALLIANCE colored line that spans the width of the FIELD", (S5_2,), MK, EA,
                   part_of=(), term=Blank.NOT_STATED)
-SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER", (S5_2, FIG6_2), MK, EA, Count(3),
-                   (), term=Blank.NOT_STATED)
-SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2), MK, SH, Count(5),
-                     (), term=Blank.NOT_STATED)
+# READING (amended, B0): terms. 6.3.4 names each set in capitals: "B. 6 NOTES are staged on WING SPIKE MARKS (3 NOTES
+# in each WING)," (l.1156, p. 45) and "C. 5 NOTES are staged on CENTER LINE SPIKE MARKS," (l.1158, p. 45); each row
+# takes its name as printed and cites 6.3.4. The GROUPING keeps the glossary's SPIKE MARK.
+SPIKE_WING = thing("thing.spike-mark-wing", "SPIKE MARK in front of the SPEAKER", (S5_2, FIG6_2, S6_3_4), MK, EA,
+                   Count(3), (), term="WING SPIKE MARKS")
+SPIKE_CENTER = thing("thing.spike-mark-center", "SPIKE MARK along the CENTER LINE", (S5_2, FIG6_2, S6_3_4), MK, SH,
+                     Count(5), (), term="CENTER LINE SPIKE MARKS")
 SPIKES = group("thing.spike-marks", "SPIKE MARKS", (S5_2,), (SPIKE_WING, SPIKE_CENTER), SH, term="SPIKE MARK")
 S("st.5.2-1", "5.2", qt("5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2-in.",
                         "or comparable gaffers tape."), "IS", TAPE, "is", measure="WIDTH", number=num("2", "2", "in"),
@@ -674,14 +677,20 @@ S("st.5.6.2-3", "5.6.2", qt("5.6.2", "1 Autonomous Stop (A-Stop) button: located
 # SPEAKER ALLIANCE WALL plastic" (5.8): the two SPEAKER tags are new rows of 1 copy each (thing.apriltag-speaker-centered,
 # thing.apriltag-speaker-shifted), so the offset is the shifted tag's only. thing.apriltag-speaker becomes the GROUPING of
 # the two, which keeps "The bottom of each tag's panel is 4 ft. 3⅞ in." for both.
-APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,), term=Blank.NOT_STATED)
-         for k, n, ids, c, w in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL),
-                                 ("speaker-centered", "SPEAKER", "4 and 7", 1, ALLIANCE_WALL),
-                                 ("speaker-shifted", "SPEAKER", "3 and 8", 1, ALLIANCE_WALL),
-                                 ("amp", "AMP", "5, 6", 1, AMP), ("stage", "STAGE", "11-16", 3, CORE))}
+# READING (amended, B0): terms, each as 5.8 prints it. The heading "5.8 AprilTags" (l.911, p. 35) names them all;
+# "SOURCE AprilTags (IDs 1, 2, 9, and 10) are mounted to the SOURCE wall." (l.937, p. 37); "SPEAKER AprilTags (IDs 3,
+# 4, 7, and 8) are mounted to the ALLIANCE WALL." (l.945, p. 37), the GROUPING of the two SPEAKER rows, each of which
+# 5.8 tells apart only in ordinary words ("1 tag ... The 2nd tag"): NOT_STATED, named through the group; "Figure 5-23
+# AMP AprilTag" (l.957, p. 38); "Figure 5-24 STAGE AprilTags" (l.967, p. 39).
+APRIL = {k: thing(f"thing.apriltag-{k}", f"{n} AprilTags (IDs {ids})", (S5_8,), ST_, EA, Count(c), (w,), term=term)
+         for k, n, ids, c, w, term in (("source", "SOURCE", "1, 2, 9, 10", 2, SOURCE_WALL, "SOURCE AprilTags"),
+                                       ("speaker-centered", "SPEAKER", "4 and 7", 1, ALLIANCE_WALL, Blank.NOT_STATED),
+                                       ("speaker-shifted", "SPEAKER", "3 and 8", 1, ALLIANCE_WALL, Blank.NOT_STATED),
+                                       ("amp", "AMP", "5, 6", 1, AMP, "AMP AprilTag"),
+                                       ("stage", "STAGE", "11-16", 3, CORE, "STAGE AprilTags"))}
 APRIL_SPEAKER = group("thing.apriltag-speaker", "SPEAKER AprilTags (IDs 3, 4, 7, 8)", (S5_8,),
-                      (APRIL["speaker-centered"], APRIL["speaker-shifted"]), EA, term=Blank.NOT_STATED)
-APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA, term=Blank.NOT_STATED)
+                      (APRIL["speaker-centered"], APRIL["speaker-shifted"]), EA, term="SPEAKER AprilTags")
+APRILTAGS = group("thing.apriltags", "AprilTags", (S5_8,), tuple(APRIL.values()), EA, term="AprilTags")
 # READING (amended, WP4): new row. "AprilTags 1-10 are mounted to and centered on a 10½ in. (~27 cm) square
 # polycarbonate panel; AprilTags 11-16 are mounted to an aluminum plate" (5.8): the panel is a FEATURE of the SOURCE,
 # SPEAKER and AMP tags only (5 per alliance: 2 SOURCE, 2 SPEAKER, 1 AMP), so its width is not given to the STAGE tags.
@@ -857,9 +866,9 @@ S("st.6.3.4-2", "6.3.4", qt("6.3.4", "107 NOTES are staged for each MATCH as fol
 S("st.6.3.4-3", "6.3.4", qt("6.3.4", "90 NOTES are staged in the SOURCE AREAS (45 NOTES in each SOURCE AREA),"), "IS",
   NOTES_SOURCE, "staged", measure="COUNT", number=num("45", "48", "items"), rows=[NOTES_SOURCE])
 S("st.6.3.4-4", "6.3.4", qt("6.3.4", "6 NOTES are staged on WING SPIKE MARKS (3 NOTES in each WING),"), "IS", NOTES_WING,
-  "staged", measure="COUNT", number=num("3", "3", "items"), rows=[NOTES_WING])
+  "staged", measure="COUNT", number=num("3", "3", "items"), rows=[NOTES_WING, SPIKE_WING])
 S("st.6.3.4-5", "6.3.4", qt("6.3.4", "5 NOTES are staged on CENTER LINE SPIKE MARKS,"), "IS", NOTES_CENTER, "staged",
-  measure="COUNT", number=num("5", "5", "items"), rows=[NOTES_CENTER])
+  measure="COUNT", number=num("5", "5", "items"), rows=[NOTES_CENTER, SPIKE_CENTER])
 S("st.6.3.4-6", "6.3.4", qt("6.3.4", "6 NOTES may be preloaded in ROBOTS, 1 per ROBOT, by the ROBOTS’ DRIVE TEAMS",
                             "is staged with NOTES in the ALLIANCE’S SOURCE AREA."), "IS", NOTES_PRELOAD, "preloaded",
   measure="COUNT", number=num("0", "1", "items"), rows=[NOTES_PRELOAD],

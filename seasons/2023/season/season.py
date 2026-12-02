@@ -1316,10 +1316,13 @@ REFLECTIVE_MID = thing("thing.reflective-tape-middle", "reflective tape on a mid
 REFLECTIVE_TOP = thing("thing.reflective-tape-top", "reflective tape on a top ROW CONE NODE", (S5_9_1,),
                        ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 6, (CONE_NODE_TOP, REFLECTIVE),
                        term=Blank.NOT_STATED)
+# READING (amended, B0): terms. 5.9.2's heading prints the targets' name, "AprilTags" (l.1083, p. 40), and 5.9.2
+# names the GRID's own "GRID AprilTags are centered on the width of the front face of the middle ROW CUBE NODES"
+# (l.1105, p. 41). The DOUBLE SUBSTATION's are only "Markers on the DOUBLE SUBSTATIONS": NOT_STATED.
 APRILTAG = thing("thing.apriltag", "AprilTag", (S5_9, S5_9_2), ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 4,
-                 term=Blank.NOT_STATED)
+                 term="AprilTags")
 APRILTAG_GRID = thing("thing.apriltag-grid", "GRID AprilTag", (S5_9_2,), ThingKind.SENSING_TARGET,
-                      Belonging.EACH_ALLIANCE, 3, (APRILTAG, GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
+                      Belonging.EACH_ALLIANCE, 3, (APRILTAG, GRID_OUTER, GRID_COOP), term="GRID AprilTags")
 APRILTAG_DS = thing("thing.apriltag-double-substation", "DOUBLE SUBSTATION AprilTag", (S5_9_2,),
                     ThingKind.SENSING_TARGET, Belonging.EACH_ALLIANCE, 1, (APRILTAG, DOUBLE_SUB), term=Blank.NOT_STATED)
 # READING (amended, WP4): part_of none: "AprilTags are mounted to and centered on a 10½ in. (~27 cm) square piece of

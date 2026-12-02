@@ -8881,10 +8881,7 @@
      "ref": "src.5.9.2"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "AprilTags",
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"
@@ -8987,10 +8984,7 @@
      "ref": "src.5.9.2"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "GRID AprilTags",
    "kind": {
     "word": "ThingKind",
     "name": "SENSING_TARGET"

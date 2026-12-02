@@ -699,14 +699,19 @@ S("st.5.7.2-1", "5.7.2", "Each ALGAE is a 16.25 in. (~413 mm) ± ¼ in. (~6 mm) 
 S("st.5.7.2-2", "5.7.2", "At events, ALGAE will be inflated using a sizing gauge so that the diameter measures between 16 in. (~406 mm) and 16.5 in. (~419 mm).",
   "IS", "piece.algae", "diameter at events", measure="DIAMETER", number=num("16", "16.5", "in"), rows=ids(PIECE_DIMS[4]))
 
+# READING (amended, B0): terms, each as 5.8 prints it: "CORAL STATION AprilTags (IDs 1, 2, 12, and 13) are mounted to
+# the CORAL STATION." (l.1017, p. 37); "Figure 5-25: PROCESSOR AprilTags" (l.1029, p. 38); "Figure 5-26: REEF
+# AprilTags" (l.1037, p. 38); "Figure 5-27: BARGE AprilTags" (l.1047, p. 39); and the heading "5.8 AprilTags" (l.995,
+# p. 35) for the GROUPING of them all. The panels and plates ("PROCESSOR AprilTag panels") are named in ordinary words.
 TAGS = {k: thing(f"thing.apriltag-{k}", f"{k} AprilTag", (S58,), ThingKind.SENSING_TARGET,
-                 Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
-        for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
+                 Belonging.SHARED, Count(c), (), term=term)
+        for k, c, term in (("coral-station", 4, "CORAL STATION AprilTags"), ("processor", 2, "PROCESSOR AprilTags"),
+                           ("reef", 12, "REEF AprilTags"), ("barge", 4, "BARGE AprilTags"))}
 TAG_PANEL = {k: thing(f"thing.apriltag-{k}-panel", f"{k} AprilTag panel", (S58,), ThingKind.FIXED_STRUCTURE,
                       Belonging.SHARED, Count(c), (), term=Blank.NOT_STATED)
              for k, c in (("coral-station", 4), ("processor", 2), ("reef", 12), ("barge", 4))}
 TAG_GROUP = thing("thing.apriltag", "AprilTag", (S58,), ThingKind.GROUPING, Belonging.SHARED, NA, (), members=tuple(TAGS.values()),
-                  term=Blank.NOT_STATED)
+                  term="AprilTags")
 TAG_DIMS = (
     dim("dim.apriltag-size", "AprilTag", (S58,), TAG_GROUP, Measure.WIDTH, nominal=inch(Fraction(65, 8))),
     dim("dim.apriltag-panel-coral-station", "CORAL STATION tag panel bottom", (S58,), TAG_PANEL["coral-station"],

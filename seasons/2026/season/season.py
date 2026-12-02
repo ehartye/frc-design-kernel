@@ -605,16 +605,20 @@ D_FUEL_MASS = dim("dim.fuel-mass", "FUEL weight", (SEC["5.10.1"],), FUEL, Measur
 
 # ---- AprilTags (5.11): one SENSING_TARGET Thing per kind of position, each alliance's; which copy carries which
 # official ID, and which way it faces, is a Location (copy = the ID).
+# READING (amended, B0): terms, each as 5.11 prints it: the heading "5.11 AprilTags" (l.1019, p. 33) for the GROUPING;
+# "HUB AprilTags (IDs 2, 3, ...) are located on all four faces of the HUB." (l.1039, p. 34); "Figure 5-24 TOWER WALL
+# AprilTags" (l.1051, p. 35); "Figure 5-25 OUTPOST AprilTags" (l.1059, p. 35); "TRENCH AprilTags (IDs 1, 6, ...) are
+# attached to mounting brackets" (l.1065, p. 35).
 T_TAG_HUB = thing("thing.apriltag-hub", "HUB AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 8, (T_HUB,),
-                  term=Blank.NOT_STATED)
+                  term="HUB AprilTags")
 T_TAG_TOWER = thing("thing.apriltag-tower-wall", "TOWER WALL AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 2,
-                    (T_TOWER_WALL,), term=Blank.NOT_STATED)
+                    (T_TOWER_WALL,), term="TOWER WALL AprilTags")
 T_TAG_OUTPOST = thing("thing.apriltag-outpost", "OUTPOST AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 2,
-                      (T_OUTPOST,), term=Blank.NOT_STATED)
+                      (T_OUTPOST,), term="OUTPOST AprilTags")
 T_TAG_TRENCH = thing("thing.apriltag-trench", "TRENCH AprilTag", (SEC["5.11"],), ThingKind.SENSING_TARGET, EA, 4,
-                     (T_TRENCH_ARM,), term=Blank.NOT_STATED)
+                     (T_TRENCH_ARM,), term="TRENCH AprilTags")
 T_TAGS = thing("thing.apriltags", "AprilTags", (SEC["5.11"],), GR, EA, 16,
-               members=(T_TAG_HUB, T_TAG_TOWER, T_TAG_OUTPOST, T_TAG_TRENCH), term=Blank.NOT_STATED)
+               members=(T_TAG_HUB, T_TAG_TOWER, T_TAG_OUTPOST, T_TAG_TRENCH), term="AprilTags")
 T_TAG_PANEL = thing("thing.apriltag-panel", "AprilTag polycarbonate panel", (SEC["5.11"],), FS, EA, 16, (),
                     term=Blank.NOT_STATED)
 T_TAG_PANEL_BOTTOM = thing("thing.apriltag-panel-bottom", "bottom edge of the AprilTag panel", (SEC["5.11"],), FT, EA, 16,
