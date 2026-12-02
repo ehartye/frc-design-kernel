@@ -103,6 +103,19 @@ class Document(unittest.TestCase):
         blank = answers(swap(example(), "game", evidence_cutoff=Blank.NOT_STATED))["season"]["evidence_cutoff"]
         self.assertIn("not_stated", blank)  # control: a blank is an explicit entry, never a missing key
 
+    def test_an_undated_edition_says_how_it_is_known(self):
+        """Catches a document with no printed issue date, and a season whose cutoff is therefore not stated, answered
+        with a bare 'the sources state none': the reason must say that no issue date is printed and that the
+        document's sha256 identifies the edition (`explain Document.issued`, `explain Game.evidence_cutoff`).
+        Control: a printed date is answered as the date, with no reason."""
+        s = swap(swap(example(), "doc.book", issued=Blank.NOT_STATED), "game", evidence_cutoff=Blank.NOT_STATED)
+        season = answers(s)["season"]
+        for reason in (season["documents"][0]["issued"]["not_stated"], season["evidence_cutoff"]["not_stated"]):
+            self.assertIn("no issue date", reason)
+            self.assertIn("sha256", reason)
+        self.assertEqual(self.doc["season"]["documents"][0]["issued"], "2000-01-01")  # control
+        self.assertEqual(self.doc["season"]["evidence_cutoff"], "2000-01-01")  # control
+
     def test_clock_family(self):
         """Catches a clock a caller must interpret: alliances, robots, the match end, phases with who controls the
         robots (in time order), and windows with the phases they lie in."""
