@@ -387,7 +387,7 @@ S5 = section("5", 19, "The ARENA includes all elements of the game infrastructur
 ST += [
     st("st.5-1", "5", "The ARENA includes all elements of the game infrastructure that are required to play RAPID "
        "REACTSM: the FIELD, CARGO, and all equipment needed for FIELD and ROBOT management.", "IS", "thing.arena",
-       "includes", object=["thing.field", "piece.cargo"], rows=["thing.arena"]),
+       "includes", object=["thing.field", "piece.cargo"], rows=["thing.arena", "thing.arena-management-equipment"]),
     st("st.5-2", "5", "The ARENA is modular and assembled, used, disassembled, and shipped many times during the "
        "competition season. ... Successful teams will design ROBOTS that are insensitive to these variations. ... "
        "Please refer to the official drawings for exact dimensions, tolerances, and construction details.", "IS", "",
@@ -499,17 +499,19 @@ ALLIANCE_AREA = zone("zone.alliance-area", "ALLIANCE AREA", (S5_2, glossary("ALL
                      Unbounded.UNBOUNDED, Tape.INCLUDED, term="ALLIANCE AREA")
 # READING: 5.2 the ALLIANCE AREA lies outside the FIELD (beyond the ALLIANCE WALL): not part_of the FIELD. "It includes
 # neither the TERMINAL AREA nor the TERMINAL": they are separate zones and things, not part_of it.
-# READING (amended, WP4): Glossary ALLIANCE WALL "an ARENA element"; 5.1 the FIELD includes only the walls'
-# "inward-facing surfaces" and the TERMINALS' "front vertical faces": both are members of the ARENA GROUPING (written
-# at the end of Pass 5a), not parts of it (a part never names a group).
-ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_6, glossary("ALLIANCE WALL")), FIELD_KINDS, EA,
-                      Count(1), term="ALLIANCE WALL")
+# READING (amended, C1): the owner's ruling of 2026-12-02. 5.1 "The FIELD is populated with the following elements:
+# 1 HUB ..., 2 HANGARS ..., 2 TERMINALS, and 14 CARGO RINGS." (l.603-611, p. 20): every element listed is part of the
+# FIELD, the TERMINAL too, though the FIELD's boundary takes only its "front vertical faces" (l.593, p. 19). The
+# ALLIANCE WALL ("an ARENA element", glossary) is part of the FIELD, which is "bound by and including ...
+# inward-facing surfaces of the ALLIANCE WALLS" (l.593): the ARENA's members are only its definition's items, so an
+# ARENA element is part of one of them.
+ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S5_6, glossary("ALLIANCE WALL"), S5_1), FIELD_KINDS, EA,
+                      Count(1), part_of=(FIELD,), term="ALLIANCE WALL")
 TERMINAL = thing("thing.terminal", "TERMINAL", (S5_1, glossary("TERMINAL")), FIELD_KINDS, EA, Count(1),
-                 term="TERMINAL")
+                 part_of=(FIELD,), term="TERMINAL")
 # READING: 5.5 "Each TERMINAL is shared between ALLIANCES"; 6.1.1 "the TERMINAL closest to its ALLIANCE AREA": the
 # TERMINAL belongs EACH_ALLIANCE (the copy nearest each alliance), either alliance may use either (rules about using
-# any TERMINAL name Copy(terminal, ANY)). The FIELD includes only the TERMINALS' front faces: TERMINAL is in the
-# ARENA (a member of its GROUPING), not part of the FIELD.
+# any TERMINAL name Copy(terminal, ANY)).
 CARGO_LINE = thing("thing.cargo-line", "CARGO LINE", (S5_2, glossary("CARGO LINE")), ThingKind.MARKING, EA, Count(1),
                    part_of=(FIELD,), term="CARGO LINE")
 CARGO_LINE_START = thing("thing.cargo-line-start", "start of the CARGO LINE", (S5_2,), ThingKind.FEATURE, EA, Count(1),
@@ -1451,20 +1453,23 @@ ST += [
        "play, each MATCH also has pre- and post-MATCH time to reset the ARENA.", "IS", "", "event", scope="OUT_EVENT"),
 ]
 
-# READING (amended, WP4): R905 "Other than the system provided by the FIELD, no other form of wireless communications":
-# one system (the article), equipment needed for FIELD and ROBOT management, so in the ARENA (5): no part_of, a member
-# of the ARENA below. Written here, before the ARENA that lists it (its own rule, R905, is in Pass 7).
+# READING (amended, C1): 5 "the FIELD, CARGO, and all equipment needed for FIELD and ROBOT management" (l.579, p. 19):
+# the equipment is the ARENA's third item, one Thing the manual does not name (term NOT_STATED).
+ARENA_EQUIPMENT = thing("thing.arena-management-equipment", "all equipment needed for FIELD and ROBOT management",
+                        (S5, glossary("ARENA")), FIELD_KINDS, SH, NS, term=Blank.NOT_STATED)
+# READING (amended, C1): R905 "Other than the system provided by the FIELD, no other form of wireless communications":
+# one system (the article), equipment needed for FIELD and ROBOT management (5), so part of that equipment. Written
+# here, before the ARENA (its own rule, R905, is in Pass 7).
 FIELD_WIRELESS = thing("thing.field-wireless-system", "the wireless system provided by the FIELD", (R905,), FIELD_KINDS,
-                       SH, Count(1), term=Blank.NOT_STATED)
-# READING (amended, WP4): 5 "The ARENA includes all elements of the game infrastructure that are required to play RAPID
-# REACT: the FIELD, CARGO, and all equipment needed for FIELD and ROBOT management"; Glossary ARENA "a space which
-# includes all elements of the game infrastructure ...": not the playing field itself (kind FIELD) but the set of those
-# elements, a GROUPING written after its members: the FIELD, CARGO, the ALLIANCE WALL ("an ARENA element"), the TERMINAL
-# (the FIELD holds only its front faces) and the field's wireless system (R905). Term: the glossary's ARENA.
-# READING (amended, B1): unordered (no ordered_by): the members come from several lines (5, the glossary's ARENA
-# and ALLIANCE WALL, R905); no line lists them in one order.
+                       SH, Count(1), part_of=(ARENA_EQUIPMENT,), term=Blank.NOT_STATED)
+# READING (amended, C1): the owner's ruling of 2026-12-02. 5 "The ARENA includes all elements of the game
+# infrastructure that are required to play RAPID REACT: the FIELD, CARGO, and all equipment needed for FIELD and ROBOT
+# management" (l.579, p. 19; glossary ARENA, l.4238, p. 131): one GROUPING, term ARENA, whose members are exactly those
+# three items; every other ARENA element (the ALLIANCE WALL, the TERMINAL, the wireless system) is part of one of
+# them. Ordered by 5 (ordered_by): that line lists the members themselves, one after another, so a reader of the
+# manual alone can number them (the equipment has no name of its own).
 ARENA = thing("thing.arena", "ARENA", (S5, glossary("ARENA")), ThingKind.GROUPING, SH, NA,
-              members=(FIELD, CARGO, ALLIANCE_WALL, TERMINAL, FIELD_WIRELESS), term="ARENA")
+              members=(FIELD, CARGO, ARENA_EQUIPMENT), term="ARENA", ordered_by=(S5,))
 ST.append(st("st.5-3", "5", "Illustrations included in this section are for a general visual understanding of the "
              "RAPID REACT ARENA, and dimensions included in the manual are nominal.", "IS", "", "nominal", rows=[]))
 FIELD_DIMENSIONS_NOMINAL = False  # end of Pass 5a
@@ -2542,14 +2547,10 @@ ST += [
 # ---- 7.3 FIELD interaction
 CONSOLE = thing("thing.operator-console", "OPERATOR CONSOLE", (G301, R902, glossary("OPERATOR CONSOLE")),
                 ThingKind.TEAM_EQUIPMENT, ET, Count(1), term="OPERATOR CONSOLE", roles=(PartRole.OPERATOR_CONSOLE,))
-# READING (B4): term NOT_STATED: this is the set G301 binds ("interaction with ARENA elements", l.1503, p. 54), a
-# glossary word run into a lower-case one that no line introduces or defines; the ARENA itself is thing.arena.
-ARENA_ELEMENTS = thing("thing.arena-elements", "ARENA elements", (G301,), ThingKind.GROUPING, SH, NS,
-                       members=(ARENA, CARGO), term=Blank.NOT_STATED)
-# READING: G301 "ARENA elements ... Items A-C exclude CARGO": CARGO counts as an ARENA element (5: the ARENA includes the
-# FIELD, CARGO and equipment): a GROUPING of the ARENA and CARGO.
+# READING (amended, C1): G301 "interaction with ARENA elements" (l.1503, p. 54) binds the elements of the one ARENA row
+# (thing.arena): CARGO is a member of it ("Items A-C exclude CARGO": those rows' contact excludes it).
 ARENA_DAMAGED = state("ach.arena-element-damaged", "ARENA element damaged", (G301,), Actor.ELEMENT,
-                      involves=(ARENA_ELEMENTS,))
+                      involves=(ARENA,))
 G301_COSTS = (tier(give(HELD), at=(Stage.MATCH_START,)), tier(give(TECH), at=MATCH),
               tier(give(YELLOW), at=MATCH, if_any=(Trigger.REPEATED, Trigger.LONGER_THAN_MOMENTARY),
                    combine=Combine.ADD))
@@ -2570,9 +2571,9 @@ for _actor, _aid in ((ROBOT, "robot"), (CONSOLE, "console")):
     for _x, _act, _kw in G301_ITEMS:
         _cond, _dem = (), ()
         if "conditions_excl" in _kw:
-            _cond = (touches(A, _actor, (ARENA_ELEMENTS,), excludes=_kw["conditions_excl"]),)
+            _cond = (touches(A, _actor, (ARENA,), excludes=_kw["conditions_excl"]),)
         if "hang_excl" in _kw:
-            _dem = (touches(A, _actor, (ARENA_ELEMENTS,), excludes=_kw["hang_excl"], support=Support.HANGING),)
+            _dem = (touches(A, _actor, (ARENA,), excludes=_kw["hang_excl"], support=Support.HANGING),)
         if _kw.get("damage"):
             _dem = (Causes(change=ARENA_DAMAGED, within=(), prevents=False),)
         G301_ROWS.append(req(f"req.g301-{_x}-{_aid}", f"{_act} ARENA elements ({_aid})", (G301,), _actor, Must.MUST_NOT,
@@ -2592,13 +2593,13 @@ ST += [
        f"regards to interaction with ARENA elements. ... {_act}", "MUST_NOT", "thing.robot" if n == 1 else
        "thing.operator-console", _act, item=_x.upper(),
        demand=["SUPPORT"] if _x == "e" else ["EFFECT"] if _x == "f" else ["JUDGED"],
-       object=["thing.arena-elements"] + (["ach.arena-element-damaged"] if _x == "f" else []),
+       object=["thing.arena"] + (["ach.arena-element-damaged"] if _x == "f" else []),
        conditions=[] if _x in "ef" else [("CONTACT", "interaction with ARENA elements")],
        exceptions=([("LEFT_OUT", "Items A-C exclude CARGO.")] if _x in "abc" else []) +
                   ([("LEFT_OUT", "Items A-E exclude RUNGS.")] if _x in "abcde" else []),
        consequence=cost_words("G301"), when=["MATCH_START", "period.auto", "period.teleop"],
        rows=[f"req.g301-{_x}-{'robot' if n == 1 else 'console'}"]
-       + (["thing.arena-elements", "thing.operator-console", "pen.match-held"] if (_x, n) == ("a", 1) else [])
+       + (["thing.operator-console", "pen.match-held"] if (_x, n) == ("a", 1) else [])
        + (["ach.arena-element-damaged"] if (_x, n) == ("f", 1) else []))
     for _x, _act, _kw in G301_ITEMS for n in (1, 2)
 ] + [
@@ -2855,15 +2856,15 @@ ST += [
 # H108 team members and ARENA elements
 H108_COSTS = (tier(give(VERBAL)), tier(give(YELLOW), if_any=(Trigger.LATER_OFFENSE,)))
 ARENA_DEFORMED = state("ach.arena-element-deformed", "ARENA element deformed", (H108,), Actor.ELEMENT,
-                       involves=(ARENA_ELEMENTS,))
+                       involves=(ARENA,))
 CLIMBING_ARENA = state("ach.person-climbing-arena-element", "climbing on or inside an ARENA element", (H108,),
                        Actor.PERSON,
-                       conditions=(touches(A, TEAM_MEMBERS, (ARENA_ELEMENTS,), support=Support.SOME),))
+                       conditions=(touches(A, TEAM_MEMBERS, (ARENA,), support=Support.SOME),))
 REQ_H108 = [
     req("req.h108-a", "climbing on or inside ARENA elements", (H108,), TEAM_MEMBERS, Must.MUST_NOT,
         demands=(in_state(A, CLIMBING_ARENA),), when=(Stage.ALWAYS,), costs=H108_COSTS),
     req("req.h108-b", "hanging from ARENA elements", (H108,), TEAM_MEMBERS, Must.MUST_NOT,
-        demands=(touches(A, TEAM_MEMBERS, (ARENA_ELEMENTS,), support=Support.HANGING),), when=(Stage.ALWAYS,),
+        demands=(touches(A, TEAM_MEMBERS, (ARENA,), support=Support.HANGING),), when=(Stage.ALWAYS,),
         costs=H108_COSTS),
     req("req.h108-c", "deforming ARENA elements", (H108,), TEAM_MEMBERS, Must.MUST_NOT,
         demands=(Causes(change=ARENA_DEFORMED, within=(), prevents=False),), when=(Stage.ALWAYS,), costs=H108_COSTS),
@@ -2878,7 +2879,7 @@ REQ_H108 = [
 ST += [
     st(f"st.h108-{x}-1", "H108", f"Team members are prohibited from the following actions with regards to interaction "
        f"with ARENA elements. ... {w}", "MUST_NOT", "thing.team-members", w.rstrip(",. and"), item=x.upper(),
-       demand=[d], object=["thing.arena-elements"], consequence=cost_words("H108"), when=["ALWAYS"],
+       demand=[d], object=["thing.arena"], consequence=cost_words("H108"), when=["ALWAYS"],
        rows=[f"req.h108-{x}"] + extra + (["thing.other-team-member"] if x == "a" else []))
     for x, w, d, extra in (("a", "climbing on or inside,", "STATE", ["ach.person-climbing-arena-element"]),
                            ("b", "hanging from,", "SUPPORT", []),
@@ -3749,7 +3750,7 @@ LUBRICANT = part("thing.lubricant", "lubricant", (R205,))
 LUBRICANT_OK = state("ach.lubricant-within-robot", "lubricant used only to reduce friction within the ROBOT", (R205,),
                      Actor.PART, involves=(LUBRICANT,), judged=IJ)
 FIELD_CONTAMINATED = state("ach.field-contaminated", "FIELD or other ROBOTS contaminated", (R205,), Actor.ELEMENT,
-                           involves=(ARENA_ELEMENTS,))
+                           involves=(ARENA,))
 REQ_R205_USE = req("req.r205-use", "Lubricants only to reduce friction within the ROBOT", (R205,), ROBOT,
                    Must.ONLY_THESE, among=(LUBRICANT,), involves=(own(LUBRICANT_OK),), when=INSP, judged=IJ)
 REQ_R205_FIELD = req("req.r205-contaminate", "Don't contaminate the FIELD", (R205,), ROBOT, Must.MUST_NOT,
