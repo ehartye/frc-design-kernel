@@ -11,6 +11,7 @@ from .base import Document
 from .catalog import MODEL_VERSION
 from .quantities import QUANTITY_TYPES
 from .field import Game, Period
+from .needed import reading
 from .rules import Dispute, Gap
 from .season import Season
 from .vocab import PeriodKind
@@ -50,9 +51,11 @@ def clock(s: Season) -> dict:
 def answers(season: Season) -> dict:
     """The answers document for a season (a season file, a snapshot, or an installed season): its format, its own
     version, the model version, the season's identity and one section per family."""
-    doc = {"format": "game_model answers", "answers_version": ANSWERS_VERSION, "model_version": MODEL_VERSION,
-           "identity": {"season": season.name}, "season": season_family(season), "clock": clock(season),
-           "limits": limits(season), "scoring": scoring(season), "supply": supply(season), "field": field(season)}
+    with reading(season):
+        doc = {"format": "game_model answers", "answers_version": ANSWERS_VERSION, "model_version": MODEL_VERSION,
+               "identity": {"season": season.name}, "season": season_family(season), "clock": clock(season),
+               "limits": limits(season), "scoring": scoring(season), "supply": supply(season),
+               "field": field(season)}
     mark_unsettled(season, doc)
     return doc
 

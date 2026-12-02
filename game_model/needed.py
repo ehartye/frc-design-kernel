@@ -2,6 +2,8 @@
 entered. `check` and `snapshot` read this list, and so does the answers code; a season states each fact or says,
 in a NotStated row, that its sources state none."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import field
 
 from .base import Checked, Document, Record, Source, record
@@ -183,16 +185,40 @@ def lacking(season: Season) -> list[tuple[str, str]]:
     return out
 
 
+PLACED: ContextVar[frozenset[str]] = ContextVar("PLACED", default=frozenset())
+"""Ids of the Things the season being read picks out by where they are (`placed`), set by `reading`."""
+
+
+def placed(season: Season) -> frozenset[str]:
+    """The Things an EXTENSION Dimension places ('its parts outside its frame, except its bumpers'): parts picked out
+    by where they are, which leave parts out of that place but are not the whole less them (`explain
+    Thing.leaves_out`)."""
+    return frozenset(unwrap(d.of).id for d in season.of_type(Dimension)
+                     if d.measure is Measure.EXTENSION and isinstance(unwrap(d.of), Thing))
+
+
+@contextmanager
+def reading(season: Season):
+    """While reading a season, `plays` knows which of its Things are picked out by place."""
+    token = PLACED.set(placed(season))
+    try:
+        yield
+    finally:
+        PLACED.reset(token)
+
+
 def plays(row: object, role: PartRole, parts: bool = False) -> bool:
     """Whether a row (bare or through a Copy) plays a part role: the robot's kind plays ROBOT, a Thing its listed
     roles, a whole less some parts what its whole plays (unless it lists a role of its own: a perimeter that leaves
-    out minor protrusions is the perimeter, not the robot), and with `parts` a part of a Thing that plays it."""
+    out minor protrusions is the perimeter, not the robot; or the season being read picks it out by where it is,
+    `reading`), and with `parts` a part of a Thing that plays it."""
     row = unwrap(row)
     if not isinstance(row, Thing):
         return False
     if role in row.roles or (role is PartRole.ROBOT and row.kind is ThingKind.ROBOT):
         return True
-    if row.leaves_out and not row.roles and any(plays(w, role) for w in row.part_of):
+    if (row.leaves_out and not row.roles and row.id not in PLACED.get()
+            and any(plays(w, role) for w in row.part_of)):
         return True
     return parts and any(plays(w, role, True) for w in row.part_of)
 
@@ -200,11 +226,12 @@ def plays(row: object, role: PartRole, parts: bool = False) -> bool:
 def answering(season: Season, need: Need) -> list:
     """The rows that state a needed fact, in season order: the Things that play the role, or the Limits of the
     measure whose subject plays the role, whose `when` meets the stage and whose reference plays `reference`."""
-    if isinstance(need.measure, Blank):
-        return [t for t in season.of_type(Thing) if plays(t, need.role)]
-    return [x for x in season.of_type(Limit) if x.measure is need.measure and plays(x.subject, need.role, need.parts)
-            and times_meet((need.stage,), x.when)
-            and (isinstance(need.reference, Blank) or plays(x.reference, need.reference))]
+    with reading(season):
+        if isinstance(need.measure, Blank):
+            return [t for t in season.of_type(Thing) if plays(t, need.role)]
+        return [x for x in season.of_type(Limit) if x.measure is need.measure
+                and plays(x.subject, need.role, need.parts) and times_meet((need.stage,), x.when)
+                and (isinstance(need.reference, Blank) or plays(x.reference, need.reference))]
 
 
 def not_stated(season: Season, need: Need) -> NotStated | None:
