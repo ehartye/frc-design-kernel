@@ -7324,6 +7324,51 @@
     },
     {
      "ref": "thing.grid-coop"
+    },
+    {
+     "ref": "thing.row-bottom"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.row-bottom",
+   "label": "bottom ROW",
+   "sources": [
+    {
+     "ref": "src.5.5"
+    },
+    {
+     "ref": "src.glossary-row"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.grids"
     }
    ],
    "members": [],
@@ -7450,7 +7495,7 @@
   {
    "type": "Thing",
    "id": "thing.node-middle",
-   "label": "middle ROW (a copy per NODE: its 9 NODES)",
+   "label": "NODE of the middle ROW (9 per set of GRIDS)",
    "sources": [
     {
      "ref": "src.5.5"
@@ -7485,6 +7530,51 @@
     },
     {
      "ref": "thing.grid-coop"
+    },
+    {
+     "ref": "thing.row-middle"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.row-middle",
+   "label": "middle ROW",
+   "sources": [
+    {
+     "ref": "src.5.5"
+    },
+    {
+     "ref": "src.glossary-row"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.grids"
     }
    ],
    "members": [],
@@ -7534,7 +7624,7 @@
   {
    "type": "Thing",
    "id": "thing.node-top",
-   "label": "top ROW (a copy per NODE: its 9 NODES)",
+   "label": "NODE of the top ROW (9 per set of GRIDS)",
    "sources": [
     {
      "ref": "src.5.5"
@@ -7569,6 +7659,51 @@
     },
     {
      "ref": "thing.grid-coop"
+    },
+    {
+     "ref": "thing.row-top"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.row-top",
+   "label": "top ROW",
+   "sources": [
+    {
+     "ref": "src.5.5"
+    },
+    {
+     "ref": "src.glossary-row"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.grids"
     }
    ],
    "members": [],
@@ -10033,13 +10168,13 @@
    "part_of": [],
    "members": [
     {
-     "ref": "thing.node-bottom"
+     "ref": "thing.row-bottom"
     },
     {
-     "ref": "thing.node-middle"
+     "ref": "thing.row-middle"
     },
     {
-     "ref": "thing.node-top"
+     "ref": "thing.row-top"
     }
    ],
    "leaves_out": [],

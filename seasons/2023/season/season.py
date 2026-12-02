@@ -929,23 +929,28 @@ fact("st.5.5-4", "5.5", words(_g2, "A GRID is a 3 ft. 10 in.", "ALLIANCE colored
 fact("st.5.5-5", "5.5", words(_g2, "Outer GRIDS are 6 ft. 3 in.", "(~191 cm) wide."), "thing.grid-outer",
      ["dim.grid-outer-width"])
 fact("st.5.5-6", "5.5", words(_g2, "The CO-OP GRID is 5 ft. 6 in."), "thing.grid-coop", ["dim.grid-coop-width"])
-# READING (amended, B4): a ROW is its row of NODES, one Thing per ROW whose copies are its 9 NODES, so each ROW's award
-# counts and caps per NODE ("only 1 GAME PIECE is counted per NODE", 6.4.1, l.1262, p. 46) on the ROW itself. 5.5: "Each set
-# of GRIDS is divided into 3 ROWS. A ROW is a series of 9 horizontally adjacent NODES ... The bottom ROW consists of 9
-# HYBRID NODES. The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES." (l.771, p. 26). The bottom
-# ROW is the HYBRID NODES (its term); the middle and top ROWS are unnamed ("middle ROW" and "top ROW" are not defined
-# terms) and are named through the ROW group, which that line orders bottom, middle, top. (B1 to B3 had a separate
-# one-copy ROW Thing beside each ROW's NODES and named those NODES through a NODE group of three, which the manual
-# does not print. Blind row verdicts 2023-R10, R14, R15, R16.)
+# READING (amended, C1): "Each set of GRIDS is divided into 3 ROWS. A ROW is a series of 9 horizontally adjacent NODES
+# ... The bottom ROW consists of 9 HYBRID NODES. The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE
+# NODES." (5.5, l.771, p. 26): each ROW is one copy per set of GRIDS (per alliance), part of the set of GRIDS, and is
+# named through the ROW group, which that line orders bottom, middle, top ("bottom ROW", "middle ROW" and "top ROW" are
+# not defined terms). Each ROW's 9 NODES are a part of it with 9 copies, so its award still counts, and its Cap still
+# caps, per NODE ("only 1 GAME PIECE is counted per NODE", 6.4.1, l.1262, p. 46: Cap.each_copy_of): the bottom ROW's
+# are the HYBRID NODES (their term); the middle and top ROWS' NODES are unnamed. (B4 made each ROW a 9-copy Thing, so a
+# reader counted 9 middle ROWS per alliance.)
+ROW_BOTTOM, ROW_MIDDLE, ROW_TOP = (
+    thing(f"thing.row-{_w}", f"{_w} ROW", (S5_5, gloss("ROW")), ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1,
+          (GRIDS,), term=Blank.NOT_STATED) for _w in ("bottom", "middle", "top"))
 NODE_BOTTOM = thing("thing.node-bottom", "HYBRID NODE (the bottom ROW: 9 HYBRID NODES)", (S5_5, gloss("ROW")),
-                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP), term="HYBRID NODE")
-NODE_MIDDLE = thing("thing.node-middle", "middle ROW (a copy per NODE: its 9 NODES)", (S5_5, gloss("ROW")),
-                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP),
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP, ROW_BOTTOM),
+                    term="HYBRID NODE")
+NODE_MIDDLE = thing("thing.node-middle", "NODE of the middle ROW (9 per set of GRIDS)", (S5_5, gloss("ROW")),
+                    ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP, ROW_MIDDLE),
                     term=Blank.NOT_STATED)
-NODE_TOP = thing("thing.node-top", "top ROW (a copy per NODE: its 9 NODES)", (S5_5, gloss("ROW")),
-                 ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP), term=Blank.NOT_STATED)
+NODE_TOP = thing("thing.node-top", "NODE of the top ROW (9 per set of GRIDS)", (S5_5, gloss("ROW")),
+                 ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 9, (GRID_OUTER, GRID_COOP, ROW_TOP),
+                 term=Blank.NOT_STATED)
 ROWS = thing("thing.row", "ROW", (S5_5, gloss("ROW")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
-             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP), term="ROW", ordered_by=(S5_5,))
+             Blank.NOT_APPLICABLE, members=(ROW_BOTTOM, ROW_MIDDLE, ROW_TOP), term="ROW", ordered_by=(S5_5,))
 # READING (amended, B2; B4: its ROW is the ROW's own Thing): a middle or top ROW CONE or CUBE NODE is part of its ROW
 # (it is one kind of that ROW's NODES): "The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES."
 # (5.5, l.771, p. 26). The CONE and CUBE NODES are ordered by that line: middle, top.
@@ -978,16 +983,16 @@ fact("st.5.5-9", "5.5", para("2 CUBE NODES, and")[1], "thing.grid", ["thing.cube
 fact("st.5.5-10", "5.5", para("4 CONE NODES.")[1], "thing.grid", ["thing.cone-node"], measure="COUNT",
      number=num("4", "4", "items"))
 fact("st.5.5-11", "5.5", words(_g3, "Each set of GRIDS is divided into 3 ROWS."), "thing.grids",
-     ["thing.row", "thing.node-bottom", "thing.node-middle", "thing.node-top"], measure="COUNT",
+     ["thing.row", "thing.row-bottom", "thing.row-middle", "thing.row-top"], measure="COUNT",
      number=num("3", "3", "items"))
 fact("st.5.5-12", "5.5", words(_g3, "A ROW is a series of 9 horizontally adjacent NODES", "common number of points."),
      "thing.row", ["thing.node-bottom", "thing.node-middle", "thing.node-top"], measure="COUNT",
      number=num("9", "9", "items"))
-fact("st.5.5-13", "5.5", words(_g3, "The bottom ROW consists of 9 HYBRID NODES."), "thing.node-bottom",
+fact("st.5.5-13", "5.5", words(_g3, "The bottom ROW consists of 9 HYBRID NODES."), "thing.row-bottom",
      ["thing.node-bottom"], measure="COUNT", number=num("9", "9", "items"))
 fact("st.5.5-14", "5.5", words(_g3, "The middle ROW and top ROW each consist of 6 CONE NODES and 3 CUBE NODES."),
-     "thing.node-middle", ["thing.cone-node-middle", "thing.cone-node-top", "thing.cube-node-middle",
-                          "thing.cube-node-top"])
+     "thing.row-middle", ["thing.node-middle", "thing.node-top", "thing.cone-node-middle", "thing.cone-node-top",
+                          "thing.cube-node-middle", "thing.cube-node-top"], object=["thing.row-top"])
 # READING 5.5: two widths of HYBRID NODE (the 2 outermost and the rest): the carpeted surfaces are zones of their
 # own, so each width is stated once; together they are the 9 HYBRID NODE surfaces of the bottom ROW.
 HYBRID_OUTER = zone("zone.hybrid-node-outermost", "outermost HYBRID NODE carpeted surface", (S5_5,),
