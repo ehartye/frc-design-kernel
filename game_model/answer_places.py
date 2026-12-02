@@ -32,7 +32,8 @@ def named_in(a: Achievement, seen: frozenset = frozenset(), outer: Side | None =
     what it touches and where, what it counts and where the count is taken; and the same of the states it names that
     way (an element's setting, a piece in a slot, a state it is built on), each side seen from the one that scores.
     Not followed: a state that must not hold, an event's InState (a condition on who scores, not a place). Left out:
-    what its own conditions say it must touch none of, even when a state it is built on names it."""
+    what its own conditions say it must touch none of, even when a state it is built on names it; and the places of
+    a piece state an element's state pairs with that element (the element is the place, the state gives pieces)."""
     if not isinstance(a.test, Observed) or a.id in seen:
         return []
     seen, out, banned = seen | {a.id}, [], set()
@@ -40,6 +41,7 @@ def named_in(a: Achievement, seen: frozenset = frozenset(), outer: Side | None =
     for x in a.test.involves:  # a bare element in its own state is the copy the state was reached through
         row, side = _split(x)
         out.append((row, outer, True) if side is None and element else (row, side, False))
+    paired = {id(unwrap(x)) for x in a.test.involves} if element else set()
     stack = list(a.test.conditions) + list(a.test.begun_by)
     while stack:
         c = stack.pop()
@@ -64,7 +66,10 @@ def named_in(a: Achievement, seen: frozenset = frozenset(), outer: Side | None =
     for row, side, done in out:
         side = side if done else seen_from(side, outer)
         if isinstance(row, Achievement):
-            found.extend(named_in(row, seen, side if side is not None else outer))
+            inner = named_in(row, seen, side if side is not None else outer)
+            if id(row) in paired and row.actor is Actor.PIECE:  # 'this shelf holding a crate': the shelf is the place
+                inner = [(r, s) for r, s in inner if not target(r)]
+            found.extend(inner)
         else:
             found.append((row, None if _shared(row) else side))
     return [(r, s) for r, s in found if getattr(r, "id", None) not in banned]
