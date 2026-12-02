@@ -1,11 +1,13 @@
 # Seasons
 
-Five real seasons written in the rules model (`game_model`). They show that the model fits real games. Nothing in the
-library reads this folder, and it is the only place in the repository that names a game or a season.
+Five real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
+every team (the rules, scoring, clock, piece supply, robot limits and field). Each season's snapshot is installed with
+the package as the data package `game_model_seasons`, so `python -m game_model seasons` lists them and every command
+that reads a season takes `--season YEAR`. Projects hold no rules files. This folder is the only place in the
+repository that names a game or a season.
 
-Each season was written by a tester who had never seen the model, from the season's converted manual alone, by
-following [the method](../skills/season-rules-breakdown/SKILL.md). All five were described cleanly in the same round.
-Each is kept as its tester wrote it.
+Each season was first written by a tester who had never seen the model, from the season's converted manual alone, by
+following [the method](../skills/season-rules-breakdown/SKILL.md). It has since been amended only by sourced rows.
 
 | Folder | What is in it |
 |---|---|
@@ -13,6 +15,39 @@ Each is kept as its tester wrote it.
 | `YEAR/season/quotes.json` | Every numbered rule's words and page, from `python -m game_model quotes`. |
 | `YEAR/season/statements.jsonl` | The statement ledger: each fact of the manual and the rows that carry it. |
 | `YEAR/season/README.*` | The tester's notes on the season. |
+| `YEAR/snapshot.json` | The season's rows as data, written from `season.py` by `python -m game_model snapshot`. It loads without the manual or the skill's helpers, so it is what the installed package, CI and every consumer read. It records the model format it was written in; a snapshot of another format is refused, with the remedy to regenerate it. |
+| `YEAR/answers.json` | The expected answers: the answers document (`python -m game_model answers`) this season must give, written from the manual and not from the rows. Each entry keeps a `manual` key (page and lines) saying where the manual states it. |
+
+## The expected answers
+
+Each `answers.json` was written blind: its author read only the season's manual, never its rows. A second reader then
+compared it with what the season answers, difference by difference, against the manual. Each difference was settled
+in one of three ways: the season was wrong (a sourced amendment), the answers code was wrong (fixed, test first), or
+the expected answers were wrong (corrected, citing the manual passage). Where the manual reads two ways, the season's
+reading is kept and the choice is recorded for the owner. An expected answer is never changed without a manual
+citation.
+
+`tests/game_model/test_seasons.py` checks that the answers from each committed snapshot equal its `answers.json`
+(`trace` and `manual` left out, everything else exact), that each snapshot is what its `season.py` writes today
+(where the manual is present), and that an installed copy answers a real season from its shipped snapshot.
+
+## Regenerate a snapshot
+
+After any change to a season's rows, or to the model, regenerate the snapshot in the same pull request (the manual
+must be present, see below):
+
+```
+export PYTHONPATH=skills/season-rules-breakdown/references PYTHONIOENCODING=utf-8
+python -m game_model snapshot seasons/YEAR/season/season.py --out seasons/YEAR/snapshot.json
+```
+
+A change to what a season's answers should be (a row amended, or the answers code changed) changes `answers.json` in
+the same pull request, with the manual citation for each changed answer.
+
+## Changing a season
+
+A season changes only by a kernel pull request that lists every amended row with its manual source. `check`,
+`todo --manual` and the statement check stay clean, the snapshot is regenerated, and `answers.json` still matches.
 
 ## Check a season
 
@@ -24,11 +59,10 @@ official game manual with the skill's first step into `YEAR/manual/` (git ignore
 export PYTHONPATH=skills/season-rules-breakdown/references        # PowerShell: $env:PYTHONPATH = "skills/season-rules-breakdown/references"
 python -m game_model check seasons/YEAR/season/season.py
 python -m game_model todo seasons/YEAR/season/season.py --manual seasons/YEAR/manual/manual.md
+python skills/season-rules-breakdown/references/check_statements.py seasons/YEAR/season/statements.jsonl seasons/YEAR/season/season.py --manual seasons/YEAR/manual/manual.md
 ```
 
-Each season was `check`-clean, with no numbered rule left not entered, when it was added.
-A season changes only by a kernel pull request that lists every amended row with its manual source; `check`,
-`todo --manual` and the statement check stay clean.
+Each season is `check`-clean, with no numbered rule left not entered and no statement ROW_DIFFERS.
 
 ## The source manuals
 
