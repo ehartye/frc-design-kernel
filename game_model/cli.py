@@ -232,7 +232,7 @@ def cmd_score(a) -> str:
                 raise Stop(result["error"])
             return json.dumps(result, indent=1, ensure_ascii=False)
         return each_reading(season, lambda s: score(s, log).text())
-    except (LogError, KeyError, ValueError) as e:
+    except (LogError, KeyError, ValueError, TypeError) as e:  # as the batch path (batch._scored)
         raise Stop(f"log problem: {e}") from None
 
 

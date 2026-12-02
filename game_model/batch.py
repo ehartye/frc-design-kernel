@@ -52,7 +52,7 @@ def _scored(built: list[tuple[str | None, Season]], disputed: list[str], log: Ma
     try:
         if isinstance(log, str):
             log = json.loads(log)
-        if isinstance(log, dict):
+        if not isinstance(log, MatchLog):  # a parsed log, or a JSON value that is not one (log_from_json says so)
             log = log_from_json(log)
         results = [{"reading": name, **match_json(s, score(s, log))} for name, s in built]
     except (LogError, KeyError, ValueError, TypeError) as e:

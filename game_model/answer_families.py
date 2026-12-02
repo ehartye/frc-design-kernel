@@ -2,6 +2,7 @@
 measure, stage, row type and kind, never by a row's id or label (answers.py assembles the document)."""
 
 from .answer_places import award_pieces, field_side, targets, unique
+from .comply import all_tiers
 from .answer_values import band, canon, named, ordered, plain, ref, term, times, trace, value
 from .field import Piece, Thing, Zone
 from .needed import NEEDS, answering, not_stated, places_robot, plays
@@ -20,17 +21,20 @@ MISSING = ("no row states it and no NotStated row says the sources give none; `c
 
 def limit_entry(x: Limit, s: Season) -> dict:
     """One Limit: its subject, both bounds (Unbounded explicit), how it is measured, when, where it holds and what
-    it leaves out; the penalties its tiers give, by term; and the bounds of the stricter Limits it only escalates
-    (`stricter`), so a further threshold is told apart from the rule itself."""
+    it leaves out; the penalties breaking it can cost, by term: its own tiers' and those of each CostOnRules that
+    lists it or every rule (`comply.all_tiers`, as `cost` reads them; those rows join its trace); and the bounds of
+    the stricter Limits it only escalates (`stricter`), so a further threshold is told apart from the rule itself."""
+    tiers = all_tiers(s, x)
+    others = [s.get(r) for r in sorted({r for r, _ in tiers} - {x.id})]  # by id: the order rows were written never shows
     return {"subject": ref(x.subject), "measure": x.measure.name, "basis": x.basis.name, "per": value(x.per),
             "least": value(x.least), "most": value(x.most), "edges": x.edges.name,
             "or_meets": ordered(plain(b)["bound"] for b in x.or_meets),
             "reference": value(x.reference), "tolerance": value(x.tolerance), "excludes": value(x.excludes),
             "when": times(x.when), "events": value(x.events), "conditions": value(x.conditions),
-            "penalties": _unique([ref(e.penalty) for tier in x.consequences for e in tier.effects
+            "penalties": _unique([ref(e.penalty) for _, tier in tiers for e in tier.effects
                                   if isinstance(e, Sanction)]),
             "escalates": ordered({"least": value(o.least), "most": value(o.most)} for o in stricter(s, x)),
-            "trace": trace(x)}
+            "trace": trace(x, *others)}
 
 
 def _bounds(x: Limit) -> tuple:

@@ -215,7 +215,8 @@ never reads rows. Its form:
   says that no issue date is printed and that the sha256 identifies the edition); clock
   (alliances, robots and teams per alliance, match end, phases with control, windows with the phases they lie in);
   limits (`roles`: who plays each needed role; `envelope`: each needed measure with its Limits, both bounds,
-  `when`, conditions and exclusions, the penalties its tiers give (by term) and, for a further threshold, the
+  `when`, conditions and exclusions, the penalties breaking it can cost (by term: its own tiers' and those of each
+  CostOnRules that lists it or every rule, as `cost` reads them, those rows in its trace) and, for a further threshold, the
   bounds of the stricter Limits it only escalates (`escalates`: same subject, measure, holders, times, conditions,
   exclusions and events; empty for the rule itself); `mass`: every mass limit on the robot, a part of it or a group holding it (what is brought to inspection) with what it leaves out, by role;
   `piece_counts`: limits on the pieces a robot may hold); scoring (per award: term, its achievement's term, actor,
@@ -233,7 +234,7 @@ never reads rows. Its form:
 `score --json` and `robot --json` give their results as data, one entry per reading of an open dispute (null
 when none is open). A `.jsonl` log file is scored in one process, the season and its readings built once
 (`game_model.batch.score_logs`); every line is printed, a log that cannot be scored as an `error`
-line, and the command then exits 3 when any line is an error (0 when all were scored, 1 for a Stop), so a caller
+line (a line that is not a JSON log object too; a single log of that kind stops with a log problem), and the command then exits 3 when any line is an error (0 when all were scored, 1 for a Stop), so a caller
 that checks only the exit status cannot take a partly scored batch as done. A robot claim may name a part role where it names a row. A snapshot (`snapshot`)
 is the rows with a format marker and the model format: the kernel's season data, read by `load` and `--season`, with
 one data-format check, `snapshots.check_data_format`.

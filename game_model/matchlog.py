@@ -84,9 +84,26 @@ def read_log(path: str | Path) -> MatchLog:
     return log_from_json(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
+def _objects(items: object, what: str) -> list[dict]:
+    """A list of JSON objects, or a LogError naming what was not one."""
+    if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
+        raise LogError(f"{what} must be a list of JSON objects, not {json_kind(items)}")
+    return items
+
+
+def json_kind(x: object) -> str:
+    """What a parsed JSON value is, in the words a log writer knows."""
+    if isinstance(x, list):
+        return "a list with " + (", ".join(sorted({json_kind(v) for v in x})) or "nothing") + " in it"
+    return {dict: "an object", str: "text", bool: "true or false", type(None): "null"}.get(type(x), "a number")
+
+
 def log_from_json(raw: dict) -> MatchLog:
-    """A match log from its JSON form, already parsed (one line of a JSON Lines file of logs)."""
+    """A match log from its JSON form, already parsed (one line of a JSON Lines file of logs). A log that is not a
+    JSON object, or whose alliances, happenings or penalties are not lists of objects, is a LogError."""
     na = Blank.NOT_APPLICABLE
+    if not isinstance(raw, dict):
+        raise LogError(f"a match log is a JSON object (`explain MatchLog`), not {json_kind(raw)}")
 
     def opt(x):
         return na if x is None else x
@@ -98,7 +115,7 @@ def log_from_json(raw: dict) -> MatchLog:
                                             robot=opt(h.get("robot")), count=h.get("count", 1),
                                             counted=opt(h.get("counted")), copies=tuple(h.get("copies", ())),
                                             deemed_by=opt(h.get("deemed_by")), copy=opt(h.get("copy")))
-                                   for h in a.get("happened", [])),
+                                   for h in _objects(a.get("happened", []), "an alliance's happened")),
                     penalties=tuple(PenaltyGiven(penalty=p["penalty"], robot=opt(p.get("robot")), count=p.get("count", 1))
-                                    for p in a.get("penalties", [])))
-        for a in raw["alliances"]))
+                                    for p in _objects(a.get("penalties", []), "an alliance's penalties")))
+        for a in _objects(raw["alliances"], "alliances")))

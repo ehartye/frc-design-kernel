@@ -287,9 +287,10 @@ class Families(unittest.TestCase):
         far = replace(height, id="limit.height-far-over", label="far over height", most=Length(Fraction(14, 10)),
                       consequences=(card,))
         entries = {l["trace"]["rows"][0]: l for l in entry(answers(plus(s, far)), "height in play")["limits"]}
-        self.assertEqual(entries["limit.height"]["penalties"], [{"term": "major"}, {"term": "minor"}])
+        self.assertEqual(entries["limit.height"]["penalties"], [{"term": "major"}, {"term": "minor"},
+                                                                {"term": "warning card"}])  # the card any rule costs
         self.assertEqual(entries["limit.height"]["escalates"], [])
-        self.assertEqual(entries["limit.height-far-over"]["penalties"], [{"term": "warning card"}])
+        self.assertEqual(entries["limit.height-far-over"]["penalties"], [{"term": "warning card"}])  # its own
         self.assertEqual([(b["most"]["num"], b["most"]["den"]) for b in entries["limit.height-far-over"]["escalates"]],
                          [(6, 5)])
         self.assertEqual(entries["limit.height-in-dock"]["escalates"], [])  # control
