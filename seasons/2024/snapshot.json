@@ -26999,7 +26999,10 @@
      "ref": "src.6.5.4"
     }
    ],
-   "term": "ONSTAGE (SPOTLIT)",
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
    "actor": {
     "word": "Actor",
     "name": "ROBOT"
@@ -27985,7 +27988,11 @@
         "ref": "ach.coopertition-bonus"
        }
       ],
-      "events": []
+      "events": [
+       {
+        "ref": "event.regional-district"
+       }
+      ]
      },
      {
       "value": "OtherThreshold",

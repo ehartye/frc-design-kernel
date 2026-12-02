@@ -1024,9 +1024,12 @@ MIC_LIT = {k: ach(f"ach.microphone-{k}-spotlit", f"HIGH NOTE scored on the {k} M
                   obs(involves=(MIC[k], anyc(HN_ON_MIC)))) for k, _ in POS}
 CHAIN_LIT = {k: ach(f"ach.chain-{k}-below-spotlit-microphone", f"{k} chain below a SPOTLIT MICROPHONE", (S6_5_4,),
                     Actor.ELEMENT, obs(involves=(CHAIN[k],), conditions=(instate(own(MIC_LIT[k])),))) for k, _ in POS}
+# READING (amended, B2): term NOT_STATED. "ONSTAGE (SPOTLIT)" is a Table 6-2 row label (l.1269, p. 49), the term of
+# its award (award.onstage-spotlit), not a defined term: the glossary (14) has ONSTAGE and SPOTLIGHT ("a scoring
+# achievement for a HIGH NOTE on a MICROPHONE", l.4868, p. 152) but no SPOTLIT entry, and no section defines it.
 SPOTLIT = ach("ach.onstage-spotlit", "ONSTAGE (SPOTLIT)", (S6_5_4,), Actor.ROBOT, obs(conditions=(
     instate(ONSTAGE), touches(ROBOT, tuple(own(c) for c in CHAIN_LIT.values()), via=(own(ROBOT),), support=Support.SOME))),
-              term="ONSTAGE (SPOTLIT)")
+              term=Blank.NOT_STATED)
 UNLIT = ach("ach.onstage-not-spotlit", "ONSTAGE (not SPOTLIT)", (S6_5_2, T6_2), Actor.ROBOT,
             obs(conditions=(instate(ONSTAGE), instate(SPOTLIT, False))), term="ONSTAGE (not SPOTLIT)")
 ON_A_CHAIN = ach("ach.onstage-on-a-chain", "ONSTAGE via direct or transitive support from a chain", (S6_5_2,), Actor.ROBOT,
@@ -1133,7 +1136,7 @@ A_COOP = award("award.coopertition-bonus", "Coopertition Bonus", COOP, OtherCred
                srcs=(T6_2, S6_5_5), term="Coopertition Bonus", credit_event=Blank.NOT_APPLICABLE)
 MELODY = ach("ach.melody", "MELODY", (T6_2, S6_5_5), Actor.ALLIANCE, CountAtLeast(
     counts=(A_AMP_AUTO, A_AMP_TELE, A_SPK_AUTO, A_SPK_TELE, A_SPK_AMP), at_least=Count(18), whose=Whose.OWN, instead=(
-        OtherThreshold(at_least=Count(15), if_reached=(COOP,), events=()),
+        OtherThreshold(at_least=Count(15), if_reached=(COOP,), events=(EV_RD,)),
         OtherThreshold(at_least=Count(21), if_reached=(), events=(EV_DCMP,)),
         OtherThreshold(at_least=Count(18), if_reached=(COOP,), events=(EV_DCMP,)),
         OtherThreshold(at_least=Count(25), if_reached=(), events=(EV_CMP,)),
@@ -1156,6 +1159,9 @@ A_WIN = award("award.win", "Win", WIN, RankingPoints(2), (), STAGE_CHECK, QUAL,
               term="Win", credit_event=Blank.NOT_APPLICABLE)
 A_TIE = award("award.tie", "Tie", TIE, RankingPoints(1), (), STAGE_CHECK, QUAL,
               term="Tie", credit_event=Blank.NOT_APPLICABLE)
+# READING (amended, B2): the 15 (if Coopertition Bonus) alternative is stated for "Regional & District level events"
+# only (Table 6-2 MELODY row, l.1273, p. 49: "18 (15 if Coopertition Bonus) AMP & SPEAKER NOTES* for Regional & District
+# level events"): its events are (EV_RD,), so no kind of event has two Coopertition values.
 # READING: MELODY at Regional & District level events is the general value (at_least 18); the District Championship
 # and FIRST Championship numbers are printed, so the footnote's "may increase" leaves them as printed. ENSEMBLE prints
 # no number for those events: NOT_STATED there (patterns may increase). Ranking Points and the Coopertition Bonus are
