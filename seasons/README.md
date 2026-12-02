@@ -32,6 +32,11 @@ citation.
 (`trace` and `manual` left out, everything else exact), that each snapshot is what its `season.py` writes today
 (where the manual is present), and that an installed copy answers a real season from its shipped snapshot.
 
+Citations: every answer row, size and limit in `answers.json` carries `manual`, a list of `{page, lines}` naming the
+converted manual's lines (`YEAR/manual/manual.md`) and the printed page the passage begins on;
+`tests/game_model/test_citations.py` checks each is there and, where the manual is present, that the lines exist on
+that page.
+
 ## Regenerate a snapshot
 
 After any change to a season's rows, or to the model, regenerate the snapshot in the same pull request (the manual
