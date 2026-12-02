@@ -865,11 +865,11 @@ FP_HARDBOARD = thing("thing.floor-protection-hardboard", "floor protection hardb
                      Count(1), part_of=(FLOOR_PROTECTION,), term=Blank.NOT_STATED)
 # READING (amended, WP4): 5.4.1 "HANGAR truss is 1 ft. x 1 ft. (~30 cm x ~30 cm) square truss": the size of the truss's
 # square cross-section, not of the whole truss structure (9 ft. ¼ in. wide). A box size given without naming its
-# sides: one FEATURE per printed side, each a LENGTH, on a FEATURE for the section.
+# sides: one FEATURE per printed side of the truss, each a LENGTH (`explain Measure.LENGTH`), beside the section.
 TRUSS_SECTION = thing("thing.truss-section", "square cross-section of the HANGAR truss", (S5_4_1,), ThingKind.FEATURE,
                       EA, NS, part_of=(TRUSS,), term=Blank.NOT_STATED)
 TRUSS_SECTION_SIDES = [thing(f"thing.truss-section-side-{k}", f"truss cross-section side {k}", (S5_4_1,),
-                             ThingKind.FEATURE, EA, NS, part_of=(TRUSS_SECTION,), term=Blank.NOT_STATED)
+                             ThingKind.FEATURE, EA, NS, part_of=(TRUSS,), term=Blank.NOT_STATED)
                        for k in ("a", "b")]
 HANGAR_DIMS = [
     dim("dim.hangar-height-tape", "bottom edge of the tape 5 ft. 6 in. above floor protection carpet", (S5_4,),
@@ -1616,10 +1616,12 @@ S6_1_2 = section("6.1.2", 42, "Each DRIVE TEAM stages their ROBOT such that its 
                  "its TARMACS.")
 CARGO_STAGING_ZONE = zone("zone.cargo-line-staging", "between the ALLIANCE WALL and the adjacent CARGO LINE", (S6_1_1,),
                           EA, Count(1), NS, NS, part_of=(FIELD,), term=Blank.NOT_STATED)
+# READING (amended, WP4): the FIELD "is populated with" the rings and they are "secured to FIELD carpet": on the
+# field, not part of it (part_of empty).
 TERMINAL_RING = thing("thing.terminal-cargo-ring", "CARGO RING in front of the TERMINAL", (S5_2, S6_1_1),
-                      ThingKind.MARKING, EA, Count(1), part_of=(FIELD,), term=Blank.NOT_STATED)
+                      ThingKind.MARKING, EA, Count(1), part_of=(), term=Blank.NOT_STATED)
 HUB_RINGS = thing("thing.hub-cargo-rings", "CARGO RINGS around the HUB", (S5_2, S6_1_1), ThingKind.MARKING, SH,
-                  Count(12), part_of=(FIELD,), term=Blank.NOT_STATED)
+                  Count(12), part_of=(), term=Blank.NOT_STATED)
 # READING: 5.2 "12 rings are placed around the HUB, and 1 ring is in front of each TERMINAL": the two sets of the 14
 # CARGO RINGS get their own Things because 6.1.1 stages different CARGO on each (the ring in front of a TERMINAL is the
 # alliance's whose TERMINAL it is).
