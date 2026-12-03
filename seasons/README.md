@@ -35,7 +35,10 @@ citation.
 Citations: every answer row, size and limit in `answers.json` carries `manual`, a list of `{page, lines}` naming the
 converted manual's lines (`YEAR/manual/manual.md`) and the page its page markers give where the passage begins. The
 clock's single values are cited in `clock.manual`, a map from each value's name (`alliances`, `robots_per_alliance`,
-`teams_per_alliance`, `match_end`) to such a list. A nested reference to another entry (a `part_of`, a target, a
+`teams_per_alliance`, `match_end`) to such a list. A value an official drawing prints (a field structure's drawn size)
+may cite the drawing instead, on any answer row: `{"source": "<id of a Source in a DRAWING document of the season>",
+"printed": "<the value or label as the drawing prints it>"}`; a manual's lines are always cited as `{page, lines}`. A
+nested reference to another entry (a `part_of`, a target, a
 member, a penalty, a period, a phase in `in_phases`, a condition) carries no `manual`: it is cited where its own entry
 is. `tests/game_model/test_citations.py` checks each of these and, where the manual is present, that the lines exist
 on that page.

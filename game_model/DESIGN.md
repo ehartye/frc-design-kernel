@@ -42,7 +42,7 @@ Calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`, `Timeline`, 
 self-describing too, but are not season rows; so is the model's own list of what
 the answers need (`Need`), and so are the types of a season's field geometry (`FieldGeometry` and its parts, below).
 Counts: 25 row types, 26 value types, 25 quantity kinds, 47 word lists (218 words), 7 input types; 311 fields on rows
-and values; 25 checks; 13 field-geometry types (68 fields).
+and values; 25 checks; 13 field-geometry types (70 fields).
 
 ## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
 
@@ -280,7 +280,8 @@ one data-format check, `snapshots.check_data_format`.
 ## Field geometry
 
 Every coordinate that is drawn or modelled lives in the season's field geometry, not in rows; a `Location` row keeps
-only a coordinate the manual's text states (a table of target positions), and `geometry` compares the two.
+only a coordinate from a table of target positions the manual or its drawings state, and `geometry` compares the
+two.
 
 - **Files**, in `seasons/NAME/field/`: `cad.json`, the map from the official CAD file to items (read only by the
   extraction in `frc_design_kernel`, which needs a CAD kernel); `extracted.json`, the extraction's output (schema
@@ -295,11 +296,13 @@ only a coordinate the manual's text states (a table of target positions), and `g
 - **Items** (`explain GeometryItem`) are keyed by `of` (a Thing or Zone id), `alliance` (`blue`, `red` or `none`
   in the files; Alliance or Blank.NOT_APPLICABLE when read) and `copy` (the copy number the season's field notes
   give, the same numbering for both alliances; where the manual numbers copies, that numbering). A SHAPE is convex
-  pieces, each a plan outline in the field frame with its height band `[bottom, top]` (a top of null: none, for a
-  zone with no top; a concave thing, or an arm over open space, is several pieces); a moving structure's SHAPE has
+  pieces, each a plan outline in the field frame with its height band `[bottom, top]` (a concave thing, or an arm
+  over open space, is several pieces); a zone's top the season leaves UNBOUNDED or NOT_STATED is null, never a
+  stand-in number, an UNBOUNDED one always is, and a thing's never is (`geometry` checks all three); a moving structure's SHAPE has
   one configuration per setting the season names, each with its pieces. A POINT is `at`; a POSE adds `heading` and
   `pitch` (headings in (-180, 180]); an OPENING (authored only) is an `outline` of corners in one plane and the
-  direction pieces, robots or a person's reach pass `through` (an opening, or a plane a rule tests reaching past). Lengths are metres and
+  direction pieces, robots or a person's reach pass `through` (an opening, or a plane a rule tests reaching past);
+  an unbounded plane's upper corners have a null height, and it stands upright. Lengths are metres and
   angles degrees, as plain numbers: drawn values, never the manual's exact amounts. Every item has its source: CAD
   part names (`cadParts`, `skippedParts`), or `cited` Source ids.
 - **`authored.json`**: `schema`; `identity` (`year`, `manuals`: the answers' identity without the installed name);
@@ -307,9 +310,12 @@ only a coordinate the manual's text states (a table of target positions), and `g
   a structure or zone with no item); `landmarks` (`of`, `alliance`, `copy`, `at`, optional `heading`, `cited`: the
   asymmetric reference); `nominal_differences` (`dimension`, `nominal`, `drawn`, `drawn_from`, `reason`);
   `comparisons` (`dimension`, optional `items` (keys) and `pieces` (numbers from 0) it is a size of, `along` x or
-  y and `tolerance` in metres, `cited`: where the drawings say more than the defaults); `numbered` (`of`, `alliance`, `copy`, `cited`: which copy carries which official
+  y and `tolerance` in metres, `cited`: where the drawings say more than the defaults; or `skip`, the reason the
+  check leaves the Dimension out, listed as skipped with it; one per Dimension, and one whose Dimension is never
+  compared fails); a whole with no item is measured on its physical parts (Things), never on Zones part of it; `numbered` (`of`, `alliance`, `copy`, `cited`: which copy carries which official
   number); and `notes`, for people. An item the extraction read as empty (its `skipped.items`) is authored here; an
-  authored setting of a moving structure joins that structure's extracted settings.
+  authored setting of a moving structure joins that structure's extracted settings, carrying its own note (the
+  item keeps the extracted note; the answers trace both).
 - **`geometry SEASON [--json] [--field DIR]`** checks it against the season (geometry_checks.py): every key names a
   row of the right type and alliance (a shared row's copy has none), no setting is named by a row id, and no two
   rows' items are answered alike (the same reference, stated sizes, alliance, copy and kind); every

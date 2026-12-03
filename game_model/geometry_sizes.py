@@ -84,7 +84,10 @@ def _extent(dim: Dimension, items: list[tuple], along: str) -> tuple[float | Non
 
 
 def value_name(v: object) -> str:
-    return v.name if hasattr(v, "name") else getattr(v, "id", str(v))
+    """A reference in a few words: a word by its name, a row by its id, a Copy by its row's id and side."""
+    if isinstance(v, Copy):
+        return f"{v.of.id} ({v.side.name})"
+    return getattr(v, "id", None) or getattr(v, "name", None) or type(v).__name__
 
 
 def _point_segment(p: tuple, a: tuple, b: tuple) -> float:
@@ -154,9 +157,10 @@ def _sets(item: GeometryItem, pieces: tuple) -> list[tuple[str, tuple]]:
 
 
 def _parts(season: Season, row: object, geometry: FieldGeometry) -> list[tuple[str, list[GeometryItem]]]:
-    """A whole's parts' items, grouped as the whole's copies: per alliance (or one group for a shared whole); none when
-    the whole has more than one copy per owner, whose parts' copies could not be matched to its own."""
-    parts = {part.id for part, field in season.referrers(row.id) if field == "part_of"}
+    """A whole's physical parts' items (Things that are part of it; never a Zone that is, which a rule may draw far
+    past the whole), grouped as the whole's copies: per alliance (or one group for a shared whole); none when the whole
+    has more than one copy per owner, whose parts' copies could not be matched to its own."""
+    parts = {part.id for part, field in season.referrers(row.id) if field == "part_of" and isinstance(part, Thing)}
     items = [i for part in sorted(parts) for i in geometry.items_of(part)]
     copies = getattr(row, "copies", None)
     if not items or (hasattr(copies, "si") and copies.si > 1):
@@ -229,18 +233,27 @@ def sizes(season: Season, geometry: FieldGeometry) -> dict:
     listed: dict[str, list] = {}
     for n in geometry.nominal_differences:
         listed.setdefault(n.dimension, []).append(n)
-    how = {c.dimension: c for c in geometry.comparisons}
-    compared, skipped, problems, used = [], [], [], set()
+    how: dict[str, SizeComparison] = {}
+    problems: list[Problem] = []
+    for c in geometry.comparisons:
+        if c.dimension in how:
+            problems.append(Problem("sizes", c.dimension, "two comparisons for one Dimension; keep one (the first is "
+                                                          "used)"))
+        how.setdefault(c.dimension, c)
+    compared, skipped, used = [], [], set()
     for dim in season.of_type(Dimension):
         if not isinstance(dim.of, (Thing, Zone)) or placeable(dim.of):
             continue
+        rule = how.get(dim.id)
+        if rule and rule.skip:
+            skipped.append({"dimension": dim.id, "measure": dim.measure.name, "reason": rule.skip, "by": "comparison"})
+            continue
         why = _skip_reason(dim)
-        found, why = ([], why) if why else drawn(season, dim, geometry, how.get(dim.id), problems)
+        found, why = ([], why) if why else drawn(season, dim, geometry, rule, problems)
         if not found:
             skipped.append({"dimension": dim.id, "measure": dim.measure.name, "reason": why})
             continue
         stated = tuple(_metres(q) for q in (dim.value.nominal, dim.value.least, dim.value.most))
-        rule = how.get(dim.id)
         tolerance = rule.tolerance if rule and not isinstance(rule.tolerance, Blank) else TOLERANCE_M
         for what, value in found:
             entry = {"dimension": dim.id, "item": what, "measure": dim.measure.name, "stated": stated[0],
@@ -254,6 +267,16 @@ def sizes(season: Season, geometry: FieldGeometry) -> dict:
                     problems.append(Problem("sizes", dim.id, _unlisted(what, stated, value, tolerance,
                                                                        listed.get(dim.id, ()))))
             compared.append(entry)
+    measured = {c["dimension"] for c in compared}
+    why_not = {s["dimension"]: s["reason"] for s in skipped}
+    for dim, rule in how.items():
+        if rule.skip and dim not in why_not:
+            problems.append(Problem("sizes", dim, "a comparison skips it, but it is not a size of a field thing or "
+                                                  "zone, so the check would never compare it; remove the comparison"))
+        if dim not in measured and not rule.skip:
+            because = why_not.get(dim, "it is not a size of a field thing or zone")
+            problems.append(Problem("sizes", dim, f"a comparison names it, but the check compares nothing for it "
+                                                  f"({because}); remove the comparison"))
     for n in geometry.nominal_differences:
         if n.reason != NOMINAL_REASON:
             problems.append(Problem("sizes", n.dimension, f'nominal_differences gives the reason "{n.reason}"; the '

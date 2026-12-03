@@ -31,7 +31,8 @@ class EntriesAreToldApart(unittest.TestCase):
         """Catches two unnamed parts of one whole (the bin's mouth and its hatch: both OPENINGs, part of the bin,
         each alliance's copy 1) answered alike: each entry carries the sizes the season states for its row, so the
         hatch says its width and the mouth says none. Control: the bin's entry carries none either."""
-        openings = [e for e in geometry_answer()["items"] if e["kind"] == "OPENING" and e["alliance"] == "BLUE"]
+        openings = [e for e in geometry_answer()["items"]
+                    if e["kind"] == "OPENING" and e["alliance"] == "BLUE" and "part_of" in e["of"]]
         self.assertEqual(len(openings), 2)
         self.assertEqual(sorted(len(e["stated"]) for e in openings), [0, 2])
         hatch = next(e for e in openings if e["stated"])
