@@ -1,8 +1,8 @@
 """The expected answers cite the manual: each answer row of a season's answers.json, each size and each limit says
 where the manual states it (`manual`: a list of {page, lines}, or of {source, printed} for a value an official drawing
 prints), and so does each clock value (`clock.manual`, a map from the value's name to such a list); a nested reference
-to another entry carries no `manual` (it is cited where its own entry is). Where the converted manual is present, each cited line exists in it and lies on the cited page by
-its page markers. The comparison drops `manual`, so only this checks the citations themselves."""
+to another entry carries no `manual` (it is cited where its own entry is). Where the converted manual is present,
+each cited line exists in it and lies on the cited page by its page markers. The comparison drops `manual`, so only this checks the citations themselves."""
 
 import json
 import re

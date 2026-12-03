@@ -379,6 +379,15 @@ def _landmark(v: dict, at: str) -> Landmark:
 
 
 def _comparison(v: dict, at: str) -> SizeComparison:
+    if "skip" in v:  # a Dimension left out, with the reason: nothing else to say
+        others = sorted(set(v) - {"dimension", "skip", "cited"})
+        if others:
+            raise GeometryError(f'{at}: skips its Dimension, so "{others[0]}" would never be used; give only '
+                                f'"dimension", "skip" and, optionally, "cited"')
+        return SizeComparison(dimension=_text(v["dimension"], f"{at}.dimension"),
+                              skip=_text(v["skip"], f"{at}.skip"), cited=_texts(v.get("cited", []), f"{at}.cited"))
+    if "cited" not in v:
+        raise GeometryError(f'{at}: has no "cited"')
     if v.get("along", "") not in ("", "x", "y"):
         raise GeometryError(f"{at}.along: is {json.dumps(v['along'])}; use x or y")
     tolerance = _number(v["tolerance"], f"{at}.tolerance") if "tolerance" in v else Blank.NOT_APPLICABLE
@@ -426,8 +435,8 @@ def authored(raw: object) -> dict:
             dimension=_text(v["dimension"], f"{at}.dimension"), nominal=_number(v["nominal"], f"{at}.nominal"),
             drawn=_number(v["drawn"], f"{at}.drawn"), drawn_from=_text(v["drawn_from"], f"{at}.drawn_from"),
             reason=_text(v["reason"], f"{at}.reason")), ("dimension", "nominal", "drawn", "drawn_from", "reason")),
-        "comparisons": _entries(raw, "comparisons", _comparison, ("dimension", "cited"),
-                                ("along", "tolerance", "items", "pieces")),
+        "comparisons": _entries(raw, "comparisons", _comparison, ("dimension",),
+                                ("cited", "along", "tolerance", "items", "pieces", "skip")),
         "numbered": _entries(raw, "numbered", lambda v, at: NumberedCopy(
             **dict(zip(keyed, _key(v, at))), cited=_texts(v["cited"], f"{at}.cited", 1)), (*keyed, "cited")),
     }

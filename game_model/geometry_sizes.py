@@ -157,9 +157,10 @@ def _sets(item: GeometryItem, pieces: tuple) -> list[tuple[str, tuple]]:
 
 
 def _parts(season: Season, row: object, geometry: FieldGeometry) -> list[tuple[str, list[GeometryItem]]]:
-    """A whole's parts' items, grouped as the whole's copies: per alliance (or one group for a shared whole); none when
-    the whole has more than one copy per owner, whose parts' copies could not be matched to its own."""
-    parts = {part.id for part, field in season.referrers(row.id) if field == "part_of"}
+    """A whole's physical parts' items (Things that are part of it; never a Zone that is, which a rule may draw far
+    past the whole), grouped as the whole's copies: per alliance (or one group for a shared whole); none when the whole
+    has more than one copy per owner, whose parts' copies could not be matched to its own."""
+    parts = {part.id for part, field in season.referrers(row.id) if field == "part_of" and isinstance(part, Thing)}
     items = [i for part in sorted(parts) for i in geometry.items_of(part)]
     copies = getattr(row, "copies", None)
     if not items or (hasattr(copies, "si") and copies.si > 1):
@@ -243,13 +244,16 @@ def sizes(season: Season, geometry: FieldGeometry) -> dict:
     for dim in season.of_type(Dimension):
         if not isinstance(dim.of, (Thing, Zone)) or placeable(dim.of):
             continue
+        rule = how.get(dim.id)
+        if rule and rule.skip:
+            skipped.append({"dimension": dim.id, "measure": dim.measure.name, "reason": rule.skip, "by": "comparison"})
+            continue
         why = _skip_reason(dim)
-        found, why = ([], why) if why else drawn(season, dim, geometry, how.get(dim.id), problems)
+        found, why = ([], why) if why else drawn(season, dim, geometry, rule, problems)
         if not found:
             skipped.append({"dimension": dim.id, "measure": dim.measure.name, "reason": why})
             continue
         stated = tuple(_metres(q) for q in (dim.value.nominal, dim.value.least, dim.value.most))
-        rule = how.get(dim.id)
         tolerance = rule.tolerance if rule and not isinstance(rule.tolerance, Blank) else TOLERANCE_M
         for what, value in found:
             entry = {"dimension": dim.id, "item": what, "measure": dim.measure.name, "stated": stated[0],
@@ -265,8 +269,11 @@ def sizes(season: Season, geometry: FieldGeometry) -> dict:
             compared.append(entry)
     measured = {c["dimension"] for c in compared}
     why_not = {s["dimension"]: s["reason"] for s in skipped}
-    for dim in how:
-        if dim not in measured:
+    for dim, rule in how.items():
+        if rule.skip and dim not in why_not:
+            problems.append(Problem("sizes", dim, "a comparison skips it, but it is not a size of a field thing or "
+                                                  "zone, so the check would never compare it; remove the comparison"))
+        if dim not in measured and not rule.skip:
             because = why_not.get(dim, "it is not a size of a field thing or zone")
             problems.append(Problem("sizes", dim, f"a comparison names it, but the check compares nothing for it "
                                                   f"({because}); remove the comparison"))

@@ -42,7 +42,7 @@ Calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`, `Timeline`, 
 self-describing too, but are not season rows; so is the model's own list of what
 the answers need (`Need`), and so are the types of a season's field geometry (`FieldGeometry` and its parts, below).
 Counts: 25 row types, 26 value types, 25 quantity kinds, 47 word lists (218 words), 7 input types; 311 fields on rows
-and values; 25 checks; 13 field-geometry types (69 fields).
+and values; 25 checks; 13 field-geometry types (70 fields).
 
 ## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
 
@@ -310,8 +310,9 @@ two.
   a structure or zone with no item); `landmarks` (`of`, `alliance`, `copy`, `at`, optional `heading`, `cited`: the
   asymmetric reference); `nominal_differences` (`dimension`, `nominal`, `drawn`, `drawn_from`, `reason`);
   `comparisons` (`dimension`, optional `items` (keys) and `pieces` (numbers from 0) it is a size of, `along` x or
-  y and `tolerance` in metres, `cited`: where the drawings say more than the defaults; one per Dimension, and one
-  whose Dimension is never compared fails); `numbered` (`of`, `alliance`, `copy`, `cited`: which copy carries which official
+  y and `tolerance` in metres, `cited`: where the drawings say more than the defaults; or `skip`, the reason the
+  check leaves the Dimension out, listed as skipped with it; one per Dimension, and one whose Dimension is never
+  compared fails); a whole with no item is measured on its physical parts (Things), never on Zones part of it; `numbered` (`of`, `alliance`, `copy`, `cited`: which copy carries which official
   number); and `notes`, for people. An item the extraction read as empty (its `skipped.items`) is authored here; an
   authored setting of a moving structure joins that structure's extracted settings, carrying its own note (the
   item keeps the extracted note; the answers trace both).

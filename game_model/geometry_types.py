@@ -172,8 +172,12 @@ class SizeComparison(Checked):
     tolerance: float | Blank = field(
         doc="The drawings' stated tolerance, in metres. Blank.NOT_APPLICABLE (the default): 25.4 mm, an assumption "
             "with no source.", default=NA)
+    skip: str = field(
+        doc="Why the check leaves this Dimension out, in words (it is measured from something the record does not "
+            "hold); it is then listed as skipped with this reason, and nothing else of the comparison is given. "
+            "Empty (the default): it is compared.", default="")
     cited: tuple[str, ...] = field(doc="Ids of the season's Source rows that state what it is a size of, the axis or "
-                                       "the tolerance.")
+                                       "the tolerance; for a skip, those that show why (may be empty).", default=())
 
 
 @record

@@ -78,6 +78,8 @@ class SkippedByAComparison(unittest.TestCase):
         au = yard.authored()
         au["comparisons"].append({"dimension": "dim.bin-width", "skip": "why"})
         self.assertEqual(sizes(None, au)["problems"], [])  # control
+        au["comparisons"][-1]["dimension"] = "dim.crate-side"  # a piece's size: the check never compares it
+        self.assertTrue(any(str(p).startswith("[sizes] dim.crate-side") for p in sizes(None, au)["problems"]))
 
     def test_a_listing_of_a_skipped_dimension_fails(self):
         """Catches a nominal difference kept for a Dimension a comparison skips (it lists a comparison that never
