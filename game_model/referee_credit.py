@@ -25,6 +25,7 @@ class Credits:
     def __init__(self, ix: Index, level: MatchLevel, facts: Facts, book: StateBook, undecided: Undecided) -> None:
         self.ix, self.level, self.facts, self.book, self.undecided = ix, level, facts, book, undecided
         self.lines: dict = {}
+        self.checked_at: dict = {}
         self.seen: list = []
         self.pending: list | None = None
         self.paid: set = set()
@@ -207,10 +208,10 @@ class Credits:
             period = _narrowest([p for p in aw.during if float(p.start.si) <= at <= float(p.end.si)]) or max(
                 aw.during, key=lambda p: p.end.si)
         if period is not None:
-            self._state_credit(state, who, period, v, lines, holder)
+            self._state_credit(state, who, period, v, lines, holder, check_at=aw.assessed.at.si)
 
     def _state_credit(self, state: Achievement, who: Who, period: Period, v: V, lines: list | None,
-                      holder: tuple | None = None) -> None:
+                      holder: tuple | None = None, *, check_at=None) -> None:
         """Credit a state once per holder and period: once, or as its lines say (one per copy it is counted in, a
         run's copies, a count the officials called)."""
         key = (state.id, who.name, period.id, holder)
@@ -220,9 +221,13 @@ class Credits:
         group = next((c.groups for c in getattr(state.test, "conditions", ()) if isinstance(c, Measured)
                       and c.groups is not Groups.WHOLE), None)
         beyond = any(isinstance(aw.each_beyond, Count) for aw in self.ix.awards.get(state.id, []))
+        robot = who.name if state.actor is Actor.ROBOT else None
         for line in lines or [{"count": 1}]:
             source = V(True, v.asserted or line.get("asserted", False), (), v.call or line.get("call", False))
-            self.add(state, who.alliance, who.name if state.actor is Actor.ROBOT else None, period, source,
+            if check_at is not None:
+                credit = state.id, who.alliance.name, robot, period.id, source.asserted, source.call
+                self.checked_at.setdefault(credit, set()).add(check_at)
+            self.add(state, who.alliance, robot, period, source,
                      copy=line.get("copy") if state.id in self.ix.copy_of else None,
                      counted=line.get("counted") if group is Groups.SETS or beyond else None,
                      copies=tuple(line.get("copies", ())) if group is Groups.RUNS else (), count=line["count"],
@@ -288,8 +293,14 @@ class Credits:
         for k, n in self.lines.items():
             key = (k[0], k[1], k[2], k[3], k[7], k[8])
             out[key] = out.get(key, 0) + n
-        return [{"achievement": k[0], "alliance": k[1], "robot": k[2], "period": k[3], "count": n, "asserted": k[4],
-                 "officials_call": k[5]} for k, n in sorted(out.items(), key=lambda x: tuple(str(v) for v in x[0]))]
+        result = []
+        for k, n in sorted(out.items(), key=lambda x: tuple(str(v) for v in x[0])):
+            credit = {"achievement": k[0], "alliance": k[1], "robot": k[2], "period": k[3], "count": n,
+                      "asserted": k[4], "officials_call": k[5]}
+            if k in self.checked_at:
+                credit["checks"] = [int(at) if at.denominator == 1 else str(at) for at in sorted(self.checked_at[k])]
+            result.append(credit)
+        return result
 
     def log_json(self, level: MatchLevel, events: tuple, penalties: list, world: World) -> dict:
         """The match log in `score`'s own form (`explain MatchLog`)."""

@@ -1,0 +1,419 @@
+{
+  "streams": [
+  {
+    "case": "Only a fully supported object can be touched while docked",
+    "note": "R1 rests on the station and incidentally contacts a CUBE. At 16 s the CUBE is beside the guard and the carpet bears it. At 17.9 s it is on the deck and the station bears it outright. The 18 s assessment earns 12 for the now ENGAGED robot. The robot leaves before TELEOP assessment. The CUBE is not deliberately used to ease a challenge, so there is no G402 call.",
+    "manual": [
+      {
+        "page": 71,
+        "lines": "2194\u20132206"
+      },
+      {
+        "page": 44,
+        "lines": "1203\u20131209"
+      },
+      {
+        "page": 45,
+        "lines": "1221\u20131227"
+      },
+      {
+        "page": 23,
+        "lines": "707\u2013731"
+      },
+      {
+        "page": 24,
+        "lines": "733\u2013733"
+      },
+      {
+        "page": 47,
+        "lines": "1274\u20131282, 1297\u20131299"
+      },
+      {
+        "page": 37,
+        "lines": "1033\u20131033"
+      },
+      {
+        "page": 61,
+        "lines": "1776\u20131786"
+      },
+      {
+        "page": 48,
+        "lines": "1303\u20131309"
+      }
+    ],
+    "watch": [
+      "DOCKED",
+      "DOCKED and ENGAGED"
+    ],
+    "match": {
+      "level": "QUALIFICATION",
+      "snapshots": [
+      {"t": 0, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0.07, 0.14]}}}, "R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0.07, 0.14]}}}, "R3": {"alliance": "RED", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, -1.11], [-6.04, -1.11], [-6.04, -0.49], [-6.66, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, -1.11], [-6.04, -1.11], [-6.04, -0.49], [-6.66, -0.49]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, 3.14], [6.66, 3.14], [6.66, 3.76], [6.04, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, 3.14], [6.66, 3.14], [6.66, 3.76], [6.04, 3.76]], "band": [0.07, 0.14]}}}, "B2": {"alliance": "BLUE", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, 2.24], [6.66, 2.24], [6.66, 2.86], [6.04, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, 2.24], [6.66, 2.24], [6.66, 2.86], [6.04, 2.86]], "band": [0.07, 0.14]}}}, "B3": {"alliance": "BLUE", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, -1.11], [6.66, -1.11], [6.66, -0.49], [6.04, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, -1.11], [6.66, -1.11], [6.66, -0.49], [6.04, -0.49]], "band": [0.07, 0.14]}}}}, "states": [{"state": "LEVEL", "holder": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "holds": true}, {"state": "LEVEL", "holder": {"name": "CHARGE STATION", "alliance": "BLUE", "copy": 1}, "holds": false}]},
+      {"t": 15},
+      {"t": 16, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}, {"other": "cube", "kind": "CONTACT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-4.71, 1.87958], [-4.09, 1.87958], [-4.09, 2.49958], [-4.71, 2.49958]], "band": [0.232, 0.932]}, "BUMPERS": {"plan": [[-4.71, 1.87958], [-4.09, 1.87958], [-4.09, 2.49958], [-4.71, 2.49958]], "band": [0.302, 0.372]}}}}, "pieces": {"cube": {"kind": "CUBE", "at": [-4.4, 2.61958, 0.12], "touches": [{"other": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "kind": "CONTACT"}, {"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT"}]}}},
+      {"t": 17.9, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}, {"other": "cube", "kind": "CONTACT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-4.71, 1.37], [-4.09, 1.37], [-4.09, 1.99], [-4.71, 1.99]], "band": [0.232, 0.932]}, "BUMPERS": {"plan": [[-4.71, 1.37], [-4.09, 1.37], [-4.09, 1.99], [-4.71, 1.99]], "band": [0.302, 0.372]}}}}, "pieces": {"cube": {"kind": "CUBE", "at": [-4.4, 1.25, 0.352], "touches": [{"other": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "kind": "SUPPORT"}]}}},
+      {"t": 18},
+      {"t": 18.1, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0.07, 0.14]}}}}, "pieces": {"cube": null}},
+      {"t": 20, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, 3.14], [-1.99, 3.14], [-1.99, 3.76], [-2.61, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, 3.14], [-1.99, 3.14], [-1.99, 3.76], [-2.61, 3.76]], "band": [0.07, 0.14]}}}, "R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, 2.24], [-1.99, 2.24], [-1.99, 2.86], [-2.61, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, 2.24], [-1.99, 2.24], [-1.99, 2.86], [-2.61, 2.86]], "band": [0.07, 0.14]}}}, "R3": {"alliance": "RED", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, -1.11], [-1.99, -1.11], [-1.99, -0.49], [-2.61, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, -1.11], [-1.99, -1.11], [-1.99, -0.49], [-2.61, -0.49]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, 3.14], [2.61, 3.14], [2.61, 3.76], [1.99, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, 3.14], [2.61, 3.14], [2.61, 3.76], [1.99, 3.76]], "band": [0.07, 0.14]}}}, "B2": {"alliance": "BLUE", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, 2.24], [2.61, 2.24], [2.61, 2.86], [1.99, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, 2.24], [2.61, 2.24], [2.61, 2.86], [1.99, 2.86]], "band": [0.07, 0.14]}}}, "B3": {"alliance": "BLUE", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, -1.11], [2.61, -1.11], [2.61, -0.49], [1.99, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, -1.11], [2.61, -1.11], [2.61, -0.49], [1.99, -0.49]], "band": [0.07, 0.14]}}}}},
+      {"t": 153},
+      {"t": 156}
+    ]
+    },
+    "expected": {
+      "totals": {
+        "RED": {
+          "match_points": 12,
+          "ranking_points": 2,
+          "result": "WIN"
+        },
+        "BLUE": {
+          "match_points": 0,
+          "ranking_points": 0,
+          "result": "LOSS"
+        }
+      },
+      "credits": [
+        {
+          "state": "DOCKED and ENGAGED",
+          "robot": "R1",
+          "alliance": "RED",
+          "period": {
+            "start": 0,
+            "end": 15
+          },
+          "count": 1,
+          "checks": [
+            18
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "state": "DOCKED",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 17.9
+        },
+        {
+          "state": "DOCKED and ENGAGED",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 17.9
+        },
+        {
+          "state": "DOCKED",
+          "holder": "R1",
+          "change": "END",
+          "at": 18.1
+        },
+        {
+          "state": "DOCKED and ENGAGED",
+          "holder": "R1",
+          "change": "END",
+          "at": 18.1
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "case": "A grounded partner prevents ENGAGED until it leaves",
+    "note": "At 18 s R2 touches the station and rests on the carpet. R1 earns 8 for DOCKED only. R2 leaves at 18.1 s. R1 is ENGAGED at 156 s and earns 10 more, below the 26-point bonus.",
+    "manual": [
+      {
+        "page": 71,
+        "lines": "2194\u20132206"
+      },
+      {
+        "page": 44,
+        "lines": "1203\u20131209"
+      },
+      {
+        "page": 45,
+        "lines": "1221\u20131227"
+      },
+      {
+        "page": 23,
+        "lines": "707\u2013731"
+      },
+      {
+        "page": 24,
+        "lines": "733\u2013733"
+      },
+      {
+        "page": 47,
+        "lines": "1274\u20131282, 1297\u20131299"
+      },
+      {
+        "page": 48,
+        "lines": "1303\u20131309"
+      }
+    ],
+    "watch": [
+      "DOCKED",
+      "DOCKED and not ENGAGED",
+      "DOCKED and ENGAGED"
+    ],
+    "match": {
+      "level": "QUALIFICATION",
+      "snapshots": [
+      {"t": 0, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0.07, 0.14]}}}, "R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0.07, 0.14]}}}, "R3": {"alliance": "RED", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, -1.11], [-6.04, -1.11], [-6.04, -0.49], [-6.66, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, -1.11], [-6.04, -1.11], [-6.04, -0.49], [-6.66, -0.49]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, 3.14], [6.66, 3.14], [6.66, 3.76], [6.04, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, 3.14], [6.66, 3.14], [6.66, 3.76], [6.04, 3.76]], "band": [0.07, 0.14]}}}, "B2": {"alliance": "BLUE", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, 2.24], [6.66, 2.24], [6.66, 2.86], [6.04, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, 2.24], [6.66, 2.24], [6.66, 2.86], [6.04, 2.86]], "band": [0.07, 0.14]}}}, "B3": {"alliance": "BLUE", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, -1.11], [6.66, -1.11], [6.66, -0.49], [6.04, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, -1.11], [6.66, -1.11], [6.66, -0.49], [6.04, -0.49]], "band": [0.07, 0.14]}}}}, "states": [{"state": "LEVEL", "holder": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "holds": true}, {"state": "LEVEL", "holder": {"name": "CHARGE STATION", "alliance": "BLUE", "copy": 1}, "holds": false}]},
+      {"t": 15},
+      {"t": 16, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-4.71, 0.39], [-4.09, 0.39], [-4.09, 1.01], [-4.71, 1.01]], "band": [0.24, 0.94]}, "BUMPERS": {"plan": [[-4.71, 0.39], [-4.09, 0.39], [-4.09, 1.01], [-4.71, 1.01]], "band": [0.31, 0.38]}}}, "R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "kind": "CONTACT", "part": "ROBOT"}, {"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-4.71, 2.49958], [-4.09, 2.49958], [-4.09, 3.11958], [-4.71, 3.11958]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-4.71, 2.49958], [-4.09, 2.49958], [-4.09, 3.11958], [-4.71, 3.11958]], "band": [0.07, 0.14]}}}}},
+      {"t": 18},
+      {"t": 18.1, "robots": {"R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0.07, 0.14]}}}}},
+      {"t": 20, "robots": {"R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, 2.24], [-1.99, 2.24], [-1.99, 2.86], [-2.61, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, 2.24], [-1.99, 2.24], [-1.99, 2.86], [-2.61, 2.86]], "band": [0.07, 0.14]}}}, "R3": {"alliance": "RED", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, -1.11], [-1.99, -1.11], [-1.99, -0.49], [-2.61, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, -1.11], [-1.99, -1.11], [-1.99, -0.49], [-2.61, -0.49]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, 3.14], [2.61, 3.14], [2.61, 3.76], [1.99, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, 3.14], [2.61, 3.14], [2.61, 3.76], [1.99, 3.76]], "band": [0.07, 0.14]}}}, "B2": {"alliance": "BLUE", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, 2.24], [2.61, 2.24], [2.61, 2.86], [1.99, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, 2.24], [2.61, 2.24], [2.61, 2.86], [1.99, 2.86]], "band": [0.07, 0.14]}}}, "B3": {"alliance": "BLUE", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, -1.11], [2.61, -1.11], [2.61, -0.49], [1.99, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, -1.11], [2.61, -1.11], [2.61, -0.49], [1.99, -0.49]], "band": [0.07, 0.14]}}}}},
+      {"t": 153},
+      {"t": 156}
+    ]
+    },
+    "expected": {
+      "totals": {
+        "RED": {
+          "match_points": 18,
+          "ranking_points": 2,
+          "result": "WIN"
+        },
+        "BLUE": {
+          "match_points": 0,
+          "ranking_points": 0,
+          "result": "LOSS"
+        }
+      },
+      "credits": [
+        {
+          "state": "DOCKED and not ENGAGED",
+          "robot": "R1",
+          "alliance": "RED",
+          "period": {
+            "start": 0,
+            "end": 15
+          },
+          "count": 1,
+          "checks": [
+            18
+          ]
+        },
+        {
+          "state": "DOCKED and ENGAGED",
+          "robot": "R1",
+          "alliance": "RED",
+          "period": {
+            "start": 18,
+            "end": 153
+          },
+          "count": 1,
+          "checks": [
+            156
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "state": "DOCKED",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 16
+        },
+        {
+          "state": "DOCKED and not ENGAGED",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 16
+        },
+        {
+          "state": "DOCKED and not ENGAGED",
+          "holder": "R1",
+          "change": "END",
+          "at": 18.1
+        },
+        {
+          "state": "DOCKED and ENGAGED",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 18.1
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "case": "Bumpers clear the tape before AUTO ends and fit inside at PARK",
+    "note": "The community's short taped edge is 3.36515 m from midfield in the committed field frame at this y. At 14.9 s Red clears it by 10 mm and Blue overlaps by 10 mm. Blue clears at 15.1 s, too late for MOBILITY. At 156 s Red's bumpers fit by 10 mm and Blue's straddle by 10 mm. Red earns 3 and 2.",
+    "manual": [
+      {
+        "page": 71,
+        "lines": "2194\u20132206"
+      },
+      {
+        "page": 21,
+        "lines": "665\u2013665",
+        "drawing": "FE-2023 sheets 3 and 5"
+      },
+      {
+        "page": 44,
+        "lines": "1203\u20131209"
+      },
+      {
+        "page": 45,
+        "lines": "1221\u20131227"
+      },
+      {
+        "page": 47,
+        "lines": "1292, 1299"
+      },
+      {
+        "page": 48,
+        "lines": "1303\u20131309"
+      }
+    ],
+    "watch": [
+      {
+        "state": "MOBILITY",
+        "through": 15
+      },
+      "PARK"
+    ],
+    "match": {
+      "level": "QUALIFICATION",
+      "snapshots": [
+      {"t": 0, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 3.14], [-6.04, 3.14], [-6.04, 3.76], [-6.66, 3.76]], "band": [0.07, 0.14]}}}, "R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, 2.24], [-6.04, 2.24], [-6.04, 2.86], [-6.66, 2.86]], "band": [0.07, 0.14]}}}, "R3": {"alliance": "RED", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-6.66, -1.11], [-6.04, -1.11], [-6.04, -0.49], [-6.66, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-6.66, -1.11], [-6.04, -1.11], [-6.04, -0.49], [-6.66, -0.49]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, 3.14], [6.66, 3.14], [6.66, 3.76], [6.04, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, 3.14], [6.66, 3.14], [6.66, 3.76], [6.04, 3.76]], "band": [0.07, 0.14]}}}, "B2": {"alliance": "BLUE", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, 2.24], [6.66, 2.24], [6.66, 2.86], [6.04, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, 2.24], [6.66, 2.24], [6.66, 2.86], [6.04, 2.86]], "band": [0.07, 0.14]}}}, "B3": {"alliance": "BLUE", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[6.04, -1.11], [6.66, -1.11], [6.66, -0.49], [6.04, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[6.04, -1.11], [6.66, -1.11], [6.66, -0.49], [6.04, -0.49]], "band": [0.07, 0.14]}}}}, "states": [{"state": "LEVEL", "holder": {"name": "CHARGE STATION", "alliance": "RED", "copy": 1}, "holds": false}, {"state": "LEVEL", "holder": {"name": "CHARGE STATION", "alliance": "BLUE", "copy": 1}, "holds": false}]},
+      {"t": 14.9, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-3.35515, 3.14], [-2.73515, 3.14], [-2.73515, 3.76], [-3.35515, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-3.35515, 3.14], [-2.73515, 3.14], [-2.73515, 3.76], [-3.35515, 3.76]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[2.75515, 3.14], [3.37515, 3.14], [3.37515, 3.76], [2.75515, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[2.75515, 3.14], [3.37515, 3.14], [3.37515, 3.76], [2.75515, 3.76]], "band": [0.07, 0.14]}}}}},
+      {"t": 15},
+      {"t": 15.1, "robots": {"B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[2.73515, 3.14], [3.35515, 3.14], [3.35515, 3.76], [2.73515, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[2.73515, 3.14], [3.35515, 3.14], [3.35515, 3.76], [2.73515, 3.76]], "band": [0.07, 0.14]}}}}},
+      {"t": 18},
+      {"t": 20, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, 3.14], [-1.99, 3.14], [-1.99, 3.76], [-2.61, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, 3.14], [-1.99, 3.14], [-1.99, 3.76], [-2.61, 3.76]], "band": [0.07, 0.14]}}}, "R2": {"alliance": "RED", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, 2.24], [-1.99, 2.24], [-1.99, 2.86], [-2.61, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, 2.24], [-1.99, 2.24], [-1.99, 2.86], [-2.61, 2.86]], "band": [0.07, 0.14]}}}, "R3": {"alliance": "RED", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-2.61, -1.11], [-1.99, -1.11], [-1.99, -0.49], [-2.61, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-2.61, -1.11], [-1.99, -1.11], [-1.99, -0.49], [-2.61, -0.49]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, 3.14], [2.61, 3.14], [2.61, 3.76], [1.99, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, 3.14], [2.61, 3.14], [2.61, 3.76], [1.99, 3.76]], "band": [0.07, 0.14]}}}, "B2": {"alliance": "BLUE", "slot": 2, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, 2.24], [2.61, 2.24], [2.61, 2.86], [1.99, 2.86]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, 2.24], [2.61, 2.24], [2.61, 2.86], [1.99, 2.86]], "band": [0.07, 0.14]}}}, "B3": {"alliance": "BLUE", "slot": 3, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[1.99, -1.11], [2.61, -1.11], [2.61, -0.49], [1.99, -0.49]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[1.99, -1.11], [2.61, -1.11], [2.61, -0.49], [1.99, -0.49]], "band": [0.07, 0.14]}}}}},
+      {"t": 153},
+      {"t": 155.9, "robots": {"R1": {"alliance": "RED", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[-3.99515, 3.14], [-3.37515, 3.14], [-3.37515, 3.76], [-3.99515, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[-3.99515, 3.14], [-3.37515, 3.14], [-3.37515, 3.76], [-3.99515, 3.76]], "band": [0.07, 0.14]}}}, "B1": {"alliance": "BLUE", "slot": 1, "touches": [{"other": {"name": {"rule": "H309", "belongs": "SHARED", "support": {"copies": {"q": "Count", "num": 1, "den": 1}, "roles": [], "part_of": [{"term": "FIELD", "roles": []}], "term": {"not_stated": "the manual prints no name for it"}}}, "alliance": "NONE", "copy": 1}, "kind": "SUPPORT", "part": "ROBOT"}], "parts": {"ROBOT": {"plan": [[3.35515, 3.14], [3.97515, 3.14], [3.97515, 3.76], [3.35515, 3.76]], "band": [0, 0.7]}, "BUMPERS": {"plan": [[3.35515, 3.14], [3.97515, 3.14], [3.97515, 3.76], [3.35515, 3.76]], "band": [0.07, 0.14]}}}}},
+      {"t": 156}
+    ]
+    },
+    "expected": {
+      "totals": {
+        "RED": {
+          "match_points": 5,
+          "ranking_points": 2,
+          "result": "WIN"
+        },
+        "BLUE": {
+          "match_points": 0,
+          "ranking_points": 0,
+          "result": "LOSS"
+        }
+      },
+      "credits": [
+        {
+          "state": "MOBILITY",
+          "robot": "R1",
+          "alliance": "RED",
+          "period": {
+            "start": 0,
+            "end": 15
+          },
+          "count": 1
+        },
+        {
+          "state": "PARK",
+          "robot": "R1",
+          "alliance": "RED",
+          "period": {
+            "start": 18,
+            "end": 153
+          },
+          "count": 1,
+          "checks": [
+            156
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "state": "PARK",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 0
+        },
+        {
+          "state": "PARK",
+          "holder": "R2",
+          "change": "BEGIN",
+          "at": 0
+        },
+        {
+          "state": "PARK",
+          "holder": "R3",
+          "change": "BEGIN",
+          "at": 0
+        },
+        {
+          "state": "PARK",
+          "holder": "B1",
+          "change": "BEGIN",
+          "at": 0
+        },
+        {
+          "state": "PARK",
+          "holder": "B2",
+          "change": "BEGIN",
+          "at": 0
+        },
+        {
+          "state": "PARK",
+          "holder": "B3",
+          "change": "BEGIN",
+          "at": 0
+        },
+        {
+          "state": "MOBILITY",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 14.9
+        },
+        {
+          "state": "PARK",
+          "holder": "R1",
+          "change": "END",
+          "at": 14.9
+        },
+        {
+          "state": "PARK",
+          "holder": "B1",
+          "change": "END",
+          "at": 14.9
+        },
+        {
+          "state": "PARK",
+          "holder": "B2",
+          "change": "END",
+          "at": 20
+        },
+        {
+          "state": "PARK",
+          "holder": "B3",
+          "change": "END",
+          "at": 20
+        },
+        {
+          "state": "PARK",
+          "holder": "R2",
+          "change": "END",
+          "at": 20
+        },
+        {
+          "state": "PARK",
+          "holder": "R3",
+          "change": "END",
+          "at": 20
+        },
+        {
+          "state": "PARK",
+          "holder": "R1",
+          "change": "BEGIN",
+          "at": 155.9
+        }
+      ],
+      "violations": []
+    }
+  }
+  ]
+}

@@ -178,6 +178,7 @@
  "Credit.achievement": "str [no unit] Id of the Achievement.",
  "Credit.alliance": "Alliance [no unit] The alliance credited.",
  "Credit.asserted": "bool [no unit] True when deciding them read an asserted fact (a touch, a support, a field event, a setting); False when they rest on computed facts only.",
+ "Credit.checks": "tuple[int | str, ...] [no unit] Fixed assessment times that gave these credits, in seconds. A whole second is an integer and a fraction is 'n/d'. Omitted when none.",
  "Credit.count": "int [no unit] How many occurrences, in items.",
  "Credit.officials_call": "bool [no unit] True when they rest on an officials' call the engine asserted for the officials (`explain StateFact`): 'asserted, officials' call'. False otherwise, a field system's assertion included.",
  "Credit.period": "str [no unit] Id of the Period it is credited to (its Award's credit event decides).",

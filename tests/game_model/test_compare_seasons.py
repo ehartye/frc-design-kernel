@@ -8,15 +8,19 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from game_model import Blank, InState, Observed, PartRole, Support, Thing, ThingKind, Touches
+from game_model import Blank, InState, Instant, Observed, PartRole, Support, Thing, ThingKind, Touches
 from game_model.answers import answers
+from game_model.season import Season
 from game_model.serial import season_from_json, season_to_json
 from game_model.vocab import Judge, Nature, Tested
+from game_model.vocab_select import CreditEvent
 
+from . import referee_yard as yard
 from .helpers import example, plus, swap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -360,6 +364,135 @@ class AnswersCompared(Fixture):
         self.assertEqual(cs.compare(same, self.anchor(claims={"designs": []}, logs={"logs": []})), [])
         off = swap(b, height, most=type(b.get(height).most)(121, "cm"))
         self.assertTrue(cs.compare(off, self.anchor(claims={"designs": []}, logs={"logs": []})))
+
+
+class RefereedAgreement(Fixture):
+    def test_scoring_support_word_changes_only_the_refereed_case(self):
+        """Catches the comparison missing a support requirement in a state paid at a fixed check."""
+        ledge = replace(yard.LEDGE, term="ledge")
+        support = replace(yard.ON_LEDGE.test.conditions[0], things=(yard.own(ledge),))
+        resting = replace(yard.ON_LEDGE, term="on ledge", test=replace(yard.ON_LEDGE.test, conditions=(support,)))
+        award = yard._checked("award.on-ledge", resting, 5)
+        season = Season([yard.DOC, yard.SRC, yard.GAME, yard.OPENING, yard.MAIN, yard.FIELD, yard.ROBOT, ledge, resting,
+                         award, yard.MINOR, yard.TALL])
+        wrong = swap(season, resting.id, test=replace(resting.test,
+                                                    conditions=(replace(support, support=Support.CONTACT),)))
+        folder = Path(self.tmp.name)
+        (folder / "agreement").mkdir()
+        claims = {"designs": [{"design": "below the height limit",
+                               "claims": [{"subject": "ROBOT", "measure": "HEIGHT", "value": ["0.8", "m"]}],
+                               "expected": [{"need": "height in play", "verdicts": [
+                                   {"status": "PASS", "margin": ["0.2", "m"]}]}]}]}
+        log = {"case": "a reached ledge state", "log": {"level": "PLAYOFF", "alliances": [side("RED", []),
+               side("BLUE", [{"achievement": "on ledge", "period": {"start": 10, "end": 60}, "robot": 1}])]},
+               "expected": {"RED": {"match_points": 0, "result": "LOSS"},
+                            "BLUE": {"match_points": 5, "result": "WIN"}}}
+        (folder / "agreement" / "claims.json").write_text(json.dumps(claims), encoding="utf-8")
+        (folder / "agreement" / "logs.json").write_text(json.dumps({"logs": [log]}), encoding="utf-8")
+        stream = {"case": "touches without resting", "manual": BOOK, "watch": ["on ledge"],
+                  "match": {"level": "PLAYOFF", "snapshots": [
+                      yard.full(0), {"t": 11, "robots": {"B1": yard.robot("B1", touches=[
+                          {"other": {"name": "ledge", "alliance": "BLUE", "copy": 1}, "kind": "CONTACT"}])}},
+                      {"t": 60}]},
+                  "expected": {"credits": [], "changes": [], "violations": [], "totals": {
+                      side: {"match_points": 0, "ranking_points": 0, "result": "TIE"} for side in ("RED", "BLUE")}}}
+        (folder / "agreement" / "streams.json").write_text(json.dumps({"streams": [stream]}), encoding="utf-8")
+        self.assertEqual(cs.compare(season, folder, other_author(season)), [])
+        differences = cs.compare(wrong, folder)
+        self.assertEqual([(d["outcome"], d["case"]) for d in differences], [("referee", "touches without resting")])
+        self.assertEqual(differences[0]["got"]["totals"]["BLUE"]["match_points"], 5)
+        self.assertEqual(differences[0]["got"]["changes"], [
+            {"state": "on ledge", "holder": "B1", "change": "BEGIN", "at": 11}])
+        self.assertEqual(cs.compare(wrong, folder, other_author(wrong)), differences)
+        against = cs.compare(season, folder, wrong)
+        self.assertEqual([(d["compared"], d["outcome"]) for d in against], [("against", "referee")])
+        changed_check = swap(wrong, award.id, assessed=replace(award.assessed, at=Instant(59)))
+        shifted = [d for d in cs.compare(wrong, folder, changed_check) if d["compared"] == "against"]
+        self.assertEqual([d["where"] for d in shifted], ["credits"])
+        self.assertEqual(shifted[0]["expected"]["credits"][0]["checks"], [60])
+        self.assertEqual(shifted[0]["got"]["credits"][0]["checks"], [59])
+        reached = swap(wrong, award.id, credit_event=CreditEvent.REACHED)
+        shared_check = swap(reached, award.id, assessed=replace(award.assessed, at=Instant(59)))
+        reached_diff = [d for d in cs.compare(reached, folder, shared_check) if d["compared"] == "against"]
+        self.assertEqual([d["where"] for d in reached_diff], ["credits"])
+        self.assertEqual(reached_diff[0]["got"]["credits"][0]["checks"], [59])
+        early = replace(wrong.get(award.id), id="award.before-contact", assessed=replace(award.assessed, at=Instant(10)))
+        both = cs.stream_outcomes(cs.Names(plus(wrong, early)), [stream], cs.number)[stream["case"]][0]
+        self.assertEqual(both["credits"][0]["checks"], [60])
+        moment = swap(wrong, award.id, assessed=replace(award.assessed, any_moment=True))
+        any_time = cs.stream_outcomes(cs.Names(moment), [stream], cs.number)[stream["case"]][0]
+        self.assertNotIn("checks", any_time["credits"][0])
+
+        missing_ledge = swap(season, ledge.id, term="different term")
+        missing = cs.compare(missing_ledge, folder)
+        self.assertEqual([(d["outcome"], d["got"]) for d in missing], [("names", "no row")])
+        self.assertIn("B1 touch ledge", missing[0]["where"])
+
+        named_like_a_role = swap(season, resting.id, term="BUMPERS")
+        self.assertEqual(cs.Names(named_like_a_role).row("BUMPERS", (cs.Achievement,), stream["case"], "watch"), resting.id)
+        stream["watch"] = ["BUMPERS"]
+        log["log"]["alliances"][1]["happened"][0]["achievement"] = "BUMPERS"
+        (folder / "agreement" / "logs.json").write_text(json.dumps({"logs": [log]}), encoding="utf-8")
+        (folder / "agreement" / "streams.json").write_text(json.dumps({"streams": [stream]}), encoding="utf-8")
+        self.assertEqual(cs.compare(named_like_a_role, folder), [])
+
+    def test_incomplete_score_keeps_reported_state_changes(self):
+        """Catches two incomplete readings silently agreeing despite a changed referee decision."""
+        from agreement_streams import _decisions, stream_diffs
+
+        season = yard.season()
+        names = cs.Names(season)
+        watched = {yard.ON_LEDGE.id: ("on ledge", 60)}
+        reading = {"score": {"complete": False, "incomplete": ["an award needs a ruling"]}, "credits": [],
+                   "timeline": [], "events": [], "violations": []}
+        before = _decisions(names, season, reading, watched, cs.number)
+        reading["timeline"].append({"state": yard.ON_LEDGE.id, "holder": "B1", "change": "BEGIN", "at": 10})
+        after = _decisions(names, season, reading, watched, cs.number)
+        self.assertEqual(after["error"], before["error"])
+        self.assertEqual(stream_diffs("ruling pending", [before], [after], cs.number, cs.canon_text)[0]["where"], "changes")
+
+    def test_exact_times_and_unnumbered_violation_sources_survive_projection(self):
+        """Catches decimal clock readings disagreeing with equal fractions or a separately built reading's rule."""
+        from agreement_streams import _violation, stream_diffs
+        from game_model.vocab_docs import SourceKind
+
+        left = {"credits": [{"checks": [17.95], "period": {"start": 0, "end": 17.95}}]}
+        right = {"credits": [{"checks": ["359/20"], "period": {"start": 0, "end": "359/20"}}]}
+        self.assertEqual(stream_diffs("same time", left, [right], cs.number, cs.canon_text), [])
+        self.assertTrue(stream_diffs("different time", left, [{"credits": [{"checks": [18]}]}],
+                                     cs.number, cs.canon_text))
+
+        src = replace(yard.SRC, id="src.height-section", kind=SourceKind.SECTION, key="5.4")
+        season = swap(plus(yard.season(), src), yard.TALL.id, sources=(src,))
+        reading = season_from_json(season_to_json(season))
+        rule = _violation(reading, {"rule": yard.TALL.id, "robot": "B1", "alliance": "BLUE",
+                                    "begin": 11, "end": 12, "period": yard.MAIN.id}, cs.number)["rule"]
+        self.assertEqual(rule, {"type": "Limit", "sources": [{"kind": "SECTION", "key": "5.4"}]})
+
+    def test_bad_stream_input_and_missing_install_exit_with_diagnostics(self):
+        """Catches malformed anchor files passing vacuously or crashing the command."""
+        folder = Path(self.tmp.name)
+        (folder / "agreement").mkdir()
+        path = folder / "agreement" / "streams.json"
+        match = {"snapshots": [{"t": 0, "robots": []}]}
+        expected = {"totals": {}, "credits": [], "violations": [], "changes": []}
+        for data in ({"streamz": [1]}, [1], {"streams": [{"case": "bad robots", "watch": ["on ledge"],
+                                                       "match": match, "expected": expected}]}):
+            with self.subTest(data=data), contextlib.redirect_stderr(io.StringIO()) as stderr:
+                path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertEqual(cs.main(["example", "--anchor", str(folder)]), 2)
+                self.assertIn("streams.json", stderr.getvalue())
+        with patch.object(cs, "installed_names", side_effect=cs.NotInstalled("season package absent")), \
+                contextlib.redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual(cs.main(["example", "--anchor", str(folder), "--against", "unknown"]), 2)
+            self.assertIn("season package absent", stderr.getvalue())
+        match["snapshots"] = [yard.full(0, robots={"B1": yard.robot("B1", touches=[{
+            "other": {"name": "ledge", "alliance": 1, "copy": 1}, "kind": "CONTACT"}])})]
+        path.write_text(json.dumps({"streams": [{"case": "bad alliance", "watch": ["on ledge"],
+                                                 "match": match, "expected": expected}]}), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual(cs.main(["example", "--anchor", str(folder)]), 2)
+            self.assertIn("needs a field copy with alliance", stderr.getvalue())
 
 
 class SeasonAnchors(Fixture):

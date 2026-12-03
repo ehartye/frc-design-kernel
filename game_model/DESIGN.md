@@ -450,6 +450,7 @@ assert a state with no typed condition.
 - **Outputs** (`Match.end`, one entry per reading of an open dispute, each worked in step): the match log, its
   `score` document, the credits (asserted or not), the state timeline, the violations with their costs, the tests not
   decided, and every field event with what it was credited as (an event paid nothing says so).
+  A credit from a fixed assessment names the time that gave it in `checks`, separate from its credited period.
 - **Runtimes**: `Referee(season, geometry)` holds the season, its geometry (by default the season's own) and the
   readings of its open disputes, built at the first match and kept; `begin(level, events)` gives a Match; `step(snapshot)`
   returns that tick's state changes and violations, which the engine applies from its next tick; `end()` the result;
