@@ -1,0 +1,51 @@
+{
+ "about": "Expected totals of a new match, worked by hand from the converted manual (seasons/2023/manual/manual.md, page and lines cited) before its snapshot stream was written or run. The stream match.jsonl, written later from the plan below, must make the referee write a log that `score` pays at these totals. Each line of `worked` is one award as the manual's Table 6-2 pays it.",
+ "stream": "match.jsonl",
+ "level": "QUALIFICATION",
+ "events": [],
+ "plan": {
+  "nodes": "Each alliance's GRIDS hold 3 ROWS of 9 NODES, numbered 1 to 9 from one guardrail: the bottom ROW 9 HYBRID NODES, the middle and top ROWS each 6 CONE NODES and 3 CUBE NODES (NODES 2, 5 and 8). NODES 4 to 6 are the CO-OP GRID.",
+  "RED": [
+   "AUTO: R1 and R2 leave their COMMUNITY completely (MOBILITY). R1 scores a CONE on top NODE 1, R2 a CUBE on top NODE 2, R3 a CUBE on bottom NODE 5. R3 then DOCKS on the CHARGE STATION, which is LEVEL at the AUTO assessment (ENGAGED), and is the only ROBOT on it.",
+   "TELEOP: the other 24 NODES are filled: top NODES 3 to 9 (CONES on CONE NODES, CUBES on CUBE NODES), middle NODES 1 to 9, bottom NODES 1 to 4 and 6 to 9. The set of GRIDS is then complete. After that, a second CONE goes on top NODE 1 and a second piece in bottom NODE 1: 2 SUPERCHARGED NODES.",
+   "ENDGAME, at the assessment 3 s after TELEOP: R1 and R2 are DOCKED on the CHARGE STATION, which is LEVEL, and no other ROBOT touches it (both ENGAGED). R3 is completely inside its COMMUNITY, on the carpet (PARK)."
+  ],
+  "BLUE": [
+   "AUTO: B1 leaves its COMMUNITY completely (MOBILITY); B2 and B3 do not. B1 scores a CONE on middle NODE 4, B2 a CUBE on bottom NODE 1. B3 DOCKS on the CHARGE STATION, which is not LEVEL at the AUTO assessment (DOCKED, not ENGAGED).",
+   "TELEOP: bottom NODES 2 to 9 and middle NODES 1, 2, 3, 5 and 6 are filled. Blue's GRIDS then hold the whole bottom ROW and middle NODES 1 to 6: 5 LINKS. The CO-OP GRID holds 6 pieces.",
+   "ENDGAME, at the assessment: B2 and B3 are DOCKED on the CHARGE STATION, which is not LEVEL (DOCKED, not ENGAGED). B1 is completely inside its COMMUNITY, on the carpet (PARK)."
+  ]
+ },
+ "worked": {
+  "RED": [
+   {"what": "MOBILITY: R1, R2", "points": 6, "sum": "2 x 3", "manual": [{"page": 47, "lines": "1292"}]},
+   {"what": "GAME PIECES in AUTO: top NODES 1 and 2, bottom NODE 5", "points": 15, "sum": "2 x 6 + 1 x 3", "manual": [{"page": 47, "lines": "1293-1295"}, {"page": 45, "lines": "1243-1245"}]},
+   {"what": "DOCKED and ENGAGED in AUTO: R3 (1 ROBOT max in AUTO)", "points": 12, "sum": "1 x 12", "manual": [{"page": 47, "lines": "1276-1282, 1298"}, {"page": 45, "lines": "1221"}]},
+   {"what": "GAME PIECES in TELEOP: top NODES 3-9, middle NODES 1-9, bottom NODES 1-4 and 6-9", "points": 78, "sum": "7 x 5 + 9 x 3 + 8 x 2", "manual": [{"page": 47, "lines": "1293-1295"}]},
+   {"what": "LINKS: 3 in each of the 3 ROWS of the complete set of GRIDS", "points": 45, "sum": "9 x 5", "manual": [{"page": 45, "lines": "1248"}, {"page": 47, "lines": "1296"}]},
+   {"what": "SUPERCHARGED NODES: top NODE 1 and bottom NODE 1, each with a second piece after the set of GRIDS was complete; the extra pieces earn no ROW points and form no LINK", "points": 6, "sum": "2 x 3", "manual": [{"page": 46, "lines": "1260-1262"}, {"page": 47, "lines": "1300"}]},
+   {"what": "DOCKED and ENGAGED in TELEOP: R1, R2", "points": 20, "sum": "2 x 10", "manual": [{"page": 47, "lines": "1276-1282, 1298"}, {"page": 45, "lines": "1225"}]},
+   {"what": "PARK: R3", "points": 2, "sum": "1 x 2", "manual": [{"page": 47, "lines": "1299"}]},
+   {"what": "SUSTAINABILITY BONUS: 9 LINKS, at least 5 (COOPERTITION BONUS met: both CO-OP GRIDS hold at least 3 pieces)", "ranking_points": 1, "manual": [{"page": 47, "lines": "1301"}, {"page": 48, "lines": "1303"}]},
+   {"what": "ACTIVATION BONUS: CHARGE STATION points 12 + 20 = 32, at least 26", "ranking_points": 1, "manual": [{"page": 48, "lines": "1304"}]},
+   {"what": "Win: 184 against 88", "ranking_points": 2, "manual": [{"page": 48, "lines": "1306"}]},
+   {"what": "Ranking Points: 4, within the cap of 4 per Qualification MATCH", "manual": [{"page": 48, "lines": "1309"}]}
+  ],
+  "BLUE": [
+   {"what": "MOBILITY: B1", "points": 3, "sum": "1 x 3", "manual": [{"page": 47, "lines": "1292"}]},
+   {"what": "GAME PIECES in AUTO: middle NODE 4, bottom NODE 1", "points": 7, "sum": "1 x 4 + 1 x 3", "manual": [{"page": 47, "lines": "1293-1294"}]},
+   {"what": "DOCKED and not ENGAGED in AUTO: B3 (the CHARGE STATION is not LEVEL)", "points": 8, "sum": "1 x 8", "manual": [{"page": 47, "lines": "1276-1282, 1297"}]},
+   {"what": "GAME PIECES in TELEOP: bottom NODES 2-9, middle NODES 1-3, 5, 6", "points": 31, "sum": "8 x 2 + 5 x 3", "manual": [{"page": 47, "lines": "1293-1294"}]},
+   {"what": "LINKS: 3 in the bottom ROW, 2 in middle NODES 1-6", "points": 25, "sum": "5 x 5", "manual": [{"page": 45, "lines": "1248"}, {"page": 47, "lines": "1296"}]},
+   {"what": "DOCKED and not ENGAGED in TELEOP: B2, B3", "points": 12, "sum": "2 x 6", "manual": [{"page": 47, "lines": "1297"}]},
+   {"what": "PARK: B1", "points": 2, "sum": "1 x 2", "manual": [{"page": 47, "lines": "1299"}]},
+   {"what": "SUSTAINABILITY BONUS: 5 LINKS, at least 5 only because the COOPERTITION BONUS is met (6 without it)", "ranking_points": 1, "manual": [{"page": 47, "lines": "1301"}, {"page": 48, "lines": "1303"}]},
+   {"what": "ACTIVATION BONUS not met: CHARGE STATION points 8 + 12 = 20, under 26", "ranking_points": 0, "manual": [{"page": 48, "lines": "1304"}]},
+   {"what": "Loss: 88 against 184", "ranking_points": 0, "manual": [{"page": 48, "lines": "1306"}]}
+  ]
+ },
+ "match_points": {"RED": 184, "BLUE": 88},
+ "ranking_points": {"RED": 4, "BLUE": 1},
+ "result": {"RED": "WIN", "BLUE": "LOSS"},
+ "not_exercised": ["Tie (this match is won)"]
+}

@@ -40,9 +40,10 @@ Thing.roles (PartRole) ; term on Thing, Zone, Piece, Achievement, Award, Penalty
 
 Calculator inputs (`MatchLog`, `Happened`, `PenaltyGiven`, `Claim`, `Timeline`, `Step`) are typed and
 self-describing too, but are not season rows; so is the model's own list of what
-the answers need (`Need`), and so are the types of a season's field geometry (`FieldGeometry` and its parts, below).
-Counts: 25 row types, 26 value types, 25 quantity kinds, 47 word lists (218 words), 7 input types; 311 fields on rows
-and values; 25 checks; 13 field-geometry types (70 fields).
+the answers need (`Need`), so are the types of a season's field geometry (`FieldGeometry` and its parts, below), and so
+are the referee's snapshot and outputs (`Snapshot` and its parts, below).
+Counts: 25 row types, 26 value types, 25 quantity kinds, 49 word lists (224 words), 7 input types; 311 fields on rows
+and values; 25 checks; 13 field-geometry types (70 fields); 12 referee types (65 fields).
 
 ## Each row type, and what needs it (journeys; kinds of rule found in both manuals)
 
@@ -349,6 +350,112 @@ two.
   `geometry` refuses it. The expected answers (`answers.json`) are written from the manual and hold no geometry, so their
   comparison leaves `field.geometry` out.
 
+## The referee
+
+A match engine reports what physically happened; `game_model`'s referee (referee.py) decides the rules from it, as the
+match runs, and writes the match log `score` pays. The engine names no rule or award, and an achievement only to
+assert a state with no typed condition.
+
+- **Snapshots** (`explain Snapshot`, referee_types.py): one per tick, a JSON object. Things are named by the season's
+  ids, alliance and copy in the geometry's words (`thing.goal-mouth blue 1`), robots and pieces by the engine's ids.
+  Each field is in one tier: COMPUTED (time; a robot's alliance and slot; per part role a plan footprint and a height
+  band; a piece's kind, centre and holder) or ASSERTED (touches, each CONTACT or SUPPORT, with the touching parts and
+  where; the body bearing a piece; field events at a geometry key; settings of moving field things; and states with
+  no typed condition that the field system or the officials decide, by id, holder, time and a count of how many
+  times it holds (`explain StateFact`: the field's declared leader; an officials' call, the engine standing in for
+  the officials until a model of their calls exists; refused: a state inspectors judge, one with a typed condition, an assertion after
+  its snapshot, a one-alliance state held by both, a state decided at a moment asserted again otherwise). A state
+  asserted for some holder is not held by the holders it is not asserted for). The first
+  snapshot gives every robot and piece; a later one may give only the bodies whose values changed (sparse), and the
+  rest is held; a piece given as null leaves the field. A robot touches only what it lists, the carpet included.
+  An unknown key, a misspelt field, a key naming no Thing or Zone, an event piece not on the field: refused, naming
+  the place (`RefereeInputError`). A field event must name an actual copy and belong to the appropriate alliance.
+  Its time must be after the previous snapshot and at or before the current snapshot.
+- **When to send a snapshot** (Decision 8 of the referee spec: report by events). An engine steps at its own rate
+  but sends a snapshot only at a moment something the rules can see changes:
+  - a field event (a piece through an opening, a scoring), at its moment;
+  - a robot part's footprint crossing the edge of a zone some test reads for that part role (an InZone of a robot,
+    alliance or element state, an event's condition, a Limit's or Requirement's condition or demand), or a piece's
+    centre crossing a zone a piece state tests or a touch names;
+  - a touch or support starting or ending, a piece's holder or bearer changing, a piece leaving the field, an
+    asserted state (a field-system state or an officials' call) changing;
+  - a part's height band crossing a height a Limit names (HEIGHT, TOP_ABOVE, BOTTOM_ABOVE) or the band of a zone a
+    test reads;
+  - a fixed moment: a period's start or end, an Award's check (CheckedAt.at) or count-until moment
+    (CountedUntil.until), a state's `decided_at`; and the first and last moment of the match.
+
+  A snapshot gives only the bodies whose rule-visible facts changed (with their facts then); every other body is held
+  as last given, its footprint perhaps stale but in the same zones. In a season with a Pause whose mover is a robot,
+  a robot's movement is rule-visible, so it is given whenever it moves. Everything else is held (sparse snapshots),
+  so the result is what a dense stream gives: the same log, score, credits and field events. Only timing that is the stream's own differs: a MATCH_START violation ends at the next
+  snapshot, a DURATION or OCCURRENCES Limit on a state is found at the next snapshot after it is broken, and the tests
+  not decided count snapshots, not seconds. A dense fixed-rate stream is equally valid, only slower; it stays a
+  cross-check. `tests/game_model/referee_events.py` applies this rule to an engine's ticks. Within one match the
+  referee keeps piece-state counts (per robot, alliance and copy, with position, contact or support binding the piece
+  to a copy as required by the condition) and each state's and rule's answers for a holder
+  while no body they read is given or touched again (referee_running); `Referee(..., running=False)` works all of it
+  out at every snapshot, and `test_referee_running` holds the two to the same bytes.
+- **What it decides, tick by tick** (referee_states.py, referee_facts.py): every observed STATE of every robot,
+  alliance and field element, in the order the states read each other, by the semantics `timeline` follows (its
+  `_step`, `_expired` and `_end`: begun_by, Pause with its mover, ended_by, TIME_BETWEEN), plus a DURATION Dimension of
+  the state ending it after its unpaused length, an OCCURRENCES Dimension (reference the state) ending it at the
+  count-th event, GRACE after an end (after the end its reference names), `when`, `ever_in` and `decided_at`.
+  Conditions: InZone from the footprint (a piece is its centre point) and the zone's geometry pieces, by area (an
+  overlap under 1e-9 m2 is none; heights only when the zone has a stated top or a raised piece); Touches from the
+  asserted touches, `via` as a chain, `excludes`, `within` from where the touch is, SOME from a SUPPORT touch and ALL
+  from every SUPPORT touch; InState from the states held (grace only in an Observed's own conditions); Measured COUNT
+  of robots, pieces or field-element copies in a state per robot or alliance, of pieces a robot holds, per copy of a
+  Thing (referee_counts.py: each copy of the Thing, a group by its members' copies, counted on its own; the items on
+  it are the element copies part of it, the robots and pieces touching or resting on it, a robot also through
+  partners; each item counted once; WHOLE holds per copy in bounds, SETS per set, RUNS per run of adjacent copies,
+  numbered by copy along the copy that is directly their whole), of the `within` zone copies a piece's contact is
+  made in, and DURATION of a state's current occurrence (0 s out of one); AnyOf. A state naming others in it (ThisState) is the largest set of robots each meeting it with the
+  others. A robot moved when its ROBOT footprint changed (a Pause's mover). A GROUPING of field things or zones is
+  matched through its members (and theirs), each through what is part of it. A part's footprint and touching part
+  are its role's: its own, else the first whole it is part of that lists one (the robot's kind lists none, and a
+  whole less some parts has none). A state with no typed condition holds as last asserted, marked asserted, in the
+  season's time: from its `decided_at` however early it was asserted (the season's moment, not the engine's, says
+  when the field decides), and only in its `when`. A credit resting on an officials' call is marked so
+  (`officials_call`), apart from the field system's. A state counted per copy credits one log line per copy (its
+  copy for a ceiling in each copy, its count for SETS or an Award per item, its copies for RUNS); an asserted count
+  credits that many occurrences.
+- **Scorings** (referee_credit.py): a field event is an EVENT achievement when its key is, or is part of, a place
+  the achievement involves, its piece is of a kind (or in a piece state) it involves, the copies fit one alliance
+  (both fitting: the event's robot decides), its `when` holds and its conditions hold at that moment (graces counted
+  from the event's own time). It is credited to the narrowest credit period of its Awards holding its moment; else
+  to one that ended within its Award's grace (CountedUntil.until less its last period's end, after each period); else
+  not at all (no Award pays it then: the event is listed as credited nothing). An achievement no Award pays at this
+  level goes to the phase holding the moment. A state is credited at its Award's
+  check (CheckedAt.at, from the states as they were before the first snapshot after it, or at the end of the stream),
+  if reached by `reached_by`, to its credit period (REACHED: the one it began in), or at any moment (any_moment). The
+  log also lists each occurrence of a state a credited achievement needs (InState True) and of a state a threshold
+  counts, under the period it began in.
+- **Violations** (referee_rules.py): each Limit and Requirement officials or the field system judge, in a period or
+  match stage (MATCH_START: the first snapshot), with its events and conditions, robot by robot. A Limit's value is a
+  part's HEIGHT, TOP_ABOVE or BOTTOM_ABOVE the carpet from its band, a COUNT of pieces held or in a piece state, or a
+  robot state's OCCURRENCES in its `when` or DURATION; a Requirement's typed demands (places, contacts, states) hold
+  (MUST_NOT) or fail (MUST). A violation runs from the tick it breaks to the tick it is met or no longer applies; its
+  cost is `cost` at its moment, with its length and items and no trigger officials judge, and its Sanctions to the
+  violating robot or alliance go into the log. Deem, Cancel and Waive stay in the cost's lines, not applied.
+- **Not decided, and listed** (`explain Undecided`): a test whose facts the snapshots lack (a footprint, a height
+  band, which part touched, where a touch is, a geometry item, a setting), a state between two robots
+  (OTHER_ROBOT), a person's or part's state, a piece state with a history, a count in groups with no Thing in `per`,
+  a copy whose place along its whole is not numbered (a run), a copy of a Thing of several copies whose part it is
+  not told,
+  a measure not above, a rule a person breaks, and a state with no typed condition, never asserted, when something
+  reads or pays it.
+  Each names the test, the holder, the fact (`timeline`'s names) and the missing fact, with its first and last moment.
+  **Not decided, not listed:** Requirements officials judge (no demand, a Causes, an allow-list) and rules robot
+  inspectors judge (`robot`'s, from claims).
+- **Outputs** (`Match.end`, one entry per reading of an open dispute, each worked in step): the match log, its
+  `score` document, the credits (asserted or not), the state timeline, the violations with their costs, the tests not
+  decided, and every field event with what it was credited as (an event paid nothing says so).
+- **Runtimes**: `Referee(season, geometry)` holds the season, its geometry (by default the season's own) and the
+  readings of its open disputes, built at the first match and kept; `begin(level, events)` gives a Match; `step(snapshot)`
+  returns that tick's state changes and violations, which the engine applies from its next tick; `end()` the result;
+  `run(snapshots)` the one-call form; `run_matches` many. `referee SEASON MATCHES.jsonl [--json] [--field DIR]`: one
+  match per line, `{"level", "events", "snapshots"}`, in one process; status 3 when any is an error line.
+
 ## Tools
 
 Write: `example`, `snapshot`, `quotes` and `table` (one reader of `manual/manual.md`: pages from its markers, markup removed,
@@ -357,7 +464,7 @@ table rows with their page, `<br>` entries and merged cells filled; the statemen
 `meanings`; the method is a skill beside the package (`skills/`: statement ledger, its check, a kit),
 never the format's authority. Read: `guide`, `patterns` (322), `types`, `explain`, `list`, `find`, `show`, `trace`, `applies`, `answers`,
 `seasons`, `geometry`.
-Calculate: `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
+Calculate: `referee` (decides matches from snapshots), `score`, `robot` (PASS/FAIL with margin, CANNOT_TELL, DOES_NOT_APPLY, NEEDS_JUDGMENT, INCOMPLETE; copy
 by copy; by event), `cost`, `timeline` (one timed state through a worked case: the caller says which facts hold
 and who moved; the rows count).
 
@@ -423,5 +530,12 @@ and who moved; the rows count).
   or a landmark, is the middle of its box over every setting. The orientation check trusts that each landmark's item
   is keyed by what the CAD names it, not by where it stands (a map that picks copies by place would follow a half
   turn).
+- **The referee reads what is typed, and the engine's claims as given**: a support is asserted, never worked out; a
+  state with no typed condition (a driver's button, a judged state) waits for its judge, or, when the field system
+  or officials decide it, for the engine's assertion (nothing checks that it is asserted as they would); a part
+  with no role of its own takes its whole's footprint, a superset of its own; a robot listing no touch
+  touches nothing, not even the carpet; a zone's pieces are taken not to overlap; a contact state counted per copy
+  touched is counted once per robot; a field event credits every event achievement it fits, so two awards of one
+  scoring written as two achievements are both paid, as the rows say.
 - **A ceiling in each copy is read per achievement**: once one award of an achievement is under such a ceiling,
   every log line of that achievement names its copy, even in a period that award does not pay.

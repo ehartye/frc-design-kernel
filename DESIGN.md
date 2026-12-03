@@ -1918,3 +1918,20 @@ that distinguishes one side of the field. Where the drawing or CAD differs from 
 the geometry record gives both values and the rule data retains the manual value. A numbered target uses the
 same row and copy for its location and scoring. `python -m game_model answers --season YEAR --json` includes
 the installed geometry by name.
+
+### 17.3 Refereeing a match
+
+A match engine reports robot and piece poses, contact and support, and field events against the season's
+geometry. It sends a first full snapshot, then can send sparse snapshots when a fact changes or the rules
+check a fixed time. Facts for omitted bodies carry forward. A `null` piece removes it from the field.
+State assertions represent decisions assigned to the field system or officials when the season supplies no
+typed condition. The referee preserves that provenance in the credits.
+
+`python -m game_model referee --season YEAR CAPTURE.jsonl --json` takes one match per line. To referee during
+a match, call `Referee.begin`, send each snapshot to `Match.step`, and apply the replies on the next tick.
+`Match.end` returns each reading's match log, score, credits, state timeline, violations and undecided tests.
+An undecided test names the missing or unsupported fact, its holder and the affected interval.
+
+The [JavaScript wrapper](js/referee/README.md) runs the same Python package through Pyodide in Node and in
+the browser. The equivalence tests compare step replies and match results with CPython. The input contract
+and snapshot timing are described in [the game model design](game_model/DESIGN.md#the-referee).

@@ -1,0 +1,25 @@
+{
+ "about": "Hand-worked totals of the December 1 scoring probe, from Table 6-1 of the 2022 manual before scoring its term log.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": [],
+ "worked": {
+  "RED": [
+   {"what": "AUTO TAXI", "sum": "3 x 2", "points": 6, "manual": [{"page": 44, "lines": "1149"}]},
+   {"what": "AUTO UPPER and LOWER CARGO", "sum": "4 x 4 + 1 x 2", "points": 18, "manual": [{"page": 44, "lines": "1150-1151"}]},
+   {"what": "TELEOP UPPER and LOWER CARGO", "sum": "10 x 2 + 3 x 1", "points": 23, "manual": [{"page": 44, "lines": "1150-1151"}]},
+   {"what": "HANGAR: traversal, high and middle", "sum": "15 + 10 + 6", "points": 31, "manual": [{"page": 44, "lines": "1152-1155"}]},
+   {"what": "QUINTET lowers CARGO BONUS to 18. Red scores 18, earns HANGAR BONUS at 31, and wins.", "ranking_points": 4, "manual": [{"page": 44, "lines": "1156-1159"}]}
+  ],
+  "BLUE": [
+   {"what": "AUTO TAXI", "sum": "1 x 2", "points": 2, "manual": [{"page": 44, "lines": "1149"}]},
+   {"what": "AUTO UPPER CARGO", "sum": "2 x 4", "points": 8, "manual": [{"page": 44, "lines": "1151"}]},
+   {"what": "TELEOP UPPER and LOWER CARGO", "sum": "8 x 2 + 2 x 1", "points": 18, "manual": [{"page": 44, "lines": "1150-1151"}]},
+   {"what": "HANGAR: low and middle", "sum": "4 + 6", "points": 10, "manual": [{"page": 44, "lines": "1152-1153"}]},
+   {"what": "12 CARGO and 10 HANGAR points fall below both bonus thresholds. Loss.", "ranking_points": 0, "manual": [{"page": 44, "lines": "1156-1159"}]}
+  ]
+ },
+ "match_points": {"RED": 78, "BLUE": 38},
+ "ranking_points": {"RED": 4, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}

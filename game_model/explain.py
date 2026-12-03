@@ -5,7 +5,7 @@ import types
 import typing
 from dataclasses import MISSING, fields, is_dataclass
 
-from .catalog import GEOMETRY, ROW_TYPES, VALUE_TYPES, WORD_TYPES
+from .catalog import GEOMETRY, REFEREE, ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from .base import Record
 from .comply import Claim
 from .matchlog import AllianceLog, Happened, MatchLog, PenaltyGiven
@@ -23,7 +23,7 @@ MODEL_TYPES: tuple[type, ...] = (Need,)
 """Types of the model's own lists (what the answers need from every season), not of seasons or inputs."""
 
 ALL_TYPES: dict[str, type] = {t.__name__: t for t in (*ROW_TYPES, *VALUE_TYPES, *WORD_TYPES, *QUANTITY_TYPES,
-                                                      *INPUT_TYPES, *MODEL_TYPES, *GEOMETRY)}
+                                                      *INPUT_TYPES, *MODEL_TYPES, *GEOMETRY, *REFEREE)}
 
 
 def meaning(cls: type) -> str:
@@ -96,6 +96,7 @@ def explain_type(name: str) -> str:
             "Input type (not a season row)" if cls in INPUT_TYPES else
             "The model's own list (not a season row)" if cls in MODEL_TYPES else
             "Field geometry type (a season's field files, read; not a row)" if cls in GEOMETRY else
+            "Referee type (a snapshot's JSON form, or a referee output; not a row)" if cls in REFEREE else
             "Value type (lives inside a row)")
     lines.append(f"{kind}. Fields:")
     for fname, tname, unit, doc in field_docs(cls):
@@ -182,7 +183,7 @@ def signatures() -> str:
     """Every row, value and input type as one line of its fields (a default after '='), then every word list
     with its words: the whole format at a glance; `explain NAME` gives each meaning."""
     lines = []
-    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES, *MODEL_TYPES, *GEOMETRY):
+    for t in (*ROW_TYPES, *VALUE_TYPES, *INPUT_TYPES, *MODEL_TYPES, *GEOMETRY, *REFEREE):
         parts = [f.name + ("" if f.default is MISSING else f"={_short(f.default)}") for f in fields(t)]
         lines.append(f"{t.__name__}({', '.join(parts)})")
     lines += [f"{w.__name__}: {' '.join(m.name for m in w)}" for w in WORD_TYPES]
@@ -201,6 +202,7 @@ def type_index() -> str:
               ("Inputs (not season rows)", INPUT_TYPES),
               ("The model's own lists (`explain Need`)", MODEL_TYPES),
               ("Field geometry (a season's field files, read: `geometry`)", GEOMETRY),
+              ("Referee (what a match engine reports, and what the referee decides: `referee`)", REFEREE),
               ("Word lists (closed choices)", WORD_TYPES))
     lines = []
     for title, members in groups:

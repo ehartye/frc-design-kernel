@@ -1119,7 +1119,8 @@ S("st.6.5.1-8", "6.5.1", "Figure 6-5 includes examples of CORAL on the REEF at t
 
 # -- 6.5.2 robots
 LEAVE = state("ach.leave", "LEAVE", (S652, T62), Actor.ROBOT,
-              conditions=(inzone(A, BUMPERS, ZoneTest.NOT_IN, own(START_LINE)),), term="LEAVE")
+              conditions=(inzone(A, BUMPERS, ZoneTest.NOT_IN, own(START_LINE)),), decided_at=Instant(15), term="LEAVE")
+# The LEAVE award and the AUTO RP both use the same BUMPERS assessment at the end of AUTO.
 # READING (amended, WP4): the manual names the settings only in ordinary words ("shallow CAGE", "deep CAGE"): term
 # not stated.
 CAGE_SHALLOW, CAGE_DEEP = (state(f"ach.cage-{n}", f"CAGE set {n}", (S635, S541), Actor.ELEMENT, involves=(CAGE,),
@@ -1166,7 +1167,7 @@ PARK = state("ach.park", "PARK in the BARGE ZONE", (S652, T62), Actor.ROBOT, con
 S("st.6.5.2-1", "6.5.2", "To qualify for LEAVE points, a ROBOT must move such that its BUMPERS no longer overlap its ROBOT STARTING LINE at the end of AUTO.",
   "IS", "ach.leave", "leave", object=["zone.robot-starting-line:OWN", "thing.bumpers"],
   conditions=[("PLACE", "its BUMPERS no longer overlap its ROBOT STARTING LINE"), ("TIME", "at the end of AUTO")],
-  holds="WHILE", rows=ids(LEAVE))
+  holds="FIXED_AT", rows=ids(LEAVE))
 S("st.6.5.2-2", "6.5.2", "To qualify for PARK points, a ROBOT’S BUMPERS must be partially or completely contained in their BARGE ZONE at the end of the MATCH and does not meet the criteria for CAGE points.",
   "IS", "ach.park", "park", object=["zone.barge-zone:OWN", "ach.on-cage"],
   conditions=[("PLACE", "BUMPERS ... partially or completely contained in their BARGE ZONE"), ("STATE", "does not meet the criteria for CAGE points")],

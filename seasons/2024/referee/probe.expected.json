@@ -1,0 +1,24 @@
+{
+ "about": "Hand-worked totals of the Regional/District scoring probe in score-probe-log.json. Table 6-2 of the manual, after the probe review applied the same spotlit chain to both Red robots.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": ["event.regional-district"],
+ "worked": {
+  "RED": [
+   {"what": "AUTO LEAVE, SPEAKER and AMP", "sum": "2 x 2 + 3 x 5 + 1 x 2", "points": 21, "manual": [{"page": 49, "lines": "1263-1265"}]},
+   {"what": "TELEOP AMP, SPEAKER and AMPLIFIED SPEAKER", "sum": "4 x 1 + 5 x 2 + 4 x 5", "points": 34, "manual": [{"page": 49, "lines": "1264-1266"}]},
+   {"what": "PARK, two ONSTAGE SPOTLIT on one chain, one extra for HARMONY, one TRAP", "sum": "1 + 2 x 4 + 2 + 5", "points": 16, "manual": [{"page": 49, "lines": "1267-1271"}]},
+   {"what": "Coopertition reduces the MELODY threshold to 15, met by 17 NOTES. Sixteen STAGE points and two ONSTAGE robots earn ENSEMBLE. Win.", "ranking_points": 4, "manual": [{"page": 49, "lines": "1272-1277"}]}
+  ],
+  "BLUE": [
+   {"what": "AUTO LEAVE and SPEAKER", "sum": "1 x 2 + 2 x 5", "points": 12, "manual": [{"page": 49, "lines": "1263-1265"}]},
+   {"what": "TELEOP SPEAKER and AMP", "sum": "6 x 2 + 3 x 1", "points": 15, "manual": [{"page": 49, "lines": "1264-1265"}]},
+   {"what": "One ONSTAGE without SPOTLIGHT and two PARK", "sum": "3 + 2 x 1", "points": 5, "manual": [{"page": 49, "lines": "1267-1269"}]},
+   {"what": "Eleven NOTES and five STAGE points are below the thresholds. Loss.", "ranking_points": 0, "manual": [{"page": 49, "lines": "1272-1277"}]}
+  ]
+ },
+ "match_points": {"RED": 71, "BLUE": 32},
+ "ranking_points": {"RED": 4, "BLUE": 0},
+ "other_credit": {"RED": 1, "BLUE": 1},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}

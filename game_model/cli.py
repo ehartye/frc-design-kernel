@@ -21,6 +21,7 @@ from .manualtext import find_table, tables
 from .patterns import patterns_text
 from .quantities import Duration
 from .readings import each_reading
+from .referee_cli import add_referee, referee_command
 from .installed import NotInstalled, load_installed, names
 from .rules import Dispute, Gap, Limit, Requirement
 from .ceilings import Penalty
@@ -378,6 +379,17 @@ def cmd_geometry(a) -> str:
     return out
 
 
+def cmd_referee(a) -> str:
+    try:
+        text, status, why = referee_command(a, load(a.file))
+    except (GeometryError, OSError, UnicodeDecodeError) as e:
+        raise Stop(f"referee: {e}") from None
+    out = Failed(text) if status else text
+    if status:
+        out.why = why
+    return out
+
+
 def cmd_snapshot(a) -> str:
     """Write the season's snapshot, the kernel's season data: only from a season file (a snapshot or an installed
     season gives its rows in the order it builds them, so the same rows would write other bytes) that `check`
@@ -457,6 +469,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--manual", help="the converted manual: also refuse a numbered rule with no Source row")
     sub.add_parser("seasons", help="the seasons installed with the kernel, for --season NAME")
     add_geometry(sub, FILE_HELP)
+    add_referee(sub, FILE_HELP)
     s = sub.add_parser("cost", help="what breaking a rule costs")
     s.add_argument("file", help=FILE_HELP), s.add_argument("rule")
     s.add_argument("--if", dest="triggers", nargs="*", action="extend", default=[], choices=[t.name for t in Trigger])
@@ -521,7 +534,8 @@ def run(argv: list[str]) -> str:
     handlers = {"check": cmd_check, "todo": cmd_todo, "list": cmd_list, "find": cmd_find, "score": cmd_score,
                 "robot": cmd_robot, "cost": cmd_cost, "seasons": cmd_seasons,
                 "meanings": cmd_meanings, "quotes": cmd_quotes, "table": cmd_table, "timeline": cmd_timeline,
-                "answers": cmd_answers, "snapshot": cmd_snapshot, "geometry": cmd_geometry}
+                "answers": cmd_answers, "snapshot": cmd_snapshot, "geometry": cmd_geometry,
+                "referee": cmd_referee}
     return handlers[a.cmd](a)
 
 

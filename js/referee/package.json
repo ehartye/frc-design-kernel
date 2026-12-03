@@ -1,0 +1,24 @@
+{
+  "name": "game-model-referee",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The game_model referee in JavaScript: one wrapper over Pyodide, for Node and the browser.",
+  "license": "MIT",
+  "type": "module",
+  "main": "referee.mjs",
+  "exports": "./referee.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "budget": "node bench/budget.mjs",
+    "speed": "node bench/speed.mjs"
+  },
+  "dependencies": {
+    "pyodide": "314.0.8"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}

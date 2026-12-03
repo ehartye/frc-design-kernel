@@ -1,0 +1,403 @@
+"""What the referee holds of a match: the bodies its snapshots report (`explain Snapshot`), read and checked, each
+later snapshot applied over what is held (a sparse snapshot gives only the bodies whose values changed)."""
+
+from dataclasses import dataclass, field, fields
+
+from .quantities import Count
+from .referee_types import FieldEvent, PartPlace, PieceFacts, RobotFacts, Snapshot, StateFact, Touch
+from .vocab import Alliance, Belonging, Blank
+from .vocab_select import PartRole
+
+NA = Blank.NOT_APPLICABLE
+SETTINGS = " settings"
+"""In World.changed: some field thing's setting was given (a body id has no spaces, so no body is named this)."""
+KEY_ALLIANCE = {"blue": Alliance.BLUE, "red": Alliance.RED, "none": NA}
+
+
+class RefereeInputError(ValueError):
+    """A snapshot that does not fit the format or the season; the message names the place."""
+
+
+def key_text(of: str, alliance: object, copy: int) -> str:
+    """A field thing's key in the geometry's words: 'thing.bin blue 1'."""
+    return f"{of} {alliance.name.lower() if isinstance(alliance, Alliance) else 'none'} {copy}"
+
+
+def parse_key(text: object, where: str, rows: dict) -> tuple:
+    """(row id, Alliance or NOT_APPLICABLE, copy) of a key '<row id> <blue|red|none> <copy>' naming a Thing or Zone."""
+    parts = text.split(" ") if isinstance(text, str) else []
+    if len(parts) != 3 or parts[1] not in KEY_ALLIANCE or not parts[2].isdigit() or int(parts[2]) < 1:
+        raise RefereeInputError(f"{where}: {text!r} is not a field thing's key '<row id> <blue|red|none> <copy>'")
+    if type(rows.get(parts[0])).__name__ not in ("Thing", "Zone"):
+        raise RefereeInputError(f"{where}: {parts[0]!r} is not a Thing or Zone of the season")
+    return parts[0], KEY_ALLIANCE[parts[1]], int(parts[2])
+
+
+@dataclass(slots=True)
+class Part:
+    plan: tuple | None
+    band: tuple | None
+
+
+@dataclass(slots=True)
+class Edge:
+    """One side of a touch, seen from `body`: what it touches, whether that bears its weight, and the parts."""
+    other: str
+    held_up: bool
+    part: str
+    other_part: str
+    at: tuple | None
+
+
+@dataclass(slots=True)
+class Robot:
+    alliance: Alliance
+    slot: int
+    parts: dict
+    touches: tuple
+
+
+@dataclass(slots=True)
+class PieceNow:
+    kind: str
+    alliance: object
+    at: tuple
+    holder: str | None
+    borne_by: str | None
+    touches: tuple
+
+
+@dataclass(slots=True)
+class Event:
+    key: str
+    of: str
+    alliance: object
+    copy: int
+    piece: str | None
+    piece_facts: PieceNow | None
+    robot: str | None
+    at: float
+
+
+def _names(record: type) -> set[str]:
+    return {f.name for f in fields(record)}
+
+
+def _keys(value: object, where: str, record: type, required: tuple) -> dict:
+    if not isinstance(value, dict):
+        raise RefereeInputError(f"{where}: is not a JSON object (`explain {record.__name__}`)")
+    unknown = sorted(set(value) - _names(record))
+    if unknown:
+        raise RefereeInputError(f"{where}.{unknown[0]}: is not a field of {record.__name__} (`explain "
+                                f"{record.__name__}`)")
+    lacking = [k for k in required if k not in value]
+    if lacking:
+        raise RefereeInputError(f"{where}.{lacking[0]}: is missing")
+    return value
+
+
+def _number(value: object, where: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise RefereeInputError(f"{where}: is {value!r}, not a number")
+    return float(value)
+
+
+def _numbers(value: object, where: str, sizes: tuple) -> tuple | None:
+    if value is None or value == []:
+        return None
+    if not isinstance(value, list) or len(value) not in sizes:
+        raise RefereeInputError(f"{where}: is not a list of {' or '.join(map(str, sizes))} numbers")
+    return tuple(_number(v, f"{where}[{i}]") for i, v in enumerate(value))
+
+
+def _plan(value: object, where: str) -> tuple | None:
+    if value is None or value == []:
+        return None
+    if not isinstance(value, list) or len(value) < 3:
+        raise RefereeInputError(f"{where}: is not a list of at least 3 corners [x, y]")
+    return tuple(_numbers(c, f"{where}[{i}]", (2,)) for i, c in enumerate(value))
+
+
+def _id(value: object, where: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value:
+        raise RefereeInputError(f"{where}: is not an id (text)")
+    return value
+
+
+def _touches(value: object, where: str) -> tuple:
+    if not isinstance(value, list):
+        raise RefereeInputError(f"{where}: is not a list of touches")
+    out = []
+    for i, raw in enumerate(value):
+        at = f"{where}[{i}]"
+        _keys(raw, at, Touch, ("other", "kind"))
+        if raw["kind"] not in ("CONTACT", "SUPPORT"):
+            raise RefereeInputError(f"{at}.kind: is {raw['kind']!r}; use CONTACT or SUPPORT")
+        parts = [raw.get(k, "") or "" for k in ("part", "other_part")]
+        for k, p in zip(("part", "other_part"), parts):
+            if p and p not in PartRole.__members__:
+                raise RefereeInputError(f"{at}.{k}: {p!r} is not a part role (`explain PartRole`)")
+        out.append(Edge(other=_id(raw["other"], f"{at}.other"), held_up=raw["kind"] == "SUPPORT", part=parts[0],
+                        other_part=parts[1], at=_numbers(raw.get("at"), f"{at}.at", (3,))))
+    return tuple(out)
+
+
+def _alliance(value: object, where: str) -> Alliance:
+    if value not in ("RED", "BLUE"):
+        raise RefereeInputError(f"{where}: is {value!r}; use RED or BLUE")
+    return Alliance[value]
+
+
+def read_robot(raw: object, where: str) -> Robot:
+    _keys(raw, where, RobotFacts, ("alliance", "slot", "parts"))
+    slot = raw["slot"]
+    if isinstance(slot, bool) or not isinstance(slot, int) or slot < 1:
+        raise RefereeInputError(f"{where}.slot: is {slot!r}, not a robot number 1 or more")
+    if not isinstance(raw["parts"], dict):
+        raise RefereeInputError(f"{where}.parts: is not a JSON object from part role to its place")
+    parts = {}
+    for role, place in raw["parts"].items():
+        at = f"{where}.parts.{role}"
+        if role not in PartRole.__members__:
+            raise RefereeInputError(f"{at}: {role!r} is not a part role (`explain PartRole`)")
+        _keys(place, at, PartPlace, ())
+        parts[role] = Part(plan=_plan(place.get("plan"), f"{at}.plan"), band=_numbers(place.get("band"), f"{at}.band",
+                                                                                       (2,)))
+    return Robot(alliance=_alliance(raw["alliance"], f"{where}.alliance"), slot=slot, parts=parts,
+                 touches=_touches(raw.get("touches", []), f"{where}.touches"))
+
+
+def read_piece(raw: object, where: str, rows: dict) -> PieceNow:
+    _keys(raw, where, PieceFacts, ("kind", "at"))
+    if type(rows.get(raw["kind"])).__name__ != "Piece":
+        raise RefereeInputError(f"{where}.kind: {raw['kind']!r} is not a Piece of the season")
+    alliance = NA if raw.get("alliance") is None else _alliance(raw["alliance"], f"{where}.alliance")
+    at = _numbers(raw["at"], f"{where}.at", (3,))
+    if at is None:
+        raise RefereeInputError(f"{where}.at: give [x, y, z]")
+    return PieceNow(kind=raw["kind"], alliance=alliance, at=at, holder=_id(raw.get("holder"), f"{where}.holder"),
+                    borne_by=_id(raw.get("borne_by"), f"{where}.borne_by"),
+                    touches=_touches(raw.get("touches", []), f"{where}.touches"))
+
+
+@dataclass
+class World:
+    """Every body as the snapshots so far report it, and this tick's events."""
+    rows: dict
+    robots_in_match: int
+    field_keys: dict = field(default_factory=dict)
+    t: float | None = None
+    robots: dict = field(default_factory=dict)
+    pieces: dict = field(default_factory=dict)
+    settings: dict = field(default_factory=dict)
+    events: list = field(default_factory=list)
+    asserted: dict = field(default_factory=dict)
+    previous_piece_calls: dict = field(default_factory=dict)
+    """Calls replaced this tick, for events dated before a piece's replacement call."""
+    called: dict[str, float] = field(default_factory=dict)
+    """First call time by state. Other eligible holders are known not to hold it from that call."""
+    moved: set = field(default_factory=set)
+    changed: set = field(default_factory=set)
+    """The bodies the last snapshot gave, and every body either side of a touch or bearing of theirs before or after
+    it (so its touches may differ), plus SETTINGS when it gave a setting: everything else is as the snapshot before
+    held it (a referee may carry what it worked out from those through the match)."""
+    _edges: dict | None = None
+
+    def apply(self, raw: object) -> None:
+        """Read one snapshot and hold it over what was held; refuse it, naming the place, when it does not fit."""
+        _keys(raw, "snapshot", Snapshot, ("t",))
+        t = _number(raw["t"], "snapshot.t")
+        if self.t is not None and t <= self.t:
+            raise RefereeInputError(f"snapshot.t: {t} is not later than the snapshot before ({self.t})")
+        robots = raw.get("robots", {})
+        pieces = raw.get("pieces", {})
+        for name, value in (("robots", robots), ("pieces", pieces), ("settings", raw.get("settings", {}))):
+            if not isinstance(value, dict):
+                raise RefereeInputError(f"snapshot.{name}: is not a JSON object keyed by id")
+        if self.t is None and len(robots) != self.robots_in_match:
+            raise RefereeInputError(f"snapshot.robots: the first snapshot gives every robot ({self.robots_in_match} "
+                                    f"in a match), not {len(robots)}")
+        new_robots = {_body_id(k, "snapshot.robots"): read_robot(v, f"snapshot.robots.{k}") for k, v in robots.items()}
+        for k, r in new_robots.items():
+            old = self.robots.get(k)
+            if old is None and self.t is not None:
+                raise RefereeInputError(f"snapshot.robots.{k}: is not a robot of the first snapshot")
+            if old is not None and (old.alliance, old.slot) != (r.alliance, r.slot):
+                raise RefereeInputError(f"snapshot.robots.{k}: its alliance and slot are fixed for the match")
+        gone = []
+        new_pieces = {}
+        for k, v in pieces.items():
+            _body_id(k, "snapshot.pieces")
+            if v is None:
+                gone.append(k)
+            else:
+                new_pieces[k] = read_piece(v, f"snapshot.pieces.{k}", self.rows)
+        events = self._events(raw.get("events", []), t, new_pieces, new_robots)
+        self.moved = {k for k, r in new_robots.items() if k in self.robots
+                      and _plan_of(self.robots[k]) != _plan_of(r)}
+        self.changed = _changed(self.robots, new_robots, self.pieces, pieces, new_pieces)
+        if raw.get("settings"):
+            self.changed.add(SETTINGS)
+        self.robots.update(new_robots)
+        self._check_slots()
+        for k in gone:
+            self.pieces.pop(k, None)
+        self.pieces.update(new_pieces)
+        for k, v in raw.get("settings", {}).items():
+            parse_key(k, f"snapshot.settings.{k}", self.rows)
+            if not isinstance(v, str):
+                raise RefereeInputError(f"snapshot.settings.{k}: is not a setting's name")
+            self.settings[k] = v
+        self.t = t
+        self.events = events
+        self.previous_piece_calls = {}
+        self._states(raw.get("states", []), t)
+        self._check_bodies(new_robots, new_pieces)
+        self._edges = None
+
+    def _check_slots(self) -> None:
+        seen = {}
+        for k, r in self.robots.items():
+            other = seen.setdefault((r.alliance, r.slot), k)
+            if other != k:
+                raise RefereeInputError(f"snapshot.robots.{k}: {other} already has {r.alliance.name} slot {r.slot}")
+
+    def _events(self, raw: object, t: float, new_pieces: dict, new_robots: dict) -> list:
+        if not isinstance(raw, list):
+            raise RefereeInputError("snapshot.events: is not a list of field events")
+        out = []
+        for i, e in enumerate(raw):
+            at = f"snapshot.events[{i}]"
+            _keys(e, at, FieldEvent, ("key",))
+            of, alliance, copy = parse_key(e["key"], f"{at}.key", self.rows)
+            self._event_copy(of, alliance, copy, f"{at}.key")
+            piece = _id(e.get("piece"), f"{at}.piece")
+            facts = None if piece is None else new_pieces.get(piece, self.pieces.get(piece))
+            if piece is not None and facts is None:
+                raise RefereeInputError(f"{at}.piece: {piece!r} is not a piece on the field")
+            robot = _id(e.get("robot"), f"{at}.robot")
+            if robot is not None and robot not in self.robots and robot not in new_robots:
+                raise RefereeInputError(f"{at}.robot: {robot!r} is not a robot of the match")
+            when = _number(e["at"], f"{at}.at") if "at" in e else t
+            if not 0 <= when <= t or (self.t is not None and when <= self.t):
+                raise RefereeInputError(f"{at}.at: event time {when} must be after the previous snapshot "
+                                        f"and at or before its snapshot ({t})")
+            out.append(Event(key=e["key"], of=of, alliance=alliance, copy=copy, piece=piece, piece_facts=facts,
+                             robot=robot, at=when))
+        return out
+
+    def _event_copy(self, of: str, alliance: object, copy: int, where: str) -> None:
+        row = self.rows[of]
+        if (row.belongs is Belonging.SHARED and alliance is not NA) or (
+                row.belongs is Belonging.EACH_ALLIANCE and alliance is NA):
+            raise RefereeInputError(f"{where}: {of} has no copy for that alliance key")
+        copies = self.field_keys.get(of)
+        if copies is not None:
+            exists = (alliance, copy) in copies
+        else:
+            exists = not isinstance(row.copies, Count) or copy <= row.copies.si
+        if not exists:
+            raise RefereeInputError(f"{where}: {key_text(of, alliance, copy)!r} names no existing field copy")
+
+    def _states(self, raw: object, t: float) -> None:
+        """Hold each asserted state (`explain StateFact`): only a state with no typed condition that the field system
+        or officials decide, by a holder of its kind, at or before this snapshot; a state decided once at a moment,
+        never asserted otherwise later; a state only one alliance can hold, never held by both."""
+        if not isinstance(raw, list):
+            raise RefereeInputError("snapshot.states: is not a list of asserted states")
+        for i, s in enumerate(raw):
+            at = f"snapshot.states[{i}]"
+            _keys(s, at, StateFact, ("state", "holder"))
+            row = self.rows.get(s["state"])
+            test = getattr(row, "test", None)
+            if type(row).__name__ != "Achievement" or getattr(test, "nature", None) is None or test.nature.name !=                     "STATE" or row.actor.name not in ("ROBOT", "ALLIANCE", "ELEMENT", "PIECE"):
+                raise RefereeInputError(f"{at}.state: {s['state']!r} is not an observed state of a robot, an alliance, "
+                                        f"a field element or a piece")
+            if test.defining:
+                raise RefereeInputError(f"{at}.state: the referee decides {row.id} from its typed conditions; assert "
+                                        f"only a state with none")
+            if test.judged_by.name not in ("FIELD_SYSTEM", "OFFICIALS"):
+                raise RefereeInputError(f"{at}.state: {row.id} is decided by {test.judged_by.name}; a snapshot asserts "
+                                        f"only a state the field system or officials decide")
+            holder = s["holder"]
+            fits = {"ROBOT": holder in self.robots, "ALLIANCE": holder in ("RED", "BLUE"),
+                    "PIECE": holder in self.pieces}.get(row.actor.name)
+            if fits is None:
+                parse_key(holder, f"{at}.holder", self.rows)
+            elif not fits:
+                raise RefereeInputError(f"{at}.holder: {holder!r} cannot hold {row.id} (a {row.actor.name.lower()} "
+                                        f"state)")
+            holds, count = s.get("holds", True), s.get("count", 1)
+            when = _number(s["at"], f"{at}.at") if "at" in s else t
+            if not isinstance(holds, bool) or when > t:
+                raise RefereeInputError(f"{at}: holds is true or false, and at is not after the snapshot's time")
+            if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+                raise RefereeInputError(f"{at}.count: is {count!r}; give how many times it holds, 1 or more")
+            prior = self.asserted.get((row.id, holder))
+            if getattr(test.decided_at, "si", None) is not None and prior is not None and prior[0] != holds:
+                raise RefereeInputError(f"{at}: {row.id} is decided once, at {float(test.decided_at.si):g} s "
+                                        f"(Observed.decided_at), and holds or not to the end of the match")
+            if prior is not None and row.actor.name == "PIECE":
+                self.previous_piece_calls.setdefault((row.id, holder), prior)
+            self.asserted[(row.id, holder)] = (holds, when, count)
+            self.called[row.id] = min(when, self.called.get(row.id, when))
+            if test.one_alliance and all(self.asserted.get((row.id, a), (False,))[0] for a in ("RED", "BLUE")):
+                raise RefereeInputError(f"{at}: {row.id} is held by one alliance only (Observed.one_alliance), and "
+                                        f"both are asserted")
+
+    def _check_bodies(self, robots: dict, pieces: dict) -> None:
+        for group, items in (("robots", robots), ("pieces", pieces)):
+            for k, body in items.items():
+                for i, edge in enumerate(body.touches):
+                    self._body(edge.other, f"snapshot.{group}.{k}.touches[{i}].other")
+                if group == "pieces" and body.borne_by is not None:
+                    self._body(body.borne_by, f"snapshot.pieces.{k}.borne_by")
+                if group == "pieces" and body.holder is not None and body.holder not in self.robots:
+                    raise RefereeInputError(f"snapshot.pieces.{k}.holder: {body.holder!r} is not a robot of the match")
+
+    def _body(self, name: str, where: str) -> None:
+        if name not in self.robots and name not in self.pieces:
+            parse_key(name, where, self.rows) if " " in name else _unknown(name, where)
+
+    def edges(self, body: str) -> list:
+        """Every touch of a body, from either side, this tick."""
+        if self._edges is None:
+            found: dict = {}
+            for name, item in list(self.robots.items()) + list(self.pieces.items()):
+                touches = list(item.touches)
+                if isinstance(item, PieceNow) and item.borne_by is not None:
+                    touches.append(Edge(other=item.borne_by, held_up=True, part="", other_part="", at=None))
+                for e in touches:
+                    found.setdefault(name, []).append(e)
+                    found.setdefault(e.other, []).append(Edge(other=name, held_up=False, part=e.other_part,
+                                                              other_part=e.part, at=e.at))
+            self._edges = found
+        return self._edges.get(body, [])
+
+
+def _changed(robots: dict, new_robots: dict, pieces: dict, given: dict, new_pieces: dict) -> set:
+    """The bodies given, and the bodies on the far side of their touches and bearings, before and after."""
+    out = set(new_robots) | set(given)
+    for body in [robots.get(k) for k in new_robots] + list(new_robots.values()) + [pieces.get(k) for k in given] +             list(new_pieces.values()):
+        if body is not None:
+            out.update(e.other for e in body.touches)
+            if isinstance(body, PieceNow) and body.borne_by is not None:
+                out.add(body.borne_by)
+    return out
+
+
+def _plan_of(robot: Robot) -> tuple | None:
+    part = robot.parts.get("ROBOT")
+    return None if part is None else part.plan
+
+
+def _body_id(name: str, where: str) -> str:
+    if not name or " " in name:
+        raise RefereeInputError(f"{where}: {name!r} is not an id (text without spaces)")
+    return name
+
+
+def _unknown(name: str, where: str) -> None:
+    raise RefereeInputError(f"{where}: {name!r} is not a robot or piece of the match, nor a field thing's key")

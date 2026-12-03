@@ -9,6 +9,7 @@ from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dis
                     Requirement, Sanction, Tier, Touches, Waive)
 from .ceilings import Cap, Penalty
 from .needed import NotStated
+from .referee_types import REFEREE_TYPES
 from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, InState, Observed,
                       OtherThreshold, Pause, PointsAtLeast, ThisState)
 from .season import set_type_order
@@ -44,3 +45,6 @@ WORD_TYPES: tuple[type, ...] = tuple(sorted(Word.__subclasses__(), key=lambda c:
 
 GEOMETRY = GEOMETRY_TYPES
 """The types of a season's field geometry (geometry_types.py): not rows, but the season's field files read."""
+
+REFEREE = REFEREE_TYPES
+"""The referee's input (a snapshot of what a match engine reports) and outputs (referee_types.py): not rows."""

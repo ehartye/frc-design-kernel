@@ -1,0 +1,146 @@
+// The wrapper in Node gives CPython's bytes: the same matches through the JavaScript wrapper (begin, step, end over
+// Pyodide) and through CPython (`python -m game_model referee ... --json`, and the Python stepwise API) give
+// byte-identical outputs. Each test names the failure it catches and has a control.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { loadGameModel, RefereeError } from "../referee.mjs";
+import { batch, buildWheel, committedStreams, firstDifference, matchLines, seasonFiles, steps, writeInvented } from "./kernel.mjs";
+
+let work, gm;
+
+before(async () => {
+  work = mkdtempSync(join(tmpdir(), "referee-js-"));
+  const wheel = buildWheel(join(work, "wheel"));
+  writeInvented(join(work, "invented"));
+  gm = await loadGameModel({ wheel });
+});
+
+after(() => { gm?.close(); if (work) rmSync(work, { recursive: true, force: true }); });
+
+/** Each match of a .jsonl file through the wrapper, stepwise, its snapshots given as objects (as an engine gives
+ * them): the batch command's lines (`{"line": n, ...end}`) and every reply in order (each step, then the end). */
+function throughWrapper(ref, file) {
+  const lines = [], replies = [];
+  for (const [n, text] of matchLines(file)) {
+    let end;
+    try {
+      const m = JSON.parse(text);
+      const match = ref.begin({ level: m.level ?? "QUALIFICATION", events: m.events ?? [] });
+      for (const snapshot of m.snapshots) replies.push(match.stepText(snapshot));
+      end = match.endText();
+    } catch (e) {
+      if (!(e instanceof RefereeError)) throw e;
+      end = `{"error": ${JSON.stringify(`match problem (${e.type}): ${e.message}`)}}`;
+    }
+    replies.push(end);
+    lines.push(`{"line": ${n}, ${end.slice(1)}`);
+  }
+  return { lines, replies };
+}
+
+/** Asserts the wrapper's outputs for a .jsonl file are CPython's, byte for byte; returns them. */
+function assertSameBytes(ref, season, file, field) {
+  const got = throughWrapper(ref, file);
+  assert.equal(firstDifference(batch(season, file, field), got.lines), null, `${file}: batch result`);
+  assert.equal(firstDifference(steps(season, file, field), got.replies), null, `${file}: step replies`);
+  return got;
+}
+
+function invented(name) {
+  const folder = join(work, "invented", name);
+  return { snapshot: join(folder, "snapshot.json"), field: join(folder, "field"), matches: join(folder, "matches.jsonl") };
+}
+
+test("invented matches: the wrapper's results and step replies are CPython's bytes", (t) => {
+  // Catches the wrapper drifting from CPython: a different Python, a stale or copied game_model, a snapshot changed
+  // on its way through JavaScript (an engine's 6 for Python's 6.0), a reply re-encoded in JavaScript, or a match
+  // error that reads differently. Matches: zones, carrying, support, sparse, a timed grace, a violation, an
+  // undecided test, an error line, and an open dispute's two readings. Control: one altered byte is caught.
+  t.diagnostic(`Node cold start: ${JSON.stringify(gm.timings)}`);
+  const yard = invented("yard"), disputed = invented("disputed");
+  const got = assertSameBytes(gm.referee(seasonFiles(yard)), yard.snapshot, yard.matches,
+    yard.field);
+  assertSameBytes(gm.referee(seasonFiles(disputed)), disputed.snapshot,
+    disputed.matches, disputed.field);
+  assert.equal(got.lines.length, 6);
+  assert.match(got.lines[5], /"error": "match problem \(RefereeInputError\): snapshot\.robots\.B1\.slott/);
+  const altered = [...got.lines];
+  const at = altered[2].indexOf('"si": ') + 6;
+  altered[2] = altered[2].slice(0, at) + (altered[2][at] === "1" ? "2" : "1") + altered[2].slice(at + 1);
+  assert.match(firstDifference(batch(yard.snapshot, yard.matches, yard.field), altered) ?? "", /^line 3, column /);
+  // control: the altered output is caught
+});
+
+// An invented engine on the yard: B1 lights the blue target by standing on the switch (10-20 s and 30-40 s); B2
+// fires an orb at the target at k + 0.5 s for k = 10..49. Holding fire, it fires only while the referee's last
+// answer says the target is lit, applying each answer from its next tick.
+const SLOTS = { B1: ["BLUE", 1, -0.4, -3.6], B2: ["BLUE", 2, -0.4, 3.2], R1: ["RED", 1, -7.0, 1.0], R2: ["RED", 2, -7.0, -1.0] };
+
+function robot(name, x = SLOTS[name][2], y = SLOTS[name][3]) {
+  const plan = [[x, y], [x + 0.8, y], [x + 0.8, y + 0.8], [x, y + 0.8]];
+  return { alliance: SLOTS[name][0], slot: SLOTS[name][1], parts: { ROBOT: { plan, band: [0, 0.8] } }, touches: [] };
+}
+
+function shooter(ref, holdFire) {
+  const match = ref.begin();
+  const sent = [];
+  let lit = false, fired = 0;
+  for (let k = 0; k <= 500; k++) {
+    const t = k / 10;
+    const robots = Object.fromEntries(Object.keys(SLOTS).map((n) => [n, robot(n)]));
+    if ((t >= 10 && t < 20) || (t >= 30 && t < 40)) robots.B1 = robot("B1", 0.6, -2.9);
+    const pieces = {}, events = [];
+    if (k % 10 === 5 && t >= 10 && t < 50 && (lit || !holdFire)) {
+      fired++;
+      pieces[`o${k}`] = { kind: "piece.orb", at: [6, -2, 0.1], holder: null };
+      events.push({ key: "thing.target-mouth blue 1", piece: `o${k}`, robot: "B2", at: t });
+    }
+    const snapshot = { t, robots, pieces, events };
+    sent.push(snapshot);
+    for (const c of match.step(snapshot).readings[0].changes) {
+      if (c.state === "ach.lit" && c.holder === "BLUE") lit = c.change === "BEGIN" || c.change === "RESUME";
+    }
+  }
+  const result = match.end();
+  const paid = result.readings[0].credits.filter((c) => c.achievement === "ach.lit-shot").reduce((n, c) => n + c.count, 0);
+  return { fired, paid, line: JSON.stringify({ level: "QUALIFICATION", events: [], snapshots: sent }) };
+}
+
+test("an engine acting on the state changes the wrapper returns gets CPython's answers", () => {
+  // Catches step replies that do not reach a JavaScript engine during the match (or arrive late), and a stepwise
+  // run whose replies or result differ from CPython's: the holding engine fires 20 shots, all paid, and its
+  // recorded match gives CPython's bytes stepwise and in batch. Control: an engine ignoring the replies fires 40,
+  // of which the referee pays 20, and its match too gives CPython's bytes.
+  const s = invented("yard");
+  const ref = gm.referee(seasonFiles(s));
+  const held = shooter(ref, true);
+  assert.deepEqual([held.fired, held.paid], [20, 20]);
+  const ignored = shooter(ref, false);
+  assert.deepEqual([ignored.fired, ignored.paid], [40, 20]); // control
+  const file = join(work, "engine.jsonl");
+  writeFileSync(file, `${held.line}\n${ignored.line}\n`, "utf8");
+  assertSameBytes(ref, s.snapshot, file, s.field);
+});
+
+test("committed season streams: the wrapper gives CPython's bytes on each", (t) => {
+  // Catches the wrapper drifting from CPython on a real season's installed snapshot and field geometry, and a
+  // stream committed where the harness does not look. Control: the discovery finds a stream laid out as
+  // seasons/NAME/referee/*.jsonl and nothing else.
+  const root = join(work, "layout");
+  for (const [dir, file] of [["x/referee", "a.jsonl"], ["x/other", "b.jsonl"], ["y/referee", "c.json"]]) {
+    mkdirSync(join(root, dir), { recursive: true });
+    writeFileSync(join(root, dir, file), "{}\n");
+  }
+  assert.deepEqual(committedStreams(root).map((s) => [s.season, basename(s.file)]), [["x", "a.jsonl"]]); // control
+  const streams = committedStreams();
+  t.diagnostic(`${streams.length} committed streams: ${streams.map((s) => `${s.season}/${basename(s.file)}`).join(", ")}`);
+  if (!streams.length) return t.skip("no stream is committed under seasons/*/referee/ yet");
+  const refs = new Map();
+  for (const s of streams) {
+    if (!refs.has(s.season)) refs.set(s.season, gm.referee({ season: s.season }));
+    assertSameBytes(refs.get(s.season), { name: s.season }, s.file);
+  }
+});
