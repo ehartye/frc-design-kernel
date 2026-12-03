@@ -390,8 +390,8 @@ assert a state with no typed condition.
   snapshot, a DURATION or OCCURRENCES Limit on a state is found at the next snapshot after it is broken, and the tests
   not decided count snapshots, not seconds. A dense fixed-rate stream is equally valid, only slower; it stays a
   cross-check. `tests/game_model/referee_events.py` applies this rule to an engine's ticks. Within one match the
-  referee keeps piece-state counts (per robot, alliance and copy; a count per copy works out only the pieces touching
-  that copy) and each state's and rule's answers for a holder
+  referee keeps piece-state counts (per robot, alliance and copy, with position, contact or support binding the piece
+  to a copy as required by the condition) and each state's and rule's answers for a holder
   while no body they read is given or touched again (referee_running); `Referee(..., running=False)` works all of it
   out at every snapshot, and `test_referee_running` holds the two to the same bytes.
 - **What it decides, tick by tick** (referee_states.py, referee_facts.py): every observed STATE of every robot,
