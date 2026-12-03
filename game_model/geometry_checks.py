@@ -18,14 +18,14 @@ import math
 from .base import Document, Source
 from .answer_geometry import coinciding
 from .field import Game, Thing, Zone
-from .geometry import centre, half_turn, label, placeable
-from .geometry_sizes import TOLERANCE_M, sizes
-from .geometry_types import FieldGeometry, GeometryItem
+from .geometry import all_pieces, centre, half_turn, label, placeable
+from .geometry_sizes import TOLERANCE_M, sizes, value_name
+from .geometry_types import FieldGeometry, GeometryItem, GeometryKind
 from .problem import Problem
 from .quantities import Angle, Length
 from .season import Season
 from .sizes import Dimension, Location
-from .vocab import Belonging, Blank, ThingKind
+from .vocab import Belonging, Blank, ThingKind, Unbounded
 from .vocab_docs import DocKind
 
 ANGLE_DEG = 2.0
@@ -40,6 +40,32 @@ def _row(season: Season, ident: str, kind: tuple, where: str, problems: list) ->
         problems.append(Problem("keys", ident, f"{where} names it, but the season has no {what} with that id"))
         return None
     return row
+
+
+def _open_top(item: GeometryItem) -> bool:
+    """Whether an item's top is null (infinite here): a piece's band, or an opening's upper corners."""
+    return any(math.isinf(p.band[1]) for p in all_pieces(item)) or any(math.isinf(c[2]) for c in item.outline)
+
+
+def tops(season: Season, geometry: FieldGeometry) -> list[Problem]:
+    """A null top only where the season leaves a zone's top UNBOUNDED or NOT_STATED, and always where it is
+    UNBOUNDED: so no top is a stand-in number, and none the season states is left out."""
+    problems = []
+    for item in geometry.items:
+        row, open_ = season.rows.get(item.of), _open_top(item)
+        what = label(item.of, item.alliance, item.copy)
+        if isinstance(row, Thing) and open_:
+            problems.append(Problem("keys", item.of, f"{what} has a null top, but a thing always has a top: draw it"))
+        if not isinstance(row, Zone) or item.kind not in (GeometryKind.SHAPE, GeometryKind.OPENING):
+            continue
+        unbounded, unstated = row.top is Unbounded.UNBOUNDED, row.top is Blank.NOT_STATED
+        if open_ and not (unbounded or unstated):
+            problems.append(Problem("keys", item.of, f"{what} has a null top, but the season states the zone's top "
+                                                     f"({value_name(row.top)}): draw it"))
+        if unbounded and not open_:
+            problems.append(Problem("keys", item.of, f"{what} stops at a height, but the season gives the zone no top "
+                                                     f"(UNBOUNDED): write its top null, not a stand-in number"))
+    return problems
 
 
 def keys(season: Season, geometry: FieldGeometry) -> dict:
@@ -82,6 +108,7 @@ def keys(season: Season, geometry: FieldGeometry) -> dict:
         if geometry.item(n.of, n.alliance, n.copy) is None:
             problems.append(Problem("keys", n.of, f"{where} names {label(n.of, n.alliance, n.copy)}, which has no "
                                                   f"item"))
+    problems += tops(season, geometry)
     if not problems:  # entries can be named only when every item's row is there
         problems += [Problem("keys", ", ".join(rows), f"these rows' items ({what}) are answered alike: the same "
                                                      f"reference and stated sizes; give the rows terms or roles, or "

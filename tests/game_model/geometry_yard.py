@@ -1,7 +1,8 @@
 """An invented season and an invented field-geometry record for it, for the geometry tests. The season is the example
 season with a moving gate, four numbered markers that Location rows place, FEATUREs for the bin's mouth and its hatch,
 a two-tier step, a lane marked by two lines, and stated sizes. The record is what a season's field folder holds:
-extracted.json (the extraction's output) and authored.json. Nothing here copies a real field; every number is made up."""
+extracted.json (the extraction's output) and authored.json. Nothing here copies a real field; every number is made
+up."""
 
 import copy
 import json

@@ -84,7 +84,10 @@ def _extent(dim: Dimension, items: list[tuple], along: str) -> tuple[float | Non
 
 
 def value_name(v: object) -> str:
-    return v.name if hasattr(v, "name") else getattr(v, "id", str(v))
+    """A reference in a few words: a word by its name, a row by its id, a Copy by its row's id and side."""
+    if isinstance(v, Copy):
+        return f"{v.of.id} ({v.side.name})"
+    return getattr(v, "id", None) or getattr(v, "name", None) or type(v).__name__
 
 
 def _point_segment(p: tuple, a: tuple, b: tuple) -> float:
@@ -229,8 +232,14 @@ def sizes(season: Season, geometry: FieldGeometry) -> dict:
     listed: dict[str, list] = {}
     for n in geometry.nominal_differences:
         listed.setdefault(n.dimension, []).append(n)
-    how = {c.dimension: c for c in geometry.comparisons}
-    compared, skipped, problems, used = [], [], [], set()
+    how: dict[str, SizeComparison] = {}
+    problems: list[Problem] = []
+    for c in geometry.comparisons:
+        if c.dimension in how:
+            problems.append(Problem("sizes", c.dimension, "two comparisons for one Dimension; keep one (the first is "
+                                                          "used)"))
+        how.setdefault(c.dimension, c)
+    compared, skipped, used = [], [], set()
     for dim in season.of_type(Dimension):
         if not isinstance(dim.of, (Thing, Zone)) or placeable(dim.of):
             continue
@@ -254,6 +263,13 @@ def sizes(season: Season, geometry: FieldGeometry) -> dict:
                     problems.append(Problem("sizes", dim.id, _unlisted(what, stated, value, tolerance,
                                                                        listed.get(dim.id, ()))))
             compared.append(entry)
+    measured = {c["dimension"] for c in compared}
+    why_not = {s["dimension"]: s["reason"] for s in skipped}
+    for dim in how:
+        if dim not in measured:
+            because = why_not.get(dim, "it is not a size of a field thing or zone")
+            problems.append(Problem("sizes", dim, f"a comparison names it, but the check compares nothing for it "
+                                                  f"({because}); remove the comparison"))
     for n in geometry.nominal_differences:
         if n.reason != NOMINAL_REASON:
             problems.append(Problem("sizes", n.dimension, f'nominal_differences gives the reason "{n.reason}"; the '

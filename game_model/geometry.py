@@ -217,36 +217,56 @@ def _configurations(value: object, where: str, authored_file: bool) -> tuple[Con
     out = []
     for name in sorted(value):
         at = f"{where}.{name}"
-        _keys(value[name], at, ("source", "pieces"))
+        _keys(value[name], at, ("source", "pieces"), ("note",) if authored_file else ())
+        note = _text(value[name]["note"], f"{at}.note") if "note" in value[name] else ""
         out.append(Configuration(name=_text(name, where), pieces=_pieces(value[name]["pieces"], f"{at}.pieces"),
-                                 source=_source(value[name]["source"], f"{at}.source", authored_file)))
+                                 source=_source(value[name]["source"], f"{at}.source", authored_file), note=note))
     return tuple(out)
 
 
 KIND_KEYS = {"shape": (), "point": ("at",), "pose": ("at", "heading", "pitch"), "opening": ("outline", "through")}
 
 
+def _corner(value: object, where: str) -> tuple:
+    """An opening's corner [x, y, z]; z may be null, for an upper corner of an unbounded plane (infinite here)."""
+    if isinstance(value, list) and len(value) == 3 and value[2] is None:
+        return _numbers(value[:2], where, (2,)) + (math.inf,)
+    return _numbers(value, where, (3,))
+
+
 def _opening(value: dict, where: str) -> dict:
-    outline = tuple(_numbers(c, f"{where}.outline[{i}]", (3,)) for i, c in enumerate(value["outline"])) \
+    outline = tuple(_corner(c, f"{where}.outline[{i}]") for i, c in enumerate(value["outline"])) \
         if isinstance(value["outline"], list) and len(value["outline"]) >= 3 else None
     if outline is None:
         raise GeometryError(f"{where}.outline: is not a list of at least 3 corners [x, y, z]")
+    if all(math.isinf(c[2]) for c in outline):
+        raise GeometryError(f"{where}.outline: every corner's height is null; an unbounded plane has its lower "
+                            f"corners' heights")
     through = _numbers(value["through"], f"{where}.through", (3,))
     normal = plane_normal(outline)
     size = math.sqrt(sum(v * v for v in through))
     if normal is None:
         raise GeometryError(f"{where}.outline: its corners lie in a line; an opening encloses an area")
-    a = outline[0]
-    if any(abs(sum((p[k] - a[k]) * normal[k] for k in range(3))) > PLANE_M for p in outline):
-        raise GeometryError(f"{where}.outline: its corners are not in one plane")
+    a, flat = _finite(outline)[0], _finite(outline)
+    if any(abs(sum((p[k] - a[k]) * normal[k] for k in range(3))) > PLANE_M for p in flat):
+        raise GeometryError(f"{where}.outline: its corners are not in one plane (a plane with null heights stands "
+                            f"upright)")
     if size == 0 or abs(sum(n * t for n, t in zip(normal, through))) / size < 0.1:
         raise GeometryError(f"{where}.through: lies in (or nearly in) the opening's plane; give the direction pieces "
                             f"pass through it")
     return {"outline": outline, "through": tuple(v / size + 0.0 for v in through)}
 
 
+def _finite(outline: tuple) -> tuple:
+    """An outline with each unbounded corner (z infinite) put 1 m above the highest bounded one: the same plane, if
+    it stands upright, in numbers that can be worked with."""
+    top = max((c[2] for c in outline if not math.isinf(c[2])), default=0.0) + 1.0
+    return tuple((c[0], c[1], top) if math.isinf(c[2]) else c for c in outline)
+
+
 def plane_normal(outline: tuple) -> tuple | None:
     """The unit normal of an outline's plane (Newell's method), or None when its corners lie in a line."""
+    outline = _finite(outline)
     n = [0.0, 0.0, 0.0]
     for p, q in zip(outline, outline[1:] + outline[:1]):
         n[0] += (p[1] - q[1]) * (p[2] + q[2])
@@ -429,7 +449,8 @@ def combine(ex: dict, au: dict) -> FieldGeometry:
             if not (old.configurations and item.configurations and not names & {c.name for c in item.configurations}):
                 raise GeometryError(f'{where}: "{label(*key)}" is given twice (also at {there}); give each copy one '
                                     f'item')
-            joined = tuple(sorted(old.configurations + item.configurations, key=lambda c: c.name))
+            added = tuple(replace(c, note=c.note or item.note) for c in item.configurations)  # its note stays with it
+            joined = tuple(sorted(old.configurations + added, key=lambda c: c.name))
             item = replace(old, configurations=joined, source=_merged_source(joined))
         items[key] = (item, where)
     rest = {k: v for k, v in au.items() if k != "items"}

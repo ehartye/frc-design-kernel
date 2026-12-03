@@ -50,7 +50,9 @@ def item_entry(season: Season, item: GeometryItem, sizes: dict[int, list]) -> di
     row = season.rows[item.of]
     out = name(season, item, sizes)
     if item.configurations:
-        out["configurations"] = {c.name: {"pieces": _pieces(c.pieces)} for c in item.configurations}
+        out["configurations"] = {c.name: {"pieces": _pieces(c.pieces),
+                                          **({"trace": {"note": c.note}} if c.note else {})}
+                                 for c in item.configurations}
     elif item.kind is GeometryKind.SHAPE:
         out["pieces"] = _pieces(item.pieces)
     if item.kind in (GeometryKind.POINT, GeometryKind.POSE):
@@ -58,7 +60,7 @@ def item_entry(season: Season, item: GeometryItem, sizes: dict[int, list]) -> di
     if item.kind is GeometryKind.POSE:
         out.update(heading=item.heading, pitch=item.pitch)
     if item.kind is GeometryKind.OPENING:
-        out.update(outline=[list(c) for c in item.outline], through=list(item.through))
+        out.update(outline=[[x, y, _number(z)] for x, y, z in item.outline], through=list(item.through))
     keys = sorted(season.rows[s].key for s in item.source.cited if s in season.rows and hasattr(season.rows[s], "key"))
     out["trace"] = {"rows": [row.id], "labels": [row.label], "sources": keys, "cad_parts": list(item.source.cad_parts),
                     **({"note": item.note} if item.note else {})}
