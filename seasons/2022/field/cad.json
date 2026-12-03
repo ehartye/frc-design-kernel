@@ -1,0 +1,3581 @@
+{
+ "schema": "frc-design-kernel/field-cad-map@1",
+ "cad": {
+  "url": "https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/RAPIDREACT2022Field-STEP.zip",
+  "file": "FE-2022.STEP",
+  "sha256": "fd6a763ab3887a80250618de4e6de4db51c0e0d8fdb9f97a61a1e37454c92a8e",
+  "variant": "traditional welded",
+  "units": "in",
+  "axes": "Y up, +X toward the red HANGAR and +Z toward the scoring table; carpet top at Y = 4.7625 mm",
+  "apVersion": "AP214",
+  "limits": [
+   "SolidWorks 2019 export, 2022-01-11. FE-2022 layout sheets 2–5 and §5.1 show the traditional FIRST field. The manual also describes an AndyMark perimeter. The model’s game pieces are illustrative.",
+   "Flexible chains use shallow convex envelopes. The sloping panel and tube pieces give conservative height-band projections."
+  ]
+ },
+ "transform": {
+  "axes": [
+   "-X",
+   "+Z",
+   "+Y"
+  ],
+  "offsetMm": [
+   0,
+   0,
+   -4.7625
+  ]
+ },
+ "planToleranceMm": 1.0,
+ "notes": [
+  "The AP214 STEP header records AUTOMOTIVE_DESIGN, SwSTEP 2.0 and 2022-01-11T17:31:35. The length unit is the inch, which OCP reads in millimetres.",
+  "The blue truss is GE-22100_external 2 at negative CAD X. The scoring table is at +Z. The carpet halves meet at CAD Z = 0; the end walls face each other at X = ±8229.6 mm and the carpet top is Y = 4.7625 mm.",
+  "The single cable exit FE-00305 is on the scoring-table rail on the red side of midfield (layout sheets 2–3 and §5.1). Project the sheet 3 centre line at 71.03 in from midfield to the scoring-table inner guardrail 162 in from centre. The outlet depth is 1¾ in (§5.1). A half turn puts the outlet on an empty spot on the far rail.",
+  "Guardrail and gate copy 1 start on the +y side. DRIVER STATION 1 stands nearest its HANGAR. Launch pads are counted from +y. Repeated HUB elements are counted counterclockwise from +x within each family. Floor cable segments are counted outwards from the HUB. Unmapped parts include fasteners, electronic details, field furniture and illustrative CARGO."
+ ],
+ "items": [
+  {
+   "of": "thing.carpet",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-01 *"
+    ]
+   },
+   "note": "The two carpet halves include the carpet behind the end walls."
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-02/FE-00047/FE-00044 [1.16.31.1]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.16.31.2]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.16.31.3]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.16.31.4]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.16.31.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-02/FE-00047/FE-00044 [1.16.26.1]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.16.26.2]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.16.26.3]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.16.26.4]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.16.26.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00008 [1.16.23]",
+       "FE-2022/FE-2022-02/FE-00010 [1.16.24]",
+       "FE-2022/FE-2022-02/FE-00009 [1.16.25]",
+       "FE-2022/FE-2022-02/FE-00009 [1.16.27]",
+       "FE-2022/FE-2022-02/FE-00010 [1.16.28]",
+       "FE-2022/FE-2022-02/FE-00010 [1.16.29]",
+       "FE-2022/FE-2022-02/FE-00009 [1.16.30]",
+       "FE-2022/FE-2022-02/FE-00009 [1.16.32]",
+       "FE-2022/FE-2022-02/FE-00008 [1.16.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00023/FE-00005/FE-00005-01 [1.16.1.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00023/FE-00005/FE-00005-04 [1.16.1.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.16.4.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.16.4.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.16.10.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.16.10.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.16.13.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.16.13.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.16.16.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.16.16.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00024/FE-00005/FE-00005-01 [1.16.22.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00024/FE-00005/FE-00005-04 [1.16.22.1.5]"
+      ]
+     }
+    ]
+   },
+   "note": "The side polycarbonate and its aluminum top and bottom rails. The closed gates are separate items."
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-02/FE-00047/FE-00044 [1.12.26.1]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.12.26.2]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.12.26.3]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.12.26.4]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.12.26.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-02/FE-00047/FE-00044 [1.12.31.1]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.12.31.2]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00045 [1.12.31.3]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.12.31.4]",
+     "FE-2022/FE-2022-02/FE-00047/FE-00046 [1.12.31.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00008 [1.12.23]",
+       "FE-2022/FE-2022-02/FE-00010 [1.12.24]",
+       "FE-2022/FE-2022-02/FE-00009 [1.12.25]",
+       "FE-2022/FE-2022-02/FE-00009 [1.12.27]",
+       "FE-2022/FE-2022-02/FE-00010 [1.12.28]",
+       "FE-2022/FE-2022-02/FE-00010 [1.12.29]",
+       "FE-2022/FE-2022-02/FE-00009 [1.12.30]",
+       "FE-2022/FE-2022-02/FE-00009 [1.12.32]",
+       "FE-2022/FE-2022-02/FE-00008 [1.12.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00023/FE-00005/FE-00005-01 [1.12.1.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00023/FE-00005/FE-00005-04 [1.12.1.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.12.4.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.12.4.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.12.10.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.12.10.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.12.13.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.12.13.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-01 [1.12.16.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00022/FE-00005/FE-00005-04 [1.12.16.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00024/FE-00005/FE-00005-01 [1.12.22.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-02/FE-00024/FE-00005/FE-00005-04 [1.12.22.1.5]"
+      ]
+     }
+    ]
+   },
+   "note": "The side polycarbonate and its aluminum top and bottom rails. The closed gates are separate items."
+  },
+  {
+   "of": "thing.cable-protector-exit-segment",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-00305/FE-00304*"
+    ]
+   },
+   "note": "The single exit on the scoring-table rail."
+  },
+  {
+   "of": "thing.cable-protector-floor-segment",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-00300_with hook/FE-00301 [1.18.1]",
+     "FE-2022/FE-00300_with hook/FE-00303 [1.18.2]",
+     "FE-2022/FE-00300_with hook/FE-00302 [1.18.3]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-floor-segment",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-00300_with hook/FE-00301 [1.19.1]",
+     "FE-2022/FE-00300_with hook/FE-00303 [1.19.2]",
+     "FE-2022/FE-00300_with hook/FE-00302 [1.19.3]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-floor-segment",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22600_with hook/GE-2260*"
+    ]
+   },
+   "note": "Angled floor segment at the scoring-table rail."
+  },
+  {
+   "of": "thing.starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_STARTINGLINE [1.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cargo-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_CARGOLINE [1.43]"
+    ]
+   }
+  },
+  {
+   "of": "thing.shadow-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_SHADOWLINE [1.40]"
+    ]
+   }
+  },
+  {
+   "of": "thing.terminal-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_TERMSTARTLINE [1.50]"
+    ]
+   }
+  },
+  {
+   "of": "thing.terminal",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-01 [1.52.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-02 [1.52.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-03 [1.52.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-04 [1.52.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-05 [1.52.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-01 [1.52.2.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-02 [1.52.2.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-03 [1.52.2.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-04 [1.52.2.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-05 [1.52.2.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-01 [1.52.3.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-01 [1.52.3.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.52.3.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.52.3.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.52.3.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.52.3.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-03 [1.52.3.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-03 [1.52.3.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-04 [1.52.3.9]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-04 [1.52.3.10]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-05 [1.52.3.11]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.52.3.12]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.52.3.13]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.52.3.14]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.52.3.15]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22003 [1.52.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22007 [1.52.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22007 [1.52.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22008 [1.52.9]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22008 [1.52.10]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22003 [1.52.12]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22014 [1.52.15]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22027 [1.52.23]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22027 [1.52.24]"
+      ]
+     }
+    ]
+   },
+   "note": "Enclosure panels and rails. Chute, guard, chain and ramps are separate items."
+  },
+  {
+   "of": "thing.guard",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22010 [1.52.11.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22011 [1.52.11.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22011 [1.52.11.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22012 [1.52.11.4]"
+      ]
+     }
+    ]
+   },
+   "note": "The two brackets and both guard bars leave the opening below clear."
+  },
+  {
+   "of": "thing.chute",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22004/GE-22005 [1.52.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22004/GE-22005 [1.52.6.1]"
+      ]
+     }
+    ]
+   },
+   "note": "The two sloped polycarbonate chute beds."
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.6.36]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.6.35]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.6.34]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.6.33]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.6.32]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.6.31]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.6.2]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.5.2]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.5.31]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.5.32]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.5.33]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.5.34]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 13,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.5.35]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "blue",
+   "copy": 14,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.52.5.36]"
+    ]
+   }
+  },
+  {
+   "of": "thing.terminal-exterior-ramp",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22016/GE-22020 [1.52.16.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22017/GE-22021 [1.52.17.1]"
+      ]
+     }
+    ]
+   },
+   "note": "The outer HDPE sheets on the FIELD side."
+  },
+  {
+   "of": "thing.terminal-ramp",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22022 [1.52.18]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22022 [1.52.19]"
+      ]
+     }
+    ]
+   },
+   "note": "The inner polycarbonate ramp at the PURPLE PLANE."
+  },
+  {
+   "of": "thing.chute-foam-cushion",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22024 [1.52.20]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22024 [1.52.21]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.retention-chain",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.1]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.2]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.3]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.4]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.5]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.6]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.7]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.8]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.9]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.10]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.11]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.12]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.13]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.14]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.15]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.16]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.17]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.18]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.19]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.20]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.21]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.22]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.23]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.24]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.25]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.26]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.27]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.28]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.29]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.30]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.31]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.32]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.33]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.34]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.35]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.36]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.37]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.38]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.39]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.40]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.41]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.42]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.43]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.44]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.45]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.46]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.47]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.48]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.49]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.50]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.51]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.52]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.53]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.54]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.55]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.56]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.57]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.58]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.59]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.60]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.61]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.62]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.63]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.64]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.65]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.66]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.52.22.67]"
+    ]
+   },
+   "note": "Each chain run is a shallow envelope."
+  },
+  {
+   "of": "thing.ds-diamond-plate",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-01 [1.4.1.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-shelf",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-06 [1.4.1.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-window",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00012 [1.4.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00007/FE-00007-01 [1.4.11.1]"
+    ]
+   },
+   "note": "Top rail. Plate, window and shelf are separate."
+  },
+  {
+   "of": "thing.ds-diamond-plate",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-01 [1.4.2.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-shelf",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-06 [1.4.2.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-window",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00012 [1.4.8]"
+    ]
+   }
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00007/FE-00007-01 [1.4.10.1]"
+    ]
+   },
+   "note": "Top rail. Plate, window and shelf are separate."
+  },
+  {
+   "of": "thing.ds-diamond-plate",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-01 [1.4.3.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-shelf",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-06 [1.4.3.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-window",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00012 [1.4.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00007/FE-00007-01 [1.4.6.1]"
+    ]
+   },
+   "note": "Top rail. Plate, window and shelf are separate."
+  },
+  {
+   "of": "thing.hangar-wall",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-01 [1.4.16.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-01 [1.4.16.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-02_Holes Removed [1.4.16.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-03 [1.4.16.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-02_Holes Removed [1.4.16.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-02_Holes Removed [1.4.16.1.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-04 [1.4.16.1.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-04 [1.4.16.1.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22201 [1.4.16.2]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.low-rung",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.12]"
+    ]
+   }
+  },
+  {
+   "of": "thing.low-rung-center",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.12]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.mid-rung",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.14]"
+    ]
+   }
+  },
+  {
+   "of": "thing.mid-rung-center",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.14]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.high-rung",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.13]"
+    ]
+   }
+  },
+  {
+   "of": "thing.high-rung-center",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.13]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.traversal-rung",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.11]"
+    ]
+   }
+  },
+  {
+   "of": "thing.traversal-rung-center",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22150_blue [1.11.11]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22170/GE-20030 - 01 [1.11.1.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22170/GE-20030 - 01 [1.11.2.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22170/GE-20030 - 01 [1.11.3.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22170/GE-20030 - 01 [1.11.4.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/FE-01003/FE-01003-01 [1.11.19.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/FE-01003/FE-01003-01 [1.11.20.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/FE-01003/FE-01003-01 [1.11.7.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/FE-01003/FE-01003-01 [1.11.8.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/FE-01002/FE-01002-01 [1.11.10.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/FE-01002/FE-01002-01 [1.11.21.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/FE-01002/FE-01002-01 [1.11.22.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/FE-01002/FE-01002-01 [1.11.9.5]"
+      ]
+     }
+    ]
+   },
+   "note": "The overhead crosspieces, one per arch, preserve the space below."
+  },
+  {
+   "of": "thing.launch-pad",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22107_blue [1.11.53]"
+    ]
+   }
+  },
+  {
+   "of": "thing.launch-pad",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22107_blue [1.11.52]"
+    ]
+   }
+  },
+  {
+   "of": "thing.floor-protection",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22101/GE-22105"
+    ]
+   }
+  },
+  {
+   "of": "thing.floor-protection-hardboard",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/GE-22101/GE-22102 [1.11.5.1]",
+     "FE-2022/GE-22100_external 2/GE-22101/GE-22102 [1.11.5.2]",
+     "FE-2022/GE-22100_external 2/GE-22101/GE-22104 [1.11.5.4]",
+     "FE-2022/GE-22100_external 2/GE-22101/GE-22102 [1.11.5.5]",
+     "FE-2022/GE-22100_external 2/GE-22101/GE-22104 [1.11.5.6]",
+     "FE-2022/GE-22100_external 2/GE-22101/GE-22102 [1.11.5.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.rung-brackets",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22111_mod round 1 [1.11.23]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22111_mod round 1 [1.11.24]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22111_mod round 1 [1.11.25]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22111_mod round 1 [1.11.26]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22112_internal mod [1.11.34]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22140 [1.11.35]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22112_internal mod [1.11.36]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22140 [1.11.55]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22112_internal mod [1.11.66]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_external 2/GE-22112_internal mod [1.11.67]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-height-tape",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/tapeline_HANGARHeight [1.11.64]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-height-tape",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_external 2/tapeline_HANGARHeight [1.11.65]"
+    ]
+   }
+  },
+  {
+   "of": "thing.starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_STARTINGLINE [1.8]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cargo-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_CARGOLINE [1.42]"
+    ]
+   }
+  },
+  {
+   "of": "thing.shadow-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_SHADOWLINE [1.41]"
+    ]
+   }
+  },
+  {
+   "of": "thing.terminal-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_TERMSTARTLINE [1.51]"
+    ]
+   }
+  },
+  {
+   "of": "thing.terminal",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-01 [1.53.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-02 [1.53.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-03 [1.53.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-04 [1.53.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-05 [1.53.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-01 [1.53.2.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-02 [1.53.2.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-03 [1.53.2.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-04 [1.53.2.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22001/GE-22001-05 [1.53.2.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-01 [1.53.3.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-01 [1.53.3.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.53.3.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.53.3.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.53.3.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-02 [1.53.3.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-03 [1.53.3.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-03 [1.53.3.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-04 [1.53.3.9]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-04 [1.53.3.10]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-05 [1.53.3.11]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.53.3.12]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.53.3.13]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.53.3.14]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22002/GE-22002-06 [1.53.3.15]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22003 [1.53.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22007 [1.53.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22007 [1.53.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22008 [1.53.9]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22008 [1.53.10]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22003 [1.53.12]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22014 [1.53.15]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22027 [1.53.23]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22027 [1.53.24]"
+      ]
+     }
+    ]
+   },
+   "note": "Enclosure panels and rails. Chute, guard, chain and ramps are separate items."
+  },
+  {
+   "of": "thing.guard",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22010 [1.53.11.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22011 [1.53.11.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22011 [1.53.11.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22009/GE-22012 [1.53.11.4]"
+      ]
+     }
+    ]
+   },
+   "note": "The two brackets and both guard bars leave the opening below clear."
+  },
+  {
+   "of": "thing.chute",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22004/GE-22005 [1.53.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22004/GE-22005 [1.53.6.1]"
+      ]
+     }
+    ]
+   },
+   "note": "The two sloped polycarbonate chute beds."
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.5.36]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.5.35]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.5.34]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.5.33]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.5.32]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.5.31]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.5.2]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.6.2]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.6.31]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.6.32]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.6.33]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.6.34]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 13,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.6.35]"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-angle",
+   "alliance": "red",
+   "copy": 14,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22004/GE-22006 [1.53.6.36]"
+    ]
+   }
+  },
+  {
+   "of": "thing.terminal-exterior-ramp",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22016/GE-22020 [1.53.16.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22017/GE-22021 [1.53.17.1]"
+      ]
+     }
+    ]
+   },
+   "note": "The outer HDPE sheets on the FIELD side."
+  },
+  {
+   "of": "thing.terminal-ramp",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22022 [1.53.18]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22022 [1.53.19]"
+      ]
+     }
+    ]
+   },
+   "note": "The inner polycarbonate ramp at the PURPLE PLANE."
+  },
+  {
+   "of": "thing.chute-foam-cushion",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22024 [1.53.20]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22000/GE-22024 [1.53.21]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.retention-chain",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.1]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.2]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.3]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.4]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.5]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.6]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.7]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.8]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.9]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.10]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.11]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.12]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.13]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.14]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.15]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.16]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.17]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.18]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.19]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.20]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.21]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.22]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.23]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.24]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.25]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.26]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.27]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.28]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.29]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.30]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.31]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.32]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.33]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.34]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.35]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.36]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.37]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.38]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.39]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.40]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.41]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.42]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.43]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.44]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.45]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.46]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.47]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.48]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.49]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.50]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.51]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.52]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.53]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.54]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.55]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.56]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.57]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.58]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.59]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.60]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.61]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.62]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.63]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.64]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.65]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.66]",
+     "FE-2022/GE-22000/GE-22026_no u bolt/GE-22355-01 [1.53.22.67]"
+    ]
+   },
+   "note": "Each chain run is a shallow envelope."
+  },
+  {
+   "of": "thing.ds-diamond-plate",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-01 [1.7.1.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-shelf",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-06 [1.7.1.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-window",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00012 [1.7.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00007/FE-00007-01 [1.7.11.1]"
+    ]
+   },
+   "note": "Top rail. Plate, window and shelf are separate."
+  },
+  {
+   "of": "thing.ds-diamond-plate",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-01 [1.7.2.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-shelf",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-06 [1.7.2.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-window",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00012 [1.7.8]"
+    ]
+   }
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00007/FE-00007-01 [1.7.10.1]"
+    ]
+   },
+   "note": "Top rail. Plate, window and shelf are separate."
+  },
+  {
+   "of": "thing.ds-diamond-plate",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-01 [1.7.3.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-shelf",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00004/FE-00004-06 [1.7.3.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.ds-window",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00012 [1.7.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/FE-2022-03/FE-00007/FE-00007-01 [1.7.6.1]"
+    ]
+   },
+   "note": "Top rail. Plate, window and shelf are separate."
+  },
+  {
+   "of": "thing.hangar-wall",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-01 [1.7.16.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-01 [1.7.16.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-02_Holes Removed [1.7.16.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-03 [1.7.16.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-02_Holes Removed [1.7.16.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-02_Holes Removed [1.7.16.1.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-04 [1.7.16.1.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22200/GE-22200-04 [1.7.16.1.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/FE-2022-03/GE-22202_Weldment/GE-22201 [1.7.16.2]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.low-rung",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.12]"
+    ]
+   }
+  },
+  {
+   "of": "thing.low-rung-center",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.12]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.mid-rung",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.14]"
+    ]
+   }
+  },
+  {
+   "of": "thing.mid-rung-center",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.14]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.high-rung",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.13]"
+    ]
+   }
+  },
+  {
+   "of": "thing.high-rung-center",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.13]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.traversal-rung",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.11]"
+    ]
+   }
+  },
+  {
+   "of": "thing.traversal-rung-center",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22150_red [1.15.11]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22170/GE-20030 - 01 [1.15.1.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22170/GE-20030 - 01 [1.15.2.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22170/GE-20030 - 01 [1.15.3.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-baseplate",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22170/GE-20030 - 01 [1.15.4.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/FE-01003/FE-01003-01 [1.15.19.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/FE-01003/FE-01003-01 [1.15.20.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/FE-01003/FE-01003-01 [1.15.7.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss-leg",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/FE-01003/FE-01003-01 [1.15.8.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.truss",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/FE-01002/FE-01002-01 [1.15.10.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/FE-01002/FE-01002-01 [1.15.21.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/FE-01002/FE-01002-01 [1.15.22.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/FE-01002/FE-01002-01 [1.15.9.5]"
+      ]
+     }
+    ]
+   },
+   "note": "The overhead crosspieces, one per arch, preserve the space below."
+  },
+  {
+   "of": "thing.floor-protection",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22101/GE-22105"
+    ]
+   }
+  },
+  {
+   "of": "thing.floor-protection-hardboard",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/GE-22101/GE-22102 [1.15.5.1]",
+     "FE-2022/GE-22100_ext 2 red/GE-22101/GE-22102 [1.15.5.2]",
+     "FE-2022/GE-22100_ext 2 red/GE-22101/GE-22104 [1.15.5.4]",
+     "FE-2022/GE-22100_ext 2 red/GE-22101/GE-22102 [1.15.5.5]",
+     "FE-2022/GE-22100_ext 2 red/GE-22101/GE-22104 [1.15.5.6]",
+     "FE-2022/GE-22100_ext 2 red/GE-22101/GE-22102 [1.15.5.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.rung-brackets",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22111_mod round 1 [1.15.23]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22111_mod round 1 [1.15.24]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22111_mod round 1 [1.15.25]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22111_mod round 1 [1.15.26]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22112_internal mod [1.15.34]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22140 [1.15.35]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22112_internal mod [1.15.36]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22140 [1.15.55]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22112_internal mod [1.15.66]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22100_ext 2 red/GE-22112_internal mod [1.15.67]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-height-tape",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/tapeline_HANGARHeight [1.15.65]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hangar-height-tape",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22100_ext 2 red/tapeline_HANGARHeight [1.15.64]"
+    ]
+   }
+  },
+  {
+   "of": "thing.upper-exit",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22392 [1.39.132.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22393 [1.39.132.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.132.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.132.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22399/GE-22399-01 [1.39.132.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.132.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.132.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22394/GE-22394-01 [1.39.132.8.2.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22395/GE-22395-01 [1.39.132.8.2.2.1]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate chute walls, covers and plates keep the flow path open."
+  },
+  {
+   "of": "thing.upper-exit",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22392 [1.39.133.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22393 [1.39.133.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.133.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.133.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22399/GE-22399-01 [1.39.133.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.133.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.133.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22394/GE-22394-01 [1.39.133.8.2.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22395/GE-22395-01 [1.39.133.8.2.2.1]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate chute walls, covers and plates keep the flow path open."
+  },
+  {
+   "of": "thing.upper-exit",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22392 [1.39.130.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22393 [1.39.130.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.130.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.130.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22399/GE-22399-01 [1.39.130.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.130.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.130.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22394/GE-22394-01 [1.39.130.8.2.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22395/GE-22395-01 [1.39.130.8.2.2.1]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate chute walls, covers and plates keep the flow path open."
+  },
+  {
+   "of": "thing.upper-exit",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22392 [1.39.131.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22393 [1.39.131.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.131.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22398 [1.39.131.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22399/GE-22399-01 [1.39.131.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.131.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22400 [1.39.131.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22394/GE-22394-01 [1.39.131.8.2.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22391_with sensor box/GE-22406/GE-22405/GE-22395/GE-22395-01 [1.39.131.8.2.2.1]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate chute walls, covers and plates keep the flow path open."
+  },
+  {
+   "of": "thing.lower-exit",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22331/GE-22330 [1.39.1.4.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22329/GE-22328 [1.39.1.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22333/GE-22333-01 [1.39.1.30.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22334/GE-22334-01 [1.39.1.31.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.1.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.1.34]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate ramps and side panels keep the flow path open."
+  },
+  {
+   "of": "thing.lower-exit",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22331/GE-22330 [1.39.3.4.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22329/GE-22328 [1.39.3.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22333/GE-22333-01 [1.39.3.30.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22334/GE-22334-01 [1.39.3.31.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.3.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.3.34]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate ramps and side panels keep the flow path open."
+  },
+  {
+   "of": "thing.lower-exit",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22331/GE-22330 [1.39.2.4.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22329/GE-22328 [1.39.2.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22333/GE-22333-01 [1.39.2.30.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22334/GE-22334-01 [1.39.2.31.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.2.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.2.34]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate ramps and side panels keep the flow path open."
+  },
+  {
+   "of": "thing.lower-exit",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22331/GE-22330 [1.39.4.4.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22329/GE-22328 [1.39.4.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22333/GE-22333-01 [1.39.4.30.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22334/GE-22334-01 [1.39.4.31.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.4.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22311_OppositeSensors/GE-22332 [1.39.4.34]"
+      ]
+     }
+    ]
+   },
+   "note": "Separate ramps and side panels keep the flow path open."
+  },
+  {
+   "of": "thing.hub-leg",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22372 [1.39.99.3.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.99.3.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.99.3.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.99.3.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.99.3.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22375 [1.39.99.3.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22382/GE-22379/GE-22379-01 [1.39.99.4.1.1]"
+      ]
+     }
+    ]
+   },
+   "note": "One leg assembled from its panels and riser."
+  },
+  {
+   "of": "thing.hub-leg",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22372 [1.39.96.3.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.96.3.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.96.3.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.96.3.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.96.3.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22375 [1.39.96.3.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22382/GE-22379/GE-22379-01 [1.39.96.4.1.1]"
+      ]
+     }
+    ]
+   },
+   "note": "One leg assembled from its panels and riser."
+  },
+  {
+   "of": "thing.hub-leg",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22372 [1.39.98.3.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.98.3.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.98.3.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.98.3.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.98.3.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22375 [1.39.98.3.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22382/GE-22379/GE-22379-01 [1.39.98.4.1.1]"
+      ]
+     }
+    ]
+   },
+   "note": "One leg assembled from its panels and riser."
+  },
+  {
+   "of": "thing.hub-leg",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22372 [1.39.97.3.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.97.3.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22373 [1.39.97.3.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.97.3.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22374_GE-22374 [1.39.97.3.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22383/GE-22375 [1.39.97.3.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22371/GE-22382/GE-22379/GE-22379-01 [1.39.97.4.1.1]"
+      ]
+     }
+    ]
+   },
+   "note": "One leg assembled from its panels and riser."
+  },
+  {
+   "of": "thing.fender",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/GE-22341/GE-22345/GE-22344 [1.39.5.2.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.fender-outward-face",
+   "alliance": "none",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/GE-22341/GE-22345/GE-22344 [1.39.5.2.1]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.fender",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22344 [1.39.6.2.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22348-Vinyl [1.39.6.2.1.2]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.fender-outward-face",
+   "alliance": "none",
+   "copy": 2,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22344 [1.39.6.2.1.1]",
+     "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22348-Vinyl [1.39.6.2.1.2]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.fender",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/GE-22341/GE-22345/GE-22344 [1.39.7.2.1]"
+    ]
+   }
+  },
+  {
+   "of": "thing.fender-outward-face",
+   "alliance": "none",
+   "copy": 3,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/GE-22341/GE-22345/GE-22344 [1.39.7.2.1]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.fender",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22344 [1.39.8.2.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22348-Vinyl [1.39.8.2.1.2]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.fender-outward-face",
+   "alliance": "none",
+   "copy": 4,
+   "point": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22344 [1.39.8.2.1.1]",
+     "FE-2022/GE-22300_Updated model/GE-22341_GE-22341-Vinyl/GE-22349/GE-22348/GE-22348-Vinyl [1.39.8.2.1.2]"
+    ],
+    "at": "centre"
+   }
+  },
+  {
+   "of": "thing.upper-hub",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22414 [1.39.104.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22414 [1.39.104.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22414 [1.39.104.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22414 [1.39.104.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22419 [1.39.104.14]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22419 [1.39.104.15]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22419 [1.39.104.16]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22419 [1.39.104.17]"
+      ]
+     }
+    ]
+   },
+   "note": "Four funnel panel quarters and four ribs keep the scoring funnel separate from the exits."
+  },
+  {
+   "of": "thing.lower-hub",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22351/GE-22357 [1.39.21.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22351/GE-22357 [1.39.21.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22351/GE-22357 [1.39.21.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22351/GE-22357 [1.39.21.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22351/GE-22356_Corners/GE-22356-01"
+      ]
+     }
+    ]
+   },
+   "note": "The lower funnel uses independent convex panel projections."
+  },
+  {
+   "of": "thing.lower-hub-chain-web",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.1]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.2]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.3]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.4]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.5]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.6]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.7]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.8]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.9]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.10]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.11]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.12]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.13]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.14]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.15]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.16]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.17]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.18]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.19]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.20]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.21]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.22]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.23]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.24]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.25]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.26]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.27]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.28]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.29]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.30]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.31]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.32]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.33]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.34]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.35]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.36]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.14.37]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.1]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.2]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.3]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.4]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.5]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.6]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.7]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.8]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.9]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.10]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.11]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.12]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.13]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.14]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.15]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.16]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.17]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.18]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.19]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.20]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.21]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.22]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.23]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.24]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.25]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.26]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.27]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.28]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.29]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.30]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.31]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.32]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.33]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.34]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.35]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.36]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.15.37]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.1]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.2]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.3]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.4]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.5]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.6]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.7]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.8]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.9]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.10]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.11]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.12]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.13]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.14]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.15]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.16]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.17]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.18]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.19]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.20]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.21]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.22]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.23]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.24]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.25]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.26]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.27]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.28]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.29]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.30]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.31]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.32]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.33]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.34]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.35]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.36]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.16.37]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.1]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.2]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.3]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.4]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.5]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.6]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.7]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.8]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.9]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.10]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.11]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.12]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.13]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.14]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.15]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.16]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.17]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.18]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.19]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.20]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.21]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.22]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.23]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.24]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.25]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.26]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.27]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.28]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.29]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.30]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.31]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.32]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.33]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.34]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.35]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.36]",
+     "FE-2022/GE-22300_Updated model/GE-22351/GE-22355_no u bolt/GE-22355-01 [1.39.21.17.37]"
+    ]
+   },
+   "note": "Shallow height band for the flexible chain web."
+  },
+  {
+   "of": "thing.agitator",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "pieces": [
+       {
+        "parts": [
+         "FE-2022/GE-22300_Updated model/GE-22351/GE-22431/GE-22433/GE-22451/GE-22434"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2022/GE-22300_Updated model/GE-22351/GE-22431/GE-22433/GE-22435 [1.39.21.13.2.2]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2022/GE-22300_Updated model/GE-22351/GE-22431/GE-22433/GE-22435 [1.39.21.13.2.68]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2022/GE-22300_Updated model/GE-22351/GE-22431/GE-22433/GE-22435 [1.39.21.13.2.69]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2022/GE-22300_Updated model/GE-22351/GE-22431/GE-22433/GE-22435 [1.39.21.13.2.70]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2022/GE-22300_Updated model/GE-22351/GE-22431/GE-22433/GE-22435 [1.39.21.13.2.71]"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "§5.3 describes continuous rotation without distinct settings."
+  },
+  {
+   "of": "thing.hub-height-tape",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/tapeline_HUBLEGROBOTHEIGHT [1.39.77]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hub-height-tape",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/tapeline_HUBLEGROBOTHEIGHT [1.39.78]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hub-height-tape",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/tapeline_HUBLEGROBOTHEIGHT [1.39.85]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hub-height-tape",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/tapeline_HUBLEGROBOTHEIGHT [1.39.76]"
+    ]
+   }
+  },
+  {
+   "of": "thing.hub-height-tape",
+   "alliance": "none",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2022/GE-22300_Updated model/tapeline_HUBLEGROBOTHEIGHT [1.39.75]"
+    ]
+   }
+  },
+  {
+   "of": "thing.vision-target",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22421 [1.39.104.55.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.55.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.55.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.55.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22421 [1.39.104.56.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.56.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.56.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.56.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22421 [1.39.104.57.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.57.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.57.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.57.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22421 [1.39.104.58.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.58.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.58.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/GE-22300_Updated model/GE-22411/GE-22420_Alt/GE-22422 [1.39.104.58.8]"
+      ]
+     }
+    ]
+   },
+   "note": "Angled upper vision ring, with the segments left separate."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_TARMAC [1.44]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_TARMAC [1.45]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_TARMAC [1.46]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_TARMAC [1.47]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_MONKEYBARZONE [1.10]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_MONKEYBARZONE [1.14]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_HUMANPLAYERSTATION [1.17]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2022/tapeline_HUMANPLAYERSTATION [1.13]"
+    ]
+   },
+   "note": "Finite tape solid used to source the rule zone outline separately."
+  },
+  {
+   "of": "thing.center-line",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2022/tapeline_CENTERLINE [1.48]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2022/tapeline_CENTERLINE [1.49]"
+      ]
+     }
+    ]
+   },
+   "note": "The two drawn lengths of tape across the HUB; one lies on the cable protector."
+  }
+ ]
+}

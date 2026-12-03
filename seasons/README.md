@@ -114,6 +114,10 @@ drawings, and the season's `Document` rows record the drawings' URL, revision an
 
 | Season | FIRST's source files |
 |---|---|
+| 2022 | [Game manual](https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf) · [Layout and Marking](https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022LayoutMarkingDiagram.pdf) · [Game-specific drawings](https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022FieldDrawings-RAPIDREACTSpecific.pdf) · [Field CAD STEP archive](https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/RAPIDREACT2022Field-STEP.zip) |
+| 2023 | [Game manual](https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf) · [Field drawings, including FE-2023 rev A](https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip) · [Field CAD STEP archive](https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/CHARGEDUP2023Field-STEP.zip) |
+| 2024 | [Game manual](https://firstfrc.blob.core.windows.net/frc2024/Manual/2024GameManual.pdf) · [Layout and Marking, FE-2024 rev A](https://firstfrc.blob.core.windows.net/frc2024/FieldAssets/2024LayoutMarkingDiagram.pdf) · [Field CAD STEP archive](https://firstfrc.blob.core.windows.net/frc2024/FieldAssets/CRESCENDO2024Field-STEP.zip) |
+| 2025 | [Game manual](https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf) · [Field drawings, including FE-2025 rev C](https://firstfrc.blob.core.windows.net/frc2025/FieldAssets/2025FieldDrawings.pdf) · [Field CAD STEP archive](https://firstfrc.blob.core.windows.net/frc2025/FieldAssets/2025Field-STEP.zip) |
 | 2026 | Game manual: <https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf> · Field Dimension Drawings, FE-2026 rev B: <https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf> · Field CAD (STEP, welded field): <https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/FE-2026-rev-rebuilt-playing-field.step> |
 
 The game manuals, field designs, drawings and CAD are FIRST's copyrighted material. FIRST's required disclaimer:

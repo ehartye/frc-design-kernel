@@ -13,6 +13,46 @@
   "game_name": "CHARGED UP",
   "documents": [
    {
+    "kind": "DRAWING",
+    "edition": "FE-2023 rev A",
+    "issued": "2023-01-09",
+    "location": "https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip",
+    "sha256": "304851bc433c12c287c86d324cbbb085824ef77709a968576eb12126fc6b30e8",
+    "manual": [
+     {
+      "source": "src.fe-2023-sheet-4",
+      "printed": "DWG. NO. FE-2023, REV A (1/9/2023)"
+     }
+    ]
+   },
+   {
+    "kind": "DRAWING",
+    "edition": "GE-23080, GE-23240, GE-23246 and GE-23290 (revision blank)",
+    "issued": {
+     "not_stated": "the document prints no issue date; its sha256 identifies the edition"
+    },
+    "location": "https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip",
+    "sha256": "9a594e392d31601feb7e2fb4f081d82cee7fef41de06bfc9329ec62e0f045444",
+    "manual": [
+     {
+      "source": "src.ge-23080-sheet-1",
+      "printed": "GE-23080 sheet 1, REV blank"
+     },
+     {
+      "source": "src.ge-23240-sheet-1",
+      "printed": "GE-23240 sheet 1, REV blank"
+     },
+     {
+      "source": "src.ge-23246-sheet-1",
+      "printed": "GE-23246 sheet 1, REV blank"
+     },
+     {
+      "source": "src.ge-23290-sheet-1",
+      "printed": "GE-23290 sheet 1, REV blank"
+     }
+    ]
+   },
+   {
     "kind": "MANUAL",
     "edition": "V0 to V12, per section in the running headers: section 1 V1, 2-4 V0, 5 V9, 6 V4, 7 V12, 8 V8, 9 V11, 10 V2, 11 V9, 12 V2",
     "issued": {
@@ -3084,64 +3124,17 @@
          "not_stated": "the manual prints no name for it"
         },
         "group": {
-         "term": "CONE NODE",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "CONE NODE",
-         "member": 2,
-         "of": 2
-        },
-        "roles": []
-       }
-      ],
-      "copies": null,
-      "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
+         "term": "NODE",
          "member": 2,
          "of": 3
         },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
         "roles": []
        }
       ],
       "copies": {
        "q": "Count",
-       "si": 9.0,
-       "num": 9,
+       "si": 3.0,
+       "num": 3,
        "den": 1,
        "base": "items",
        "shown": "items"
@@ -3149,7 +3142,107 @@
       "side": "OWN"
      },
      {
-      "term": "CUBE NODE",
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 3.0,
+       "num": 3,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 2,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": [],
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
       "roles": [],
       "side": "OWN"
      },
@@ -3208,6 +3301,10 @@
      {
       "page": 47,
       "lines": "1291-1306"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -3238,64 +3335,17 @@
          "not_stated": "the manual prints no name for it"
         },
         "group": {
-         "term": "CONE NODE",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "CONE NODE",
-         "member": 2,
-         "of": 2
-        },
-        "roles": []
-       }
-      ],
-      "copies": null,
-      "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
+         "term": "NODE",
          "member": 2,
          "of": 3
         },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
         "roles": []
        }
       ],
       "copies": {
        "q": "Count",
-       "si": 9.0,
-       "num": 9,
+       "si": 3.0,
+       "num": 3,
        "den": 1,
        "base": "items",
        "shown": "items"
@@ -3303,7 +3353,107 @@
       "side": "OWN"
      },
      {
-      "term": "CUBE NODE",
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 3.0,
+       "num": 3,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 2,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": [],
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
       "roles": [],
       "side": "OWN"
      },
@@ -3362,6 +3512,10 @@
      {
       "page": 47,
       "lines": "1291-1306"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -3392,64 +3546,17 @@
          "not_stated": "the manual prints no name for it"
         },
         "group": {
-         "term": "CONE NODE",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "CONE NODE",
+         "term": "NODE",
          "member": 2,
-         "of": 2
-        },
-        "roles": []
-       }
-      ],
-      "copies": null,
-      "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
-         "member": 3,
          "of": 3
         },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
         "roles": []
        }
       ],
       "copies": {
        "q": "Count",
-       "si": 9.0,
-       "num": 9,
+       "si": 3.0,
+       "num": 3,
        "den": 1,
        "base": "items",
        "shown": "items"
@@ -3457,7 +3564,107 @@
       "side": "OWN"
      },
      {
-      "term": "CUBE NODE",
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 3.0,
+       "num": 3,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 2,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": [],
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
       "roles": [],
       "side": "OWN"
      },
@@ -3516,6 +3723,10 @@
      {
       "page": 47,
       "lines": "1291-1306"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -3546,64 +3757,17 @@
          "not_stated": "the manual prints no name for it"
         },
         "group": {
-         "term": "CONE NODE",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "CONE NODE",
+         "term": "NODE",
          "member": 2,
-         "of": 2
-        },
-        "roles": []
-       }
-      ],
-      "copies": null,
-      "side": "OWN"
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
-         "member": 3,
          "of": 3
         },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
         "roles": []
        }
       ],
       "copies": {
        "q": "Count",
-       "si": 9.0,
-       "num": 9,
+       "si": 3.0,
+       "num": 3,
        "den": 1,
        "base": "items",
        "shown": "items"
@@ -3611,7 +3775,107 @@
       "side": "OWN"
      },
      {
-      "term": "CUBE NODE",
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 3.0,
+       "num": 3,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 2,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": [],
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
       "roles": [],
       "side": "OWN"
      },
@@ -3670,6 +3934,10 @@
      {
       "page": 47,
       "lines": "1291-1306"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -3702,37 +3970,6 @@
      }
     ],
     "targets": [
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "CONE NODE",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "CONE NODE",
-         "member": 2,
-         "of": 2
-        },
-        "roles": []
-       }
-      ],
-      "copies": null,
-      "side": "OWN"
-     },
      {
       "term": {
        "not_stated": "the manual prints no name for it"
@@ -3836,6 +4073,114 @@
       },
       "part_of": [
        {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 2,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 3.0,
+       "num": 3,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 3.0,
+       "num": 3,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 2,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
+        "term": {
+         "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+         "term": "NODE",
+         "member": 3,
+         "of": 3
+        },
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 6.0,
+       "num": 6,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN"
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "part_of": [
+       {
         "term": "HYBRID NODE",
         "roles": []
        }
@@ -3851,12 +4196,31 @@
       "side": "OWN"
      },
      {
-      "term": "BARRIER",
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
       "roles": [],
       "side": "OWN"
      },
      {
-      "term": "CUBE NODE",
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
+      "roles": [],
+      "side": "OWN"
+     },
+     {
+      "term": "BARRIER",
       "roles": [],
       "side": "OWN"
      },
@@ -3915,6 +4279,10 @@
      {
       "page": 45,
       "lines": "1243-1245"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -6257,6 +6625,52 @@
     ]
    },
    {
+    "term": "NODE",
+    "kind": "GROUPING",
+    "belongs": "EACH_ALLIANCE",
+    "copies": null,
+    "part_of": [],
+    "members": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": []
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
+      "roles": []
+     },
+     {
+      "term": "HYBRID NODE",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "763-775"
+     },
+     {
+      "page": 140,
+      "lines": "4609"
+     }
+    ]
+   },
+   {
     "term": "PORTAL",
     "kind": "GROUPING",
     "belongs": "EACH_ALLIANCE",
@@ -6281,38 +6695,6 @@
      {
       "page": 28,
       "lines": "803-805"
-     }
-    ]
-   },
-   {
-    "term": "NODE",
-    "kind": "GROUPING",
-    "belongs": "EACH_ALLIANCE",
-    "copies": null,
-    "part_of": [],
-    "members": [
-     {
-      "term": "CONE NODE",
-      "roles": []
-     },
-     {
-      "term": "CUBE NODE",
-      "roles": []
-     },
-     {
-      "term": "HYBRID NODE",
-      "roles": []
-     }
-    ],
-    "sizes": [],
-    "manual": [
-     {
-      "page": 26,
-      "lines": "763-769"
-     },
-     {
-      "page": 140,
-      "lines": "4609"
      }
     ]
    },
@@ -8795,6 +9177,63 @@
     },
     "part_of": [
      {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "SINGLE SUBSTATION",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      }
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 29,
+      "lines": "829"
+     },
+     {
+      "source": "src.ge-23240-sheet-1",
+      "printed": "6; GE-23246; Chute Door"
+     },
+     {
+      "source": "src.ge-23246-sheet-1",
+      "printed": "23.00; 23.00; 0.25\" Polycarbonate"
+     },
+     {
+      "source": "src.ge-23290-sheet-1",
+      "printed": "3; GE-23246; Chute Door"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "MOVING_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
       "term": "CHARGE STATION",
       "roles": []
      }
@@ -9287,35 +9726,6 @@
      {
       "page": 23,
       "lines": "709"
-     }
-    ]
-   },
-   {
-    "term": {
-     "not_stated": "the manual prints no name for it"
-    },
-    "kind": "MOVING_STRUCTURE",
-    "belongs": "EACH_ALLIANCE",
-    "copies": {
-     "q": "Count",
-     "si": 1.0,
-     "num": 1,
-     "den": 1,
-     "base": "items",
-     "shown": "items"
-    },
-    "part_of": [
-     {
-      "term": "SINGLE SUBSTATION",
-      "roles": []
-     }
-    ],
-    "members": [],
-    "sizes": [],
-    "manual": [
-     {
-      "page": 29,
-      "lines": "829"
      }
     ]
    },
@@ -10043,43 +10453,12 @@
       "term": {
        "not_stated": "the manual prints no name for it"
       },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
-         "member": 2,
-         "of": 3
-        },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
-        "roles": []
-       }
-      ],
-      "copies": {
-       "q": "Count",
-       "si": 9.0,
-       "num": 9,
-       "den": 1,
-       "base": "items",
-       "shown": "items"
-      }
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": []
      }
     ],
     "members": [],
@@ -10224,6 +10603,10 @@
      {
       "page": 26,
       "lines": "771"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -10251,43 +10634,12 @@
       "term": {
        "not_stated": "the manual prints no name for it"
       },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
-         "member": 3,
-         "of": 3
-        },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
-        "roles": []
-       }
-      ],
-      "copies": {
-       "q": "Count",
-       "si": 9.0,
-       "num": 9,
-       "den": 1,
-       "base": "items",
-       "shown": "items"
-      }
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
+      "roles": []
      }
     ],
     "members": [],
@@ -10428,6 +10780,10 @@
      {
       "page": 26,
       "lines": "781"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -11223,43 +11579,12 @@
       "term": {
        "not_stated": "the manual prints no name for it"
       },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
-         "member": 2,
-         "of": 3
-        },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
-        "roles": []
-       }
-      ],
-      "copies": {
-       "q": "Count",
-       "si": 9.0,
-       "num": 9,
-       "den": 1,
-       "base": "items",
-       "shown": "items"
-      }
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": []
      }
     ],
     "members": [],
@@ -11400,6 +11725,10 @@
      {
       "page": 26,
       "lines": "783"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -11427,43 +11756,12 @@
       "term": {
        "not_stated": "the manual prints no name for it"
       },
-      "roles": [],
-      "part_of": [
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "GRID",
-         "member": 1,
-         "of": 2
-        },
-        "roles": []
-       },
-       {
-        "term": {
-         "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-         "term": "ROW",
-         "member": 3,
-         "of": 3
-        },
-        "roles": []
-       },
-       {
-        "term": "CO-OP GRID",
-        "roles": []
-       }
-      ],
-      "copies": {
-       "q": "Count",
-       "si": 9.0,
-       "num": 9,
-       "den": 1,
-       "base": "items",
-       "shown": "items"
-      }
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
+      "roles": []
      }
     ],
     "members": [],
@@ -11604,6 +11902,10 @@
      {
       "page": 26,
       "lines": "783"
+     },
+     {
+      "page": 26,
+      "lines": "771-775"
      }
     ]
    },
@@ -12249,6 +12551,118 @@
     ]
    },
    {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 9.0,
+     "num": 9,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "GRID",
+       "member": 1,
+       "of": 2
+      },
+      "roles": []
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "ROW",
+       "member": 2,
+       "of": 3
+      },
+      "roles": []
+     },
+     {
+      "term": "CO-OP GRID",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "771-775"
+     }
+    ],
+    "group": {
+     "term": "NODE",
+     "member": 2,
+     "of": 3
+    }
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "kind": "FIXED_STRUCTURE",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 9.0,
+     "num": 9,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "GRID",
+       "member": 1,
+       "of": 2
+      },
+      "roles": []
+     },
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "ROW",
+       "member": 3,
+       "of": 3
+      },
+      "roles": []
+     },
+     {
+      "term": "CO-OP GRID",
+      "roles": []
+     }
+    ],
+    "members": [],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "771-775"
+     }
+    ],
+    "group": {
+     "term": "NODE",
+     "member": 3,
+     "of": 3
+    }
+   },
+   {
     "term": "HYBRID NODE",
     "kind": "FIXED_STRUCTURE",
     "belongs": "EACH_ALLIANCE",
@@ -12298,116 +12712,6 @@
      {
       "page": 26,
       "lines": "779"
-     }
-    ]
-   },
-   {
-    "term": {
-     "not_stated": "the manual prints no name for it"
-    },
-    "kind": "FIXED_STRUCTURE",
-    "belongs": "EACH_ALLIANCE",
-    "copies": {
-     "q": "Count",
-     "si": 9.0,
-     "num": 9,
-     "den": 1,
-     "base": "items",
-     "shown": "items"
-    },
-    "part_of": [
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "group": {
-       "term": "GRID",
-       "member": 1,
-       "of": 2
-      },
-      "roles": []
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "group": {
-       "term": "ROW",
-       "member": 2,
-       "of": 3
-      },
-      "roles": []
-     },
-     {
-      "term": "CO-OP GRID",
-      "roles": []
-     }
-    ],
-    "members": [],
-    "sizes": [],
-    "manual": [
-     {
-      "page": 25,
-      "lines": "751-785"
-     },
-     {
-      "page": 141,
-      "lines": "4624"
-     }
-    ]
-   },
-   {
-    "term": {
-     "not_stated": "the manual prints no name for it"
-    },
-    "kind": "FIXED_STRUCTURE",
-    "belongs": "EACH_ALLIANCE",
-    "copies": {
-     "q": "Count",
-     "si": 9.0,
-     "num": 9,
-     "den": 1,
-     "base": "items",
-     "shown": "items"
-    },
-    "part_of": [
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "group": {
-       "term": "GRID",
-       "member": 1,
-       "of": 2
-      },
-      "roles": []
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "group": {
-       "term": "ROW",
-       "member": 3,
-       "of": 3
-      },
-      "roles": []
-     },
-     {
-      "term": "CO-OP GRID",
-      "roles": []
-     }
-    ],
-    "members": [],
-    "sizes": [],
-    "manual": [
-     {
-      "page": 25,
-      "lines": "751-785"
-     },
-     {
-      "page": 141,
-      "lines": "4624"
      }
     ]
    },
@@ -15332,49 +15636,6 @@
     "term": {
      "not_stated": "the manual prints no name for it"
     },
-    "form": "VOLUME",
-    "belongs": "EACH_ALLIANCE",
-    "copies": null,
-    "top": {
-     "not_stated": "the sources state none"
-    },
-    "tape": null,
-    "part_of": [
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "group": {
-       "term": "CONE NODE",
-       "member": 1,
-       "of": 2
-      },
-      "roles": []
-     },
-     {
-      "term": {
-       "not_stated": "the manual prints no name for it"
-      },
-      "group": {
-       "term": "CONE NODE",
-       "member": 2,
-       "of": 2
-      },
-      "roles": []
-     }
-    ],
-    "sizes": [],
-    "manual": [
-     {
-      "page": 45,
-      "lines": "1239-1245"
-     }
-    ]
-   },
-   {
-    "term": {
-     "not_stated": "the manual prints no name for it"
-    },
     "group": {
      "term": "PORTAL",
      "of": 2
@@ -16129,6 +16390,178 @@
      {
       "page": 26,
       "lines": "779"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "771-775"
+     },
+     {
+      "page": 45,
+      "lines": "1243-1245"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 3.0,
+     "num": 3,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "771-775"
+     },
+     {
+      "page": 45,
+      "lines": "1243-1245"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 2,
+       "of": 3
+      },
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "771-775"
+     },
+     {
+      "page": 45,
+      "lines": "1243-1245"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 6.0,
+     "num": 6,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "NODE",
+       "member": 3,
+       "of": 3
+      },
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 26,
+      "lines": "771-775"
+     },
+     {
+      "page": 45,
+      "lines": "1243-1245"
      }
     ]
    },

@@ -1902,3 +1902,19 @@ python -m game_model answers --season YEAR --json
 ```
 
 [seasons/README.md](seasons/README.md) says how to regenerate a snapshot and how to change a season.
+
+### 17.2 Field geometry
+
+Each shipped season has field geometry in the same frame as its rule data. The origin is at the middle of
+the carpet, x points toward the blue alliance wall, y points left of x from above, and z points up.
+Coordinates are in metres. A season's `field/cad.json` names the official STEP file, its digest, the transform,
+and the parts used for each item. The extraction writes `field/extracted.json`. The season also has
+`field/authored.json` for drawing-sourced boundaries, zones and openings, and the sources and limits of those
+items. Only the derived records ship with the package.
+
+`python -m game_model geometry --season YEAR --json` checks the season's identity, structure and zone coverage,
+stated locations, orientation and size comparisons. The orientation check uses a landmark from the drawings
+that distinguishes one side of the field. Where the drawing or CAD differs from a manual's nominal dimension,
+the geometry record gives both values and the rule data retains the manual value. A numbered target uses the
+same row and copy for its location and scoring. `python -m game_model answers --season YEAR --json` includes
+the installed geometry by name.

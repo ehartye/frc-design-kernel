@@ -193,7 +193,9 @@ installed-copy test does. Each problem names its check:
   drawn value, `drawn_from` (the part, the drawings' value or that they state none, and why it differs) and the
   fixed reason. Never change the `Dimension` row. A structure turned on the field (its WIDTH along x) needs a
   `comparisons` entry with `along`. A Dimension of a part with no item (a target's height, an opening's edge) is
-  compared through a `comparisons` entry naming the items it is measured on; the report lists every one skipped.
+  compared through a `comparisons` entry naming the items it is measured on; the report lists every one skipped. A distance from a line or face needs the
+  full measured edge in plan. Use a thin shape along the edge so a point off its centre is measured to that
+  edge, and use a point where the drawing starts its dimension at a particular point.
   Where the record cannot measure what the manual measures (from a face no piece stops at, say) and the value would
   pass or fail only by an artefact, skip it: `{"dimension": ..., "skip": "<why, with the value the CAD gives>",
   "cited": [...]}`. Never leave a near-miss or list a different measurement.

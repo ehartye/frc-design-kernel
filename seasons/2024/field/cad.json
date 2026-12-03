@@ -1,0 +1,1954 @@
+{
+ "schema": "frc-design-kernel/field-cad-map@1",
+ "cad": {
+  "url": "https://firstfrc.blob.core.windows.net/frc2024/FieldAssets/CRESCENDO2024Field-STEP.zip",
+  "file": "FE-2024.STEP",
+  "sha256": "42c91b3efb9521d059c13cf25e2d7dda6315bdd6b7eb1202847bfe84ffb43c1a",
+  "variant": "welded",
+  "units": "in",
+  "axes": "Y up; origin at the field centre, the carpet top at Y = 4.78 mm; +X toward the blue ALLIANCE WALL; -Z toward the scoring table",
+  "apVersion": "AP203",
+  "limits": [
+   "SolidWorks export of 2024-04-09 (the Team Update 21 set). The Layout and Marking drawing rev A (2024-01-22) changed the AMP ZONE width to 17.75 in from the guardrail plastic; the CAD's AMP ZONE tape agrees with rev A.",
+   "Welded field only. The official drawings give one AprilTag table for both field types and draw the AndyMark perimeter elsewhere (the AndyMark SPEAKER crossbeam is a round pipe).",
+   "The CAD draws no E-Stop, A-Stop, outlet, Ethernet cable or hook-and-loop strip, and no driver station electronics."
+  ]
+ },
+ "transform": {
+  "axes": [
+   "+X",
+   "-Z",
+   "+Y"
+  ],
+  "offsetMm": [
+   0,
+   0,
+   -4.78
+  ]
+ },
+ "planToleranceMm": 1.0,
+ "notes": [
+  "Source: FIRST's official 2024 field STEP (welded field), CRESCENDO2024Field-STEP.zip downloaded from cad.url; its one member FE-2024.STEP (88,183,459 bytes; zip entry dated 2024-04-09) hashed as it comes out of the zip (cad.sha256; the zip itself is 87185d3b...4f18). Its header: FILE_DESCRIPTION 'STEP AP203', FILE_SCHEMA CONFIG_CONTROL_DESIGN, exported by SolidWorks 2022 (SwSTEP 2.0) 2024-04-09T20:04:46; its length unit is the inch (CONVERSION_BASED_UNIT 'INCH'), though every STEP is read in millimetres. extracted.json was read with cadquery-ocp 8.0.1.1.0 (the version the extraction prints; the record itself keeps none).",
+  "Frame: Y up; X along the FIELD's length with the blue ALLIANCE WALL at +X (GE-24300_Briweld Field Blue, the blue SPEAKER, stands at +X); Z across it with the scoring table (part Scoring Table) at -Z. Origin: the FIELD's centre, the perimeter, carpet and CENTER LINE being symmetric about X = 0 and Z = 0; the carpet's top is Y = 4.78 mm. So field x = X, y = -Z (the scoring-table side, the left of +x seen from above), z = Y - 4.78 mm.",
+  "Checked against the asymmetric reference before mapping: AprilTag 1's panel (FE-00082) sits at (-268.08, 151.98, 53.56 - 0.19) in, within 0.05 in of 2024 Layout and Marking sheet 4's ID 1 turned into this frame (x = 325.61 - X, y = 161.62 - Y, heading = Z-rotation + 180 deg), and tag 11's vinyl within 0.2 in.",
+  "Asymmetric reference: the AprilTag table of the 2024 Field Layout and Marking drawing (FE-2024 rev A, sheet 4), whose IDs the manual places (section 5.8). The FIELD is mirrored across the CENTER LINE, not turned: both AMPS and both SOURCES' far corners are on fixed sides, so a half turn puts the AMP tags (5, 6) on the scoring-table side, 8.2 m from their rows, and every tag away from its row. authored.json's landmarks hold the table.",
+  "Copies the season numbers are keyed by the official number: an AprilTag by its ID (Location.copy); a DRIVER STATION by its number (Figure 5-13: seen from the FIELD on the red wall, DRIVER STATION 3 at the AMP end, the SPEAKER, then 2 and 1 at the SOURCE end; the blue wall is its mirror image). So 1 is on the +y side and 3 on the -y side for both alliances. TRAPS: copy 1 STAGE Left, 2 STAGE Right, 3 Center STAGE (Figure 5-9, left and right as the alliance's drivers see them).",
+  "Copies the manual does not number: guardrail copy 1 on the scoring-table side (+y), 2 on the AMP side (-y); STAGE truss legs 1 the leg facing the ALLIANCE WALL (the PODIUM's), 2 the +y leg, 3 the -y leg; SPIKE MARKS along the CENTER LINE 1 to 5 from +y, and in front of each SPEAKER 1 to 3 from the carpet seam toward the AMP.",
+  "A SOURCE stands in the corner at the opponent's end: GE-24000_Blue (the blue SOURCE, AprilTags 1 and 2) is at the red end (x < 0) and GE-24000_Red at the blue end. Items are keyed by the SOURCE's own alliance.",
+  "The STAGE's chains, core faces and MICROPHONES (one row per position, none with a term, role or stated size of its own) are pieces of the STAGE's and the core's items, not items of their own, so the answers do not name three items alike: authored.json's reasons name each piece.",
+  "Each item names the CAD subassemblies it takes by part number; fasteners, carabiners and chain end links the patterns do not name are left unmapped (counted in unmappedParts). Not mapped: the NOTES and HIGH NOTES (GE-24500, GE-24501: Pieces, not field things), the NOTE holders behind the SOURCES (GE-24400, staging equipment outside the FIELD with no row), the scoring table, the rail pins (FE-00003) and the zone tapes, from which authored.json's zones are drawn. The WING line has no item of its own: its row and the Coopertition button's would be answered alike (no term, role or stated size), and the WING zone's edge is the line's far edge. A Thing whose parts are another item's pieces, or which the CAD does not draw, has a reason in authored.json instead of an item.",
+  "AprilTag poses: the pose of each tag's polycarbonate panel (FE-00082) on a SOURCE, SPEAKER or AMP, and of the vinyl (GE-24224) on a STAGE core face. The facing only picks the front: toward the FIELD's centre for a tag on a wall, away from the core's centre for a STAGE tag. Position, heading and pitch come from the CAD face.",
+  "Moving structures: the AMP and Coopertition buttons have the one setting the CAD draws ('as drawn'); the season names none. The chains (moving structures) hang as drawn, as pieces of the STAGE's item."
+ ],
+ "items": [
+  {
+   "of": "thing.carpet",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-01*"
+    ]
+   },
+   "note": "the two carpet halves (FE-2024-01); the carpet runs past the FIELD boundary into the ALLIANCE AREAS"
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-04/*"
+    ]
+   },
+   "note": "FE-2024-04, the side border on the scoring-table side (+y), between the SOURCES: rails, plastic, gates (closed, as in a MATCH, 5.1), trip guards and outriggers behind it"
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2024/FE-2024-02/*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2024/GE-23266*"
+      ],
+      "within": {
+       "x": [
+        -12,
+        0
+       ]
+      }
+     },
+     {
+      "parts": [
+       "FE-2024/GE-23266*"
+      ],
+      "within": {
+       "x": [
+        0,
+        12
+       ]
+      }
+     }
+    ]
+   },
+   "note": "FE-2024-02, the full-length side border on the AMP side (-y): rails, plastic, gates (closed), trip guards and outriggers behind it, as one piece; and at each end the wire grid (GE-23266) standing on its top rail between the ALLIANCE WALL and the AMP, as a piece of its own"
+  },
+  {
+   "of": "thing.center-line",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/Starting Line_Mid Line*"
+    ]
+   },
+   "note": "the white CENTER LINE tape"
+  },
+  {
+   "of": "thing.spike-mark-center",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/CenterSpike*"
+    ],
+    "within": {
+     "y": [
+      3.0528,
+      3.6528
+     ]
+    }
+   },
+   "note": "copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.spike-mark-center",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/CenterSpike*"
+    ],
+    "within": {
+     "y": [
+      1.3764,
+      1.9764
+     ]
+    }
+   },
+   "note": "copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.spike-mark-center",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/CenterSpike*"
+    ],
+    "within": {
+     "y": [
+      -0.3,
+      0.3
+     ]
+    }
+   },
+   "note": "copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.spike-mark-center",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2024/CenterSpike*"
+    ],
+    "within": {
+     "y": [
+      -1.9764,
+      -1.3764
+     ]
+    }
+   },
+   "note": "copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.spike-mark-center",
+   "alliance": "none",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2024/CenterSpike*"
+    ],
+    "within": {
+     "y": [
+      -3.6528,
+      -3.0528
+     ]
+    }
+   },
+   "note": "copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.alliance-wall",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00001*",
+     "FE-2024/FE-2024-05/FE-00002*",
+     "FE-2024/GE-24130*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ]
+    }
+   },
+   "note": "the wall's own frame (FE-2024-05), behind its DRIVER STATIONS and SPEAKER (items of their own): station supports (FE-00001) and corner supports (FE-00002), with the long corner pin (GE-24130) at its AMP-side corner"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00007*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) over the station's window; its base, window and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-01*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-02*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-03*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-04*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-05*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-07*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate, its tubes and the channel the window stands in, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00012*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-06*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-08*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00007*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) over the station's window; its base, window and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-01*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-02*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-03*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-04*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-05*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-07*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate, its tubes and the channel the window stands in, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00012*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-06*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-08*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00007*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) over the station's window; its base, window and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-01*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-02*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-03*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-04*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-05*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-07*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate, its tubes and the channel the window stands in, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00012*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-06*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-08*",
+     "FE-2024/FE-2024-05/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.subwoofer",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24335*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24336*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24338*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24339*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24332*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24333*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24341*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24343*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24345*"
+      ]
+     }
+    ]
+   },
+   "note": "the SUBWOOFER (GE-24330): its vertical panels and their frame (GE-24335, -36, -38, -39) and the inclined body above them (GE-24332, -33, -41, -43, -45); its mounting plates and brackets behind the wall's face (GE-24331, GE-24342) are in the SPEAKER's back piece"
+  },
+  {
+   "of": "thing.speaker",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Red/GE-24310*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Red/GE-24301*",
+       "*GE-24300_Briweld Field Red/GE-24302*",
+       "*GE-24300_Briweld Field Red/GE-24303*",
+       "*GE-24300_Briweld Field Red/GE-24306*",
+       "*GE-24300_Briweld Field Red/GE-24307*",
+       "*GE-24300_Briweld Field Red/GE-24308*",
+       "*GE-24300_Briweld Field Red/GE-24309*",
+       "*GE-24300_Briweld Field Red/GE-24321*",
+       "*GE-24300_Briweld Field Red/GE-24322*",
+       "*GE-24300_Briweld Field Red/GE-24325*",
+       "*GE-24300_Briweld Field Red/GE-24328*",
+       "*GE-24300_Briweld Field Red/GE-24350*",
+       "*GE-24300_Briweld Field Red/GE-24391*",
+       "*GE-24300_Briweld Field Red/GE-24392*",
+       "*GE-24300_Briweld Field Red/GE-24394*",
+       "*GE-24300_Briweld Field Red/S-4478*",
+       "*GE-24300_Briweld Field Red/*GE-24331*",
+       "*GE-24300_Briweld Field Red/GE-24330_Red/GE-24342*"
+      ]
+     }
+    ]
+   },
+   "note": "the SPEAKER (GE-24300) less its SUBWOOFER and AprilTags: the hood over the FIELD (GE-24310) as one piece, and its frame, wall plastic, funnel and back (behind the ALLIANCE WALL's face) as another, so the space under the hood stays open"
+  },
+  {
+   "of": "thing.amp",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24100_Red Assembled/GE-2410*",
+     "*GE-24100_Red Assembled/GE-2411*"
+    ]
+   },
+   "note": "the AMP (GE-24100: body GE-24101, front and pocket panels GE-24113 to GE-24119) less its two buttons and its AprilTag"
+  },
+  {
+   "of": "thing.amp-button",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "*GE-24100_Red Assembled/GE-24128_Red-Amp*"
+      ]
+     }
+    }
+   },
+   "note": "the AMP button and its stack light (GE-24128). The season names no settings of the button, so this is the one the official CAD draws; its stack light's housing reads as empty"
+  },
+  {
+   "of": "thing.coopertition-button",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "*GE-24100_Red Assembled/GE-24128_Red-Co-op*"
+      ]
+     }
+    }
+   },
+   "note": "the Coopertition button and its stack light (GE-24128). The season names no settings of the button, so this is the one the official CAD draws; its stack light's housing reads as empty"
+  },
+  {
+   "of": "thing.source-wall",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24000_Red/GE-24001*",
+     "*GE-24000_Red/GE-24002*",
+     "*GE-24000_Red/GE-24003*",
+     "*GE-24000_Red/GE-24006*",
+     "*GE-24000_Red/GE-24007*",
+     "*GE-24000_Red/GE-24017*",
+     "*GE-24000_Red/FE-00070*"
+    ]
+   },
+   "note": "the red SOURCE (GE-24000_Red, in the far corner at the opponent's end) less its CHUTE: frame, end plates, lower and upper front plastic (the SOURCE opening between them) and anchors"
+  },
+  {
+   "of": "thing.chute",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24000_Red/GE-24008*",
+     "*GE-24000_Red/GE-24013*",
+     "*GE-24000_Red/GE-24018*"
+    ]
+   },
+   "note": "the CHUTE behind the SOURCE wall (GE-24008, GE-24013, GE-24018)"
+  },
+  {
+   "of": "thing.truss-legs",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24200_Red/GE-24210/FE-01003/*",
+     "*GE-24200_Red/GE-24210/FE-01021/*",
+     "*GE-24200_Red/GE-24208_*"
+    ],
+    "within": {
+     "x": [
+      -5.5,
+      -4.3
+     ]
+    }
+   },
+   "note": "the leg facing the ALLIANCE WALL (the PODIUM's): its truss segment (FE-01003), foot (FE-01020) and chain mount (GE-24208)"
+  },
+  {
+   "of": "thing.truss-legs",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-24200_Red/GE-24210/FE-01003/*",
+     "*GE-24200_Red/GE-24210/FE-01021/*",
+     "*GE-24200_Red/GE-24208_*"
+    ],
+    "within": {
+     "x": [
+      -3.2,
+      -2.0
+     ],
+     "y": [
+      0.5,
+      2.2
+     ]
+    }
+   },
+   "note": "the leg on the scoring-table side (+y): its truss segment (FE-01003), foot (FE-01020) and chain mount (GE-24208)"
+  },
+  {
+   "of": "thing.truss-legs",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*GE-24200_Red/GE-24210/FE-01003/*",
+     "*GE-24200_Red/GE-24210/FE-01021/*",
+     "*GE-24200_Red/GE-24208_*"
+    ],
+    "within": {
+     "x": [
+      -3.2,
+      -2.0
+     ],
+     "y": [
+      -2.2,
+      -0.5
+     ]
+    }
+   },
+   "note": "the leg on the AMP side (-y): its truss segment (FE-01003), foot (FE-01020) and chain mount (GE-24208)"
+  },
+  {
+   "of": "thing.podium",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24207_Red*"
+    ]
+   },
+   "note": "the HDPE panel (GE-24207) on the leg facing the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.stage",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24210/FE-01002/*",
+       "*GE-24200_Red/GE-24210/FE-01012/*",
+       "*GE-24200_Red/GE-24210/GE-24211/*",
+       "*GE-24200_Red/GE-24201*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24205/GE-24205_hanging*"
+      ],
+      "within": {
+       "x": [
+        -4.3,
+        -3.4
+       ],
+       "y": [
+        0.3,
+        1.2
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24205/GE-24205_hanging*"
+      ],
+      "within": {
+       "x": [
+        -4.3,
+        -3.4
+       ],
+       "y": [
+        -1.2,
+        -0.3
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24205/GE-24205_hanging*"
+      ],
+      "within": {
+       "x": [
+        -2.7,
+        -2.3
+       ]
+      }
+     }
+    ]
+   },
+   "note": "the STAGE less the items of its parts (truss legs, PODIUM, core, gusset plates, TRAPS): the truss over the core (FE-01002, FE-01012, GE-24211 and the top plate GE-24201) as one piece, and each chain (GE-24205, hanging as drawn) as its own"
+  },
+  {
+   "of": "thing.stage-core",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24204*",
+       "*GE-24200_Red/GE-24250/FE-01016*",
+       "*GE-24200_Red/GE-24250/GE-24251*",
+       "*GE-24200_Red/GE-24250/GE-24252*",
+       "*GE-24200_Red/GE-24250/GE-24253*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24221/*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24222*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24224_*/GE-24223/GE-24223-01*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24240/*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag11/FE-01016*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24221/*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24222*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24224_*/GE-24223/GE-24223-01*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24240/*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag12/FE-01016*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24221/*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24222*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24224_*/GE-24223/GE-24223-01*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24240/*",
+       "*GE-24200_Red/GE-24220_GE-24220 Tag13/FE-01016*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24230/GE-24231/GE-24231-02*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24230/GE-24231/GE-24231-02*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24230/GE-24231/GE-24231-02*"
+      ]
+     }
+    ]
+   },
+   "note": "the core: its column (GE-24204), lateral supports (GE-24250 but the gusset plates) and the three chain-facing walls with their tag plates (GE-24221, -22, -23, -40) as one piece; and each MICROPHONE post (GE-24231-02) as its own"
+  },
+  {
+   "of": "thing.core-gusset-plates",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24250/GE-24254*"
+      ],
+      "within": {
+       "x": [
+        -5.0,
+        -4.3
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24250/GE-24254*"
+      ],
+      "within": {
+       "x": [
+        -3.1,
+        -2.4
+       ],
+       "y": [
+        0.8,
+        1.4
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Red/GE-24250/GE-24254*"
+      ],
+      "within": {
+       "x": [
+        -3.1,
+        -2.4
+       ],
+       "y": [
+        -1.4,
+        -0.8
+       ]
+      }
+     }
+    ]
+   },
+   "note": "the three polycarbonate plates (GE-24254) above the truss feet, the lowest parts under the core; the season states no number of them, so they are one item of three pieces, one per plate"
+  },
+  {
+   "of": "thing.trap",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24230/GE-24232*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24230/GE-24233*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24230/GE-24231/GE-24231-01*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag11/GE-24230/GE-24231/GE-24231-03*"
+    ]
+   },
+   "note": "STAGE Left: the TRAP housing and its flap (GE-24230 but the MICROPHONE post)"
+  },
+  {
+   "of": "thing.trap",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24230/GE-24232*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24230/GE-24233*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24230/GE-24231/GE-24231-01*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag12/GE-24230/GE-24231/GE-24231-03*"
+    ]
+   },
+   "note": "STAGE Right: the TRAP housing and its flap (GE-24230 but the MICROPHONE post)"
+  },
+  {
+   "of": "thing.trap",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24230/GE-24232*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24230/GE-24233*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24230/GE-24231/GE-24231-01*",
+     "*GE-24200_Red/GE-24220_GE-24220 Tag13/GE-24230/GE-24231/GE-24231-03*"
+    ]
+   },
+   "note": "Center STAGE: the TRAP housing and its flap (GE-24230 but the MICROPHONE post)"
+  },
+  {
+   "of": "thing.starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/Alliance Area [*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ]
+    }
+   },
+   "note": "the white STARTING LINE behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.coach-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/Coaches Line*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ]
+    }
+   },
+   "note": "the black COACH LINE, in the plane of the wall's FIELD face, outside the AMP-side guardrail"
+  },
+  {
+   "of": "thing.spike-mark-wing",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/Note Staging Tape*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -0.3,
+      0.3
+     ]
+    }
+   },
+   "note": "copies numbered from the one on the carpet seam toward the AMP"
+  },
+  {
+   "of": "thing.spike-mark-wing",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/Note Staging Tape*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -1.7478,
+      -1.1478
+     ]
+    }
+   },
+   "note": "copies numbered from the one on the carpet seam toward the AMP"
+  },
+  {
+   "of": "thing.spike-mark-wing",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/Note Staging Tape*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -3.1956,
+      -2.5956
+     ]
+    }
+   },
+   "note": "copies numbered from the one on the carpet seam toward the AMP"
+  },
+  {
+   "of": "thing.alliance-wall",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00001*",
+     "FE-2024/FE-2024-03/FE-00002*",
+     "FE-2024/GE-24130*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ]
+    }
+   },
+   "note": "the wall's own frame (FE-2024-03), behind its DRIVER STATIONS and SPEAKER (items of their own): station supports (FE-00001) and corner supports (FE-00002), with the long corner pin (GE-24130) at its AMP-side corner"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00007*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) over the station's window; its base, window and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-01*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-02*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-03*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-04*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-05*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-07*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate, its tubes and the channel the window stands in, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00012*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-06*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-08*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "y": [
+      1.174,
+      3.003
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00007*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) over the station's window; its base, window and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-01*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-02*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-03*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-04*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-05*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-07*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate, its tubes and the channel the window stands in, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00012*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-06*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-08*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "y": [
+      -0.655,
+      1.174
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00007*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) over the station's window; its base, window and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-01*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-02*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-03*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-04*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-05*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-07*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate, its tubes and the channel the window stands in, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00012*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-06*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-08*",
+     "FE-2024/FE-2024-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "y": [
+      -4.058,
+      -2.229
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.subwoofer",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24335*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24336*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24338*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24339*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24332*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24333*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24341*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24343*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24345*"
+      ]
+     }
+    ]
+   },
+   "note": "the SUBWOOFER (GE-24330): its vertical panels and their frame (GE-24335, -36, -38, -39) and the inclined body above them (GE-24332, -33, -41, -43, -45); its mounting plates and brackets behind the wall's face (GE-24331, GE-24342) are in the SPEAKER's back piece"
+  },
+  {
+   "of": "thing.speaker",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Blue/GE-24310*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24300_Briweld Field Blue/GE-24301*",
+       "*GE-24300_Briweld Field Blue/GE-24302*",
+       "*GE-24300_Briweld Field Blue/GE-24303*",
+       "*GE-24300_Briweld Field Blue/GE-24306*",
+       "*GE-24300_Briweld Field Blue/GE-24307*",
+       "*GE-24300_Briweld Field Blue/GE-24308*",
+       "*GE-24300_Briweld Field Blue/GE-24309*",
+       "*GE-24300_Briweld Field Blue/GE-24321*",
+       "*GE-24300_Briweld Field Blue/GE-24322*",
+       "*GE-24300_Briweld Field Blue/GE-24325*",
+       "*GE-24300_Briweld Field Blue/GE-24328*",
+       "*GE-24300_Briweld Field Blue/GE-24350*",
+       "*GE-24300_Briweld Field Blue/GE-24391*",
+       "*GE-24300_Briweld Field Blue/GE-24392*",
+       "*GE-24300_Briweld Field Blue/GE-24394*",
+       "*GE-24300_Briweld Field Blue/S-4478*",
+       "*GE-24300_Briweld Field Blue/*GE-24331*",
+       "*GE-24300_Briweld Field Blue/GE-24330_Blue/GE-24342*"
+      ]
+     }
+    ]
+   },
+   "note": "the SPEAKER (GE-24300) less its SUBWOOFER and AprilTags: the hood over the FIELD (GE-24310) as one piece, and its frame, wall plastic, funnel and back (behind the ALLIANCE WALL's face) as another, so the space under the hood stays open"
+  },
+  {
+   "of": "thing.amp",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24100_Blue Assembled/GE-2410*",
+     "*GE-24100_Blue Assembled/GE-2411*"
+    ]
+   },
+   "note": "the AMP (GE-24100: body GE-24101, front and pocket panels GE-24113 to GE-24119) less its two buttons and its AprilTag"
+  },
+  {
+   "of": "thing.amp-button",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "*GE-24100_Blue Assembled/GE-24128_Blue Amp*"
+      ]
+     }
+    }
+   },
+   "note": "the AMP button and its stack light (GE-24128). The season names no settings of the button, so this is the one the official CAD draws; its stack light's housing reads as empty"
+  },
+  {
+   "of": "thing.coopertition-button",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "*GE-24100_Blue Assembled/GE-24128_Blue Co-op*"
+      ]
+     }
+    }
+   },
+   "note": "the Coopertition button and its stack light (GE-24128). The season names no settings of the button, so this is the one the official CAD draws; its stack light's housing reads as empty"
+  },
+  {
+   "of": "thing.source-wall",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24000_Blue/GE-24001*",
+     "*GE-24000_Blue/GE-24002*",
+     "*GE-24000_Blue/GE-24003*",
+     "*GE-24000_Blue/GE-24006*",
+     "*GE-24000_Blue/GE-24007*",
+     "*GE-24000_Blue/GE-24017*",
+     "*GE-24000_Blue/FE-00070*"
+    ]
+   },
+   "note": "the blue SOURCE (GE-24000_Blue, in the far corner at the opponent's end) less its CHUTE: frame, end plates, lower and upper front plastic (the SOURCE opening between them) and anchors"
+  },
+  {
+   "of": "thing.chute",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24000_Blue/GE-24008*",
+     "*GE-24000_Blue/GE-24013*",
+     "*GE-24000_Blue/GE-24018*"
+    ]
+   },
+   "note": "the CHUTE behind the SOURCE wall (GE-24008, GE-24013, GE-24018)"
+  },
+  {
+   "of": "thing.truss-legs",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24200_Blue/GE-24210/FE-01003/*",
+     "*GE-24200_Blue/GE-24210/FE-01021/*",
+     "*GE-24200_Blue/GE-24208_*"
+    ],
+    "within": {
+     "x": [
+      4.3,
+      5.5
+     ]
+    }
+   },
+   "note": "the leg facing the ALLIANCE WALL (the PODIUM's): its truss segment (FE-01003), foot (FE-01020) and chain mount (GE-24208)"
+  },
+  {
+   "of": "thing.truss-legs",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-24200_Blue/GE-24210/FE-01003/*",
+     "*GE-24200_Blue/GE-24210/FE-01021/*",
+     "*GE-24200_Blue/GE-24208_*"
+    ],
+    "within": {
+     "x": [
+      2.0,
+      3.2
+     ],
+     "y": [
+      0.5,
+      2.2
+     ]
+    }
+   },
+   "note": "the leg on the scoring-table side (+y): its truss segment (FE-01003), foot (FE-01020) and chain mount (GE-24208)"
+  },
+  {
+   "of": "thing.truss-legs",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*GE-24200_Blue/GE-24210/FE-01003/*",
+     "*GE-24200_Blue/GE-24210/FE-01021/*",
+     "*GE-24200_Blue/GE-24208_*"
+    ],
+    "within": {
+     "x": [
+      2.0,
+      3.2
+     ],
+     "y": [
+      -2.2,
+      -0.5
+     ]
+    }
+   },
+   "note": "the leg on the AMP side (-y): its truss segment (FE-01003), foot (FE-01020) and chain mount (GE-24208)"
+  },
+  {
+   "of": "thing.podium",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24207_Blue*"
+    ]
+   },
+   "note": "the HDPE panel (GE-24207) on the leg facing the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.stage",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24210/FE-01002/*",
+       "*GE-24200_Blue/GE-24210/FE-01012/*",
+       "*GE-24200_Blue/GE-24210/GE-24211/*",
+       "*GE-24200_Blue/GE-24201*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24205/GE-24205_hanging*"
+      ],
+      "within": {
+       "x": [
+        3.4,
+        4.3
+       ],
+       "y": [
+        -1.2,
+        -0.3
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24205/GE-24205_hanging*"
+      ],
+      "within": {
+       "x": [
+        3.4,
+        4.3
+       ],
+       "y": [
+        0.3,
+        1.2
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24205/GE-24205_hanging*"
+      ],
+      "within": {
+       "x": [
+        2.3,
+        2.7
+       ]
+      }
+     }
+    ]
+   },
+   "note": "the STAGE less the items of its parts (truss legs, PODIUM, core, gusset plates, TRAPS): the truss over the core (FE-01002, FE-01012, GE-24211 and the top plate GE-24201) as one piece, and each chain (GE-24205, hanging as drawn) as its own"
+  },
+  {
+   "of": "thing.stage-core",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24204*",
+       "*GE-24200_Blue/GE-24250/FE-01016*",
+       "*GE-24200_Blue/GE-24250/GE-24251*",
+       "*GE-24200_Blue/GE-24250/GE-24252*",
+       "*GE-24200_Blue/GE-24250/GE-24253*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24221/*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24222*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24224_*/GE-24223/GE-24223-01*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24240/*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag15/FE-01016*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24221/*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24222*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24224_*/GE-24223/GE-24223-01*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24240/*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag16/FE-01016*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24221/*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24222*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24224_*/GE-24223/GE-24223-01*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24240/*",
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag14/FE-01016*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24230/GE-24231/GE-24231-02*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24230/GE-24231/GE-24231-02*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24230/GE-24231/GE-24231-02*"
+      ]
+     }
+    ]
+   },
+   "note": "the core: its column (GE-24204), lateral supports (GE-24250 but the gusset plates) and the three chain-facing walls with their tag plates (GE-24221, -22, -23, -40) as one piece; and each MICROPHONE post (GE-24231-02) as its own"
+  },
+  {
+   "of": "thing.core-gusset-plates",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24250/GE-24254*"
+      ],
+      "within": {
+       "x": [
+        4.3,
+        5.0
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24250/GE-24254*"
+      ],
+      "within": {
+       "x": [
+        2.4,
+        3.1
+       ],
+       "y": [
+        0.8,
+        1.4
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-24200_Blue/GE-24250/GE-24254*"
+      ],
+      "within": {
+       "x": [
+        2.4,
+        3.1
+       ],
+       "y": [
+        -1.4,
+        -0.8
+       ]
+      }
+     }
+    ]
+   },
+   "note": "the three polycarbonate plates (GE-24254) above the truss feet, the lowest parts under the core; the season states no number of them, so they are one item of three pieces, one per plate"
+  },
+  {
+   "of": "thing.trap",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24230/GE-24232*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24230/GE-24233*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24230/GE-24231/GE-24231-01*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag15/GE-24230/GE-24231/GE-24231-03*"
+    ]
+   },
+   "note": "STAGE Left: the TRAP housing and its flap (GE-24230 but the MICROPHONE post)"
+  },
+  {
+   "of": "thing.trap",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24230/GE-24232*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24230/GE-24233*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24230/GE-24231/GE-24231-01*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag16/GE-24230/GE-24231/GE-24231-03*"
+    ]
+   },
+   "note": "STAGE Right: the TRAP housing and its flap (GE-24230 but the MICROPHONE post)"
+  },
+  {
+   "of": "thing.trap",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24230/GE-24232*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24230/GE-24233*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24230/GE-24231/GE-24231-01*",
+     "*GE-24200_Blue/GE-24220_GE-24220 Tag14/GE-24230/GE-24231/GE-24231-03*"
+    ]
+   },
+   "note": "Center STAGE: the TRAP housing and its flap (GE-24230 but the MICROPHONE post)"
+  },
+  {
+   "of": "thing.starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/Alliance Area [*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ]
+    }
+   },
+   "note": "the white STARTING LINE behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.coach-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/Coaches Line*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ]
+    }
+   },
+   "note": "the black COACH LINE, in the plane of the wall's FIELD face, outside the AMP-side guardrail"
+  },
+  {
+   "of": "thing.spike-mark-wing",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2024/Note Staging Tape*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -0.3,
+      0.3
+     ]
+    }
+   },
+   "note": "copies numbered from the one on the carpet seam toward the AMP"
+  },
+  {
+   "of": "thing.spike-mark-wing",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2024/Note Staging Tape*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -1.7478,
+      -1.1478
+     ]
+    }
+   },
+   "note": "copies numbered from the one on the carpet seam toward the AMP"
+  },
+  {
+   "of": "thing.spike-mark-wing",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2024/Note Staging Tape*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -3.1956,
+      -2.5956
+     ]
+    }
+   },
+   "note": "copies numbered from the one on the carpet seam toward the AMP"
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 11,
+   "pose": {
+    "parts": [
+     "*GE-24224_GE-24224-ID11/GE-24224-Vinyl*"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 12,
+   "pose": {
+    "parts": [
+     "*GE-24224_GE-24224-ID12/GE-24224-Vinyl*"
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 13,
+   "pose": {
+    "parts": [
+     "*GE-24224_GE-24224-ID13/GE-24224-Vinyl*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 14,
+   "pose": {
+    "parts": [
+     "*GE-24224_GE-24224-ID14/GE-24224-Vinyl*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 15,
+   "pose": {
+    "parts": [
+     "*GE-24224_GE-24224-ID15/GE-24224-Vinyl*"
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 16,
+   "pose": {
+    "parts": [
+     "*GE-24224_GE-24224-ID16/GE-24224-Vinyl*"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "blue",
+   "copy": 1,
+   "pose": {
+    "parts": [
+     "*GE-24000_Blue/FE-00083_FE-00083-ID1/FE-00082"
+    ],
+    "facing": [
+     0.866,
+     -0.5,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "blue",
+   "copy": 2,
+   "pose": {
+    "parts": [
+     "*GE-24000_Blue/FE-00083_FE-00083-ID2/FE-00082"
+    ],
+    "facing": [
+     0.866,
+     -0.5,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-speaker-shifted",
+   "alliance": "red",
+   "copy": 3,
+   "pose": {
+    "parts": [
+     "*Briweld Field Red/FE-00083_FE-00083-ID3/FE-00082"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-speaker-centered",
+   "alliance": "red",
+   "copy": 4,
+   "pose": {
+    "parts": [
+     "*Briweld Field Red/FE-00083_FE-00083-ID4/FE-00082"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-amp",
+   "alliance": "red",
+   "copy": 5,
+   "pose": {
+    "parts": [
+     "*GE-24100_Red Assembled/FE-00083_FE-00083-ID5/FE-00082"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-amp",
+   "alliance": "blue",
+   "copy": 6,
+   "pose": {
+    "parts": [
+     "*GE-24100_Blue Assembled/FE-00083_FE-00083-ID6/FE-00082"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-speaker-centered",
+   "alliance": "blue",
+   "copy": 7,
+   "pose": {
+    "parts": [
+     "*Briweld Field Blue/FE-00083_FE-00083-ID7/FE-00082"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-speaker-shifted",
+   "alliance": "blue",
+   "copy": 8,
+   "pose": {
+    "parts": [
+     "*Briweld Field Blue/FE-00083_FE-00083-ID8/FE-00082"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "red",
+   "copy": 9,
+   "pose": {
+    "parts": [
+     "*GE-24000_Red/FE-00083_FE-00083-ID9/FE-00082"
+    ],
+    "facing": [
+     -0.866,
+     -0.5,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "red",
+   "copy": 10,
+   "pose": {
+    "parts": [
+     "*GE-24000_Red/FE-00083_FE-00083-ID10/FE-00082"
+    ],
+    "facing": [
+     -0.866,
+     -0.5,
+     0
+    ]
+   }
+  }
+ ]
+}

@@ -19,6 +19,170 @@
    "sha256": "b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8"
   },
   {
+   "type": "Document",
+   "id": "doc.field-layout",
+   "label": "2023 Field Layout and Marking (FE-2023)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-2023 rev A",
+   "issued": {
+    "date": "2023-01-09"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip",
+   "sha256": "304851bc433c12c287c86d324cbbb085824ef77709a968576eb12126fc6b30e8"
+  },
+  {
+   "type": "Document",
+   "id": "doc.specific-field-drawings",
+   "label": "2023 Game-Specific Field Drawings",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "GE-23080, GE-23240, GE-23246 and GE-23290 (revision blank)",
+   "issued": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip",
+   "sha256": "9a594e392d31601feb7e2fb4f081d82cee7fef41de06bfc9329ec62e0f045444"
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2023-sheet-3",
+   "label": "FE-2023 sheet 3: zones and tape",
+   "key": "FE-2023 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 3,
+   "quote": "24.00; 61.36; 2\" Blue; 2\" Red; 2\" Black; 4.00",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2023-sheet-4",
+   "label": "FE-2023 sheet 4: AprilTag Coordinates",
+   "key": "FE-2023 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 4,
+   "quote": "AprilTag Coordinates: ID, X, Y, Z, Z-rotation",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2023-sheet-5",
+   "label": "FE-2023 sheet 5: outside field lines",
+   "key": "FE-2023 sheet 5",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 5,
+   "quote": "95.25; 85.13; 224.00",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-23080-sheet-1",
+   "label": "GE-23080 sheet 1: Cube Shelf",
+   "key": "GE-23080 sheet 1",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.specific-field-drawings"
+   },
+   "page": 92,
+   "quote": "6; GE-23089; Cube Shelf Side Poly",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-23240-sheet-1",
+   "label": "GE-23240 sheet 1: Blue Chute",
+   "key": "GE-23240 sheet 1",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.specific-field-drawings"
+   },
+   "page": 210,
+   "quote": "6; GE-23246; Chute Door",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-23246-sheet-1",
+   "label": "GE-23246 sheet 1: Chute Door",
+   "key": "GE-23246 sheet 1",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.specific-field-drawings"
+   },
+   "page": 221,
+   "quote": "23.00; 23.00; 0.25\" Polycarbonate",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-23290-sheet-1",
+   "label": "GE-23290 sheet 1: Red Chute",
+   "key": "GE-23290 sheet 1",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.specific-field-drawings"
+   },
+   "page": 262,
+   "quote": "3; GE-23246; Chute Door",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
    "type": "Source",
    "id": "src.g101",
    "label": "rule G101",
@@ -10232,15 +10396,19 @@
      "ref": "thing.node-bottom"
     },
     {
-     "ref": "thing.cube-node"
+     "ref": "thing.node-middle"
     },
     {
-     "ref": "thing.cone-node"
+     "ref": "thing.node-top"
     }
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
+   "ordered_by": [
+    {
+     "ref": "src.5.5"
+    }
+   ]
   },
   {
    "type": "Thing",
@@ -10403,6 +10571,15 @@
    "sources": [
     {
      "ref": "src.5.6.1"
+    },
+    {
+     "ref": "src.ge-23240-sheet-1"
+    },
+    {
+     "ref": "src.ge-23246-sheet-1"
+    },
+    {
+     "ref": "src.ge-23290-sheet-1"
     }
    ],
    "term": {
@@ -10427,7 +10604,7 @@
    },
    "part_of": [
     {
-     "ref": "thing.single-substation"
+     "ref": "thing.single-substation-chute"
     }
    ],
    "members": [],
@@ -24922,6 +25099,9 @@
     },
     {
      "ref": "src.glossary-community"
+    },
+    {
+     "ref": "src.fe-2023-sheet-3"
     }
    ],
    "term": "COMMUNITY",
@@ -24965,6 +25145,9 @@
     },
     {
      "ref": "src.glossary-loading-zone"
+    },
+    {
+     "ref": "src.fe-2023-sheet-3"
     }
    ],
    "term": "LOADING ZONE",
@@ -25005,6 +25188,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-5"
     }
    ],
    "term": "SUBSTATION AREA",
@@ -25473,9 +25659,12 @@
   },
   {
    "type": "Zone",
-   "id": "zone.cone-node-top-end",
-   "label": "top of a CONE NODE",
+   "id": "zone.cone-node-tip-middle",
+   "label": "CONE tip positions of the middle ROW",
    "sources": [
+    {
+     "ref": "src.5.5"
+    },
     {
      "ref": "src.table-6-1"
     }
@@ -25493,8 +25682,12 @@
     "name": "EACH_ALLIANCE"
    },
    "copies": {
-    "word": "Blank",
-    "name": "NOT_APPLICABLE"
+    "q": "Count",
+    "si": 6.0,
+    "num": 6,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
    },
    "top": {
     "word": "Blank",
@@ -25506,10 +25699,151 @@
    },
    "part_of": [
     {
-     "ref": "thing.cone-node-middle"
+     "ref": "thing.node-middle"
+    }
+   ]
+  },
+  {
+   "type": "Zone",
+   "id": "zone.cone-node-tip-top",
+   "label": "CONE tip positions of the top ROW",
+   "sources": [
+    {
+     "ref": "src.5.5"
     },
     {
-     "ref": "thing.cone-node-top"
+     "ref": "src.table-6-1"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 6.0,
+    "num": 6,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [
+    {
+     "ref": "thing.node-top"
+    }
+   ]
+  },
+  {
+   "type": "Zone",
+   "id": "zone.cube-shelf-middle",
+   "label": "CUBE shelf positions of the middle ROW",
+   "sources": [
+    {
+     "ref": "src.5.5"
+    },
+    {
+     "ref": "src.table-6-1"
+    },
+    {
+     "ref": "src.ge-23080-sheet-1"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 3.0,
+    "num": 3,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [
+    {
+     "ref": "thing.node-middle"
+    }
+   ]
+  },
+  {
+   "type": "Zone",
+   "id": "zone.cube-shelf-top",
+   "label": "CUBE shelf positions of the top ROW",
+   "sources": [
+    {
+     "ref": "src.5.5"
+    },
+    {
+     "ref": "src.table-6-1"
+    },
+    {
+     "ref": "src.ge-23080-sheet-1"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 3.0,
+    "num": 3,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [
+    {
+     "ref": "thing.node-top"
     }
    ]
   },
@@ -32816,6 +33150,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -32827,20 +33164,36 @@
    },
    "copy": 6,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 7.242937,
+    "num": 7242937,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.4155948,
+    "num": -1038987,
+    "den": 2500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.462788,
+    "num": 115697,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -32850,6 +33203,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -32861,20 +33217,36 @@
    },
    "copy": 7,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 7.242937,
+    "num": 7242937,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.2608052,
+    "num": 3152013,
+    "den": 2500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.462788,
+    "num": 115697,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -32884,6 +33256,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -32895,20 +33270,36 @@
    },
    "copy": 8,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 7.242937,
+    "num": 7242937,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 2.9372052,
+    "num": 7343013,
+    "den": 2500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.462788,
+    "num": 115697,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -32918,6 +33309,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -32929,20 +33323,36 @@
    },
    "copy": 4,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -7.908417,
+    "num": -7908417,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -2.7409648,
+    "num": -1713103,
+    "den": 625000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.695452,
+    "num": 173863,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -32952,6 +33362,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -32963,20 +33376,36 @@
    },
    "copy": 3,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -7.243191,
+    "num": -7243191,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.4155948,
+    "num": -1038987,
+    "den": 2500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.462788,
+    "num": 115697,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -32986,6 +33415,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -32997,20 +33429,36 @@
    },
    "copy": 2,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -7.243191,
+    "num": -7243191,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.2608052,
+    "num": 3152013,
+    "den": 2500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.462788,
+    "num": 115697,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -33020,6 +33468,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -33031,20 +33482,36 @@
    },
    "copy": 1,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -7.243191,
+    "num": -7243191,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 2.9372052,
+    "num": 7343013,
+    "den": 2500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.462788,
+    "num": 115697,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -33054,6 +33521,9 @@
    "sources": [
     {
      "ref": "src.5.9.2"
+    },
+    {
+     "ref": "src.fe-2023-sheet-4"
     }
    ],
    "of": {
@@ -33065,20 +33535,36 @@
    },
    "copy": 5,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 7.908417,
+    "num": 7908417,
+    "den": 1000000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -2.7409648,
+    "num": -1713103,
+    "den": 625000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.695452,
+    "num": 173863,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
@@ -33489,7 +33975,17 @@
        {
         "value": "Copy",
         "of": {
-         "ref": "zone.cone-node-top-end"
+         "ref": "zone.cone-node-tip-middle"
+        },
+        "side": {
+         "word": "Side",
+         "name": "OWN"
+        }
+       },
+       {
+        "value": "Copy",
+        "of": {
+         "ref": "zone.cone-node-tip-top"
         },
         "side": {
          "word": "Side",
@@ -33545,34 +34041,91 @@
     ],
     "conditions": [
      {
-      "value": "Touches",
-      "robot": {
-       "word": "Tested",
-       "name": "ACTOR"
-      },
-      "part": {
-       "ref": "piece.cube"
-      },
-      "things": [
+      "value": "AnyOf",
+      "cases": [
        {
-        "value": "Copy",
-        "of": {
-         "ref": "thing.cube-node"
+        "value": "Touches",
+        "robot": {
+         "word": "Tested",
+         "name": "ACTOR"
         },
-        "side": {
-         "word": "Side",
-         "name": "OWN"
+        "part": {
+         "ref": "piece.cube"
+        },
+        "things": [
+         {
+          "value": "Copy",
+          "of": {
+           "ref": "thing.node-middle"
+          },
+          "side": {
+           "word": "Side",
+           "name": "OWN"
+          }
+         }
+        ],
+        "excludes": [],
+        "via": [],
+        "within": [
+         {
+          "value": "Copy",
+          "of": {
+           "ref": "zone.cube-shelf-middle"
+          },
+          "side": {
+           "word": "Side",
+           "name": "OWN"
+          }
+         }
+        ],
+        "touching": true,
+        "support": {
+         "word": "Support",
+         "name": "SOME"
+        }
+       },
+       {
+        "value": "Touches",
+        "robot": {
+         "word": "Tested",
+         "name": "ACTOR"
+        },
+        "part": {
+         "ref": "piece.cube"
+        },
+        "things": [
+         {
+          "value": "Copy",
+          "of": {
+           "ref": "thing.node-top"
+          },
+          "side": {
+           "word": "Side",
+           "name": "OWN"
+          }
+         }
+        ],
+        "excludes": [],
+        "via": [],
+        "within": [
+         {
+          "value": "Copy",
+          "of": {
+           "ref": "zone.cube-shelf-top"
+          },
+          "side": {
+           "word": "Side",
+           "name": "OWN"
+          }
+         }
+        ],
+        "touching": true,
+        "support": {
+         "word": "Support",
+         "name": "SOME"
         }
        }
-      ],
-      "excludes": [],
-      "via": [],
-      "within": [],
-      "touching": true,
-      "support": {
-       "word": "Support",
-       "name": "SOME"
-      }
+      ]
      }
     ],
     "begun_by": [],
@@ -33621,37 +34174,43 @@
     ],
     "conditions": [
      {
-      "value": "Touches",
-      "robot": {
-       "word": "Tested",
-       "name": "ACTOR"
-      },
-      "part": {
-       "ref": "piece.cube"
-      },
-      "things": [
+      "value": "AnyOf",
+      "cases": [
        {
-        "value": "Copy",
-        "of": {
-         "ref": "thing.cube-node"
+        "value": "InState",
+        "robot": {
+         "word": "Tested",
+         "name": "ACTOR"
         },
-        "side": {
-         "word": "Side",
-         "name": "OWN"
-        }
+        "state": {
+         "ref": "ach.cube-supported-by-cube-node"
+        },
+        "holds": true
        },
        {
-        "ref": "ach.cube-supported-by-cube-node"
+        "value": "Touches",
+        "robot": {
+         "word": "Tested",
+         "name": "ACTOR"
+        },
+        "part": {
+         "ref": "piece.cube"
+        },
+        "things": [
+         {
+          "ref": "ach.cube-supported-by-cube-node"
+         }
+        ],
+        "excludes": [],
+        "via": [],
+        "within": [],
+        "touching": true,
+        "support": {
+         "word": "Support",
+         "name": "SOME"
+        }
        }
-      ],
-      "excludes": [],
-      "via": [],
-      "within": [],
-      "touching": true,
-      "support": {
-       "word": "Support",
-       "name": "SOME"
-      }
+      ]
      }
     ],
     "begun_by": [],

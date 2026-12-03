@@ -19,6 +19,21 @@
    "sha256": "1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94"
   },
   {
+   "type": "Document",
+   "id": "doc.field-layout",
+   "label": "2024 Field Layout and Marking (FE-2024)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-2024 rev A",
+   "issued": {
+    "date": "2024-01-22"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2024/FieldAssets/2024LayoutMarkingDiagram.pdf",
+   "sha256": "d0470669b54bd6a098adf10573a19da563cbf4897e1da7c3f31eeb41d0a9412b"
+  },
+  {
    "type": "Source",
    "id": "src.q101",
    "label": "rule Q101",
@@ -4865,6 +4880,63 @@
   },
   {
    "type": "Source",
+   "id": "src.fe-2024-sheet-3",
+   "label": "FE-2024 sheet 3: zones and markings (plan)",
+   "key": "FE-2024 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 3,
+   "quote": "60.75 76.1 231.20 121.0 120.5 122.62 57.00 106.19 13.00 39.00 17.75 216.25 130.00 24.00; 2\" Red; 2\" Blue; 2\" Black; 2\" White; Centered on carpet seam; Coincident with front of End Wall",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2024-sheet-4",
+   "label": "FE-2024 sheet 4: AprilTag Coordinates",
+   "key": "FE-2024 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 4,
+   "quote": "AprilTag Coordinates: ID, X, Y, Z, Rotation (origin: the blue ALLIANCE station diamond plate and the scoring-table side border polycarbonate, on the carpet; +X toward the red stations, +Y away from the scoring table; 0 deg faces the red stations, 90 deg the non-scoring-table side); the 16 rows as in TAG_TABLE",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2024-sheet-6",
+   "label": "FE-2024 sheet 6: NOTE placement (plan)",
+   "key": "FE-2024 sheet 6",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 6,
+   "quote": "114.0 57.00 66.00 29.64",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
    "id": "src.glossary-operator-console",
    "label": "Glossary: OPERATOR CONSOLE",
    "key": "Glossary OPERATOR CONSOLE",
@@ -8019,6 +8091,43 @@
   },
   {
    "type": "Thing",
+   "id": "thing.operator-console",
+   "label": "OPERATOR CONSOLE",
+   "sources": [
+    {
+     "ref": "src.glossary-operator-console"
+    }
+   ],
+   "term": "OPERATOR CONSOLE",
+   "kind": {
+    "word": "ThingKind",
+    "name": "TEAM_EQUIPMENT"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_TEAM"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [],
+   "members": [],
+   "leaves_out": [],
+   "roles": [
+    {
+     "word": "PartRole",
+     "name": "OPERATOR_CONSOLE"
+    }
+   ],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
    "id": "thing.note-inside",
    "label": "NOTE inside edge",
    "sources": [
@@ -8426,43 +8535,6 @@
    ],
    "leaves_out": [],
    "roles": [],
-   "ordered_by": []
-  },
-  {
-   "type": "Thing",
-   "id": "thing.operator-console",
-   "label": "OPERATOR CONSOLE",
-   "sources": [
-    {
-     "ref": "src.glossary-operator-console"
-    }
-   ],
-   "term": "OPERATOR CONSOLE",
-   "kind": {
-    "word": "ThingKind",
-    "name": "TEAM_EQUIPMENT"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "EACH_TEAM"
-   },
-   "copies": {
-    "q": "Count",
-    "si": 1.0,
-    "num": 1,
-    "den": 1,
-    "base": "items",
-    "shown": "items"
-   },
-   "part_of": [],
-   "members": [],
-   "leaves_out": [],
-   "roles": [
-    {
-     "word": "PartRole",
-     "name": "OPERATOR_CONSOLE"
-    }
-   ],
    "ordered_by": []
   },
   {
@@ -20482,29 +20554,6 @@
   },
   {
    "type": "Piece",
-   "id": "piece.note",
-   "label": "NOTE",
-   "sources": [
-    {
-     "ref": "src.5.7"
-    }
-   ],
-   "term": "NOTE",
-   "shape": {
-    "word": "Shape",
-    "name": "RING"
-   },
-   "firmness": {
-    "word": "Firmness",
-    "name": "FLEXIBLE"
-   },
-   "belongs": {
-    "word": "Belonging",
-    "name": "SHARED"
-   }
-  },
-  {
-   "type": "Piece",
    "id": "piece.high-note",
    "label": "HIGH NOTE",
    "sources": [
@@ -20524,6 +20573,29 @@
    "belongs": {
     "word": "Belonging",
     "name": "EACH_ALLIANCE"
+   }
+  },
+  {
+   "type": "Piece",
+   "id": "piece.note",
+   "label": "NOTE",
+   "sources": [
+    {
+     "ref": "src.5.7"
+    }
+   ],
+   "term": "NOTE",
+   "shape": {
+    "word": "Shape",
+    "name": "RING"
+   },
+   "firmness": {
+    "word": "Firmness",
+    "name": "FLEXIBLE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
    }
   },
   {
@@ -21452,6 +21524,9 @@
     },
     {
      "ref": "src.5"
+    },
+    {
+     "ref": "src.fe-2024-sheet-3"
     }
    ],
    "of": {
@@ -21499,6 +21574,9 @@
     },
     {
      "ref": "src.5"
+    },
+    {
+     "ref": "src.fe-2024-sheet-3"
     }
    ],
    "of": {
@@ -21640,6 +21718,9 @@
     },
     {
      "ref": "src.5"
+    },
+    {
+     "ref": "src.fe-2024-sheet-3"
     }
    ],
    "of": {
@@ -21828,6 +21909,9 @@
     },
     {
      "ref": "src.5"
+    },
+    {
+     "ref": "src.fe-2024-sheet-3"
     }
    ],
    "of": {
@@ -22357,6 +22441,9 @@
     },
     {
      "ref": "src.5"
+    },
+    {
+     "ref": "src.fe-2024-sheet-3"
     }
    ],
    "of": {
@@ -24023,6 +24110,9 @@
    "sources": [
     {
      "ref": "src.figure-6-2"
+    },
+    {
+     "ref": "src.fe-2024-sheet-6"
     }
    ],
    "of": {
@@ -24067,6 +24157,9 @@
    "sources": [
     {
      "ref": "src.figure-6-2"
+    },
+    {
+     "ref": "src.fe-2024-sheet-3"
     }
    ],
    "of": {
@@ -24111,6 +24204,9 @@
    "sources": [
     {
      "ref": "src.figure-6-2"
+    },
+    {
+     "ref": "src.fe-2024-sheet-6"
     }
    ],
    "of": {
@@ -24911,6 +25007,854 @@
    }
   },
   {
+   "type": "Location",
+   "id": "loc.apriltag-1",
+   "label": "AprilTag ID 1",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-source"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 1,
+   "x": {
+    "q": "Length",
+    "si": -6.808978,
+    "num": -3404489,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 3.859276,
+    "num": 964819,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.355852,
+    "num": 338963,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -60.0,
+    "num": -60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-2",
+   "label": "AprilTag ID 2",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-source"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 2,
+   "x": {
+    "q": "Length",
+    "si": -7.91464,
+    "num": -98933,
+    "den": 12500,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 3.221482,
+    "num": 1610741,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.355852,
+    "num": 338963,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -60.0,
+    "num": -60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-3",
+   "label": "AprilTag ID 3",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-speaker-shifted"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 3,
+   "x": {
+    "q": "Length",
+    "si": -8.308848,
+    "num": -519303,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.87757,
+    "num": -87757,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.451102,
+    "num": 725551,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-4",
+   "label": "AprilTag ID 4",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-speaker-centered"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 4,
+   "x": {
+    "q": "Length",
+    "si": -8.308848,
+    "num": -519303,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -1.44272,
+    "num": -9017,
+    "den": 6250,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.451102,
+    "num": 725551,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-5",
+   "label": "AprilTag ID 5",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-amp"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 5,
+   "x": {
+    "q": "Length",
+    "si": -6.430264,
+    "num": -803783,
+    "den": 125000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -4.099052,
+    "num": -1024763,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.355852,
+    "num": 338963,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 90.0,
+    "num": 90,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-6",
+   "label": "AprilTag ID 6",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-amp"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 6,
+   "x": {
+    "q": "Length",
+    "si": 6.428994,
+    "num": 3214497,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -4.099052,
+    "num": -1024763,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.355852,
+    "num": 338963,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 90.0,
+    "num": 90,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-7",
+   "label": "AprilTag ID 7",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-speaker-centered"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 7,
+   "x": {
+    "q": "Length",
+    "si": 8.308594,
+    "num": 4154297,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -1.44272,
+    "num": -9017,
+    "den": 6250,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.451102,
+    "num": 725551,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-8",
+   "label": "AprilTag ID 8",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-speaker-shifted"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 8,
+   "x": {
+    "q": "Length",
+    "si": 8.308594,
+    "num": 4154297,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.87757,
+    "num": -87757,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.451102,
+    "num": 725551,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-9",
+   "label": "AprilTag ID 9",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-source"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 9,
+   "x": {
+    "q": "Length",
+    "si": 7.914386,
+    "num": 3957193,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 3.221482,
+    "num": 1610741,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.355852,
+    "num": 338963,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -120.0,
+    "num": -120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-10",
+   "label": "AprilTag ID 10",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-source"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 10,
+   "x": {
+    "q": "Length",
+    "si": 6.808978,
+    "num": 3404489,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 3.859276,
+    "num": 964819,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.355852,
+    "num": 338963,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -120.0,
+    "num": -120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-11",
+   "label": "AprilTag ID 11",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-stage"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 11,
+   "x": {
+    "q": "Length",
+    "si": -3.634232,
+    "num": -454279,
+    "den": 125000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.391922,
+    "num": 195961,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.3208,
+    "num": 1651,
+    "den": 1250,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 120.0,
+    "num": 120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-12",
+   "label": "AprilTag ID 12",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-stage"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 12,
+   "x": {
+    "q": "Length",
+    "si": -3.634232,
+    "num": -454279,
+    "den": 125000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.393192,
+    "num": -49149,
+    "den": 125000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.3208,
+    "num": 1651,
+    "den": 1250,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -120.0,
+    "num": -120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-13",
+   "label": "AprilTag ID 13",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-stage"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "RED"
+   },
+   "copy": 13,
+   "x": {
+    "q": "Length",
+    "si": -2.949702,
+    "num": -1474851,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.3208,
+    "num": 1651,
+    "den": 1250,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-14",
+   "label": "AprilTag ID 14",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-stage"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 14,
+   "x": {
+    "q": "Length",
+    "si": 2.949702,
+    "num": 1474851,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.3208,
+    "num": 1651,
+    "den": 1250,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-15",
+   "label": "AprilTag ID 15",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-stage"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 15,
+   "x": {
+    "q": "Length",
+    "si": 3.629152,
+    "num": 113411,
+    "den": 31250,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.393192,
+    "num": -49149,
+    "den": 125000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.3208,
+    "num": 1651,
+    "den": 1250,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -60.0,
+    "num": -60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-16",
+   "label": "AprilTag ID 16",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2024-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-stage"
+   },
+   "alliance": {
+    "word": "Alliance",
+    "name": "BLUE"
+   },
+   "copy": 16,
+   "x": {
+    "q": "Length",
+    "si": 3.629152,
+    "num": 113411,
+    "den": 31250,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.391922,
+    "num": 195961,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.3208,
+    "num": 1651,
+    "den": 1250,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 60.0,
+    "num": 60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
    "type": "Achievement",
    "id": "ach.tank-white-clippard",
    "label": "white Clippard tank P/N AVT-PP-41",
@@ -24940,6 +25884,61 @@
     "involves": [
      {
       "ref": "thing.pneumatic-tank"
+     }
+    ],
+    "conditions": [],
+    "begun_by": [],
+    "pauses": [],
+    "decided_at": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "when": [],
+    "ever_in": [],
+    "ended_by": [],
+    "one_alliance": false
+   }
+  },
+  {
+   "type": "Achievement",
+   "id": "ach.high-note-in-trap",
+   "label": "HIGH NOTE entered a TRAP",
+   "sources": [
+    {
+     "ref": "src.g408"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_ENTERED"
+   },
+   "actor": {
+    "word": "Actor",
+    "name": "PIECE"
+   },
+   "test": {
+    "value": "Observed",
+    "nature": {
+     "word": "Nature",
+     "name": "EVENT"
+    },
+    "judged_by": {
+     "word": "Judge",
+     "name": "OFFICIALS"
+    },
+    "involves": [
+     {
+      "ref": "piece.high-note"
+     },
+     {
+      "value": "Copy",
+      "of": {
+       "ref": "thing.trap"
+      },
+      "side": {
+       "word": "Side",
+       "name": "ANY"
+      }
      }
     ],
     "conditions": [],
@@ -28452,61 +29451,6 @@
       "holds": true
      }
     ],
-    "begun_by": [],
-    "pauses": [],
-    "decided_at": {
-     "word": "Blank",
-     "name": "NOT_APPLICABLE"
-    },
-    "when": [],
-    "ever_in": [],
-    "ended_by": [],
-    "one_alliance": false
-   }
-  },
-  {
-   "type": "Achievement",
-   "id": "ach.high-note-in-trap",
-   "label": "HIGH NOTE entered a TRAP",
-   "sources": [
-    {
-     "ref": "src.g408"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_ENTERED"
-   },
-   "actor": {
-    "word": "Actor",
-    "name": "PIECE"
-   },
-   "test": {
-    "value": "Observed",
-    "nature": {
-     "word": "Nature",
-     "name": "EVENT"
-    },
-    "judged_by": {
-     "word": "Judge",
-     "name": "OFFICIALS"
-    },
-    "involves": [
-     {
-      "ref": "piece.high-note"
-     },
-     {
-      "value": "Copy",
-      "of": {
-       "ref": "thing.trap"
-      },
-      "side": {
-       "word": "Side",
-       "name": "ANY"
-      }
-     }
-    ],
-    "conditions": [],
     "begun_by": [],
     "pauses": [],
     "decided_at": {
@@ -52857,6 +53801,41 @@
   },
   {
    "type": "Requirement",
+   "id": "req.r906-interfere",
+   "label": "OPERATOR CONSOLE interfering with other DRIVE TEAMS or the operation of other ROBOTS",
+   "sources": [
+    {
+     "ref": "src.r906"
+    }
+   ],
+   "actor": {
+    "ref": "thing.operator-console"
+   },
+   "must": {
+    "word": "Must",
+    "name": "MUST_NOT"
+   },
+   "among": [],
+   "involves": [],
+   "excludes": [],
+   "demands": [],
+   "when": [
+    {
+     "word": "Stage",
+     "name": "INSPECTION"
+    }
+   ],
+   "conditions": [],
+   "judged_by": {
+    "word": "Judge",
+    "name": "INSPECTORS"
+   },
+   "allowance": [],
+   "consequences": [],
+   "events": []
+  },
+  {
+   "type": "Requirement",
    "id": "req.g103-a",
    "label": "climbing on or inside ARENA elements",
    "sources": [
@@ -53312,41 +54291,6 @@
      "officials_choose": false
     }
    ],
-   "events": []
-  },
-  {
-   "type": "Requirement",
-   "id": "req.r906-interfere",
-   "label": "OPERATOR CONSOLE interfering with other DRIVE TEAMS or the operation of other ROBOTS",
-   "sources": [
-    {
-     "ref": "src.r906"
-    }
-   ],
-   "actor": {
-    "ref": "thing.operator-console"
-   },
-   "must": {
-    "word": "Must",
-    "name": "MUST_NOT"
-   },
-   "among": [],
-   "involves": [],
-   "excludes": [],
-   "demands": [],
-   "when": [
-    {
-     "word": "Stage",
-     "name": "INSPECTION"
-    }
-   ],
-   "conditions": [],
-   "judged_by": {
-    "word": "Judge",
-    "name": "INSPECTORS"
-   },
-   "allowance": [],
-   "consequences": [],
    "events": []
   },
   {

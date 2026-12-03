@@ -13,6 +13,36 @@
   "game_name": "RAPID REACT",
   "documents": [
    {
+    "kind": "DRAWING",
+    "edition": "2022 Field Drawings — RAPID REACT Specific (drawing revisions by sheet)",
+    "issued": {
+     "not_stated": "the document prints no issue date; its sha256 identifies the edition"
+    },
+    "location": "https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022FieldDrawings-RAPIDREACTSpecific.pdf",
+    "sha256": "6a9a82ce1058422bf714bf7fd8df52789a1eaf4ec86692950f8a746d86838afc",
+    "manual": [
+     {
+      "source": "src.ge-22353",
+      "printed": "GE-22353, sheet 1 of 1"
+     }
+    ]
+   },
+   {
+    "kind": "DRAWING",
+    "edition": "FE-2022 (revision blank)",
+    "issued": {
+     "not_stated": "the document prints no issue date; its sha256 identifies the edition"
+    },
+    "location": "https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022LayoutMarkingDiagram.pdf",
+    "sha256": "8e31509b5e399ce0bf2f054fa69768aee3a1c524d406bd9a3341e7fa3b8a2d8e",
+    "manual": [
+     {
+      "source": "src.fe-2022-sheet-2",
+      "printed": "DWG. NO. FE-2022, REV blank, sheet 2 of 5"
+     }
+    ]
+   },
+   {
     "kind": "MANUAL",
     "edition": "V0 to V10, per section in the running headers: sections 1-4 V0, 5-7 V7, 8 V9, 9 V10, 10 V1, 11 V6, 12 V4",
     "issued": {

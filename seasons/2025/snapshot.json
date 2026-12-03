@@ -19,6 +19,21 @@
    "sha256": "dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523"
   },
   {
+   "type": "Document",
+   "id": "doc.field-drawings",
+   "label": "2025 Field Drawings (FE-2025 Field Layout and Marking)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-2025 rev C",
+   "issued": {
+    "date": "2025-02-13"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2025/FieldAssets/2025FieldDrawings.pdf",
+   "sha256": "85659c846ec94909d399ed0b29c9ea0a2fbb57dd8e21f77eaf613fcdd5401015"
+  },
+  {
    "type": "Source",
    "id": "src.q101",
    "label": "rule Q101",
@@ -4367,6 +4382,44 @@
    "coverage": {
     "word": "Coverage",
     "name": "OUT_EVENT"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2025-sheet-3",
+   "label": "FE-2025 sheet 3: layout and tape (plan)",
+   "key": "FE-2025 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 3,
+   "quote": "144.00 88.00 93.50 14.00 46.00 146.50 90.00 43.37 12.47 24.00 217.25 109.13 48.00 72.00 4.00; 2\" White; 2\" Red; 2\" Blue; 2\" Black",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2025-sheet-4",
+   "label": "FE-2025 sheet 4: April Tag Coordinates (welded)",
+   "key": "FE-2025 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 4,
+   "quote": "April Tag Coordinates: ID, X, Y, Z, Z-Rotation, Y-Rotation (origin: the blue Alliance Station diamond plate and the scoring-table side border polycarbonate, on the carpet; +X toward the opposing (red) stations, +Y toward the REEFS; 0 deg faces the red stations, 90 deg the non-scoring-table side; Y-Rotation 0 deg vertical, 90 deg facing the carpet); the 22 rows as in TAG_TABLE",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
    }
   },
   {
@@ -21188,6 +21241,9 @@
    "part_of": [
     {
      "ref": "zone.alliance-area"
+    },
+    {
+     "ref": "thing.driver-station"
     }
    ]
   },
@@ -22767,6 +22823,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -22811,6 +22870,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -22855,6 +22917,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -22987,6 +23052,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -23081,6 +23149,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -23125,6 +23196,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -23169,6 +23243,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -23307,6 +23384,9 @@
    "sources": [
     {
      "ref": "src.5.3"
+    },
+    {
+     "ref": "src.fe-2025-sheet-3"
     }
    ],
    "of": {
@@ -26601,6 +26681,1172 @@
    "heading": {
     "word": "Blank",
     "name": "NOT_APPLICABLE"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-1",
+   "label": "AprilTag ID 1",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-coral-station"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 1,
+   "x": {
+    "q": "Length",
+    "si": -7.923022,
+    "num": -3961511,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 3.37058,
+    "num": 168529,
+    "den": 50000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.4859,
+    "num": 14859,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -54.0,
+    "num": -54,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-2",
+   "label": "AprilTag ID 2",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-coral-station"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 2,
+   "x": {
+    "q": "Length",
+    "si": -7.923022,
+    "num": -3961511,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -3.37058,
+    "num": -168529,
+    "den": 50000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.4859,
+    "num": 14859,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 54.0,
+    "num": 54,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-3",
+   "label": "AprilTag ID 3",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-processor"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 3,
+   "x": {
+    "q": "Length",
+    "si": -2.786634,
+    "num": -1393317,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -4.02971,
+    "num": -402971,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.30175,
+    "num": 5207,
+    "den": 4000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 90.0,
+    "num": 90,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-4",
+   "label": "AprilTag ID 4",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-barge"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 4,
+   "x": {
+    "q": "Length",
+    "si": -0.501904,
+    "num": -31369,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -2.111756,
+    "num": -527939,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.867916,
+    "num": 466979,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-5",
+   "label": "AprilTag ID 5",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-barge"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 5,
+   "x": {
+    "q": "Length",
+    "si": -0.501904,
+    "num": -31369,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 2.110994,
+    "num": 1055497,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.867916,
+    "num": 466979,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-6",
+   "label": "AprilTag ID 6",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 6,
+   "x": {
+    "q": "Length",
+    "si": -4.70027,
+    "num": -470027,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.719582,
+    "num": 359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 120.0,
+    "num": 120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-7",
+   "label": "AprilTag ID 7",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 7,
+   "x": {
+    "q": "Length",
+    "si": -5.116322,
+    "num": -2558161,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-8",
+   "label": "AprilTag ID 8",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 8,
+   "x": {
+    "q": "Length",
+    "si": -4.70027,
+    "num": -470027,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.719582,
+    "num": -359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -120.0,
+    "num": -120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-9",
+   "label": "AprilTag ID 9",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 9,
+   "x": {
+    "q": "Length",
+    "si": -3.869182,
+    "num": -1934591,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.719582,
+    "num": -359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -60.0,
+    "num": -60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-10",
+   "label": "AprilTag ID 10",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 10,
+   "x": {
+    "q": "Length",
+    "si": -3.45313,
+    "num": -345313,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-11",
+   "label": "AprilTag ID 11",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 11,
+   "x": {
+    "q": "Length",
+    "si": -3.869182,
+    "num": -1934591,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.719582,
+    "num": 359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 60.0,
+    "num": 60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-12",
+   "label": "AprilTag ID 12",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-coral-station"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 12,
+   "x": {
+    "q": "Length",
+    "si": 7.923022,
+    "num": 3961511,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 3.37058,
+    "num": 168529,
+    "den": 50000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.4859,
+    "num": 14859,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -126.0,
+    "num": -126,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-13",
+   "label": "AprilTag ID 13",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-coral-station"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 13,
+   "x": {
+    "q": "Length",
+    "si": 7.923022,
+    "num": 3961511,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -3.37058,
+    "num": -168529,
+    "den": 50000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.4859,
+    "num": 14859,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 126.0,
+    "num": 126,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-14",
+   "label": "AprilTag ID 14",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-barge"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 14,
+   "x": {
+    "q": "Length",
+    "si": 0.501904,
+    "num": 31369,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -2.111756,
+    "num": -527939,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.867916,
+    "num": 466979,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-15",
+   "label": "AprilTag ID 15",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-barge"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 15,
+   "x": {
+    "q": "Length",
+    "si": 0.501904,
+    "num": 31369,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 2.110994,
+    "num": 1055497,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.867916,
+    "num": 466979,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-16",
+   "label": "AprilTag ID 16",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-processor"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 16,
+   "x": {
+    "q": "Length",
+    "si": 2.786634,
+    "num": 1393317,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 4.02971,
+    "num": 402971,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 1.30175,
+    "num": 5207,
+    "den": 4000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -90.0,
+    "num": -90,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-17",
+   "label": "AprilTag ID 17",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 17,
+   "x": {
+    "q": "Length",
+    "si": 4.70027,
+    "num": 470027,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.719582,
+    "num": 359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 60.0,
+    "num": 60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-18",
+   "label": "AprilTag ID 18",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 18,
+   "x": {
+    "q": "Length",
+    "si": 5.116576,
+    "num": 159893,
+    "den": 31250,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-19",
+   "label": "AprilTag ID 19",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 19,
+   "x": {
+    "q": "Length",
+    "si": 4.70027,
+    "num": 470027,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.719582,
+    "num": -359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -60.0,
+    "num": -60,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-20",
+   "label": "AprilTag ID 20",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 20,
+   "x": {
+    "q": "Length",
+    "si": 3.869436,
+    "num": 967359,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": -0.719582,
+    "num": -359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": -120.0,
+    "num": -120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-21",
+   "label": "AprilTag ID 21",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 21,
+   "x": {
+    "q": "Length",
+    "si": 3.45313,
+    "num": 345313,
+    "den": 100000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 180.0,
+    "num": 180,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
+   }
+  },
+  {
+   "type": "Location",
+   "id": "loc.apriltag-22",
+   "label": "AprilTag ID 22",
+   "sources": [
+    {
+     "ref": "src.5.8"
+    },
+    {
+     "ref": "src.fe-2025-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.apriltag-reef"
+   },
+   "alliance": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "copy": 22,
+   "x": {
+    "q": "Length",
+    "si": 3.869436,
+    "num": 967359,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
+   },
+   "y": {
+    "q": "Length",
+    "si": 0.719582,
+    "num": 359791,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "z": {
+    "q": "Length",
+    "si": 0.308102,
+    "num": 154051,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
+   },
+   "heading": {
+    "q": "Angle",
+    "si": 120.0,
+    "num": 120,
+    "den": 1,
+    "base": "deg",
+    "shown": "deg"
    }
   },
   {
