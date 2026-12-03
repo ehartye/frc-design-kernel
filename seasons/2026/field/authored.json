@@ -828,7 +828,8 @@
      "source": {
       "cited": [
        "src.5.9.2",
-       "src.ge-26000-sheet-1"
+       "src.ge-26000-sheet-1",
+       "src.ge-26000-sheet-2"
       ]
      },
      "pieces": [
@@ -839,7 +840,7 @@
      ]
     }
    },
-   "note": "APPROXIMATE: the open setting, which the official CAD does not draw (its one setting is closed, extracted.json). The CAD door (GE-26006 on GE-26000 sheet 1) turned 90 degrees in the wall's plane about its pivot bushing (8492A078), as 5.9.2 says it is 'rotated approximately 90 degrees' to open: the arm rises clear of the CHUTE's exit and the handle drops. One piece, the box of the turned door's box, so it is larger than the door; the angle and pivot are approximate"
+   "note": "APPROXIMATE: the open setting, which the official CAD does not draw (its one setting is closed, extracted.json). The CAD door (GE-26006 on GE-26000 sheet 1) turned 90 degrees in the wall's plane about its pivot bushing (8492A078), as 5.9.2 says it is 'rotated approximately 90 degrees' to open, and as GE-26000 sheet 2 draws its swing arc: the arm rises clear of the CHUTE's exit and the handle drops. One piece, the box of the turned door's box, so it is larger than the door; the angle and pivot are approximate"
   },
   {
    "of": "thing.chute-door",
@@ -851,7 +852,8 @@
      "source": {
       "cited": [
        "src.5.9.2",
-       "src.ge-26000-sheet-1"
+       "src.ge-26000-sheet-1",
+       "src.ge-26000-sheet-2"
       ]
      },
      "pieces": [
@@ -862,7 +864,7 @@
      ]
     }
    },
-   "note": "APPROXIMATE: the open setting, which the official CAD does not draw (its one setting is closed, extracted.json). The CAD door (GE-26006 on GE-26000 sheet 1) turned 90 degrees in the wall's plane about its pivot bushing (8492A078), as 5.9.2 says it is 'rotated approximately 90 degrees' to open: the arm rises clear of the CHUTE's exit and the handle drops. One piece, the box of the turned door's box, so it is larger than the door; the angle and pivot are approximate"
+   "note": "APPROXIMATE: the open setting, which the official CAD does not draw (its one setting is closed, extracted.json). The CAD door (GE-26006 on GE-26000 sheet 1) turned 90 degrees in the wall's plane about its pivot bushing (8492A078), as 5.9.2 says it is 'rotated approximately 90 degrees' to open, and as GE-26000 sheet 2 draws its swing arc: the arm rises clear of the CHUTE's exit and the handle drops. One piece, the box of the turned door's box, so it is larger than the door; the angle and pivot are approximate"
   },
   {
    "of": "zone.outside-field",

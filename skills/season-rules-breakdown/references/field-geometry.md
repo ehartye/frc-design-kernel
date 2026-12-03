@@ -64,8 +64,9 @@ Two `#` lines (the file name, part count, SHA-256 and the CAD kernel version; th
 one tab-separated row per part: the name a map pattern matches (a repeated name gets its occurrence appended, `[1.12.1]`),
 its rough box in the file's own frame in millimetres (`xmin ymin zmin xmax ymax zmax`), and, for a part with no
 solid, six empty cells and why. A whole field (several thousand parts) reads in about a quarter of a minute. Then sum
-boxes by assembly to see each structure, each copy and what sits under what. Run scripts that read these files with `-X utf8`, not `-I`: names
-may hold characters the console cannot print. Things to notice:
+boxes by assembly to see each structure, each copy and what sits under what. Names may hold characters the console
+cannot print, so run Python with `-X utf8` (UTF-8 mode). Setting `PYTHONIOENCODING` is not enough if you also run in
+isolated mode (`-I`), which ignores `PYTHON*` variables; `-X utf8` works in either mode. Things to notice:
 
 - A top assembly is usually `PART-NUMBER: Name <instance>`, so a pattern is `*Name <2>/...`, not `*/Name <2>/...`.
 - Copies of one structure are told apart by their instance numbers or, better, by `within` (where the part's
