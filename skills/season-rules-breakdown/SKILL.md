@@ -323,7 +323,7 @@ paragraph, cut with "..."), every LABEL_NARROWS typed or with its reading line; 
 (keep one only if no row can hold the meaning and nobody needs to calculate with it); the reading log complete. Then
 report. On the requester's approval the season ships with the kernel: `python -m game_model snapshot FILE --out
 seasons/NAME/snapshot.json` (refused unless `check` passes and every source is entered; `guide`, WRITING A SEASON),
-in a kernel pull request that lists every amended row with its manual source, as does every later change.
+in a kernel pull request that lists every amended row with its manual source, as does every later change. Then its field geometry: `references/field-geometry.md`.
 
 ## Step 6. Splitting one provision into its parts
 

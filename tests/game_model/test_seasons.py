@@ -16,27 +16,35 @@ from game_model import Season, load
 from game_model.answers import answers
 from game_model.batch import score_logs
 from game_model.snapshots import read_snapshot, snapshot_text
+from tests.game_model import geometry_yard as yard
 
 ROOT = Path(__file__).resolve().parents[2]
 SEASONS = ROOT / "seasons"
 HELPERS = ROOT / "skills" / "season-rules-breakdown" / "references"
 IGNORED = ("trace", "manual")
 """Keys the comparison drops: `trace` (the command's row ids, labels and sources) and `manual` (the expected answers'
-page and line citations). Everything else is compared exactly."""
+page and line citations). Everything else is compared exactly, but for field.geometry (GEOMETRY)."""
+GEOMETRY = ("field", "geometry")
+"""The answer the comparison leaves out at the top: the field geometry, which answers.json does not hold (it is
+written from the manual; the geometry is checked by `geometry` instead)."""
 
 
-def comparable(doc: object) -> object:
-    """An answers document without the keys that cite where an answer came from (IGNORED), at every depth."""
+def comparable(doc: object, top: bool = True) -> object:
+    """An answers document without the keys that cite where an answer came from (IGNORED), at every depth, and
+    without field.geometry."""
     if isinstance(doc, dict):
-        return {k: comparable(v) for k, v in doc.items() if k not in IGNORED}
+        out = {k: comparable(v, False) for k, v in doc.items() if k not in IGNORED}
+        if top and isinstance(out.get(GEOMETRY[0]), dict):
+            out[GEOMETRY[0]] = {k: v for k, v in out[GEOMETRY[0]].items() if k != GEOMETRY[1]}
+        return out
     if isinstance(doc, list):
-        return [comparable(v) for v in doc]
+        return [comparable(v, False) for v in doc]
     return doc
 
 
 def differences(expected: object, got: object, path: str = "") -> list[str]:
     """Where two answers documents differ (IGNORED keys dropped), as paths; empty when they are equal."""
-    expected, got = comparable(expected), comparable(got)
+    expected, got = comparable(expected, not path), comparable(got, not path)
     if isinstance(expected, dict) and isinstance(got, dict):
         return [p for k in sorted(set(expected) | set(got), key=str)
                 for p in (differences(expected[k], got[k], f"{path}.{k}") if k in expected and k in got
@@ -110,6 +118,19 @@ class ExpectedAnswers(unittest.TestCase):
         self.assertEqual(differences(doc, {"a": {"shown": "in"}, "b": [{"not_stated": "other"}]}),
                          [".b[0].not_stated"])
 
+    def test_comparison_leaves_out_only_the_field_geometry(self):
+        """Catches the expected answers compared with the field geometry (answers.json is written from the manual
+        and holds none, so every season with field files would differ), or a comparison that drops more of the
+        field family: field.geometry is left out, at the top only. Control: a changed field.things is reported, and
+        so is a geometry key anywhere else, even under another "field"."""
+        doc = {"field": {"things": [1], "geometry": {"not_stated": "no field geometry for this season yet"}}}
+        self.assertEqual(differences(doc, {"field": {"things": [1], "geometry": {"items": []}}}), [])
+        self.assertEqual(differences(doc, {"field": {"things": [1]}}), [])
+        self.assertEqual(differences(doc, {"field": {"things": [2]}}), [".field.things[0]"])  # control
+        self.assertEqual(differences({"a": {"geometry": 1}}, {"a": {"geometry": 2}}), [".a.geometry"])  # control
+        self.assertEqual(differences({"a": {"field": {"geometry": 1}}}, {"a": {"field": {"geometry": 2}}}),
+                         [".a.field.geometry"])  # control
+
 
 def case_points(season: Season, case: dict) -> list[dict]:
     """A scoring case's match points per alliance, one dict per reading of an open dispute (or the error)."""
@@ -169,6 +190,33 @@ class SnapshotsStayTrue(unittest.TestCase):
                 self.assertEqual(answers(read_snapshot(folder / "snapshot.json")), answers(season))
 
 
+class CommittedFieldGeometry(unittest.TestCase):
+    """H1-14: each committed season's field geometry passes `geometry` against its committed snapshot."""
+
+    def test_each_season_with_field_files_passes_geometry(self):
+        """Catches committed field geometry that no longer fits its season (a row renamed, a snapshot regenerated
+        with other identity, a size or a Location changed, a check tightened): every season folder with a field
+        folder passes every check from its snapshot, and its problems are listed when it does not. Control: the
+        same geometry turned half way round fails the orientation check."""
+        from game_model.geometry import GeometryError, half_turn, season_geometry
+        from game_model.geometry_checks import check_geometry
+        from game_model.geometry_cli import geometry_report
+        folders = [f for f in season_folders() if (f / "field").is_dir()]
+        if not folders:
+            self.skipTest("no season has field files")
+        for folder in folders:
+            with self.subTest(season=folder.name):
+                season = read_snapshot(folder / "snapshot.json")
+                try:
+                    report = geometry_report(season)
+                except GeometryError as e:
+                    self.fail(f"the field files cannot be read: {e}")
+                self.assertIsNotNone(report, "the field folder holds neither file")
+                self.assertEqual(report["problems"], [])
+                turned = check_geometry(season, half_turn(season_geometry(season)))  # control
+                self.assertTrue(turned["checks"]["orientation"]["problems"])
+
+
 class InstalledCopy(unittest.TestCase):
     """Criterion 10 with real data: the kernel installed into a temporary folder answers a real season from the
     snapshot shipped with it, from a folder outside the checkout."""
@@ -177,8 +225,12 @@ class InstalledCopy(unittest.TestCase):
         """Catches season data that does not reach an installed copy (left out of the package, or read from the
         checkout instead): `pip install` of a copy of the sources into a temporary target, then `answers --season
         NAME --json` run from another folder with only that target on the path, equals what the committed snapshot
-        answers in the checkout (whether those answers are right is ExpectedAnswers' question, not this one's).
-        Control: a season that is not installed is refused, naming the installed ones."""
+        answers in the checkout (whether those answers are right is ExpectedAnswers' question, not this one's), with
+        field.geometry left out (the checkout's snapshot finds the same field folder, but whether it is shipped is
+        the next question). A season's field files ship with it (`*/field/*.json`): an invented season added to the
+        copy, with its field folder, passes `geometry --season` from the installed copy, where a copy of it without
+        field files ends with status 2. Control: a season that is not installed is refused, naming the installed
+        ones."""
         names = [f.name for f in season_folders() if (f / "snapshot.json").is_file()]
         self.assertTrue(names)
         with tempfile.TemporaryDirectory() as d:
@@ -190,6 +242,9 @@ class InstalledCopy(unittest.TestCase):
             for top in ("frc_design_kernel", "game_model"):
                 shutil.copytree(ROOT / top, src / top, ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copytree(SEASONS, src / "seasons", ignore=shutil.ignore_patterns("__pycache__", "manual"))
+            yard.write_season(src / "seasons")  # an invented season, its field folder beside its snapshot
+            shutil.copytree(src / "seasons" / "yard", src / "seasons" / "yard-bare",
+                            ignore=shutil.ignore_patterns("field"))
             pip = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--target",
                                   str(site), str(src)], capture_output=True, text=True)
             self.assertEqual(pip.returncode, 0, pip.stderr)
@@ -199,7 +254,12 @@ class InstalledCopy(unittest.TestCase):
                 return subprocess.run([sys.executable, "-m", "game_model", *args], cwd=elsewhere, env=env,
                                       capture_output=True, text=True, encoding="utf-8")
             listed = cli("seasons")
-            self.assertEqual(listed.stdout.split(), names, listed.stderr)
+            self.assertEqual(listed.stdout.split(), sorted([*names, "yard", "yard-bare"]), listed.stderr)
+            shipped = cli("geometry", "--season", "yard", "--json")
+            self.assertEqual(shipped.returncode, 0, shipped.stderr)
+            self.assertTrue(json.loads(shipped.stdout)["passed"])
+            bare = cli("geometry", "--season", "yard-bare")
+            self.assertEqual((bare.returncode, bare.stderr.strip()), (2, "no field geometry for this season yet"))
             done = cli("answers", "--season", names[0], "--json")
             self.assertEqual(done.returncode, 0, done.stderr)
             got = json.loads(done.stdout)

@@ -7,6 +7,7 @@ Reading log: `# READING:` comments at the rows.
 
 import json
 import re
+from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
@@ -34,6 +35,16 @@ MANUAL = Document(id="doc.manual", label="2026 FIRST Robotics Competition Game M
                   issued=Blank.NOT_STATED,
                   location="https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf",
                   sha256="5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139")
+# READING (amended, field geometry): FIRST's Field Dimension Drawings, the package section 5.1 calls "the official
+# drawings" and section 5.11 sends readers to "for further marker locating information". The PDF at `location` was
+# downloaded on 2026-12-02 and hashed (`sha256`). version: the drawing number and revision in its title block
+# (FE-2026, REV. B); issued: revision B's date in the revision table on sheet 1 ("Added open gates and reference
+# dimensions", 2026-02-26). Its sheets are Sources (FIGURE) cited by the rows whose numbers they state; the field
+# geometry (seasons/2026/field) cites them for every drawn place it holds.
+DRAWINGS = Document(id="doc.field-drawings", label="2026 Field Dimension Drawings (FE-2026 REBUILT PLAYING FIELD)",
+                    kind=DocKind.DRAWING, version="FE-2026 rev B", issued=date(2026, 2, 26),
+                    location="https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf",
+                    sha256="3e2c1a0c35424a66821186584dda4f6709221ac8eb88036e09091452b8235f82")
 # READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (UPRIGHTS, BUMPER) when the row
 # is what the term names; a part or a space the manual names in ordinary words ("HUB top opening", "space above the
 # LOW RUNG") is NOT_STATED. The FIELD ("a carpeted area") and the ROBOT STARTING LINE (a line the BUMPERS must
@@ -164,6 +175,40 @@ SEC = {k: section(k, f"section {k} {lab}") for k, lab in (
     ("6.6.4", "Violation Details"), ("6.8", "Other Logistics"), ("7.4.1", "AUTO"), ("7.4.4", "Opponent Interaction"),
     ("8", "ROBOT Construction Rules"), ("8.4", "BUMPER Rules"), ("8.6", "Power Distribution"),
     ("8.8", "Pneumatic System"))}
+
+
+
+def drawing_sheet(key: str, page: int, label: str, quote: str) -> Source:
+    """A sheet of the Field Dimension Drawings. Its quote holds only the numbers and labels the rows use (the sheets
+    are marked not to be reproduced): a number in parentheses is a reference dimension, with no tolerance; a
+    controlled one carries its tolerance."""
+    return Source(id=f"src.{key.lower().replace(' ', '-')}", label=label, key=key, kind=SourceKind.FIGURE,
+                  document=DRAWINGS, page=page, quote=quote, coverage=Coverage.COVERED)
+
+
+DWG = {
+    "3": drawing_sheet("FE-2026 sheet 3", 3, "FE-2026 sheet 3: reference dimensions, welded perimeter (plan)",
+                       "(325.61) (158.84) (143.50) (120.00) (121.30) (167.00) (156.61) (2.00) (47.00) (44.40) (42.00) "
+                       "(26.22) (49.84) (90.95) (35.95)"),
+    "4": drawing_sheet("FE-2026 sheet 4", 4, "FE-2026 sheet 4: reference dimensions, welded perimeter (section A-A)",
+                       "(41.73) INSIDE (72.00) (120.36) (73.00) (47.00) (12.00) (22.25)"),
+    "7": drawing_sheet("FE-2026 sheet 7", 7, "FE-2026 sheet 7: controlled dimensions, welded perimeter (plan)",
+                       "2x 27.00 +2.00 -2.00; 2x 24.00 +4.00 -4.00"),
+    "8": drawing_sheet("FE-2026 sheet 8", 8, "FE-2026 sheet 8: controlled dimensions, welded perimeter (section C-C)",
+                       "HINGED TRENCHES TO BE MEASURED IN THE CLOSED AND LOCKED STATE; 2x 22.25 +.25 -.25; 4x 73.00 "
+                       "+1.00 -1.00; 4x 50.34 +2.00 -2.00"),
+    "11": drawing_sheet("FE-2026 sheet 11", 11, "FE-2026 sheet 11: AprilTag coordinates",
+                        "Welded Perimeter: ID, X, Y, Z, Z-Rotation (origin: the blue diamond plate and the scoring "
+                        "table guardrail, at the carpet; +X toward red, +Y away from the scoring table; 0 deg faces "
+                        "red); the 32 rows as in TAG_TABLE"),
+    "GE-26000": drawing_sheet("GE-26000 sheet 1", 17, "GE-26000 OUTPOST, sheet 1 of 2 (PDF page 17)",
+                              "GE-26006 Outpost Chute Door; 8492A078"),
+    "GE-26000-2": drawing_sheet("GE-26000 sheet 2", 18, "GE-26000 OUTPOST, sheet 2 of 2 (PDF page 18)",
+                                "28.13±.25"),
+    "GE-26300-4": drawing_sheet("GE-26300 sheet 4", 25, "GE-26300 HUB, sheet 4 of 4 (PDF page 25)", "72.000±.500"),
+    "GE-26500-2": drawing_sheet("GE-26500 sheet 2", 28, "GE-26500 TOWER, sheet 2 of 2 (PDF page 28)",
+                                "27.000 +.250 -.250; 45.000 +.250 -.250; 63.000 +.250 -.250"),
+}
 
 TAB = {n: table_source(n) for n in ("Table 6-1", "Table 6-2", "Table 6-3", "Table 6-4", "Table 6-5", "Table 6-6",
                                     "Table 6-8", "Table 8-1", "Table 8-2", "Table 8-3", "Table 8-4", "Table 8-5")}
@@ -401,7 +446,7 @@ T_CHUTE = thing("thing.chute", "CHUTE", (SEC["5.9.2"], GLO["CHUTE"]), FS, EA, 1,
 # manual measures across has no mass); the CHUTE only leads to the upper one.
 T_CHUTE_OPENING = thing("thing.chute-opening", "OUTPOST upper opening", (SEC["5.9.2"],), FT, EA, 1, (T_OUTPOST,),
                         term=Blank.NOT_STATED)
-T_CHUTE_DOOR = thing("thing.chute-door", "CHUTE DOOR", (SEC["5.9.2"], GLO["CHUTE DOOR"]), MS, EA, 1, (T_CHUTE,),
+T_CHUTE_DOOR = thing("thing.chute-door", "CHUTE DOOR", (SEC["5.9.2"], GLO["CHUTE DOOR"], DWG["GE-26000"]), MS, EA, 1, (T_CHUTE,),
                      term="CHUTE DOOR")
 T_OUTPOST_LOW = thing("thing.outpost-bottom-opening", "opening at the base of the OUTPOST", (SEC["5.9.2"],), FT, EA, 1,
                       (T_OUTPOST,), term=Blank.NOT_STATED)
@@ -423,7 +468,8 @@ OUTPOST_DIMS = (
         nominal(L(31.8))),
     dim("dim.chute-opening-height", "OUTPOST opening to the FIELD", (SEC["5.9.2"],), T_CHUTE_OPENING, Measure.HEIGHT,
         nominal(L(7.0))),
-    dim("dim.chute-opening-bottom", "bottom of the opening off the floor", (SEC["5.9.2"],), T_CHUTE_OPENING,
+    dim("dim.chute-opening-bottom", "bottom of the opening off the floor", (SEC["5.9.2"], DWG["GE-26000-2"]),
+        T_CHUTE_OPENING,
         Measure.BOTTOM_ABOVE, nominal(L(28.1)), Datum.FIELD_CARPET),
     dim("dim.chute-slope", "CHUTE slope", (SEC["5.9.2"], GLO["CHUTE"]), T_CHUTE, Measure.ANGLE, nominal(Angle(15))),
     dim("dim.chute-holds", "CHUTE holds approximately 25 FUEL", (SEC["5.9.2"],), T_CHUTE, Measure.HOLDS, approx(Count(25))),
@@ -457,15 +503,22 @@ T_HUB_OPENING_FRONT = thing("thing.hub-opening-front-edge", "front edge of the H
 T_HUB_SENSORS = thing("thing.hub-sensor-array", "HUB sensor array", (SEC["6.5.1"],), FS, EA, 1, (T_HUB,),
                       term=Blank.NOT_STATED)
 T_HUB_EXIT = thing("thing.hub-exit", "HUB exit", (SEC["5.4"],), FS, EA, 4, (T_HUB,), term=Blank.NOT_STATED)
-T_HUB_NET = thing("thing.hub-net", "HUB net structure", (SEC["5.4"],), FS, EA, 1, (T_HUB,), term=Blank.NOT_STATED)
+T_HUB_NET = thing("thing.hub-net", "HUB net structure", (SEC["5.4"], DWG["4"]), FS, EA, 1, (T_HUB,),
+                  term=Blank.NOT_STATED)
+# READING (amended, field geometry): FE-2026 sheet 4 (section A-A) draws the net's frame rising to "(120.36)" in off
+# the carpet, a reference dimension (no tolerance), so NOMINAL; the manual states no size of the net or the sensor
+# array. It is what tells the net from the sensor array, which the manual names alike (unnamed parts of the HUB).
+D_HUB_NET_TOP = Dimension(id="dim.hub-net-top", label="top of the HUB net structure off the carpet",
+                          sources=(DWG["4"],), of=T_HUB_NET, measure=Measure.TOP_ABOVE, value=nominal(L("120.36")),
+                          reference=Datum.FIELD_CARPET)
 HUB_DIMS = (
-    dim("dim.hub-width", "HUB", (SEC["5.4"], GLO["HUB"]), T_HUB, Measure.WIDTH, nominal(L(47))),
+    dim("dim.hub-width", "HUB", (SEC["5.4"], GLO["HUB"], DWG["3"]), T_HUB, Measure.WIDTH, nominal(L(47))),
     dim("dim.hub-depth", "HUB", (SEC["5.4"], GLO["HUB"]), T_HUB, Measure.DEPTH, nominal(L(47))),
     dim("dim.hub-to-alliance-wall", "HUB from its ALLIANCE WALL", (SEC["5.4"],), T_HUB, Measure.HORIZONTAL_DISTANCE,
         nominal(L(158.6)), own(T_ALLIANCE_WALL)),
     dim("dim.hub-opening-width", "hexagonal opening", (SEC["5.4"],), T_HUB_OPENING, Measure.WIDTH, nominal(L(41.7))),
-    dim("dim.hub-opening-front-height", "front edge of the opening off the carpet", (SEC["5.4"],), T_HUB_OPENING_FRONT,
-        Measure.TOP_ABOVE, nominal(L(72)), Datum.FIELD_CARPET),
+    dim("dim.hub-opening-front-height", "front edge of the opening off the carpet",
+        (SEC["5.4"], DWG["4"], DWG["GE-26300-4"]), T_HUB_OPENING_FRONT, Measure.TOP_ABOVE, nominal(L(72)), Datum.FIELD_CARPET),
 )
 
 # ---- BUMP (5.5), TRENCH (5.6), DEPOT (5.7)
@@ -475,23 +528,23 @@ T_BUMP_RAMP = thing("thing.bump-ramp", "BUMP ramp", (SEC["5.5"],), FS, EA, 4, (T
 T_TRENCH = thing("thing.trench", "TRENCH", (SEC["5.6"], GLO["TRENCH"], SEC["5.2"]), FS, EA, 2, (T_FIELD,),
                  term="TRENCH")
 T_TRENCH_ARM = thing("thing.trench-arm", "TRENCH arm", (SEC["5.6"],), FS, EA, 2, (T_TRENCH,), term=Blank.NOT_STATED)
-Z_UNDER_TRENCH = Zone(id="zone.under-trench-arm", label="space underneath a TRENCH arm", sources=(SEC["5.6"],),
+Z_UNDER_TRENCH = Zone(id="zone.under-trench-arm", label="space underneath a TRENCH arm", sources=(SEC["5.6"], DWG["8"]),
                       form=ZoneForm.VOLUME, belongs=EA, copies=Count(2), top=L(22.25), tape=NA, part_of=(T_FIELD,),
                          term=Blank.NOT_STATED)
 T_DEPOT = thing("thing.depot", "DEPOT", (SEC["5.7"], GLO["DEPOT"], SEC["5.2"]), FS, EA, 1, (T_FIELD,), term="DEPOT")
 FIELD_DIMS = (
-    dim("dim.bump-width", "BUMP", (SEC["5.5"], GLO["BUMP"]), T_BUMP, Measure.WIDTH, nominal(L(73.0))),
-    dim("dim.bump-depth", "BUMP", (SEC["5.5"], GLO["BUMP"]), T_BUMP, Measure.DEPTH, nominal(L(44.4))),
+    dim("dim.bump-width", "BUMP", (SEC["5.5"], GLO["BUMP"], DWG["4"], DWG["8"]), T_BUMP, Measure.WIDTH, nominal(L(73.0))),
+    dim("dim.bump-depth", "BUMP", (SEC["5.5"], GLO["BUMP"], DWG["3"]), T_BUMP, Measure.DEPTH, nominal(L(44.4))),
     dim("dim.bump-height", "BUMP", (SEC["5.5"], GLO["BUMP"]), T_BUMP, Measure.HEIGHT, nominal(L(6.513))),
     dim("dim.bump-ramp-thickness", "HDPE ramp", (SEC["5.5"],), T_BUMP_RAMP, Measure.THICKNESS, nominal(L(0.5))),
     dim("dim.bump-ramp-angle", "ramp angle", (SEC["5.5"],), T_BUMP_RAMP, Measure.ANGLE, nominal(Angle(15))),
     dim("dim.trench-width", "TRENCH", (SEC["5.6"], GLO["TRENCH"]), T_TRENCH, Measure.WIDTH, nominal(L(65.65))),
-    dim("dim.trench-depth", "TRENCH", (SEC["5.6"], GLO["TRENCH"]), T_TRENCH, Measure.DEPTH, nominal(L(47.0))),
+    dim("dim.trench-depth", "TRENCH", (SEC["5.6"], GLO["TRENCH"], DWG["3"]), T_TRENCH, Measure.DEPTH, nominal(L(47.0))),
     dim("dim.trench-height", "TRENCH", (SEC["5.6"], GLO["TRENCH"]), T_TRENCH, Measure.HEIGHT, nominal(L(40.25))),
-    dim("dim.under-trench-width", "space underneath the TRENCH arm", (SEC["5.6"],), Z_UNDER_TRENCH, Measure.WIDTH,
+    dim("dim.under-trench-width", "space underneath the TRENCH arm", (SEC["5.6"], DWG["8"]), Z_UNDER_TRENCH, Measure.WIDTH,
         nominal(L(50.34))),
-    dim("dim.depot-width", "DEPOT", (SEC["5.7"], GLO["DEPOT"]), T_DEPOT, Measure.WIDTH, nominal(L(42.0))),
-    dim("dim.depot-depth", "DEPOT", (SEC["5.7"], GLO["DEPOT"]), T_DEPOT, Measure.DEPTH, nominal(L(27.0))),
+    dim("dim.depot-width", "DEPOT", (SEC["5.7"], GLO["DEPOT"], DWG["3"]), T_DEPOT, Measure.WIDTH, nominal(L(42.0))),
+    dim("dim.depot-depth", "DEPOT", (SEC["5.7"], GLO["DEPOT"], DWG["7"]), T_DEPOT, Measure.DEPTH, nominal(L(27.0))),
     dim("dim.depot-height", "DEPOT height with hook fastener", (SEC["5.7"],), T_DEPOT, Measure.HEIGHT, approx(L(1.125))),
 )
 # READING: the DEPOT barriers are "3.0in wide, 1.0in tall"; with the hook fastener the height is "approximately
@@ -525,7 +578,7 @@ RUNG_CENTERS = {}
 for _t, _h in ((T_RUNG_LOW, 27.0), (T_RUNG_MID, 45.0), (T_RUNG_HIGH, 63.0)):
     _c = thing(f"{_t.id}-center", f"center of the {_t.label}", (SEC["5.8"],), FT, EA, 1, (_t,), term=NS)
     RUNG_CENTERS[_t.id] = (_c, dim(f"dim.{_t.id[6:]}-center-height", f"center of the {_t.label} from the floor",
-                                   (SEC["5.8"], GLO[_t.label]), _c, Measure.TOP_ABOVE, nominal(L(_h)), Datum.FIELD_CARPET))
+                                   (SEC["5.8"], GLO[_t.label], DWG["GE-26500-2"]), _c, Measure.TOP_ABOVE, nominal(L(_h)), Datum.FIELD_CARPET))
 # READING (amended, WP4): "The edges of the TOWER BASE are approximately 0.2in ... to 0.3in ... tall": a size of the
 # base's edges, not of the whole base.
 T_TOWER_BASE_EDGE = thing("thing.tower-base-edge", "edges of the TOWER BASE", (SEC["5.8"],), FT, EA, NS, (T_TOWER_BASE,),
@@ -601,7 +654,7 @@ ZONE_DIMS = (
     dim("dim.outpost-area-depth", "OUTPOST AREA", (SEC["5.3"], GLO["OUTPOST AREA"]), Z_OUTPOST_AREA, Measure.DEPTH,
         nominal(L(134))),
     dim("dim.human-starting-line-distance", "HUMAN STARTING LINE from the ALLIANCE WALL's bottom square tube",
-        (SEC["5.3"],), T_HUMAN_LINE_EDGE, Measure.HORIZONTAL_DISTANCE, nominal(L(24.0)), own(T_WALL_TUBE)),
+        (SEC["5.3"], DWG["7"]), T_HUMAN_LINE_EDGE, Measure.HORIZONTAL_DISTANCE, nominal(L(24.0)), own(T_WALL_TUBE)),
     dim("dim.tape-width", "tape width", (SEC["5.3"],), T_TAPE_LINES, Measure.WIDTH, nominal(L(2.0))),
 )
 # READING: the ALLIANCE ZONE is "158.6in deep by 317.7in long": its long side runs across the FIELD (along y), so
@@ -671,8 +724,26 @@ TAG_PLACES = (
     (T_TAG_OUTPOST, Alliance.RED, ((14, 0), (13, 0))),
     (T_TAG_OUTPOST, Alliance.BLUE, ((29, 180), (30, 180))),
 )
-TAG_LOCATIONS = [Location(id=f"loc.apriltag-{n}", label=f"AprilTag ID {n}", sources=(SEC["5.11"],), of=t, alliance=a,
-                          copy=n, x=NS, y=NS, z=NS, heading=Angle(h))
+# READING (amended, field geometry): x, y and z of each tag come from the welded table of FE-2026 sheet 11 (the
+# drawings section 5.11 refers to), turned into the field frame: the sheet's origin is the corner of the blue
+# diamond plate and the scoring-table guardrail, +X toward red, +Y away from the scoring table, so x = 325.61 - X and
+# y = 158.84 - Y (in; the FIELD's centre on sheet 3 is 325.61 in from the diamond plate and 158.84 in from the
+# guardrail), z = Z, each to the centre of the tag's front face. The sheet's Z-rotation (0 deg faces red) agrees with
+# the headings above (heading = Z-rotation + 180 deg). The AndyMark table differs by up to 1.4 in: not entered.
+TAG_TABLE = {1: ("467.64", "292.31", "35.00"), 2: ("469.11", "182.60", "44.25"), 3: ("445.35", "172.84", "44.25"),
+             4: ("445.35", "158.84", "44.25"), 5: ("469.11", "135.09", "44.25"), 6: ("467.64", "25.37", "35.00"),
+             7: ("470.59", "25.37", "35.00"), 8: ("483.11", "135.09", "44.25"), 9: ("492.88", "144.84", "44.25"),
+             10: ("492.88", "158.84", "44.25"), 11: ("483.11", "182.60", "44.25"), 12: ("470.59", "292.31", "35.00"),
+             13: ("650.92", "291.47", "21.75"), 14: ("650.92", "274.47", "21.75"), 15: ("650.90", "170.22", "21.75"),
+             16: ("650.90", "153.22", "21.75"), 17: ("183.59", "25.37", "35.00"), 18: ("182.11", "135.09", "44.25"),
+             19: ("205.87", "144.84", "44.25"), 20: ("205.87", "158.84", "44.25"), 21: ("182.11", "182.60", "44.25"),
+             22: ("183.59", "292.31", "35.00"), 23: ("180.64", "292.31", "35.00"), 24: ("168.11", "182.60", "44.25"),
+             25: ("158.34", "172.84", "44.25"), 26: ("158.34", "158.84", "44.25"), 27: ("168.11", "135.09", "44.25"),
+             28: ("180.64", "25.37", "35.00"), 29: ("0.30", "26.22", "21.75"), 30: ("0.30", "43.22", "21.75"),
+             31: ("0.32", "147.47", "21.75"), 32: ("0.32", "164.47", "21.75")}
+TAG_LOCATIONS = [Location(id=f"loc.apriltag-{n}", label=f"AprilTag ID {n}", sources=(SEC["5.11"], DWG["11"]), of=t,
+                          alliance=a, copy=n, x=L(Fraction("325.61") - Fraction(TAG_TABLE[n][0])),
+                          y=L(Fraction("158.84") - Fraction(TAG_TABLE[n][1])), z=L(TAG_TABLE[n][2]), heading=Angle(h))
                  for t, a, ids in TAG_PLACES for n, h in ids]
 
 # ---- people (6.2, Table 6-1) and team equipment
@@ -791,6 +862,20 @@ T_NZ_BOX = thing("thing.neutral-zone-bounding-box", "NEUTRAL ZONE staging boundi
                  (), term=Blank.NOT_STATED)
 T_NZ_DIVIDER = thing("thing.neutral-zone-divider", "bounding box divider", (SEC["6.3.4.1"],), FS, SH, 1, (T_NZ_BOX,),
                      term=Blank.NOT_STATED)
+# READING (amended, field geometry): the space the NEUTRAL ZONE FUEL is staged in, a place of its own: 6.3.4.1 stages
+# "all FUEL within a bounding box" that is lifted before the MATCH, and FE-2026 sheet 3 draws the staged FUEL as a
+# block "(90.95)" in each side of the long centreline and "(35.95)" in each side of the CENTER LINE: 181.90 in across
+# the FIELD by 71.90 in along it (reference dimensions, NOMINAL). Its top is not stated: NOT_STATED. Not said to be
+# part of the NEUTRAL ZONE (see the box above), so part of the FIELD.
+Z_NZ_STAGING = Zone(id="zone.neutral-zone-fuel-staging", label="space the NEUTRAL ZONE FUEL is staged in",
+                    sources=(SEC["6.3.4.1"], DWG["3"]), form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=NS,
+                    tape=NA, part_of=(T_FIELD,), term=Blank.NOT_STATED)
+D_NZ_STAGING = (
+    Dimension(id="dim.neutral-zone-fuel-staging-width", label="staged FUEL block, across the FIELD", sources=(DWG["3"],),
+              of=Z_NZ_STAGING, measure=Measure.WIDTH, value=nominal(L("181.90")), reference=NA),
+    Dimension(id="dim.neutral-zone-fuel-staging-depth", label="staged FUEL block, along the FIELD", sources=(DWG["3"],),
+              of=Z_NZ_STAGING, measure=Measure.DEPTH, value=nominal(L("71.90")), reference=NA),
+)
 NZ_DIMS = (
     dim("dim.neutral-zone-box-width", "bounding box", (SEC["6.3.4.1"],), T_NZ_BOX, Measure.WIDTH, approx(L(206.0))),
     dim("dim.neutral-zone-box-depth", "bounding box", (SEC["6.3.4.1"],), T_NZ_BOX, Measure.DEPTH, approx(L(72.0))),

@@ -1,4 +1,4 @@
-"""The kernel's own season data, installed with the package: each season's snapshot (and, later, its field geometry)
+"""The kernel's own season data, installed with the package: each season's snapshot and its field geometry (field/)
 in the data package SEASON_DATA, mapped from the repository's seasons/ folder (pyproject.toml). `--season NAME`
 reads one; `python -m game_model seasons` lists them."""
 
@@ -32,10 +32,11 @@ def names() -> list[str]:
 
 def load_installed(name: str) -> Season:
     """An installed season's rows, read from its snapshot (refused when written in another model format). The
-    season's `name` is set to it."""
+    season's `name` is set to it, and its `field` to its installed field folder."""
     snap = data_root().joinpath(name, "snapshot.json")
     if not snap.is_file():
         raise NotInstalled(f"no season {name} is installed; installed: {', '.join(names()) or 'none'}")
     season = snapshot_from_text(snap.read_text(encoding="utf-8"), f"installed season {name}")
     season.name = name
+    season.field = data_root().joinpath(name, "field")
     return season

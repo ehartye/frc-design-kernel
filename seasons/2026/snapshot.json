@@ -1,6 +1,6 @@
 {
  "format": "game_model snapshot",
- "model_version": 26,
+ "model_version": 27,
  "rows": [
   {
    "type": "Document",
@@ -17,6 +17,21 @@
    },
    "location": "https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf",
    "sha256": "5c67300fc412a1eed8ca9dc37fb6644aee05795a2befed1f69736643cbf95139"
+  },
+  {
+   "type": "Document",
+   "id": "doc.field-drawings",
+   "label": "2026 Field Dimension Drawings (FE-2026 REBUILT PLAYING FIELD)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-2026 rev B",
+   "issued": {
+    "date": "2026-02-26"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf",
+   "sha256": "3e2c1a0c35424a66821186584dda4f6709221ac8eb88036e09091452b8235f82"
   },
   {
    "type": "Source",
@@ -5036,6 +5051,177 @@
   },
   {
    "type": "Source",
+   "id": "src.fe-2026-sheet-3",
+   "label": "FE-2026 sheet 3: reference dimensions, welded perimeter (plan)",
+   "key": "FE-2026 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 3,
+   "quote": "(325.61) (158.84) (143.50) (120.00) (121.30) (167.00) (156.61) (2.00) (47.00) (44.40) (42.00) (26.22) (49.84) (90.95) (35.95)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2026-sheet-4",
+   "label": "FE-2026 sheet 4: reference dimensions, welded perimeter (section A-A)",
+   "key": "FE-2026 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 4,
+   "quote": "(41.73) INSIDE (72.00) (120.36) (73.00) (47.00) (12.00) (22.25)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2026-sheet-7",
+   "label": "FE-2026 sheet 7: controlled dimensions, welded perimeter (plan)",
+   "key": "FE-2026 sheet 7",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 7,
+   "quote": "2x 27.00 +2.00 -2.00; 2x 24.00 +4.00 -4.00",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2026-sheet-8",
+   "label": "FE-2026 sheet 8: controlled dimensions, welded perimeter (section C-C)",
+   "key": "FE-2026 sheet 8",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 8,
+   "quote": "HINGED TRENCHES TO BE MEASURED IN THE CLOSED AND LOCKED STATE; 2x 22.25 +.25 -.25; 4x 73.00 +1.00 -1.00; 4x 50.34 +2.00 -2.00",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2026-sheet-11",
+   "label": "FE-2026 sheet 11: AprilTag coordinates",
+   "key": "FE-2026 sheet 11",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 11,
+   "quote": "Welded Perimeter: ID, X, Y, Z, Z-Rotation (origin: the blue diamond plate and the scoring table guardrail, at the carpet; +X toward red, +Y away from the scoring table; 0 deg faces red); the 32 rows as in TAG_TABLE",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-26000-sheet-1",
+   "label": "GE-26000 OUTPOST, sheet 1 of 2 (PDF page 17)",
+   "key": "GE-26000 sheet 1",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 17,
+   "quote": "GE-26006 Outpost Chute Door; 8492A078",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-26000-sheet-2",
+   "label": "GE-26000 OUTPOST, sheet 2 of 2 (PDF page 18)",
+   "key": "GE-26000 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 18,
+   "quote": "28.13±.25",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-26300-sheet-4",
+   "label": "GE-26300 HUB, sheet 4 of 4 (PDF page 25)",
+   "key": "GE-26300 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 25,
+   "quote": "72.000±.500",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-26500-sheet-2",
+   "label": "GE-26500 TOWER, sheet 2 of 2 (PDF page 28)",
+   "key": "GE-26500 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 28,
+   "quote": "27.000 +.250 -.250; 45.000 +.250 -.250; 63.000 +.250 -.250",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
    "id": "src.table-6-1",
    "label": "Table 6-1 DRIVE TEAM roles",
    "key": "Table 6-1",
@@ -7818,6 +8004,9 @@
     },
     {
      "ref": "src.glossary-chute-door"
+    },
+    {
+     "ref": "src.ge-26000-sheet-1"
     }
    ],
    "term": "CHUTE DOOR",
@@ -8328,6 +8517,9 @@
    "sources": [
     {
      "ref": "src.5.4"
+    },
+    {
+     "ref": "src.fe-2026-sheet-4"
     }
    ],
    "term": {
@@ -22265,6 +22457,9 @@
    "sources": [
     {
      "ref": "src.5.6"
+    },
+    {
+     "ref": "src.fe-2026-sheet-8"
     }
    ],
    "term": {
@@ -22468,6 +22663,52 @@
     "name": "NOT_STATED"
    },
    "part_of": []
+  },
+  {
+   "type": "Zone",
+   "id": "zone.neutral-zone-fuel-staging",
+   "label": "space the NEUTRAL ZONE FUEL is staged in",
+   "sources": [
+    {
+     "ref": "src.6.3.4.1"
+    },
+    {
+     "ref": "src.fe-2026-sheet-3"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ]
   },
   {
    "type": "Zone",
@@ -24831,6 +25072,9 @@
      "ref": "src.5.9.2"
     },
     {
+     "ref": "src.ge-26000-sheet-2"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -25409,6 +25653,50 @@
   },
   {
    "type": "Dimension",
+   "id": "dim.hub-net-top",
+   "label": "top of the HUB net structure off the carpet",
+   "sources": [
+    {
+     "ref": "src.fe-2026-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.hub-net"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "TOP_ABOVE"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 3.057144,
+     "num": 382143,
+     "den": 125000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Datum",
+    "name": "FIELD_CARPET"
+   }
+  },
+  {
+   "type": "Dimension",
    "id": "dim.hub-width",
    "label": "HUB",
    "sources": [
@@ -25417,6 +25705,9 @@
     },
     {
      "ref": "src.glossary-hub"
+    },
+    {
+     "ref": "src.fe-2026-sheet-3"
     },
     {
      "ref": "src.5.1"
@@ -25616,6 +25907,12 @@
      "ref": "src.5.4"
     },
     {
+     "ref": "src.fe-2026-sheet-4"
+    },
+    {
+     "ref": "src.ge-26300-sheet-4"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -25666,6 +25963,12 @@
      "ref": "src.glossary-bump"
     },
     {
+     "ref": "src.fe-2026-sheet-4"
+    },
+    {
+     "ref": "src.fe-2026-sheet-8"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -25714,6 +26017,9 @@
     },
     {
      "ref": "src.glossary-bump"
+    },
+    {
+     "ref": "src.fe-2026-sheet-3"
     },
     {
      "ref": "src.5.1"
@@ -25960,6 +26266,9 @@
      "ref": "src.glossary-trench"
     },
     {
+     "ref": "src.fe-2026-sheet-3"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26057,6 +26366,9 @@
      "ref": "src.5.6"
     },
     {
+     "ref": "src.fe-2026-sheet-8"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26107,6 +26419,9 @@
      "ref": "src.glossary-depot"
     },
     {
+     "ref": "src.fe-2026-sheet-3"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26155,6 +26470,9 @@
     },
     {
      "ref": "src.glossary-depot"
+    },
+    {
+     "ref": "src.fe-2026-sheet-7"
     },
     {
      "ref": "src.5.1"
@@ -26345,6 +26663,9 @@
      "ref": "src.glossary-low-rung"
     },
     {
+     "ref": "src.ge-26500-sheet-2"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26395,6 +26716,9 @@
      "ref": "src.glossary-mid-rung"
     },
     {
+     "ref": "src.ge-26500-sheet-2"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26443,6 +26767,9 @@
     },
     {
      "ref": "src.glossary-high-rung"
+    },
+    {
+     "ref": "src.ge-26500-sheet-2"
     },
     {
      "ref": "src.5.1"
@@ -27622,6 +27949,9 @@
      "ref": "src.5.3"
     },
     {
+     "ref": "src.fe-2026-sheet-7"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -28292,6 +28622,94 @@
    "reference": {
     "word": "Datum",
     "name": "FIELD_CARPET"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.neutral-zone-fuel-staging-width",
+   "label": "staged FUEL block, across the FIELD",
+   "sources": [
+    {
+     "ref": "src.fe-2026-sheet-3"
+    }
+   ],
+   "of": {
+    "ref": "zone.neutral-zone-fuel-staging"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "WIDTH"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 4.62026,
+     "num": 231013,
+     "den": 50000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.neutral-zone-fuel-staging-depth",
+   "label": "staged FUEL block, along the FIELD",
+   "sources": [
+    {
+     "ref": "src.fe-2026-sheet-3"
+    }
+   ],
+   "of": {
+    "ref": "zone.neutral-zone-fuel-staging"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "DEPTH"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 1.82626,
+     "num": 91313,
+     "den": 50000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -29205,6 +29623,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29216,16 +29637,28 @@
    },
    "copy": 8,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -4.0005,
+    "num": -8001,
+    "den": 2000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.60325,
+    "num": 2413,
+    "den": 4000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29243,6 +29676,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29254,16 +29690,28 @@
    },
    "copy": 5,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.6449,
+    "num": -36449,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.60325,
+    "num": 2413,
+    "den": 4000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29281,6 +29729,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29292,16 +29743,28 @@
    },
    "copy": 9,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -4.248658,
+    "num": -2124329,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.3556,
+    "num": 889,
+    "den": 2500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29319,6 +29782,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29330,16 +29796,28 @@
    },
    "copy": 10,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -4.248658,
+    "num": -2124329,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29357,6 +29835,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29368,16 +29849,28 @@
    },
    "copy": 4,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.041396,
+    "num": -760349,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29395,6 +29888,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29406,16 +29902,28 @@
    },
    "copy": 3,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.041396,
+    "num": -760349,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.3556,
+    "num": -889,
+    "den": 2500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29433,6 +29941,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29444,16 +29955,28 @@
    },
    "copy": 11,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -4.0005,
+    "num": -8001,
+    "den": 2000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.603504,
+    "num": -37719,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29471,6 +29994,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29482,16 +30008,28 @@
    },
    "copy": 2,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.6449,
+    "num": -36449,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.603504,
+    "num": -37719,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29509,6 +30047,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29520,16 +30061,28 @@
    },
    "copy": 18,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.6449,
+    "num": 36449,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.60325,
+    "num": 2413,
+    "den": 4000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29547,6 +30100,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29558,16 +30114,28 @@
    },
    "copy": 27,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 4.0005,
+    "num": 8001,
+    "den": 2000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.60325,
+    "num": 2413,
+    "den": 4000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29585,6 +30153,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29596,16 +30167,28 @@
    },
    "copy": 19,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.041396,
+    "num": 760349,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.3556,
+    "num": 889,
+    "den": 2500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29623,6 +30206,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29634,16 +30220,28 @@
    },
    "copy": 20,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.041396,
+    "num": 760349,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29661,6 +30259,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29672,16 +30273,28 @@
    },
    "copy": 26,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 4.248658,
+    "num": 2124329,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29699,6 +30312,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29710,16 +30326,28 @@
    },
    "copy": 25,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 4.248658,
+    "num": 2124329,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.3556,
+    "num": -889,
+    "den": 2500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29737,6 +30365,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29748,16 +30379,28 @@
    },
    "copy": 21,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.6449,
+    "num": 36449,
+    "den": 10000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.603504,
+    "num": -37719,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29775,6 +30418,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29786,16 +30432,28 @@
    },
    "copy": 24,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 4.0005,
+    "num": 8001,
+    "den": 2000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.603504,
+    "num": -37719,
+    "den": 62500,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 1.12395,
+    "num": 22479,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29813,6 +30471,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29824,16 +30485,28 @@
    },
    "copy": 7,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.682492,
+    "num": -920623,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.390138,
+    "num": 1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29851,6 +30524,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29862,16 +30538,28 @@
    },
    "copy": 6,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.607562,
+    "num": -1803781,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.390138,
+    "num": 1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29889,6 +30577,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29900,16 +30591,28 @@
    },
    "copy": 12,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.682492,
+    "num": -920623,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.390138,
+    "num": -1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29927,6 +30630,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29938,16 +30644,28 @@
    },
    "copy": 1,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.607562,
+    "num": -1803781,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.390138,
+    "num": -1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -29965,6 +30683,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -29976,16 +30697,28 @@
    },
    "copy": 17,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.607308,
+    "num": 901827,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.390138,
+    "num": 1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30003,6 +30736,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30014,16 +30750,28 @@
    },
    "copy": 28,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.682238,
+    "num": 1841119,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.390138,
+    "num": 1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30041,6 +30789,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30052,16 +30803,28 @@
    },
    "copy": 22,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.607308,
+    "num": 901827,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.390138,
+    "num": -1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30079,6 +30842,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30090,16 +30856,28 @@
    },
    "copy": 23,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.682238,
+    "num": 1841119,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.390138,
+    "num": -1695069,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.889,
+    "num": 889,
+    "den": 1000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30117,6 +30895,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30128,16 +30909,28 @@
    },
    "copy": 16,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -8.262366,
+    "num": -4131183,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.142748,
+    "num": 35687,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30155,6 +30948,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30166,16 +30962,28 @@
    },
    "copy": 15,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -8.262366,
+    "num": -4131183,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.289052,
+    "num": -72263,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30193,6 +31001,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30204,16 +31015,28 @@
    },
    "copy": 31,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 8.262366,
+    "num": 4131183,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.288798,
+    "num": 144399,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30231,6 +31054,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30242,16 +31068,28 @@
    },
    "copy": 32,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 8.262366,
+    "num": 4131183,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -0.143002,
+    "num": -71501,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30269,6 +31107,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30280,16 +31121,28 @@
    },
    "copy": 14,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -8.262874,
+    "num": -4131437,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -2.937002,
+    "num": -1468501,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30307,6 +31160,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30318,16 +31174,28 @@
    },
    "copy": 13,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -8.262874,
+    "num": -4131437,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": -3.368802,
+    "num": -1684401,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30345,6 +31213,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30356,16 +31227,28 @@
    },
    "copy": 29,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 8.262874,
+    "num": 4131437,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 3.368548,
+    "num": 842137,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",
@@ -30383,6 +31266,9 @@
    "sources": [
     {
      "ref": "src.5.11"
+    },
+    {
+     "ref": "src.fe-2026-sheet-11"
     }
    ],
    "of": {
@@ -30394,16 +31280,28 @@
    },
    "copy": 30,
    "x": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 8.262874,
+    "num": 4131437,
+    "den": 500000,
+    "base": "m",
+    "shown": "in"
    },
    "y": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 2.936748,
+    "num": 734187,
+    "den": 250000,
+    "base": "m",
+    "shown": "in"
    },
    "z": {
-    "word": "Blank",
-    "name": "NOT_STATED"
+    "q": "Length",
+    "si": 0.55245,
+    "num": 11049,
+    "den": 20000,
+    "base": "m",
+    "shown": "in"
    },
    "heading": {
     "q": "Angle",

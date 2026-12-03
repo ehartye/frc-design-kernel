@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from .catalog import MODEL_VERSION
-from .season import Season, SeasonError
+from .season import Season, SeasonError, field_folder
 from .serial import season_from_json, season_to_json
 
 FORMAT = "game_model snapshot"
@@ -61,5 +61,7 @@ def snapshot_from_text(text: str, where: object) -> Season:
 
 
 def read_snapshot(path: str | Path) -> Season:
-    """A snapshot file's rows (`snapshot_from_text`)."""
-    return snapshot_from_text(Path(path).read_text(encoding="utf-8"), path)
+    """A snapshot file's rows (`snapshot_from_text`), with the field folder beside it (`season.field_folder`)."""
+    season = snapshot_from_text(Path(path).read_text(encoding="utf-8"), path)
+    season.field = field_folder(path)
+    return season

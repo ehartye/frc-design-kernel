@@ -2,6 +2,7 @@
 
 from .base import Band, Document, Source
 from .field import EventKind, Game, Period, Piece, Thing, Zone
+from .geometry_types import GEOMETRY_TYPES
 from .pieces import Route, Supply
 from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dispute, Every, Excuse, Exclusive, Gap, InZone, Limit,
                     Measured,
@@ -15,12 +16,13 @@ from .sizes import Dimension, Location
 from .stores import Store, Use
 from .vocab import Word
 
-MODEL_VERSION = 26
+MODEL_VERSION = 27
 """Bumped when a season row type, value type or field is added or removed. A meaning never changes; it is removed only together with the type,
 field or word it describes, in the same pull request (meanings.json, `meanings`). Versions 2 to 25 each reshaped
 the one before while no season had been released on it. Version 26 added part roles, terms, NotStated, the
 needed facts, the crediting event, the per-copy ceiling, the document's location and digest, and the
-manual's order of a group's members. A season's snapshot is read only in the model format it was written in
+manual's order of a group's members. Version 27 added the season's field geometry (GEOMETRY_TYPES, read from the
+season's field folder beside its rows). A season's snapshot is read only in the model format it was written in
 (snapshots.check_data_format), and regenerated after a change."""
 
 ROW_TYPES: tuple[type, ...] = (
@@ -39,3 +41,6 @@ VALUE_TYPES: tuple[type, ...] = (
 
 WORD_TYPES: tuple[type, ...] = tuple(sorted(Word.__subclasses__(), key=lambda c: c.__name__))
 """Every closed word list (enum)."""
+
+GEOMETRY = GEOMETRY_TYPES
+"""The types of a season's field geometry (geometry_types.py): not rows, but the season's field files read."""

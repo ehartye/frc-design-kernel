@@ -1,0 +1,1954 @@
+{
+ "schema": "frc-design-kernel/field-cad-map@1",
+ "cad": {
+  "url": "https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/FE-2026-rev-rebuilt-playing-field.step",
+  "file": "FE-2026-rev-rebuilt-playing-field.step",
+  "sha256": "2ad90e42f2c2db0fab5b22bb65aa0851089e414d568d4ebd127624fa230c7671",
+  "variant": "welded",
+  "units": "m",
+  "axes": "Z up; origin at the field centre on the carpet; +X toward the blue ALLIANCE WALL; +Y toward the scoring table",
+  "apVersion": "AP242",
+  "limits": [
+   "Onshape export stamped 2026-01-07; it predates FE-2026 rev A (2026-01-12, AprilTag ID 9 coordinates corrected) and rev B (2026-02-26, open gates and reference dimensions added). ID 9 in this file agrees with the corrected rev B table within 1 mm.",
+   "Welded field only. The AndyMark perimeter is 1.10 in shorter and 1.05 in narrower (FE-2026 sheets 3 and 5), and its AprilTag table differs from the welded one by up to 1.4 in (sheet 11, each in its own corner frame).",
+   "The CAD draws no DRIVER STATION shelf, E-Stop, A-Stop, outlet, Ethernet cable, hook-and-loop strip or shelf clips, and no HUB exits as parts."
+  ]
+ },
+ "transform": {
+  "axes": [
+   "+X",
+   "+Y",
+   "+Z"
+  ],
+  "offsetMm": [
+   0,
+   0,
+   0
+  ]
+ },
+ "planToleranceMm": 1.0,
+ "notes": [
+  "Source: FIRST's official 2026 field STEP (welded field), downloaded from cad.url and hashed (cad.sha256) before mapping. Its header: STEP AP242 Edition 2, exported by Onshape 2026-01-07T21:47:03Z; its length unit is the metre (SI_UNIT), though every STEP is read in millimetres. Z up, origin at the field centre on the carpet. extracted.json was read with cadquery-ocp 8.0.1.1.0 (the version the extraction prints; the record itself keeps none).",
+  "Transform: the identity. The file's frame is already the game_model field frame: its origin is the carpet centre (the carpet top is z = 0; the welded perimeter, carpet and tape lines are symmetric about it), the blue ALLIANCE WALL is at +X, and the scoring table (BLOCK CAD: SCORING TABLE) is at +Y, which is the left of +x seen from above. Checked: the 32 AprilTag panels sit within 1 mm of FE-2026 rev B sheet 11's welded coordinates turned into this frame (x = (325.61 - X) in, y = (158.84 - Y) in, heading = Z-rotation + 180 deg).",
+  "Asymmetric reference: the AprilTag table of the Field Dimension Drawings, FE-2026 rev B sheet 11 (welded), whose IDs the manual places in Figure 5-21 (section 5.11). Tags 1 to 16 are red and 17 to 32 blue, so a transform that swaps the alliances puts every tag 2 x |position| away from its row. authored.json's landmarks hold the table.",
+  "Copies the season numbers are keyed by the official number: an AprilTag by its ID (Location.copy), a DRIVER STATION by its number 1 to 3 (Figure 5-14: seen from the FIELD, OUTPOST, DRIVER STATION 3, TOWER WALL, DRIVER STATION 2, DRIVER STATION 1). So red 1, 2, 3 are the CAD's Driver Station <1>, <2>, <3>, and blue 1, 2, 3 are <6>, <5>, <4>.",
+  "Copies the manual does not number (guardrails, BUMPS, TRENCHES, UPRIGHTS) are keyed copy 1 for the one on the scoring-table side (+y) and copy 2 for the other, for both alliances. So TRENCH copy 1 is the fixed TRENCH and copy 2 the hinged one (5.6).",
+  "Each item names the CAD subassemblies it takes by part number; fasteners and cable ties a structure's patterns do not name are left unmapped (counted in unmappedParts). A Thing whose parts are another item's pieces, or which the CAD does not draw, has a reason in authored.json instead of an item.",
+  "AprilTag poses: the pose of each tag's polycarbonate panel (FE-00082). The tag image is on both faces of the panel (FE-00083), so the facing only picks the front: away from the HUB row's centre line for a tag on a HUB or TRENCH (the structure it is mounted on), into the FIELD for a tag on an ALLIANCE WALL. Position, heading and pitch come from the CAD face.",
+  "Moving structures: the CHUTE DOOR's configuration here is the setting the CAD draws (closed); its open setting is authored, approximately, in authored.json. The hinged TRENCH arm is drawn locked level, as the manual says it is during a MATCH, and is mapped as fixed (the season types the TRENCH as a fixed structure). The CAD draws the guardrail gates closed.",
+  "FUEL is in the CAD (360 in the NEUTRAL ZONE block, 24 in each DEPOT and 24 in each CHUTE) but is a Piece, not a field Thing, so it is not mapped; the staging places are the DEPOT and CHUTE items. The NEUTRAL ZONE staging bounding box is a fixture lifted before the MATCH: a reason in authored.json gives the drawn FUEL block (FE-2026 rev B sheet 3: 181.9 in by 71.9 in)."
+ ],
+ "items": [
+  {
+   "of": "thing.hub",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26300: Hub <1>/GE-26301*",
+       "*GE-26300: Hub <1>/GE-26302*",
+       "*GE-26300: Hub <1>/GE-26306*",
+       "*GE-26300: Hub <1>/GE-26308*",
+       "*GE-26300: Hub <1>/GE-26312*",
+       "*GE-26300: Hub <1>/GE-26314*",
+       "*GE-26300: Hub <1>/GE-26316*",
+       "*GE-26300: Hub <1>/GE-26317*",
+       "*GE-26300: Hub <1>/GE-26327*",
+       "*GE-26300: Hub <1>/GE-26328*",
+       "*GE-26300: Hub <1>/GE-26332*",
+       "*GE-26300: Hub <1>/GE-26333*",
+       "*GE-26300: Hub <1>/Light Assembly <3>*",
+       "*GE-26300: Hub <1>/Light Assembly <4>*",
+       "*GE-26300: Hub <1>/FE-00083*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26300: Hub <1>/GE-26303*",
+       "*GE-26300: Hub <1>/GE-26304*",
+       "*GE-26300: Hub <1>/GE-26309*",
+       "*GE-26300: Hub <1>/GE-26310*",
+       "*GE-26300: Hub <1>/GE-26311*",
+       "*GE-26300: Hub <1>/GE-26313*",
+       "*GE-26300: Hub <1>/GE-26315*",
+       "*GE-26300: Hub <1>/GE-26329*",
+       "*GE-26300: Hub <1>/GE-26331*",
+       "*GE-26300: Hub <1>/Light Assembly <1>*",
+       "*GE-26300: Hub <1>/Light Assembly <2>*"
+      ]
+     }
+    ]
+   },
+   "note": "two pieces: the body with its panels, frames and AprilTags; and the diffusers, roof and funnel above it"
+  },
+  {
+   "of": "thing.hub-net",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26300: Hub <1>/GE-26318*",
+     "*GE-26300: Hub <1>/GE-26319*",
+     "*GE-26300: Hub <1>/GE-26320*",
+     "*GE-26300: Hub <1>/GE-26322*",
+     "*GE-26300: Hub <1>/GE-26323*",
+     "*GE-26300: Hub <1>/GE-26324*",
+     "*GE-26300: Hub <1>/GE-26325*",
+     "*GE-26300: Hub <1>/GE-26326*",
+     "*GE-26300: Hub <1>/GE-26330*",
+     "*GE-26300: Hub <1>/GE-26334*",
+     "*GE-26300: Hub <1>/GE-26335*"
+    ]
+   },
+   "note": "the net, its poles, holders and braces on the NEUTRAL ZONE side of the HUB"
+  },
+  {
+   "of": "thing.hub-sensor-array",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26300: Hub <1>/GE-26400*"
+    ]
+   },
+   "note": "the CAD's Fuel Counter assembly (GE-26400) inside the HUB, below the funnel"
+  },
+  {
+   "of": "thing.tower-wall",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26001*",
+     "*GE-26500: Tower <1>/GE-26004*",
+     "*GE-26500: Tower <1>/GE-26505*",
+     "*GE-26500: Tower <1>/GE-26511*",
+     "*GE-26500: Tower <1>/FE-00083*"
+    ]
+   },
+   "note": "the TOWER WALL's frame, top rail, lower and upper panels, and its two AprilTags"
+  },
+  {
+   "of": "thing.tower-base",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26501*"
+    ]
+   }
+  },
+  {
+   "of": "thing.upright",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26502*"
+    ],
+    "within": {
+     "y": [
+      0,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.upright",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26502*"
+    ],
+    "within": {
+     "y": [
+      -5,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-low",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      0.6,
+      0.75
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-low-center",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      0.6,
+      0.75
+     ]
+    },
+    "at": "centre"
+   },
+   "note": "the middle of the RUNG's box: on its axis, midway along it"
+  },
+  {
+   "of": "thing.rung-mid",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.05,
+      1.25
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-mid-center",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.05,
+      1.25
+     ]
+    },
+    "at": "centre"
+   },
+   "note": "the middle of the RUNG's box: on its axis, midway along it"
+  },
+  {
+   "of": "thing.rung-high",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.5,
+      1.7
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-high-center",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "*GE-26500: Tower <1>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.5,
+      1.7
+     ]
+    },
+    "at": "centre"
+   },
+   "note": "the middle of the RUNG's box: on its axis, midway along it"
+  },
+  {
+   "of": "thing.tower-support-structure",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26500: Tower <1>/GE-26504*",
+       "*GE-26500: Tower <1>/GE-26507*",
+       "*GE-26500: Tower <1>/GE-26508*"
+      ],
+      "within": {
+       "y": [
+        0,
+        5
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-26500: Tower <1>/GE-26504*",
+       "*GE-26500: Tower <1>/GE-26507*",
+       "*GE-26500: Tower <1>/GE-26508*"
+      ],
+      "within": {
+       "y": [
+        -5,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "note": "one piece beside each UPRIGHT: its upright support (GE-26504), brace (GE-26507) and gusset (GE-26508)"
+  },
+  {
+   "of": "thing.outpost",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <1>/GE-26001*/GE-26001-01*",
+     "*GE-26000: Outpost <1>/GE-26001*/GE-26001-02*",
+     "*GE-26000: Outpost <1>/GE-26001*/GE-26001-03*",
+     "*GE-26000: Outpost <1>/GE-26002*",
+     "*GE-26000: Outpost <1>/GE-26003*",
+     "*GE-26000: Outpost <1>/GE-26004*",
+     "*GE-26000: Outpost <1>/GE-26007*",
+     "*GE-26000: Outpost <1>/GE-26012*",
+     "*GE-26000: Outpost <1>/FE-00083*"
+    ]
+   },
+   "note": "the OUTPOST's wall: frame, lower and upper panels, top rail, slot supports and its two AprilTags; its CHUTE, CHUTE DOOR, CORRAL and divider pipe are items of their own"
+  },
+  {
+   "of": "thing.outpost-bottom-opening-divider",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <1>/GE-26001*/GE-26001-04*"
+    ]
+   },
+   "note": "the frame's round tube (GE-26001-04) standing in the base opening"
+  },
+  {
+   "of": "thing.chute",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <1>/GE-26005*"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-door",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "closed": {
+      "parts": [
+       "*GE-26000: Outpost <1>/GE-26006*"
+      ]
+     }
+    }
+   },
+   "note": "the CAD draws one setting, read as closed: the arm lies across the CHUTE's exit, inside the height of the upper opening. The open setting (turned about 90 degrees, 5.9.2) is not drawn in the official CAD: authored.json gives it, APPROXIMATE (this door turned 90 degrees about its pivot bushing)"
+  },
+  {
+   "of": "thing.corral",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <1>/GE-26008*",
+     "*GE-26000: Outpost <1>/GE-26009*",
+     "*GE-26000: Outpost <1>/GE-26010*",
+     "*GE-26000: Outpost <1>/34.5in*"
+    ]
+   },
+   "note": "the exchange border panels (GE-26010) with their white tape, ramp (GE-26009) and floor support (GE-26008) behind the base opening"
+  },
+  {
+   "of": "thing.chute-tape-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <1>/Gaffer Tape, Red, 2in Wide, 31.5in*"
+    ]
+   }
+  },
+  {
+   "of": "thing.corral-tape-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <1>/Gaffer Tape, Red, 2in Wide, 32in*"
+    ]
+   }
+  },
+  {
+   "of": "thing.trench",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26200: Trench <1>/GE-26202*/GE-26220*",
+       "*GE-26200: Trench <1>/GE-26202*/GE-26211*",
+       "*GE-26200: Trench <1>/GE-26202*/GE-26212*",
+       "*GE-26200: Trench <1>/GE-26202*/GE-26213*",
+       "*GE-26200: Trench <1>/GE-26202*/GE-26225*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26200: Trench <1>/GE-26202*/GE-26223*",
+       "*GE-26200: Trench <1>/GE-26202*/GE-26203*",
+       "*GE-26200: Trench <1>/GE-26202*/FE-00083*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26200: Trench <1>/GE-26202*/62805K41*"
+      ]
+     }
+    ]
+   },
+   "note": "the fixed TRENCH on the scoring-table guardrail: its base; its arm with the AprilTag mounts and tags; and the leveling mount where the arm rests outside the guardrail; three pieces, so the space under the arm stays open"
+  },
+  {
+   "of": "thing.trench",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26200: Trench <1>/GE-26201*/GE-26204*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26211*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26212*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26213*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26215*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26216*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26217*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26218*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26219*",
+       "*GE-26200: Trench <1>/GE-26201*/62805K41*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26200: Trench <1>/GE-26201*/GE-26214*",
+       "*GE-26200: Trench <1>/GE-26201*/GE-26203*",
+       "*GE-26200: Trench <1>/GE-26201*/FE-00083*"
+      ]
+     }
+    ]
+   },
+   "note": "the hinged TRENCH on the far guardrail, its arm locked level as in a MATCH (5.6): its base; and its arm with the AprilTag mounts and tags; two pieces, so the space under the arm stays open"
+  },
+  {
+   "of": "thing.bump",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26100: Bump <2>/GE-26101*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26100: Bump <2>/GE-26102*",
+       "*GE-26100: Bump <2>/Hex bolt*"
+      ]
+     }
+    ]
+   },
+   "note": "the CAD's Bump <2>: its two HDPE ramps (GE-26101); and its base (GE-26102), whose body and pins run under the HUB and the TRENCH base"
+  },
+  {
+   "of": "thing.bump",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26100: Bump <1>/GE-26101*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26100: Bump <1>/GE-26102*",
+       "*GE-26100: Bump <1>/Hex bolt*"
+      ]
+     }
+    ]
+   },
+   "note": "the CAD's Bump <1>: its two HDPE ramps (GE-26101); and its base (GE-26102), whose body and pins run under the HUB and the TRENCH base"
+  },
+  {
+   "of": "thing.depot",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26600: Depot <1>/*"
+    ]
+   },
+   "note": "the steel barrier weldment (GE-26601) and the hook fastener under it"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Driver Station <1>/FE-00007*",
+     "*Driver Station <1>/FE-00071*",
+     "*Driver Station <1>/FE-00090*",
+     "*Driver Station <1>/Hex bolt*"
+    ]
+   },
+   "note": "the CAD's Driver Station <1> less its base and window, which are items of their own: its top rail, border anchors and shelf supports"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Driver Station <1>/FE-00043*"
+    ]
+   },
+   "note": "the diamond plate end panel assembly (FE-00043)"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Driver Station <1>/FE-00012*"
+    ]
+   },
+   "note": "the transparent acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-sponsor-panel",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26901: Drivers Station Sponsor Panel*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      2.165,
+      3.994
+     ]
+    }
+   },
+   "note": "the sponsor panel standing in the CAD's Driver Station <1>"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*Driver Station <2>/FE-00007*",
+     "*Driver Station <2>/FE-00071*",
+     "*Driver Station <2>/FE-00090*",
+     "*Driver Station <2>/Hex bolt*"
+    ]
+   },
+   "note": "the CAD's Driver Station <2> less its base and window, which are items of their own: its top rail, border anchors and shelf supports"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*Driver Station <2>/FE-00043*"
+    ]
+   },
+   "note": "the diamond plate end panel assembly (FE-00043)"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*Driver Station <2>/FE-00012*"
+    ]
+   },
+   "note": "the transparent acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-sponsor-panel",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-26901: Drivers Station Sponsor Panel*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      0.337,
+      2.165
+     ]
+    }
+   },
+   "note": "the sponsor panel standing in the CAD's Driver Station <2>"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*Driver Station <3>/FE-00007*",
+     "*Driver Station <3>/FE-00071*",
+     "*Driver Station <3>/FE-00090*",
+     "*Driver Station <3>/Hex bolt*"
+    ]
+   },
+   "note": "the CAD's Driver Station <3> less its base and window, which are items of their own: its top rail, border anchors and shelf supports"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*Driver Station <3>/FE-00043*"
+    ]
+   },
+   "note": "the diamond plate end panel assembly (FE-00043)"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*Driver Station <3>/FE-00012*"
+    ]
+   },
+   "note": "the transparent acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-sponsor-panel",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*GE-26901: Drivers Station Sponsor Panel*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -2.743,
+      -0.914
+     ]
+    }
+   },
+   "note": "the sponsor panel standing in the CAD's Driver Station <3>"
+  },
+  {
+   "of": "thing.alliance-wall",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*FE-00048*",
+     "*FE-00061*",
+     "*FE-00063*",
+     "*FE-00320*",
+     "*FE-00003*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ]
+    }
+   },
+   "note": "the wall's own frame, behind its DRIVER STATIONS, OUTPOST and TOWER WALL (items of their own): station supports (FE-00048), corner supports (FE-00061, FE-00063), sponsor brackets (FE-00320) and rail pins (FE-00003)"
+  },
+  {
+   "of": "thing.robot-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Gaffer Tape, Red, 2in Wide, 317.19in*"
+    ]
+   }
+  },
+  {
+   "of": "thing.human-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Gaffer Tape, White, 2in Wide, 289in*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.hub",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26300: Hub <2>/GE-26301*",
+       "*GE-26300: Hub <2>/GE-26302*",
+       "*GE-26300: Hub <2>/GE-26306*",
+       "*GE-26300: Hub <2>/GE-26308*",
+       "*GE-26300: Hub <2>/GE-26312*",
+       "*GE-26300: Hub <2>/GE-26314*",
+       "*GE-26300: Hub <2>/GE-26316*",
+       "*GE-26300: Hub <2>/GE-26317*",
+       "*GE-26300: Hub <2>/GE-26327*",
+       "*GE-26300: Hub <2>/GE-26328*",
+       "*GE-26300: Hub <2>/GE-26332*",
+       "*GE-26300: Hub <2>/GE-26333*",
+       "*GE-26300: Hub <2>/Light Assembly <3>*",
+       "*GE-26300: Hub <2>/Light Assembly <4>*",
+       "*GE-26300: Hub <2>/FE-00083*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26300: Hub <2>/GE-26303*",
+       "*GE-26300: Hub <2>/GE-26304*",
+       "*GE-26300: Hub <2>/GE-26309*",
+       "*GE-26300: Hub <2>/GE-26310*",
+       "*GE-26300: Hub <2>/GE-26311*",
+       "*GE-26300: Hub <2>/GE-26313*",
+       "*GE-26300: Hub <2>/GE-26315*",
+       "*GE-26300: Hub <2>/GE-26329*",
+       "*GE-26300: Hub <2>/GE-26331*",
+       "*GE-26300: Hub <2>/Light Assembly <1>*",
+       "*GE-26300: Hub <2>/Light Assembly <2>*"
+      ]
+     }
+    ]
+   },
+   "note": "two pieces: the body with its panels, frames and AprilTags; and the diffusers, roof and funnel above it"
+  },
+  {
+   "of": "thing.hub-net",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26300: Hub <2>/GE-26318*",
+     "*GE-26300: Hub <2>/GE-26319*",
+     "*GE-26300: Hub <2>/GE-26320*",
+     "*GE-26300: Hub <2>/GE-26322*",
+     "*GE-26300: Hub <2>/GE-26323*",
+     "*GE-26300: Hub <2>/GE-26324*",
+     "*GE-26300: Hub <2>/GE-26325*",
+     "*GE-26300: Hub <2>/GE-26326*",
+     "*GE-26300: Hub <2>/GE-26330*",
+     "*GE-26300: Hub <2>/GE-26334*",
+     "*GE-26300: Hub <2>/GE-26335*"
+    ]
+   },
+   "note": "the net, its poles, holders and braces on the NEUTRAL ZONE side of the HUB"
+  },
+  {
+   "of": "thing.hub-sensor-array",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26300: Hub <2>/GE-26400*"
+    ]
+   },
+   "note": "the CAD's Fuel Counter assembly (GE-26400) inside the HUB, below the funnel"
+  },
+  {
+   "of": "thing.tower-wall",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26001*",
+     "*GE-26500: Tower <2>/GE-26004*",
+     "*GE-26500: Tower <2>/GE-26505*",
+     "*GE-26500: Tower <2>/GE-26511*",
+     "*GE-26500: Tower <2>/FE-00083*"
+    ]
+   },
+   "note": "the TOWER WALL's frame, top rail, lower and upper panels, and its two AprilTags"
+  },
+  {
+   "of": "thing.tower-base",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26501*"
+    ]
+   }
+  },
+  {
+   "of": "thing.upright",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26502*"
+    ],
+    "within": {
+     "y": [
+      0,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.upright",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26502*"
+    ],
+    "within": {
+     "y": [
+      -5,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-low",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      0.6,
+      0.75
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-low-center",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      0.6,
+      0.75
+     ]
+    },
+    "at": "centre"
+   },
+   "note": "the middle of the RUNG's box: on its axis, midway along it"
+  },
+  {
+   "of": "thing.rung-mid",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.05,
+      1.25
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-mid-center",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.05,
+      1.25
+     ]
+    },
+    "at": "centre"
+   },
+   "note": "the middle of the RUNG's box: on its axis, midway along it"
+  },
+  {
+   "of": "thing.rung-high",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.5,
+      1.7
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.rung-high-center",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "*GE-26500: Tower <2>/GE-26503*"
+    ],
+    "within": {
+     "z": [
+      1.5,
+      1.7
+     ]
+    },
+    "at": "centre"
+   },
+   "note": "the middle of the RUNG's box: on its axis, midway along it"
+  },
+  {
+   "of": "thing.tower-support-structure",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26500: Tower <2>/GE-26504*",
+       "*GE-26500: Tower <2>/GE-26507*",
+       "*GE-26500: Tower <2>/GE-26508*"
+      ],
+      "within": {
+       "y": [
+        0,
+        5
+       ]
+      }
+     },
+     {
+      "parts": [
+       "*GE-26500: Tower <2>/GE-26504*",
+       "*GE-26500: Tower <2>/GE-26507*",
+       "*GE-26500: Tower <2>/GE-26508*"
+      ],
+      "within": {
+       "y": [
+        -5,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "note": "one piece beside each UPRIGHT: its upright support (GE-26504), brace (GE-26507) and gusset (GE-26508)"
+  },
+  {
+   "of": "thing.outpost",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <2>/GE-26001*/GE-26001-01*",
+     "*GE-26000: Outpost <2>/GE-26001*/GE-26001-02*",
+     "*GE-26000: Outpost <2>/GE-26001*/GE-26001-03*",
+     "*GE-26000: Outpost <2>/GE-26002*",
+     "*GE-26000: Outpost <2>/GE-26003*",
+     "*GE-26000: Outpost <2>/GE-26004*",
+     "*GE-26000: Outpost <2>/GE-26007*",
+     "*GE-26000: Outpost <2>/GE-26012*",
+     "*GE-26000: Outpost <2>/FE-00083*"
+    ]
+   },
+   "note": "the OUTPOST's wall: frame, lower and upper panels, top rail, slot supports and its two AprilTags; its CHUTE, CHUTE DOOR, CORRAL and divider pipe are items of their own"
+  },
+  {
+   "of": "thing.outpost-bottom-opening-divider",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <2>/GE-26001*/GE-26001-04*"
+    ]
+   },
+   "note": "the frame's round tube (GE-26001-04) standing in the base opening"
+  },
+  {
+   "of": "thing.chute",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <2>/GE-26005*"
+    ]
+   }
+  },
+  {
+   "of": "thing.chute-door",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "closed": {
+      "parts": [
+       "*GE-26000: Outpost <2>/GE-26006*"
+      ]
+     }
+    }
+   },
+   "note": "the CAD draws one setting, read as closed: the arm lies across the CHUTE's exit, inside the height of the upper opening. The open setting (turned about 90 degrees, 5.9.2) is not drawn in the official CAD: authored.json gives it, APPROXIMATE (this door turned 90 degrees about its pivot bushing)"
+  },
+  {
+   "of": "thing.corral",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <2>/GE-26008*",
+     "*GE-26000: Outpost <2>/GE-26009*",
+     "*GE-26000: Outpost <2>/GE-26010*",
+     "*GE-26000: Outpost <2>/34.5in*"
+    ]
+   },
+   "note": "the exchange border panels (GE-26010) with their white tape, ramp (GE-26009) and floor support (GE-26008) behind the base opening"
+  },
+  {
+   "of": "thing.chute-tape-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <2>/Gaffer Tape, Blue, 2in Wide, 31.5in*"
+    ]
+   }
+  },
+  {
+   "of": "thing.corral-tape-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26000: Outpost <2>/Gaffer Tape, Blue, 2in Wide, 32in*"
+    ]
+   }
+  },
+  {
+   "of": "thing.trench",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26200: Trench <2>/GE-26202*/GE-26220*",
+       "*GE-26200: Trench <2>/GE-26202*/GE-26211*",
+       "*GE-26200: Trench <2>/GE-26202*/GE-26212*",
+       "*GE-26200: Trench <2>/GE-26202*/GE-26213*",
+       "*GE-26200: Trench <2>/GE-26202*/GE-26225*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26200: Trench <2>/GE-26202*/GE-26223*",
+       "*GE-26200: Trench <2>/GE-26202*/GE-26203*",
+       "*GE-26200: Trench <2>/GE-26202*/FE-00083*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26200: Trench <2>/GE-26202*/62805K41*"
+      ]
+     }
+    ]
+   },
+   "note": "the fixed TRENCH on the scoring-table guardrail: its base; its arm with the AprilTag mounts and tags; and the leveling mount where the arm rests outside the guardrail; three pieces, so the space under the arm stays open"
+  },
+  {
+   "of": "thing.trench",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26200: Trench <2>/GE-26201*/GE-26204*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26211*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26212*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26213*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26215*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26216*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26217*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26218*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26219*",
+       "*GE-26200: Trench <2>/GE-26201*/62805K41*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26200: Trench <2>/GE-26201*/GE-26214*",
+       "*GE-26200: Trench <2>/GE-26201*/GE-26203*",
+       "*GE-26200: Trench <2>/GE-26201*/FE-00083*"
+      ]
+     }
+    ]
+   },
+   "note": "the hinged TRENCH on the far guardrail, its arm locked level as in a MATCH (5.6): its base; and its arm with the AprilTag mounts and tags; two pieces, so the space under the arm stays open"
+  },
+  {
+   "of": "thing.bump",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26100: Bump <4>/GE-26101*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26100: Bump <4>/GE-26102*",
+       "*GE-26100: Bump <4>/Hex bolt*"
+      ]
+     }
+    ]
+   },
+   "note": "the CAD's Bump <4>: its two HDPE ramps (GE-26101); and its base (GE-26102), whose body and pins run under the HUB and the TRENCH base"
+  },
+  {
+   "of": "thing.bump",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "*GE-26100: Bump <3>/GE-26101*"
+      ]
+     },
+     {
+      "parts": [
+       "*GE-26100: Bump <3>/GE-26102*",
+       "*GE-26100: Bump <3>/Hex bolt*"
+      ]
+     }
+    ]
+   },
+   "note": "the CAD's Bump <3>: its two HDPE ramps (GE-26101); and its base (GE-26102), whose body and pins run under the HUB and the TRENCH base"
+  },
+  {
+   "of": "thing.depot",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26600: Depot <2>/*"
+    ]
+   },
+   "note": "the steel barrier weldment (GE-26601) and the hook fastener under it"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Driver Station <6>/FE-00007*",
+     "*Driver Station <6>/FE-00071*",
+     "*Driver Station <6>/FE-00090*",
+     "*Driver Station <6>/Hex bolt*"
+    ]
+   },
+   "note": "the CAD's Driver Station <6> less its base and window, which are items of their own: its top rail, border anchors and shelf supports"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Driver Station <6>/FE-00043*"
+    ]
+   },
+   "note": "the diamond plate end panel assembly (FE-00043)"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Driver Station <6>/FE-00012*"
+    ]
+   },
+   "note": "the transparent acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-sponsor-panel",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*GE-26901: Drivers Station Sponsor Panel*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -3.994,
+      -2.165
+     ]
+    }
+   },
+   "note": "the sponsor panel standing in the CAD's Driver Station <6>"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*Driver Station <5>/FE-00007*",
+     "*Driver Station <5>/FE-00071*",
+     "*Driver Station <5>/FE-00090*",
+     "*Driver Station <5>/Hex bolt*"
+    ]
+   },
+   "note": "the CAD's Driver Station <5> less its base and window, which are items of their own: its top rail, border anchors and shelf supports"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*Driver Station <5>/FE-00043*"
+    ]
+   },
+   "note": "the diamond plate end panel assembly (FE-00043)"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*Driver Station <5>/FE-00012*"
+    ]
+   },
+   "note": "the transparent acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-sponsor-panel",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*GE-26901: Drivers Station Sponsor Panel*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -2.165,
+      -0.337
+     ]
+    }
+   },
+   "note": "the sponsor panel standing in the CAD's Driver Station <5>"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*Driver Station <4>/FE-00007*",
+     "*Driver Station <4>/FE-00071*",
+     "*Driver Station <4>/FE-00090*",
+     "*Driver Station <4>/Hex bolt*"
+    ]
+   },
+   "note": "the CAD's Driver Station <4> less its base and window, which are items of their own: its top rail, border anchors and shelf supports"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*Driver Station <4>/FE-00043*"
+    ]
+   },
+   "note": "the diamond plate end panel assembly (FE-00043)"
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*Driver Station <4>/FE-00012*"
+    ]
+   },
+   "note": "the transparent acrylic sheet (FE-00012)"
+  },
+  {
+   "of": "thing.driver-station-sponsor-panel",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "*GE-26901: Drivers Station Sponsor Panel*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      0.914,
+      2.743
+     ]
+    }
+   },
+   "note": "the sponsor panel standing in the CAD's Driver Station <4>"
+  },
+  {
+   "of": "thing.alliance-wall",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*FE-00048*",
+     "*FE-00061*",
+     "*FE-00063*",
+     "*FE-00320*",
+     "*FE-00003*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ]
+    }
+   },
+   "note": "the wall's own frame, behind its DRIVER STATIONS, OUTPOST and TOWER WALL (items of their own): station supports (FE-00048), corner supports (FE-00061, FE-00063), sponsor brackets (FE-00320) and rail pins (FE-00003)"
+  },
+  {
+   "of": "thing.robot-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Gaffer Tape, Blue, 2in Wide, 317.19in*"
+    ]
+   }
+  },
+  {
+   "of": "thing.human-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Gaffer Tape, White, 2in Wide, 289in*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "of": "thing.apriltag-outpost",
+   "alliance": "blue",
+   "copy": 29,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID29: AprilTag, ID 29 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-outpost",
+   "alliance": "blue",
+   "copy": 30,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID30: AprilTag, ID 30 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-tower-wall",
+   "alliance": "red",
+   "copy": 15,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID15: AprilTag, ID 15 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-tower-wall",
+   "alliance": "red",
+   "copy": 16,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID16: AprilTag, ID 16 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-outpost",
+   "alliance": "red",
+   "copy": 13,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID13: AprilTag, ID 13 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-outpost",
+   "alliance": "red",
+   "copy": 14,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID14: AprilTag, ID 14 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 21,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID21: AprilTag, ID 21 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 27,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID27: AprilTag, ID 27 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 26,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID26: AprilTag, ID 26 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 19,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID19: AprilTag, ID 19 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 25,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID25: AprilTag, ID 25 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 20,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID20: AprilTag, ID 20 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 18,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID18: AprilTag, ID 18 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "blue",
+   "copy": 24,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID24: AprilTag, ID 24 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 3,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID3: AprilTag, ID 3 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 9,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID9: AprilTag, ID 9 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 11,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID11: AprilTag, ID 11 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 5,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID5: AprilTag, ID 5 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 10,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID10: AprilTag, ID 10 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 4,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID4: AprilTag, ID 4 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 2,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID2: AprilTag, ID 2 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-hub",
+   "alliance": "red",
+   "copy": 8,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID8: AprilTag, ID 8 <1>/FE-00082*"
+    ],
+    "facing": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "blue",
+   "copy": 23,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID23: AprilTag, ID 23 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "blue",
+   "copy": 22,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID22: AprilTag, ID 22 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "blue",
+   "copy": 17,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID17: AprilTag, ID 17 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "blue",
+   "copy": 28,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID28: AprilTag, ID 28 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-tower-wall",
+   "alliance": "blue",
+   "copy": 31,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID31: AprilTag, ID 31 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-tower-wall",
+   "alliance": "blue",
+   "copy": 32,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID32: AprilTag, ID 32 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "red",
+   "copy": 6,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID6: AprilTag, ID 6 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "red",
+   "copy": 7,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID7: AprilTag, ID 7 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "red",
+   "copy": 12,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID12: AprilTag, ID 12 <1>/FE-00082*"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-trench",
+   "alliance": "red",
+   "copy": 1,
+   "pose": {
+    "parts": [
+     "*/FE-00083-ID1: AprilTag, ID 1 <1>/FE-00082*"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.carpet",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*FE-2026-01: Playing Field Carpet*",
+     "*Carpet Seaming Tape*",
+     "*Gaffer Tape, Black, 4in Wide*"
+    ]
+   },
+   "note": "the two carpet halves, the seam tape under them and the black gaffer tape over the seam; the carpet runs past the FIELD boundary into the ALLIANCE AREAS"
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Configurable Guardrail <1>/*"
+    ]
+   },
+   "note": "the guardrail on the scoring-table side (+y), gates closed as in a MATCH (5.2); the outriggers and trip guards behind it are inside its piece"
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "*Configurable Guardrail <2>/*"
+    ]
+   },
+   "note": "the guardrail on the far side (-y), gates closed as in a MATCH (5.2); the outriggers and trip guards behind it are inside its piece"
+  },
+  {
+   "of": "thing.center-line",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "*Gaffer Tape, White, 2in Wide, 316.19in*"
+    ]
+   }
+  }
+ ]
+}

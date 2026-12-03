@@ -32,11 +32,12 @@ def label_name(label):
     return repaired(attribute.Get().ToExtString()) if label.FindAttribute(TDataStd_Name.GetID_s(), attribute) else ""
 
 
-def read_solids(path):
-    """{name: solid} for every solid in the STEP file at path.
+def leaves(path):
+    """[(names, occurrence, shape)] for every part in the STEP file at path, in the file's order.
 
-    A solid takes the name of the part that holds it. When a name is missing or used more than once, each such solid
-    is named "name [occurrence]" by its position in the file's assembly tree, so every name is unique.
+    names are the part's own name last, after the names of the assemblies that hold it, outermost first ("" where the
+    file gives none). occurrence is the part's place in the file's assembly tree, such as "1.3.2". shape is the part at
+    its installed place: a null shape when the file gives the part nothing, otherwise whatever it holds, solids or not.
     """
     quiet()
     document = TDocStd_Document(TCollection_ExtendedString("BinXCAF"))
@@ -44,9 +45,9 @@ def read_solids(path):
     reader = STEPCAFControl_Reader()
     if reader.ReadFile(str(path)) != IFSelect_RetDone or not reader.Transfer(document):
         raise ValueError(f"could not read the STEP file {path}")
-    bodies = []
+    found = []
 
-    def visit(label, location, indices):
+    def visit(label, location, indices, names):
         children = TDF_LabelSequence()
         table.GetComponents_s(label, children)
         if children.Length():
@@ -54,14 +55,25 @@ def read_solids(path):
                 child, definition = children.Value(i), TDF_Label()
                 if not table.GetReferredShape_s(child, definition):
                     raise ValueError(f"the STEP file {path} has an occurrence with no definition")
-                visit(definition, location.Multiplied(table.GetLocation_s(child)), indices + [i])
+                visit(definition, location.Multiplied(table.GetLocation_s(child)), indices + [i], names + [label_name(definition)])
             return
-        for n, solid in enumerate(solids(table.GetShape_s(label).Moved(location)), 1):
-            bodies.append((label_name(label), ".".join(map(str, indices + [n])), solid))
+        shape = table.GetShape_s(label)
+        found.append((tuple(names), ".".join(map(str, indices)), shape if shape.IsNull() else shape.Moved(location)))
 
     roots = TDF_LabelSequence()
     table.GetFreeShapes(roots)
     for i in range(1, roots.Length() + 1):
-        visit(roots.Value(i), TopLoc_Location(), [i])
+        visit(roots.Value(i), TopLoc_Location(), [i], [label_name(roots.Value(i))])
+    return found
+
+
+def read_solids(path):
+    """{name: solid} for every solid in the STEP file at path.
+
+    A solid takes the name of the part that holds it. When a name is missing or used more than once, each such solid
+    is named "name [occurrence]" by its position in the file's assembly tree, so every name is unique.
+    """
+    bodies = [(names[-1], f"{occurrence}.{n}", solid) for names, occurrence, shape in leaves(path) if not shape.IsNull()
+              for n, solid in enumerate(solids(shape), 1)]
     counts = Counter(name for name, _, _ in bodies)
     return {name if name and counts[name] == 1 else f"{name or 'Solid'} [{occurrence}]": solid for name, occurrence, solid in bodies}

@@ -1,13 +1,16 @@
 """The expected answers cite the manual: each answer row of a season's answers.json, each size and each limit says
-where the manual states it (`manual`: a list of {page, lines}), and so does each clock value (`clock.manual`, a map
-from the value's name to such a list); a nested reference to another entry carries no `manual` (it is cited where
-its own entry is). Where the converted manual is present, each cited line exists in it and lies on the cited page by
-its page markers. The comparison drops `manual`, so only this checks the citations themselves."""
+where the manual states it (`manual`: a list of {page, lines}, or of {source, printed} for a value an official drawing
+prints), and so does each clock value (`clock.manual`, a map from the value's name to such a list); a nested reference
+to another entry carries no `manual` (it is cited where its own entry is). Where the converted manual is present,
+each cited line exists in it and lies on the cited page by its page markers. The comparison drops `manual`, so only this checks the citations themselves."""
 
 import json
 import re
 import unittest
 from pathlib import Path
+
+from game_model.vocab import Blank
+from tests.game_model.helpers import example
 
 ROOT = Path(__file__).resolve().parents[2]
 SEASONS = ROOT / "seasons"
@@ -86,9 +89,24 @@ def page_numbers(page: object) -> set[int] | None:
     return None
 
 
-def uncited(doc: dict) -> list[str]:
-    """The answer rows with no usable citation: no `manual`, an empty one, or an entry that is not {page, lines}
-    with a page and numbered lines. A season document may cite page 1 in words (the PDF's cover and headers)."""
+def drawings(season) -> set[str]:
+    """The ids of a season's Sources in a DRAWING document: what a drawing citation may name."""
+    from game_model.base import Source
+    from game_model.vocab_docs import DocKind
+    return {s.id for s in season.of_type(Source) if s.document.kind is DocKind.DRAWING}
+
+
+def drawn(c: object, sources: set[str]) -> bool:
+    """A usable drawing citation: {source, printed}, the id of a Source in a DRAWING document of the season and the
+    value or label the drawing prints, as printed."""
+    return (isinstance(c, dict) and set(c) == {"source", "printed"} and c["source"] in sources
+            and isinstance(c["printed"], str) and bool(c["printed"].strip()))
+
+
+def uncited(doc: dict, sources: set[str] = frozenset()) -> list[str]:
+    """The answer rows with no usable citation: no `manual`, an empty one, or an entry that is neither {page, lines}
+    with a page and numbered lines nor a drawing citation ({source, printed}, `drawn`) naming one of `sources`. A
+    season document may cite page 1 in words (the PDF's cover and headers)."""
     found = []
     for path, entry in cited_rows(doc):
         cites = entry.get("manual") if isinstance(entry, dict) else None
@@ -97,25 +115,27 @@ def uncited(doc: dict) -> list[str]:
             continue
         for c in cites:
             cover = path.startswith("season.documents[") and isinstance(c, dict) and c.get("page") == 1
+            if drawn(c, sources):
+                continue
             if not isinstance(c, dict) or set(c) != {"page", "lines"} or page_numbers(c["page"]) is None or (
                     line_numbers(c["lines"]) is None and not cover):
                 found.append(f"{path}: {c!r}")
     return found
 
 
-def _cites(c: object) -> bool:
-    """A usable citation: {page, lines} with a page and numbered lines."""
-    return (isinstance(c, dict) and set(c) == {"page", "lines"} and page_numbers(c["page"]) is not None
-            and line_numbers(c["lines"]) is not None)
+def _cites(c: object, sources: set[str] = frozenset()) -> bool:
+    """A usable citation: {page, lines} with a page and numbered lines, or a drawing citation (`drawn`)."""
+    return drawn(c, sources) or (isinstance(c, dict) and set(c) == {"page", "lines"}
+                                 and page_numbers(c["page"]) is not None and line_numbers(c["lines"]) is not None)
 
 
-def clock_uncited(doc: dict) -> list[str]:
+def clock_uncited(doc: dict, sources: set[str] = frozenset()) -> list[str]:
     """The clock values `clock.manual` does not cite with a non-empty list of usable citations."""
     cites = doc.get("clock", {}).get("manual")
     if not isinstance(cites, dict):
         return ["clock.manual"]
     return [f"clock.manual.{k}" for k in CLOCK_VALUES
-            if not isinstance(cites.get(k), list) or not cites[k] or not all(_cites(c) for c in cites[k])]
+            if not isinstance(cites.get(k), list) or not cites[k] or not all(_cites(c, sources) for c in cites[k])]
 
 
 def _holders(x: object, path: str):
@@ -190,6 +210,12 @@ def expected(folder: Path) -> dict:
     return json.loads((folder / "answers.json").read_text(encoding="utf-8"))
 
 
+def season_drawings(folder: Path) -> set[str]:
+    """The drawing Sources of a season's committed snapshot."""
+    from game_model.snapshots import read_snapshot
+    return drawings(read_snapshot(folder / "snapshot.json"))
+
+
 INVENTED_MANUAL = "<!-- page 1 -->\nA crate is a cube.\n<!-- page 2 -->\nA bin holds 3 crates.\n"
 """An invented two-page manual: line 2 is on page 1, line 4 on page 2."""
 
@@ -214,7 +240,7 @@ class EveryAnswerCitesTheManual(unittest.TestCase):
         checked = []
         for folder in season_folders():
             with self.subTest(season=folder.name):
-                self.assertEqual(uncited(expected(folder)), [])
+                self.assertEqual(uncited(expected(folder), season_drawings(folder)), [])
                 checked.append(folder.name)
         self.assertTrue(checked)
         cited = {"page": 2, "lines": "4"}
@@ -224,6 +250,29 @@ class EveryAnswerCitesTheManual(unittest.TestCase):
                                                                        {"measure": "WIDTH"}]}])
         self.assertEqual(uncited(doc), ["limits.envelope[0].limits[1]", "field.things[0].sizes[0]",
                                         "field.things[1]"])  # control
+
+    def test_a_value_a_drawing_prints_cites_the_drawing(self):
+        """Catches a value the official drawings print (a structure's drawn size) that can cite only the manual: a
+        citation {source, printed} naming a Source of a DRAWING document, with the printed value, is accepted on
+        any answer row. Controls: an unknown source id, a manual Source in the drawing form, an empty printed text
+        and an extra key are each reported."""
+        from game_model.base import Document, Source
+        from game_model.vocab_docs import Coverage, DocKind, SourceKind
+        from game_model import Season
+        sheet = Document(id="doc.sheets", label="field drawings", kind=DocKind.DRAWING, version="A",
+                         issued=Blank.NOT_STATED)
+        drawing = Source(id="src.sheet-3", label="sheet 3", key="sheet 3", kind=SourceKind.FIGURE, document=sheet,
+                         page=3, quote="73.00 +1.00 -1.00", coverage=Coverage.COVERED)
+        sources = drawings(Season([*example(), drawing]))
+        self.assertEqual(sources, {"src.sheet-3"})
+        good = {"source": "src.sheet-3", "printed": "73.00 +1.00 -1.00"}
+        self.assertEqual(uncited(invented(field__things=[{"term": "bump", "manual": [good]}]), sources), [])
+        for bad in ({"source": "src.nothing", "printed": "73.00"}, {"source": "src.x102", "printed": "73.00"},
+                    {"source": "src.sheet-3", "printed": " "}, {**good, "page": 3}):
+            with self.subTest(citation=bad):
+                doc = invented(field__things=[{"term": "bump", "manual": [bad]}])
+                self.assertEqual(len(uncited(doc, sources)), 1)  # control
+        self.assertIn("src.x102", {s.id for s in example().of_type(Source)})  # a manual Source of the season
 
     def test_only_a_season_document_cites_page_one_in_words(self):
         """Catches a citation in words standing in for lines anywhere but the season's own document, whose
@@ -264,7 +313,7 @@ class CitationsSitOnlyOnAnswers(unittest.TestCase):
         are each reported; one citing all four is not."""
         for folder in season_folders():
             with self.subTest(season=folder.name):
-                self.assertEqual(clock_uncited(expected(folder)), [])
+                self.assertEqual(clock_uncited(expected(folder), season_drawings(folder)), [])
         cite = [{"page": 2, "lines": "4"}]
         full = invented()
         full["clock"]["manual"] = {k: cite for k in CLOCK_VALUES}

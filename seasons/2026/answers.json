@@ -1,7 +1,7 @@
 {
  "format": "game_model answers",
- "answers_version": 1,
- "model_version": 26,
+ "answers_version": 2,
+ "model_version": 27,
  "identity": {
   "season": null,
   "year": 2026,
@@ -12,6 +12,19 @@
  "season": {
   "game_name": "REBUILT",
   "documents": [
+   {
+    "kind": "DRAWING",
+    "edition": "FE-2026 rev B",
+    "issued": "2026-02-26",
+    "location": "https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf",
+    "sha256": "3e2c1a0c35424a66821186584dda4f6709221ac8eb88036e09091452b8235f82",
+    "manual": [
+     {
+      "page": 1,
+      "lines": "title block (DWG NO. FE-2026, REV. B) and revision table (B, 2026-02-26) of the official PDF (its sha256 matches)"
+     }
+    ]
+   },
    {
     "kind": "MANUAL",
     "edition": "Version: TU22",
@@ -6426,7 +6439,55 @@
      }
     ],
     "members": [],
-    "sizes": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "HUB",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "TOP_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 3.057144,
+        "num": 382143,
+        "den": 125000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "source": "src.fe-2026-sheet-4",
+        "printed": "(120.36)"
+       }
+      ]
+     }
+    ],
     "manual": [
      {
       "page": 22,
@@ -12344,6 +12405,131 @@
      {
       "page": 18,
       "lines": "618"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.82626,
+        "num": 91313,
+        "den": 50000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "source": "src.fe-2026-sheet-3",
+        "printed": "(35.95) (35.95)"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 4.62026,
+        "num": 231013,
+        "den": 50000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "source": "src.fe-2026-sheet-3",
+        "printed": "(90.95) (90.95)"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 43,
+      "lines": "1275"
      }
     ]
    },
