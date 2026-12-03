@@ -429,7 +429,7 @@ def outcomes(season: Season, anchor: dict) -> dict:
     designs = {d["design"]: robot_outcome(season, season_claims(names, d["claims"], d["design"]))
                for d in anchor["designs"]}
     logs = {g["case"]: score_outcome(season, season_log(names, g["log"], g["case"])) for g in anchor["logs"]}
-    streams = stream_outcomes(names, anchor.get("streams", []), number, canon_text)
+    streams = stream_outcomes(names, anchor.get("streams", []), number)
     return {"answers": doc, "designs": designs, "logs": logs, "streams": streams, "names": names.problems}
 
 
@@ -495,7 +495,7 @@ def against_anchor(anchor: dict, mine: dict) -> list[dict]:
     for g in anchor["logs"]:
         out += _score_diffs(g["case"], g["expected"], mine["logs"][g["case"]])
     for stream in anchor.get("streams", []):
-        out += stream_diffs(stream["case"], stream["expected"], mine["streams"][stream["case"]], canon_text)
+        out += stream_diffs(stream["case"], stream["expected"], mine["streams"][stream["case"]], number, canon_text)
     return out
 
 
@@ -513,7 +513,7 @@ def against_season(mine: dict, theirs: dict) -> list[dict]:
     for case, got in theirs["logs"].items():
         out += _score_diffs(case, mine["logs"][case], got)
     for case, got in theirs.get("streams", {}).items():
-        out += stream_diffs(case, mine["streams"][case], got, canon_text)
+        out += stream_diffs(case, mine["streams"][case], got, number, canon_text)
     return out
 
 

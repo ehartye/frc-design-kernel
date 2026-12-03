@@ -178,6 +178,9 @@ class Credit(Checked):
     officials_call: bool = field(doc="True when they rest on an officials' call the engine asserted for the officials "
                                      "(`explain StateFact`): 'asserted, officials' call'. False otherwise, a field "
                                      "system's assertion included.")
+    checks: tuple[int | str, ...] = field(doc="Fixed assessment times that gave these credits, in seconds. A whole "
+                                             "second is an integer and a fraction is 'n/d'. Omitted when none.",
+                                         default=())
 
 
 @record

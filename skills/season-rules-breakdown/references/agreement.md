@@ -85,10 +85,11 @@ kind by event level as in `logs.json`.
 
 Specify all four keys in `expected`. `totals` gives alliance points, RP and result as in a scored log. `credits`
 lists the watched states that earned awards, each with `state`, `alliance`, `robot`, `period` (start and end), and
-`count`. A checked award also has `checks`, the list of assessment times in seconds. `changes` lists watched state
+`count`. A fixed assessment that gave the credit adds `checks`, its exact times in seconds. Seconds and point values
+can be written as decimals or `"n/d"` fractions. `changes` lists watched state
 transitions with `state`, `holder`, `change` and `at`. A credited field event uses `change: "EVENT"` and gives the robot
 or field copy as its holder. `violations` lists the
-rule's numbered sources, the alliance, robot, begin, end and period. The empty list expects none. The tool compares
+rule's numbered sources (or its type and source keys), the alliance, robot, begin, end and period. The empty list expects none. The tool compares
 each reading and reports which of these decisions differ. When a score is incomplete, the comparison still includes
 the referee's known decisions. It ignores the order of entries in each list.
 

@@ -18,6 +18,7 @@ from game_model.answers import answers
 from game_model.season import Season
 from game_model.serial import season_from_json, season_to_json
 from game_model.vocab import Judge, Nature, Tested
+from game_model.vocab_select import CreditEvent
 
 from . import referee_yard as yard
 from .helpers import example, plus, swap
@@ -410,6 +411,17 @@ class RefereedAgreement(Fixture):
         self.assertEqual([d["where"] for d in shifted], ["credits"])
         self.assertEqual(shifted[0]["expected"]["credits"][0]["checks"], [60])
         self.assertEqual(shifted[0]["got"]["credits"][0]["checks"], [59])
+        reached = swap(wrong, award.id, credit_event=CreditEvent.REACHED)
+        shared_check = swap(reached, award.id, assessed=replace(award.assessed, at=Instant(59)))
+        reached_diff = [d for d in cs.compare(reached, folder, shared_check) if d["compared"] == "against"]
+        self.assertEqual([d["where"] for d in reached_diff], ["credits"])
+        self.assertEqual(reached_diff[0]["got"]["credits"][0]["checks"], [59])
+        early = replace(wrong.get(award.id), id="award.before-contact", assessed=replace(award.assessed, at=Instant(10)))
+        both = cs.stream_outcomes(cs.Names(plus(wrong, early)), [stream], cs.number)[stream["case"]][0]
+        self.assertEqual(both["credits"][0]["checks"], [60])
+        moment = swap(wrong, award.id, assessed=replace(award.assessed, any_moment=True))
+        any_time = cs.stream_outcomes(cs.Names(moment), [stream], cs.number)[stream["case"]][0]
+        self.assertNotIn("checks", any_time["credits"][0])
 
         missing_ledge = swap(season, ledge.id, term="different term")
         missing = cs.compare(missing_ledge, folder)
@@ -433,11 +445,29 @@ class RefereedAgreement(Fixture):
         watched = {yard.ON_LEDGE.id: ("on ledge", 60)}
         reading = {"score": {"complete": False, "incomplete": ["an award needs a ruling"]}, "credits": [],
                    "timeline": [], "events": [], "violations": []}
-        before = _decisions(names, season, "QUALIFICATION", reading, watched, cs.number, cs.canon_text)
+        before = _decisions(names, season, reading, watched, cs.number)
         reading["timeline"].append({"state": yard.ON_LEDGE.id, "holder": "B1", "change": "BEGIN", "at": 10})
-        after = _decisions(names, season, "QUALIFICATION", reading, watched, cs.number, cs.canon_text)
+        after = _decisions(names, season, reading, watched, cs.number)
         self.assertEqual(after["error"], before["error"])
-        self.assertEqual(stream_diffs("ruling pending", [before], [after], cs.canon_text)[0]["where"], "changes")
+        self.assertEqual(stream_diffs("ruling pending", [before], [after], cs.number, cs.canon_text)[0]["where"], "changes")
+
+    def test_exact_times_and_unnumbered_violation_sources_survive_projection(self):
+        """Catches decimal clock readings disagreeing with equal fractions or a separately built reading's rule."""
+        from agreement_streams import _violation, stream_diffs
+        from game_model.vocab_docs import SourceKind
+
+        left = {"credits": [{"checks": [17.95], "period": {"start": 0, "end": 17.95}}]}
+        right = {"credits": [{"checks": ["359/20"], "period": {"start": 0, "end": "359/20"}}]}
+        self.assertEqual(stream_diffs("same time", left, [right], cs.number, cs.canon_text), [])
+        self.assertTrue(stream_diffs("different time", left, [{"credits": [{"checks": [18]}]}],
+                                     cs.number, cs.canon_text))
+
+        src = replace(yard.SRC, id="src.height-section", kind=SourceKind.SECTION, key="5.4")
+        season = swap(plus(yard.season(), src), yard.TALL.id, sources=(src,))
+        reading = season_from_json(season_to_json(season))
+        rule = _violation(reading, {"rule": yard.TALL.id, "robot": "B1", "alliance": "BLUE",
+                                    "begin": 11, "end": 12, "period": yard.MAIN.id}, cs.number)["rule"]
+        self.assertEqual(rule, {"type": "Limit", "sources": [{"kind": "SECTION", "key": "5.4"}]})
 
     def test_bad_stream_input_and_missing_install_exit_with_diagnostics(self):
         """Catches malformed anchor files passing vacuously or crashing the command."""
@@ -456,6 +486,13 @@ class RefereedAgreement(Fixture):
                 contextlib.redirect_stderr(io.StringIO()) as stderr:
             self.assertEqual(cs.main(["example", "--anchor", str(folder), "--against", "unknown"]), 2)
             self.assertIn("season package absent", stderr.getvalue())
+        match["snapshots"] = [yard.full(0, robots={"B1": yard.robot("B1", touches=[{
+            "other": {"name": "ledge", "alliance": 1, "copy": 1}, "kind": "CONTACT"}])})]
+        path.write_text(json.dumps({"streams": [{"case": "bad alliance", "watch": ["on ledge"],
+                                                 "match": match, "expected": expected}]}), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual(cs.main(["example", "--anchor", str(folder)]), 2)
+            self.assertIn("needs a field copy with alliance", stderr.getvalue())
 
 
 class SeasonAnchors(Fixture):
