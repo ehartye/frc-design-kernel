@@ -36,7 +36,7 @@ class Track:
     status: str = "out"
     begins: list = field(default_factory=list)
     active_from: float | None = None
-    assertion_at: float | None = None
+    assertion: tuple[float, bool] | None = None
     ended_at: float | None = None
     end_reason: str = ""
     latched: V | None = None
@@ -89,23 +89,52 @@ class StateBook:
             return FALSE
         if at is None:
             return tr.value
+        if tr.assertion is not None and row.test.when and at < self.now - EPS:
+            return self._windowed_assertion(row, key, tr, at)
         if tr.value.holds is True:
             if tr.active_from is None or at >= tr.active_from - EPS:
                 return tr.value
-            before = self.before_tick.get(key, FALSE)
+            before = self.before_tick.get(key, (FALSE, None))[0]
             if tr.ended_at is None or at < tr.ended_at - EPS:
                 return before
             return V(self._in_grace(row, tr, at), before.asserted, (), before.call)
-        if tr.assertion_at is not None and at < tr.assertion_at - EPS:
-            return self.before_tick.get(key, FALSE)
+        if tr.assertion is not None and at < tr.assertion[0] - EPS:
+            return self.before_tick.get(key, (FALSE, None))[0]
         if tr.status == "paused" and at < self.now - EPS:
-            return self.before_tick.get(key, FALSE)
+            return self.before_tick.get(key, (FALSE, None))[0]
         if tr.ended_at is None or not tr.begins:
             return tr.value
         since = at - tr.ended_at
-        if (tr.begins[-1] - EPS <= at and since < -EPS) or self._in_grace(row, tr, at):
+        if tr.begins[-1] - EPS <= at and since < -EPS:
+            return self.before_tick.get(key, (FALSE, None))[0]
+        if self._in_grace(row, tr, at):
             return V(True, tr.asserted, (), tr.call)
         return tr.value
+
+    def _windowed_assertion(self, row: Achievement, key: tuple, tr: Track, at: float) -> V:
+        """The applicable call inside an event's own window, including a window batched across both edges."""
+        before, older = self.before_tick.get(key, (FALSE, None))
+        assertion = tr.assertion if at >= tr.assertion[0] - EPS else older
+        if assertion is None or at < assertion[0] - EPS:
+            return before
+        if tr.ended_at is not None and at >= tr.ended_at - EPS:
+            if self._in_grace(row, tr, at):
+                return V(True, tr.asserted, (), tr.call)
+            if tr.end_reason == "OCCURRENCES" and assertion[0] <= tr.ended_at and not tr.value.holds:
+                return V(False, True, (), tr.call)
+        return V(assertion[1] and self.ix.in_times(row.test.when, at, False), True, (), tr.call)
+
+    def _window(self, when: tuple, at: float) -> tuple[float, float] | None:
+        """The continuous interval that contains this time, joining adjacent or overlapping periods."""
+        start = end = None
+        for left, right in sorted(self.ix.span[p.id] for p in when):
+            if left > at:
+                break
+            if end is not None and left <= end:
+                end = max(end, right)
+            else:
+                start, end = left, right
+        return (start, end) if end is not None and at < end else None
 
     def _in_grace(self, row: Achievement, tr: Track, at: float) -> bool:
         since = at - tr.ended_at
@@ -131,7 +160,8 @@ class StateBook:
         """Advance every state to this tick; the changes, in order."""
         changes: list[dict] = []
         self.now, self.exact_now, self.world = t, exact(t), world
-        self.before_tick = {k: tr.value for k, tr in self.tracks.items()} if any(e.at < t for e in world.events) else {}
+        self.before_tick = ({k: (tr.value, tr.assertion) for k, tr in self.tracks.items()}
+                            if any(e.at < t for e in world.events) else {})
         robots = sorted(world.robots.items(), key=lambda x: (x[1].alliance.name, x[1].slot))
         for state in self.ix.states:
             whos = self.holders(state, world, robots)
@@ -169,24 +199,25 @@ class StateBook:
             tr.value = unknown(f"{state.id}: its definition holds no typed condition (its judge decides; the engine "
                                f"may assert it for the field system or the officials: `explain StateFact`)")
             return []
-        holds, at, count = found or (False, t, 1)  # a state asserted for some holder: the others do not hold it
+        holds, at, count = found or (False, self.world.called[state.id], 1)
         tr.call = test.judged_by is Judge.OFFICIALS
         tr.lines = [{"count": count}] if count != 1 else None
         decided = float(test.decided_at.si) if isinstance(test.decided_at, Instant) else None
         start = at if decided is None else max(at, decided)
-        if found is not None:
-            tr.assertion_at = start
-        timely = lambda moment: (decided is None or moment >= decided - EPS) and (
-            not test.when or self.ix.in_times(test.when, moment, False))
-        now, out = holds and timely(t), []
+        tr.assertion = start, holds
+        window = self._window(test.when, t) if test.when else None
+        now = holds and t >= start - EPS and (not test.when or window is not None)
+        out = []
         if now and tr.status != "running":
-            begun = start if start <= t + EPS and timely(start) else t
+            begun = max(start, window[0]) if window else start
             tr.begins.append(begun)
             tr.active_from = begun
             tr.status, tr.asserted = "running", True
             out.append(self._change(state, who, "BEGIN", begun))
         elif not now and tr.status == "running":
-            out.append(self._ended(state, who, tr, at if not holds else t, "asserted"))
+            prior_window = self._window(test.when, self.prev_t) if test.when and self.prev_t is not None else None
+            ended = at if not holds else prior_window[1] if prior_window else t
+            out.append(self._ended(state, who, tr, ended, "asserted"))
         if now and (count != 1 or tr.called_counts is not None):
             if tr.called_counts is None:
                 tr.called_counts = {}

@@ -145,6 +145,48 @@ class Runs(unittest.TestCase):
 
 
 class CountedPrerequisites(unittest.TestCase):
+    def test_counts_of_called_robots_pieces_and_elements_keep_the_call(self):
+        """Catches a qualifying count losing the authority of the officials who called its counted items."""
+        robot = fixes._state("ach.checked-robot", Actor.ROBOT)
+        piece = fixes._state("ach.checked-orb", Actor.PIECE, involves=(yard.ORB,))
+        subjects = (robot, piece, PEG_HELD)
+        awards, checks = [], []
+        for subject in subjects:
+            count = yard._count_of(subject)
+            for least in (1, 2):
+                ident = f"{subject.id[4:]}-{least}"
+                checked = fixes._state(f"ach.count-{ident}", Actor.ALLIANCE, replace(count, least=Count(least)))
+                awards.append(yard._checked(f"award.{ident}", checked, 2))
+                checks.append((checked, least))
+        season = Season([*yard.ROWS, PEG, *subjects, *(checked for checked, _ in checks), *awards])
+        statements = [{"state": subject.id, "holder": holder}
+                      for subject, holder in zip(subjects, ("B1", "orb", "thing.peg blue 2"), strict=True)]
+        for running in (True, False):
+            ref = Referee(season, yard.geometry(), running=running)
+            answer = ref.run([yard.full(0, pieces={"orb": yard.orb()}),
+                              {"t": 50, "states": statements}, {"t": 60}])["readings"][0]
+            for checked, least in checks:
+                expected = [("BLUE", 1, True, True)] if least == 1 else []
+                if checked.id == "ach.count-checked-orb-1":  # the called orb is shared
+                    expected.append(("RED", 1, True, True))
+                self.assertEqual(credited(answer, checked.id), expected, checked.id)
+            self.assertEqual(answer["score"]["alliances"]["BLUE"]["match_points"]["si"], 6)
+            self.assertEqual(answer["score"]["alliances"]["RED"]["match_points"]["si"], 2)
+
+    def test_an_event_preserves_the_call_on_its_involved_piece(self):
+        """Catches an event fit dropping a call used to qualify its piece, or crediting an uncalled piece."""
+        marked = fixes._state("ach.checked-orb", Actor.PIECE, involves=(yard.ORB,))
+        event = replace(yard.ORB_IN, id="ach.checked-orb-in-goal",
+                        test=replace(yard.ORB_IN.test, involves=(marked, yard.own(yard.GOAL))))
+        award = yard._sensed("award.checked-orb", event, 2, yard.MAIN)
+        ref = Referee(Season([*yard.ROWS, marked, event, award]), yard.geometry())
+        events = [yard.orb_event(t, piece=piece) for t, piece in ((11, "called"), (12, "other"))]
+        answer = ref.run([yard.full(0, pieces={p: yard.orb() for p in ("called", "other")}),
+                          {"t": 12, "states": [{"state": marked.id, "holder": "called", "at": 10}], "events": events},
+                          {"t": 60}])["readings"][0]
+        self.assertEqual(credited(answer, event.id), [("BLUE", 1, True, True)])
+        self.assertEqual([event.id in entry["credited"] for entry in answer["events"]], [True, False])
+
     def test_a_false_touch_state_keeps_its_provenance_when_negated(self):
         """Catches a position-and-no-support credit dropping the asserted answer that ruled out support."""
         waiting = fixes._state("ach.waiting", Actor.ROBOT,

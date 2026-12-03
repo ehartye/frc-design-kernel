@@ -6,9 +6,9 @@ control."""
 import unittest
 from dataclasses import replace
 
-from game_model import (Achievement, Actor, Award, Band, Belonging, Blank, Count, CountedUntil, Dimension, Exactness,
+from game_model import (Achievement, Actor, Award, Band, Belonging, Blank, Count, CountedUntil, Dimension, Duration, Exactness,
                         Instant, InState, InZone, Judge, MatchLevel, Measure, Nature, Observed, Period, PeriodKind,
-                        Points, Season, Support, Tested, Thing, ThingKind, Touches, ZoneTest)
+                        Pause, Points, Season, Support, Tested, Thing, ThingKind, Touches, ZoneTest)
 from game_model.referee import Referee, RefereeInputError
 from game_model.vocab_select import CreditEvent
 from tests.game_model import referee_yard as yard
@@ -147,6 +147,32 @@ class AssertedFieldStates(unittest.TestCase):
 
 
 class CreditPeriods(unittest.TestCase):
+    def test_batched_events_only_use_the_running_portions_of_a_paused_state(self):
+        """Catches a pause before its timeout being mistaken for running time in a batched event."""
+        pause = Pause(on_any=(yard._count_of(yard.ON_SWITCH),), resumed_by=(), mover=NA, ends_after=Duration(3))
+        gate = yard._alliance("ach.open-gate", begun_by=(yard._count_of(yard.ON_PAD),), pauses=(pause,))
+        event = yard._event("ach.open-ball", BELL, InState(robot=Tested.ACTOR, state=gate, holds=True))
+        ref = Referee(Season([*yard.ROWS, BELL, BELL_MOUTH, gate, event]), yard.geometry())
+        opening = yard.full(0, robots={"B1": yard.robot("B1", 0.6, 2.1)})
+        suspended = {"B1": yard.robot("B1", 0.6, -2.9)}
+
+        def batch(t, *moments, **facts):
+            pieces = {f"o{n}": yard.orb(5) for n in moments}
+            events = [yard.orb_event(n, "thing.bell-mouth blue 1", f"o{n}") for n in moments]
+            return {"t": t, "pieces": pieces, "events": events, **facts}
+
+        before_pause = batch(5, 2, robots=suspended)
+        dense = [batch(2, 2), {"t": 5, "robots": suspended}, *(batch(n, n) for n in (6, 8, 9)), {"t": 10}]
+        for snapshots, expected, transition in (
+            ([before_pause, batch(10, 6, 8, 9)], [2], ("END", 8)),
+            (dense, [2], ("END", 8)),
+            ([before_pause, batch(7, 6, 7, robots={"B1": yard.robot("B1")})], [2, 7], ("RESUME", 7)),
+        ):
+            answer = ref.run([opening, *snapshots, {"t": 60}])["readings"][0]
+            self.assertEqual([e["at"] for e in answer["events"] if event.id in e["credited"]], expected)
+            changes = [(s["change"], s["at"]) for s in answer["timeline"] if s["state"] == gate.id]
+            self.assertEqual(changes, [("BEGIN", 0), ("PAUSE", 5), transition])
+
     def test_the_event_that_ends_a_state_is_classified_before_ending_it(self):
         """Catches one event counted in both state-dependent alternatives after it ends the state."""
         active = replace(LEADER, test=replace(LEADER.test, decided_at=NA))

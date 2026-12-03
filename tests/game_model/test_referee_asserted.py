@@ -55,15 +55,35 @@ class FieldSystemOrOfficials(unittest.TestCase):
 
 class TheSeasonsTiming(unittest.TestCase):
     def test_a_dated_negative_call_does_not_resolve_an_earlier_event(self):
-        """Catches using a newly asserted false answer for an event from before the call was effective."""
+        """Catches using a newly called or inferred false answer for an event from before the call."""
         event = replace(fixes.LED_ORB, id="ach.unled-orb", test=replace(fixes.LED_ORB.test, conditions=(
             InState(robot=Tested.ACTOR, state=fixes.LEADER, holds=False),)))
         ref = Referee(Season(yard.ROWS + fixes.MORE + [event]), yard.geometry())
-        events = [yard.orb_event(t, "thing.bell-mouth blue 1", part) for t, part in ((8, "early"), (11, "late"))]
-        tick = {"t": 12, "pieces": {p: yard.orb(5) for p in ("early", "late")}, "events": events,
-                "states": [dict(LEADS, at=10, holds=False)]}
-        answer = ref.run([yard.full(0), tick, {"t": 60}])["readings"][0]
-        self.assertEqual([e["credited"] for e in answer["events"]], [[], [event.id]])
+        times = ((8, "early"), (10, "boundary"), (12, "late"))
+        events = [yard.orb_event(t, "thing.bell-mouth blue 1", part) for t, part in times]
+        tick = {"t": 12, "pieces": {p: yard.orb(5) for _, p in times}, "events": events}
+        for call in (dict(LEADS, at=10, holds=False), dict(LEADS, at=10, holder="RED")):
+            with self.subTest(call=call):
+                answer = ref.run([yard.full(0), tick | {"states": [call]}, {"t": 60}])["readings"][0]
+                self.assertEqual([e["credited"] for e in answer["events"]], [[], [event.id], [event.id]])
+
+    def test_a_windowed_assertion_is_looked_up_at_the_event_time(self):
+        """Catches an already declared state beginning at the reporting tick or missed if its window has closed."""
+        condition = InState(robot=Tested.ACTOR, state=GATE_OPEN, holds=True)
+        event = replace(fixes.LED_ORB, test=replace(fixes.LED_ORB.test, conditions=(condition,)))
+        ref = Referee(Season([*yard.ROWS, fixes.BELL, fixes.BELL_MOUTH, fixes.W2, GATE_OPEN, event]), yard.geometry())
+        start = yard.full(0) | {"states": [{"state": GATE_OPEN.id, "holder": "BLUE"}]}
+        times = ((19, "early"), (20, "start"), (21, "inside"), (25, "middle"))
+        events = [yard.orb_event(t, "thing.bell-mouth blue 1", name) for t, name in times]
+        tick = {"pieces": {name: yard.orb(5) for _, name in times}, "events": events}
+        expected = [[], [event.id], [event.id], [event.id]]
+        for snapshots in ([{"t": 25} | tick], [{"t": 31} | tick],
+                          [fixes.orb_at(t, "thing.bell-mouth blue 1", name) for t, name in times]):
+            answer = ref.run([start, *snapshots, {"t": 60}])["readings"][0]
+            self.assertEqual([e["credited"] for e in answer["events"]], expected)
+            if snapshots[0]["t"] <= 25:
+                gate = [s for s in answer["timeline"] if s["state"] == GATE_OPEN.id]
+                self.assertEqual([(s["change"], s["at"]) for s in gate], [("BEGIN", 20), ("END", 30)])
 
     def test_batched_events_read_the_state_at_their_individual_times(self):
         """Catches a scheduled or dated assertion paying an event from before it took effect within a snapshot."""

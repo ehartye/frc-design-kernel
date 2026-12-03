@@ -77,10 +77,9 @@ class RunningCounts:
                     tally.dirty.add(piece)
 
     def tally(self, subject, alliance: object, robot: str | None) -> tuple:
-        """(how many pieces are in the piece state, whether one of them rests on an asserted fact, the undecided
-        answers joined or None), counted from alliance `alliance`'s view, 'that robot' being `robot`."""
+        """The count, whether a counted piece rests on assertions or officials' calls, and any undecided answer."""
         tally, undecided = self._kept((subject.id, id(alliance), robot, None), subject, alliance, robot, None)
-        return tally.true, tally.said > 0, undecided
+        return tally.true, tally.said > 0, tally.call > 0, undecided
 
     def copy_tally(self, subject, alliance: object, holder: tuple, scope) -> tuple:
         """The same for the pieces in the piece state on one copy of a Thing (`holder`: its key, referee_counts):

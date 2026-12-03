@@ -478,12 +478,12 @@ class Facts(CopyCounts, RunningCounts):
         found = self.count(subject, alliance, robot)
         if isinstance(found, V):
             return found
-        n, asserted, undecided = found
-        return undecided if undecided is not None else V(c.holds(Count(n)), asserted)
+        n, asserted, called, undecided = found
+        return undecided if undecided is not None else V(c.holds(Count(n)), asserted, (), called)
 
     def count(self, subject: object, alliance: object, robot: str | None):
-        """(how many items are counted, whether one rests on an asserted fact, the undecided answers joined or None),
-        or a V when they cannot be counted; a piece state's count is a running tally (referee_running)."""
+        """The count, whether counted items rest on assertions or officials' calls, and any undecided answer.
+        Return a V if the items cannot be counted. Piece state counts use the running tally."""
         self.volatile = True  # a count is kept running on its own, not inside another answer
         if isinstance(subject, Achievement) and subject.actor is Actor.PIECE:
             return self.tally(subject, alliance, robot)
@@ -494,13 +494,14 @@ class Facts(CopyCounts, RunningCounts):
                 self.holding = {}
                 for p in self.world.pieces.values():
                     self.holding.setdefault(p.holder, []).append(p.kind)
-            return sum(1 for k in self.holding.get(robot, ()) if row.id in self.ix.kinds.get(k, ())), False, None
+            return sum(1 for k in self.holding.get(robot, ()) if row.id in self.ix.kinds.get(k, ())), False, False, None
         items = self.counted(subject, alliance, robot)
         if isinstance(items, V):
             return items
         if any(v.holds is None for v in items):
-            return 0, False, all_of([v for v in items if v.holds is None])
-        return sum(1 for v in items if v.holds), any(v.asserted for v in items if v.holds), None
+            return 0, False, False, all_of([v for v in items if v.holds is None])
+        matched = [v for v in items if v.holds]
+        return len(matched), any(v.asserted for v in matched), any(v.call for v in matched), None
 
     def counted(self, subject: object, alliance: object, robot: str | None):
         """One answer per item that may be counted: robots, or pieces."""

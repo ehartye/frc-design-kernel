@@ -194,7 +194,8 @@ class World:
     settings: dict = field(default_factory=dict)
     events: list = field(default_factory=list)
     asserted: dict = field(default_factory=dict)
-    called: set = field(default_factory=set)
+    called: dict[str, float] = field(default_factory=dict)
+    """First call time by state. Other eligible holders are known not to hold it from that call."""
     moved: set = field(default_factory=set)
     changed: set = field(default_factory=set)
     """The bodies the last snapshot gave, and every body either side of a touch or bearing of theirs before or after
@@ -336,7 +337,7 @@ class World:
                 raise RefereeInputError(f"{at}: {row.id} is decided once, at {float(test.decided_at.si):g} s "
                                         f"(Observed.decided_at), and holds or not to the end of the match")
             self.asserted[(row.id, holder)] = (holds, when, count)
-            self.called.add(row.id)
+            self.called[row.id] = min(when, self.called.get(row.id, when))
             if test.one_alliance and all(self.asserted.get((row.id, a), (False,))[0] for a in ("RED", "BLUE")):
                 raise RefereeInputError(f"{at}: {row.id} is held by one alliance only (Observed.one_alliance), and "
                                         f"both are asserted")

@@ -135,8 +135,8 @@ class Rules:
             found = self.facts.count(rule.subject, who.alliance, who.name)
             if isinstance(found, V):
                 return None, found
-            n, asserted, undecided = found
-            return (None, undecided) if undecided is not None else (float(n), V(True, asserted))
+            n, asserted, called, undecided = found
+            return (None, undecided) if undecided is not None else (float(n), V(True, asserted, (), called))
         if isinstance(subject, Achievement) and subject.actor is Actor.ROBOT and measure in (Measure.OCCURRENCES,
                                                                                                Measure.DURATION):
             self.facts.volatile = True  # a held state's track

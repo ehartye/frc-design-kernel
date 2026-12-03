@@ -71,7 +71,7 @@ class Credits:
                     if found.holds is None:
                         self.undecided.add(ach.id, e.key, "involves", found, t)
                     continue
-                for alliance, robot in found:
+                for alliance, robot, fit in found:
                     who = Who("robot", robot, alliance, robot) if ach.actor is Actor.ROBOT else Who(
                         "alliance", alliance.name, alliance)
                     v = all_of([self.facts.condition(c, who, e.at) for c in ach.test.conditions])
@@ -81,7 +81,7 @@ class Credits:
                     if v.holds is not True or period is None:
                         continue
                     self.add(ach, alliance, robot if ach.actor is Actor.ROBOT else None, period,
-                             V(True, True, (), v.call), self._copy(ach, e))
+                             V(True, True, (), fit.call or v.call), self._copy(ach, e))
                     credited.append(ach.id)
                     if ach.id in self.ix.ends_by_count:
                         counts.append((ach, alliance.name, robot))
@@ -96,8 +96,7 @@ class Credits:
         return e.copy if whole is not None and whole in self.ix.wholes.get(e.of, ()) else None
 
     def _event(self, ach: Achievement, e: Event, world: World):
-        """[(alliance, robot)] an event is credited to as this achievement, before its conditions; or a V: False
-        when it is not this achievement, undecided when a fact is missing."""
+        """The credited (alliance, robot, fit) before the conditions, or a false or undecided fit."""
         test = ach.test
         if test.when and not self.ix.in_times(test.when, e.at, False):
             return FALSE
@@ -117,7 +116,7 @@ class Credits:
             fits = [robot.alliance]
         if not fits:
             return any_of(list(answers.values()))
-        return [(a, e.robot) for a in fits]
+        return [(a, e.robot, answers[a]) for a in fits]
 
     def _fits(self, test: Observed, e: Event, a: Alliance) -> V:
         """Whether the event fits the achievement's places, pieces and robots as alliance a's."""
