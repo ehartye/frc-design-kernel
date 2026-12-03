@@ -55,7 +55,8 @@ Short rules for people and coding agents who change this library. The reasons ar
   an earlier answer stands: no fingerprints, no lists of what an answer used, no deciding from an earlier record. A record
   keeps the question, the answer and the library version, and no date (a field extraction keeps no version, so it
   changes only with its map or CAD file). A measurement of only part of a job is returned
-  and never written over a full record.
+  and never written over a full record. A referee may carry state through one match from the deltas an engine
+  declares, checked against its full re-decide; nothing is carried between runs.
 - A measure or engine that can take more than a moment says how far it is through the meter it is given.
 - A new built-in shape is better than a custom shape that two projects both wrote.
 

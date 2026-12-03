@@ -1,0 +1,43 @@
+{
+ "about": "Expected totals of the scoring probe's match (2026-12-01), worked by hand from the converted manual (seasons/2026/manual/manual.md, page and lines cited) before `score` was run on its log. The stream probe.jsonl enacts that match; it must make the referee write a log that `score` pays at these totals. Each line of `worked` is one award as the manual's Table 6-4 pays it.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": ["event.regional-district", "event.other"],
+ "plan": {
+  "hubs": "Red scores more FUEL in AUTO (30 against 20), so Red's HUB is inactive in SHIFTS 1 and 3 and active in SHIFTS 2 and 4; Blue's the other way round. Both HUBS are active in AUTO, the TRANSITION SHIFT and END GAME.",
+  "RED": [
+   "AUTO: 30 FUEL scored in Red's HUB. R1, R2 and R3 each hang from the LOW RUNG, off the carpet and the TOWER BASE, at the AUTO TOWER assessment.",
+   "TELEOP: FUEL in Red's HUB: 10 in the TRANSITION SHIFT, 8 in SHIFT 1 (inactive), 25 in SHIFT 2, none in SHIFT 3, 20 in SHIFT 4, 15 in END GAME.",
+   "At the TELEOP TOWER assessment: R1 at LEVEL 3 (BUMPER covers completely above the MID RUNG), R2 at LEVEL 1, R3 at LEVEL 2 (BUMPER covers completely above the LOW RUNG); each touches only RUNGS of its own TOWER."
+  ],
+  "BLUE": [
+   "AUTO: 20 FUEL scored in Blue's HUB. B1 hangs from the LOW RUNG at the AUTO TOWER assessment.",
+   "TELEOP: FUEL in Blue's HUB: 8 in the TRANSITION SHIFT, 22 in SHIFT 1, 5 in SHIFT 2 (inactive), 18 in SHIFT 3, none in SHIFT 4, 12 in END GAME.",
+   "At the TELEOP TOWER assessment: B1 at LEVEL 2, B2 at LEVEL 1; B3 on the carpet."
+  ]
+ },
+ "worked": {
+  "RED": [
+   {"what": "FUEL in an active HUB in AUTO", "points": 30, "sum": "30 x 1", "manual": [{"page": 46, "lines": "1362"}, {"page": 47, "lines": "1403"}]},
+   {"what": "LEVEL 1 in AUTO: R1, R2, R3, of which 2 ROBOTS max are paid", "points": 30, "sum": "2 x 15", "manual": [{"page": 46, "lines": "1368, 1374-1384"}, {"page": 47, "lines": "1405"}, {"page": 45, "lines": "1348"}]},
+   {"what": "FUEL in an active HUB in TELEOP: TRANSITION SHIFT 10, SHIFT 2 25, SHIFT 4 20, END GAME 15; SHIFT 1's 8 are in an inactive HUB and pay nothing", "points": 70, "sum": "70 x 1", "manual": [{"page": 44, "lines": "1312-1314"}, {"page": 45, "lines": "1322-1333"}, {"page": 47, "lines": "1403-1404"}]},
+   {"what": "TOWER in TELEOP: R1 LEVEL 3, R2 LEVEL 1, R3 LEVEL 2 (one LEVEL per ROBOT)", "points": 60, "sum": "30 + 10 + 20", "manual": [{"page": 46, "lines": "1366-1384, 1352"}, {"page": 47, "lines": "1405-1407"}]},
+   {"what": "ENERGIZED RP: 100 FUEL in an active HUB, at least 100 (Regional/District)", "ranking_points": 1, "manual": [{"page": 47, "lines": "1408"}, {"page": 48, "lines": "1421"}]},
+   {"what": "SUPERCHARGED RP not met: 100 FUEL, under 360", "ranking_points": 0, "manual": [{"page": 47, "lines": "1409"}, {"page": 48, "lines": "1422"}]},
+   {"what": "TRAVERSAL RP: 90 TOWER points, at least 50", "ranking_points": 1, "manual": [{"page": 47, "lines": "1410"}, {"page": 48, "lines": "1423"}]},
+   {"what": "Win: 190 against 125", "ranking_points": 3, "manual": [{"page": 47, "lines": "1411"}]}
+  ],
+  "BLUE": [
+   {"what": "FUEL in an active HUB in AUTO", "points": 20, "sum": "20 x 1", "manual": [{"page": 47, "lines": "1403"}]},
+   {"what": "LEVEL 1 in AUTO: B1", "points": 15, "sum": "1 x 15", "manual": [{"page": 47, "lines": "1405"}]},
+   {"what": "FUEL in an active HUB in TELEOP: TRANSITION SHIFT 8, SHIFT 1 22, SHIFT 3 18, END GAME 12; SHIFT 2's 5 are in an inactive HUB and pay nothing", "points": 60, "sum": "60 x 1", "manual": [{"page": 45, "lines": "1322-1333"}, {"page": 47, "lines": "1403-1404"}]},
+   {"what": "TOWER in TELEOP: B1 LEVEL 2, B2 LEVEL 1", "points": 30, "sum": "20 + 10", "manual": [{"page": 47, "lines": "1405-1406"}]},
+   {"what": "ENERGIZED RP not met: 80 FUEL, under 100", "ranking_points": 0, "manual": [{"page": 48, "lines": "1421"}]},
+   {"what": "TRAVERSAL RP not met: 45 TOWER points, under 50", "ranking_points": 0, "manual": [{"page": 48, "lines": "1423"}]},
+   {"what": "Loss: 125 against 190", "ranking_points": 0, "manual": [{"page": 47, "lines": "1411"}]}
+  ]
+ },
+ "match_points": {"RED": 190, "BLUE": 125},
+ "ranking_points": {"RED": 5, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}

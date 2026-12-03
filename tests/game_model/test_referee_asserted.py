@@ -1,0 +1,88 @@
+"""Asserted states (`explain StateFact`) are only the field system's, and keep the season's timing: a state the season
+decides once at a moment takes effect at that moment and is decided once; a state that holds only in some periods
+holds only there. On the invented season (referee_yard.py, test_referee_fixes.py) with a few more rows. Each test
+names the failure it catches and has a control."""
+
+import unittest
+
+from game_model import Achievement, Actor, Judge, Nature, Observed, Season
+from game_model.referee import Referee, RefereeInputError
+from tests.game_model import referee_yard as yard
+from tests.game_model import test_referee_fixes as fixes
+
+S = yard.S
+FLAGGED = Achievement(id="ach.flagged", label="flagged", sources=S, actor=Actor.ROBOT, test=Observed(
+    nature=Nature.STATE, judged_by=Judge.OFFICIALS))
+"""A robot state officials judge, with no typed condition."""
+GATE_OPEN = Achievement(id="ach.gate-open", label="gate open", sources=S, actor=Actor.ALLIANCE, test=Observed(
+    nature=Nature.STATE, judged_by=Judge.FIELD_SYSTEM, when=(fixes.W2,)))
+"""An alliance state the field system decides, only in window 2 (20-30 s)."""
+LED_EARLY = yard._sensed("award.led-orb-opening", fixes.LED_ORB, 2, yard.OPENING)
+_REF: list = []
+
+
+def referee() -> Referee:
+    if not _REF:
+        _REF.append(Referee(Season(yard.ROWS + fixes.MORE + [FLAGGED, GATE_OPEN, LED_EARLY]), yard.geometry()))
+    return _REF[0]
+
+
+def reading(snaps: list) -> dict:
+    return referee().run(snaps)["readings"][0]
+
+
+def asserting(t: float, *states: dict) -> dict:
+    return {"t": t, "states": list(states)}
+
+
+LEADS = {"state": "ach.leader", "holder": "BLUE", "holds": True}
+
+
+class FieldSystemOrOfficials(unittest.TestCase):
+    def test_a_state_officials_judge_is_taken_as_their_call(self):
+        """Catches an officials-judged state refused or taken as the field system's (the owner's WP1c decision: the
+        engine stands in for the officials, and says so): a robot flagged is held, its timeline begins. Control: the
+        field system's leader is taken too; a state inspectors judge is refused (test_referee_counts)."""
+        first = yard.full(0.0)
+        first["states"] = [{"state": "ach.flagged", "holder": "B1"}]
+        match = referee().begin()
+        self.assertIn({"state": "ach.flagged", "holder": "B1", "change": "BEGIN", "at": 0.0},
+                      match.step(first)["readings"][0]["changes"])
+        first["states"] = [LEADS]
+        self.assertEqual(referee().begin().step(first)["t"], 0.0)  # control
+
+
+class TheSeasonsTiming(unittest.TestCase):
+    def test_a_state_decided_at_a_moment_takes_effect_then(self):
+        """Catches an asserted state that holds before the moment the season decides it: the leader (decided at 10 s)
+        asserted at 0 s begins at 10 s, so an orb at 5 s in Opening earns nothing and one at 20 s earns. Control: the
+        20 s orb is credited, so the assertion was held."""
+        snaps = [yard.full(0.0) | {"states": [LEADS]}, fixes.orb_at(5.0, "thing.bell-mouth blue 1", "o1"),
+                 fixes.orb_at(20.0, "thing.bell-mouth blue 1", "o2"), {"t": 60.0}]
+        r = reading(snaps)
+        paid = {e["at"]: e["credited"] for e in r["events"]}
+        self.assertEqual(paid[5.0], [])
+        self.assertEqual(paid[20.0], ["ach.led-orb"])  # control
+        self.assertEqual([(x["change"], x["at"]) for x in r["timeline"] if x["state"] == "ach.leader"],
+                         [("BEGIN", 10.0)])
+
+    def test_a_state_decided_once_is_not_decided_again(self):
+        """Catches a state the season decides once being changed later: asserting the leader false at 30 s, after it
+        was decided true, is refused. Control: asserting the same value again is taken."""
+        match = referee().begin()
+        match.step(yard.full(0.0) | {"states": [LEADS]})
+        match.step(asserting(20.0, LEADS))  # control: the same decision again
+        with self.assertRaisesRegex(RefereeInputError, "decided once"):
+            match.step(asserting(30.0, {**LEADS, "holds": False}))
+
+    def test_a_state_held_only_in_some_periods_holds_only_there(self):
+        """Catches an asserted state that holds outside its `when`: the gate asserted open from 0 s begins at 20 s
+        (window 2) and ends at 30 s. Control: inside the window it holds (the timeline begins it)."""
+        snaps = [yard.full(0.0) | {"states": [{"state": "ach.gate-open", "holder": "RED"}]}] + [
+            {"t": float(t)} for t in (10, 20, 25, 30, 40)]
+        changes = [(x["change"], x["at"]) for x in reading(snaps)["timeline"] if x["state"] == "ach.gate-open"]
+        self.assertEqual(changes, [("BEGIN", 20.0), ("END", 30.0)])
+
+
+if __name__ == "__main__":
+    unittest.main()

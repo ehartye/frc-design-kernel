@@ -1,0 +1,273 @@
+"""What the referee credits: field events matched to the scoring events they are (by the places and pieces an
+event achievement involves, whose copy, its conditions and its time), each credited to a period by its Award's
+crediting event; states found at their Award's check, or at any moment; and the match log `score` pays."""
+
+from .field import Period, Piece, Thing, Zone
+from .referee_facts import FALSE, Facts, V, Who, all_of, allowed, any_of, unknown
+from .referee_index import Index
+from .referee_states import EPS, StateBook, Undecided, judged
+from .referee_world import Event, World
+from .quantities import Count
+from .scoring import Achievement, Copy, CountedUntil, InState, Measured, Observed, unwrap
+from .vocab import Actor, Alliance, Blank, Groups, MatchLevel, Nature, ThingKind
+from .vocab_select import CreditEvent
+
+NA = Blank.NOT_APPLICABLE
+
+
+def _narrowest(periods: list) -> Period | None:
+    return min(periods, key=lambda p: (p.end.si - p.start.si, p.start.si), default=None)
+
+
+class Credits:
+    """The occurrences credited so far, the field events seen, and the Award checks still to come."""
+
+    def __init__(self, ix: Index, level: MatchLevel, facts: Facts, book: StateBook, undecided: Undecided) -> None:
+        self.ix, self.level, self.facts, self.book, self.undecided = ix, level, facts, book, undecided
+        self.lines: dict = {}
+        self.seen: list = []
+        self.pending: list | None = None
+        self.paid: set = set()
+
+    def awards(self, ach: Achievement) -> list:
+        return [aw for aw in self.ix.awards.get(ach.id, []) if self.level in aw.levels]
+
+    def add(self, ach: Achievement, alliance: Alliance, robot: str | None, period: Period, v: V,
+            copy: int | None = None, counted: int | None = None, copies: tuple = (), count: int = 1) -> None:
+        """Count occurrences under one log line: (achievement, alliance, robot, period, copy, counted, copies), and
+        whether they rest on asserted facts and on an officials' call."""
+        key = (ach.id, alliance.name, robot, period.id, copy, counted, tuple(copies), v.asserted, v.call)
+        self.lines[key] = self.lines.get(key, 0) + count
+
+    # ---- field events
+
+    def event_period(self, ach: Achievement, t: float) -> Period | None:
+        """The period an event is credited to: the narrowest credit period of its Awards holding its moment; else one
+        that ended within its Award's grace (CountedUntil.until less the end of the Award's last period, after each
+        of its periods), the latest; else none, so an event in no period an Award pays is not credited. An
+        achievement no Award pays at this level is credited to the phase holding its moment."""
+        awards = self.awards(ach)
+        if not awards:
+            return self.ix.phase_at(t)
+        inside = _narrowest([p for aw in awards for p in aw.during if float(p.start.si) <= t < float(p.end.si)])
+        if inside is not None:
+            return inside
+        late = []
+        for aw in awards:
+            if isinstance(aw.assessed, CountedUntil) and aw.during:
+                grace = max(0.0, float(aw.assessed.until.si) - max(float(p.end.si) for p in aw.during))
+                late += [p for p in aw.during if float(p.end.si) <= t <= float(p.end.si) + grace + EPS]
+        return max(late, key=lambda p: p.end.si) if late else None
+
+    def events(self, world: World, t: float) -> list[dict]:
+        """Credit this tick's field events; the state changes they make (a state ended by a count of them)."""
+        changes = []
+        for e in sorted(world.events, key=lambda e: e.at):
+            credited = []
+            for ach in self.ix.events:
+                found = self._event(ach, e, world)
+                if isinstance(found, V):
+                    if found.holds is None:
+                        self.undecided.add(ach.id, e.key, "involves", found, t)
+                    continue
+                for alliance, robot in found:
+                    who = Who("robot", robot, alliance, robot) if ach.actor is Actor.ROBOT else Who(
+                        "alliance", alliance.name, alliance)
+                    v = all_of([self.facts.condition(c, who, e.at) for c in ach.test.conditions])
+                    period = self.event_period(ach, e.at)
+                    if v.holds is None:
+                        self.undecided.add(ach.id, who.name, "conditions", v, t)
+                    if v.holds is not True or period is None:
+                        continue
+                    self.add(ach, alliance, robot if ach.actor is Actor.ROBOT else None, period,
+                             V(True, True, (), v.call), self._copy(ach, e))
+                    credited.append(ach.id)
+                    changes += self.book.counted(ach, alliance.name, robot, e.at)
+            self.seen.append({"at": round(e.at, 6), "key": e.key, "piece": e.piece, "robot": e.robot,
+                              "credited": credited})
+        return changes
+
+    def _copy(self, ach: Achievement, e: Event) -> int | None:
+        whole = self.ix.copy_of.get(ach.id)
+        return e.copy if whole is not None and whole in self.ix.wholes.get(e.of, ()) else None
+
+    def _event(self, ach: Achievement, e: Event, world: World):
+        """[(alliance, robot)] an event is credited to as this achievement, before its conditions; or a V: False
+        when it is not this achievement, undecided when a fact is missing."""
+        test = ach.test
+        if test.when and not self.ix.in_times(test.when, e.at, False):
+            return FALSE
+        wholes = self.ix.wholes.get(e.of, frozenset())
+        places = [x for x in test.involves if self.ix.is_place(unwrap(x))]
+        if not any(self.ix.places(unwrap(x)) & wholes for x in places):
+            return FALSE
+        robot = world.robots.get(e.robot) if e.robot else None
+        if ach.actor is Actor.ROBOT and robot is None:
+            return unknown(f"the robot that made {e.key} happen (FieldEvent.robot)")
+        options = [robot.alliance] if ach.actor is Actor.ROBOT else [Alliance.BLUE, Alliance.RED]
+        answers = {a: self._fits(test, e, a) for a in options}
+        fits = [a for a, v in answers.items() if v.holds is True]
+        if len(fits) == 2:
+            if robot is None:
+                return unknown(f"which alliance {e.key} is credited to (FieldEvent.robot)")
+            fits = [robot.alliance]
+        if not fits:
+            return any_of(list(answers.values()))
+        return [(a, e.robot) for a in fits]
+
+    def _fits(self, test: Observed, e: Event, a: Alliance) -> V:
+        """Whether the event fits the achievement's places, pieces and robots as alliance a's."""
+        out = []
+        for x in test.involves:
+            row, side = unwrap(x), x.side if isinstance(x, Copy) else None
+            if isinstance(row, Achievement) and row.actor is Actor.PIECE:
+                views = [v for v in allowed(side, a, 1) if v is not NA] if side else [a]
+                out.append(FALSE if e.piece is None else any_of(
+                    [self.facts.piece_state(row, e.piece, v, e.robot) for v in views]))
+            elif isinstance(row, Piece) or row.id in self.ix.piece_groups:
+                p = e.piece_facts
+                out.append(V(p is not None and row.id in self.ix.kinds.get(p.kind, ())
+                             and p.alliance in allowed(side, a, row.belongs)))
+            elif isinstance(row, Thing) and row.kind is ThingKind.ROBOT:
+                r = self.facts.world.robots.get(e.robot) if e.robot else None
+                out.append(unknown(f"the robot of {e.key}") if r is None else V(r.alliance in allowed(side, a, 1)))
+            elif self.ix.is_place(row) and self.ix.places(row) & self.ix.wholes.get(e.of, frozenset()):
+                out.append(V(e.alliance in allowed(side, a, row.belongs)))
+        return all_of(out) if out else FALSE
+
+    # ---- states at their checks
+
+    def _setup(self, world: World) -> None:
+        self.pending = []
+        for state in self.ix.states:
+            if state.actor not in (Actor.ROBOT, Actor.ALLIANCE):
+                continue
+            for aw in self.awards(state):
+                if hasattr(aw.assessed, "any_moment"):
+                    self.pending += [(aw, state, who) for who in self.book.holders(state, world)]
+
+    def moments(self, world: World, t: float) -> None:
+        """Credit states counted at any moment of their periods (CheckedAt.any_moment) that hold now."""
+        if self.pending is None:
+            self._setup(world)
+        for aw, state, who in self.pending:
+            if aw.assessed.any_moment and t <= float(aw.assessed.at.si) + EPS:
+                tr = self.book.tracks.get((state.id, who.name))
+                period = _narrowest([p for p in aw.during if float(p.start.si) <= t < float(p.end.si)])
+                if tr is not None and tr.value.holds is True and period is not None:
+                    self._state_credit(state, who, period, tr.value, tr.lines)
+
+    def checks(self, t: float, inclusive: bool) -> None:
+        """Resolve the checks due before this tick (with the states as they were), or at it (inclusive)."""
+        if self.pending is None:
+            return
+        keep = []
+        for item in self.pending:
+            aw, state, who = item
+            at = float(aw.assessed.at.si)
+            if not (at < t - EPS or (inclusive and at <= t + EPS)):
+                keep.append(item)
+            elif not aw.assessed.any_moment:
+                self._check(aw, state, who, at)
+        self.pending = keep
+
+    def _check(self, aw, state: Achievement, who: Who, at: float) -> None:
+        tr = self.book.tracks.get((state.id, who.name))
+        v = tr.value if tr is not None else FALSE
+        if v.holds is None and judged(state):
+            self.undecided.add(state.id, who.name, "definition", v, at)
+        if v.holds is not True or not tr.begins:
+            return
+        begun = tr.begins[-1]
+        if isinstance(aw.assessed.reached_by, Blank) is False and begun > float(aw.assessed.reached_by.si) + EPS:
+            return
+        if aw.credit_event is CreditEvent.REACHED:
+            period = _narrowest([p for p in aw.during if float(p.start.si) <= begun < float(p.end.si)])
+        else:
+            period = _narrowest([p for p in aw.during if float(p.start.si) <= at <= float(p.end.si)]) or max(
+                aw.during, key=lambda p: p.end.si)
+        if period is not None:
+            self._state_credit(state, who, period, v, tr.lines)
+
+    def _state_credit(self, state: Achievement, who: Who, period: Period, v: V, lines: list | None) -> None:
+        """Credit a state once per holder and period: once, or as its lines say (one per copy it is counted in, a
+        run's copies, a count the officials called)."""
+        key = (state.id, who.name, period.id)
+        if key in self.paid:
+            return
+        self.paid.add(key)
+        group = next((c.groups for c in getattr(state.test, "conditions", ()) if isinstance(c, Measured)
+                      and c.groups is not Groups.WHOLE), None)
+        beyond = any(isinstance(aw.each_beyond, Count) for aw in self.ix.awards.get(state.id, []))
+        for line in lines or [{"count": 1}]:
+            self.add(state, who.alliance, who.name if state.actor is Actor.ROBOT else None, period, v,
+                     copy=line.get("copy") if state.id in self.ix.copy_of else None,
+                     counted=line.get("counted") if group is Groups.SETS or beyond else None,
+                     copies=tuple(line.get("copies", ())) if group is Groups.RUNS else (), count=line["count"])
+
+    def finish(self) -> None:
+        """At the end of the stream: every check still to come is made on the states as last held."""
+        self.checks(float("inf"), True)
+        self._needed()
+
+    def _needed(self) -> None:
+        """List the states a credited achievement needs (InState holds True), and those a threshold counts, as the
+        match log must (`score` refuses an occurrence whose needed state it does not list): each occurrence under
+        the period it began in."""
+        wanted = set()
+        for (ach_id, alliance, robot, *_) in list(self.lines):
+            for c in getattr(self.ix.season.get(ach_id).test, "conditions", ()):
+                if isinstance(c, InState) and c.holds and c.row is not None and c.row.actor in (Actor.ALLIANCE,
+                                                                                               Actor.ROBOT):
+                    side = c.state.side if isinstance(c.state, Copy) else None
+                    for a in allowed(side, Alliance[alliance], 1):
+                        if a is not NA:
+                            wanted.add((c.row, a.name if c.row.actor is Actor.ALLIANCE else robot))
+        for state in self.ix.states:
+            if state.id in self.ix.counted:
+                wanted |= {(state, h) for (sid, h) in self.book.tracks if sid == state.id}
+        listed = {(k[0], k[2] or k[1]) for k in self.lines}
+        for state, holder in sorted(wanted, key=lambda x: (x[0].id, str(x[1]))):
+            tr = self.book.tracks.get((state.id, holder))
+            if tr is None or (state.id, holder) in listed or state.test.nature is not Nature.STATE:
+                continue
+            alliance = Alliance[holder] if state.actor is Actor.ALLIANCE else self.facts.world.robots[holder].alliance
+            for begun in tr.begins:
+                period = _narrowest([p for p in state.test.when if float(p.start.si) <= begun < float(p.end.si)]) \
+                    or self.ix.phase_at(begun) or self.ix.phases[0]
+                self.add(state, alliance, None if state.actor is Actor.ALLIANCE else holder, period,
+                         V(True, tr.asserted, (), tr.call))
+
+    # ---- outputs
+
+    def credits(self) -> list[dict]:
+        out: dict = {}
+        for k, n in self.lines.items():
+            key = (k[0], k[1], k[2], k[3], k[7], k[8])
+            out[key] = out.get(key, 0) + n
+        return [{"achievement": k[0], "alliance": k[1], "robot": k[2], "period": k[3], "count": n, "asserted": k[4],
+                 "officials_call": k[5]} for k, n in sorted(out.items(), key=lambda x: tuple(str(v) for v in x[0]))]
+
+    def log_json(self, level: MatchLevel, events: tuple, penalties: list, world: World) -> dict:
+        """The match log in `score`'s own form (`explain MatchLog`)."""
+        alliances = []
+        for a in (Alliance.RED, Alliance.BLUE):
+            lines: dict = {}
+            for (ach, alliance, robot, period, copy, counted, copies, _, _), n in self.lines.items():
+                if alliance == a.name:
+                    key = (ach, period, world.robots[robot].slot if robot else None, copy, counted, copies)
+                    lines[key] = lines.get(key, 0) + n
+            happened = [{"achievement": k[0], "period": k[1], "robot": k[2], "count": n,
+                         **({"copy": k[3]} if k[3] is not None else {}),
+                         **({"counted": k[4]} if k[4] is not None else {}),
+                         **({"copies": list(k[5])} if k[5] else {})}
+                        for k, n in sorted(lines.items(), key=lambda x: tuple(str(v) for v in x[0]))]
+            given: dict = {}
+            for p in penalties:
+                if p["alliance"] == a.name:
+                    key = (p["penalty"], p["robot"])
+                    given[key] = given.get(key, 0) + p["count"]
+            alliances.append({"alliance": a.name, "happened": happened,
+                              "penalties": [{"penalty": k[0], "robot": k[1], "count": n}
+                                            for k, n in sorted(given.items(), key=lambda x: (x[0][0], str(x[0][1])))]})
+        return {"level": level.name, "events": list(events), "alliances": alliances}

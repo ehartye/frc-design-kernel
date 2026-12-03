@@ -1,0 +1,295 @@
+"""The states the referee holds, tick by tick, for every robot, alliance and field element: each state's occurrences
+begin, pause, resume and end by the semantics `timeline` follows (begun_by, Pause, ended_by, TIME_BETWEEN), end after a
+DURATION Dimension of the state or an OCCURRENCES Dimension counted within it, count on after an end for a GRACE
+Dimension, hold from their first moment (ever_in) or from a moment (decided_at), and only in their `when`."""
+
+from dataclasses import dataclass, field
+
+from .field import ThisState
+from .referee_facts import FALSE, PAIRS, Facts, V, Who, all_of, unknown
+from .referee_index import Index, exact
+from .referee_world import World, key_text
+from .scoring import Achievement, Touches, acts_on
+from .timeline import _end, _expired, _Run, _step
+from .quantities import Instant
+from .vocab import Actor, Alliance, Judge, Side, Tested
+
+EPS = 1e-9
+
+
+def judged(state: Achievement) -> bool:
+    """A state whose definition holds no typed condition: its judge decides it, the referee cannot."""
+    return not state.test.defining
+
+
+def names_itself(state: Achievement) -> bool:
+    """A state whose definition names others in it (ThisState in a Touches): worked as a fixed point."""
+    return any(isinstance(x, ThisState) for c in state.test.defining if isinstance(c, Touches)
+               for x in c.things + c.excludes + c.via)
+
+
+@dataclass
+class Track:
+    """One state of one holder: its run (timeline's), this tick's answer, and its occurrences."""
+    run: _Run = field(default_factory=_Run)
+    value: V = FALSE
+    status: str = "out"
+    begins: list = field(default_factory=list)
+    ended_at: float | None = None
+    end_reason: str = ""
+    latched: V | None = None
+    asserted: bool = False
+    tally: int = 0
+    call: bool = False
+    lines: list | None = None
+
+
+class Undecided:
+    """The typed tests not decided, by test, holder, fact and missing fact, with when and how often."""
+
+    def __init__(self) -> None:
+        self.found: dict = {}
+
+    def add(self, test: str, holder: str, fact: str, v: V, t: float) -> None:
+        for missing in v.missing:
+            entry = self.found.setdefault((test, holder, fact, missing), [t, t, 0, None])
+            entry[1] = t
+            if entry[3] != t:
+                entry[2], entry[3] = entry[2] + 1, t
+
+    def entries(self) -> list[dict]:
+        return [{"test": k[0], "holder": k[1], "fact": k[2], "missing": k[3], "first": round(v[0], 6),
+                 "last": round(v[1], 6), "ticks": v[2]} for k, v in sorted(self.found.items())]
+
+
+class StateBook:
+    """Every state's track, the state timeline, and the answers InState reads (`book(state, holder, at)`)."""
+
+    def __init__(self, ix: Index, undecided: Undecided) -> None:
+        self.ix, self.undecided = ix, undecided
+        self.tracks: dict = {}
+        self.timeline: list = []
+        self.prev_t: float | None = None
+        self.world: World | None = None
+        self.now = 0.0
+        self.exact_now = exact(0.0)
+
+    def __call__(self, row: Achievement, holder: str, at: float | None) -> V:
+        """Whether a holder is in a state this tick; with `at`, as an achievement's condition reads it at that moment:
+        also while an occurrence ended at this tick still ran, and within the state's GRACE after it ended."""
+        tr = self.tracks.get((row.id, holder))
+        if tr is None:
+            return FALSE
+        if tr.value.holds is True or at is None or tr.ended_at is None or not tr.begins:
+            return tr.value
+        since = at - tr.ended_at
+        if tr.begins[-1] - EPS <= at and since < -EPS:
+            return V(True, tr.asserted, (), tr.call)
+        for seconds, reference in self.ix.grace.get(row.id, []):
+            if seconds is not None and -EPS <= since <= seconds + EPS and reference in (None, tr.end_reason):
+                return V(True, tr.asserted, (), tr.call)
+        return tr.value
+
+    def track(self, row: Achievement, holder: str) -> float | None:
+        """How long the holder's current occurrence of a state has run, unpaused, or None when it is not in one."""
+        tr = self.tracks.get((row.id, holder))
+        return float(tr.run.count) if tr is not None and tr.run.active else None
+
+    def holders(self, state: Achievement, world: World, robots: list | None = None) -> list[Who]:
+        """Who can hold a state: robots by alliance and slot (`robots`: that order, when already sorted)."""
+        if state.actor is Actor.ROBOT:
+            if robots is None:
+                robots = sorted(world.robots.items(), key=lambda x: (x[1].alliance.name, x[1].slot))
+            return [Who("robot", n, r.alliance, n, state=state.id) for n, r in robots]
+        if state.actor is Actor.ALLIANCE:
+            return [Who("alliance", a.name, a, state=state.id) for a in (Alliance.BLUE, Alliance.RED)]
+        return [Who("element", key_text(*k), k[1], state=state.id) for k in self.ix.element_keys(state)]
+
+    def tick(self, facts_now: Facts, world: World, t: float, first: bool) -> list[dict]:
+        """Advance every state to this tick; the changes, in order."""
+        changes: list[dict] = []
+        self.now, self.exact_now, self.world = t, exact(t), world
+        robots = sorted(world.robots.items(), key=lambda x: (x[1].alliance.name, x[1].slot))
+        for state in self.ix.states:
+            whos = self.holders(state, world, robots)
+            if state.actor is Actor.ROBOT and acts_on(state, Side.ANY):
+                for who in whos:
+                    self._track(state, who).value = unknown(PAIRS)
+                continue
+            if judged(state):
+                for who in whos:
+                    changes += self._asserted(state, who, world.asserted.get((state.id, who.name)))
+                continue
+            if names_itself(state):
+                self._fixed_point(facts_now, state, whos)
+            named, alone = self.ix.facts[state.id], not names_itself(state)
+            for who in whos:
+                work = lambda: {name: facts_now.condition(c, who, t if condition else None) for name, c, condition in named}
+                values = facts_now.carried(("state", state.id, who.name), work) if alone else work()
+                changes += self._advance(state, who, values, t, world)
+                tr = self._track(state, who)
+                tr.lines = facts_now.multi.pop((state.id, who.name), None) if tr.status == "running" else None
+        self.prev_t = t
+        self.timeline += changes
+        return changes
+
+    def _asserted(self, state: Achievement, who: Who, found: tuple | None) -> list[dict]:
+        """A state with no typed condition: as the engine last asserted it (asserted), in the season's own time: not
+        before its `decided_at` (an earlier assertion takes effect then) and only in its `when`; else undecided."""
+        tr, test, t = self._track(state, who), state.test, self.now
+        if found is None and state.id not in self.world.called:
+            tr.value = unknown(f"{state.id}: its definition holds no typed condition (its judge decides; the engine "
+                               f"may assert it for the field system or the officials: `explain StateFact`)")
+            return []
+        holds, at, count = found or (False, t, 1)  # a state asserted for some holder: the others do not hold it
+        tr.call = test.judged_by is Judge.OFFICIALS
+        tr.lines = [{"count": count}] if count != 1 else None
+        decided = float(test.decided_at.si) if isinstance(test.decided_at, Instant) else None
+        start = at if decided is None else max(at, decided)
+        timely = lambda moment: (decided is None or moment >= decided - EPS) and (
+            not test.when or self.ix.in_times(test.when, moment, False))
+        now, out = holds and timely(t), []
+        if now and tr.status != "running":
+            begun = start if start <= t + EPS and timely(start) else t
+            tr.begins.append(begun)
+            tr.status, tr.asserted = "running", True
+            out.append(self._change(state, who, "BEGIN", begun))
+        elif not now and tr.status == "running":
+            out.append(self._ended(state, who, tr, at if not holds else t, "asserted"))
+        tr.value = V(now, True, (), tr.call)
+        return out
+
+    def asserted_piece(self, state: Achievement, piece: str) -> V:
+        """A piece state with no typed condition, as asserted for the piece (in the season's time), else undecided."""
+        found = self.world.asserted.get((state.id, piece)) if self.world is not None else None
+        if found is None and self.world is not None and state.id in self.world.called:
+            found = (False, self.now, 1)  # asserted for some piece: the others are not in it
+        if found is None:
+            return unknown(f"{state.id}: its definition holds no typed condition (its judge decides; the engine may "
+                           f"assert it: `explain StateFact`)")
+        test = state.test
+        decided = float(test.decided_at.si) if isinstance(test.decided_at, Instant) else None
+        timely = (decided is None or self.now >= decided - EPS) and (
+            not test.when or self.ix.in_times(test.when, self.now, False))
+        return V(found[0] and timely, True, (), test.judged_by is Judge.OFFICIALS)
+
+    def _track(self, state: Achievement, who: Who) -> Track:
+        return self.tracks.setdefault((state.id, who.name), Track())
+
+    def _fixed_point(self, facts_now: Facts, state: Achievement, whos: list[Who]) -> None:
+        """'Touching only ... and others that are themselves in it': the largest set of robots each of which meets
+        the state's conditions with the others of the set (each Who gets the set as `this`)."""
+        assumed = frozenset(w.name for w in whos)
+        for _ in range(len(whos) + 1):
+            for w in whos:
+                w.this = assumed
+            held = frozenset(w.name for w in whos if all_of(
+                [facts_now.condition(c, w, None) for c in state.test.conditions]).holds is True)
+            if held == assumed:
+                break
+            assumed = held
+        for w in whos:
+            w.this = assumed
+
+    def _change(self, state: Achievement, who: Who, change: str, at: float) -> dict:
+        return {"state": state.id, "holder": who.name, "change": change, "at": round(at, 6)}
+
+    def _latched(self, state: Achievement, who: Who, tr: Track, values: dict, t: float) -> list[dict]:
+        """ever_in and decided_at: once decided, held to the end of the match."""
+        test, out = state.test, []
+        if tr.latched is None:
+            conds = all_of([v for n, v in values.items() if n.startswith("conditions")])
+            if test.ever_in:
+                if self.ix.in_times(test.ever_in, t, False) and conds.holds is True:
+                    tr.latched = conds
+                tr.value = tr.latched or (conds if conds.holds is None and self.ix.in_times(test.ever_in, t, False)
+                                          else FALSE)
+            elif t >= float(test.decided_at.si) - EPS:
+                tr.latched = conds
+                tr.value = conds
+            if tr.latched is not None and tr.latched.holds is True:
+                tr.begins.append(t)
+                tr.asserted, tr.call = tr.latched.asserted, tr.latched.call
+                out.append(self._change(state, who, "BEGIN", t))
+        if tr.latched is not None and tr.latched.holds is None:
+            self.undecided.add(state.id, who.name, "conditions", tr.latched, t)
+        return out
+
+    def _advance(self, state: Achievement, who: Who, values: dict, t: float, world: World) -> list[dict]:
+        test, tr = state.test, self._track(state, who)
+        if test.ever_in or isinstance(test.decided_at, Instant):
+            return self._latched(state, who, tr, values, t)
+        out, run = [], tr.run
+        if test.when and not self.ix.in_times(test.when, t, False):
+            values = {n: FALSE for n in values}
+        on = {n for n, v in values.items() if v.holds is True}
+        out += self._count(state, who, tr)
+        now = self.exact_now
+        if run.active and (hit := _expired(run, test, self.ix.gap[state.id], now)):
+            _end(run, *hit)
+            out.append(self._ended(state, who, tr, float(hit[0]), "expired"))
+        occurrence, ended = run.occurrence, len(run.counts)
+        if run.active or self.ix.starts[state.id] <= on:  # else timeline's step leaves a run that cannot begin as it is
+            moved = (Tested.ACTOR,) if who.kind == "robot" and who.name in world.moved else ()
+            _step(run, test, self.ix.gap[state.id], now, on, moved)
+        if len(run.counts) > ended:
+            out.append(self._ended(state, who, tr, t, "ended"))
+        if run.occurrence > occurrence:
+            tr.begins.append(t)
+            tr.tally, tr.status = 0, "running"
+            out.append(self._change(state, who, "BEGIN", t))
+        status = "out" if not run.active else "running" if not run.pauses and run.plain_since is None else "paused"
+        if {tr.status, status} == {"running", "paused"}:
+            out.append(self._change(state, who, "PAUSE" if status == "paused" else "RESUME", t))
+        tr.status = status
+        tr.value = self._value(test, tr, values, on)
+        if tr.value.holds is None:
+            for name, v in values.items():
+                if v.holds is None:
+                    self.undecided.add(state.id, who.name, name, v, t)
+        return out
+
+    def _value(self, test, tr: Track, values: dict, on: set) -> V:
+        if tr.status == "running":
+            tr.asserted = any(values[n].asserted for n in on)
+            tr.call = any(values[n].call for n in on)
+            return V(True, tr.asserted, (), tr.call)
+        starts = ("begun_by",) if test.begun_by and tr.status == "out" else ("conditions",) if tr.status == "out" \
+            else tuple({n.split(".")[0] for n in values})
+        lacking = [v for n, v in values.items() if v.holds is None and n.split(".")[0] in starts]
+        return all_of(lacking) if lacking else FALSE
+
+    def _count(self, state: Achievement, who: Who, tr: Track) -> list[dict]:
+        """Add the stretch since the last tick to a running occurrence; end it at its DURATION Dimension."""
+        if tr.status != "running" or self.prev_t is None:
+            return []
+        before = tr.run.count
+        tr.run.count = before + exact(self.now) - exact(self.prev_t)
+        duration = self.ix.duration.get(state.id)
+        if duration is not None and tr.run.count >= exact(duration):
+            at = exact(self.prev_t) + exact(duration) - before
+            tr.run.count = exact(duration)
+            _end(tr.run, at, "its DURATION")
+            return [self._ended(state, who, tr, float(at), "DURATION")]
+        return []
+
+    def _ended(self, state: Achievement, who: Who, tr: Track, at: float, reason: str) -> dict:
+        tr.ended_at, tr.end_reason, tr.status = at, reason, "out"
+        return self._change(state, who, "END", at)
+
+    def counted(self, event: Achievement, alliance: str, robot: str | None, at: float) -> list[dict]:
+        """An event credited to an alliance (and robot) counts toward each state an OCCURRENCES Dimension ends after
+        so many of it, held by that alliance (or robot); the changes it makes (a state ended at the event's moment)."""
+        out = []
+        for state, most in self.ix.ends_by_count.get(event.id, []):
+            holder = alliance if state.actor is Actor.ALLIANCE else robot
+            tr = self.tracks.get((state.id, holder))
+            if tr is None or tr.status != "running" or at < tr.begins[-1] - EPS:
+                continue
+            tr.tally += 1
+            if tr.tally >= most:
+                _end(tr.run, exact(at), "its OCCURRENCES")
+                out.append(self._ended(state, Who("", holder, None), tr, at, "OCCURRENCES"))
+                tr.value = FALSE
+        self.timeline += out
+        return out

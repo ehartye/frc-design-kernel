@@ -336,6 +336,10 @@ READING A SEASON (project agents; FILE is a season .py or a snapshot .json, or i
   timeline FILE STATE [CASE.json]  one timed state through a worked case: with no case, the facts a case
                     names; with one, each occurrence's count and when each DURATION Limit on it breaks (`explain
                     Timeline`). The case's facts (places, contact, who moved) are the caller's to judge
+  referee FILE MATCHES.jsonl [--json] [--field DIR]   decide recorded matches from what an engine reported
+                    (`explain Snapshot`): every state, scoring and computed violation, the match log `score`
+                    pays, which credits rest on asserted facts, and each test not decided with the fact it
+                    lacked; one match per line, all in one process (DESIGN.md "The referee")
 
 USING IT FROM PYTHON
   import game_model as gm; season = gm.load("FILE")        # .py season or .json snapshot
@@ -343,6 +347,7 @@ USING IT FROM PYTHON
   from game_model.answers import answers; answers(season)    # the answers document, as a dict
   from game_model.geometry import season_geometry; season_geometry(season)   # its field geometry, or None
   from game_model.batch import score_logs; score_logs(season, logs)   # many logs, readings built once
+  from game_model.referee import Referee; m = Referee(season).begin(); m.step(snapshot); m.end()   # live
   season.of_type(gm.Award); season.get("award.x"); season.referrers("ach.y"); season.name
   from game_model.score import score; from game_model.comply import check_robot, cost
   Amounts: x.si is the exact value in the base unit; float(x); x.value_in("in").

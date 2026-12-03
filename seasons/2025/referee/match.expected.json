@@ -1,0 +1,53 @@
+{
+ "about": "Expected totals of a new match, worked by hand from the converted manual (seasons/2025/manual/manual.md, page and lines cited) before its snapshot stream was written or run. The stream match.jsonl, written later from the plan below, must make the referee write a log that `score` pays at these totals. Each line of `worked` is one award as the manual's Table 6-2 pays it.",
+ "stream": "match.jsonl",
+ "level": "QUALIFICATION",
+ "events": ["event.other", "event.outside-china"],
+ "plan": {
+  "reef": "Each alliance's REEF has the trough (L1) and 12 BRANCHES on each of L2, L3 and L4 (2 on each of its 6 sides); only 1 CORAL is scored per BRANCH. No CORAL or ALGAE is removed once scored, and no ROBOT on the scoring alliance touches a scored CORAL or ALGAE at an assessment.",
+  "RED": [
+   "Before the MATCH: R1's CAGE is set deep, R2's shallow.",
+   "AUTO: R1, R2 and R3 each move so that their BUMPERS no longer overlap the ROBOT STARTING LINE at the end of AUTO (LEAVE). R1 and R2 each score a CORAL on an L4 BRANCH, R3 a CORAL in the trough (L1); R3 also scores an ALGAE in the NET.",
+   "TELEOP: 5 more CORAL on L4 BRANCHES (7 in all), 7 on L3 BRANCHES, 3 on L2 BRANCHES, 6 more in the trough (7 in all). 2 ALGAE through Red's PROCESSOR, 3 ALGAE in the NET.",
+   "At the CAGE assessment 3 s after TELEOP: R1 is off the carpet on its deep CAGE, R2 off the carpet on its shallow CAGE, each touching only that one CAGE; R3's BUMPERS are partly in the BARGE ZONE and it touches the carpet (PARK)."
+  ],
+  "BLUE": [
+   "Before the MATCH: B1's CAGE is set shallow.",
+   "AUTO: B1 and B2 LEAVE; B3 does not move (and is not BYPASSED). B1 scores a CORAL on an L2 BRANCH.",
+   "TELEOP: 4 CORAL in the trough, 5 more on L2 BRANCHES (6 in all), 2 on L3 BRANCHES. 2 ALGAE through Blue's PROCESSOR, 1 ALGAE in the NET.",
+   "At the CAGE assessment: B1 is off the carpet on its shallow CAGE, touching only it; B2 and B3 have their BUMPERS in the BARGE ZONE and touch the carpet (PARK)."
+  ]
+ },
+ "worked": {
+  "RED": [
+   {"what": "LEAVE: R1, R2, R3", "points": 9, "sum": "3 x 3", "manual": [{"page": 48, "lines": "1332"}, {"page": 50, "lines": "1365"}]},
+   {"what": "CORAL in AUTO: 2 on L4, 1 in the trough", "points": 17, "sum": "2 x 7 + 1 x 3", "manual": [{"page": 47, "lines": "1298-1302"}, {"page": 48, "lines": "1324"}, {"page": 50, "lines": "1366, 1369"}]},
+   {"what": "ALGAE in the NET in AUTO: 1", "points": 4, "sum": "1 x 4", "manual": [{"page": 48, "lines": "1326"}, {"page": 50, "lines": "1371"}]},
+   {"what": "CORAL in TELEOP: 5 on L4, 7 on L3, 3 on L2, 6 in the trough", "points": 74, "sum": "5 x 5 + 7 x 4 + 3 x 3 + 6 x 2", "manual": [{"page": 50, "lines": "1366-1369"}]},
+   {"what": "ALGAE in TELEOP: 2 in the PROCESSOR, 3 in the NET", "points": 24, "sum": "2 x 6 + 3 x 4", "manual": [{"page": 48, "lines": "1326"}, {"page": 50, "lines": "1370-1371"}]},
+   {"what": "BARGE: R1 deep CAGE, R2 shallow CAGE, R3 PARK", "points": 20, "sum": "12 + 6 + 2", "manual": [{"page": 48, "lines": "1334"}, {"page": 49, "lines": "1338-1346"}, {"page": 50, "lines": "1372-1374"}, {"page": 47, "lines": "1290"}]},
+   {"what": "Coopertition Bonus: 2 ALGAE in each ALLIANCE'S PROCESSOR", "coopertition_points": 1, "manual": [{"page": 49, "lines": "1350"}, {"page": 50, "lines": "1375"}]},
+   {"what": "AUTO RP: all three ROBOTS LEAVE and 3 CORAL are scored in AUTO", "ranking_points": 1, "manual": [{"page": 50, "lines": "1376"}]},
+   {"what": "CORAL RP: Coopertition achieved, so at least 7 CORAL on each of 3 levels: L1 7, L3 7, L4 7 (L2 has 3)", "ranking_points": 1, "manual": [{"page": 50, "lines": "1377"}]},
+   {"what": "BARGE RP: 20 BARGE points, at least 16", "ranking_points": 1, "manual": [{"page": 50, "lines": "1378"}]},
+   {"what": "Win: 148 against 67", "ranking_points": 3, "manual": [{"page": 50, "lines": "1379"}]}
+  ],
+  "BLUE": [
+   {"what": "LEAVE: B1, B2", "points": 6, "sum": "2 x 3", "manual": [{"page": 48, "lines": "1332"}, {"page": 50, "lines": "1365"}]},
+   {"what": "CORAL in AUTO: 1 on L2", "points": 4, "sum": "1 x 4", "manual": [{"page": 50, "lines": "1367"}]},
+   {"what": "CORAL in TELEOP: 4 in the trough, 5 on L2, 2 on L3", "points": 31, "sum": "4 x 2 + 5 x 3 + 2 x 4", "manual": [{"page": 50, "lines": "1366-1368"}]},
+   {"what": "ALGAE in TELEOP: 2 in the PROCESSOR, 1 in the NET", "points": 16, "sum": "2 x 6 + 1 x 4", "manual": [{"page": 50, "lines": "1370-1371"}]},
+   {"what": "BARGE: B1 shallow CAGE, B2 and B3 PARK", "points": 10, "sum": "6 + 2 + 2", "manual": [{"page": 48, "lines": "1334"}, {"page": 50, "lines": "1372-1373"}]},
+   {"what": "Coopertition Bonus: 2 ALGAE in each ALLIANCE'S PROCESSOR", "coopertition_points": 1, "manual": [{"page": 49, "lines": "1350"}, {"page": 50, "lines": "1375"}]},
+   {"what": "AUTO RP not met: B3 did not LEAVE", "ranking_points": 0, "manual": [{"page": 50, "lines": "1376"}]},
+   {"what": "CORAL RP not met: L1 4, L2 6, L3 2, L4 0; no 3 levels with 7", "ranking_points": 0, "manual": [{"page": 50, "lines": "1377"}]},
+   {"what": "BARGE RP not met: 10 BARGE points, under 16", "ranking_points": 0, "manual": [{"page": 50, "lines": "1378"}]},
+   {"what": "Loss: 67 against 148", "ranking_points": 0, "manual": [{"page": 50, "lines": "1379"}]}
+  ]
+ },
+ "match_points": {"RED": 148, "BLUE": 67},
+ "ranking_points": {"RED": 6, "BLUE": 0},
+ "coopertition_points": {"RED": 1, "BLUE": 1},
+ "result": {"RED": "WIN", "BLUE": "LOSS"},
+ "not_exercised": ["Tie (this match is won)", "a BYPASSED ROBOT (AUTO RP)", "the higher CORAL and BARGE RP thresholds of District Championship and FIRST Championship events"]
+}

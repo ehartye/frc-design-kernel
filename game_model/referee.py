@@ -1,0 +1,173 @@
+"""The referee: it decides a match's states, scorings and computed violations from what an engine reports happened
+(snapshots, `explain Snapshot`), as the match runs, and writes the match log `score` pays.
+
+    ref = Referee(season, geometry)            # holds the season, its geometry and its dispute readings
+    match = ref.begin(level="QUALIFICATION")   # one match
+    reply = match.step(snapshot)               # that tick's state changes and violations; apply from the next tick
+    result = match.end()                       # the log, its score, credits, timeline, violations, undecided tests
+    result = ref.run(snapshots)                # the same in one call; ref.run_matches(matches) for many
+
+The engine never waits on the referee: each step answers that tick's changes, which the engine applies from its next
+tick; the referee pays by its own states either way. With open disputes, every answer is given under each reading."""
+
+import json
+
+from .batch import match_json, variants
+from .catalog import MODEL_VERSION
+from .field import Game
+from .geometry import season_geometry
+from .matchlog import LogError, log_from_json
+from .readings import open_disputes
+from .referee_credit import Credits
+from .referee_facts import Facts
+from .referee_index import Index
+from .referee_rules import Rules
+from .referee_states import StateBook, Undecided
+from .referee_world import RefereeInputError, World
+from .score import score
+from .season import Season
+from .vocab import MatchLevel
+
+FORMAT = "game_model referee"
+SEASONS_OWN = object()
+"""The geometry default: the season's own field geometry (`season_geometry`), None when it has none."""
+
+__all__ = ["FORMAT", "Match", "Referee", "RefereeInputError", "begin", "referee_match", "referee_matches"]
+
+
+class _Core:
+    """One reading's referee for one match."""
+
+    def __init__(self, ix: Index, level: MatchLevel, events: tuple, world: World, running: bool = True) -> None:
+        self.ix, self.undecided = ix, Undecided()
+        self.book = StateBook(ix, self.undecided)
+        self.facts = Facts(ix, world, self.book, running)
+        self.credits = Credits(ix, level, self.facts, self.book, self.undecided)
+        self.rules = Rules(ix, self.facts, self.book, self.undecided, events)
+
+    def tick(self, world: World, first: bool) -> dict:
+        t = world.t
+        self.facts.new_tick(world.changed)
+        self.credits.checks(t, inclusive=False)
+        changes = self.book.tick(self.facts, world, t, first)
+        changes += self.credits.events(world, t)
+        violations = self.rules.tick(world, t, first)
+        self.credits.moments(world, t)
+        self.credits.checks(t, inclusive=True)
+        return {"changes": changes, "violations": violations}
+
+    def end(self, world: World, level: MatchLevel, events: tuple) -> dict:
+        self.facts.new_tick()
+        self.credits.finish()
+        self.rules.finish(world.t)
+        violations = self.rules.violations()
+        log = self.credits.log_json(level, events, self.rules.penalties(world, violations), world)
+        try:
+            paid = match_json(self.ix.season, score(self.ix.season, log_from_json(log)))
+        except (LogError, KeyError, ValueError, TypeError) as e:
+            paid = {"error": f"log problem ({type(e).__name__}): {e}"}
+        return {"log": log, "score": paid, "credits": self.credits.credits(), "timeline": self.book.timeline,
+                "violations": violations, "undecided": self.undecided.entries(), "events": self.credits.seen}
+
+
+class Match:
+    """One match being refereed: `step` each snapshot in time order, then `end`."""
+
+    def __init__(self, referee: "Referee", level: MatchLevel | str, events: tuple) -> None:
+        self.level = level if isinstance(level, MatchLevel) else _level(level)
+        self.events = tuple(events)
+        game = referee.season.of_type(Game)[0]
+        self.world = World(rows=referee.season.rows,
+                           robots_in_match=int(game.alliances.si) * int(game.robots_per_alliance.si))
+        self.cores = [(name, _Core(ix, self.level, self.events, self.world, referee.running))
+                      for name, ix in referee.built()]
+        self.disputed = [d.id for d in open_disputes(referee.season)]
+        self.done = False
+
+    def step(self, snapshot: dict) -> dict:
+        """Read one snapshot (full first, then full or sparse) and decide that tick: {"t", "readings": [{"reading",
+        "changes": [StateChange], "violations": [Violation, as it began]}]}, one reading unless a dispute is open."""
+        if self.done:
+            raise RefereeInputError("the match has ended; begin another")
+        first = self.world.t is None
+        self.world.apply(snapshot)
+        return {"t": self.world.t, "readings": [{"reading": name, **core.tick(self.world, first)}
+                                                for name, core in self.cores]}
+
+    def end(self) -> dict:
+        """The match result: under each reading, the match log, its score, the credits (asserted or not), the state
+        timeline, the violations with their costs, the tests not decided with their missing facts, and the field
+        events with what each was credited as."""
+        if self.world.t is None:
+            raise RefereeInputError("the match has no snapshot")
+        self.done = True
+        return {"format": FORMAT, "model_version": MODEL_VERSION, "level": self.level.name,
+                "events": list(self.events), "disputed": self.disputed,
+                "readings": [{"reading": name, **core.end(self.world, self.level, self.events)}
+                             for name, core in self.cores]}
+
+
+def _level(name: str) -> MatchLevel:
+    if name not in MatchLevel.__members__:
+        raise RefereeInputError(f"level: {name!r} is not a match level ({', '.join(MatchLevel.__members__)})")
+    return MatchLevel[name]
+
+
+class Referee:
+    """A season and its field geometry, held across matches; each reading of an open dispute is built the first time
+    a match needs it, and kept."""
+
+    def __init__(self, season: Season, geometry: object = SEASONS_OWN, running: bool = True) -> None:
+        """`running`: keep piece-state counts running through each match (referee_running); False works every
+        count out in full at every snapshot, the oracle the running counts are checked against."""
+        self.season, self.running = season, running
+        self.geometry = season_geometry(season) if geometry is SEASONS_OWN else geometry
+        self._built: list | None = None
+
+    def built(self) -> list[tuple]:
+        """(reading name, Index) for each reading: (None, the season) when no dispute is open."""
+        if self._built is None:
+            self._built = [(name, Index(s, self.geometry)) for name, s in variants(self.season)]
+        return self._built
+
+    def begin(self, level: MatchLevel | str = MatchLevel.QUALIFICATION, events: tuple = ()) -> Match:
+        """A new match; `events`: ids of the EventKind rows of the event it is played at (MatchLog.events)."""
+        return Match(self, level, events)
+
+    def run(self, snapshots, level: MatchLevel | str = MatchLevel.QUALIFICATION, events: tuple = ()) -> dict:
+        """Referee one match from an iterable of snapshots: what `end` gives."""
+        match = self.begin(level, events)
+        for snap in snapshots:
+            match.step(snap)
+        return match.end()
+
+    def run_matches(self, matches) -> list[dict]:
+        """Referee many recorded matches, each {"level", "events", "snapshots"} (or one line of JSON text of it); a
+        match that cannot be refereed gives {"error": ...} and the others go on."""
+        out = []
+        for raw in matches:
+            try:
+                m = json.loads(raw) if isinstance(raw, str) else raw
+                if not isinstance(m, dict) or not isinstance(m.get("snapshots"), list):
+                    raise RefereeInputError('a match is a JSON object {"level", "events", "snapshots": [...]}')
+                out.append(self.run(m["snapshots"], m.get("level", "QUALIFICATION"), tuple(m.get("events", ()))))
+            except (RefereeInputError, LogError, KeyError, ValueError, TypeError) as e:
+                out.append({"error": f"match problem ({type(e).__name__}): {e}"})
+        return out
+
+
+def begin(season: Season, geometry: object = SEASONS_OWN, level: MatchLevel | str = MatchLevel.QUALIFICATION,
+          events: tuple = ()) -> Match:
+    """One match on a season and its geometry (a Referee made for it alone)."""
+    return Referee(season, geometry).begin(level, events)
+
+
+def referee_match(season: Season, snapshots, geometry: object = SEASONS_OWN,
+                  level: MatchLevel | str = MatchLevel.QUALIFICATION, events: tuple = ()) -> dict:
+    """The one-call form: one match from an iterable of snapshots."""
+    return Referee(season, geometry).run(snapshots, level, events)
+
+
+def referee_matches(season: Season, matches, geometry: object = SEASONS_OWN) -> list[dict]:
+    """Many recorded matches in one process, the season, geometry and readings built once."""
+    return Referee(season, geometry).run_matches(matches)
