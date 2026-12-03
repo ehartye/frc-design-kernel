@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from game_model import (Angle, Band, Belonging, Blank, Count, Datum, Dimension, DocKind, Document, Exactness, Length,
-                        Location, Measure, Season, Thing, ThingKind)
+                        Location, Measure, Season, Thing, ThingKind, Unbounded, Zone, ZoneForm)
 from game_model.snapshots import write_snapshot
 from tests.game_model.helpers import example, plus
 
@@ -59,7 +59,10 @@ def season() -> Season:
               _size("dim.step-width", step, Measure.WIDTH, "0.8"), _size("dim.lane-width", lane, Measure.WIDTH, "1"),
               _size("dim.dock-width", base.get("zone.dock"), Measure.WIDTH, "1"),
               _size("dim.marker-diameter", marker, Measure.DIAMETER, "0.2")]
-    _CACHE["s"] = plus(base, gate, marker, mouth, hatch, step, lane, line, *places, *sizes)
+    plane = Zone(id="zone.gate-plane", label="gate plane", term="gate plane", sources=(src,), form=ZoneForm.PLANE,
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), top=Unbounded.UNBOUNDED, tape=Blank.NOT_APPLICABLE,
+                 part_of=(field,))
+    _CACHE["s"] = plus(base, gate, marker, mouth, hatch, step, lane, line, plane, *places, *sizes)
     return _CACHE["s"]
 
 
@@ -110,7 +113,7 @@ def extracted() -> dict:
             "unmappedParts": 3}
 
 
-def _zone(of: str, alliance: str, plan: list, top: float) -> dict:
+def _zone(of: str, alliance: str, plan: list, top: float | None) -> dict:
     return {"of": of, "alliance": alliance, "copy": 1, "kind": "shape", "source": {"cited": ["src.x102"]},
             "pieces": [{"plan": plan, "band": [0.0, top]}]}
 
@@ -119,10 +122,10 @@ def authored() -> dict:
     """The invented authored file, in the form game_model/field-authored@1, for season()."""
     sha = sorted(d.sha256 for d in example().of_type(Document) if d.kind is DocKind.MANUAL)
     items = [{**_zone("thing.vault", "blue", box(7.0, 7.5, -3.5, -3.0), 0.4), "source": {"cited": ["src.x119"]}},
-             _zone("zone.dock", "blue", box(5.0, 8.0, -4.0, -3.0), 10.0),
-             _zone("zone.dock", "red", box(-8.0, -5.0, 3.0, 4.0), 10.0),
-             _zone("zone.start", "blue", box(1.0, 2.0, -4.0, 4.0), 10.0),
-             _zone("zone.start", "red", box(-2.0, -1.0, -4.0, 4.0), 10.0),
+             _zone("zone.dock", "blue", box(5.0, 8.0, -4.0, -3.0), None),
+             _zone("zone.dock", "red", box(-8.0, -5.0, 3.0, 4.0), None),
+             _zone("zone.start", "blue", box(1.0, 2.0, -4.0, 4.0), None),
+             _zone("zone.start", "red", box(-2.0, -1.0, -4.0, 4.0), None),
              _zone("zone.station", "blue", box(8.0, 9.0, -4.0, 4.0), 10.0),
              _zone("zone.station", "red", box(-9.0, -8.0, -4.0, 4.0), 10.0)]
     for alliance, sign in (("blue", 1), ("red", -1)):
@@ -136,6 +139,9 @@ def authored() -> dict:
         for copy, (y0, y1) in ((1, (-3.0, -2.95)), (2, (-2.05, -2.0))):
             plan = box(*sorted((sign * 0.5, sign * 1.5)), *sorted((sign * y0, sign * y1)))
             items.append({**_zone("thing.lane-line", alliance, plan, 0.002), "copy": copy})
+        plane = [[sign * 6.9, sign * y, z] for y, z in ((-1.0, 0.0), (1.0, 0.0), (1.0, None), (-1.0, None))]
+        items.append({"of": "zone.gate-plane", "alliance": alliance, "copy": 1, "kind": "opening",
+                      "source": {"cited": ["src.x102"]}, "outline": plane, "through": [sign * 1.0, 0.0, 0.0]})
     reasons = [{"of": of, "reason": "its shape is part of its whole's pieces"}
                for of in ("thing.shelf-1", "thing.shelf-2", "thing.shelf-3", "thing.rack-slot", "thing.perch-posts")]
     reasons += [{"of": "thing.floor", "reason": "the carpet is the field frame's floor, z = 0"},
