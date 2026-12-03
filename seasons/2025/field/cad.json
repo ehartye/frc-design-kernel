@@ -1,0 +1,2778 @@
+{
+ "schema": "frc-design-kernel/field-cad-map@1",
+ "cad": {
+  "url": "https://firstfrc.blob.core.windows.net/frc2025/FieldAssets/2025Field-STEP.zip",
+  "file": "FE-2025.STEP",
+  "sha256": "19374bc5a48fda1b3ce0505ef604a47d227c904d1784b6514a2c7d654bf3d918",
+  "variant": "welded",
+  "units": "in",
+  "axes": "Y up; origin at the field centre, the carpet top at Y = 0; +X toward the red ALLIANCE WALL; +Z toward the scoring table",
+  "apVersion": "AP214",
+  "limits": [
+   "SolidWorks export of 2025-01-09; it predates FE-2025 rev A to C (2025-01-06 to 2025-02-13: the tag table's rotation column renamed, tape colors, the AndyMark differences) and GE-25301 rev D (2025-02-18). Its welded AprilTags agree with rev C's welded table.",
+   "Welded field only. The AndyMark perimeter's AprilTags differ by up to 2.76 in (FE-2025 rev C sheet 4, 'AndyMark Field Differences').",
+   "The CAD names the far-side PROCESSOR's tag ID16, as the near one's; the drawings' table puts ID 3 there. It draws no DRIVER STATION window (FE-00012), E-Stop, A-Stop or Ethernet cable, and its AprilTag panels (FE-00082) and 572 other parts read as empty."
+  ]
+ },
+ "transform": {
+  "axes": [
+   "-X",
+   "+Z",
+   "+Y"
+  ],
+  "offsetMm": [
+   0,
+   0,
+   0
+  ]
+ },
+ "planToleranceMm": 1.0,
+ "notes": [
+  "Source: FIRST's official 2025 field STEP (welded field), 2025Field-STEP.zip downloaded from cad.url; its one member FE-2025.STEP (34,901,464 bytes) hashed as it comes out of the zip (cad.sha256; the zip itself is 085bb016...4bb1). Its header: FILE_DESCRIPTION 'STEP AP214', FILE_SCHEMA AUTOMOTIVE_DESIGN, exported by SolidWorks 2022 (SwSTEP 2.0) 2025-01-09T21:33:18; its length unit is the inch (CONVERSION_BASED_UNIT 'INCH'), though every STEP is read in millimetres. extracted.json was read with cadquery-ocp 8.0.1.1.0.",
+  "Frame: Y up, the carpet's top at Y = 0; X along the FIELD's length with the red ALLIANCE WALL at +X (the red REEF, GE-25300_Red, stands at +X); Z across it with the scoring table (part Scoring Table) at +Z. Origin: the FIELD's centre, the walls, guardrails and carpet being symmetric about X = 0 and Z = 0. So field x = -X, y = Z (the scoring-table side, the left of +x seen from above), z = Y.",
+  "Checked against the asymmetric reference before mapping: AprilTag 4's front vinyl sits at (-19.78, -83.11, 73.52) in, heading 180, pitch -30, within 0.05 in of FE-2025 sheet 4's ID 4 turned into this frame (x = 345.44 - X, y = 158.50 - Y, heading = Z-rotation + 180 deg, pitch = -Y-rotation).",
+  "Asymmetric reference: the welded AprilTag table of the 2025 Field Drawings (FE-2025 rev C, sheet 4), whose IDs the manual places (5.8, Figure 5-22). The FIELD is turned, not mirrored, end for end, but each ID stands in one place: a half turn puts tag 1 where tag 13 is, 7.4 m from its row, and every tag away from its own row. authored.json's landmarks hold the table.",
+  "Copies the season numbers are keyed by the official number: an AprilTag by its ID; a DRIVER STATION by its number (Figure 5-15: seen from the FIELD, the red wall's DRIVER STATION 1 is on the right, so at +y; the blue wall is its half turn, 1 at -y); a REEF pipe and its BRANCHES by the letter FMS tracks it by (Figure 5-8: A to L counterclockwise from above, A and B on the face toward the alliance's own wall, A on the left as its drivers see it), copy 1 = A; a CAGE by the order 5.4 lists the distances from mid field (1 nearest).",
+  "Copies the manual does not number: guardrail copy 1 on the scoring-table side (+y), 2 on the far side; CORAL STATION copy 1 the one on the +y side for both alliances; CORAL MARKS 1 to 3 from +y.",
+  "Each item names the CAD subassemblies it takes by part number; fasteners, pins and carabiners the patterns do not name are left unmapped (counted in unmappedParts). Not mapped: CORAL and ALGAE (GE-25500, GE-25501: Pieces), the CORAL holders (GE-25410, staging fixtures behind the walls with no row), the corral panels round the PROCESSOR AREAS outside the FIELD (GE-25121, GE-25122, no row), the scoring table, the rail pins and the zone tapes, from which authored.json's zones are drawn. A Thing whose parts are another item's pieces, or which the CAD does not draw, has a reason in authored.json instead of an item.",
+  "AprilTag poses: the AprilTag panel (FE-00082) reads as empty (no solid) in this file, so each pose is the tag's front vinyl (FE-00083-Vinyl, the one of its two on the FIELD side). The facing only picks the front: away from the REEF's centre for a REEF tag, away from the BARGE's middle for a BARGE tag, toward the FIELD's centre for a CORAL STATION or PROCESSOR tag. Position, heading and pitch come from the CAD face.",
+  "Moving structures: the CAGES, their chains and ANCHORS have the one setting the official CAD draws ('as drawn'); the season names no settings (teams choose deep or shallow, 6.3.5)."
+ ],
+ "items": [
+  {
+   "of": "thing.carpet",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2024-01*"
+    ]
+   },
+   "note": "the two carpet halves (FE-2024-01, reused); the carpet runs past the FIELD into the ALLIANCE AREAS"
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/FE-2025-02_Blue/FE-000*",
+       "FE-2025/FE-2025-02_Blue/Extra Wall Panel*",
+       "FE-2025/FE-2025-02_Blue/GE-25124*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/fence 2x6*"
+      ],
+      "within": {
+       "y": [
+        0,
+        5
+       ]
+      }
+     }
+    ]
+   },
+   "note": "FE-2025-02_Blue, the side border on the scoring-table side (+y) less its PROCESSOR: rails, plastic, gates (closed during the MATCH), trip guards and outriggers, as one piece; the wire grid on its top rail by the BARGE (fence 2x6) as another"
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/FE-2025-02_Red/FE-000*",
+       "FE-2025/FE-2025-02_Red/Extra Wall Panel*",
+       "FE-2025/FE-2025-02_Red/GE-25124*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/fence 2x6*"
+      ],
+      "within": {
+       "y": [
+        -5,
+        0
+       ]
+      }
+     }
+    ]
+   },
+   "note": "FE-2025-02_Red, the side border on the far side (-y) less its PROCESSOR: rails, plastic, gates (closed during the MATCH), trip guards and outriggers, as one piece; the wire grid on its top rail by the BARGE (fence 2x6) as another"
+  },
+  {
+   "of": "thing.barge",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25200/FE-01003/*",
+       "FE-2025/GE-25200/FE-01021/*",
+       "FE-2025/GE-25200/GE-25203/*",
+       "FE-2025/GE-25200/GE-25205/*"
+      ],
+      "within": {
+       "y": [
+        3.0,
+        5.0
+       ],
+       "z": [
+        0,
+        1.6
+       ]
+      }
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25200/FE-01003/*",
+       "FE-2025/GE-25200/FE-01021/*",
+       "FE-2025/GE-25200/GE-25203/*",
+       "FE-2025/GE-25200/GE-25205/*"
+      ],
+      "within": {
+       "y": [
+        -5.0,
+        -3.0
+       ],
+       "z": [
+        0,
+        1.6
+       ]
+      }
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25200/FE-01003/*",
+       "FE-2025/GE-25200/FE-01021/*",
+       "FE-2025/GE-25200/GE-25203/*",
+       "FE-2025/GE-25200/GE-25205/*"
+      ],
+      "within": {
+       "y": [
+        -1.0,
+        1.0
+       ],
+       "z": [
+        0,
+        1.6
+       ]
+      }
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25200/GE-25206*",
+       "FE-2025/GE-25200/GE-25207*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25200/GE-25208*",
+       "FE-2025/GE-25200/GE-25209*",
+       "FE-2025/GE-25200/GE-25218*"
+      ],
+      "within": {
+       "y": [
+        3.0,
+        5.0
+       ]
+      }
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25200/GE-25208*",
+       "FE-2025/GE-25200/GE-25209*",
+       "FE-2025/GE-25200/GE-25218*"
+      ],
+      "within": {
+       "y": [
+        -5.0,
+        -3.0
+       ]
+      }
+     }
+    ]
+   },
+   "note": "the BARGE (GE-25200) less its truss, NETS, CAGES, chains, ANCHORS and AprilTags: each end leg with its long base and braces (FE-01003, GE-25203, GE-25205; outside the guardrails), the middle leg with its foot (FE-01021), the backboard over the middle (GE-25206, GE-25207), and each end's front panels and brace above the truss (GE-25208, GE-25209, GE-25218), each its own piece, so the space under the truss stays open"
+  },
+  {
+   "of": "thing.barge-truss",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25200/FE-01002/*",
+       "FE-2025/GE-25200/FE-01012*",
+       "FE-2025/GE-25200/FE-01013*",
+       "FE-2025/GE-25200/GE-25211*",
+       "FE-2025/GE-25200/GE-25221*",
+       "FE-2025/GE-25200/GE-25222*",
+       "FE-2025/GE-25200/GE-25223*",
+       "FE-2025/GE-25200/GE-25224*",
+       "FE-2025/GE-25200/GE-25227*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25200/FE-01003/* [1.58.5.*",
+       "FE-2025/GE-25200/FE-01003/* [1.58.8.*"
+      ]
+     }
+    ]
+   },
+   "note": "the horizontal truss across the FIELD (4 ft. and 5 ft. truss segments FE-01002 and FE-01003, corner blocks FE-01012 and FE-01013) with its side panels and diffusers (GE-25211, GE-25221 to GE-25227); the 5 ft. segments lying in the top run are their own piece"
+  },
+  {
+   "of": "thing.net",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25200/GE-25214*",
+     "FE-2025/GE-25200/GE-25215*",
+     "FE-2025/GE-25200/GE-25216*",
+     "FE-2025/GE-25200/GE-25228*"
+    ],
+    "within": {
+     "y": [
+      0.3,
+      4.5
+     ]
+    }
+   },
+   "note": "the red NET: its ribs (GE-25214), net tubes (GE-25215, GE-25216) and net (GE-25228), over the scoring-table half of the BARGE"
+  },
+  {
+   "of": "thing.cage",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25231_GE-25231-Red/GE-25201*"
+      ],
+      "within": {
+       "y": [
+        0.6,
+        1.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE weldment (GE-25201 red, GE-25202 blue). The season names no CAGE settings (teams choose, 6.3.5); this is the one the official CAD draws: deep (hung by its chain; bottom 3 in up). Copies numbered from mid field outward, as 5.4 lists the distances"
+  },
+  {
+   "of": "thing.anchor",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25230/*"
+      ],
+      "within": {
+       "y": [
+        0.6,
+        1.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the eye nut assembly (GE-25230) under the truss the CAGE hangs from; as drawn"
+  },
+  {
+   "of": "thing.cage-chain",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25229*"
+      ],
+      "within": {
+       "y": [
+        0.6,
+        1.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE chain (GE-25229), hanging as drawn. The CAD draws the middle CAGE (copy 2) shallow, with no chain, so copy 2 has no item"
+  },
+  {
+   "of": "thing.cage",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25231_GE-25231-Red/GE-25201*"
+      ],
+      "within": {
+       "y": [
+        1.6,
+        2.7
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE weldment (GE-25201 red, GE-25202 blue). The season names no CAGE settings (teams choose, 6.3.5); this is the one the official CAD draws: shallow (bottom 30 in up). Copies numbered from mid field outward, as 5.4 lists the distances"
+  },
+  {
+   "of": "thing.anchor",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25230/*"
+      ],
+      "within": {
+       "y": [
+        1.6,
+        2.7
+       ]
+      }
+     }
+    }
+   },
+   "note": "the eye nut assembly (GE-25230) under the truss the CAGE hangs from; as drawn"
+  },
+  {
+   "of": "thing.cage",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25231_GE-25231-Red/GE-25201*"
+      ],
+      "within": {
+       "y": [
+        2.7,
+        3.8
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE weldment (GE-25201 red, GE-25202 blue). The season names no CAGE settings (teams choose, 6.3.5); this is the one the official CAD draws: deep (hung by its chain; bottom 3 in up). Copies numbered from mid field outward, as 5.4 lists the distances"
+  },
+  {
+   "of": "thing.anchor",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25230/*"
+      ],
+      "within": {
+       "y": [
+        2.7,
+        3.8
+       ]
+      }
+     }
+    }
+   },
+   "note": "the eye nut assembly (GE-25230) under the truss the CAGE hangs from; as drawn"
+  },
+  {
+   "of": "thing.cage-chain",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25229*"
+      ],
+      "within": {
+       "y": [
+        2.7,
+        3.8
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE chain (GE-25229), hanging as drawn. The CAD draws the middle CAGE (copy 2) shallow, with no chain, so copy 2 has no item"
+  },
+  {
+   "of": "thing.trough",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25302*"
+    ]
+   },
+   "note": "the trough (L1) round the REEF's base (GE-25302)"
+  },
+  {
+   "of": "thing.reef-base",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25300_Red/GE-25310/*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25300_Red/GE-25303*",
+       "FE-2025/GE-25300_Red/GE-25304*",
+       "FE-2025/GE-25300_Red/GE-25305*",
+       "FE-2025/GE-25300_Red/GE-25306*",
+       "FE-2025/GE-25300_Red/GE-25307*"
+      ]
+     }
+    ]
+   },
+   "note": "the REEF's base frame and panels (GE-25310) as one piece, and the centre column with its ALGAE holder plates (GE-25303 to GE-25306, and GE-25307 red or GE-25308 blue) as another"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.35.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.35.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe A (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.35.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.35.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe A: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.35.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.35.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe A: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.8.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.8.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe B (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.8.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.8.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe B: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.8.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.8.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe B: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.36.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.36.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe C (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.36.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.36.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe C: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.36.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.36.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe C: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.9.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.9.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe D (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.9.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.9.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe D: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.9.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.9.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe D: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.37.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.37.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe E (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.37.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.37.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe E: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.37.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.37.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe E: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.10.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.10.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe F (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.10.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.10.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe F: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.10.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.10.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe F: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.38.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.38.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe G (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.38.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.38.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe G: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.38.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.38.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe G: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.4.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.4.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe H (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.4.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.4.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe H: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.4.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.4.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe H: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.5.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.5.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe I (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.5.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.5.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe I: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.5.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.5.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe I: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.6.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.6.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe J (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.6.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.6.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe J: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.6.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.6.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe J: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.34.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.34.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe K (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.34.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.34.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe K: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.34.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.34.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe K: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "red",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-02 [1.36.7.1]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.7.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe L (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "red",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.7.3]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.7.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe L: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "red",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-01 [1.36.7.2]",
+     "FE-2025/GE-25300_Red/GE-25301/GE-25301-03 [1.36.7.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe L: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.coral-station",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25000_Red 1 Corner/GE-25001*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25002*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25003*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25007*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25008*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25009*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25019*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25022*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25000_Red 1 Corner/GE-25010*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25015*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25020*",
+       "FE-2025/GE-25000_Red 1 Corner/GE-25021*"
+      ]
+     }
+    ]
+   },
+   "note": "GE-25000 (Red 1 Corner): its frame, legs and FIELD-facing panels as one piece, and the CHUTE (GE-25010, GE-25015, GE-25020, GE-25021) as another"
+  },
+  {
+   "of": "thing.coral-station",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25000_Red 3 Corner/GE-25001*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25002*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25003*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25007*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25008*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25009*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25019*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25022*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25000_Red 3 Corner/GE-25010*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25015*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25020*",
+       "FE-2025/GE-25000_Red 3 Corner/GE-25021*"
+      ]
+     }
+    ]
+   },
+   "note": "GE-25000 (Red 3 Corner): its frame, legs and FIELD-facing panels as one piece, and the CHUTE (GE-25010, GE-25015, GE-25020, GE-25021) as another"
+  },
+  {
+   "of": "thing.processor",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-02_Red/GE-25100_Red/GE-25101/*",
+     "FE-2025/FE-2025-02_Red/GE-25100_Red/GE-25116*",
+     "FE-2025/FE-2025-02_Red/GE-25100_Red/GE-25119*",
+     "FE-2025/FE-2025-02_Red/GE-25100_Red/GE-25120*",
+     "FE-2025/FE-2025-02_Red/GE-25100_Red/fence*"
+    ]
+   },
+   "note": "the red PROCESSOR (GE-25100_Red) in the guardrail near the red REEF ZONE: its box, opening panel, wire grid and frame"
+  },
+  {
+   "of": "thing.alliance-wall",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00001/*",
+     "FE-2025/FE-2025-03/FE-00002/*",
+     "FE-2025/FE-2025-03/FE-00002_Left/*",
+     "FE-2025/FE-00070*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ]
+    }
+   },
+   "note": "the wall's own frame (FE-2025-03) behind its DRIVER STATIONS: station supports (FE-00001), corner supports (FE-00002) and the anchors behind it (FE-00070)"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00007/*",
+     "FE-2025/FE-2025-03/FE-00090/*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      0.908,
+      2.737
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) and the shelf's arm rests (FE-00090); its base and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-01*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-02*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-03*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-04*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-05*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-07*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      0.908,
+      2.737
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate and its tubes, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-06*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-08*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      0.908,
+      2.737
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00007/*",
+     "FE-2025/FE-2025-03/FE-00090/*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -0.914,
+      0.914
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) and the shelf's arm rests (FE-00090); its base and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-01*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-02*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-03*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-04*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-05*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-07*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -0.914,
+      0.914
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate and its tubes, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-06*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-08*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -0.914,
+      0.914
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00007/*",
+     "FE-2025/FE-2025-03/FE-00090/*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -2.737,
+      -0.908
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) and the shelf's arm rests (FE-00090); its base and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-01*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-02*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-03*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-04*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-05*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-07*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -2.737,
+      -0.908
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate and its tubes, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-06*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-08*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -2.737,
+      -0.908
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.human-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/tape_startingLine*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ]
+    }
+   },
+   "note": "the white HUMAN STARTING LINE behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.coral-mark",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/Game Piece Tape*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      1.529,
+      2.129
+     ]
+    }
+   },
+   "note": "the 4 in. tape cross; copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.coral-mark",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/Game Piece Tape*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -0.3,
+      0.3
+     ]
+    }
+   },
+   "note": "the 4 in. tape cross; copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.coral-mark",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/Game Piece Tape*"
+    ],
+    "within": {
+     "x": [
+      -12,
+      0
+     ],
+     "y": [
+      -2.129,
+      -1.529
+     ]
+    }
+   },
+   "note": "the 4 in. tape cross; copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.net",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25200/GE-25213*",
+     "FE-2025/GE-25200/GE-25215*",
+     "FE-2025/GE-25200/GE-25216*",
+     "FE-2025/GE-25200/GE-25228*"
+    ],
+    "within": {
+     "y": [
+      -4.5,
+      -0.3
+     ]
+    }
+   },
+   "note": "the blue NET: its ribs (GE-25213), net tubes (GE-25215, GE-25216) and net (GE-25228), over the far half of the BARGE"
+  },
+  {
+   "of": "thing.cage",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25231_GE-25231-Blue/GE-25202*"
+      ],
+      "within": {
+       "y": [
+        -1.6,
+        -0.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE weldment (GE-25201 red, GE-25202 blue). The season names no CAGE settings (teams choose, 6.3.5); this is the one the official CAD draws: deep (hung by its chain; bottom 3 in up). Copies numbered from mid field outward, as 5.4 lists the distances"
+  },
+  {
+   "of": "thing.anchor",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25230/*"
+      ],
+      "within": {
+       "y": [
+        -1.6,
+        -0.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the eye nut assembly (GE-25230) under the truss the CAGE hangs from; as drawn"
+  },
+  {
+   "of": "thing.cage-chain",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25229*"
+      ],
+      "within": {
+       "y": [
+        -1.6,
+        -0.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE chain (GE-25229), hanging as drawn. The CAD draws the middle CAGE (copy 2) shallow, with no chain, so copy 2 has no item"
+  },
+  {
+   "of": "thing.cage",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25231_GE-25231-Blue/GE-25202*"
+      ],
+      "within": {
+       "y": [
+        -2.7,
+        -1.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE weldment (GE-25201 red, GE-25202 blue). The season names no CAGE settings (teams choose, 6.3.5); this is the one the official CAD draws: shallow (bottom 30 in up). Copies numbered from mid field outward, as 5.4 lists the distances"
+  },
+  {
+   "of": "thing.anchor",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25230/*"
+      ],
+      "within": {
+       "y": [
+        -2.7,
+        -1.6
+       ]
+      }
+     }
+    }
+   },
+   "note": "the eye nut assembly (GE-25230) under the truss the CAGE hangs from; as drawn"
+  },
+  {
+   "of": "thing.cage",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25231_GE-25231-Blue/GE-25202*"
+      ],
+      "within": {
+       "y": [
+        -3.8,
+        -2.7
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE weldment (GE-25201 red, GE-25202 blue). The season names no CAGE settings (teams choose, 6.3.5); this is the one the official CAD draws: deep (hung by its chain; bottom 3 in up). Copies numbered from mid field outward, as 5.4 lists the distances"
+  },
+  {
+   "of": "thing.anchor",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25230/*"
+      ],
+      "within": {
+       "y": [
+        -3.8,
+        -2.7
+       ]
+      }
+     }
+    }
+   },
+   "note": "the eye nut assembly (GE-25230) under the truss the CAGE hangs from; as drawn"
+  },
+  {
+   "of": "thing.cage-chain",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "configurations": {
+     "as drawn": {
+      "parts": [
+       "FE-2025/GE-25200/GE-25229*"
+      ],
+      "within": {
+       "y": [
+        -3.8,
+        -2.7
+       ]
+      }
+     }
+    }
+   },
+   "note": "the CAGE chain (GE-25229), hanging as drawn. The CAD draws the middle CAGE (copy 2) shallow, with no chain, so copy 2 has no item"
+  },
+  {
+   "of": "thing.trough",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25302*"
+    ]
+   },
+   "note": "the trough (L1) round the REEF's base (GE-25302)"
+  },
+  {
+   "of": "thing.reef-base",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25300_Blue/GE-25310/*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25300_Blue/GE-25303*",
+       "FE-2025/GE-25300_Blue/GE-25304*",
+       "FE-2025/GE-25300_Blue/GE-25305*",
+       "FE-2025/GE-25300_Blue/GE-25306*",
+       "FE-2025/GE-25300_Blue/GE-25308*"
+      ]
+     }
+    ]
+   },
+   "note": "the REEF's base frame and panels (GE-25310) as one piece, and the centre column with its ALGAE holder plates (GE-25303 to GE-25306, and GE-25307 red or GE-25308 blue) as another"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.34.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.34.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe A (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.34.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.34.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe A: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.34.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.34.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe A: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.8.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.8.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe B (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.8.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.8.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe B: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.8.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.8.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe B: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.35.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.35.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe C (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.35.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.35.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe C: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.35.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.35.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe C: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.9.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.9.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe D (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.9.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.9.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe D: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.9.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.9.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe D: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.36.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.36.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe E (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.36.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.36.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe E: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.36.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.36.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe E: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.10.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.10.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe F (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.10.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.10.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe F: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.10.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.10.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe F: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.37.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.37.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe G (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.37.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.37.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe G: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.37.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.37.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe G: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.4.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.4.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe H (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.4.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.4.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe H: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.4.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.4.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe H: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.5.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.5.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe I (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.5.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.5.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe I: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.5.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.5.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe I: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.6.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.6.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe J (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.6.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.6.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe J: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 10,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.6.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.6.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe J: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.33.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.33.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe K (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.33.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.33.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe K: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 11,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.33.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.33.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe K: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.reef-pipe",
+   "alliance": "blue",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-02 [1.55.7.1]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.7.6]"
+    ],
+    "cutAt": [
+     1.25,
+     1.45,
+     1.65
+    ]
+   },
+   "note": "pipe L (Figure 5-8): the bent pipe (GE-25301-02) and its top cap, cut into level bands so the pipe's bend toward the outside does not fill the space of the L2 and L3 BRANCHES; its top band, from 1.65 m, is the L4 BRANCH"
+  },
+  {
+   "of": "thing.branch-l2",
+   "alliance": "blue",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.7.3]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.7.5]"
+    ]
+   },
+   "note": "the L2 BRANCH on pipe L: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.branch-l3",
+   "alliance": "blue",
+   "copy": 12,
+   "shape": {
+    "parts": [
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-01 [1.55.7.2]",
+     "FE-2025/GE-25300_Blue/GE-25301/GE-25301-03 [1.55.7.4]"
+    ]
+   },
+   "note": "the L3 BRANCH on pipe L: its angled tube (GE-25301-01) and cap"
+  },
+  {
+   "of": "thing.coral-station",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25001*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25002*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25003*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25007*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25008*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25009*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25019*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25022*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25010*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25015*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25020*",
+       "FE-2025/GE-25000_Blue 3 Corner/GE-25021*"
+      ]
+     }
+    ]
+   },
+   "note": "GE-25000 (Blue 3 Corner): its frame, legs and FIELD-facing panels as one piece, and the CHUTE (GE-25010, GE-25015, GE-25020, GE-25021) as another"
+  },
+  {
+   "of": "thing.coral-station",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25001*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25002*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25003*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25007*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25008*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25009*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25019*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25022*"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25010*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25015*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25020*",
+       "FE-2025/GE-25000_Blue 1 Corner/GE-25021*"
+      ]
+     }
+    ]
+   },
+   "note": "GE-25000 (Blue 1 Corner): its frame, legs and FIELD-facing panels as one piece, and the CHUTE (GE-25010, GE-25015, GE-25020, GE-25021) as another"
+  },
+  {
+   "of": "thing.processor",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-02_Blue/GE-25100_Blue/GE-25101/*",
+     "FE-2025/FE-2025-02_Blue/GE-25100_Blue/GE-25116*",
+     "FE-2025/FE-2025-02_Blue/GE-25100_Blue/GE-25119*",
+     "FE-2025/FE-2025-02_Blue/GE-25100_Blue/GE-25120*",
+     "FE-2025/FE-2025-02_Blue/GE-25100_Blue/fence*"
+    ]
+   },
+   "note": "the blue PROCESSOR (GE-25100_Blue) in the guardrail near the blue REEF ZONE: its box, opening panel, wire grid and frame"
+  },
+  {
+   "of": "thing.alliance-wall",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00001/*",
+     "FE-2025/FE-2025-03/FE-00002/*",
+     "FE-2025/FE-2025-03/FE-00002_Left/*",
+     "FE-2025/MirrorFE-00070*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ]
+    }
+   },
+   "note": "the wall's own frame (FE-2025-03) behind its DRIVER STATIONS: station supports (FE-00001), corner supports (FE-00002) and the anchors behind it (FE-00070)"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00007/*",
+     "FE-2025/FE-2025-03/FE-00090/*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -2.737,
+      -0.908
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) and the shelf's arm rests (FE-00090); its base and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-01*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-02*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-03*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-04*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-05*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-07*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -2.737,
+      -0.908
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate and its tubes, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-06*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-08*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -2.737,
+      -0.908
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00007/*",
+     "FE-2025/FE-2025-03/FE-00090/*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -0.914,
+      0.914
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) and the shelf's arm rests (FE-00090); its base and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-01*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-02*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-03*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-04*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-05*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-07*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -0.914,
+      0.914
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate and its tubes, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-06*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-08*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -0.914,
+      0.914
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00007/*",
+     "FE-2025/FE-2025-03/FE-00090/*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      0.908,
+      2.737
+     ]
+    }
+   },
+   "note": "the top rail (FE-00007) and the shelf's arm rests (FE-00090); its base and shelf are items of their own"
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-01*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-02*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-03*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-04*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-05*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-07*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-10*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      0.908,
+      2.737
+     ]
+    }
+   },
+   "note": "the End Panel (FE-00004): diamond plate and its tubes, less the shelf"
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-06*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-08*",
+     "FE-2025/FE-2025-03/FE-00004/FE-00004-09*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      0.908,
+      2.737
+     ]
+    }
+   },
+   "note": "the shelf plate (FE-00004-06) and its supports, behind the wall"
+  },
+  {
+   "of": "thing.human-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/tape_startingLine*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ]
+    }
+   },
+   "note": "the white HUMAN STARTING LINE behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.coral-mark",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2025/Game Piece Tape*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      1.529,
+      2.129
+     ]
+    }
+   },
+   "note": "the 4 in. tape cross; copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.coral-mark",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2025/Game Piece Tape*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -0.3,
+      0.3
+     ]
+    }
+   },
+   "note": "the 4 in. tape cross; copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.coral-mark",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2025/Game Piece Tape*"
+    ],
+    "within": {
+     "x": [
+      0,
+      12
+     ],
+     "y": [
+      -2.129,
+      -1.529
+     ]
+    }
+   },
+   "note": "the 4 in. tape cross; copies numbered from the scoring-table side (+y)"
+  },
+  {
+   "of": "thing.apriltag-coral-station",
+   "alliance": "none",
+   "copy": 1,
+   "pose": {
+    "parts": [
+     "*/GE-25000_Red 1 Corner/FE-00083_FE-00083-ID1/FE-00083-Vinyl_FE-00083-ID1-Vinyl [1.35.45.3]"
+    ],
+    "facing": [
+     0.92,
+     -0.392,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-coral-station",
+   "alliance": "none",
+   "copy": 2,
+   "pose": {
+    "parts": [
+     "*/GE-25000_Red 3 Corner/FE-00083_FE-00083-ID2/FE-00083-Vinyl_FE-00083-ID2-Vinyl [1.34.45.3]"
+    ],
+    "facing": [
+     0.92,
+     0.392,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-processor",
+   "alliance": "none",
+   "copy": 3,
+   "pose": {
+    "parts": [
+     "*/FE-2025-02_Red/GE-25100_Red/FE-00083_FE-00083-ID16/FE-00083-Vinyl_FE-00083-ID16-Vinyl [1.3.25.5.3]"
+    ],
+    "facing": [
+     0.568,
+     0.823,
+     0
+    ]
+   },
+   "note": "the official CAD names this tag ID16 (FE-00083-ID16); its place is ID 3's in the drawings' table (FE-2025 sheet 4), the PROCESSOR on the far side"
+  },
+  {
+   "of": "thing.apriltag-barge",
+   "alliance": "none",
+   "copy": 4,
+   "pose": {
+    "parts": [
+     "*/GE-25200/GE-25220_GE-25220-ID4/FE-00083_FE-00083-ID4/FE-00083-Vinyl_FE-00083-ID4-Vinyl [1.58.54.2.2]"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-barge",
+   "alliance": "none",
+   "copy": 5,
+   "pose": {
+    "parts": [
+     "*/GE-25200/GE-25220_GE-25220-ID5/FE-00083_FE-00083-ID5/FE-00083-Vinyl_FE-00083-ID5-Vinyl [1.58.52.2.2]"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 6,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Red/FE-00083_FE-00083-ID6/FE-00083-Vinyl_FE-00083-ID6-Vinyl [1.36.29.2]"
+    ],
+    "facing": [
+     -0.5,
+     0.866,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 7,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Red/FE-00083_FE-00083-ID7/FE-00083-Vinyl_FE-00083-ID7-Vinyl [1.36.30.2]"
+    ],
+    "facing": [
+     -1.0,
+     0.0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 8,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Red/FE-00083_FE-00083-ID8/FE-00083-Vinyl_FE-00083-ID8-Vinyl [1.36.31.2]"
+    ],
+    "facing": [
+     -0.5,
+     -0.866,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 9,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Red/FE-00083_FE-00083-ID9/FE-00083-Vinyl_FE-00083-ID9-Vinyl [1.36.32.2]"
+    ],
+    "facing": [
+     0.5,
+     -0.866,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 10,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Red/FE-00083_FE-00083-ID10/FE-00083-Vinyl_FE-00083-ID10-Vinyl [1.36.33.2]"
+    ],
+    "facing": [
+     1.0,
+     0.0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 11,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Red/FE-00083_FE-00083-ID11/FE-00083-Vinyl_FE-00083-ID11-Vinyl [1.36.28.2]"
+    ],
+    "facing": [
+     0.5,
+     0.866,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-coral-station",
+   "alliance": "none",
+   "copy": 12,
+   "pose": {
+    "parts": [
+     "*/GE-25000_Blue 3 Corner/FE-00083_FE-00083-ID12/FE-00083-Vinyl_FE-00083-ID12-Vinyl [1.53.45.3]"
+    ],
+    "facing": [
+     -0.92,
+     -0.392,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-coral-station",
+   "alliance": "none",
+   "copy": 13,
+   "pose": {
+    "parts": [
+     "*/GE-25000_Blue 1 Corner/FE-00083_FE-00083-ID13/FE-00083-Vinyl_FE-00083-ID13-Vinyl [1.54.45.3]"
+    ],
+    "facing": [
+     -0.92,
+     0.392,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-barge",
+   "alliance": "none",
+   "copy": 14,
+   "pose": {
+    "parts": [
+     "*/GE-25200/GE-25220_GE-25220-ID14/FE-00083_FE-00083-ID14/FE-00083-Vinyl_FE-00083-ID14-Vinyl [1.58.55.2.2]"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-barge",
+   "alliance": "none",
+   "copy": 15,
+   "pose": {
+    "parts": [
+     "*/GE-25200/GE-25220_GE-25220-ID15/FE-00083_FE-00083-ID15/FE-00083-Vinyl_FE-00083-ID15-Vinyl [1.58.53.2.2]"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-processor",
+   "alliance": "none",
+   "copy": 16,
+   "pose": {
+    "parts": [
+     "*/FE-2025-02_Blue/GE-25100_Blue/FE-00083_FE-00083-ID16/FE-00083-Vinyl_FE-00083-ID16-Vinyl [1.4.25.5.3]"
+    ],
+    "facing": [
+     -0.568,
+     -0.823,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 17,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Blue/FE-00083_FE-00083-ID17/FE-00083-Vinyl_FE-00083-ID17-Vinyl [1.55.30.2]"
+    ],
+    "facing": [
+     0.5,
+     0.866,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 18,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Blue/FE-00083_FE-00083-ID18/FE-00083-Vinyl_FE-00083-ID18-Vinyl [1.55.29.2]"
+    ],
+    "facing": [
+     1.0,
+     0.0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 19,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Blue/FE-00083_FE-00083-ID19/FE-00083-Vinyl_FE-00083-ID19-Vinyl [1.55.28.2]"
+    ],
+    "facing": [
+     0.5,
+     -0.866,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 20,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Blue/FE-00083_FE-00083-ID20/FE-00083-Vinyl_FE-00083-ID20-Vinyl [1.55.27.2]"
+    ],
+    "facing": [
+     -0.5,
+     -0.866,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 21,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Blue/FE-00083_FE-00083-ID21/FE-00083-Vinyl_FE-00083-ID21-Vinyl [1.55.32.2]"
+    ],
+    "facing": [
+     -1.0,
+     0.0,
+     0
+    ]
+   }
+  },
+  {
+   "of": "thing.apriltag-reef",
+   "alliance": "none",
+   "copy": 22,
+   "pose": {
+    "parts": [
+     "*/GE-25300_Blue/FE-00083_FE-00083-ID22/FE-00083-Vinyl_FE-00083-ID22-Vinyl [1.55.31.2]"
+    ],
+    "facing": [
+     -0.5,
+     0.866,
+     0
+    ]
+   }
+  }
+ ]
+}

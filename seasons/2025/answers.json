@@ -13,6 +13,19 @@
   "game_name": "REEFSCAPE",
   "documents": [
    {
+    "kind": "DRAWING",
+    "edition": "FE-2025 rev C",
+    "issued": "2025-02-13",
+    "location": "https://firstfrc.blob.core.windows.net/frc2025/FieldAssets/2025FieldDrawings.pdf",
+    "sha256": "85659c846ec94909d399ed0b29c9ea0a2fbb57dd8e21f77eaf613fcdd5401015",
+    "manual": [
+     {
+      "source": "src.fe-2025-sheet-4",
+      "printed": "DWG. NO. FE-2025, REV C, 2/13/2025"
+     }
+    ]
+   },
+   {
     "kind": "MANUAL",
     "edition": "V0 to V13, per section in the running headers: section 1 V1, 2-4 V0, 5 V4, 6 V13, 7 V11, 8 V11, 9 V2, 10 V6, 11 V3, 12 V3, 13 V0, 14 V5, 15 V2",
     "issued": {
@@ -10679,6 +10692,10 @@
     },
     "part_of": [
      {
+      "term": "DRIVER STATION",
+      "roles": []
+     },
+     {
       "term": "ALLIANCE AREA"
      }
     ],
@@ -10691,6 +10708,10 @@
      {
       "page": 73,
       "lines": "2261"
+     },
+     {
+      "page": 29,
+      "lines": "837"
      }
     ]
    },

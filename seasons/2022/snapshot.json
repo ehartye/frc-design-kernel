@@ -19,6 +19,133 @@
    "sha256": "44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad"
   },
   {
+   "type": "Document",
+   "id": "doc.field-layout",
+   "label": "2022 Field Layout and Marking (FE-2022)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-2022 (revision blank)",
+   "issued": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022LayoutMarkingDiagram.pdf",
+   "sha256": "8e31509b5e399ce0bf2f054fa69768aee3a1c524d406bd9a3341e7fa3b8a2d8e"
+  },
+  {
+   "type": "Document",
+   "id": "doc.game-field-drawings",
+   "label": "2022 Field Drawings (RAPID REACT Specific)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "2022 Field Drawings — RAPID REACT Specific (drawing revisions by sheet)",
+   "issued": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022FieldDrawings-RAPIDREACTSpecific.pdf",
+   "sha256": "6a9a82ce1058422bf714bf7fd8df52789a1eaf4ec86692950f8a746d86838afc"
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2022-sheet-2",
+   "label": "FE-2022 sheet 2: cable protector route",
+   "key": "FE-2022 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 2,
+   "quote": "Cable protector exit segment with hook",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2022-sheet-3",
+   "label": "FE-2022 sheet 3: zones and markings",
+   "key": "FE-2022 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 3,
+   "quote": "128.75; 116.00; 71.03; 66°±3.00°; 92.50; 81.00; 69.00; 24.00; 153; 84.75; 75.07; 62.10; 28.00",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2022-sheet-4",
+   "label": "FE-2022 sheet 4: CARGO staging",
+   "key": "FE-2022 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 4,
+   "quote": "1.50; 10.43; 153.00; 110.38; 116.17; 22.47; 34.46; 40.44; 7.58; 15.56; 11.21; 118.66",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2022-sheet-5",
+   "label": "FE-2022 sheet 5: field footprint and HANGAR reference",
+   "key": "FE-2022 sheet 5",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 5,
+   "quote": "162.00; 324.00; 256.42; 133.75°; 197.01; 47.99; 244.77; 202.95; 305.66",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-22353",
+   "label": "GE-22353 sheet 1 of 1: Lower Hub Top Ring",
+   "key": "GE-22353 sheet 1",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.game-field-drawings"
+   },
+   "page": 132,
+   "quote": "59.75",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
    "type": "Source",
    "id": "src.g101",
    "label": "rule G101",
@@ -5415,6 +5542,9 @@
     },
     {
      "ref": "src.glossary-field"
+    },
+    {
+     "ref": "src.fe-2022-sheet-5"
     }
    ],
    "term": "FIELD",
@@ -5564,6 +5694,12 @@
    "sources": [
     {
      "ref": "src.5.1"
+    },
+    {
+     "ref": "src.fe-2022-sheet-2"
+    },
+    {
+     "ref": "src.fe-2022-sheet-3"
     }
    ],
    "term": {
@@ -5915,6 +6051,12 @@
     },
     {
      "ref": "src.glossary-cargo-ring"
+    },
+    {
+     "ref": "src.fe-2022-sheet-4"
+    },
+    {
+     "ref": "src.fe-2022-sheet-5"
     }
    ],
    "term": "CARGO RING",
@@ -6028,6 +6170,9 @@
     },
     {
      "ref": "src.glossary-starting-line"
+    },
+    {
+     "ref": "src.fe-2022-sheet-3"
     }
    ],
    "term": "STARTING LINE",
@@ -6455,6 +6600,9 @@
    "sources": [
     {
      "ref": "src.5.3.1"
+    },
+    {
+     "ref": "src.ge-22353"
     }
    ],
    "term": {
@@ -7573,6 +7721,9 @@
     },
     {
      "ref": "src.glossary-launch-pad"
+    },
+    {
+     "ref": "src.fe-2022-sheet-5"
     }
    ],
    "term": "LAUNCH PAD",
@@ -21807,7 +21958,7 @@
    ],
    "term": {
     "word": "Blank",
-    "name": "NOT_ENTERED"
+    "name": "NOT_STATED"
    },
    "kind": {
     "word": "ThingKind",
@@ -24403,6 +24554,12 @@
     },
     {
      "ref": "src.glossary-hangar-zone"
+    },
+    {
+     "ref": "src.fe-2022-sheet-3"
+    },
+    {
+     "ref": "src.fe-2022-sheet-5"
     }
    ],
    "term": "HANGAR ZONE",
@@ -24443,6 +24600,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2022-sheet-3"
     }
    ],
    "term": {
@@ -24486,6 +24646,9 @@
    "sources": [
     {
      "ref": "src.5.2"
+    },
+    {
+     "ref": "src.fe-2022-sheet-3"
     }
    ],
    "term": {
@@ -24532,6 +24695,9 @@
     },
     {
      "ref": "src.glossary-terminal-area"
+    },
+    {
+     "ref": "src.fe-2022-sheet-3"
     }
    ],
    "term": "TERMINAL AREA",

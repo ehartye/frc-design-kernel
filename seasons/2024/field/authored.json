@@ -1,0 +1,1887 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2024,
+  "manuals": [
+   "1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94"
+  ]
+ },
+ "boundary": [
+  [
+   -8.2705,
+   -4.1056
+  ],
+  [
+   8.2705,
+   -4.1056
+  ],
+  [
+   8.2705,
+   3.02192
+  ],
+  [
+   6.39198,
+   4.1056
+  ],
+  [
+   -6.39198,
+   4.1056
+  ],
+  [
+   -8.2705,
+   3.02192
+  ]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.1",
+     "src.g303",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       -4.1056
+      ],
+      [
+       8.2705,
+       -4.1056
+      ],
+      [
+       8.2705,
+       3.02192
+      ],
+      [
+       6.39198,
+       4.1056
+      ],
+      [
+       -6.39198,
+       4.1056
+      ],
+      [
+       -8.2705,
+       3.02192
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the FIELD: the carpeted area inside the ALLIANCE WALLS, SOURCES and guardrails (5.1), the boundary above; no top (UNBOUNDED)"
+  },
+  {
+   "of": "zone.outside-field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g407",
+     "src.g411",
+     "src.5.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2705,
+       -50.0
+      ],
+      [
+       50.0,
+       -50.0
+      ],
+      [
+       50.0,
+       50.0
+      ],
+      [
+       8.2705,
+       50.0
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    },
+    {
+     "plan": [
+      [
+       -50.0,
+       -50.0
+      ],
+      [
+       -8.2705,
+       -50.0
+      ],
+      [
+       -8.2705,
+       50.0
+      ],
+      [
+       -50.0,
+       50.0
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    },
+    {
+     "plan": [
+      [
+       -8.2705,
+       4.1056
+      ],
+      [
+       8.2705,
+       4.1056
+      ],
+      [
+       8.2705,
+       50.0
+      ],
+      [
+       -8.2705,
+       50.0
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    },
+    {
+     "plan": [
+      [
+       -8.2705,
+       -50.0
+      ],
+      [
+       8.2705,
+       -50.0
+      ],
+      [
+       8.2705,
+       -4.1056
+      ],
+      [
+       -8.2705,
+       -4.1056
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    },
+    {
+     "plan": [
+      [
+       -8.2705,
+       3.02192
+      ],
+      [
+       -6.39198,
+       4.1056
+      ],
+      [
+       -8.2705,
+       4.1056
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    },
+    {
+     "plan": [
+      [
+       8.2705,
+       3.02192
+      ],
+      [
+       8.2705,
+       4.1056
+      ],
+      [
+       6.39198,
+       4.1056
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the space outside the FIELD: beyond the boundary on all four sides and behind each SOURCE wall, six convex pieces; 50 m outward stands for no limit (a plan needs numbers); no top (null)"
+  },
+  {
+   "of": "zone.alliance-area",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -11.2776,
+       -5.1788
+      ],
+      [
+       -8.2705,
+       -5.1788
+      ],
+      [
+       -8.2705,
+       3.0289
+      ],
+      [
+       -11.2776,
+       3.0289
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    },
+    {
+     "plan": [
+      [
+       -8.2705,
+       -5.1788
+      ],
+      [
+       -5.7848,
+       -5.1788
+      ],
+      [
+       -5.7848,
+       -4.1882
+      ],
+      [
+       -8.2705,
+       -4.1882
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the ALLIANCE AREA, tape included (5.2): behind the ALLIANCE WALL from its FIELD face to the carpet's end, and from the SOURCE AREA's tape (60.75 in from the carpet's edge, sheet 3) to the outer edge of its own tape beyond the AMP-side carpet edge; and, as a second piece, the strip outside the AMP-side guardrail, from the guardrail's outer face (39.00 in to the tape's outer edge, sheet 3) and from the wall to the strip's end tape (216.25 in from the carpet's end). Tape edges from the CAD's tape solids"
+  },
+  {
+   "of": "zone.amp-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       -4.1056
+      ],
+      [
+       -4.9685,
+       -4.1056
+      ],
+      [
+       -4.9685,
+       -3.6548
+      ],
+      [
+       -8.2705,
+       -3.6548
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the AMP ZONE, tape included (5.2): from the ALLIANCE WALL 130.00 in along the AMP-side guardrail's plastic and 17.75 in out from it (sheet 3, rev A), to the tape's outer edges"
+  },
+  {
+   "of": "zone.robot-starting-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       -3.6548
+      ],
+      [
+       -6.3373,
+       -3.6548
+      ],
+      [
+       -6.3373,
+       3.59044
+      ],
+      [
+       -8.2705,
+       2.47521
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the ROBOT STARTING ZONE (5.2): from the ALLIANCE WALL to the black tape's far edge (76.1 in, sheet 3; the zone includes the black tape), and from the AMP ZONE tape's outer edge to the opponent's SOURCE ZONE tape's outer edge (the zone excludes both)"
+  },
+  {
+   "of": "zone.wing",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       -4.1056
+      ],
+      [
+       -2.398,
+       -4.1056
+      ],
+      [
+       -2.398,
+       4.1056
+      ],
+      [
+       -6.39198,
+       4.1056
+      ],
+      [
+       -8.2705,
+       3.02192
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the WING, tape included (5.2): from the ALLIANCE WALL to the far edge of the ALLIANCE-colored line (231.20 in, sheet 3), between the guardrails, cut off by the opponent's SOURCE wall in the corner"
+  },
+  {
+   "of": "zone.stage-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -5.09527,
+       -0.18173
+      ],
+      [
+       -2.71278,
+       -1.55726
+      ],
+      [
+       -2.39802,
+       -1.37553
+      ],
+      [
+       -2.39802,
+       1.37553
+      ],
+      [
+       -2.71278,
+       1.55726
+      ],
+      [
+       -5.09527,
+       0.18173
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the STAGE ZONE, tape included (5.2): the outer edge of the six-sided tape round the STAGE (the CAD's tape solid; sheet 3: 106.19 in along the FIELD, 122.62 in across corner to corner); its CENTER LINE side is the far edge of the WING line"
+  },
+  {
+   "of": "zone.front-of-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.3.1",
+     "src.g401",
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.9293,
+       -5.1816
+      ],
+      [
+       -8.3197,
+       -5.1816
+      ],
+      [
+       -8.3197,
+       4.572
+      ],
+      [
+       -8.9293,
+       4.572
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "between the back of the ALLIANCE WALL's bottom square tube and the STARTING LINE's near edge (24.00 in, sheet 3), the whole length of the line across the ALLIANCE AREA and SOURCE AREA. The season states no tape edge: the near edge is used, so standing on the line is behind it"
+  },
+  {
+   "of": "zone.alliance-half",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g405",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       -4.1056
+      ],
+      [
+       -0.0254,
+       -4.1056
+      ],
+      [
+       -0.0254,
+       4.1056
+      ],
+      [
+       -6.39198,
+       4.1056
+      ],
+      [
+       -8.2705,
+       3.02192
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the FIELD on the side of the CENTER LINE with this ALLIANCE's ROBOT STARTING ZONE, to the line's near edge. The season states no tape edge: the near edge is used, so a ROBOT on the line has crossed it"
+  },
+  {
+   "of": "zone.front-of-coach-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g425",
+     "src.g430",
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2105,
+       -5.1788
+      ],
+      [
+       -5.7848,
+       -5.1788
+      ],
+      [
+       -5.7848,
+       -4.1882
+      ],
+      [
+       -8.2105,
+       -4.1882
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the part of the ALLIANCE AREA in front of the COACH LINE: the strip outside the AMP-side guardrail from the line's far edge (the line lies along the plane of the wall's FIELD face, sheet 3) to the strip's end. The season states no tape edge: the far edge is used, so standing on the line is behind it"
+  },
+  {
+   "of": "zone.source-area",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       11.2776,
+       4.572
+      ],
+      [
+       6.4262,
+       4.572
+      ],
+      [
+       6.4262,
+       4.08586
+      ],
+      [
+       8.2584,
+       3.0289
+      ],
+      [
+       11.2776,
+       3.0289
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the SOURCE AREA, tape included (5.2): behind the SOURCE wall, from the carpet's edge to the tape 60.75 in in (sheet 3), and from the carpet's end to the outer edge of the end tape; the SOURCE wall's FIELD face from the CAD (its item's outline)"
+  },
+  {
+   "of": "zone.source-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2705,
+       3.02192
+      ],
+      [
+       6.39198,
+       4.1056
+      ],
+      [
+       6.3881,
+       4.1056
+      ],
+      [
+       6.3881,
+       3.56114
+      ],
+      [
+       8.2705,
+       2.47521
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the SOURCE ZONE, tape included (5.2): from the SOURCE wall's FIELD face out to the tape's outer edge (18.6 in square to the wall in the CAD; 1 ft. 6 3/4 in. in 5.2), from the opponent's ALLIANCE WALL to the outer edge of the short tape square to the guardrail"
+  },
+  {
+   "of": "zone.bumper-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.glossary-bumper-zone",
+     "src.r402"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       -4.1056
+      ],
+      [
+       8.2705,
+       -4.1056
+      ],
+      [
+       8.2705,
+       3.02192
+      ],
+      [
+       6.39198,
+       4.1056
+      ],
+      [
+       -6.39198,
+       4.1056
+      ],
+      [
+       -8.2705,
+       3.02192
+      ]
+     ],
+     "band": [
+      0.0,
+      0.1905
+     ]
+    }
+   ],
+   "note": "the space from the floor to 7 1/2 in above it (glossary; R402), over the whole FIELD, measured from the floor under the ROBOT. Each ROBOT's; one item per ALLIANCE, alike"
+  },
+  {
+   "of": "zone.alliance-area",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       11.2776,
+       3.0289
+      ],
+      [
+       8.2705,
+       3.0289
+      ],
+      [
+       8.2705,
+       -5.1788
+      ],
+      [
+       11.2776,
+       -5.1788
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    },
+    {
+     "plan": [
+      [
+       8.2705,
+       -4.1882
+      ],
+      [
+       5.7848,
+       -4.1882
+      ],
+      [
+       5.7848,
+       -5.1788
+      ],
+      [
+       8.2705,
+       -5.1788
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the ALLIANCE AREA, tape included (5.2): behind the ALLIANCE WALL from its FIELD face to the carpet's end, and from the SOURCE AREA's tape (60.75 in from the carpet's edge, sheet 3) to the outer edge of its own tape beyond the AMP-side carpet edge; and, as a second piece, the strip outside the AMP-side guardrail, from the guardrail's outer face (39.00 in to the tape's outer edge, sheet 3) and from the wall to the strip's end tape (216.25 in from the carpet's end). Tape edges from the CAD's tape solids"
+  },
+  {
+   "of": "zone.amp-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2705,
+       -3.6548
+      ],
+      [
+       4.9685,
+       -3.6548
+      ],
+      [
+       4.9685,
+       -4.1056
+      ],
+      [
+       8.2705,
+       -4.1056
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the AMP ZONE, tape included (5.2): from the ALLIANCE WALL 130.00 in along the AMP-side guardrail's plastic and 17.75 in out from it (sheet 3, rev A), to the tape's outer edges"
+  },
+  {
+   "of": "zone.robot-starting-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2705,
+       2.47521
+      ],
+      [
+       6.3373,
+       3.59044
+      ],
+      [
+       6.3373,
+       -3.6548
+      ],
+      [
+       8.2705,
+       -3.6548
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the ROBOT STARTING ZONE (5.2): from the ALLIANCE WALL to the black tape's far edge (76.1 in, sheet 3; the zone includes the black tape), and from the AMP ZONE tape's outer edge to the opponent's SOURCE ZONE tape's outer edge (the zone excludes both)"
+  },
+  {
+   "of": "zone.wing",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2705,
+       3.02192
+      ],
+      [
+       6.39198,
+       4.1056
+      ],
+      [
+       2.398,
+       4.1056
+      ],
+      [
+       2.398,
+       -4.1056
+      ],
+      [
+       8.2705,
+       -4.1056
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the WING, tape included (5.2): from the ALLIANCE WALL to the far edge of the ALLIANCE-colored line (231.20 in, sheet 3), between the guardrails, cut off by the opponent's SOURCE wall in the corner"
+  },
+  {
+   "of": "zone.stage-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       5.09527,
+       0.18173
+      ],
+      [
+       2.71278,
+       1.55726
+      ],
+      [
+       2.39802,
+       1.37553
+      ],
+      [
+       2.39802,
+       -1.37553
+      ],
+      [
+       2.71278,
+       -1.55726
+      ],
+      [
+       5.09527,
+       -0.18173
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the STAGE ZONE, tape included (5.2): the outer edge of the six-sided tape round the STAGE (the CAD's tape solid; sheet 3: 106.19 in along the FIELD, 122.62 in across corner to corner); its CENTER LINE side is the far edge of the WING line"
+  },
+  {
+   "of": "zone.front-of-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.3.1",
+     "src.g401",
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.9293,
+       4.572
+      ],
+      [
+       8.3197,
+       4.572
+      ],
+      [
+       8.3197,
+       -5.1816
+      ],
+      [
+       8.9293,
+       -5.1816
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "between the back of the ALLIANCE WALL's bottom square tube and the STARTING LINE's near edge (24.00 in, sheet 3), the whole length of the line across the ALLIANCE AREA and SOURCE AREA. The season states no tape edge: the near edge is used, so standing on the line is behind it"
+  },
+  {
+   "of": "zone.alliance-half",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g405",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2705,
+       3.02192
+      ],
+      [
+       6.39198,
+       4.1056
+      ],
+      [
+       0.0254,
+       4.1056
+      ],
+      [
+       0.0254,
+       -4.1056
+      ],
+      [
+       8.2705,
+       -4.1056
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the FIELD on the side of the CENTER LINE with this ALLIANCE's ROBOT STARTING ZONE, to the line's near edge. The season states no tape edge: the near edge is used, so a ROBOT on the line has crossed it"
+  },
+  {
+   "of": "zone.front-of-coach-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g425",
+     "src.g430",
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2105,
+       -4.1882
+      ],
+      [
+       5.7848,
+       -4.1882
+      ],
+      [
+       5.7848,
+       -5.1788
+      ],
+      [
+       8.2105,
+       -5.1788
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the part of the ALLIANCE AREA in front of the COACH LINE: the strip outside the AMP-side guardrail from the line's far edge (the line lies along the plane of the wall's FIELD face, sheet 3) to the strip's end. The season states no tape edge: the far edge is used, so standing on the line is behind it"
+  },
+  {
+   "of": "zone.source-area",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -11.2776,
+       3.0289
+      ],
+      [
+       -8.2584,
+       3.0289
+      ],
+      [
+       -6.4262,
+       4.08586
+      ],
+      [
+       -6.4262,
+       4.572
+      ],
+      [
+       -11.2776,
+       4.572
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the SOURCE AREA, tape included (5.2): behind the SOURCE wall, from the carpet's edge to the tape 60.75 in in (sheet 3), and from the carpet's end to the outer edge of the end tape; the SOURCE wall's FIELD face from the CAD (its item's outline)"
+  },
+  {
+   "of": "zone.source-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.2",
+     "src.fe-2024-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       2.47521
+      ],
+      [
+       -6.3881,
+       3.56114
+      ],
+      [
+       -6.3881,
+       4.1056
+      ],
+      [
+       -6.39198,
+       4.1056
+      ],
+      [
+       -8.2705,
+       3.02192
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "the SOURCE ZONE, tape included (5.2): from the SOURCE wall's FIELD face out to the tape's outer edge (18.6 in square to the wall in the CAD; 1 ft. 6 3/4 in. in 5.2), from the opponent's ALLIANCE WALL to the outer edge of the short tape square to the guardrail"
+  },
+  {
+   "of": "zone.bumper-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.glossary-bumper-zone",
+     "src.r402"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2705,
+       -4.1056
+      ],
+      [
+       8.2705,
+       -4.1056
+      ],
+      [
+       8.2705,
+       3.02192
+      ],
+      [
+       6.39198,
+       4.1056
+      ],
+      [
+       -6.39198,
+       4.1056
+      ],
+      [
+       -8.2705,
+       3.02192
+      ]
+     ],
+     "band": [
+      0.0,
+      0.1905
+     ]
+    }
+   ],
+   "note": "the space from the floor to 7 1/2 in above it (glossary; R402), over the whole FIELD, measured from the floor under the ROBOT. Each ROBOT's; one item per ALLIANCE, alike"
+  },
+  {
+   "of": "zone.chute-inside",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g411",
+     "src.5.4"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.37058,
+       3.37704
+      ],
+      [
+       -8.19451,
+       3.07184
+      ],
+      [
+       -8.18555,
+       3.07141
+      ],
+      [
+       -6.54301,
+       4.01895
+      ],
+      [
+       -6.5389,
+       4.02692
+      ],
+      [
+       -6.71496,
+       4.33213
+      ]
+     ],
+     "band": [
+      0.92838,
+      null
+     ]
+    }
+   ],
+   "note": "inside the CHUTE behind the SOURCE wall: the plan of the CHUTE's item (GE-24008, GE-24013, GE-24018) from its lowest point up; the season gives it no top"
+  },
+  {
+   "of": "zone.chute-inside",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g411",
+     "src.5.4"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       6.5389,
+       4.02692
+      ],
+      [
+       6.54301,
+       4.01895
+      ],
+      [
+       8.18555,
+       3.07141
+      ],
+      [
+       8.19451,
+       3.07184
+      ],
+      [
+       8.37058,
+       3.37704
+      ],
+      [
+       6.71496,
+       4.33213
+      ]
+     ],
+     "band": [
+      0.92838,
+      null
+     ]
+    }
+   ],
+   "note": "inside the CHUTE behind the SOURCE wall: the plan of the CHUTE's item (GE-24008, GE-24013, GE-24018) from its lowest point up; the season gives it no top"
+  }
+ ],
+ "reasons": [
+  {
+   "of": "thing.gate",
+   "reason": "its parts are in its guardrail's item: the four gates (FE-00029, FE-00047) are closed and shielded during the MATCH (5.1), so a ROBOT meets the guardrail's piece"
+  },
+  {
+   "of": "thing.source",
+   "reason": "the union of its parts' items (5.4): the SOURCE wall and the CHUTE"
+  },
+  {
+   "of": "thing.subwoofer-vertical-panels",
+   "reason": "piece 0 of the SUBWOOFER's item in extracted.json's order (its vertical panels and their frame, GE-24335, -36, -38, -39, 0 to 8 3/8 in up)"
+  },
+  {
+   "of": "thing.core-underside",
+   "reason": "the bottom face of the STAGE core's body piece (piece 0 of thing.stage-core's item): the bottom of its band"
+  },
+  {
+   "of": "thing.chain-left",
+   "reason": "a piece of the STAGE's item: the chain on the scoring-table side (+y) for red and the AMP side (-y) for blue, between the PODIUM's leg and the other leg on that side (GE-24205). One row per position with no term, role or stated size of its own, so an item of its own would be answered alike with the other two"
+  },
+  {
+   "of": "thing.chain-right",
+   "reason": "a piece of the STAGE's item: the chain on the AMP side (-y) for red and the scoring-table side (+y) for blue, between the PODIUM's leg and the other leg on that side (GE-24205); answered alike with the other two as an item"
+  },
+  {
+   "of": "thing.chain-center",
+   "reason": "a piece of the STAGE's item: the chain between the two legs away from the ALLIANCE WALL, facing the CENTER LINE (GE-24205); answered alike with the other two as an item"
+  },
+  {
+   "of": "thing.core-face-left",
+   "reason": "part of the STAGE core's body piece (piece 0 of thing.stage-core's item): the core's wide wall and flap on the scoring-table side (+y) for red and the AMP side (-y) for blue (GE-24220 with AprilTag 11 or 15)"
+  },
+  {
+   "of": "thing.core-face-right",
+   "reason": "part of the STAGE core's body piece (piece 0 of thing.stage-core's item): the core's wide wall and flap on the AMP side (-y) for red and the scoring-table side (+y) for blue (GE-24220 with AprilTag 12 or 16)"
+  },
+  {
+   "of": "thing.core-face-center",
+   "reason": "part of the STAGE core's body piece (piece 0 of thing.stage-core's item): the core's wide wall and flap facing the CENTER LINE (GE-24220 with AprilTag 13 or 14)"
+  },
+  {
+   "of": "thing.microphone-left",
+   "reason": "a piece of the STAGE core's item: the post (GE-24231-02) above the STAGE Left TRAP, on the scoring-table side (+y) for red and the AMP side (-y) for blue; answered alike with the other two as an item"
+  },
+  {
+   "of": "thing.microphone-right",
+   "reason": "a piece of the STAGE core's item: the post (GE-24231-02) above the STAGE Right TRAP, on the AMP side (-y) for red and the scoring-table side (+y) for blue; answered alike with the other two as an item"
+  },
+  {
+   "of": "thing.microphone-center",
+   "reason": "a piece of the STAGE core's item: the post (GE-24231-02) above the Center STAGE TRAP, facing the CENTER LINE; answered alike with the other two as an item"
+  },
+  {
+   "of": "thing.shelf-loop-tape",
+   "reason": "not drawn in the official CAD; on the shelf behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.e-stop",
+   "reason": "not drawn in the official CAD; on the shelf behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.a-stop",
+   "reason": "not drawn in the official CAD; on the shelf behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.driver-station-outlet",
+   "reason": "not drawn in the official CAD; on the shelf behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.driver-station-outlet-breaker",
+   "reason": "not drawn in the official CAD; part of the outlet behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.driver-station-ethernet-cable",
+   "reason": "not drawn in the official CAD; behind the ALLIANCE WALL"
+  },
+  {
+   "of": "thing.arena-control-equipment",
+   "reason": "field control equipment off the FIELD; neither the manual nor the drawings place it"
+  },
+  {
+   "of": "zone.technician-area",
+   "reason": "an event-designated area near the FIELD (6.3.1): the event sets where it is, and neither the manual nor the drawings place it, so the project or event supplies its outline; req.6.3.1-technician-area reads it"
+  },
+  {
+   "of": "zone.queue-area",
+   "reason": "an event-designated area off the FIELD; neither the manual nor the drawings place it"
+  },
+  {
+   "of": "zone.team-media-area",
+   "reason": "an event-designated area off the FIELD; neither the manual nor the drawings place it"
+  },
+  {
+   "of": "zone.frame-perimeter-projection",
+   "reason": "carried by each ROBOT: it has no fixed place on the FIELD"
+  },
+  {
+   "of": "zone.amp-inside",
+   "reason": "the inside of the AMP, outside the FIELD: within the AMP's item (GE-24100), whose pieces outline it; no test reads it"
+  }
+ ],
+ "landmarks": [
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [
+    -6.80898,
+    3.85928,
+    1.35585
+   ],
+   "heading": -60,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "blue",
+   "copy": 2,
+   "at": [
+    -7.91464,
+    3.22148,
+    1.35585
+   ],
+   "heading": -60,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-shifted",
+   "alliance": "red",
+   "copy": 3,
+   "at": [
+    -8.30885,
+    -0.87757,
+    1.4511
+   ],
+   "heading": 0,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-centered",
+   "alliance": "red",
+   "copy": 4,
+   "at": [
+    -8.30885,
+    -1.44272,
+    1.4511
+   ],
+   "heading": 0,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-amp",
+   "alliance": "red",
+   "copy": 5,
+   "at": [
+    -6.43026,
+    -4.09905,
+    1.35585
+   ],
+   "heading": 90,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-amp",
+   "alliance": "blue",
+   "copy": 6,
+   "at": [
+    6.42899,
+    -4.09905,
+    1.35585
+   ],
+   "heading": 90,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-centered",
+   "alliance": "blue",
+   "copy": 7,
+   "at": [
+    8.30859,
+    -1.44272,
+    1.4511
+   ],
+   "heading": 180,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-shifted",
+   "alliance": "blue",
+   "copy": 8,
+   "at": [
+    8.30859,
+    -0.87757,
+    1.4511
+   ],
+   "heading": 180,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "red",
+   "copy": 9,
+   "at": [
+    7.91439,
+    3.22148,
+    1.35585
+   ],
+   "heading": -120,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "red",
+   "copy": 10,
+   "at": [
+    6.80898,
+    3.85928,
+    1.35585
+   ],
+   "heading": -120,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 11,
+   "at": [
+    -3.63423,
+    0.39192,
+    1.3208
+   ],
+   "heading": 120,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 12,
+   "at": [
+    -3.63423,
+    -0.39319,
+    1.3208
+   ],
+   "heading": -120,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 13,
+   "at": [
+    -2.9497,
+    0.0,
+    1.3208
+   ],
+   "heading": 0,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 14,
+   "at": [
+    2.9497,
+    0.0,
+    1.3208
+   ],
+   "heading": 180,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 15,
+   "at": [
+    3.62915,
+    -0.39319,
+    1.3208
+   ],
+   "heading": -60,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 16,
+   "at": [
+    3.62915,
+    0.39192,
+    1.3208
+   ],
+   "heading": 60,
+   "cited": [
+    "src.fe-2024-sheet-4"
+   ]
+  }
+ ],
+ "nominal_differences": [
+  {
+   "dimension": "dim.shelf-depth",
+   "nominal": 0.31115,
+   "drawn": 0.3556,
+   "drawn_from": "FE-00004 End Panel, sheet 3 of 3 (2024 Field Drawings, PDF page 489): the folding shelf plate is 69.00 by 14.00 in; the CAD's plate (FE-00004-06) is 0.3556 m deep. The manual's 1 ft. 1/4 in. is less than the plate",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ],
+ "comparisons": [
+  {
+   "dimension": "dim.robot-starting-zone-width",
+   "along": "x",
+   "cited": [
+    "src.5.2",
+    "src.fe-2024-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.alliance-area-depth",
+   "pieces": [
+    0
+   ],
+   "cited": [
+    "src.5.2",
+    "src.fe-2024-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.guardrail-height",
+   "pieces": [
+    0
+   ],
+   "cited": [
+    "src.5.1"
+   ]
+  },
+  {
+   "dimension": "dim.subwoofer-panels-height",
+   "items": [
+    {
+     "of": "thing.subwoofer",
+     "alliance": "red",
+     "copy": 1
+    },
+    {
+     "of": "thing.subwoofer",
+     "alliance": "blue",
+     "copy": 1
+    }
+   ],
+   "pieces": [
+    0
+   ],
+   "cited": [
+    "src.5.6.1"
+   ]
+  },
+  {
+   "dimension": "dim.source-zone-depth",
+   "cited": [
+    "src.5.2"
+   ],
+   "skip": "measured square to the SOURCE wall, which runs at 30 deg to the FIELD's length; the record measures extents along x and y only. Square to the wall, the zone's outline runs 0.473 m (18.6 in) from the wall's face to the tape's outer edge"
+  },
+  {
+   "dimension": "dim.spike-mark-wing-distance",
+   "cited": [
+    "src.figure-6-2",
+    "src.fe-2024-sheet-6"
+   ],
+   "skip": "measured to the SPIKE MARKS' centres (sheet 6: 114.0 in), where the record's distance runs between outlines: to a mark's near end, 2.731 m (107.5 in); its centre is 2.896 m (114.0 in) from the wall"
+  },
+  {
+   "dimension": "dim.apriltag-source-bottom",
+   "cited": [
+    "src.5.8"
+   ],
+   "skip": "the bottom of the tag's panel; the record holds the tag's pose at the centre of its face (z 1.356 m, 53.37 in: 5.25 in above the 10.5 in panel's bottom)"
+  },
+  {
+   "dimension": "dim.apriltag-amp-bottom",
+   "cited": [
+    "src.5.8"
+   ],
+   "skip": "the bottom of the tag's panel; the record holds the tag's pose at the centre of its face (z 1.356 m, 53.37 in: 5.25 in above the 10.5 in panel's bottom)"
+  },
+  {
+   "dimension": "dim.apriltag-stage-bottom",
+   "cited": [
+    "src.5.8"
+   ],
+   "skip": "the bottom of the tag's plate; the record holds the tag's pose at the centre of its face (z 1.321 m, 52.0 in, the vinyl's centre)"
+  }
+ ],
+ "numbered": [
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "blue",
+   "copy": 1,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "blue",
+   "copy": 2,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-shifted",
+   "alliance": "red",
+   "copy": 3,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-centered",
+   "alliance": "red",
+   "copy": 4,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-amp",
+   "alliance": "red",
+   "copy": 5,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-amp",
+   "alliance": "blue",
+   "copy": 6,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-centered",
+   "alliance": "blue",
+   "copy": 7,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-speaker-shifted",
+   "alliance": "blue",
+   "copy": 8,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "red",
+   "copy": 9,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-source",
+   "alliance": "red",
+   "copy": 10,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 11,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 12,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "red",
+   "copy": 13,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 14,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 15,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  },
+  {
+   "of": "thing.apriltag-stage",
+   "alliance": "blue",
+   "copy": 16,
+   "cited": [
+    "src.5.8",
+    "src.fe-2024-sheet-4"
+   ]
+  }
+ ],
+ "notes": [
+  "Drawn values are read off FIRST's 2024 Field Layout and Marking drawing, FE-2024 rev A (2024-01-22), https://firstfrc.blob.core.windows.net/frc2024/FieldAssets/2024LayoutMarkingDiagram.pdf (SHA-256 d0470669b54bd6a098adf10573a19da563cbf4897e1da7c3f31eeb41d0a9412b): sheet 3 (zones and markings), sheet 4 (AprilTag coordinates) and sheet 6 (NOTE placement). Its title block's tolerance is +/-.50 in on two-place decimals and it prints no tighter one, so the comparisons use the default 25.4 mm.",
+  "Tape edges come from the official CAD's tape solids (Actual Starting Line, Cache Zone, Retrieval Zone, Endgame Tape, Starting Line_Launch Line, Alliance Area, Boost Area, Coaches Line), read in the field frame and checked against sheet 3's numbers: AMP ZONE 17.75 in from the plastic, black line's far edge 76.1 in from the wall, WING line's far edge 231.20 in, SOURCE AREA 60.75 in, STARTING LINE 24.00 in behind the bottom tube.",
+  "The boundary: the ALLIANCE WALLS' diamond plate faces (x = +/-8.2705 m, 325.61 in from the centre, where sheet 4's table is symmetric), the guardrails' plastic (y = +/-4.1056 m) and the two SOURCE walls' FIELD faces (the SOURCE wall items' outlines, at 30 deg to the length), which cut the scoring-table-side corners.",
+  "landmarks: the AprilTag table of FE-2024 sheet 4, cited to that sheet; the manual places the IDs (5.8, Figure 5-19). x = (325.61 - X) in, y = (161.62 - Y) in, z = Z, heading = the sheet's Z-rotation + 180 deg. The season's Location rows hold the same x, y, z and heading.",
+  "A band's top of null, or an opening's corner height of null, is no top: the zone's Zone.top is UNBOUNDED. 50 m outward stands for no outer edge, as a plan needs numbers.",
+  "Zones at an alliance's own end are written for red (x < 0) and turned to blue's end by x -> -x (the FIELD is mirrored across the CENTER LINE). A SOURCE AREA, SOURCE ZONE and CHUTE are at the opponent's end: red's at x > 0. Zones are measured to the tape edges the season's Tape word names (INCLUDED: the far edge); where it states none, the note says which edge was used.",
+  "Not authored: openings the season sizes as FEATURES (SPEAKER opening, AMP pocket, SOURCE opening, TRAP openings): their Dimensions are listed as skipped, with no item. The SPEAKER's hood and the SOURCE's front plastic are in the extracted items, so a consumer can find the openings between them."
+ ]
+}

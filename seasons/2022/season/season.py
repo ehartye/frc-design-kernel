@@ -31,6 +31,32 @@ MANUAL = Document(id="doc.manual", label="2022 FRC Game Manual (RAPID REACT)", k
                   issued=Blank.NOT_STATED,
                   location="https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf",
                   sha256="44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad")
+# FE-2022's title block gives a drawn date but leaves REV blank and prints no issue date.
+FIELD_LAYOUT = Document(id="doc.field-layout", label="2022 Field Layout and Marking (FE-2022)", kind=DocKind.DRAWING,
+                        version='FE-2022 (revision blank)', issued=Blank.NOT_STATED,
+                        location='https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022LayoutMarkingDiagram.pdf',
+                        sha256='8e31509b5e399ce0bf2f054fa69768aee3a1c524d406bd9a3341e7fa3b8a2d8e')
+
+FE_2 = Source(id="src.fe-2022-sheet-2", label="FE-2022 sheet 2: cable protector route", key="FE-2022 sheet 2",
+              kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=2, coverage=Coverage.COVERED,
+              quote='Cable protector exit segment with hook')
+FE_3 = Source(id="src.fe-2022-sheet-3", label="FE-2022 sheet 3: zones and markings", key="FE-2022 sheet 3",
+              kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=3, coverage=Coverage.COVERED,
+              quote='128.75; 116.00; 71.03; 66°±3.00°; 92.50; 81.00; 69.00; 24.00; 153; 84.75; 75.07; 62.10; 28.00')
+FE_4 = Source(id="src.fe-2022-sheet-4", label="FE-2022 sheet 4: CARGO staging", key="FE-2022 sheet 4",
+              kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=4, coverage=Coverage.COVERED,
+              quote='1.50; 10.43; 153.00; 110.38; 116.17; 22.47; 34.46; 40.44; 7.58; 15.56; 11.21; 118.66')
+FE_5 = Source(id="src.fe-2022-sheet-5", label="FE-2022 sheet 5: field footprint and HANGAR reference", key="FE-2022 sheet 5",
+              kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=5, coverage=Coverage.COVERED,
+              quote='162.00; 324.00; 256.42; 133.75°; 197.01; 47.99; 244.77; 202.95; 305.66')
+
+GAME_DRAWINGS = Document(id="doc.game-field-drawings", label="2022 Field Drawings (RAPID REACT Specific)",
+                         kind=DocKind.DRAWING, version='2022 Field Drawings — RAPID REACT Specific (drawing revisions by sheet)', issued=Blank.NOT_STATED,
+                         location='https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022FieldDrawings-RAPIDREACTSpecific.pdf',
+                         sha256='6a9a82ce1058422bf714bf7fd8df52789a1eaf4ec86692950f8a746d86838afc')
+FE_RIM = Source(id="src.ge-22353", label="GE-22353 sheet 1 of 1: Lower Hub Top Ring", key="GE-22353 sheet 1",
+                kind=SourceKind.FIGURE, document=GAME_DRAWINGS, page=132, coverage=Coverage.COVERED, quote="59.75")
+
 # READING (amended): terms. A Thing, Zone, Piece or GROUPING carries the glossary term as printed (BUMPER, TARMAC,
 # RUNG) when the row is what the term names; the FIELD ("a carpeted area") names its Zone too. A part, a space, or
 # one copy of several written as its own row (TARMAC 1, TARMAC 2) is NOT_STATED. An award carries its row's own cell
@@ -410,7 +436,7 @@ S5_1 = section("5.1", 19, "Each FIELD for RAPID REACT is a 27 ft. (~823 cm) by 5
 GL_FIELD = glossary("FIELD")
 # READING (amended, WP4): 5 "The ARENA includes ... the FIELD, CARGO, and all equipment needed for FIELD and ROBOT
 # management": the ARENA is a GROUPING written after its members (end of Pass 5a), so the FIELD names no part_of.
-FIELD = thing("thing.field", "FIELD", (S5_1, GL_FIELD), ThingKind.FIELD, SH, Count(1), term="FIELD")
+FIELD = thing("thing.field", "FIELD", (S5_1, GL_FIELD, FE_5), ThingKind.FIELD, SH, Count(1), term="FIELD")
 CARPET = thing("thing.carpet", "FIELD carpet", (S5_1,), FIELD_KINDS, SH, Count(1), part_of=(FIELD,),
                term=Blank.NOT_STATED)
 GUARDRAIL = thing("thing.guardrail", "guardrail", (S5_1,), FIELD_KINDS, SH, Count(2), part_of=(FIELD,),
@@ -418,7 +444,7 @@ GUARDRAIL = thing("thing.guardrail", "guardrail", (S5_1,), FIELD_KINDS, SH, Coun
 # READING: 5.1 the FIELD is bound by and includes the guardrails' inward- and upward-facing surfaces: guardrails are
 # part_of the FIELD; "Guardrails form the long edges": 2 copies.
 GATE = thing("thing.gate", "gate", (S5_1,), FIELD_KINDS, SH, Count(4), part_of=(GUARDRAIL,), term=Blank.NOT_STATED)
-CABLE_PROTECTOR = thing("thing.cable-protector", "cable protector run", (S5_1,), FIELD_KINDS, SH, Count(1),
+CABLE_PROTECTOR = thing("thing.cable-protector", "cable protector run", (S5_1, FE_2, FE_3), FIELD_KINDS, SH, Count(1),
                         part_of=(FIELD,), term=Blank.NOT_STATED)
 CP_FLOOR = thing("thing.cable-protector-floor-segment", "cable protector floor segment", (S5_1,), FIELD_KINDS, SH,
                  NS, part_of=(CABLE_PROTECTOR,), term=Blank.NOT_STATED)
@@ -525,11 +551,11 @@ CARGO_LINE_START = thing("thing.cargo-line-start", "start of the CARGO LINE", (S
 WALL_TERMINAL_CORNER = thing("thing.terminal-wall-intersection", "intersection of the TERMINAL and the ALLIANCE WALL",
                              (S5_2,), ThingKind.FEATURE, EA, Count(1), part_of=(ALLIANCE_WALL, TERMINAL),
                              term=Blank.NOT_STATED)
-CARGO_RING = thing("thing.cargo-ring", "CARGO RING", (S5_1, S5_2, glossary("CARGO RING")), ThingKind.MARKING, SH, Count(14),
+CARGO_RING = thing("thing.cargo-ring", "CARGO RING", (S5_1, S5_2, glossary("CARGO RING"), FE_4, FE_5), ThingKind.MARKING, SH, Count(14),
                    part_of=(FIELD,), term="CARGO RING")
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2, glossary("CENTER LINE")), ThingKind.MARKING, SH,
                     Count(1), part_of=(FIELD,), term="CENTER LINE")
-HANGAR_ZONE = zone("zone.hangar-zone", "HANGAR ZONE", (S5_2, glossary("HANGAR ZONE")), EA, Count(1),
+HANGAR_ZONE = zone("zone.hangar-zone", "HANGAR ZONE", (S5_2, glossary("HANGAR ZONE"), FE_3, FE_5), EA, Count(1),
                    Unbounded.UNBOUNDED, Tape.INCLUDED, part_of=(FIELD,), term="HANGAR ZONE")
 # READING (amended, WP4): 5.2 "SHADOW LINE: a black line that lies directly below the MID RUNG": the manual says only
 # where it lies; it is not in the HANGAR's list of parts (5.4), and 5.2 says where markings are, not that this line
@@ -539,9 +565,9 @@ SHADOW_LINE = thing("thing.shadow-line", "SHADOW LINE", (S5_2, glossary("SHADOW 
 # READING (amended, WP4): 5.2 STARTING LINE "located 2 ft. 4 in. (~71 cm) from the back of the DRIVER STATION diamond
 # plate panel"; 6.1.3 "stage inside their ALLIANCE AREA and behind the STARTING LINE"; 5.1 the FIELD is bound by the
 # ALLIANCE WALLS' "inward-facing surfaces": the line lies in the ALLIANCE AREA, outside the FIELD: no part_of.
-STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2, glossary("STARTING LINE")), ThingKind.MARKING,
+STARTING_LINE = thing("thing.starting-line", "STARTING LINE", (S5_2, glossary("STARTING LINE"), FE_3), ThingKind.MARKING,
                       EA, Count(1), term="STARTING LINE")
-TARMAC_1, TARMAC_2 = TARMACS = [zone(f"zone.tarmac-{k}", f"TARMAC {k}", (S5_2,), EA, Count(1), Unbounded.UNBOUNDED,
+TARMAC_1, TARMAC_2 = TARMACS = [zone(f"zone.tarmac-{k}", f"TARMAC {k}", (S5_2, FE_3), EA, Count(1), Unbounded.UNBOUNDED,
                                      Tape.INCLUDED, part_of=(FIELD,), term=Blank.NOT_STATED) for k in (1, 2)]
 # READING (amended): term NOT_STATED on each TARMAC copy (the manual does not number them); the GROUPING below carries
 # the glossary's TARMAC.
@@ -551,7 +577,7 @@ TARMAC_1, TARMAC_2 = TARMACS = [zone(f"zone.tarmac-{k}", f"TARMAC {k}", (S5_2,),
 # line name the copies only together; the answers name each copy "TARMAC, of 2", with no member number.
 TARMAC = thing("thing.tarmacs", "TARMAC", (S5_2, glossary("TARMAC")), ThingKind.GROUPING, EA, Count(2),
                members=TARMACS, term="TARMAC")
-TERMINAL_AREA = zone("zone.terminal-area", "TERMINAL AREA", (S5_2, glossary("TERMINAL AREA")), EA, Count(1),
+TERMINAL_AREA = zone("zone.terminal-area", "TERMINAL AREA", (S5_2, glossary("TERMINAL AREA"), FE_3), EA, Count(1),
                      Unbounded.UNBOUNDED, Tape.INCLUDED, term="TERMINAL AREA")
 # READING: 6.1.3 "the TERMINAL AREA furthest from their ALLIANCE AREA": each alliance's copy is the one nearest it
 # (EACH_ALLIANCE); the furthest is Copy(terminal area, OPPONENT). It lies behind the TERMINAL, outside the FIELD.
@@ -701,7 +727,7 @@ LOWER_HUB = thing("thing.lower-hub", "LOWER HUB", (S5_3, glossary("LOWER HUB")),
                   part_of=(HUB,), term="LOWER HUB")
 UPPER_HUB_OPENING = thing("thing.upper-hub-opening", "opening of the UPPER HUB", (S5_3_1,), ThingKind.FEATURE, SH,
                           Count(1), part_of=(UPPER_HUB,), term=Blank.NOT_STATED)
-LOWER_HUB_OPENING = thing("thing.lower-hub-opening", "opening of the LOWER HUB", (S5_3_1,), ThingKind.FEATURE, SH,
+LOWER_HUB_OPENING = thing("thing.lower-hub-opening", "opening of the LOWER HUB", (S5_3_1, FE_RIM), ThingKind.FEATURE, SH,
                           Count(1), part_of=(LOWER_HUB,), term=Blank.NOT_STATED)
 LOWER_HUB_CENTER = thing("thing.lower-hub-center", "center of the LOWER HUB", (S5_3_2,), ThingKind.FEATURE, SH,
                          Count(1), part_of=(LOWER_HUB,), term=Blank.NOT_STATED)
@@ -871,7 +897,7 @@ RUNG = thing("thing.rungs", "RUNG", (S5_4_2, glossary("RUNG")), ThingKind.GROUPI
 RUNG_CENTER = [thing(f"thing.{k}-rung-center", f"center of the {k.upper()} RUNG", (S5_4_2,), ThingKind.FEATURE, EA,
                      Count(1), part_of=(r,), term=Blank.NOT_STATED)
                for k, r in zip(("low", "mid", "high", "traversal"), RUNGS)]
-LAUNCH_PAD = thing("thing.launch-pad", "LAUNCH PAD", (S5_4, S5_4_4, glossary("LAUNCH PAD")), FIELD_KINDS, EA, Count(2),
+LAUNCH_PAD = thing("thing.launch-pad", "LAUNCH PAD", (S5_4, S5_4_4, glossary("LAUNCH PAD"), FE_5), FIELD_KINDS, EA, Count(2),
                    part_of=(HANGAR,), term="LAUNCH PAD")
 TRUSS_BASE_TOP = thing("thing.truss-base-top", "top of the truss base", (S5_4_4,), ThingKind.FEATURE, EA, Count(4),
                        part_of=(BASEPLATE,), term=Blank.NOT_STATED)
@@ -5512,7 +5538,7 @@ ST += [
 # R709 RSL
 RSL = part("thing.rsl", "diagnostic ROBOT Signal Light (RSL) (P/N 855PB-B12ME522)", (R709,))
 RSL_TERMINALS = part("thing.roborio-rsl-terminals", "“RSL” supply terminals on the roboRIO", (R709,), part_of=(ROBORIO,))
-ROBOT_FRONT = part("thing.robot-front", "the front of the ROBOT", (R709,))
+ROBOT_FRONT = part("thing.robot-front", "the front of the ROBOT", (R709,), term=Blank.NOT_STATED)
 RSL_VISIBLE = state("ach.rsl-easily-visible", "easily visible while standing 3 ft. in front of the ROBOT", (R709,),
                     Actor.PART, involves=(RSL,), judged=IJ)
 RSL_VISIBLE_DIST = dim("dim.rsl-visible-distance", "3 ft. in front of the ROBOT", (R709,), RSL_VISIBLE, Measure.DISTANCE,

@@ -1,0 +1,4156 @@
+{
+ "schema": "frc-design-kernel/field-cad-map@1",
+ "cad": {
+  "url": "https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/CHARGEDUP2023Field-STEP.zip",
+  "file": "CHARGEDUP2023Field-STEP.STEP",
+  "sha256": "379254a89351078a8c2609237d1803d2d88bacba35a63d8eed4ec8c840c4af1e",
+  "variant": "traditional welded",
+  "units": "in",
+  "axes": "X toward Blue, Z toward the SINGLE SUBSTATIONS and Y up, with Y = 0 on carpet",
+  "apVersion": "AP214",
+  "limits": [
+   "March 20 SolidWorks 2022 export, with traditional welded side borders. AndyMark has different SUBSTATION clearances (§5.6). The game pieces staged in the file are display props.",
+   "The STEP shows the CHARGE STATIONS level, the double-substation shelves outward, and the single-substation flaps closed. The companion shapes give the stated end settings of the CHARGE STATIONS and shelves. The open flap travel and stop are unstated.",
+   "The twelve CUBE NODE deck and wall assemblies are authored from the transformed GE-23080 STEP solids to keep each GE-23089 stepped wall in both ROWs with separate contact faces.",
+   "The SINGLE SUBSTATION chute collider is in the companion authored record. Separate bands follow its four STEP solids, including the cover return, so their plan hulls leave the sloped passage open."
+  ]
+ },
+ "transform": {
+  "axes": [
+   "+X",
+   "-Z",
+   "+Y"
+  ],
+  "offsetMm": [
+   0,
+   0,
+   0
+  ]
+ },
+ "planToleranceMm": 1.0,
+ "notes": [
+  "Source: AP214 official field STEP. The STEP header records FE-2023.STEP, SwSTEP 2.0, SolidWorks 2022 and 2023-03-20T17:34:57. Its length unit is inch. OCP reads it in millimetres.",
+  "Field x is CAD X, field y is −CAD Z towards the scoring table, and field z is CAD Y. The bounds of the carpet halves meet at CAD Z = 0; the carpet top is CAD Y = 0. The blue GRID and numbered blue tags establish the sign of x.",
+  "Reference: the AprilTag coordinate table on FE-2023 drawing rev A sheet 4. Field x = 325.605 in minus the drawing X. Field y = 157.828 in minus drawing Y (the interior side rail is 8017.6 mm wide). Field z = drawing Z. Add 180 degrees to drawing heading. The red GRID ID 1 is at about (−7243, +2937, 463) mm on the front marker face, within 1 mm of the reference.",
+  "For each GRID ROW, canonical positions 1 through 9 run from field +y toward −y at either end. Each set of three GRIDS contains CONE, CUBE, CONE at each elevation (§5.5 and Fig. 5-14). The cap or shelf follows that position from model scoring to CAD geometry. The STEP includes minor differences from drawing nominal values.",
+  "All other unnumbered copies start at +y (rail sides, barrier and driver-facing shelf order where applicable). AprilTags keep their official IDs. Fasteners, game pieces, furniture, electrical devices, and most internal supports are left unmapped."
+ ],
+ "items": [
+  {
+   "of": "thing.carpet",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-01 *"
+    ]
+   },
+   "note": "The two carpet halves include the floor beyond the end walls."
+  },
+  {
+   "of": "thing.center-line",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/centerline gaff tape_White"
+    ]
+   }
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-02/FE-00047/FE-00044 [1.29.31.1]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.29.31.2]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.29.31.3]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.29.31.4]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.29.31.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-02/FE-00047/FE-00044 [1.29.24.1]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.29.24.2]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.29.24.3]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.29.24.4]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.29.24.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00008 [1.29.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.29.3.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.29.3.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.29.9.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.29.9.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.29.12.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.29.12.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.29.15.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.29.15.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.29.21.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.29.21.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.29.23]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.29.25]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.29.26]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.29.27]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.29.28]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.29.29]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.29.30]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.29.32]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00008 [1.29.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00023/FE-00005/FE-00005-01 [1.29.34.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00023/FE-00005/FE-00005-04 [1.29.34.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00024/FE-00005/FE-00005-01 [1.29.35.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00024/FE-00005/FE-00005-04 [1.29.35.1.5]"
+      ]
+     }
+    ]
+   },
+   "note": "Traditional border panels and aluminum rails. Closed gates are separate."
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-02/FE-00047/FE-00044 [1.32.24.1]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.32.24.2]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.32.24.3]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.32.24.4]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.32.24.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.gate",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-02/FE-00047/FE-00044 [1.32.31.1]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.32.31.2]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00045 [1.32.31.3]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.32.31.4]",
+     "FE-2023/FE-2023-02/FE-00047/FE-00046 [1.32.31.5]"
+    ]
+   },
+   "note": "One closed gate."
+  },
+  {
+   "of": "thing.guardrail",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00008 [1.32.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.32.3.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.32.3.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.32.9.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.32.9.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.32.12.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.32.12.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.32.15.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.32.15.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-01 [1.32.21.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00022/FE-00005/FE-00005-04 [1.32.21.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.32.23]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.32.25]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.32.26]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.32.27]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.32.28]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.32.29]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00010 [1.32.30]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00009 [1.32.32]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00008 [1.32.33]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00023/FE-00005/FE-00005-01 [1.32.34.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00023/FE-00005/FE-00005-04 [1.32.34.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00024/FE-00005/FE-00005-01 [1.32.35.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/FE-2023-02/FE-00024/FE-00005/FE-00005-04 [1.32.35.1.5]"
+      ]
+     }
+    ]
+   },
+   "note": "Traditional border panels and aluminum rails. Closed gates are separate."
+  },
+  {
+   "of": "thing.starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StartingLine [1.26]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.8]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.9]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.10]"
+    ]
+   }
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/Scoring Zone Tape Line_Blue"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/Loading Station Zone Tape Line_Blue"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_GridFront_Blue"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_SubstationAreaOuter_Blue"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00004/FE-00004-01 [1.39.3.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00004/FE-00004-01 [1.39.2.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00004/FE-00004-01 [1.39.1.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00012 [1.39.7]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00012 [1.39.8]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00012 [1.39.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00004/FE-00004-06 [1.39.3.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00004/FE-00004-06 [1.39.2.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00004/FE-00004-06 [1.39.1.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00007/FE-00007-01 [1.39.6.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00007/FE-00007-01 [1.39.10.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-04/FE-00007/FE-00007-01 [1.39.11.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.double-substation",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/FE-00001/FE-00001-05 [1.34.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/FE-00002_Right/FE-00002-05_Right"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/FE-00001/FE-00001-05 [1.34.5.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23106/GE-23106-01 [1.34.6.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23106/GE-23106-01 [1.34.7.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23107 [1.34.9]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23107 [1.34.10]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23117"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23118"
+      ]
+     }
+    ]
+   },
+   "note": "Window, guard and frame; the grate, lower ramp and shelves are separate items."
+  },
+  {
+   "of": "thing.double-substation-grate",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23123/GE-23113/GE-23113-01"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23123/GE-23113/GE-23113-02 [1.34.11.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23123/GE-23113/GE-23113-02 [1.34.11.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23124/GE-23114/GE-23114-01"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23124/GE-23114/GE-23114-02 [1.34.12.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23124/GE-23114/GE-23114-02 [1.34.12.1.3]"
+      ]
+     }
+    ]
+   },
+   "note": "Grate frame beneath the two delivery paths."
+  },
+  {
+   "of": "thing.double-substation-grate-pipe",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.34.3.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-02 [1.34.3.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-02 [1.34.3.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.34.3.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.3.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.3.1.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.3.1.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.3.1.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23102 [1.34.3.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.34.4.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-02 [1.34.4.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-02 [1.34.4.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.34.4.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.4.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.4.1.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.4.1.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23101/GE-23101-03 [1.34.4.1.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23122/GE-23102 [1.34.4.2]"
+      ]
+     }
+    ]
+   },
+   "note": "Individual aluminum grate pipes."
+  },
+  {
+   "of": "thing.double-substation-ramp",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23112 [1.34.17]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23112 [1.34.18]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.double-substation-shelf",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "at edge": {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23110/GE-23110-01 [1.34.8.1]"
+      ]
+     }
+    }
+   },
+   "note": "The shelf as drawn, at its outside edge."
+  },
+  {
+   "of": "thing.double-substation-shelf",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "at edge": {
+      "parts": [
+       "FE-2023/GE-23100_Right_BriWeld/GE-23110/GE-23110-01 [1.34.27.1]"
+      ]
+     }
+    }
+   },
+   "note": "The shelf as drawn, at its outside edge."
+  },
+  {
+   "of": "thing.single-substation-flap",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "closed": {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23246"
+      ]
+     }
+    }
+   },
+   "note": "GE-23246 Chute Door on GE-23240 sheet 1. The STEP plate is lowered across the chute, in the retaining position described by section 5.6.1. The assembly and GE-23246 detail give no open stop or travel."
+  },
+  {
+   "of": "thing.single-substation",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23250/GE-23252 [1.37.1.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23250/GE-23252 [1.37.1.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23250/GE-23251 [1.37.1.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23250/GE-23251 [1.37.1.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23250/GE-23253/GE-23251"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23241"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23214"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23235/GE-23235-01"
+      ]
+     }
+    ]
+   },
+   "note": "Wire-panel side frame and guards, separately from the open chute."
+  },
+  {
+   "of": "thing.barrier-base",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23410/GE-23412/GE-23411/GE-23401-01"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23410/GE-23412/GE-23411/GE-23401-02 [1.41.1.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23410/GE-23412/GE-23411/GE-23401-02 [1.41.1.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23410/GE-23412/GE-23411/GE-23401-03 [1.41.1.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23410/GE-23412/GE-23411/GE-23401-03 [1.41.1.1.5]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.barrier-wall",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23410/GE-23402*"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-floor-segment",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-00300_with hook/FE-00301 [1.57.1]",
+     "FE-2023/FE-00300_with hook/FE-00303 [1.57.2]",
+     "FE-2023/FE-00300_with hook/FE-00302 [1.57.3]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-floor-segment",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23500/GE-23501 [1.58.1]",
+     "FE-2023/GE-23500/GE-23502 [1.58.2]",
+     "FE-2023/GE-23500/GE-23503 [1.58.3]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-exit-segment",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-00307_side lock [1.60]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-top",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "level": {
+      "pieces": [
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23321 [1.45.18]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23321 [1.45.19]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23324 [1.45.21]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23324 [1.45.22]"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "The drawings call the horizontal deck LEVEL. The deck panels are separate from the hinge and supports."
+  },
+  {
+   "of": "thing.charge-station-ramp",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "level": {
+      "pieces": [
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.45.1.1.38.1]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.45.1.2.37.1]"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "Polycarbonate ramp with the deck level. Copy 1 rises toward its own GRID."
+  },
+  {
+   "of": "thing.charge-station-ramp",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "level": {
+      "pieces": [
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.45.1.1.37.1]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_BlueStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.45.1.2.38.1]"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "Polycarbonate ramp with the deck level. Copy 1 rises toward its own GRID."
+  },
+  {
+   "of": "thing.charge-station-guard",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_BlueStart/GE-23346/GE-23347 [1.45.49.4]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-guard",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_BlueStart/GE-23346/GE-23347 [1.45.50.4]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-support",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.55.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.55.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.56.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.56.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.57.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.57.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.58.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23336/GE-23337/GE-23337-03 [1.45.58.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23338/GE-23339 [1.45.59.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23338/GE-23339 [1.45.60.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23338/GE-23339 [1.45.61.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.64.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.64.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.65.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.65.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.66.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.66.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.67.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.67.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.68.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.68.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.69.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.69.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.70.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.70.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-01 [1.45.71.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_BlueStart/GE-23340/GE-23341/GE-23341-02 [1.45.71.1.2]"
+      ]
+     }
+    ]
+   },
+   "note": "The fixed base and ramp supports; the space between the parts stays open."
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.23.1]",
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.23.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.24.1]",
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.24.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.25.1]",
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.25.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.26.1]",
+     "FE-2023/GE-23300_BlueStart/GE-23328/GE-23331 [1.45.26.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23070_HP Station Adjacent/GE-23016"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23070_HP Station Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 1 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23070_HP Station Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23070_HP Station Adjacent/tape_VISIONTARGET [1.42.156.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23070_HP Station Adjacent/tape_VISIONTARGET [1.42.156.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/GE-23016 [1.42.139.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.139.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 3 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "blue",
+   "copy": 3,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.139.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.139.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.139.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/GE-23016 [1.42.146.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.146.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 4 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "blue",
+   "copy": 4,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.146.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.146.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.146.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/GE-23016 [1.42.151.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.151.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 6 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "blue",
+   "copy": 6,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.151.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.151.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.151.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/GE-23016 [1.42.166.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.166.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 7 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "blue",
+   "copy": 7,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/CCF-RT-13-1 [1.42.166.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.166.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23020/tape_VISIONTARGET [1.42.166.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23070_Side Border Adjacent/GE-23016"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23070_Side Border Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 9 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "blue",
+   "copy": 9,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23070_Side Border Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23070_Side Border Adjacent/tape_VISIONTARGET [1.42.163.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23070_Side Border Adjacent/tape_VISIONTARGET [1.42.163.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23060_HP Station Adjacent/GE-23035"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23060_HP Station Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 1 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "blue",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23060_HP Station Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23060_HP Station Adjacent/tape_VISIONTARGET [1.42.157.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23060_HP Station Adjacent/tape_VISIONTARGET [1.42.157.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/GE-23035 [1.42.141.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.141.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 3 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "blue",
+   "copy": 3,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.141.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "blue",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.141.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.141.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/GE-23035 [1.42.147.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.147.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 4 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "blue",
+   "copy": 4,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.147.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.147.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.147.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/GE-23035 [1.42.152.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.152.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 6 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "blue",
+   "copy": 6,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.152.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.152.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.152.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/GE-23035 [1.42.167.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.167.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 7 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "blue",
+   "copy": 7,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/CCF-RT-13-1 [1.42.167.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.167.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23030/tape_VISIONTARGET [1.42.167.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23060_Side Border Adjacent/GE-23035"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23060_Side Border Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 9 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "blue",
+   "copy": 9,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23060_Side Border Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "blue",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/GE-23060_Side Border Adjacent/tape_VISIONTARGET [1.42.162.4]",
+     "FE-2023/GE-23000_Blue Goal/GE-23060_Side Border Adjacent/tape_VISIONTARGET [1.42.162.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.cone-node-fin",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23091 [1.42.143]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23091 [1.42.172]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23091 [1.42.175]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23091 [1.42.178]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23091 [1.42.183]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23091 [1.42.186]"
+      ]
+     }
+    ]
+   },
+   "note": "Polycarbonate fins between posts, each projected individually."
+  },
+  {
+   "of": "thing.cone-node-surface",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23021-BLU [1.42.142]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23022-BLU [1.42.169]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23022-BLU [1.42.170]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23021-BLU [1.42.171]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23021-BLK [1.42.181]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23021-BLK [1.42.182]"
+      ]
+     }
+    ]
+   },
+   "note": "Sloping textured covers below the posts."
+  },
+  {
+   "of": "thing.grid-outer",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.137.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.137.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.137.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.137.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.137.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.155.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.155.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.155.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.155.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.155.7]"
+      ]
+     }
+    ]
+   },
+   "note": "Residual frame panels. Nodes, fins and sloping covers have their own items."
+  },
+  {
+   "of": "thing.grid-coop",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.138.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.138.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.138.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.138.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.138.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.149.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.149.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.149.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.149.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.149.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.150.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.150.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.150.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.150.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.150.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.165.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.165.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.165.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.165.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.165.7]"
+      ]
+     }
+    ]
+   },
+   "note": "Residual frame panels. Nodes, fins and sloping covers have their own items."
+  },
+  {
+   "of": "thing.grid-outer",
+   "alliance": "blue",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.154.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.154.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.154.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.154.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.154.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.42.160.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.42.160.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.42.160.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.42.160.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23010/GE-23003 [1.42.160.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Blue Goal/GE-23099"
+      ]
+     }
+    ]
+   },
+   "note": "Residual frame panels. Nodes, fins and sloping covers have their own items."
+  },
+  {
+   "of": "thing.starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StartingLine [1.25]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.4]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.3]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.5]"
+    ]
+   }
+  },
+  {
+   "of": "thing.staging-mark",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_StagingMark [1.6]"
+    ]
+   }
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/Scoring Zone Tape Line_Red"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/Loading Station Zone Tape Line_Red"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_GridFront_Red"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.field-tape",
+   "alliance": "none",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2023/Tape_SubstationAreaOuter_Red"
+    ]
+   },
+   "note": "The full convex projection of the named tape path. The zone boundaries are placed separately."
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00004/FE-00004-01 [1.33.3.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00004/FE-00004-01 [1.33.2.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-base",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00004/FE-00004-01 [1.33.1.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00012 [1.33.7]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00012 [1.33.8]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-window",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00012 [1.33.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00004/FE-00004-06 [1.33.3.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00004/FE-00004-06 [1.33.2.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station-shelf",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00004/FE-00004-06 [1.33.1.9]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00007/FE-00007-01 [1.33.6.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00007/FE-00007-01 [1.33.10.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-2023-03/FE-00007/FE-00007-01 [1.33.11.1]"
+    ]
+   },
+   "note": "Numbered from the alliance view in the manual."
+  },
+  {
+   "of": "thing.double-substation",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/FE-00001/FE-00001-05 [1.40.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23106/GE-23106-01 [1.40.4.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23106/GE-23106-01 [1.40.5.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23107 [1.40.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23107 [1.40.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23117"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/FE-00001/FE-00001-05 [1.40.24.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/FE-00002/FE-00002-05"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23118"
+      ]
+     }
+    ]
+   },
+   "note": "Window, guard and frame; the grate, lower ramp and shelves are separate items."
+  },
+  {
+   "of": "thing.double-substation-grate",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23123/GE-23113/GE-23113-01"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23123/GE-23113/GE-23113-02 [1.40.9.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23123/GE-23113/GE-23113-02 [1.40.9.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23124/GE-23114/GE-23114-01"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23124/GE-23114/GE-23114-02 [1.40.10.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23124/GE-23114/GE-23114-02 [1.40.10.1.3]"
+      ]
+     }
+    ]
+   },
+   "note": "Grate frame beneath the two delivery paths."
+  },
+  {
+   "of": "thing.double-substation-grate-pipe",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.40.2.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-02 [1.40.2.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-02 [1.40.2.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.40.2.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.2.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.2.1.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.2.1.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.2.1.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23102 [1.40.2.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.40.3.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-02 [1.40.3.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-02 [1.40.3.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-01_Default<As Machined> [1.40.3.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.3.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.3.1.6]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.3.1.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23101/GE-23101-03 [1.40.3.1.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23122/GE-23102 [1.40.3.2]"
+      ]
+     }
+    ]
+   },
+   "note": "Individual aluminum grate pipes."
+  },
+  {
+   "of": "thing.double-substation-ramp",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23112 [1.40.15]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23112 [1.40.16]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.double-substation-shelf",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "at edge": {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23110/GE-23110-01 [1.40.27.1]"
+      ]
+     }
+    }
+   },
+   "note": "The shelf as drawn, at its outside edge."
+  },
+  {
+   "of": "thing.double-substation-shelf",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "at edge": {
+      "parts": [
+       "FE-2023/GE-23100_Left_Briweld/GE-23110/GE-23110-01 [1.40.6.1]"
+      ]
+     }
+    }
+   },
+   "note": "The shelf as drawn, at its outside edge."
+  },
+  {
+   "of": "thing.single-substation-flap",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "closed": {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23246"
+      ]
+     }
+    }
+   },
+   "note": "GE-23246 Chute Door on GE-23290 sheet 1. The STEP plate is lowered across the chute, in the retaining position described by section 5.6.1. The assembly and GE-23246 detail give no open stop or travel."
+  },
+  {
+   "of": "thing.single-substation",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23250/GE-23252 [1.43.1.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23250/GE-23252 [1.43.1.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23250/GE-23251 [1.43.1.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23250/GE-23251 [1.43.1.1.5]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23250/GE-23253/GE-23251"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23241"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23292"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23214"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23235/GE-23235-01"
+      ]
+     }
+    ]
+   },
+   "note": "Wire-panel side frame and guards, separately from the open chute."
+  },
+  {
+   "of": "thing.barrier-base",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23400/GE-23403/GE-23401/GE-23401-01"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23400/GE-23403/GE-23401/GE-23401-02 [1.35.1.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23400/GE-23403/GE-23401/GE-23401-02 [1.35.1.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23400/GE-23403/GE-23401/GE-23401-03 [1.35.1.1.4]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23400/GE-23403/GE-23401/GE-23401-03 [1.35.1.1.5]"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "of": "thing.barrier-wall",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23400/GE-23402*"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-floor-segment",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-00300_with hook/FE-00301 [1.55.1]",
+     "FE-2023/FE-00300_with hook/FE-00303 [1.55.2]",
+     "FE-2023/FE-00300_with hook/FE-00302 [1.55.3]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-floor-segment",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23500/GE-23501 [1.56.1]",
+     "FE-2023/GE-23500/GE-23502 [1.56.2]",
+     "FE-2023/GE-23500/GE-23503 [1.56.3]"
+    ]
+   }
+  },
+  {
+   "of": "thing.cable-protector-exit-segment",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/FE-00307_side lock [1.59]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-top",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "level": {
+      "pieces": [
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23321 [1.46.18]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23321 [1.46.19]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23324 [1.46.21]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23324 [1.46.22]"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "The drawings call the horizontal deck LEVEL. The deck panels are separate from the hinge and supports."
+  },
+  {
+   "of": "thing.charge-station-ramp",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "configurations": {
+     "level": {
+      "pieces": [
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.46.1.1.38.1]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.46.1.2.37.1]"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "Polycarbonate ramp with the deck level. Copy 1 rises toward its own GRID."
+  },
+  {
+   "of": "thing.charge-station-ramp",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "configurations": {
+     "level": {
+      "pieces": [
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.46.1.1.37.1]"
+        ]
+       },
+       {
+        "parts": [
+         "FE-2023/GE-23300_RedStart/GE-23302_Flat/GE-23303/GE-23314_Alt1/GE-23315_Alt1 [1.46.1.2.38.1]"
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "note": "Polycarbonate ramp with the deck level. Copy 1 rises toward its own GRID."
+  },
+  {
+   "of": "thing.charge-station-guard",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_RedStart/GE-23346/GE-23347 [1.46.50.4]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-guard",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_RedStart/GE-23346/GE-23347 [1.46.49.4]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-support",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.55.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.55.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.56.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.56.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.57.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.57.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.58.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23336/GE-23337/GE-23337-03 [1.46.58.1.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23338/GE-23339 [1.46.59.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23338/GE-23339 [1.46.60.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23338/GE-23339 [1.46.61.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.64.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.64.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.65.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.65.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.66.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.66.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.67.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.67.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.68.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.68.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.69.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.69.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.70.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.70.1.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-01 [1.46.71.1.1]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23300_RedStart/GE-23340/GE-23341/GE-23341-02 [1.46.71.1.2]"
+      ]
+     }
+    ]
+   },
+   "note": "The fixed base and ramp supports; the space between the parts stays open."
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.23.1]",
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.23.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.24.1]",
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.24.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.25.1]",
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.25.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.charge-station-hinge",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.26.1]",
+     "FE-2023/GE-23300_RedStart/GE-23328/GE-23331 [1.46.26.7]"
+    ]
+   }
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23070_Side Border Adjacent/GE-23016"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23070_Side Border Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 1 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23070_Side Border Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23070_Side Border Adjacent/tape_VISIONTARGET [1.36.162.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23070_Side Border Adjacent/tape_VISIONTARGET [1.36.162.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/GE-23016 [1.36.165.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.165.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 3 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "red",
+   "copy": 3,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.165.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.165.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.165.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/GE-23016 [1.36.150.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.150.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 4 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "red",
+   "copy": 4,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.150.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.150.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.150.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/GE-23016 [1.36.145.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.145.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 6 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "red",
+   "copy": 6,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.145.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.145.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.145.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/GE-23016 [1.36.139.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.139.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 7 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "red",
+   "copy": 7,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/CCF-RT-13-1 [1.36.139.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.139.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23020/tape_VISIONTARGET [1.36.139.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-middle",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23070_HP Station Adjacent/GE-23016"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23070_HP Station Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 9 of the middle ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-middle-top-end",
+   "alliance": "red",
+   "copy": 9,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23070_HP Station Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-middle",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23070_HP Station Adjacent/tape_VISIONTARGET [1.36.155.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23070_HP Station Adjacent/tape_VISIONTARGET [1.36.155.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23060_Side Border Adjacent/GE-23035"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23060_Side Border Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 1 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "red",
+   "copy": 1,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23060_Side Border Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23060_Side Border Adjacent/tape_VISIONTARGET [1.36.161.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23060_Side Border Adjacent/tape_VISIONTARGET [1.36.161.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/GE-23035 [1.36.166.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.166.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 3 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "red",
+   "copy": 3,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.166.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.166.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.166.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/GE-23035 [1.36.151.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.151.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 4 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "red",
+   "copy": 4,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.151.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "red",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.151.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.151.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/GE-23035 [1.36.146.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.146.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 6 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "red",
+   "copy": 6,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.146.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "red",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.146.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.146.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/GE-23035 [1.36.141.3]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.141.1]"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 7 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "red",
+   "copy": 7,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/CCF-RT-13-1 [1.36.141.1]"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "red",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.141.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23030/tape_VISIONTARGET [1.36.141.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.node-top",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23060_HP Station Adjacent/GE-23035"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23060_HP Station Adjacent/CCF-RT-13-1"
+      ]
+     }
+    ]
+   },
+   "note": "CONE NODE, canonical position 9 of the top ROW from field +y (manual §5.5 and Figure 5-14)."
+  },
+  {
+   "of": "thing.cone-node-top-top-end",
+   "alliance": "red",
+   "copy": 9,
+   "point": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23060_HP Station Adjacent/CCF-RT-13-1"
+    ],
+    "at": "top"
+   },
+   "note": "Cap top at the CONE NODE position."
+  },
+  {
+   "of": "thing.reflective-tape-top",
+   "alliance": "red",
+   "copy": 9,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/GE-23060_HP Station Adjacent/tape_VISIONTARGET [1.36.156.4]",
+     "FE-2023/GE-23000_Red Goal/GE-23060_HP Station Adjacent/tape_VISIONTARGET [1.36.156.5]"
+    ]
+   },
+   "note": "The two drawn strips on the same CONE NODE post."
+  },
+  {
+   "of": "thing.cone-node-fin",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23091 [1.36.142]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23091 [1.36.168]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23091 [1.36.171]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23091 [1.36.174]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23091 [1.36.179]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23091 [1.36.182]"
+      ]
+     }
+    ]
+   },
+   "note": "Polycarbonate fins between posts, each projected individually."
+  },
+  {
+   "of": "thing.cone-node-surface",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23021-BLK [1.36.177]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23021-BLK [1.36.178]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23021-RED [1.36.196]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23022-RED [1.36.197]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23022-RED [1.36.198]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23021-RED [1.36.199]"
+      ]
+     }
+    ]
+   },
+   "note": "Sloping textured covers below the posts."
+  },
+  {
+   "of": "thing.grid-outer",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.153.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.153.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.153.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.153.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.153.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.159.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.159.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.159.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.159.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.159.7]"
+      ]
+     }
+    ]
+   },
+   "note": "Residual frame panels. Nodes, fins and sloping covers have their own items."
+  },
+  {
+   "of": "thing.grid-coop",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.138.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.138.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.138.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.138.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.138.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.148.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.148.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.148.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.148.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.148.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.149.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.149.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.149.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.149.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.149.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.164.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.164.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.164.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.164.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.164.7]"
+      ]
+     }
+    ]
+   },
+   "note": "Residual frame panels. Nodes, fins and sloping covers have their own items."
+  },
+  {
+   "of": "thing.grid-outer",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.137.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.137.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.137.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.137.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.137.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23004 [1.36.154.6.61]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23001-01/GE-23001 [1.36.154.6.65.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23002-01/GE-23002 [1.36.154.6.66.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23019_Full Assembly/GE-23005-01/GE-23005 [1.36.154.6.67.2]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23010/GE-23003 [1.36.154.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23000_Red Goal/GE-23099"
+      ]
+     }
+    ]
+   },
+   "note": "Residual frame panels. Nodes, fins and sloping covers have their own items."
+  },
+  {
+   "of": "thing.apriltag-double-substation",
+   "alliance": "blue",
+   "copy": 4,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23100_Right_BriWeld/FE-00081_FE-00081-ID4/FE-00081-Vinyl_FE-00081-Tag4-Vinyl [1.34.95.3]"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "blue",
+   "copy": 4,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23100_Right_BriWeld/FE-00081_FE-00081-ID4/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.apriltag-grid",
+   "alliance": "red",
+   "copy": 1,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/FE-00081_FE-00081-ID1/FE-00081-Vinyl_FE-00081-Tag1-Vinyl [1.36.202.2]"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/FE-00081_FE-00081-ID1/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.apriltag-grid",
+   "alliance": "red",
+   "copy": 2,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/FE-00081_FE-00081-ID2/FE-00081-Vinyl_FE-00081-Tag2-Vinyl [1.36.203.2]"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "red",
+   "copy": 2,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/FE-00081_FE-00081-ID2/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.apriltag-grid",
+   "alliance": "red",
+   "copy": 3,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/FE-00081_FE-00081-ID3/FE-00081-Vinyl_FE-00081-Tag3-Vinyl [1.36.204.2]"
+    ],
+    "facing": [
+     1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "red",
+   "copy": 3,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Red Goal/FE-00081_FE-00081-ID3/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.apriltag-double-substation",
+   "alliance": "red",
+   "copy": 5,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23100_Left_Briweld/FE-00081_FE-00081-ID5/FE-00081-Vinyl_FE-00081-Tag5-Vinyl [1.40.101.3]"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "red",
+   "copy": 5,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23100_Left_Briweld/FE-00081_FE-00081-ID5/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.apriltag-grid",
+   "alliance": "blue",
+   "copy": 6,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/FE-00081_FE-00081-ID6/FE-00081-Vinyl_FE-00081-Tag6-Vinyl [1.42.222.2]"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "blue",
+   "copy": 6,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/FE-00081_FE-00081-ID6/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.apriltag-grid",
+   "alliance": "blue",
+   "copy": 7,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/FE-00081_FE-00081-ID7/FE-00081-Vinyl_FE-00081-Tag7-Vinyl [1.42.223.2]"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "blue",
+   "copy": 7,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/FE-00081_FE-00081-ID7/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.apriltag-grid",
+   "alliance": "blue",
+   "copy": 8,
+   "pose": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/FE-00081_FE-00081-ID8/FE-00081-Vinyl_FE-00081-Tag8-Vinyl [1.42.224.2]"
+    ],
+    "facing": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "note": "Field-facing marker vinyl (its centre is the tag centre)."
+  },
+  {
+   "of": "thing.apriltag-panel",
+   "alliance": "blue",
+   "copy": 8,
+   "shape": {
+    "parts": [
+     "FE-2023/GE-23000_Blue Goal/FE-00081_FE-00081-ID8/FE-00080"
+    ]
+   },
+   "note": "The mounting plate behind the vinyl."
+  },
+  {
+   "of": "thing.single-substation-wire-panels",
+   "alliance": "blue",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23240/GE-23250/GE-23266"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23210/GE-23266 [1.37.2.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23210/GE-23266 [1.37.2.9]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23200/GE-23210/GE-23266 [1.37.2.10]"
+      ]
+     }
+    ]
+   },
+   "note": "GE-23266 ULINE Grid panels of the side fence and long front fence, each with its own envelope."
+  },
+  {
+   "of": "thing.single-substation-wire-panels",
+   "alliance": "red",
+   "copy": 1,
+   "shape": {
+    "pieces": [
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23290/GE-23250/GE-23266"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23280/GE-23266 [1.43.2.7]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23280/GE-23266 [1.43.2.8]"
+      ]
+     },
+     {
+      "parts": [
+       "FE-2023/GE-23270/GE-23280/GE-23266 [1.43.2.9]"
+      ]
+     }
+    ]
+   },
+   "note": "GE-23266 ULINE Grid panels of the side fence and long front fence, each with its own envelope."
+  }
+ ]
+}

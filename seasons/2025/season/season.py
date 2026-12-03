@@ -5,6 +5,7 @@ season/write_statements.py writes them to season/statements.jsonl.
 """
 import json
 import sys
+from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
@@ -28,6 +29,16 @@ BOOK = Document(id="doc.manual", label="2025 FRC Game Manual (REEFSCAPE)", kind=
                 issued=Blank.NOT_STATED,
                 location="https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf",
                 sha256="dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523")
+# READING (amended, field geometry): FIRST's 2025 Field Drawings, the official drawings section 5 refers to for
+# dimensions; its first five pages are the Field Layout and Marking drawing (FE-2025). The PDF at `location` was
+# downloaded on 2026-12-02 and hashed (`sha256`). version: the layout drawing's number and latest revision in its
+# title block and revision table (FE-2025, REV. C on sheet 4); issued: revision C's date in that table ("AndyMark
+# Field Differences added", 2025-02-13). Its sheets are Sources (FIGURE) cited by the rows whose numbers they state;
+# the field geometry (seasons/2025/field) cites them for the zones and AprilTags it places.
+DRAWINGS = Document(id="doc.field-drawings", label="2025 Field Drawings (FE-2025 Field Layout and Marking)",
+                    kind=DocKind.DRAWING, version="FE-2025 rev C", issued=date(2025, 2, 13),
+                    location="https://firstfrc.blob.core.windows.net/frc2025/FieldAssets/2025FieldDrawings.pdf",
+                    sha256="85659c846ec94909d399ed0b29c9ea0a2fbb57dd8e21f77eaf613fcdd5401015")
 # READING (amended, B3): terms. A Thing, Zone or Piece carries a defined term only, when the row is what it names: the
 # glossary's as printed (BUMPER), or a capitalised name a section introduces or defines (the owner's ruling of
 # 2026-12-02): 5.3's levels "Level 1 (L1), Level 2 (L2), Level 3 (L3), and Level 4 (L4)" (l.709, p. 23), "a trough
@@ -216,6 +227,27 @@ GLOSS = {r["values"][0]: r for r in GLOSSARY["rows"][1:]}
 def gloss(term):
     r = GLOSS[term]
     return section(f"Glossary {term}", r["page"], r["quote"], SourceKind.GLOSSARY)
+
+
+def drawing_sheet(key, page, label, quote):
+    """A sheet of the 2025 Field Drawings. Its quote holds only the numbers and labels the rows use (the sheets are
+    marked not to be reproduced); the FIELD class title block's tolerance is +/-.50 on two-place decimals."""
+    SRC[key] = Source(id=f"src.{key.lower().replace(' ', '-')}", label=label, key=key, kind=SourceKind.FIGURE,
+                      document=DRAWINGS, page=page, quote=quote, coverage=Coverage.COVERED)
+    return SRC[key]
+
+
+DWG = {
+    "3": drawing_sheet("FE-2025 sheet 3", 3, "FE-2025 sheet 3: layout and tape (plan)",
+                       "144.00 88.00 93.50 14.00 46.00 146.50 90.00 43.37 12.47 24.00 217.25 109.13 48.00 72.00 "
+                       "4.00; 2\" White; 2\" Red; 2\" Blue; 2\" Black"),
+    "4": drawing_sheet("FE-2025 sheet 4", 4, "FE-2025 sheet 4: April Tag Coordinates (welded)",
+                       "April Tag Coordinates: ID, X, Y, Z, Z-Rotation, Y-Rotation (origin: the blue Alliance "
+                       "Station diamond plate and the scoring-table side border polycarbonate, on the carpet; +X "
+                       "toward the opposing (red) stations, +Y toward the REEFS; 0 deg faces the red stations, 90 deg "
+                       "the non-scoring-table side; Y-Rotation 0 deg vertical, 90 deg facing the carpet); the 22 rows "
+                       "as in TAG_TABLE"),
+}
 
 
 # ================================================================ Pass 4: clock, kinds of event, penalties
@@ -430,19 +462,19 @@ REEF = thing("thing.reef", "REEF", (S53,), ThingKind.FIXED_STRUCTURE, Belonging.
 ZONE_DIMS = (
     dim("dim.alliance-area-width", "ALLIANCE AREA width", (S52,), ALLIANCE_AREA, Measure.WIDTH, nominal=ft(30)),
     dim("dim.alliance-area-depth", "ALLIANCE AREA depth", (S52,), ALLIANCE_AREA, Measure.DEPTH, nominal=ft(13, Fraction(67, 8))),
-    dim("dim.barge-zone-depth", "BARGE ZONE depth", (S52,), BARGE_ZONE, Measure.DEPTH, nominal=ft(3, 10)),
+    dim("dim.barge-zone-depth", "BARGE ZONE depth", (S52, DWG["3"]), BARGE_ZONE, Measure.DEPTH, nominal=ft(3, 10)),
     # READING (amended, WP4): "BARGE ZONE: a 3 ft. 10 in. deep by 12 ft. 2½ in. long": a 4-sided zone's side is not
     # a line; it is not called wide, so WIDTH's fallback (across the field, along the BARGE) holds.
-    dim("dim.barge-zone-length", "BARGE ZONE width", (S52,), BARGE_ZONE, Measure.WIDTH, nominal=ft(12, Fraction(5, 2))),
-    dim("dim.coral-mark-size", "CORAL MARK", (S52,), CORAL_MARK, Measure.WIDTH, nominal=inch(4)),
+    dim("dim.barge-zone-length", "BARGE ZONE width", (S52, DWG["3"]), BARGE_ZONE, Measure.WIDTH, nominal=ft(12, Fraction(5, 2))),
+    dim("dim.coral-mark-size", "CORAL MARK", (S52, DWG["3"]), CORAL_MARK, Measure.WIDTH, nominal=inch(4)),
     dim("dim.coral-station-area-width", "CORAL STATION AREA width", (S52,), CS_AREA, Measure.WIDTH, nominal=ft(5, Fraction(87, 8))),
     dim("dim.coral-station-area-depth", "CORAL STATION AREA depth", (S52,), CS_AREA, Measure.DEPTH, nominal=ft(13, Fraction(67, 8))),
-    dim("dim.human-starting-line", "HUMAN STARTING LINE from the ALLIANCE WALL", (S52,), HSL, Measure.DISTANCE,
+    dim("dim.human-starting-line", "HUMAN STARTING LINE from the ALLIANCE WALL", (S52, DWG["3"]), HSL, Measure.DISTANCE,
         nominal=ft(2), reference=own(WALL_TUBE)),
     dim("dim.processor-area-width", "PROCESSOR AREA width", (S52,), PROC_AREA, Measure.WIDTH, nominal=ft(3, Fraction(59, 8))),
-    dim("dim.processor-area-depth", "PROCESSOR AREA depth", (S52,), PROC_AREA, Measure.DEPTH, nominal=ft(7, 6)),
-    dim("dim.reef-zone-width", "REEF ZONE face to face", (S52,), REEF_ZONE, Measure.WIDTH, nominal=ft(7, Fraction(19, 2))),
-    dim("dim.robot-starting-line", "ROBOT STARTING LINE from the REEF", (S52,), START_LINE, Measure.DISTANCE,
+    dim("dim.processor-area-depth", "PROCESSOR AREA depth", (S52, DWG["3"]), PROC_AREA, Measure.DEPTH, nominal=ft(7, 6)),
+    dim("dim.reef-zone-width", "REEF ZONE face to face", (S52, DWG["3"]), REEF_ZONE, Measure.WIDTH, nominal=ft(7, Fraction(19, 2))),
+    dim("dim.robot-starting-line", "ROBOT STARTING LINE from the REEF", (S52, DWG["3"]), START_LINE, Measure.DISTANCE,
         nominal=ft(7, 4), reference=own(REEF)))
 # READING (amended, WP4): 5.2 "Unless otherwise specified, the tape used to mark lines and zones throughout the
 # FIELD is 2 in." and "ROBOT STARTING LINE: a black line that spans the width of the FIELD": the line specifies no
@@ -471,6 +503,17 @@ for _n, (_s, _q, _subj, _m, _num, _rows) in enumerate(_zq, 1):
     S(f"st.5.2-{_n}", "5.2", _q, "IS", _subj, "is", measure=_m, number=_num, rows=_rows)
 S("st.5.2-9", "5.2", "Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2 in. (~51 mm) 3M™ Premium Matte Cloth (Gaffers) Tape (GT2)",
   "IS", "zone.robot-starting-line", "tape is", measure="DEPTH", number=num("2", "2", "in"), rows=ids(START_LINE_TAPE))
+# READING (amended, field geometry): the sizes FE-2025 sheet 3 prints with the same value as the manual cite the sheet
+# as well; a sheet value that differs from the manual's (43.37 for the PROCESSOR AREA's 3 ft. 7 3/8 in.) is not cited.
+for _n, (_subj, _m, _q, _row) in enumerate((("zone.barge-zone", "DEPTH", "46.00", "dim.barge-zone-depth"),
+                                            ("zone.barge-zone", "WIDTH", "146.50", "dim.barge-zone-length"),
+                                            ("thing.coral-mark", "WIDTH", "4.00", "dim.coral-mark-size"),
+                                            ("zone.processor-area", "DEPTH", "90.00", "dim.processor-area-depth"),
+                                            ("zone.reef-zone", "WIDTH", "93.50", "dim.reef-zone-width"),
+                                            ("thing.human-starting-line", "DISTANCE", "24.00", "dim.human-starting-line"),
+                                            ("zone.robot-starting-line", "DISTANCE", "88.00", "dim.robot-starting-line")), 1):
+    S(f"st.fe-2025-sheet-3-{_n}", "FE-2025 sheet 3", _q, "IS", _subj, "measure", read_from="IMAGE", measure=_m,
+      number=num(_q, _q, "in"), rows=[_row])
 
 # READING (amended, B3): term "L1", the owner's ruling of 2026-12-02 (a capitalised name a section introduces): 5.3
 # "Each REEF has 4 levels to score on: Level 1 (L1), ..." (l.709, p. 23) and "The base of each REEF has a trough (L1)
@@ -503,7 +546,7 @@ TROUGH_EDGE = thing("thing.trough-front-edge", "front edge of the trough", (S53,
                     Belonging.EACH_ALLIANCE, Count(1), (TROUGH,), term=Blank.NOT_STATED)
 REEF_DIMS = (
     dim("dim.reef-size", "REEF", (S53,), REEF, Measure.WIDTH, nominal=ft(5, Fraction(11, 2))),
-    dim("dim.reef-from-wall", "REEF from the ALLIANCE WALL", (S53,), REEF, Measure.DISTANCE, nominal=ft(12),
+    dim("dim.reef-from-wall", "REEF from the ALLIANCE WALL", (S53, DWG["3"]), REEF, Measure.DISTANCE, nominal=ft(12),
         reference=own(ALLIANCE_WALL)),
     dim("dim.trough-edge-height", "trough front edge above the carpet", (S53,), TROUGH_EDGE, Measure.TOP_ABOVE,
         nominal=ft(1, 6), reference=Datum.FIELD_CARPET),
@@ -542,6 +585,8 @@ S("st.5.3-7", "5.3", "For scoring purposes, the BRANCHES of the REEF are tracked
 S("st.5.3-8", "5.3", "Each REEF has 4 levels to score on: Level 1 (L1), Level 2 (L2), Level 3 (L3), and Level 4 (L4).", "IS",
   "thing.reef", "has levels", measure="COUNT", number=num("4", "4", "items"),
   rows=ids(TROUGH, BRANCH[2], BRANCH[3], BRANCH[4]))
+S("st.fe-2025-sheet-3-8", "FE-2025 sheet 3", "144.00", "IS", "thing.reef", "measure", read_from="IMAGE",
+  measure="DISTANCE", number=num("144.00", "144.00", "in"), rows=["dim.reef-from-wall"])
 
 BARGE = thing("thing.barge", "BARGE", (S54,), ThingKind.FIXED_STRUCTURE, Belonging.SHARED, Count(1), (FIELD,),
               term="BARGE")
@@ -657,8 +702,14 @@ ASTOP = thing("thing.a-stop", "Autonomous Stop (A-Stop) button", (S561,), ThingK
               term=Blank.NOT_STATED)
 DS_ETHERNET = thing("thing.ds-ethernet-cable", "DRIVER STATION Ethernet cable", (S561,), ThingKind.FIXED_STRUCTURE,
                     Belonging.EACH_TEAM, Count(1), (DS,), term=Blank.NOT_STATED)
+# READING (amended, field geometry): part of the ALLIANCE AREA and of the DRIVER STATION it is behind (5.6.1: an
+# assembly "behind which a DRIVE TEAM operates their ROBOT"; G429 B: "the DRIVER STATION to which they are assigned"),
+# as a space a thing defines is part of it (the space above the NET, a BRANCH's space). Without the DRIVER STATION it
+# was answered alike with the ALLIANCE AREA behind the HUMAN STARTING LINE (both unnamed spaces of the ALLIANCE AREA,
+# one copy), which `geometry` refuses once both have field geometry.
 DS_ZONE = Zone(id="zone.driver-station", label="DRIVER STATION (space behind it)", sources=(S561, R("G429")),
-               form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=UNB, tape=NS, part_of=(ALLIANCE_AREA,),
+               form=ZoneForm.VOLUME, belongs=Belonging.EACH_TEAM, copies=Count(1), top=UNB, tape=NS,
+               part_of=(ALLIANCE_AREA, DS),
                   term=Blank.NOT_STATED)
 DS_DIMS = (
     # READING (amended, WP4): "a 3 ft. ¾ in. (~93 cm) tall diamond plate base": HEIGHT of the base.
@@ -798,6 +849,38 @@ S("st.5.8-5", "5.8", "REEF AprilTag plates (IDs 6-11 and 17-22) are 6⅞ in. (~1
   "IS", "thing.apriltag-reef-panel", "height", measure="BOTTOM_ABOVE", number=num("6 7/8", "6 7/8", "in"), rows=ids(TAG_DIMS[3]))
 S("st.5.8-6", "5.8", "BARGE AprilTag plates (IDs 4, 5, 14, 15) are 5 ft. 9 in. (~178 cm) above the carpet, approximately centered above the middle CAGE, and angled 30° from vertical.",
   "IS", "thing.apriltag-barge-panel", "height", measure="BOTTOM_ABOVE", number=num("69", "69", "in"), rows=ids(*TAG_DIMS[4:6]))
+# READING (amended, field geometry): each AprilTag's place, from the welded table of FE-2025 sheet 4 (the drawing
+# section 5 refers to), turned into the field frame. The sheet's origin is the corner of the blue Alliance Station
+# diamond plate and the scoring-table side border's polycarbonate, on the carpet, +X toward red, +Y toward the REEFS.
+# The table is symmetric about X = 345.44 in and Y = 158.50 in (IDs 1 and 12, 2 and 13, 7 and 18 pair across the
+# middle; 1 and 2 across the long centre line), so x = 345.44 - X, y = 158.50 - Y, z = Z (in), each to the centre of
+# the tag. heading = Z-rotation + 180 deg; the Y-rotation (30 deg for the BARGE tags, which lean back) is a pitch, not
+# a Location field. Which element carries each ID is Figure 5-22's (5.8); all are SHARED rows. The AndyMark table
+# (sheet 4, "AndyMark Field Differences") differs by up to 2.76 in: not entered.
+TAG_TABLE = {1: ("657.37", "25.80", "58.50", 126), 2: ("657.37", "291.20", "58.50", 234),
+             3: ("455.15", "317.15", "51.25", 270), 4: ("365.20", "241.64", "73.54", 0),
+             5: ("365.20", "75.39", "73.54", 0), 6: ("530.49", "130.17", "12.13", 300),
+             7: ("546.87", "158.50", "12.13", 0), 8: ("530.49", "186.83", "12.13", 60),
+             9: ("497.77", "186.83", "12.13", 120), 10: ("481.39", "158.50", "12.13", 180),
+             11: ("497.77", "130.17", "12.13", 240), 12: ("33.51", "25.80", "58.50", 54),
+             13: ("33.51", "291.20", "58.50", 306), 14: ("325.68", "241.64", "73.54", 180),
+             15: ("325.68", "75.39", "73.54", 180), 16: ("235.73", "-0.15", "51.25", 90),
+             17: ("160.39", "130.17", "12.13", 240), 18: ("144.00", "158.50", "12.13", 180),
+             19: ("160.39", "186.83", "12.13", 120), 20: ("193.10", "186.83", "12.13", 60),
+             21: ("209.49", "158.50", "12.13", 0), 22: ("193.10", "130.17", "12.13", 300)}
+TAG_OF = {**{n: "reef" for n in (*range(6, 12), *range(17, 23))}, 1: "coral-station", 2: "coral-station",
+          12: "coral-station", 13: "coral-station", 3: "processor", 16: "processor", 4: "barge", 5: "barge",
+          14: "barge", 15: "barge"}
+TAG_LOCATIONS = tuple(Location(id=f"loc.apriltag-{n}", label=f"AprilTag ID {n}", sources=(S58, DWG["4"]),
+                               of=TAGS[TAG_OF[n]], alliance=NA, copy=n,
+                               x=inch(Fraction("345.44") - Fraction(x)), y=inch(Fraction("158.50") - Fraction(y)),
+                               z=inch(Fraction(z)), heading=Angle((r + 180 + 179) % 360 - 179))
+                      for n, (x, y, z, r) in TAG_TABLE.items())
+next(x for x in ST if x["id"] == "st.5.8-1")["rows"].extend(loc.id for loc in TAG_LOCATIONS)
+for _loc in TAG_LOCATIONS:
+    _x, _y, _z, _r = TAG_TABLE[_loc.copy]
+    S(f"st.fe-2025-sheet-4-{_loc.copy}", "FE-2025 sheet 4", f"{_loc.copy} {_x} {_y} {_z} {_r}°", "IS", _loc.of.id,
+      "be located", read_from="IMAGE", rows=[_loc.id])
 S("st.5.8-7", "5.8", "All markers are from the 36h11 tag family, IDs 1-22. ... Each marker has an identifying text label. If AprilTags experience wear and marking during MATCHES, they are repaired with gaffers tape.",
   "IS", "thing.apriltag", "family and repair (background)", scope="OUT_NOT_A_RULE")
 

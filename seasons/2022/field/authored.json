@@ -1,0 +1,6180 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2022,
+  "manuals": [
+   "44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad"
+  ]
+ },
+ "boundary": [
+  [
+   -8.2296,
+   -2.32169
+  ],
+  [
+   -6.51307,
+   -4.1148
+  ],
+  [
+   8.2296,
+   -4.1148
+  ],
+  [
+   8.2296,
+   2.32169
+  ],
+  [
+   6.51307,
+   4.1148
+  ],
+  [
+   -8.2296,
+   4.1148
+  ]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-5",
+     "src.5.1",
+     "src.g105"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2296,
+       -2.32169
+      ],
+      [
+       -6.51307,
+       -4.1148
+      ],
+      [
+       8.2296,
+       -4.1148
+      ],
+      [
+       8.2296,
+       2.32169
+      ],
+      [
+       6.51307,
+       4.1148
+      ],
+      [
+       -8.2296,
+       4.1148
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "The inside faces of the end walls, guardrails and terminal chamfers. Sheet 5 places the chamfers at 256.42 in from the HUB along the long side, at 133.75 degrees to the rail."
+  },
+  {
+   "of": "zone.hangar-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.fe-2022-sheet-5",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       4.95935,
+       -4.1148
+      ],
+      [
+       8.2296,
+       -4.1148
+      ],
+      [
+       8.2296,
+       -1.1684
+      ],
+      [
+       4.95935,
+       -1.1684
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "The outer edges of alliance tape (128.75 in along the rail, 116.00 in across), joined by the end wall and guardrail."
+  },
+  {
+   "of": "zone.tarmac-1",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -1.02317,
+       2.75864
+      ],
+      [
+       -0.24761,
+       1.01669
+      ],
+      [
+       0.8643,
+       0.58987
+      ],
+      [
+       2.60625,
+       1.36543
+      ],
+      [
+       1.08008,
+       2.81371
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "Outer tape polygon, including the tape. Copy 1 is the TARMAC on the side nearest the alliance’s TERMINAL."
+  },
+  {
+   "of": "zone.tarmac-2",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       0.58987,
+       -0.8643
+      ],
+      [
+       1.36543,
+       -2.60625
+      ],
+      [
+       2.81371,
+       -1.08008
+      ],
+      [
+       2.75864,
+       1.02317
+      ],
+      [
+       1.01669,
+       0.24761
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "Outer tape polygon, including the tape. Copy 1 is the TARMAC on the side nearest the alliance’s TERMINAL."
+  },
+  {
+   "of": "zone.terminal-area",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       7.04001,
+       4.49454
+      ],
+      [
+       8.66476,
+       2.79738
+      ],
+      [
+       10.15092,
+       4.22013
+      ],
+      [
+       8.52618,
+       5.91729
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "Outer purple tape outline, carried through to the terminal; sheet 3 gives its 92.50 in width and 81.00 in depth."
+  },
+  {
+   "of": "zone.alliance-area",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.fe-2022-sheet-5",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.2296,
+       -4.572
+      ],
+      [
+       10.9728,
+       -4.572
+      ],
+      [
+       10.9728,
+       4.572
+      ],
+      [
+       10.58031,
+       4.572
+      ],
+      [
+       8.2296,
+       2.32169
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "From the wall to the carpet edge, up to the allied side of the diagonal terminal apron."
+  },
+  {
+   "of": "zone.behind-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.6.1.3",
+     "src.h401"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.99636,
+       -4.572
+      ],
+      [
+       10.9728,
+       -4.572
+      ],
+      [
+       10.9728,
+       4.572
+      ],
+      [
+       10.58031,
+       4.572
+      ],
+      [
+       8.99636,
+       3.0557
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The portion of the ALLIANCE AREA beyond the outside edge of the white STARTING LINE."
+  },
+  {
+   "of": "zone.behind-terminal-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.6.1.3",
+     "src.h401"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       9.71058,
+       3.79858
+      ],
+      [
+       10.15092,
+       4.22013
+      ],
+      [
+       8.52618,
+       5.91729
+      ],
+      [
+       8.08587,
+       5.49577
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The TERMINAL AREA on the human-player side of the outside edge of its white line."
+  },
+  {
+   "of": "zone.alliance-side-of-field",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.g210"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       1.83203,
+       -4.1148
+      ],
+      [
+       8.2296,
+       -4.1148
+      ],
+      [
+       8.2296,
+       2.32169
+      ],
+      [
+       6.51307,
+       4.1148
+      ],
+      [
+       -1.83203,
+       4.1148
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The side of the centre of the diagonal tape holding the alliance TARMACS."
+  },
+  {
+   "of": "thing.cargo-line-start",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "at": [
+    7.8994,
+    1.94853,
+    0
+   ],
+   "note": "Centre of the tape end nearest the TERMINAL."
+  },
+  {
+   "of": "thing.terminal-wall-intersection",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-5",
+     "src.5.2"
+    ]
+   },
+   "at": [
+    8.2296,
+    2.32169,
+    0
+   ],
+   "note": "End-wall and TERMINAL chamfer intersection."
+  },
+  {
+   "of": "thing.terminal-area-back",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "at": [
+    9.33855,
+    5.06871,
+    0
+   ],
+   "note": "Midpoint of the outer purple tape edge. The size comparison uses the perpendicular edge, not this midpoint."
+  },
+  {
+   "of": "zone.above-high-rung",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g108",
+     "src.5.4.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2296,
+       -2.32169
+      ],
+      [
+       -6.51307,
+       -4.1148
+      ],
+      [
+       8.2296,
+       -4.1148
+      ],
+      [
+       8.2296,
+       2.32169
+      ],
+      [
+       6.51307,
+       4.1148
+      ],
+      [
+       -8.2296,
+       4.1148
+      ]
+     ],
+     "band": [
+      1.92958,
+      null
+     ]
+    }
+   ],
+   "note": "G108 applies across the field; the bottom is the top of the alliance HIGH RUNG."
+  },
+  {
+   "of": "zone.driver-station",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.6.1",
+     "src.h307"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.23436,
+       0.4023
+      ],
+      [
+       8.94556,
+       0.4023
+      ],
+      [
+       8.94556,
+       2.2311
+      ],
+      [
+       8.23436,
+       2.2311
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The station position between its diamond plate and the STARTING LINE, projected through the station width."
+  },
+  {
+   "of": "thing.ds-diamond-plate-back",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2",
+     "src.5.6.1"
+    ]
+   },
+   "at": [
+    8.23436,
+    1.3167,
+    0
+   ],
+   "note": "Midpoint of the back face of the diamond plate projected to carpet."
+  },
+  {
+   "of": "zone.driver-station",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.6.1",
+     "src.h307"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.23436,
+       -1.4265
+      ],
+      [
+       8.94556,
+       -1.4265
+      ],
+      [
+       8.94556,
+       0.4023
+      ],
+      [
+       8.23436,
+       0.4023
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The station position between its diamond plate and the STARTING LINE, projected through the station width."
+  },
+  {
+   "of": "thing.ds-diamond-plate-back",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2",
+     "src.5.6.1"
+    ]
+   },
+   "at": [
+    8.23436,
+    -0.5121,
+    0
+   ],
+   "note": "Midpoint of the back face of the diamond plate projected to carpet."
+  },
+  {
+   "of": "zone.driver-station",
+   "alliance": "blue",
+   "copy": 3,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.6.1",
+     "src.h307"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       8.23436,
+       -3.2553
+      ],
+      [
+       8.94556,
+       -3.2553
+      ],
+      [
+       8.94556,
+       -1.4265
+      ],
+      [
+       8.23436,
+       -1.4265
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The station position between its diamond plate and the STARTING LINE, projected through the station width."
+  },
+  {
+   "of": "thing.ds-diamond-plate-back",
+   "alliance": "blue",
+   "copy": 3,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2",
+     "src.5.6.1"
+    ]
+   },
+   "at": [
+    8.23436,
+    -2.3409,
+    0
+   ],
+   "note": "Midpoint of the back face of the diamond plate projected to carpet."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    5.16255,
+    -3.81635,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    5.16205,
+    -1.37211,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "blue",
+   "copy": 3,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    7.9248,
+    -3.81686,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "blue",
+   "copy": 4,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    7.9248,
+    -1.3716,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "zone.purple-plane",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-3"
+    ]
+   },
+   "outline": [
+    [
+     6.98624,
+     4.55716,
+     0
+    ],
+    [
+     8.69218,
+     2.77511,
+     0
+    ],
+    [
+     8.69218,
+     2.77511,
+     null
+    ],
+    [
+     6.98624,
+     4.55716,
+     null
+    ]
+   ],
+   "through": [
+    0.72236,
+    0.69151,
+    0
+   ],
+   "note": "Vertical plane across the terminal, using the field-side GUARD edge and tape as its trace. Its upper extent is unstated."
+  },
+  {
+   "of": "thing.terminal-human-player-side",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-3"
+    ]
+   },
+   "at": [
+    8.05939,
+    3.87691,
+    0
+   ],
+   "note": "Centre of the human-player edge projected to carpet, 12 in behind the PURPLE PLANE."
+  },
+  {
+   "of": "thing.guard-opening",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5"
+    ]
+   },
+   "outline": [
+    [
+     7.20641,
+     4.76794,
+     1.27
+    ],
+    [
+     8.91236,
+     2.98588,
+     1.27
+    ],
+    [
+     8.91236,
+     2.98588,
+     1.51765
+    ],
+    [
+     7.20641,
+     4.76794,
+     1.51765
+    ]
+   ],
+   "through": [
+    -0.72236,
+    -0.69151,
+    0
+   ],
+   "note": "Nominal free height above the chute at the human-player edge, across the terminal frame."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     6.57406,
+     4.05109,
+     0.06985
+    ],
+    [
+     6.87343,
+     3.73837,
+     0.06985
+    ],
+    [
+     6.87343,
+     3.73837,
+     0.37465
+    ],
+    [
+     6.57406,
+     4.05109,
+     0.37465
+    ]
+   ],
+   "through": [
+    0.72236,
+    0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     6.90296,
+     3.70751,
+     0.06985
+    ],
+    [
+     7.20579,
+     3.39117,
+     0.06985
+    ],
+    [
+     7.20579,
+     3.39117,
+     0.37465
+    ],
+    [
+     6.90296,
+     3.70751,
+     0.37465
+    ]
+   ],
+   "through": [
+    0.72236,
+    0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "blue",
+   "copy": 3,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     7.23534,
+     3.36031,
+     0.06985
+    ],
+    [
+     7.53893,
+     3.04318,
+     0.06985
+    ],
+    [
+     7.53893,
+     3.04318,
+     0.37465
+    ],
+    [
+     7.23534,
+     3.36031,
+     0.37465
+    ]
+   ],
+   "through": [
+    0.72236,
+    0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "blue",
+   "copy": 4,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     7.56821,
+     3.01258,
+     0.06985
+    ],
+    [
+     7.87105,
+     2.69624,
+     0.06985
+    ],
+    [
+     7.87105,
+     2.69624,
+     0.37465
+    ],
+    [
+     7.56821,
+     3.01258,
+     0.37465
+    ]
+   ],
+   "through": [
+    0.72236,
+    0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "blue",
+   "copy": 5,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     7.90084,
+     2.66511,
+     0.06985
+    ],
+    [
+     8.20016,
+     2.35244,
+     0.06985
+    ],
+    [
+     8.20016,
+     2.35244,
+     0.37465
+    ],
+    [
+     7.90084,
+     2.66511,
+     0.37465
+    ]
+   ],
+   "through": [
+    0.72236,
+    0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "zone.terminal-space",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g102",
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       6.51836,
+       4.10927
+      ],
+      [
+       8.22431,
+       2.32722
+      ],
+      [
+       8.91236,
+       2.98588
+      ],
+      [
+       7.20641,
+       4.76794
+      ]
+     ],
+     "band": [
+      0.0,
+      1.56845
+     ]
+    }
+   ],
+   "note": "The terminal interior between the field-facing openings and the human-player side."
+  },
+  {
+   "of": "zone.terminal-cargo-space",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       7.04192,
+       4.49899
+      ],
+      [
+       8.66802,
+       2.80035
+      ],
+      [
+       8.69537,
+       2.82652
+      ],
+      [
+       7.06927,
+       4.52517
+      ]
+     ],
+     "band": [
+      0,
+      1.20548
+     ]
+    },
+    {
+     "plan": [
+      [
+       7.06927,
+       4.52517
+      ],
+      [
+       8.69537,
+       2.82652
+      ],
+      [
+       8.72271,
+       2.8527
+      ],
+      [
+       7.09661,
+       4.55135
+      ]
+     ],
+     "band": [
+      0,
+      1.21216
+     ]
+    },
+    {
+     "plan": [
+      [
+       7.09661,
+       4.55135
+      ],
+      [
+       8.72271,
+       2.8527
+      ],
+      [
+       8.75006,
+       2.87888
+      ],
+      [
+       7.12396,
+       4.57753
+      ]
+     ],
+     "band": [
+      0,
+      1.21883
+     ]
+    },
+    {
+     "plan": [
+      [
+       7.12396,
+       4.57753
+      ],
+      [
+       8.75006,
+       2.87888
+      ],
+      [
+       8.77741,
+       2.90506
+      ],
+      [
+       7.1513,
+       4.60371
+      ]
+     ],
+     "band": [
+      0,
+      1.22551
+     ]
+    },
+    {
+     "plan": [
+      [
+       7.1513,
+       4.60371
+      ],
+      [
+       8.77741,
+       2.90506
+      ],
+      [
+       8.80475,
+       2.93124
+      ],
+      [
+       7.17865,
+       4.62988
+      ]
+     ],
+     "band": [
+      0,
+      1.23218
+     ]
+    },
+    {
+     "plan": [
+      [
+       7.17865,
+       4.62988
+      ],
+      [
+       8.80475,
+       2.93124
+      ],
+      [
+       8.8321,
+       2.95741
+      ],
+      [
+       7.206,
+       4.65606
+      ]
+     ],
+     "band": [
+      0,
+      1.23886
+     ]
+    },
+    {
+     "plan": [
+      [
+       7.206,
+       4.65606
+      ],
+      [
+       8.8321,
+       2.95741
+      ],
+      [
+       8.85944,
+       2.98359
+      ],
+      [
+       7.23334,
+       4.68224
+      ]
+     ],
+     "band": [
+      0,
+      1.24553
+     ]
+    },
+    {
+     "plan": [
+      [
+       7.23334,
+       4.68224
+      ],
+      [
+       8.85944,
+       2.98359
+      ],
+      [
+       8.88679,
+       3.00977
+      ],
+      [
+       7.26069,
+       4.70842
+      ]
+     ],
+     "band": [
+      0,
+      1.25221
+     ]
+    }
+   ],
+   "note": "Figure 5-20 locates the lower cargo space from the PURPLE PLANE towards the human player to the installed chain. The outer plane follows the mean centre line of all 67 GE-22355-01 links. Use the clear width between the terminal sides and the carpet beneath the chute. Eight strips approximate the GE-22005 underside, extending its slope across the last 3 mm at the chain."
+  },
+  {
+   "of": "thing.chute-field-side",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    7.51812,
+    3.35876,
+    1.0922
+   ],
+   "note": "Centre of the specified terminal edge. Height follows §5.5."
+  },
+  {
+   "of": "thing.chute-human-player-side",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    8.01352,
+    3.833,
+    1.27
+   ],
+   "note": "Centre of the specified terminal edge. Height follows §5.5."
+  },
+  {
+   "of": "thing.terminal-ramp-edge",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    7.18785,
+    3.0426,
+    0
+   ],
+   "note": "Centre of the specified terminal edge. Height follows §5.5."
+  },
+  {
+   "of": "thing.tarmac-outside-edge",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.1.1",
+     "src.fe-2022-sheet-4"
+    ]
+   },
+   "note": "Both complete outboard tape edges dimensioned in FE-2022 sheet 4 and Figure 6-2. The 1 mm strips extend inwards from each outside edge.",
+   "pieces": [
+    {
+     "plan": [
+      [
+       2.60625,
+       1.36543
+      ],
+      [
+       1.08008,
+       2.81371
+      ],
+      [
+       1.07939,
+       2.81298
+      ],
+      [
+       2.60556,
+       1.3647
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    },
+    {
+     "plan": [
+      [
+       1.08008,
+       2.81371
+      ],
+      [
+       -1.02317,
+       2.75864
+      ],
+      [
+       -1.02314,
+       2.75764
+      ],
+      [
+       1.08011,
+       2.81271
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    }
+   ]
+  },
+  {
+   "of": "thing.tarmac-outside-edge",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.1.1",
+     "src.fe-2022-sheet-4"
+    ]
+   },
+   "note": "Both complete outboard tape edges dimensioned in FE-2022 sheet 4 and Figure 6-2. The 1 mm strips extend inwards from each outside edge.",
+   "pieces": [
+    {
+     "plan": [
+      [
+       1.36543,
+       -2.60625
+      ],
+      [
+       2.81371,
+       -1.08008
+      ],
+      [
+       2.81298,
+       -1.07939
+      ],
+      [
+       1.3647,
+       -2.60556
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    },
+    {
+     "plan": [
+      [
+       2.81371,
+       -1.08008
+      ],
+      [
+       2.75864,
+       1.02317
+      ],
+      [
+       2.75764,
+       1.02314
+      ],
+      [
+       2.81271,
+       -1.08011
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    }
+   ]
+  },
+  {
+   "of": "zone.hangar-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.fe-2022-sheet-5",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2296,
+       1.1684
+      ],
+      [
+       -4.95935,
+       1.1684
+      ],
+      [
+       -4.95935,
+       4.1148
+      ],
+      [
+       -8.2296,
+       4.1148
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "The outer edges of alliance tape (128.75 in along the rail, 116.00 in across), joined by the end wall and guardrail."
+  },
+  {
+   "of": "zone.tarmac-1",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -2.60625,
+       -1.36543
+      ],
+      [
+       -1.08008,
+       -2.81371
+      ],
+      [
+       1.02317,
+       -2.75864
+      ],
+      [
+       0.24761,
+       -1.01669
+      ],
+      [
+       -0.8643,
+       -0.58987
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "Outer tape polygon, including the tape. Copy 1 is the TARMAC on the side nearest the alliance’s TERMINAL."
+  },
+  {
+   "of": "zone.tarmac-2",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -2.81371,
+       1.08008
+      ],
+      [
+       -2.75864,
+       -1.02317
+      ],
+      [
+       -1.01669,
+       -0.24761
+      ],
+      [
+       -0.58987,
+       0.8643
+      ],
+      [
+       -1.36543,
+       2.60625
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "Outer tape polygon, including the tape. Copy 1 is the TARMAC on the side nearest the alliance’s TERMINAL."
+  },
+  {
+   "of": "zone.terminal-area",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -10.15092,
+       -4.22013
+      ],
+      [
+       -8.52618,
+       -5.91729
+      ],
+      [
+       -7.04001,
+       -4.49454
+      ],
+      [
+       -8.66476,
+       -2.79738
+      ]
+     ],
+     "band": [
+      0.0,
+      null
+     ]
+    }
+   ],
+   "note": "Outer purple tape outline, carried through to the terminal; sheet 3 gives its 92.50 in width and 81.00 in depth."
+  },
+  {
+   "of": "zone.alliance-area",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.fe-2022-sheet-5",
+     "src.5.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2296,
+       4.572
+      ],
+      [
+       -10.9728,
+       4.572
+      ],
+      [
+       -10.9728,
+       -4.572
+      ],
+      [
+       -10.58031,
+       -4.572
+      ],
+      [
+       -8.2296,
+       -2.32169
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "From the wall to the carpet edge, up to the allied side of the diagonal terminal apron."
+  },
+  {
+   "of": "zone.behind-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.6.1.3",
+     "src.h401"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.99636,
+       4.572
+      ],
+      [
+       -10.9728,
+       4.572
+      ],
+      [
+       -10.9728,
+       -4.572
+      ],
+      [
+       -10.58031,
+       -4.572
+      ],
+      [
+       -8.99636,
+       -3.0557
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The portion of the ALLIANCE AREA beyond the outside edge of the white STARTING LINE."
+  },
+  {
+   "of": "zone.behind-terminal-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.6.1.3",
+     "src.h401"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -10.15092,
+       -4.22013
+      ],
+      [
+       -8.52618,
+       -5.91729
+      ],
+      [
+       -8.08587,
+       -5.49577
+      ],
+      [
+       -9.71058,
+       -3.79858
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The TERMINAL AREA on the human-player side of the outside edge of its white line."
+  },
+  {
+   "of": "zone.alliance-side-of-field",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.g210"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -1.83203,
+       4.1148
+      ],
+      [
+       -8.2296,
+       4.1148
+      ],
+      [
+       -8.2296,
+       -2.32169
+      ],
+      [
+       -6.51307,
+       -4.1148
+      ],
+      [
+       1.83203,
+       -4.1148
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The side of the centre of the diagonal tape holding the alliance TARMACS."
+  },
+  {
+   "of": "thing.cargo-line-start",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "at": [
+    -7.8994,
+    -1.94853,
+    0
+   ],
+   "note": "Centre of the tape end nearest the TERMINAL."
+  },
+  {
+   "of": "thing.terminal-wall-intersection",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-5",
+     "src.5.2"
+    ]
+   },
+   "at": [
+    -8.2296,
+    -2.32169,
+    0
+   ],
+   "note": "End-wall and TERMINAL chamfer intersection."
+  },
+  {
+   "of": "thing.terminal-area-back",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2"
+    ]
+   },
+   "at": [
+    -9.33855,
+    -5.06871,
+    0
+   ],
+   "note": "Midpoint of the outer purple tape edge. The size comparison uses the perpendicular edge, not this midpoint."
+  },
+  {
+   "of": "zone.above-high-rung",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g108",
+     "src.5.4.2"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.2296,
+       -2.32169
+      ],
+      [
+       -6.51307,
+       -4.1148
+      ],
+      [
+       8.2296,
+       -4.1148
+      ],
+      [
+       8.2296,
+       2.32169
+      ],
+      [
+       6.51307,
+       4.1148
+      ],
+      [
+       -8.2296,
+       4.1148
+      ]
+     ],
+     "band": [
+      1.92958,
+      null
+     ]
+    }
+   ],
+   "note": "G108 applies across the field; the bottom is the top of the alliance HIGH RUNG."
+  },
+  {
+   "of": "zone.driver-station",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.6.1",
+     "src.h307"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.23436,
+       -0.4023
+      ],
+      [
+       -8.94556,
+       -0.4023
+      ],
+      [
+       -8.94556,
+       -2.2311
+      ],
+      [
+       -8.23436,
+       -2.2311
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The station position between its diamond plate and the STARTING LINE, projected through the station width."
+  },
+  {
+   "of": "thing.ds-diamond-plate-back",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2",
+     "src.5.6.1"
+    ]
+   },
+   "at": [
+    -8.23436,
+    -1.3167,
+    0
+   ],
+   "note": "Midpoint of the back face of the diamond plate projected to carpet."
+  },
+  {
+   "of": "zone.driver-station",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.6.1",
+     "src.h307"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.23436,
+       1.4265
+      ],
+      [
+       -8.94556,
+       1.4265
+      ],
+      [
+       -8.94556,
+       -0.4023
+      ],
+      [
+       -8.23436,
+       -0.4023
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The station position between its diamond plate and the STARTING LINE, projected through the station width."
+  },
+  {
+   "of": "thing.ds-diamond-plate-back",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2",
+     "src.5.6.1"
+    ]
+   },
+   "at": [
+    -8.23436,
+    0.5121,
+    0
+   ],
+   "note": "Midpoint of the back face of the diamond plate projected to carpet."
+  },
+  {
+   "of": "zone.driver-station",
+   "alliance": "red",
+   "copy": 3,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.6.1",
+     "src.h307"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -8.23436,
+       3.2553
+      ],
+      [
+       -8.94556,
+       3.2553
+      ],
+      [
+       -8.94556,
+       1.4265
+      ],
+      [
+       -8.23436,
+       1.4265
+      ]
+     ],
+     "band": [
+      0,
+      null
+     ]
+    }
+   ],
+   "note": "The station position between its diamond plate and the STARTING LINE, projected through the station width."
+  },
+  {
+   "of": "thing.ds-diamond-plate-back",
+   "alliance": "red",
+   "copy": 3,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-3",
+     "src.5.2",
+     "src.5.6.1"
+    ]
+   },
+   "at": [
+    -8.23436,
+    2.3409,
+    0
+   ],
+   "note": "Midpoint of the back face of the diamond plate projected to carpet."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    -5.16255,
+    3.81584,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    -5.16205,
+    1.3716,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "red",
+   "copy": 3,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    -7.9248,
+    3.81635,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "thing.truss-base-top",
+   "alliance": "red",
+   "copy": 4,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.4.4",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    -7.9248,
+    1.37109,
+    0.00267
+   ],
+   "note": "Top of the base sheet (not the top of its bracket)."
+  },
+  {
+   "of": "zone.purple-plane",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-3"
+    ]
+   },
+   "outline": [
+    [
+     -6.98624,
+     -4.55716,
+     0
+    ],
+    [
+     -8.69218,
+     -2.77511,
+     0
+    ],
+    [
+     -8.69218,
+     -2.77511,
+     null
+    ],
+    [
+     -6.98624,
+     -4.55716,
+     null
+    ]
+   ],
+   "through": [
+    -0.72236,
+    -0.69151,
+    0
+   ],
+   "note": "Vertical plane across the terminal, using the field-side GUARD edge and tape as its trace. Its upper extent is unstated."
+  },
+  {
+   "of": "thing.terminal-human-player-side",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-3"
+    ]
+   },
+   "at": [
+    -8.05939,
+    -3.87691,
+    0
+   ],
+   "note": "Centre of the human-player edge projected to carpet, 12 in behind the PURPLE PLANE."
+  },
+  {
+   "of": "thing.guard-opening",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5"
+    ]
+   },
+   "outline": [
+    [
+     -7.20641,
+     -4.76794,
+     1.27
+    ],
+    [
+     -8.91236,
+     -2.98588,
+     1.27
+    ],
+    [
+     -8.91236,
+     -2.98588,
+     1.51765
+    ],
+    [
+     -7.20641,
+     -4.76794,
+     1.51765
+    ]
+   ],
+   "through": [
+    0.72236,
+    0.69151,
+    0
+   ],
+   "note": "Nominal free height above the chute at the human-player edge, across the terminal frame."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     -6.57406,
+     -4.05109,
+     0.06985
+    ],
+    [
+     -6.87368,
+     -3.73811,
+     0.06985
+    ],
+    [
+     -6.87368,
+     -3.73811,
+     0.37465
+    ],
+    [
+     -6.57406,
+     -4.05109,
+     0.37465
+    ]
+   ],
+   "through": [
+    -0.72236,
+    -0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     -6.90296,
+     -3.70751,
+     0.06985
+    ],
+    [
+     -7.20579,
+     -3.39117,
+     0.06985
+    ],
+    [
+     -7.20579,
+     -3.39117,
+     0.37465
+    ],
+    [
+     -6.90296,
+     -3.70751,
+     0.37465
+    ]
+   ],
+   "through": [
+    -0.72236,
+    -0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "red",
+   "copy": 3,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     -7.23534,
+     -3.36031,
+     0.06985
+    ],
+    [
+     -7.53892,
+     -3.04318,
+     0.06985
+    ],
+    [
+     -7.53892,
+     -3.04318,
+     0.37465
+    ],
+    [
+     -7.23534,
+     -3.36031,
+     0.37465
+    ]
+   ],
+   "through": [
+    -0.72236,
+    -0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "red",
+   "copy": 4,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     -7.56796,
+     -3.01284,
+     0.06985
+    ],
+    [
+     -7.87105,
+     -2.69624,
+     0.06985
+    ],
+    [
+     -7.87105,
+     -2.69624,
+     0.37465
+    ],
+    [
+     -7.56796,
+     -3.01284,
+     0.37465
+    ]
+   ],
+   "through": [
+    -0.72236,
+    -0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "thing.cargo-delivery-opening",
+   "alliance": "red",
+   "copy": 5,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "outline": [
+    [
+     -7.9011,
+     -2.66484,
+     0.06985
+    ],
+    [
+     -8.20016,
+     -2.35244,
+     0.06985
+    ],
+    [
+     -8.20016,
+     -2.35244,
+     0.37465
+    ],
+    [
+     -7.9011,
+     -2.66484,
+     0.37465
+    ]
+   ],
+   "through": [
+    -0.72236,
+    -0.69151,
+    0
+   ],
+   "note": "A clear gap between adjacent STEP post faces, projected to the field-side aperture plane. The ramp sill and aperture height use §5.5 and Figure 5-21."
+  },
+  {
+   "of": "zone.terminal-space",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.g102",
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -6.51836,
+       -4.10927
+      ],
+      [
+       -8.22431,
+       -2.32722
+      ],
+      [
+       -8.91236,
+       -2.98588
+      ],
+      [
+       -7.20641,
+       -4.76794
+      ]
+     ],
+     "band": [
+      0.0,
+      1.56845
+     ]
+    }
+   ],
+   "note": "The terminal interior between the field-facing openings and the human-player side."
+  },
+  {
+   "of": "zone.terminal-cargo-space",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -7.04192,
+       -4.49899
+      ],
+      [
+       -8.66802,
+       -2.80035
+      ],
+      [
+       -8.69537,
+       -2.82652
+      ],
+      [
+       -7.06927,
+       -4.52517
+      ]
+     ],
+     "band": [
+      0,
+      1.20548
+     ]
+    },
+    {
+     "plan": [
+      [
+       -7.06927,
+       -4.52517
+      ],
+      [
+       -8.69537,
+       -2.82652
+      ],
+      [
+       -8.72271,
+       -2.8527
+      ],
+      [
+       -7.09661,
+       -4.55135
+      ]
+     ],
+     "band": [
+      0,
+      1.21216
+     ]
+    },
+    {
+     "plan": [
+      [
+       -7.09661,
+       -4.55135
+      ],
+      [
+       -8.72271,
+       -2.8527
+      ],
+      [
+       -8.75006,
+       -2.87888
+      ],
+      [
+       -7.12396,
+       -4.57753
+      ]
+     ],
+     "band": [
+      0,
+      1.21883
+     ]
+    },
+    {
+     "plan": [
+      [
+       -7.12396,
+       -4.57753
+      ],
+      [
+       -8.75006,
+       -2.87888
+      ],
+      [
+       -8.77741,
+       -2.90506
+      ],
+      [
+       -7.1513,
+       -4.60371
+      ]
+     ],
+     "band": [
+      0,
+      1.22551
+     ]
+    },
+    {
+     "plan": [
+      [
+       -7.1513,
+       -4.60371
+      ],
+      [
+       -8.77741,
+       -2.90506
+      ],
+      [
+       -8.80475,
+       -2.93124
+      ],
+      [
+       -7.17865,
+       -4.62988
+      ]
+     ],
+     "band": [
+      0,
+      1.23218
+     ]
+    },
+    {
+     "plan": [
+      [
+       -7.17865,
+       -4.62988
+      ],
+      [
+       -8.80475,
+       -2.93124
+      ],
+      [
+       -8.8321,
+       -2.95741
+      ],
+      [
+       -7.206,
+       -4.65606
+      ]
+     ],
+     "band": [
+      0,
+      1.23886
+     ]
+    },
+    {
+     "plan": [
+      [
+       -7.206,
+       -4.65606
+      ],
+      [
+       -8.8321,
+       -2.95741
+      ],
+      [
+       -8.85944,
+       -2.98359
+      ],
+      [
+       -7.23334,
+       -4.68224
+      ]
+     ],
+     "band": [
+      0,
+      1.24553
+     ]
+    },
+    {
+     "plan": [
+      [
+       -7.23334,
+       -4.68224
+      ],
+      [
+       -8.85944,
+       -2.98359
+      ],
+      [
+       -8.88679,
+       -3.00977
+      ],
+      [
+       -7.26069,
+       -4.70842
+      ]
+     ],
+     "band": [
+      0,
+      1.25221
+     ]
+    }
+   ],
+   "note": "Figure 5-20 locates the lower cargo space from the PURPLE PLANE towards the human player to the installed chain. The outer plane follows the mean centre line of all 67 GE-22355-01 links. Use the clear width between the terminal sides and the carpet beneath the chute. Eight strips approximate the GE-22005 underside, extending its slope across the last 3 mm at the chain."
+  },
+  {
+   "of": "thing.chute-field-side",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    -7.51812,
+    -3.35876,
+    1.0922
+   ],
+   "note": "Centre of the specified terminal edge. Height follows §5.5."
+  },
+  {
+   "of": "thing.chute-human-player-side",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    -8.01352,
+    -3.833,
+    1.27
+   ],
+   "note": "Centre of the specified terminal edge. Height follows §5.5."
+  },
+  {
+   "of": "thing.terminal-ramp-edge",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.5",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    -7.18785,
+    -3.0426,
+    0
+   ],
+   "note": "Centre of the specified terminal edge. Height follows §5.5."
+  },
+  {
+   "of": "thing.tarmac-outside-edge",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.1.1",
+     "src.fe-2022-sheet-4"
+    ]
+   },
+   "note": "Both complete outboard tape edges dimensioned in FE-2022 sheet 4 and Figure 6-2. The 1 mm strips extend inwards from each outside edge.",
+   "pieces": [
+    {
+     "plan": [
+      [
+       -2.60625,
+       -1.36543
+      ],
+      [
+       -1.08008,
+       -2.81371
+      ],
+      [
+       -1.07939,
+       -2.81298
+      ],
+      [
+       -2.60556,
+       -1.3647
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    },
+    {
+     "plan": [
+      [
+       -1.08008,
+       -2.81371
+      ],
+      [
+       1.02317,
+       -2.75864
+      ],
+      [
+       1.02314,
+       -2.75764
+      ],
+      [
+       -1.08011,
+       -2.81271
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    }
+   ]
+  },
+  {
+   "of": "thing.tarmac-outside-edge",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.1.1",
+     "src.fe-2022-sheet-4"
+    ]
+   },
+   "note": "Both complete outboard tape edges dimensioned in FE-2022 sheet 4 and Figure 6-2. The 1 mm strips extend inwards from each outside edge.",
+   "pieces": [
+    {
+     "plan": [
+      [
+       -2.81371,
+       1.08008
+      ],
+      [
+       -2.75864,
+       -1.02317
+      ],
+      [
+       -2.75764,
+       -1.02314
+      ],
+      [
+       -2.81271,
+       1.08011
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    },
+    {
+     "plan": [
+      [
+       -1.36543,
+       2.60625
+      ],
+      [
+       -2.81371,
+       1.08008
+      ],
+      [
+       -2.81298,
+       1.07939
+      ],
+      [
+       -1.3647,
+       2.60556
+      ]
+     ],
+     "band": [
+      0,
+      0.001
+     ]
+    }
+   ]
+  },
+  {
+   "of": "thing.upper-hub-opening",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.3.1"
+    ]
+   },
+   "outline": [
+    [
+     0.67786,
+     0.0,
+     2.64161
+    ],
+    [
+     0.66484,
+     0.13224,
+     2.64161
+    ],
+    [
+     0.62626,
+     0.25941,
+     2.64161
+    ],
+    [
+     0.56362,
+     0.3766,
+     2.64161
+    ],
+    [
+     0.47932,
+     0.47932,
+     2.64161
+    ],
+    [
+     0.3766,
+     0.56362,
+     2.64161
+    ],
+    [
+     0.25941,
+     0.62626,
+     2.64161
+    ],
+    [
+     0.13224,
+     0.66484,
+     2.64161
+    ],
+    [
+     0.0,
+     0.67786,
+     2.64161
+    ],
+    [
+     -0.13224,
+     0.66484,
+     2.64161
+    ],
+    [
+     -0.25941,
+     0.62626,
+     2.64161
+    ],
+    [
+     -0.3766,
+     0.56362,
+     2.64161
+    ],
+    [
+     -0.47932,
+     0.47932,
+     2.64161
+    ],
+    [
+     -0.56362,
+     0.3766,
+     2.64161
+    ],
+    [
+     -0.62626,
+     0.25941,
+     2.64161
+    ],
+    [
+     -0.66484,
+     0.13224,
+     2.64161
+    ],
+    [
+     -0.67786,
+     0.0,
+     2.64161
+    ],
+    [
+     -0.66484,
+     -0.13224,
+     2.64161
+    ],
+    [
+     -0.62626,
+     -0.25941,
+     2.64161
+    ],
+    [
+     -0.56362,
+     -0.3766,
+     2.64161
+    ],
+    [
+     -0.47932,
+     -0.47932,
+     2.64161
+    ],
+    [
+     -0.3766,
+     -0.56362,
+     2.64161
+    ],
+    [
+     -0.25941,
+     -0.62626,
+     2.64161
+    ],
+    [
+     -0.13224,
+     -0.66484,
+     2.64161
+    ],
+    [
+     -0.0,
+     -0.67786,
+     2.64161
+    ],
+    [
+     0.13224,
+     -0.66484,
+     2.64161
+    ],
+    [
+     0.25941,
+     -0.62626,
+     2.64161
+    ],
+    [
+     0.3766,
+     -0.56362,
+     2.64161
+    ],
+    [
+     0.47932,
+     -0.47932,
+     2.64161
+    ],
+    [
+     0.56362,
+     -0.3766,
+     2.64161
+    ],
+    [
+     0.62626,
+     -0.25941,
+     2.64161
+    ],
+    [
+     0.66484,
+     -0.13224,
+     2.64161
+    ]
+   ],
+   "through": [
+    0,
+    0,
+    -1
+   ],
+   "note": "The round funnel mouth at its CAD rim height, with the CARGO direction downward. Plan circle approximated by 32 sides."
+  },
+  {
+   "of": "thing.lower-hub-opening",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "opening",
+   "source": {
+    "cited": [
+     "src.5.3.1",
+     "src.ge-22353"
+    ]
+   },
+   "outline": [
+    [
+     0.75882,
+     0.0,
+     1.04141
+    ],
+    [
+     0.74424,
+     0.14804,
+     1.04141
+    ],
+    [
+     0.70106,
+     0.29039,
+     1.04141
+    ],
+    [
+     0.63094,
+     0.42158,
+     1.04141
+    ],
+    [
+     0.53657,
+     0.53657,
+     1.04141
+    ],
+    [
+     0.42158,
+     0.63094,
+     1.04141
+    ],
+    [
+     0.29039,
+     0.70106,
+     1.04141
+    ],
+    [
+     0.14804,
+     0.74424,
+     1.04141
+    ],
+    [
+     0.0,
+     0.75882,
+     1.04141
+    ],
+    [
+     -0.14804,
+     0.74424,
+     1.04141
+    ],
+    [
+     -0.29039,
+     0.70106,
+     1.04141
+    ],
+    [
+     -0.42158,
+     0.63094,
+     1.04141
+    ],
+    [
+     -0.53657,
+     0.53657,
+     1.04141
+    ],
+    [
+     -0.63094,
+     0.42158,
+     1.04141
+    ],
+    [
+     -0.70106,
+     0.29039,
+     1.04141
+    ],
+    [
+     -0.74424,
+     0.14804,
+     1.04141
+    ],
+    [
+     -0.75882,
+     0.0,
+     1.04141
+    ],
+    [
+     -0.74424,
+     -0.14804,
+     1.04141
+    ],
+    [
+     -0.70106,
+     -0.29039,
+     1.04141
+    ],
+    [
+     -0.63094,
+     -0.42158,
+     1.04141
+    ],
+    [
+     -0.53657,
+     -0.53657,
+     1.04141
+    ],
+    [
+     -0.42158,
+     -0.63094,
+     1.04141
+    ],
+    [
+     -0.29039,
+     -0.70106,
+     1.04141
+    ],
+    [
+     -0.14804,
+     -0.74424,
+     1.04141
+    ],
+    [
+     -0.0,
+     -0.75882,
+     1.04141
+    ],
+    [
+     0.14804,
+     -0.74424,
+     1.04141
+    ],
+    [
+     0.29039,
+     -0.70106,
+     1.04141
+    ],
+    [
+     0.42158,
+     -0.63094,
+     1.04141
+    ],
+    [
+     0.53657,
+     -0.53657,
+     1.04141
+    ],
+    [
+     0.63094,
+     -0.42158,
+     1.04141
+    ],
+    [
+     0.70106,
+     -0.29039,
+     1.04141
+    ],
+    [
+     0.74424,
+     -0.14804,
+     1.04141
+    ]
+   ],
+   "through": [
+    0,
+    0,
+    -1
+   ],
+   "note": "The 59.75 in clear inner diameter in GE-22353 section A–A, at the CAD lower rim height. Plan circle approximated by 32 sides."
+  },
+  {
+   "of": "thing.lower-hub-center",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.5.3.2",
+     "src.fe-2022-sheet-5"
+    ]
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "note": "Plan centre of the LOWER HUB projected to carpet."
+  },
+  {
+   "of": "zone.lower-exit",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.glossary-control",
+     "src.g302",
+     "src.5.3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       0.75143,
+       0.52918
+      ],
+      [
+       0.89606,
+       0.20433
+      ],
+      [
+       1.31373,
+       0.39029
+      ],
+      [
+       1.1691,
+       0.71514
+      ]
+     ],
+     "band": [
+      0.0,
+      0.57628
+     ]
+    }
+   ],
+   "note": "The interior plan of the LOWER EXIT at its cover, below the CAD top panel."
+  },
+  {
+   "of": "zone.lower-exit",
+   "alliance": "none",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.glossary-control",
+     "src.g302",
+     "src.5.3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -0.71514,
+       1.1691
+      ],
+      [
+       -0.52918,
+       0.75143
+      ],
+      [
+       -0.20433,
+       0.89606
+      ],
+      [
+       -0.39029,
+       1.31373
+      ]
+     ],
+     "band": [
+      0.0,
+      0.57628
+     ]
+    }
+   ],
+   "note": "The interior plan of the LOWER EXIT at its cover, below the CAD top panel."
+  },
+  {
+   "of": "zone.lower-exit",
+   "alliance": "none",
+   "copy": 3,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.glossary-control",
+     "src.g302",
+     "src.5.3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -1.31373,
+       -0.39029
+      ],
+      [
+       -1.1691,
+       -0.71514
+      ],
+      [
+       -0.75143,
+       -0.52918
+      ],
+      [
+       -0.89606,
+       -0.20433
+      ]
+     ],
+     "band": [
+      0.0,
+      0.57628
+     ]
+    }
+   ],
+   "note": "The interior plan of the LOWER EXIT at its cover, below the CAD top panel."
+  },
+  {
+   "of": "zone.lower-exit",
+   "alliance": "none",
+   "copy": 4,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.glossary-control",
+     "src.g302",
+     "src.5.3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       0.20433,
+       -0.89606
+      ],
+      [
+       0.39029,
+       -1.31373
+      ],
+      [
+       0.71514,
+       -1.1691
+      ],
+      [
+       0.52918,
+       -0.75143
+      ]
+     ],
+     "band": [
+      0.0,
+      0.57628
+     ]
+    }
+   ],
+   "note": "The interior plan of the LOWER EXIT at its cover, below the CAD top panel."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       3.8126,
+       0.85767
+      ],
+      [
+       3.81217,
+       0.86201
+      ],
+      [
+       3.81091,
+       0.86618
+      ],
+      [
+       3.80885,
+       0.87002
+      ],
+      [
+       3.80609,
+       0.87339
+      ],
+      [
+       3.80272,
+       0.87615
+      ],
+      [
+       3.79888,
+       0.87821
+      ],
+      [
+       3.79471,
+       0.87947
+      ],
+      [
+       3.79038,
+       0.8799
+      ],
+      [
+       3.78604,
+       0.87947
+      ],
+      [
+       3.78187,
+       0.87821
+      ],
+      [
+       3.77803,
+       0.87615
+      ],
+      [
+       3.77466,
+       0.87339
+      ],
+      [
+       3.7719,
+       0.87002
+      ],
+      [
+       3.76984,
+       0.86618
+      ],
+      [
+       3.76858,
+       0.86201
+      ],
+      [
+       3.76815,
+       0.85767
+      ],
+      [
+       3.76858,
+       0.85334
+      ],
+      [
+       3.76984,
+       0.84917
+      ],
+      [
+       3.7719,
+       0.84533
+      ],
+      [
+       3.77466,
+       0.84196
+      ],
+      [
+       3.77803,
+       0.83919
+      ],
+      [
+       3.78187,
+       0.83714
+      ],
+      [
+       3.78604,
+       0.83588
+      ],
+      [
+       3.79038,
+       0.83545
+      ],
+      [
+       3.79471,
+       0.83588
+      ],
+      [
+       3.79888,
+       0.83714
+      ],
+      [
+       3.80272,
+       0.83919
+      ],
+      [
+       3.80609,
+       0.84196
+      ],
+      [
+       3.80885,
+       0.84533
+      ],
+      [
+       3.81091,
+       0.84917
+      ],
+      [
+       3.81217,
+       0.85334
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    3.79038,
+    0.85767,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 2,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       3.19586,
+       2.2429
+      ],
+      [
+       3.19543,
+       2.24724
+      ],
+      [
+       3.19417,
+       2.25141
+      ],
+      [
+       3.19211,
+       2.25525
+      ],
+      [
+       3.18935,
+       2.25862
+      ],
+      [
+       3.18598,
+       2.26138
+      ],
+      [
+       3.18214,
+       2.26344
+      ],
+      [
+       3.17797,
+       2.2647
+      ],
+      [
+       3.17363,
+       2.26513
+      ],
+      [
+       3.1693,
+       2.2647
+      ],
+      [
+       3.16513,
+       2.26344
+      ],
+      [
+       3.16128,
+       2.26138
+      ],
+      [
+       3.15792,
+       2.25862
+      ],
+      [
+       3.15515,
+       2.25525
+      ],
+      [
+       3.1531,
+       2.25141
+      ],
+      [
+       3.15183,
+       2.24724
+      ],
+      [
+       3.15141,
+       2.2429
+      ],
+      [
+       3.15183,
+       2.23857
+      ],
+      [
+       3.1531,
+       2.2344
+      ],
+      [
+       3.15515,
+       2.23055
+      ],
+      [
+       3.15792,
+       2.22719
+      ],
+      [
+       3.16128,
+       2.22442
+      ],
+      [
+       3.16513,
+       2.22237
+      ],
+      [
+       3.1693,
+       2.2211
+      ],
+      [
+       3.17363,
+       2.22068
+      ],
+      [
+       3.17797,
+       2.2211
+      ],
+      [
+       3.18214,
+       2.22237
+      ],
+      [
+       3.18598,
+       2.22442
+      ],
+      [
+       3.18935,
+       2.22719
+      ],
+      [
+       3.19211,
+       2.23055
+      ],
+      [
+       3.19417,
+       2.2344
+      ],
+      [
+       3.19543,
+       2.23857
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 2,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    3.17363,
+    2.2429,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 3,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       0.68035,
+       3.83007
+      ],
+      [
+       0.67992,
+       3.8344
+      ],
+      [
+       0.67866,
+       3.83857
+      ],
+      [
+       0.67661,
+       3.84242
+      ],
+      [
+       0.67384,
+       3.84578
+      ],
+      [
+       0.67047,
+       3.84855
+      ],
+      [
+       0.66663,
+       3.8506
+      ],
+      [
+       0.66246,
+       3.85187
+      ],
+      [
+       0.65813,
+       3.85229
+      ],
+      [
+       0.65379,
+       3.85187
+      ],
+      [
+       0.64962,
+       3.8506
+      ],
+      [
+       0.64578,
+       3.84855
+      ],
+      [
+       0.64241,
+       3.84578
+      ],
+      [
+       0.63965,
+       3.84242
+      ],
+      [
+       0.63759,
+       3.83857
+      ],
+      [
+       0.63633,
+       3.8344
+      ],
+      [
+       0.6359,
+       3.83007
+      ],
+      [
+       0.63633,
+       3.82573
+      ],
+      [
+       0.63759,
+       3.82156
+      ],
+      [
+       0.63965,
+       3.81772
+      ],
+      [
+       0.64241,
+       3.81435
+      ],
+      [
+       0.64578,
+       3.81159
+      ],
+      [
+       0.64962,
+       3.80953
+      ],
+      [
+       0.65379,
+       3.80827
+      ],
+      [
+       0.65813,
+       3.80784
+      ],
+      [
+       0.66246,
+       3.80827
+      ],
+      [
+       0.66663,
+       3.80953
+      ],
+      [
+       0.67047,
+       3.81159
+      ],
+      [
+       0.67384,
+       3.81435
+      ],
+      [
+       0.67661,
+       3.81772
+      ],
+      [
+       0.67866,
+       3.82156
+      ],
+      [
+       0.67992,
+       3.82573
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 3,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    0.65813,
+    3.83007,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 4,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -0.83545,
+       3.79038
+      ],
+      [
+       -0.83588,
+       3.79471
+      ],
+      [
+       -0.83714,
+       3.79888
+      ],
+      [
+       -0.83919,
+       3.80272
+      ],
+      [
+       -0.84196,
+       3.80609
+      ],
+      [
+       -0.84533,
+       3.80885
+      ],
+      [
+       -0.84917,
+       3.81091
+      ],
+      [
+       -0.85334,
+       3.81217
+      ],
+      [
+       -0.85767,
+       3.8126
+      ],
+      [
+       -0.86201,
+       3.81217
+      ],
+      [
+       -0.86618,
+       3.81091
+      ],
+      [
+       -0.87002,
+       3.80885
+      ],
+      [
+       -0.87339,
+       3.80609
+      ],
+      [
+       -0.87615,
+       3.80272
+      ],
+      [
+       -0.87821,
+       3.79888
+      ],
+      [
+       -0.87947,
+       3.79471
+      ],
+      [
+       -0.8799,
+       3.79038
+      ],
+      [
+       -0.87947,
+       3.78604
+      ],
+      [
+       -0.87821,
+       3.78187
+      ],
+      [
+       -0.87615,
+       3.77803
+      ],
+      [
+       -0.87339,
+       3.77466
+      ],
+      [
+       -0.87002,
+       3.7719
+      ],
+      [
+       -0.86618,
+       3.76984
+      ],
+      [
+       -0.86201,
+       3.76858
+      ],
+      [
+       -0.85767,
+       3.76815
+      ],
+      [
+       -0.85334,
+       3.76858
+      ],
+      [
+       -0.84917,
+       3.76984
+      ],
+      [
+       -0.84533,
+       3.7719
+      ],
+      [
+       -0.84196,
+       3.77466
+      ],
+      [
+       -0.83919,
+       3.77803
+      ],
+      [
+       -0.83714,
+       3.78187
+      ],
+      [
+       -0.83588,
+       3.78604
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 4,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    -0.85767,
+    3.79038,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 5,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -2.22068,
+       3.17363
+      ],
+      [
+       -2.2211,
+       3.17797
+      ],
+      [
+       -2.22237,
+       3.18214
+      ],
+      [
+       -2.22442,
+       3.18598
+      ],
+      [
+       -2.22719,
+       3.18935
+      ],
+      [
+       -2.23055,
+       3.19211
+      ],
+      [
+       -2.2344,
+       3.19417
+      ],
+      [
+       -2.23857,
+       3.19543
+      ],
+      [
+       -2.2429,
+       3.19586
+      ],
+      [
+       -2.24724,
+       3.19543
+      ],
+      [
+       -2.25141,
+       3.19417
+      ],
+      [
+       -2.25525,
+       3.19211
+      ],
+      [
+       -2.25862,
+       3.18935
+      ],
+      [
+       -2.26138,
+       3.18598
+      ],
+      [
+       -2.26344,
+       3.18214
+      ],
+      [
+       -2.2647,
+       3.17797
+      ],
+      [
+       -2.26513,
+       3.17363
+      ],
+      [
+       -2.2647,
+       3.1693
+      ],
+      [
+       -2.26344,
+       3.16513
+      ],
+      [
+       -2.26138,
+       3.16128
+      ],
+      [
+       -2.25862,
+       3.15792
+      ],
+      [
+       -2.25525,
+       3.15515
+      ],
+      [
+       -2.25141,
+       3.1531
+      ],
+      [
+       -2.24724,
+       3.15183
+      ],
+      [
+       -2.2429,
+       3.15141
+      ],
+      [
+       -2.23857,
+       3.15183
+      ],
+      [
+       -2.2344,
+       3.1531
+      ],
+      [
+       -2.23055,
+       3.15515
+      ],
+      [
+       -2.22719,
+       3.15792
+      ],
+      [
+       -2.22442,
+       3.16128
+      ],
+      [
+       -2.22237,
+       3.16513
+      ],
+      [
+       -2.2211,
+       3.1693
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 5,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    -2.2429,
+    3.17363,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 6,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -3.26444,
+       2.07373
+      ],
+      [
+       -3.26487,
+       2.07807
+      ],
+      [
+       -3.26613,
+       2.08224
+      ],
+      [
+       -3.26819,
+       2.08608
+      ],
+      [
+       -3.27095,
+       2.08945
+      ],
+      [
+       -3.27432,
+       2.09221
+      ],
+      [
+       -3.27816,
+       2.09427
+      ],
+      [
+       -3.28233,
+       2.09553
+      ],
+      [
+       -3.28667,
+       2.09596
+      ],
+      [
+       -3.291,
+       2.09553
+      ],
+      [
+       -3.29517,
+       2.09427
+      ],
+      [
+       -3.29901,
+       2.09221
+      ],
+      [
+       -3.30238,
+       2.08945
+      ],
+      [
+       -3.30515,
+       2.08608
+      ],
+      [
+       -3.3072,
+       2.08224
+      ],
+      [
+       -3.30846,
+       2.07807
+      ],
+      [
+       -3.30889,
+       2.07373
+      ],
+      [
+       -3.30846,
+       2.0694
+      ],
+      [
+       -3.3072,
+       2.06523
+      ],
+      [
+       -3.30515,
+       2.06139
+      ],
+      [
+       -3.30238,
+       2.05802
+      ],
+      [
+       -3.29901,
+       2.05525
+      ],
+      [
+       -3.29517,
+       2.0532
+      ],
+      [
+       -3.291,
+       2.05194
+      ],
+      [
+       -3.28667,
+       2.05151
+      ],
+      [
+       -3.28233,
+       2.05194
+      ],
+      [
+       -3.27816,
+       2.0532
+      ],
+      [
+       -3.27432,
+       2.05525
+      ],
+      [
+       -3.27095,
+       2.05802
+      ],
+      [
+       -3.26819,
+       2.06139
+      ],
+      [
+       -3.26613,
+       2.06523
+      ],
+      [
+       -3.26487,
+       2.0694
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 6,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    -3.28667,
+    2.07373,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 7,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -3.76815,
+       -0.85767
+      ],
+      [
+       -3.76858,
+       -0.85334
+      ],
+      [
+       -3.76984,
+       -0.84917
+      ],
+      [
+       -3.7719,
+       -0.84533
+      ],
+      [
+       -3.77466,
+       -0.84196
+      ],
+      [
+       -3.77803,
+       -0.83919
+      ],
+      [
+       -3.78187,
+       -0.83714
+      ],
+      [
+       -3.78604,
+       -0.83588
+      ],
+      [
+       -3.79038,
+       -0.83545
+      ],
+      [
+       -3.79471,
+       -0.83588
+      ],
+      [
+       -3.79888,
+       -0.83714
+      ],
+      [
+       -3.80272,
+       -0.83919
+      ],
+      [
+       -3.80609,
+       -0.84196
+      ],
+      [
+       -3.80885,
+       -0.84533
+      ],
+      [
+       -3.81091,
+       -0.84917
+      ],
+      [
+       -3.81217,
+       -0.85334
+      ],
+      [
+       -3.8126,
+       -0.85767
+      ],
+      [
+       -3.81217,
+       -0.86201
+      ],
+      [
+       -3.81091,
+       -0.86618
+      ],
+      [
+       -3.80885,
+       -0.87002
+      ],
+      [
+       -3.80609,
+       -0.87339
+      ],
+      [
+       -3.80272,
+       -0.87615
+      ],
+      [
+       -3.79888,
+       -0.87821
+      ],
+      [
+       -3.79471,
+       -0.87947
+      ],
+      [
+       -3.79038,
+       -0.8799
+      ],
+      [
+       -3.78604,
+       -0.87947
+      ],
+      [
+       -3.78187,
+       -0.87821
+      ],
+      [
+       -3.77803,
+       -0.87615
+      ],
+      [
+       -3.77466,
+       -0.87339
+      ],
+      [
+       -3.7719,
+       -0.87002
+      ],
+      [
+       -3.76984,
+       -0.86618
+      ],
+      [
+       -3.76858,
+       -0.86201
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 7,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    -3.79038,
+    -0.85767,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 8,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -3.15141,
+       -2.2429
+      ],
+      [
+       -3.15183,
+       -2.23857
+      ],
+      [
+       -3.1531,
+       -2.2344
+      ],
+      [
+       -3.15515,
+       -2.23055
+      ],
+      [
+       -3.15792,
+       -2.22719
+      ],
+      [
+       -3.16128,
+       -2.22442
+      ],
+      [
+       -3.16513,
+       -2.22237
+      ],
+      [
+       -3.1693,
+       -2.2211
+      ],
+      [
+       -3.17363,
+       -2.22068
+      ],
+      [
+       -3.17797,
+       -2.2211
+      ],
+      [
+       -3.18214,
+       -2.22237
+      ],
+      [
+       -3.18598,
+       -2.22442
+      ],
+      [
+       -3.18935,
+       -2.22719
+      ],
+      [
+       -3.19211,
+       -2.23055
+      ],
+      [
+       -3.19417,
+       -2.2344
+      ],
+      [
+       -3.19543,
+       -2.23857
+      ],
+      [
+       -3.19586,
+       -2.2429
+      ],
+      [
+       -3.19543,
+       -2.24724
+      ],
+      [
+       -3.19417,
+       -2.25141
+      ],
+      [
+       -3.19211,
+       -2.25525
+      ],
+      [
+       -3.18935,
+       -2.25862
+      ],
+      [
+       -3.18598,
+       -2.26138
+      ],
+      [
+       -3.18214,
+       -2.26344
+      ],
+      [
+       -3.17797,
+       -2.2647
+      ],
+      [
+       -3.17363,
+       -2.26513
+      ],
+      [
+       -3.1693,
+       -2.2647
+      ],
+      [
+       -3.16513,
+       -2.26344
+      ],
+      [
+       -3.16128,
+       -2.26138
+      ],
+      [
+       -3.15792,
+       -2.25862
+      ],
+      [
+       -3.15515,
+       -2.25525
+      ],
+      [
+       -3.1531,
+       -2.25141
+      ],
+      [
+       -3.15183,
+       -2.24724
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 8,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    -3.17363,
+    -2.2429,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 9,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -0.6359,
+       -3.83007
+      ],
+      [
+       -0.63633,
+       -3.82573
+      ],
+      [
+       -0.63759,
+       -3.82156
+      ],
+      [
+       -0.63965,
+       -3.81772
+      ],
+      [
+       -0.64241,
+       -3.81435
+      ],
+      [
+       -0.64578,
+       -3.81159
+      ],
+      [
+       -0.64962,
+       -3.80953
+      ],
+      [
+       -0.65379,
+       -3.80827
+      ],
+      [
+       -0.65813,
+       -3.80784
+      ],
+      [
+       -0.66246,
+       -3.80827
+      ],
+      [
+       -0.66663,
+       -3.80953
+      ],
+      [
+       -0.67047,
+       -3.81159
+      ],
+      [
+       -0.67384,
+       -3.81435
+      ],
+      [
+       -0.67661,
+       -3.81772
+      ],
+      [
+       -0.67866,
+       -3.82156
+      ],
+      [
+       -0.67992,
+       -3.82573
+      ],
+      [
+       -0.68035,
+       -3.83007
+      ],
+      [
+       -0.67992,
+       -3.8344
+      ],
+      [
+       -0.67866,
+       -3.83857
+      ],
+      [
+       -0.67661,
+       -3.84242
+      ],
+      [
+       -0.67384,
+       -3.84578
+      ],
+      [
+       -0.67047,
+       -3.84855
+      ],
+      [
+       -0.66663,
+       -3.8506
+      ],
+      [
+       -0.66246,
+       -3.85187
+      ],
+      [
+       -0.65813,
+       -3.85229
+      ],
+      [
+       -0.65379,
+       -3.85187
+      ],
+      [
+       -0.64962,
+       -3.8506
+      ],
+      [
+       -0.64578,
+       -3.84855
+      ],
+      [
+       -0.64241,
+       -3.84578
+      ],
+      [
+       -0.63965,
+       -3.84242
+      ],
+      [
+       -0.63759,
+       -3.83857
+      ],
+      [
+       -0.63633,
+       -3.8344
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 9,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    -0.65813,
+    -3.83007,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 10,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       0.8799,
+       -3.79038
+      ],
+      [
+       0.87947,
+       -3.78604
+      ],
+      [
+       0.87821,
+       -3.78187
+      ],
+      [
+       0.87615,
+       -3.77803
+      ],
+      [
+       0.87339,
+       -3.77466
+      ],
+      [
+       0.87002,
+       -3.7719
+      ],
+      [
+       0.86618,
+       -3.76984
+      ],
+      [
+       0.86201,
+       -3.76858
+      ],
+      [
+       0.85767,
+       -3.76815
+      ],
+      [
+       0.85334,
+       -3.76858
+      ],
+      [
+       0.84917,
+       -3.76984
+      ],
+      [
+       0.84533,
+       -3.7719
+      ],
+      [
+       0.84196,
+       -3.77466
+      ],
+      [
+       0.83919,
+       -3.77803
+      ],
+      [
+       0.83714,
+       -3.78187
+      ],
+      [
+       0.83588,
+       -3.78604
+      ],
+      [
+       0.83545,
+       -3.79038
+      ],
+      [
+       0.83588,
+       -3.79471
+      ],
+      [
+       0.83714,
+       -3.79888
+      ],
+      [
+       0.83919,
+       -3.80272
+      ],
+      [
+       0.84196,
+       -3.80609
+      ],
+      [
+       0.84533,
+       -3.80885
+      ],
+      [
+       0.84917,
+       -3.81091
+      ],
+      [
+       0.85334,
+       -3.81217
+      ],
+      [
+       0.85767,
+       -3.8126
+      ],
+      [
+       0.86201,
+       -3.81217
+      ],
+      [
+       0.86618,
+       -3.81091
+      ],
+      [
+       0.87002,
+       -3.80885
+      ],
+      [
+       0.87339,
+       -3.80609
+      ],
+      [
+       0.87615,
+       -3.80272
+      ],
+      [
+       0.87821,
+       -3.79888
+      ],
+      [
+       0.87947,
+       -3.79471
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 10,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    0.85767,
+    -3.79038,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 11,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       2.26513,
+       -3.17363
+      ],
+      [
+       2.2647,
+       -3.1693
+      ],
+      [
+       2.26344,
+       -3.16513
+      ],
+      [
+       2.26138,
+       -3.16128
+      ],
+      [
+       2.25862,
+       -3.15792
+      ],
+      [
+       2.25525,
+       -3.15515
+      ],
+      [
+       2.25141,
+       -3.1531
+      ],
+      [
+       2.24724,
+       -3.15183
+      ],
+      [
+       2.2429,
+       -3.15141
+      ],
+      [
+       2.23857,
+       -3.15183
+      ],
+      [
+       2.2344,
+       -3.1531
+      ],
+      [
+       2.23055,
+       -3.15515
+      ],
+      [
+       2.22719,
+       -3.15792
+      ],
+      [
+       2.22442,
+       -3.16128
+      ],
+      [
+       2.22237,
+       -3.16513
+      ],
+      [
+       2.2211,
+       -3.1693
+      ],
+      [
+       2.22068,
+       -3.17363
+      ],
+      [
+       2.2211,
+       -3.17797
+      ],
+      [
+       2.22237,
+       -3.18214
+      ],
+      [
+       2.22442,
+       -3.18598
+      ],
+      [
+       2.22719,
+       -3.18935
+      ],
+      [
+       2.23055,
+       -3.19211
+      ],
+      [
+       2.2344,
+       -3.19417
+      ],
+      [
+       2.23857,
+       -3.19543
+      ],
+      [
+       2.2429,
+       -3.19586
+      ],
+      [
+       2.24724,
+       -3.19543
+      ],
+      [
+       2.25141,
+       -3.19417
+      ],
+      [
+       2.25525,
+       -3.19211
+      ],
+      [
+       2.25862,
+       -3.18935
+      ],
+      [
+       2.26138,
+       -3.18598
+      ],
+      [
+       2.26344,
+       -3.18214
+      ],
+      [
+       2.2647,
+       -3.17797
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 11,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    2.2429,
+    -3.17363,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.hub-cargo-rings",
+   "alliance": "none",
+   "copy": 12,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       3.30889,
+       -2.07373
+      ],
+      [
+       3.30846,
+       -2.0694
+      ],
+      [
+       3.3072,
+       -2.06523
+      ],
+      [
+       3.30515,
+       -2.06139
+      ],
+      [
+       3.30238,
+       -2.05802
+      ],
+      [
+       3.29901,
+       -2.05525
+      ],
+      [
+       3.29517,
+       -2.0532
+      ],
+      [
+       3.291,
+       -2.05194
+      ],
+      [
+       3.28667,
+       -2.05151
+      ],
+      [
+       3.28233,
+       -2.05194
+      ],
+      [
+       3.27816,
+       -2.0532
+      ],
+      [
+       3.27432,
+       -2.05525
+      ],
+      [
+       3.27095,
+       -2.05802
+      ],
+      [
+       3.26819,
+       -2.06139
+      ],
+      [
+       3.26613,
+       -2.06523
+      ],
+      [
+       3.26487,
+       -2.0694
+      ],
+      [
+       3.26444,
+       -2.07373
+      ],
+      [
+       3.26487,
+       -2.07807
+      ],
+      [
+       3.26613,
+       -2.08224
+      ],
+      [
+       3.26819,
+       -2.08608
+      ],
+      [
+       3.27095,
+       -2.08945
+      ],
+      [
+       3.27432,
+       -2.09221
+      ],
+      [
+       3.27816,
+       -2.09427
+      ],
+      [
+       3.28233,
+       -2.09553
+      ],
+      [
+       3.28667,
+       -2.09596
+      ],
+      [
+       3.291,
+       -2.09553
+      ],
+      [
+       3.29517,
+       -2.09427
+      ],
+      [
+       3.29901,
+       -2.09221
+      ],
+      [
+       3.30238,
+       -2.08945
+      ],
+      [
+       3.30515,
+       -2.08608
+      ],
+      [
+       3.3072,
+       -2.08224
+      ],
+      [
+       3.30846,
+       -2.07807
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The individual CARGORINGS_HUB STEP solid gives the centre. §5.2 gives the rubber O-ring diameter and thickness."
+  },
+  {
+   "of": "thing.hub-cargo-ring-center",
+   "alliance": "none",
+   "copy": 12,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    3.28667,
+    -2.07373,
+    0
+   ],
+   "note": "Centre of the corresponding ring on the carpet."
+  },
+  {
+   "of": "thing.terminal-cargo-ring",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.fe-2022-sheet-5",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       7.18708,
+       2.99025
+      ],
+      [
+       7.18665,
+       2.99459
+      ],
+      [
+       7.18538,
+       2.99876
+      ],
+      [
+       7.18333,
+       3.0026
+      ],
+      [
+       7.18057,
+       3.00597
+      ],
+      [
+       7.1772,
+       3.00873
+      ],
+      [
+       7.17336,
+       3.01078
+      ],
+      [
+       7.16919,
+       3.01205
+      ],
+      [
+       7.16485,
+       3.01248
+      ],
+      [
+       7.16051,
+       3.01205
+      ],
+      [
+       7.15634,
+       3.01078
+      ],
+      [
+       7.1525,
+       3.00873
+      ],
+      [
+       7.14913,
+       3.00597
+      ],
+      [
+       7.14637,
+       3.0026
+      ],
+      [
+       7.14432,
+       2.99876
+      ],
+      [
+       7.14305,
+       2.99459
+      ],
+      [
+       7.14263,
+       2.99025
+      ],
+      [
+       7.14305,
+       2.98591
+      ],
+      [
+       7.14432,
+       2.98174
+      ],
+      [
+       7.14637,
+       2.9779
+      ],
+      [
+       7.14913,
+       2.97453
+      ],
+      [
+       7.1525,
+       2.97177
+      ],
+      [
+       7.15634,
+       2.96972
+      ],
+      [
+       7.16051,
+       2.96845
+      ],
+      [
+       7.16485,
+       2.96802
+      ],
+      [
+       7.16919,
+       2.96845
+      ],
+      [
+       7.17336,
+       2.96972
+      ],
+      [
+       7.1772,
+       2.97177
+      ],
+      [
+       7.18057,
+       2.97453
+      ],
+      [
+       7.18333,
+       2.9779
+      ],
+      [
+       7.18538,
+       2.98174
+      ],
+      [
+       7.18665,
+       2.98591
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The centre of the on-field CARGO in front of this TERMINAL locates its ring (FE-2022 sheets 4–5)."
+  },
+  {
+   "of": "thing.terminal-cargo-ring-center",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.fe-2022-sheet-5",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    7.16485,
+    2.99025,
+    0
+   ],
+   "note": "Centre of the terminal staging ring on the carpet."
+  },
+  {
+   "of": "thing.terminal-cargo-ring",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.fe-2022-sheet-5",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [
+      [
+       -7.14263,
+       -2.99025
+      ],
+      [
+       -7.14305,
+       -2.98591
+      ],
+      [
+       -7.14432,
+       -2.98174
+      ],
+      [
+       -7.14637,
+       -2.9779
+      ],
+      [
+       -7.14913,
+       -2.97453
+      ],
+      [
+       -7.1525,
+       -2.97177
+      ],
+      [
+       -7.15634,
+       -2.96972
+      ],
+      [
+       -7.16051,
+       -2.96845
+      ],
+      [
+       -7.16485,
+       -2.96802
+      ],
+      [
+       -7.16919,
+       -2.96845
+      ],
+      [
+       -7.17336,
+       -2.96972
+      ],
+      [
+       -7.1772,
+       -2.97177
+      ],
+      [
+       -7.18057,
+       -2.97453
+      ],
+      [
+       -7.18333,
+       -2.9779
+      ],
+      [
+       -7.18538,
+       -2.98174
+      ],
+      [
+       -7.18665,
+       -2.98591
+      ],
+      [
+       -7.18708,
+       -2.99025
+      ],
+      [
+       -7.18665,
+       -2.99459
+      ],
+      [
+       -7.18538,
+       -2.99876
+      ],
+      [
+       -7.18333,
+       -3.0026
+      ],
+      [
+       -7.18057,
+       -3.00597
+      ],
+      [
+       -7.1772,
+       -3.00873
+      ],
+      [
+       -7.17336,
+       -3.01078
+      ],
+      [
+       -7.16919,
+       -3.01205
+      ],
+      [
+       -7.16485,
+       -3.01248
+      ],
+      [
+       -7.16051,
+       -3.01205
+      ],
+      [
+       -7.15634,
+       -3.01078
+      ],
+      [
+       -7.1525,
+       -3.00873
+      ],
+      [
+       -7.14913,
+       -3.00597
+      ],
+      [
+       -7.14637,
+       -3.0026
+      ],
+      [
+       -7.14432,
+       -2.99876
+      ],
+      [
+       -7.14305,
+       -2.99459
+      ]
+     ],
+     "band": [
+      0.0,
+      0.00317
+     ]
+    }
+   ],
+   "note": "The centre of the on-field CARGO in front of this TERMINAL locates its ring (FE-2022 sheets 4–5)."
+  },
+  {
+   "of": "thing.terminal-cargo-ring-center",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.fe-2022-sheet-4",
+     "src.fe-2022-sheet-5",
+     "src.5.2",
+     "src.6.1.1"
+    ]
+   },
+   "at": [
+    -7.16485,
+    -2.99025,
+    0
+   ],
+   "note": "Centre of the terminal staging ring on the carpet."
+  },
+  {
+   "of": "thing.cargo-staging-circle",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "point",
+   "source": {
+    "cited": [
+     "src.6.1.1",
+     "src.fe-2022-sheet-4"
+    ]
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "note": "The plan centre for spacing the twelve HUB rings."
+  }
+ ],
+ "reasons": [
+  {
+   "of": "thing.cable-protector",
+   "reason": "The run is represented by the three floor segment items and the one cable exit segment item."
+  },
+  {
+   "of": "thing.alliance-wall",
+   "reason": "The wall is the driver-station rail, diamond plate, window and shelf items, plus the HANGAR WALL item."
+  },
+  {
+   "of": "thing.hub",
+   "reason": "The HUB uses its upper and lower funnels, upper and lower exits, fenders, legs and agitator as separate items."
+  },
+  {
+   "of": "thing.hangar",
+   "reason": "The HANGAR uses its overhead truss, four truss legs and bases, RUNGs and brackets, LAUNCH PADs and floor protection as separate items."
+  },
+  {
+   "of": "thing.ds-hook-and-loop",
+   "reason": "The small strip on the DRIVER STATION shelf is described in §5.6.1. The STEP does not show a separately identifiable strip."
+  },
+  {
+   "of": "thing.ds-ethernet-cable",
+   "reason": "Venue wiring described in §5.6.1. No cable solid on the stations in the STEP."
+  },
+  {
+   "of": "thing.ds-power-outlet",
+   "reason": "The operational outlet on the rear shelf has no identified play geometry in the export."
+  },
+  {
+   "of": "thing.ds-outlet-breaker",
+   "reason": "The station power protection is internal to its outlet, behind the field wall."
+  },
+  {
+   "of": "thing.ds-e-stop",
+   "reason": "Operational shelf-side control behind the wall. The STEP does not include a separately identified E-Stop."
+  },
+  {
+   "of": "thing.ds-team-sign",
+   "reason": "The operational team-display hardware mounts behind the front wall. The drawing of the station uses a top rail."
+  },
+  {
+   "of": "thing.ds-led-stack",
+   "reason": "Operational state indicator atop the station. No separate stack is identified in this export."
+  },
+  {
+   "of": "thing.ds-led-string",
+   "reason": "Operational state indicators against the window frame, outside mobile space. The LED pattern is defined by §5.6.1.1."
+  },
+  {
+   "of": "thing.ds-timer",
+   "reason": "The driver-facing timer belongs behind DRIVER STATION 2 and has no separately identified solid in the exported field."
+  },
+  {
+   "of": "thing.arena-management-equipment",
+   "reason": "Placed for the event. Scoring table placement or operational hardware outside the bounds does not define a competition obstacle."
+  },
+  {
+   "of": "thing.field-wireless-system",
+   "reason": "Operational network infrastructure. The whole FIELD model has no fixed wireless-system place."
+  },
+  {
+   "of": "thing.hub-sensor-array",
+   "reason": "The small internal exit sensors are performance hardware inside the CARGO passage. Their supports are GE-22461 assemblies; separate sensor obstructions are not modelled."
+  },
+  {
+   "of": "zone.outside-field",
+   "reason": "The complement of the FIELD boundary without a fixed outer bound."
+  },
+  {
+   "of": "zone.technician-area",
+   "reason": "Event staff designate the position. No fixed venue coordinates are stated."
+  },
+  {
+   "of": "zone.bumper-zone",
+   "reason": "Applies to each ROBOT. §R402 gives the vertical band and the ROBOT supplies the plan."
+  },
+  {
+   "of": "zone.frame-perimeter-projection",
+   "reason": "Depends on the ROBOT’s frame perimeter."
+  },
+  {
+   "of": "zone.bumper-opening",
+   "reason": "Depends on gaps in the ROBOT’s BUMPERS."
+  },
+  {
+   "of": "zone.above-bumper-opening",
+   "reason": "Depends on gaps in the ROBOT’s BUMPERS."
+  },
+  {
+   "of": "zone.in-front-of-starting-line",
+   "reason": "H401 names the half-space in front of the STARTING LINE, without defining a finite extent. The line’s measured edges define the test."
+  },
+  {
+   "of": "zone.in-front-of-terminal-starting-line",
+   "reason": "H401 names the half-space in front of the TERMINAL STARTING LINE without defining its forward bound. The line’s measured edges define the test."
+  },
+  {
+   "of": "zone.cargo-line-staging",
+   "reason": "§6.1.1 places the CARGO between the wall and the CARGO LINE. The wall and line have shapes, and the manual gives no lateral boundary to draw as a separate zone."
+  }
+ ],
+ "landmarks": [
+  {
+   "of": "thing.cable-protector-exit-segment",
+   "alliance": "none",
+   "copy": 1,
+   "at": [
+    -1.80416,
+    4.09258
+   ],
+   "cited": [
+    "src.fe-2022-sheet-2",
+    "src.fe-2022-sheet-3",
+    "src.fe-2022-sheet-5",
+    "src.5.1"
+   ]
+  }
+ ],
+ "numbered": [
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 1,
+   "cited": [
+    "src.5.6.1",
+    "src.fe-2022-sheet-2"
+   ]
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 2,
+   "cited": [
+    "src.5.6.1",
+    "src.fe-2022-sheet-2"
+   ]
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "blue",
+   "copy": 3,
+   "cited": [
+    "src.5.6.1",
+    "src.fe-2022-sheet-2"
+   ]
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 1,
+   "cited": [
+    "src.5.6.1",
+    "src.fe-2022-sheet-2"
+   ]
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 2,
+   "cited": [
+    "src.5.6.1",
+    "src.fe-2022-sheet-2"
+   ]
+  },
+  {
+   "of": "thing.driver-station",
+   "alliance": "red",
+   "copy": 3,
+   "cited": [
+    "src.5.6.1",
+    "src.fe-2022-sheet-2"
+   ]
+  }
+ ],
+ "nominal_differences": [
+  {
+   "dimension": "dim.alliance-area-depth",
+   "nominal": 2.6924,
+   "drawn": 2.7432,
+   "drawn_from": "FE-2022 sheets 3 and 5 place the end-wall plane at 324 in from midfield and the carpet edge at 432 in, a 108 in span. The manual gives 106 in.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.ds-shelf-depth",
+   "nominal": 0.31115,
+   "drawn": 0.3556,
+   "drawn_from": "FE-00004-06 shelf plate in the official CAD is 14.00 in front to back, as on FE-00004 sheet 3 of the Evergreen field drawings.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ],
+ "comparisons": [
+  {
+   "dimension": "dim.cp-exit-width",
+   "along": "x",
+   "cited": [
+    "src.5.1",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.cp-exit-depth",
+   "along": "y",
+   "cited": [
+    "src.5.1",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.gate-width",
+   "skip": "The rule names the clear passthrough when the gate is open. The installed STEP shows the closed leaf and its hinge or lock across a 1.143 m envelope, so the open clearance cannot be measured on that outline.",
+   "cited": [
+    "src.5.1"
+   ]
+  },
+  {
+   "dimension": "dim.cp-floor-width",
+   "skip": "The protector crosses the field diagonally. The checker reports its 0.765–1.205 m projection along field y. The width across the straight runs is 7 in, normal to their centre line (FE-00300), and the angled segment has a miter.",
+   "cited": [
+    "src.5.1",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.tape-width",
+   "skip": "The zone tape pieces store the convex projection of the complete strip paths. Tape strip width is 2 in across the strip, not the 2.224–3.629 m box width of its full path.",
+   "cited": [
+    "src.5.2",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.cargo-line-start",
+   "skip": "Sheet 3 shows the 12 in reference along the end wall. The checker measures from the black tape endpoint to the terminal–wall corner in the diagonal plan, 0.498 m, a different span.",
+   "cited": [
+    "src.5.2",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.terminal-area-width",
+   "skip": "Sheet 3 specifies 92.50 in across the angled area (along the terminal face). Its field-y projection is 3.120 m.",
+   "cited": [
+    "src.5.2",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.terminal-area-depth",
+   "skip": "Sheet 3 gives 81.00 in normal to the angled terminal face. The field-x span of the plan is 3.111 m.",
+   "cited": [
+    "src.5.2",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.fender-width",
+   "skip": "The 46.125 in manual width is measured along an angled fender face. Projecting the GE-22341 panels onto field y instead gives two sets of widths, 0.426 and 1.096 m.",
+   "cited": [
+    "src.5.3.2"
+   ]
+  },
+  {
+   "dimension": "dim.truss-depth",
+   "skip": "§5.4.1 measures the full truss, including its upright legs. The 2.438 m x span in this measurement is the overhead span only, because the separate truss-leg items carry the uprights.",
+   "cited": [
+    "src.5.4.1"
+   ]
+  },
+  {
+   "dimension": "dim.terminal-depth",
+   "skip": "The manual measures 48 in normal to a diagonally mounted enclosure. Its drawn field-x projection including the corner side plates is 2.443 m.",
+   "cited": [
+    "src.5.5",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.chute-angle-height",
+   "skip": "The extrusion is 1.125 in tall normal to the sloped chute floor; its 0.189 m vertical bounding box also includes the fall along its length.",
+   "cited": [
+    "src.5.5"
+   ]
+  },
+  {
+   "dimension": "dim.exterior-ramp-depth",
+   "skip": "The 10 in depth runs normal to the angled enclosure. The pair of plate outlines projects to 2.034 m on field x.",
+   "cited": [
+    "src.5.5",
+    "src.fe-2022-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.terminal-height",
+   "skip": "The manual takes the entire terminal from the carpet to the top of the GUARD. The enclosure alone stops at 1.524 m. The GE-22009 GUARD top is 1.568 m above carpet and is mapped separately.",
+   "cited": [
+    "src.5.5"
+   ]
+  },
+  {
+   "dimension": "dim.hub-depth",
+   "skip": "Figure 5-11 measures across the opposite outer LOWER EXIT faces of the carpet-level base. These axes follow the HUB at 24 and 114 degrees to field x. The lower exit outlines give 2.7178 m in the HUB frame. The checker takes field-axis spans and cannot bind this pair of base endpoints from the separate exit items.",
+   "cited": [
+    "src.5.3",
+    "src.5.3.1"
+   ]
+  },
+  {
+   "dimension": "dim.hub-width",
+   "skip": "Figure 5-11 measures across the opposite outer LOWER EXIT faces of the carpet-level base. These axes follow the HUB at 24 and 114 degrees to field x. The lower exit outlines give 2.7178 m in the HUB frame. The checker takes field-axis spans and cannot bind this pair of base endpoints from the separate exit items.",
+   "cited": [
+    "src.5.3",
+    "src.5.3.1"
+   ]
+  }
+ ],
+ "notes": [
+  "FIRST FE-2022 Field Layout and Marking (revision blank), sheets 2–5. The title block gives ±0.50 in for two-place decimals and ±1/2 in for fractions; dimensions in parentheses are reference. The copy of the PDF is identified by doc.field-layout.",
+  "Sheet 5 has field x running towards the blue HANGAR, y towards the scoring table and z up. The single cable-protector exit gives a hand-authored orientation check using the scoring-side end of the centre line, the inner rail and half the outlet depth.",
+  "TARMAC copy 1 is on the side nearest its own TERMINAL, and copy 2 on the opposite side. Zone tape traces include the boundary tape. The TERMINAL apertures and cargo space use the installed posts and chain positions; their vertical bounds follow §5.5 and the drawn chute.",
+  "Geometry copy numbers for the two TARMAC zones follow their physical convention in the record. Their common rules-model group remains unordered."
+ ]
+}

@@ -7,6 +7,7 @@ season/write_statements.py writes them to season/statements.jsonl. Reading lines
 import json
 import sys
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
 from game_model import *
@@ -33,6 +34,16 @@ DOC = Document(id="doc.manual", label="2024 CRESCENDO Game Manual (converted, ma
                issued=Blank.NOT_STATED,
                location="https://firstfrc.blob.core.windows.net/frc2024/Manual/2024GameManual.pdf",
                sha256="1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94")
+# READING (amended, field geometry): FIRST's 2024 Field Layout and Marking drawing (FE-2024), the official drawing that
+# places the zones, markings and AprilTags section 5 describes. The PDF at `location` was downloaded on 2026-12-02 and
+# hashed (`sha256`). version: the drawing number and revision in its title block (FE-2024, REV. A); issued: revision
+# A's date in its revision table ("17.75 was 18.00", 2024-01-22). The same six sheets, unrevised, are pages 237 to 242
+# of the full 2024 Field Drawings; revision A is the later one. Its sheets are Sources (FIGURE) cited by the rows whose
+# numbers they state; the field geometry (seasons/2024/field) cites them for the zones and AprilTags it places.
+DRAWINGS = Document(id="doc.field-layout", label="2024 Field Layout and Marking (FE-2024)", kind=DocKind.DRAWING,
+                    version="FE-2024 rev A", issued=date(2024, 1, 22),
+                    location="https://firstfrc.blob.core.windows.net/frc2024/FieldAssets/2024LayoutMarkingDiagram.pdf",
+                    sha256="d0470669b54bd6a098adf10573a19da563cbf4897e1da7c3f31eeb41d0a9412b")
 # READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (BUMPER) or a term section 5
 # defines in capitals (SUBWOOFER) when the row is what the term names; the FIELD ("a carpeted area") names its Zone
 # too. A part, a space or one position of several ("STAGE Left chain", "MICROPHONE above the STAGE Left TRAP", a
@@ -467,6 +478,29 @@ FIG5_9 = Source(id="src.figure-5-9", label="Figure 5-9 Chain designation", key="
                 document=DOC, page=28, quote="Figure 5-9 Chain designation", coverage=Coverage.COVERED)
 TEXT["Figure 6-2"] = FIG6_2.quote
 TEXT["Figure 5-9"] = FIG5_9.quote
+
+
+def drawing_sheet(key, page, label, quote):
+    """A sheet of the Field Layout and Marking drawing. Its quote holds only the numbers and labels the rows use (the
+    sheets are marked not to be reproduced). The title block's tolerance for these sheets is +/-.50 on two-place
+    decimals; a number in parentheses is a reference dimension."""
+    TEXT[key] = quote
+    return Source(id=f"src.{key.lower().replace(' ', '-')}", label=label, key=key, kind=SourceKind.FIGURE,
+                  document=DRAWINGS, page=page, quote=quote, coverage=Coverage.COVERED)
+
+
+DWG = {
+    "3": drawing_sheet("FE-2024 sheet 3", 3, "FE-2024 sheet 3: zones and markings (plan)",
+                       "60.75 76.1 231.20 121.0 120.5 122.62 57.00 106.19 13.00 39.00 17.75 216.25 130.00 24.00; "
+                       "2\" Red; 2\" Blue; 2\" Black; 2\" White; Centered on carpet seam; Coincident with front of "
+                       "End Wall"),
+    "4": drawing_sheet("FE-2024 sheet 4", 4, "FE-2024 sheet 4: AprilTag Coordinates",
+                       "AprilTag Coordinates: ID, X, Y, Z, Rotation (origin: the blue ALLIANCE station diamond plate "
+                       "and the scoring-table side border polycarbonate, on the carpet; +X toward the red stations, "
+                       "+Y away from the scoring table; 0 deg faces the red stations, 90 deg the non-scoring-table "
+                       "side); the 16 rows as in TAG_TABLE"),
+    "6": drawing_sheet("FE-2024 sheet 6", 6, "FE-2024 sheet 6: NOTE placement (plan)", "114.0 57.00 66.00 29.64"),
+}
 # --- 5.1 FIELD
 FIELD = thing("thing.field", "FIELD", (S5_1,), F.FIELD, SH, term="FIELD")
 CARPET = thing("thing.carpet", "carpet", (S5_1,), FS, SH, part_of=(FIELD,), term=Blank.NOT_STATED)
@@ -731,6 +765,37 @@ S("st.5.8-6", "5.8", qt("5.8", "STAGE AprilTag plates (IDs 11-16) are 3 ft. 11½
                         "These tags are behind ¼-in. (~6 mm) thick polycarbonate."), "IS", APRIL["stage"], "is",
   rows=["dim.apriltag-stage-bottom"])
 # READING: which AprilTag ID is on which element is in the quotes and Figure 5-19; no rule uses the IDs.
+# READING (amended, field geometry): each AprilTag's place, from the table of FE-2024 sheet 4 (the drawing section 5
+# refers to), turned into the field frame. The sheet's origin is the corner of the blue ALLIANCE station diamond plate
+# and the scoring-table side border's polycarbonate, on the carpet, +X toward red, +Y away from the scoring table. The
+# table is symmetric about X = 325.61 in (each tag pairs with its mirror image across the CENTER LINE: IDs 1 and 10, 2
+# and 9, 3 and 8, 4 and 7, 13 and 14) and the STAGE tags on the carpet seam are at Y = 161.62 in, so x = 325.61 - X,
+# y = 161.62 - Y and z = Z (in), each to the centre of the tag. heading = Z-rotation + 180 deg (0 deg faces red, 90 deg
+# the side away from the scoring table). Which element carries each ID is Figure 5-19's (5.8); alliances as the
+# element's own: the SOURCE carrying IDs 1 and 2 is the blue SOURCE, at the red end.
+TAG_TABLE = {1: ("593.68", "9.68", "53.38", 120), 2: ("637.21", "34.79", "53.38", 120),
+             3: ("652.73", "196.17", "57.13", 180), 4: ("652.73", "218.42", "57.13", 180),
+             5: ("578.77", "323.00", "53.38", 270), 6: ("72.5", "323.00", "53.38", 270),
+             7: ("-1.50", "218.42", "57.13", 0), 8: ("-1.50", "196.17", "57.13", 0),
+             9: ("14.02", "34.79", "53.38", 60), 10: ("57.54", "9.68", "53.38", 60),
+             11: ("468.69", "146.19", "52.00", 300), 12: ("468.69", "177.10", "52.00", 60),
+             13: ("441.74", "161.62", "52.00", 180), 14: ("209.48", "161.62", "52.00", 0),
+             15: ("182.73", "177.10", "52.00", 120), 16: ("182.73", "146.19", "52.00", 240)}
+TAG_ROWS = {1: ("source", "BLUE"), 2: ("source", "BLUE"), 9: ("source", "RED"), 10: ("source", "RED"),
+            3: ("speaker-shifted", "RED"), 8: ("speaker-shifted", "BLUE"), 4: ("speaker-centered", "RED"),
+            7: ("speaker-centered", "BLUE"), 5: ("amp", "RED"), 6: ("amp", "BLUE"),
+            **{n: ("stage", "RED" if n <= 13 else "BLUE") for n in range(11, 17)}}
+TAG_LOCATIONS = [Location(id=f"loc.apriltag-{n}", label=f"AprilTag ID {n}", sources=(S5_8, DWG["4"]),
+                          of=APRIL[TAG_ROWS[n][0]], alliance=Alliance[TAG_ROWS[n][1]], copy=n,
+                          x=inch(Fraction("325.61") - Fraction(x)), y=inch(Fraction("161.62") - Fraction(y)),
+                          z=inch(Fraction(z)), heading=Angle((r + 180 + 179) % 360 - 179))
+                 for n, (x, y, z, r) in TAG_TABLE.items()]
+# "AprilTags ... positioned as shown in Figure 5-19" (5.8): the statement placing them names their Location rows.
+next(x for x in STATEMENTS if x["id"] == "st.5.8-1")["rows"].extend(loc.id for loc in TAG_LOCATIONS)
+for _loc in TAG_LOCATIONS:
+    _x, _y, _z, _r = TAG_TABLE[_loc.copy]
+    S(f"st.fe-2024-sheet-4-{_loc.copy}", "FE-2024 sheet 4", f"{_loc.copy} {_x} {_y} {_z} {_r}°", "IS", _loc.of,
+      "be located", read_from="IMAGE", rows=[_loc])
 
 # --- sizes (5.1-5.8), all nominal (Section 5: "dimensions included in the manual are nominal")
 NOM, APPROX = Exactness.NOMINAL, Exactness.APPROXIMATE
@@ -811,8 +876,20 @@ _DIMS = (
     ("dim.spike-mark-wing-spacing", "spacing of WING SPIKE MARKS", FIG6_2, SPIKE_WING, Measure.SPACING, ft(4, 9), NOM, Blank.NOT_APPLICABLE),
     ("dim.spike-mark-wing-distance", "WING SPIKE MARKS from the ALLIANCE WALL", FIG6_2, SPIKE_WING, Measure.HORIZONTAL_DISTANCE, ft(9, 6), NOM, own(ALLIANCE_WALL)),
 )
-DIMS = [dim(i, label, (src, S5) if src is not FIG6_2 else (src,), of, m, band(v, exactness=ex), ref)
+# READING (amended, field geometry): the sizes FE-2024 sheets 3 and 6 print with the same value as the manual cite the
+# sheet as well (the drawings say where each is measured from); a sheet value that differs from the manual's (sheet 3's
+# 76.1 for the 6 ft. 4 1/8 in. ROBOT STARTING ZONE) is not cited, and the field geometry lists it.
+DWG_CITES = {"dim.amp-zone-width": ("3", "17.75"), "dim.amp-zone-length": ("3", "130.00"),
+             "dim.source-area-width": ("3", "60.75"), "dim.stage-distance": ("3", "121.0"),
+             "dim.starting-line-distance": ("3", "24.00"), "dim.spike-mark-wing-spacing": ("3", "57.00"),
+             "dim.spike-mark-wing-distance": ("6", "114.0"), "dim.spike-mark-center-spacing": ("6", "66.00")}
+DIMS = [dim(i, label, ((src, S5) if src is not FIG6_2 else (src,)) + ((DWG[DWG_CITES[i][0]],) if i in DWG_CITES else ()),
+            of, m, band(v, exactness=ex), ref)
         for i, label, src, of, m, v, ex, ref in _DIMS]
+for _n, (_d, (_sheet, _q)) in enumerate(DWG_CITES.items(), 1):
+    _row = next(d for d in DIMS if d.id == _d)
+    S(f"st.fe-2024-sheet-{_sheet}-{_n}", f"FE-2024 sheet {_sheet}", _q, "IS", _row.of, "measure", read_from="IMAGE",
+      measure=_row.measure.name, number=num(_q, _q, "in"), rows=[_d])
 S("st.5-1", "5", qt("5", "Illustrations included in this section are for a general visual understanding",
                     "and dimensions included in the manual are nominal."), "IS", FIELD, "are nominal",
   rows=[d for d in DIMS if S5 in d.sources])

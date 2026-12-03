@@ -13,6 +13,19 @@
   "game_name": "CRESCENDO",
   "documents": [
    {
+    "kind": "DRAWING",
+    "edition": "FE-2024 rev A",
+    "issued": "2024-01-22",
+    "location": "https://firstfrc.blob.core.windows.net/frc2024/FieldAssets/2024LayoutMarkingDiagram.pdf",
+    "sha256": "d0470669b54bd6a098adf10573a19da563cbf4897e1da7c3f31eeb41d0a9412b",
+    "manual": [
+     {
+      "page": 1,
+      "lines": "title block (DWG NO. FE-2024, REV. A) and revision table (A, 1/22/2024) of the official PDF (its sha256 matches)"
+     }
+    ]
+   },
+   {
     "kind": "MANUAL",
     "edition": "V0 to V13, per section in the running headers: sections 1-4 V0, 5 V8, 6 V10, 7 V13, 8 V8, 9 V1, 10 V5, 11 V5, 12 V0, 13 V1, 14 V3",
     "issued": {

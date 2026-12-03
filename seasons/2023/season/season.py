@@ -6,6 +6,7 @@ STATEMENTS. `python season/season.py` writes season/statements.jsonl. Reading li
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
@@ -42,6 +43,38 @@ MANUAL = Document(id="doc.manual", label="2023 FIRST Robotics Competition Game M
                   issued=Blank.NOT_STATED,
                   location="https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf",
                   sha256="b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8")
+# FIRST 2023 field-drawings archive, member 2023LayoutMarkingDiagram.pdf, FE-2023 rev A.
+FIELD_DRAWING = Document(id="doc.field-layout", label="2023 Field Layout and Marking (FE-2023)", kind=DocKind.DRAWING,
+                         version="FE-2023 rev A", issued=date(2023, 1, 9), location='https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip',
+                         sha256='304851bc433c12c287c86d324cbbb085824ef77709a968576eb12126fc6b30e8')
+FE_3 = Source(id="src.fe-2023-sheet-3", label="FE-2023 sheet 3: zones and tape", key="FE-2023 sheet 3",
+              kind=SourceKind.FIGURE, document=FIELD_DRAWING, page=3, coverage=Coverage.COVERED,
+              quote='24.00; 61.36; 2" Blue; 2" Red; 2" Black; 4.00')
+FE_4 = Source(id="src.fe-2023-sheet-4", label="FE-2023 sheet 4: AprilTag Coordinates", key="FE-2023 sheet 4",
+              kind=SourceKind.FIGURE, document=FIELD_DRAWING, page=4, coverage=Coverage.COVERED,
+              quote="AprilTag Coordinates: ID, X, Y, Z, Z-rotation")
+FE_5 = Source(id="src.fe-2023-sheet-5", label="FE-2023 sheet 5: outside field lines", key="FE-2023 sheet 5",
+              kind=SourceKind.FIGURE, document=FIELD_DRAWING, page=5, coverage=Coverage.COVERED,
+              quote="95.25; 85.13; 224.00")
+
+# FIRST's CHARGED UP-specific drawing package, member 2023FieldDrawings-CHARGEDUPSpecific.pdf.
+SPECIFIC_DRAWINGS = Document(id="doc.specific-field-drawings", label="2023 Game-Specific Field Drawings",
+                          kind=DocKind.DRAWING, version='GE-23080, GE-23240, GE-23246 and GE-23290 (revision blank)', issued=Blank.NOT_STATED,
+                          location='https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip',
+                          sha256='9a594e392d31601feb7e2fb4f081d82cee7fef41de06bfc9329ec62e0f045444')
+SHELF_DRAWING = Source(id="src.ge-23080-sheet-1", label="GE-23080 sheet 1: Cube Shelf",
+    key="GE-23080 sheet 1", kind=SourceKind.FIGURE, document=SPECIFIC_DRAWINGS, page=92,
+    coverage=Coverage.COVERED, quote='6; GE-23089; Cube Shelf Side Poly')
+BLUE_CHUTE_DRAWING = Source(id="src.ge-23240-sheet-1", label="GE-23240 sheet 1: Blue Chute", key="GE-23240 sheet 1",
+    kind=SourceKind.FIGURE, document=SPECIFIC_DRAWINGS, page=210, coverage=Coverage.COVERED,
+    quote='6; GE-23246; Chute Door')
+CHUTE_DOOR_DRAWING = Source(id="src.ge-23246-sheet-1", label="GE-23246 sheet 1: Chute Door", key="GE-23246 sheet 1",
+    kind=SourceKind.FIGURE, document=SPECIFIC_DRAWINGS, page=221, coverage=Coverage.COVERED,
+    quote='23.00; 23.00; 0.25" Polycarbonate')
+RED_CHUTE_DRAWING = Source(id="src.ge-23290-sheet-1", label="GE-23290 sheet 1: Red Chute", key="GE-23290 sheet 1",
+    kind=SourceKind.FIGURE, document=SPECIFIC_DRAWINGS, page=262, coverage=Coverage.COVERED,
+    quote='3; GE-23246; Chute Door')
+
 # READING (amended, B3): terms. A Thing, Zone or Piece carries a defined term only: the glossary's as printed (BUMPER,
 # FMS, HYBRID NODE) or a capitalised name a section introduces or defines (the owner's ruling of 2026-12-02: SUBSTATION
 # AREA, the DOUBLE SUBSTATION PORTAL, l.845 "The DOUBLE SUBSTATION PORTAL is ...", the CO-OP GRID, l.751 "a
@@ -729,11 +762,11 @@ TAPE = thing("thing.field-tape", "tape used to mark lines and zones", (S5_2,), T
 D("st.5.2-1", "5.2", words(para("FIELD areas, zones, and markings of consequence")[1], "Unless otherwise specified"),
   "dim.field-tape-width", "line and zone tape width", (S5_2,), TAPE, Measure.WIDTH, nominal_len(inch(2)),
   least="2", most="2")
-COMMUNITY = zone("zone.community", "COMMUNITY", (S5_2, gloss("COMMUNITY")), Belonging.EACH_ALLIANCE, 1,
+COMMUNITY = zone("zone.community", "COMMUNITY", (S5_2, gloss("COMMUNITY"), FE_3), Belonging.EACH_ALLIANCE, 1,
                  Unbounded.UNBOUNDED, Tape.INCLUDED, (FIELD,), term="COMMUNITY")
-LOADING_ZONE = zone("zone.loading-zone", "LOADING ZONE", (S5_2, gloss("LOADING ZONE")), Belonging.EACH_ALLIANCE, 1,
+LOADING_ZONE = zone("zone.loading-zone", "LOADING ZONE", (S5_2, gloss("LOADING ZONE"), FE_3), Belonging.EACH_ALLIANCE, 1,
                     Unbounded.UNBOUNDED, Tape.INCLUDED, (FIELD,), term="LOADING ZONE")
-SUBSTATION_AREA = zone("zone.substation-area", "SUBSTATION AREA", (S5_2,), Belonging.EACH_ALLIANCE, 1,
+SUBSTATION_AREA = zone("zone.substation-area", "SUBSTATION AREA", (S5_2, FE_5), Belonging.EACH_ALLIANCE, 1,
                        Unbounded.UNBOUNDED, Tape.INCLUDED, term="SUBSTATION AREA")
 CENTER_LINE = thing("thing.center-line", "CENTER LINE", (S5_2, gloss("CENTER LINE")), ThingKind.MARKING,
                     Belonging.SHARED, 1, (FIELD,), term="CENTER LINE")
@@ -976,12 +1009,13 @@ CUBE_NODE_TOP = thing("thing.cube-node-top", "top ROW CUBE NODE", (S5_5,), Thing
 CUBE_NODE = thing("thing.cube-node", "CUBE NODE", (S5_5, gloss("CUBE NODE")), ThingKind.GROUPING,
                   Belonging.EACH_ALLIANCE, Blank.NOT_APPLICABLE, members=(CUBE_NODE_MID, CUBE_NODE_TOP),
                   term="CUBE NODE", ordered_by=(S5_5,))
-# READING (amended, B4): the NODES are the manual's three kinds: "Each GRID contains 9 GAME PIECE scoring locations
-# called NODES: 3 HYBRID NODES, 2 CUBE NODES, and 4 CONE NODES." (5.5, l.763-769, p. 26). Unordered (no ordered_by,
-# B1's ordered_by removed): that list names kinds, not an order of NODES (the NODES are numbered along a ROW, for
-# LINKS), and each member has its own term, so none is named through NODE.
+# READING (WP4): §5.5, p. 26, line 771, has one set of nine horizontally adjacent scoring places per ROW.
+# Figure 5-14 shows CONE, CUBE, CONE on each of the three GRIDS in each upper ROW. Both alliances use
+# positions 1–9 along the ROW from field +y to −y. A CUBE shelf occupies position 2, 5 or 8; a CONE tip
+# occupies 1, 3, 4, 6, 7 or 9. The feature geometry uses these same numbers. The physical subtype rows
+# carry the manual's dimensions; the NODE group, row awards and per-node ceilings count the row positions.
 NODE = thing("thing.node", "NODE", (S5_5, gloss("NODE")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
-             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, CUBE_NODE, CONE_NODE), term="NODE")
+             Blank.NOT_APPLICABLE, members=(NODE_BOTTOM, NODE_MIDDLE, NODE_TOP), term="NODE", ordered_by=(S5_5,))
 fact("st.5.5-7", "5.5", para("Each GRID contains 9")[1], "thing.grid", ["thing.node"], measure="COUNT",
      number=num("9", "9", "items"))
 fact("st.5.5-8", "5.5", para("3 HYBRID NODES")[1], "thing.grid", ["thing.node-bottom"], measure="COUNT",
@@ -1133,8 +1167,21 @@ SS_CHUTE = thing("thing.single-substation-chute", "SINGLE SUBSTATION chute assem
                  ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, 1, (SINGLE_SUB,), term=Blank.NOT_STATED)
 SS_OPENING = thing("thing.single-substation-chute-opening", "FIELD-side opening of the chute", (S5_6_1,),
                    ThingKind.FEATURE, Belonging.EACH_ALLIANCE, 1, (SS_CHUTE,), term=Blank.NOT_STATED)
-SS_FLAP = thing("thing.single-substation-flap", "SINGLE SUBSTATION flap", (S5_6_1,), ThingKind.MOVING_STRUCTURE,
-                Belonging.EACH_ALLIANCE, 1, (SINGLE_SUB,), term=Blank.NOT_STATED)
+# The GE-23240 and GE-23290 assemblies both list the Chute Door as a part of their chute.
+SS_FLAP = thing("thing.single-substation-flap", "SINGLE SUBSTATION flap",
+                (S5_6_1, BLUE_CHUTE_DRAWING, CHUTE_DOOR_DRAWING, RED_CHUTE_DRAWING), ThingKind.MOVING_STRUCTURE,
+                Belonging.EACH_ALLIANCE, 1, (SS_CHUTE,), term=Blank.NOT_STATED)
+S('st.ge-23240-sheet-1-1', 'GE-23240 sheet 1', '6; GE-23246; Chute Door', "IS", 'thing.single-substation-flap',
+  'identify the door on the chute drawing', read_from="IMAGE", rows=['thing.single-substation-flap'])
+S('st.ge-23246-sheet-1-1', 'GE-23246 sheet 1', '23.00', "IS", 'thing.single-substation-flap',
+  'identify the door on the chute drawing', read_from="IMAGE", rows=['thing.single-substation-flap'])
+S('st.ge-23246-sheet-1-2', 'GE-23246 sheet 1', '23.00', "IS", 'thing.single-substation-flap',
+  'identify the door on the chute drawing', read_from="IMAGE", rows=['thing.single-substation-flap'])
+S('st.ge-23246-sheet-1-3', 'GE-23246 sheet 1', '0.25" Polycarbonate', "IS", 'thing.single-substation-flap',
+  'identify the door on the chute drawing', read_from="IMAGE", rows=['thing.single-substation-flap'])
+S('st.ge-23290-sheet-1-1', 'GE-23290 sheet 1', '3; GE-23246; Chute Door', "IS", 'thing.single-substation-flap',
+  'identify the door on the chute drawing', read_from="IMAGE", rows=['thing.single-substation-flap'])
+
 SS_PANELS = thing("thing.single-substation-wire-panels", "SINGLE SUBSTATION wire panels", (S5_6_1,),
                   ThingKind.FIXED_STRUCTURE, Belonging.EACH_ALLIANCE, Blank.NOT_STATED, (SINGLE_SUB,),
                   term=Blank.NOT_STATED)
@@ -1453,15 +1500,38 @@ S("st.5.9.2-4", "5.9.2", para("AprilTags are likely to experience wear")[1], "IS
   scope="OUT_NOT_A_RULE")
 fact("st.5.9.2-5", "5.9.2", _at3, "thing.apriltag", ["dim.apriltag-grid-bottom", "dim.apriltag-double-substation-bottom"],
      object=["thing.cube-node-middle"])
-# READ FROM IMAGE (Figure 5-31): which copy carries which ID; positions not printed (Blank).
+# Figure 5-31 identifies the tags. FE-2023 rev A sheet 4 states their centres in a different field frame.
+# Its blue diamond plate and scoring-side rail are X = 0 and Y = 0. Of the two pairs of mirrored X
+# values, ID 4 and 5 have the common midpoint 325.605 in. The side rail is 157.828 in from the
+# lengthwise carpet seam. For field X and Y, subtract table X and Y from these offsets. Heading adds 180°.
+TAG_TABLE = {
+    1: ("610.77", "42.19", "18.22", 180),
+    2: ("610.77", "108.19", "18.22", 180),
+    3: ("610.77", "174.19", "18.22", 180),
+    4: ("636.96", "265.74", "27.38", 180),
+    5: ("14.25", "265.74", "27.38", 0),
+    6: ("40.45", "174.19", "18.22", 0),
+    7: ("40.45", "108.19", "18.22", 0),
+    8: ("40.45", "42.19", "18.22", 0),
+}
+
 for _al, _ids in ((Alliance.BLUE, ((APRILTAG_GRID, 6), (APRILTAG_GRID, 7), (APRILTAG_GRID, 8), (APRILTAG_DS, 4))),
                   (Alliance.RED, ((APRILTAG_GRID, 3), (APRILTAG_GRID, 2), (APRILTAG_GRID, 1), (APRILTAG_DS, 5)))):
     for _of, _id in _ids:
-        KEPT.append(Location(id=f"loc.apriltag-{_id}", label=f"AprilTag ID {_id}", sources=(S5_9_2,), of=_of,
-                             alliance=_al, copy=_id, x=Blank.NOT_STATED, y=Blank.NOT_STATED, z=Blank.NOT_STATED,
-                             heading=Blank.NOT_STATED))
+        _x, _y, _z, _heading = TAG_TABLE[_id]
+        KEPT.append(Location(id=f"loc.apriltag-{_id}", label=f"AprilTag ID {_id}", sources=(S5_9_2, FE_4), of=_of,
+                             alliance=_al, copy=_id, x=inch(Fraction("325.605") - Fraction(_x)),
+                             y=inch(Fraction("157.828") - Fraction(_y)), z=inch(Fraction(_z)),
+                             heading=Angle((_heading + 180) % 360, "deg")))
 S("st.5.9.2-6", "5.9.2", "Tag ID 6 Tag ID 7 Tag ID 8 Tag ID 5 Tag ID 3 Tag ID 2 Tag ID 1 Tag ID 4", "IS",
   "thing.apriltag", "carries ID", read_from="IMAGE", rows=[f"loc.apriltag-{i}" for i in range(1, 9)])
+for _id, (_x, _y, _z, _heading) in TAG_TABLE.items():
+    S(f"st.fe-2023-sheet-4-{_id}", "FE-2023 sheet 4", f"{_id} {_x} in. {_y} in. {_z} in. {_heading}°", "IS",
+      "thing.apriltag", "is located", read_from="IMAGE", rows=[f"loc.apriltag-{_id}"])
+S("st.fe-2023-sheet-3-1", "FE-2023 sheet 3", '2" Red; 2" Blue', "IS", "zone.community",
+  "tape bounds the zone", read_from="IMAGE", rows=["zone.community", "zone.loading-zone"])
+S("st.fe-2023-sheet-5-1", "FE-2023 sheet 5", "95.25; 85.13; 224.00", "IS", "zone.substation-area",
+  "locates its markings", read_from="IMAGE", rows=["zone.substation-area"])
 # READING (amended, C1): 5 "the FIELD, GAME PIECES, and all equipment needed for FIELD control, ROBOT control, and
 # scorekeeping" (l.583, p. 17): the equipment is the ARENA's third item, one Thing the manual does not name; the FMS
 # ("all electronics that make up the FIELD control system") and the ARENA Ethernet network are parts of it.
@@ -1648,15 +1718,33 @@ FLOOR_IN_HYBRID = state("ach.piece-on-carpet-in-hybrid-node", "touching carpet o
 SCORED_BOTTOM = state("ach.piece-scored-bottom", "bottom ROW scoring criteria", (T6_1,), Actor.PIECE,
                       inzone(GAME_PIECE, ZoneTest.ENTIRELY_IN, own(GRIDS_SPACE)),
                       count(FLOOR_IN_HYBRID, (Per.EACH_ITEM,), 1, 1), involves=(GAME_PIECE,))
-CONE_NODE_TOP_SPACE = zone("zone.cone-node-top-end", "top of a CONE NODE", (T6_1,), Belonging.EACH_ALLIANCE,
-                           Blank.NOT_APPLICABLE, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (CONE_NODE_MID, CONE_NODE_TOP),
-                           term=Blank.NOT_STATED)
+# A region is numbered with the canonical copy of its own ROW. The grid drawing's three groups of
+# CONE, CUBE, CONE fix the eligible positions. In the rule, a cone contains the matching tip and a cube
+# needs weight-bearing support at a shelf (or from a cube supported by a shelf).
+CONE_TIP_MIDDLE = zone("zone.cone-node-tip-middle", "CONE tip positions of the middle ROW", (S5_5, T6_1),
+                       Belonging.EACH_ALLIANCE, 6, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (NODE_MIDDLE,),
+                       term=Blank.NOT_STATED)
+CONE_TIP_TOP = zone("zone.cone-node-tip-top", "CONE tip positions of the top ROW", (S5_5, T6_1),
+                    Belonging.EACH_ALLIANCE, 6, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (NODE_TOP,),
+                    term=Blank.NOT_STATED)
+CUBE_SHELF_MIDDLE = zone("zone.cube-shelf-middle", "CUBE shelf positions of the middle ROW", (S5_5, T6_1, SHELF_DRAWING),
+                         Belonging.EACH_ALLIANCE, 3, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (NODE_MIDDLE,),
+                         term=Blank.NOT_STATED)
+CUBE_SHELF_TOP = zone("zone.cube-shelf-top", "CUBE shelf positions of the top ROW", (S5_5, T6_1, SHELF_DRAWING),
+                      Belonging.EACH_ALLIANCE, 3, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (NODE_TOP,),
+                      term=Blank.NOT_STATED)
+S('st.ge-23080-sheet-1-1', 'GE-23080 sheet 1', '6; GE-23089; Cube Shelf Side Poly', "IS", 'zone.cube-shelf-middle',
+  'the stepped side poly is shared by the two CUBE shelves', read_from="IMAGE", rows=['zone.cube-shelf-middle', 'zone.cube-shelf-top'])
 SCORED_CONE = state("ach.cone-scored-on-cone-node", "CONE scoring criteria (middle or top ROW)", (T6_1,), Actor.PIECE,
-                    inzone(CONE, ZoneTest.PARTLY_IN, own(CONE_NODE_TOP_SPACE)), involves=(CONE,))
+                    inzone(CONE, ZoneTest.PARTLY_IN, own(CONE_TIP_MIDDLE), own(CONE_TIP_TOP)), involves=(CONE,))
 CUBE_ON_SHELF = state("ach.cube-supported-by-cube-node", "CUBE at least partially supported by a CUBE NODE", (T6_1,),
-                      Actor.PIECE, touches(CUBE, (own(CUBE_NODE),), support=Support.SOME), involves=(CUBE,))
+                      Actor.PIECE, AnyOf(cases=(
+                          touches(CUBE, (own(NODE_MIDDLE),), within=(own(CUBE_SHELF_MIDDLE),), support=Support.SOME),
+                          touches(CUBE, (own(NODE_TOP),), within=(own(CUBE_SHELF_TOP),), support=Support.SOME),
+                      )), involves=(CUBE,))
 SCORED_CUBE = state("ach.cube-scored-on-cube-node", "CUBE scoring criteria (middle or top ROW)", (T6_1,), Actor.PIECE,
-                    touches(CUBE, (own(CUBE_NODE), CUBE_ON_SHELF), support=Support.SOME), involves=(CUBE,))
+                    AnyOf(cases=(instate(CUBE_ON_SHELF), touches(CUBE, (CUBE_ON_SHELF,), support=Support.SOME))),
+                    involves=(CUBE,))
 SCORED = state("ach.piece-scored", "scored GAME PIECE", (T6_1, S6_4_1), Actor.PIECE,
                AnyOf(cases=tuple(instate(s) for s in (SCORED_BOTTOM, SCORED_CONE, SCORED_CUBE))),
                touches(GAME_PIECE, (own(ROBOT),), via=(GAME_PIECE,), touching=False, support=Support.SOME),
@@ -1671,12 +1759,17 @@ S("st.table-6-1-1", "Table 6-1", tq("Table 6-1", 1), "IS", "ach.piece-scored-bot
 S("st.table-6-1-2", "Table 6-1", tq("Table 6-1", 2), "IS", "ach.cone-scored-on-cone-node", "scored on a CONE NODE",
   object=["piece.cone", "thing.cone-node:OWN"], holds="WHILE",
   conditions=[("PLACE", "The top of the CONE NODE is contained within the volume defined by the conical surface")],
-  rows=["ach.cone-scored-on-cone-node", "zone.cone-node-top-end", "ach.piece-scored-middle-or-top-row"])
+  rows=["ach.cone-scored-on-cone-node", "zone.cone-node-tip-middle", "zone.cone-node-tip-top", "ach.piece-scored-middle-or-top-row"])
 S("st.table-6-1-3", "Table 6-1", tq("Table 6-1", 3), "IS", "ach.cube-scored-on-cube-node", "scored on a CUBE NODE",
   object=["piece.cube", "thing.cube-node:OWN"], holds="WHILE",
   conditions=[("SUPPORT", "partially or completely ... supported by a CUBE NODE and/or by a CUBE at least partially "
                           "supported by a CUBE NODE")],
-  rows=["ach.cube-supported-by-cube-node", "ach.cube-scored-on-cube-node", "ach.piece-scored-middle-or-top-row"])
+  rows=["ach.cube-supported-by-cube-node", "ach.cube-scored-on-cube-node", "zone.cube-shelf-middle",
+        "zone.cube-shelf-top", "ach.piece-scored-middle-or-top-row"])
+S("st.5.5-node-kind-order", "5.5", "Figure 5-14 GRID NODES and ROWS", "IS", "thing.node",
+  "the middle and top ROW repeat the CONE, CUBE, CONE arrangement of each GRID",
+  read_from="IMAGE", rows=["thing.node", "thing.node-middle", "thing.node-top", "zone.cone-node-tip-middle",
+                           "zone.cone-node-tip-top", "zone.cube-shelf-middle", "zone.cube-shelf-top"])
 _p641 = {k: para(k)[1] for k in ("ALLIANCES earn points by scoring GAME PIECES", "An ALLIANCE earns 1 LINK",
                                  "To be considered scored", "If all ALLIANCE’S NODES are populated",
                                  "On an incomplete set of GRIDS")}
