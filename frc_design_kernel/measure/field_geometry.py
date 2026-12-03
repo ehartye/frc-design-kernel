@@ -234,8 +234,8 @@ def pose_of(spec, parts, names, where):
 
     Of faces looking equally nearly along the facing, the larger wins when they look the same way from different
     planes. Faces looking different ways, or the same way with one size, are refused: the choice would hang on the order
-    the file lists them. So are faces in one plane, a front face split in pieces: the largest piece's centre is not the
-    face's."""
+    the file lists them. So is a front face split into pieces in one plane, however small the other pieces (they need
+    not be big faces): the largest piece's centre is not the face's."""
     faces = [face for n in names for s in parts[n].solids() for face in footprint.flat_faces(s)]
     if not faces:
         raise DesignError(where, "names parts with no flat face to take a facing from", "Name the part whose front face is flat")
@@ -251,8 +251,8 @@ def pose_of(spec, parts, names, where):
                           "Give a facing nearer the front face")
     most = max(area for area, _, _ in tied)
     front = [f for f in tied if f[0] >= most * (1 - SAME)]
-    flush = [f for f in tied if f is not front[0] and math.dist(f[1], front[0][1]) > SAME
-             and abs(sum((a - b) * n for a, b, n in zip(f[1], front[0][1], front[0][2]))) <= PLANE_MM]
+    flush = [f for f in faces if f is not front[0] and math.dist(f[2], front[0][2]) <= SAME and math.dist(f[1], front[0][1]) > SAME
+             and abs(sum((a - b) * n for a, b, n in zip(f[1], front[0][1], front[0][2]))) <= PLANE_MM]     # any size
     if flush:
         raise DesignError(where, f"has its front face in {len(flush) + 1} flat pieces in one plane, so no one piece's centre is the face's",
                           "Name a part whose front face is one face, or author the pose instead")
