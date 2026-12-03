@@ -1296,8 +1296,8 @@ the field frame), among the faces at least half the area of the largest: its cen
 positive). A face looking straight up or down has heading 0. Of faces that look equally nearly along `facing`, the
 larger wins when they look the same way from different planes. A facing that lies equally between faces looking
 different ways, or between faces of one size looking the same way, is refused, because the choice would hang on the
-order the file lists them. So is a front face split into pieces in one plane, because no one piece's centre is the
-face's: name a part whose front face is one face, or author the pose.
+order the file lists them. So is a front face split into pieces in one plane, of any size, because no one piece's
+centre is the face's: name a part whose front face is one face, or author the pose.
 
 **Empty parts.** A part the CAD kernel reads as holding no solid is listed under `skipped.parts`, with the reason, for
 every part in the file. A part an item names whose solids enclose no volume is listed there too (volumes are worked

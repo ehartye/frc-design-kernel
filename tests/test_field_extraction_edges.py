@@ -102,6 +102,19 @@ class SplitFrontFaces(unittest.TestCase):
         parts = {"a": stand_in(shapes.box((0, 0, 0), (1000, 20, 500))), "b": stand_in(shapes.box((1200, 100, 0), (2000, 120, 500)))}
         self.assertTrue(math.dist(pose(parts, [0, -1, 0])["at"], [0.5, 0.0, 0.25]) < 1e-6)
 
+    def test_a_split_front_face_whose_smaller_piece_is_under_half_the_largest_is_refused(self):
+        """Catches a small piece of a split front face (40 % of the largest face) dropping out of the faces big enough to
+        give a pose before the split is looked for, so the larger piece's centre is taken silently (H2-6)."""
+        parts = {"a": stand_in(shapes.box((0, 0, 0), (1000, 20, 500))), "b": stand_in(shapes.box((1200, 0, 0), (1600, 20, 500)))}
+        with self.assertRaises(DesignError) as caught:
+            pose(parts, [0, -1, 0])
+        self.assertIn("one plane", str(caught.exception))
+
+    def test_control_a_small_plate_set_back_does_not_split_the_front_face(self):
+        """Control: the same 40 % plate set back 100 mm is in another plane, so the larger plate still gives the pose."""
+        parts = {"a": stand_in(shapes.box((0, 0, 0), (1000, 20, 500))), "b": stand_in(shapes.box((1200, 100, 0), (1600, 120, 500)))}
+        self.assertTrue(math.dist(pose(parts, [0, -1, 0])["at"], [0.5, 0.0, 0.25]) < 1e-6)
+
 
 class KernelVersion(unittest.TestCase):
     def test_the_extraction_says_which_cad_kernel_it_ran_with_and_the_record_does_not(self):
