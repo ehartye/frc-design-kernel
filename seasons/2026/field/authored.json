@@ -26,7 +26,7 @@
      "band": [0.0, 10.0]
     }
    ],
-   "note": "the FIELD's boundary (FE-2026 sheet 3: 651.22 in by 317.69 in, welded), infinitely tall"
+   "note": "the FIELD's boundary (FE-2026 sheet 3: 651.22 in by 317.69 in, welded); the season states no top (10 m)"
   },
   {
    "of": "zone.alliance-zone",
@@ -43,7 +43,10 @@
    "pieces": [
     {
      "plan": [[-8.27049, -4.03454], [-4.2418, -4.03454], [-4.2418, 4.03454], [-8.27049, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "from the ROBOT STARTING LINE's field-side edge (included) to the ALLIANCE WALL, guardrail to guardrail (FE-2026 sheet 3: the line's wall-side edge 156.61 in from the wall, 2 in wide)"
@@ -63,7 +66,10 @@
    "pieces": [
     {
      "plan": [[-4.2926, -4.03454], [-4.2418, -4.03454], [-4.2418, 4.03454], [-4.2926, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "the space over the ROBOT STARTING LINE's tape, guardrail to guardrail"
@@ -82,7 +88,10 @@
    "pieces": [
     {
      "plan": [[-8.27049, -4.03454], [-0.0254, -4.03454], [-0.0254, 4.03454], [-8.27049, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "the FIELD on the side of the CENTER LINE that holds this ALLIANCE's ROBOT STARTING LINE, the CENTER LINE's tape left out (tape EXCLUDED)"
@@ -142,15 +151,24 @@
    "pieces": [
     {
      "plan": [[-11.2776, -4.572], [-8.27049, -4.572], [-8.27049, 4.572], [-11.2776, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-8.27049, 4.03454], [-7.8752, 4.03454], [-7.8752, 4.572], [-8.27049, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-8.27049, -4.572], [-7.8752, -4.572], [-7.8752, -4.03454], [-8.27049, -4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "from the ALLIANCE WALL's field face (FE-2026 sheet 3: 325.61 in from the CENTER LINE; the wall included) to the carpet's end, across the whole carpet (360 in), and beside each guardrail end from the ALLIANCE colored tape (CAD, 17.63 in lines; 134 in from the carpet's end); three convex pieces"
@@ -170,11 +188,17 @@
    "pieces": [
     {
      "plan": [[-11.2776, -4.572], [-8.27049, -4.572], [-8.27049, -2.7686], [-11.2776, -2.7686]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-8.27049, -4.572], [-7.8752, -4.572], [-7.8752, -4.03454], [-8.27049, -4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "from the OUTPOST (and, beside the guardrail end, the ALLIANCE colored tape) to the carpet's end, between the white line (FE-2026 sheet 3: 49.84 in from the guardrail) and the carpet's edge: 71.0 in by 134 in"
@@ -192,7 +216,10 @@
    "pieces": [
     {
      "plan": [[-11.2776, -2.7686], [-8.9293, -2.7686], [-8.9293, 4.572], [-11.2776, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "the ALLIANCE AREA behind the HUMAN STARTING LINE, from the line's near edge (the line inside: the season states no tape rule here) to the carpet's end, up to the OUTPOST AREA"
@@ -212,7 +239,10 @@
    "pieces": [
     {
      "plan": [[-8.9293, -2.7686], [-8.3197, -2.7686], [-8.3197, 4.572], [-8.9293, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "between the ALLIANCE WALL's bottom square tube and the HUMAN STARTING LINE's near edge (5.3; FE-2026 sheet 7: 24.00 in, +/-4.00), up to the OUTPOST AREA"
@@ -346,7 +376,10 @@
    "pieces": [
     {
      "plan": [[4.2418, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [4.2418, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "from the ROBOT STARTING LINE's field-side edge (included) to the ALLIANCE WALL, guardrail to guardrail (FE-2026 sheet 3: the line's wall-side edge 156.61 in from the wall, 2 in wide)"
@@ -366,7 +399,10 @@
    "pieces": [
     {
      "plan": [[4.2418, -4.03454], [4.2926, -4.03454], [4.2926, 4.03454], [4.2418, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "the space over the ROBOT STARTING LINE's tape, guardrail to guardrail"
@@ -385,7 +421,10 @@
    "pieces": [
     {
      "plan": [[0.0254, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [0.0254, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "the FIELD on the side of the CENTER LINE that holds this ALLIANCE's ROBOT STARTING LINE, the CENTER LINE's tape left out (tape EXCLUDED)"
@@ -445,15 +484,24 @@
    "pieces": [
     {
      "plan": [[8.27049, -4.572], [11.2776, -4.572], [11.2776, 4.572], [8.27049, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[7.8752, 4.03454], [8.27049, 4.03454], [8.27049, 4.572], [7.8752, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[7.8752, -4.572], [8.27049, -4.572], [8.27049, -4.03454], [7.8752, -4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "from the ALLIANCE WALL's field face (FE-2026 sheet 3: 325.61 in from the CENTER LINE; the wall included) to the carpet's end, across the whole carpet (360 in), and beside each guardrail end from the ALLIANCE colored tape (CAD, 17.63 in lines; 134 in from the carpet's end); three convex pieces"
@@ -473,11 +521,17 @@
    "pieces": [
     {
      "plan": [[8.27049, 2.7686], [11.2776, 2.7686], [11.2776, 4.572], [8.27049, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[7.8752, 4.03454], [8.27049, 4.03454], [8.27049, 4.572], [7.8752, 4.572]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "from the OUTPOST (and, beside the guardrail end, the ALLIANCE colored tape) to the carpet's end, between the white line (FE-2026 sheet 3: 49.84 in from the guardrail) and the carpet's edge: 71.0 in by 134 in"
@@ -495,7 +549,10 @@
    "pieces": [
     {
      "plan": [[8.9293, -4.572], [11.2776, -4.572], [11.2776, 2.7686], [8.9293, 2.7686]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "the ALLIANCE AREA behind the HUMAN STARTING LINE, from the line's near edge (the line inside: the season states no tape rule here) to the carpet's end, up to the OUTPOST AREA"
@@ -515,7 +572,10 @@
    "pieces": [
     {
      "plan": [[8.3197, -4.572], [8.9293, -4.572], [8.9293, 2.7686], [8.3197, 2.7686]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "between the ALLIANCE WALL's bottom square tube and the HUMAN STARTING LINE's near edge (5.3; FE-2026 sheet 7: 24.00 in, +/-4.00), up to the OUTPOST AREA"
@@ -647,7 +707,10 @@
    "pieces": [
     {
      "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
-     "band": [0.7069, 10.0]
+     "band": [
+      0.7069,
+      null
+     ]
     }
    ],
    "note": "everything higher than the top of this ALLIANCE's LOW RUNG, over the whole FIELD: 'BUMPER covers ... completely above the LOW RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 0.7069 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
@@ -665,7 +728,10 @@
    "pieces": [
     {
      "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
-     "band": [1.1641, 10.0]
+     "band": [
+      1.1641,
+      null
+     ]
     }
    ],
    "note": "everything higher than the top of this ALLIANCE's MID RUNG, over the whole FIELD: 'BUMPER covers ... completely above the MID RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 1.1641 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
@@ -702,7 +768,10 @@
    "pieces": [
     {
      "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
-     "band": [0.7069, 10.0]
+     "band": [
+      0.7069,
+      null
+     ]
     }
    ],
    "note": "everything higher than the top of this ALLIANCE's LOW RUNG, over the whole FIELD: 'BUMPER covers ... completely above the LOW RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 0.7069 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
@@ -720,7 +789,10 @@
    "pieces": [
     {
      "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
-     "band": [1.1641, 10.0]
+     "band": [
+      1.1641,
+      null
+     ]
     }
    ],
    "note": "everything higher than the top of this ALLIANCE's MID RUNG, over the whole FIELD: 'BUMPER covers ... completely above the MID RUNG' (6.5.2) read as a height; its bottom is the RUNG item's top (CAD GE-26503: 1.1641 m, the 1.66 in pipe's centre plus its radius), its top unbounded"
@@ -820,7 +892,7 @@
      "band": [0.0, 10.0]
     }
    ],
-   "note": "the space outside the FIELD: beyond the boundary on all four sides, four convex pieces; 50 m outward stands for no limit, as 10 m up does for no top"
+   "note": "the space outside the FIELD: beyond the boundary on all four sides, four convex pieces; 50 m outward stands for no limit, and 10 m up for the top the season does not state"
   },
   {
    "of": "zone.neutral-zone",
@@ -838,42 +910,88 @@
    "pieces": [
     {
      "plan": [[-3.048, -4.03454], [3.048, -4.03454], [3.048, 4.03454], [-3.048, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-3.08102, -2.4511], [-3.048, -2.4511], [-3.048, -0.5969], [-3.08102, -0.5969]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-3.594, -4.03454], [-3.048, -4.03454], [-3.048, -2.7559], [-3.594, -2.7559]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-3.08102, 0.5969], [-3.048, 0.5969], [-3.048, 2.4511], [-3.08102, 2.4511]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-3.594, 2.7559], [-3.048, 2.7559], [-3.048, 4.03454], [-3.594, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[3.048, -2.4511], [3.08102, -2.4511], [3.08102, -0.5969], [3.048, -0.5969]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[3.048, -4.03454], [3.594, -4.03454], [3.594, -2.7559], [3.048, -2.7559]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[3.048, 0.5969], [3.08102, 0.5969], [3.08102, 2.4511], [3.048, 2.4511]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[3.048, 2.7559], [3.594, 2.7559], [3.594, 4.03454], [3.048, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
    "note": "formed by the BUMPS, TRENCHES, HUBS and guardrails (5.3; Figure 5-4). The middle stops at the neutral-side faces of the HUB (FE-2026 sheet 3: 120.00 in from the CENTER LINE; 47.00 in wide, sheet 4) and of the BUMPS (sheet 3: 121.30 in; 73.00 in wide, sheet 4); beyond each TRENCH base (sheet 3: 120.00 in; base 12.00 in wide, 50.34 in from the guardrail, sheets 4 and 8) the zone reaches under the arm to the arm's neutral face (CAD GE-26214-01: 141.50 in). 283.0 in deep there, as the manual's nominal 283 in; one middle piece and eight side pieces, all convex"
+  },
+  {
+   "of": "zone.neutral-zone-fuel-staging",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {
+    "cited": [
+     "src.6.3.4.1",
+     "src.fe-2026-sheet-3"
+    ]
+   },
+   "pieces": [
+    {
+     "plan": [[-0.91313, -2.31013], [0.91313, -2.31013], [0.91313, 2.31013], [-0.91313, 2.31013]],
+     "band": [0.0, 0.15011]
+    }
+   ],
+   "note": "where the NEUTRAL ZONE FUEL is staged before the MATCH (6.3.4.1): the FUEL block FE-2026 sheet 3 draws, 90.95 in each side of the long centreline and 35.95 in each side of the CENTER LINE (181.90 in by 71.90 in; the official CAD's FUEL spans the same, within 1 mm), inside the manual's approximate 206 in by 72 in bounding box. The season states no top: the band's top is one FUEL (5.10.1, 5.91 in), the layer it holds. A zone, not an obstacle"
   }
  ],
  "reasons": [
@@ -990,7 +1108,7 @@
    "alliance": "red",
    "copy": 2,
    "at": [-3.6449, -0.6035, 1.12395],
-   "heading": 270,
+   "heading": -90,
    "cited": [
     "src.fe-2026-sheet-11"
    ]
@@ -1080,7 +1198,7 @@
    "alliance": "red",
    "copy": 11,
    "at": [-4.0005, -0.6035, 1.12395],
-   "heading": 270,
+   "heading": -90,
    "cited": [
     "src.fe-2026-sheet-11"
    ]
@@ -1180,7 +1298,7 @@
    "alliance": "blue",
    "copy": 21,
    "at": [3.6449, -0.6035, 1.12395],
-   "heading": 270,
+   "heading": -90,
    "cited": [
     "src.fe-2026-sheet-11"
    ]
@@ -1210,7 +1328,7 @@
    "alliance": "blue",
    "copy": 24,
    "at": [4.0005, -0.6035, 1.12395],
-   "heading": 270,
+   "heading": -90,
    "cited": [
     "src.fe-2026-sheet-11"
    ]
@@ -1298,25 +1416,333 @@
  ],
  "nominal_differences": [
   {
-   "dimension": "dim.hub-depth",
-   "nominal": 1.1938,
-   "drawn": 1.2258,
-   "drawn_from": "CAD GE-26300 Hub: the funnel sides (GE-26329) stand 16 mm past the 47 in body at both ends",
+   "dimension": "dim.tower-depth",
+   "nominal": 1.143,
+   "drawn": 1.17296,
+   "drawn_from": "CAD GE-26501 Tower Base, the TOWER's deepest part (compared on it, comparisons): 46.18 in, of which 1.43 in lie under the TOWER WALL behind its field face; from that face to the base's far edge the CAD gives 44.75 in. The drawings state no overall TOWER depth (GE-26500 sheet 2: 40.000 +/-1.000 in from the TOWER WALL to the UPRIGHT, the UPRIGHT (3.510) in deep)",
    "reason": "the manual calls its dimensions nominal and defers to the official drawings"
-  },
+  }
+ ],
+ "comparisons": [
   {
    "dimension": "dim.bump-width",
-   "nominal": 1.8542,
-   "drawn": 2.2354,
-   "drawn_from": "CAD GE-26100 Bump: the base (GE-26102) and its pins run under the HUB and the TRENCH base; the ramps (GE-26101) span 1.856 m",
-   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+   "pieces": [1],
+   "tolerance": 0.0254,
+   "cited": [
+    "src.5.5",
+    "src.fe-2026-sheet-4",
+    "src.fe-2026-sheet-8"
+   ]
   },
   {
    "dimension": "dim.trench-width",
-   "nominal": 1.66751,
-   "drawn": 1.8043,
-   "drawn_from": "CAD GE-26200 Trench, fixed side: its arm (GE-26223) runs over the guardrail to rest outside it; the hinged TRENCH spans 1.666 m",
-   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+   "items": [
+    {
+     "of": "thing.trench",
+     "alliance": "red",
+     "copy": 2
+    },
+    {
+     "of": "thing.trench",
+     "alliance": "blue",
+     "copy": 2
+    }
+   ],
+   "cited": [
+    "src.5.6",
+    "src.fe-2026-sheet-8"
+   ]
+  },
+  {
+   "dimension": "dim.under-trench-width",
+   "tolerance": 0.0508,
+   "cited": [
+    "src.fe-2026-sheet-8"
+   ]
+  },
+  {
+   "dimension": "dim.depot-depth",
+   "tolerance": 0.0508,
+   "cited": [
+    "src.fe-2026-sheet-7"
+   ]
+  },
+  {
+   "dimension": "dim.hub-depth",
+   "pieces": [0],
+   "cited": [
+    "src.5.4",
+    "src.fe-2026-sheet-3"
+   ]
+  },
+  {
+   "dimension": "dim.tower-width",
+   "items": [
+    {
+     "of": "thing.tower-wall",
+     "alliance": "red",
+     "copy": 1
+    },
+    {
+     "of": "thing.tower-wall",
+     "alliance": "blue",
+     "copy": 1
+    }
+   ],
+   "cited": [
+    "src.5.8"
+   ]
+  },
+  {
+   "dimension": "dim.tower-height",
+   "items": [
+    {
+     "of": "thing.tower-wall",
+     "alliance": "red",
+     "copy": 1
+    },
+    {
+     "of": "thing.tower-wall",
+     "alliance": "blue",
+     "copy": 1
+    }
+   ],
+   "cited": [
+    "src.5.8"
+   ]
+  },
+  {
+   "dimension": "dim.tower-depth",
+   "items": [
+    {
+     "of": "thing.tower-base",
+     "alliance": "red",
+     "copy": 1
+    },
+    {
+     "of": "thing.tower-base",
+     "alliance": "blue",
+     "copy": 1
+    }
+   ],
+   "cited": [
+    "src.5.8"
+   ]
+  },
+  {
+   "dimension": "dim.hub-opening-front-height",
+   "items": [
+    {
+     "of": "thing.hub-opening",
+     "alliance": "red",
+     "copy": 1
+    },
+    {
+     "of": "thing.hub-opening",
+     "alliance": "blue",
+     "copy": 1
+    }
+   ],
+   "cited": [
+    "src.5.4",
+    "src.fe-2026-sheet-4"
+   ]
+  },
+  {
+   "dimension": "dim.apriltag-hub-center-height",
+   "items": [
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 2
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 3
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 4
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 5
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 8
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 9
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 10
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "red",
+     "copy": 11
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 18
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 19
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 20
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 21
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 24
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 25
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 26
+    },
+    {
+     "of": "thing.apriltag-hub",
+     "alliance": "blue",
+     "copy": 27
+    }
+   ],
+   "cited": [
+    "src.5.11",
+    "src.fe-2026-sheet-11"
+   ]
+  },
+  {
+   "dimension": "dim.apriltag-tower-wall-center-height",
+   "items": [
+    {
+     "of": "thing.apriltag-tower-wall",
+     "alliance": "red",
+     "copy": 15
+    },
+    {
+     "of": "thing.apriltag-tower-wall",
+     "alliance": "red",
+     "copy": 16
+    },
+    {
+     "of": "thing.apriltag-tower-wall",
+     "alliance": "blue",
+     "copy": 31
+    },
+    {
+     "of": "thing.apriltag-tower-wall",
+     "alliance": "blue",
+     "copy": 32
+    }
+   ],
+   "cited": [
+    "src.5.11",
+    "src.fe-2026-sheet-11"
+   ]
+  },
+  {
+   "dimension": "dim.apriltag-outpost-center-height",
+   "items": [
+    {
+     "of": "thing.apriltag-outpost",
+     "alliance": "red",
+     "copy": 13
+    },
+    {
+     "of": "thing.apriltag-outpost",
+     "alliance": "red",
+     "copy": 14
+    },
+    {
+     "of": "thing.apriltag-outpost",
+     "alliance": "blue",
+     "copy": 29
+    },
+    {
+     "of": "thing.apriltag-outpost",
+     "alliance": "blue",
+     "copy": 30
+    }
+   ],
+   "cited": [
+    "src.5.11",
+    "src.fe-2026-sheet-11"
+   ]
+  },
+  {
+   "dimension": "dim.apriltag-trench-center-height",
+   "items": [
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "red",
+     "copy": 1
+    },
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "red",
+     "copy": 6
+    },
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "red",
+     "copy": 7
+    },
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "red",
+     "copy": 12
+    },
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "blue",
+     "copy": 17
+    },
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "blue",
+     "copy": 22
+    },
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "blue",
+     "copy": 23
+    },
+    {
+     "of": "thing.apriltag-trench",
+     "alliance": "blue",
+     "copy": 28
+    }
+   ],
+   "cited": [
+    "src.5.11",
+    "src.fe-2026-sheet-11"
+   ]
   }
  ],
  "numbered": [
@@ -1660,7 +2086,8 @@
  "notes": [
   "Drawn values are read off the 2026 Field Dimension Drawings themselves, FE-2026 rev B (2026-02-26), https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf (SHA-256 3e2c1a0c35424a66821186584dda4f6709221ac8eb88036e09091452b8235f82), welded perimeter: sheets 3 and 4 (reference dimensions), 7 and 8 (controlled dimensions, with their tolerances), 11 (AprilTag coordinates) and the OUTPOST assembly GE-26000 (PDF page 17); and from the official field CAD (cad.json) where an item says so. Each sheet is a Source of the season (doc.field-drawings) and items cite the sheets they are measured from. Inches are turned into the game_model frame: x = (325.61 - X) in from the blue wall, y = (158.84 - Y) in from the scoring-table guardrail, z up from the carpet.",
   "landmarks: the welded AprilTag table of FE-2026 sheet 11, cited to that sheet (src.fe-2026-sheet-11); section 5.11 places the IDs (Figure 5-21) and refers to the drawings for their coordinates. heading = the sheet's Z-rotation + 180 deg. The season's Location rows hold the same x, y, z.",
-  "A shape's band of 0 to 10 m stands for an infinitely tall zone (Zone.top UNBOUNDED): the format needs a number.",
+  "A band's top of null is none: the zone's Zone.top is UNBOUNDED. A top of 10 m (zone.field-space, zone.outside-field) stands for a top the season does not state (Zone.top NOT_STATED); 50 m outward stands for no outer edge, as a plan needs numbers.",
+  "comparisons: the drawings' controlled tolerances (sheet 7: DEPOT 27.00 +/-2.00 in; sheet 8: BUMP 73.00 +/-1.00, space under the TRENCH arm 50.34 +/-2.00) on the Dimensions they control; the items or pieces a stated size is of (the BUMP's ramp, piece 1; the HUB's body, piece 0; the hinged TRENCH, copy 2; the TOWER WALL for the TOWER's width and height; the AprilTags for their heights; the HUB opening for its front edge). Sheet 8's 22.25 +/-0.25 in is the space under the arm's top (a Zone.top, not a Dimension); sheet 7's 24.00 +/-4.00 and 15.50 +/-2.00 in are distances from tape lines the record does not compare.",
   "A PLANE zone is written as an opening: its outline is the plane's extent and 'through' the direction a crossing of it goes.",
   "Zones and lines are measured to the tape edges the season's Tape word names (INCLUDED, EXCLUDED); where the season states none, the note says which edge was used.",
   "Copies the manual does not number (guardrails, BUMPS, TRENCHES, UPRIGHTS, the spaces under the TRENCH arms) are copy 1 on the scoring-table side (+y) and copy 2 on the other, as in cad.json."

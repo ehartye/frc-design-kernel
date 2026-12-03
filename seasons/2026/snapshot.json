@@ -8460,6 +8460,9 @@
    "sources": [
     {
      "ref": "src.5.4"
+    },
+    {
+     "ref": "src.fe-2026-sheet-4"
     }
    ],
    "term": {
@@ -22606,6 +22609,52 @@
   },
   {
    "type": "Zone",
+   "id": "zone.neutral-zone-fuel-staging",
+   "label": "space the NEUTRAL ZONE FUEL is staged in",
+   "sources": [
+    {
+     "ref": "src.6.3.4.1"
+    },
+    {
+     "ref": "src.fe-2026-sheet-3"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "form": {
+    "word": "ZoneForm",
+    "name": "VOLUME"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "top": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "tape": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ]
+  },
+  {
+   "type": "Zone",
    "id": "zone.above-low-rung",
    "label": "space above the LOW RUNG",
    "sources": [
@@ -25544,6 +25593,50 @@
   },
   {
    "type": "Dimension",
+   "id": "dim.hub-net-top",
+   "label": "top of the HUB net structure off the carpet",
+   "sources": [
+    {
+     "ref": "src.fe-2026-sheet-4"
+    }
+   ],
+   "of": {
+    "ref": "thing.hub-net"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "TOP_ABOVE"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 3.057144,
+     "num": 382143,
+     "den": 125000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Datum",
+    "name": "FIELD_CARPET"
+   }
+  },
+  {
+   "type": "Dimension",
    "id": "dim.hub-width",
    "label": "HUB",
    "sources": [
@@ -28457,6 +28550,94 @@
    "reference": {
     "word": "Datum",
     "name": "FIELD_CARPET"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.neutral-zone-fuel-staging-width",
+   "label": "staged FUEL block, across the FIELD",
+   "sources": [
+    {
+     "ref": "src.fe-2026-sheet-3"
+    }
+   ],
+   "of": {
+    "ref": "zone.neutral-zone-fuel-staging"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "WIDTH"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 4.62026,
+     "num": 231013,
+     "den": 50000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.neutral-zone-fuel-staging-depth",
+   "label": "staged FUEL block, along the FIELD",
+   "sources": [
+    {
+     "ref": "src.fe-2026-sheet-3"
+    }
+   ],
+   "of": {
+    "ref": "zone.neutral-zone-fuel-staging"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "DEPTH"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 1.82626,
+     "num": 91313,
+     "den": 50000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "most": {
+     "word": "Blank",
+     "name": "NOT_STATED"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {

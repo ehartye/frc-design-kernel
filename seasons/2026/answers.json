@@ -6439,7 +6439,55 @@
      }
     ],
     "members": [],
-    "sizes": [],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "roles": [],
+       "part_of": [
+        {
+         "term": "HUB",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "TOP_ABOVE",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 3.057144,
+        "num": 382143,
+        "den": 125000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": "FIELD_CARPET",
+      "manual": [
+       {
+        "page": 22,
+        "lines": "728"
+       }
+      ]
+     }
+    ],
     "manual": [
      {
       "page": 22,
@@ -12357,6 +12405,131 @@
      {
       "page": 18,
       "lines": "618"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
+    "form": "VOLUME",
+    "belongs": "SHARED",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "FIELD",
+      "roles": []
+     }
+    ],
+    "sizes": [
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "DEPTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 1.82626,
+        "num": 91313,
+        "den": 50000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 43,
+        "lines": "1275"
+       }
+      ]
+     },
+     {
+      "of": {
+       "term": {
+        "not_stated": "the manual prints no name for it"
+       },
+       "part_of": [
+        {
+         "term": "FIELD",
+         "roles": []
+        }
+       ],
+       "copies": {
+        "q": "Count",
+        "si": 1.0,
+        "num": 1,
+        "den": 1,
+        "base": "items",
+        "shown": "items"
+       }
+      },
+      "measure": "WIDTH",
+      "value": {
+       "nominal": {
+        "q": "Length",
+        "si": 4.62026,
+        "num": 231013,
+        "den": 50000,
+        "base": "m",
+        "shown": "in"
+       },
+       "least": {
+        "not_stated": "the sources state none"
+       },
+       "most": {
+        "not_stated": "the sources state none"
+       },
+       "exactness": "NOMINAL"
+      },
+      "reference": null,
+      "manual": [
+       {
+        "page": 43,
+        "lines": "1275"
+       }
+      ]
+     }
+    ],
+    "manual": [
+     {
+      "page": 43,
+      "lines": "1275"
      }
     ]
    },

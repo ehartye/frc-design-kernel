@@ -514,7 +514,14 @@ T_HUB_OPENING_FRONT = thing("thing.hub-opening-front-edge", "front edge of the H
 T_HUB_SENSORS = thing("thing.hub-sensor-array", "HUB sensor array", (SEC["6.5.1"],), FS, EA, 1, (T_HUB,),
                       term=Blank.NOT_STATED)
 T_HUB_EXIT = thing("thing.hub-exit", "HUB exit", (SEC["5.4"],), FS, EA, 4, (T_HUB,), term=Blank.NOT_STATED)
-T_HUB_NET = thing("thing.hub-net", "HUB net structure", (SEC["5.4"],), FS, EA, 1, (T_HUB,), term=Blank.NOT_STATED)
+T_HUB_NET = thing("thing.hub-net", "HUB net structure", (SEC["5.4"], DWG["4"]), FS, EA, 1, (T_HUB,),
+                  term=Blank.NOT_STATED)
+# READING (amended, field geometry): FE-2026 sheet 4 (section A-A) draws the net's frame rising to "(120.36)" in off
+# the carpet, a reference dimension (no tolerance), so NOMINAL; the manual states no size of the net or the sensor
+# array. It is what tells the net from the sensor array, which the manual names alike (unnamed parts of the HUB).
+D_HUB_NET_TOP = Dimension(id="dim.hub-net-top", label="top of the HUB net structure off the carpet",
+                          sources=(DWG["4"],), of=T_HUB_NET, measure=Measure.TOP_ABOVE, value=nominal(L("120.36")),
+                          reference=Datum.FIELD_CARPET)
 HUB_DIMS = (
     dim("dim.hub-width", "HUB", (SEC["5.4"], GLO["HUB"], DWG["3"]), T_HUB, Measure.WIDTH, nominal(L(47))),
     dim("dim.hub-depth", "HUB", (SEC["5.4"], GLO["HUB"]), T_HUB, Measure.DEPTH, nominal(L(47))),
@@ -866,6 +873,20 @@ T_NZ_BOX = thing("thing.neutral-zone-bounding-box", "NEUTRAL ZONE staging boundi
                  (), term=Blank.NOT_STATED)
 T_NZ_DIVIDER = thing("thing.neutral-zone-divider", "bounding box divider", (SEC["6.3.4.1"],), FS, SH, 1, (T_NZ_BOX,),
                      term=Blank.NOT_STATED)
+# READING (amended, field geometry): the space the NEUTRAL ZONE FUEL is staged in, a place of its own: 6.3.4.1 stages
+# "all FUEL within a bounding box" that is lifted before the MATCH, and FE-2026 sheet 3 draws the staged FUEL as a
+# block "(90.95)" in each side of the long centreline and "(35.95)" in each side of the CENTER LINE: 181.90 in across
+# the FIELD by 71.90 in along it (reference dimensions, NOMINAL). Its top is not stated: NOT_STATED. Not said to be
+# part of the NEUTRAL ZONE (see the box above), so part of the FIELD.
+Z_NZ_STAGING = Zone(id="zone.neutral-zone-fuel-staging", label="space the NEUTRAL ZONE FUEL is staged in",
+                    sources=(SEC["6.3.4.1"], DWG["3"]), form=ZoneForm.VOLUME, belongs=SH, copies=Count(1), top=NS,
+                    tape=NA, part_of=(T_FIELD,), term=Blank.NOT_STATED)
+D_NZ_STAGING = (
+    Dimension(id="dim.neutral-zone-fuel-staging-width", label="staged FUEL block, across the FIELD", sources=(DWG["3"],),
+              of=Z_NZ_STAGING, measure=Measure.WIDTH, value=nominal(L("181.90")), reference=NA),
+    Dimension(id="dim.neutral-zone-fuel-staging-depth", label="staged FUEL block, along the FIELD", sources=(DWG["3"],),
+              of=Z_NZ_STAGING, measure=Measure.DEPTH, value=nominal(L("71.90")), reference=NA),
+)
 NZ_DIMS = (
     dim("dim.neutral-zone-box-width", "bounding box", (SEC["6.3.4.1"],), T_NZ_BOX, Measure.WIDTH, approx(L(206.0))),
     dim("dim.neutral-zone-box-depth", "bounding box", (SEC["6.3.4.1"],), T_NZ_BOX, Measure.DEPTH, approx(L(72.0))),

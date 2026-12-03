@@ -52,18 +52,15 @@ ids, and the checks read its `Location` and `Dimension` rows.
 The extraction names a part by its own name after the names of the assemblies that hold it, joined by `/`. List them
 once, with where each stands, before writing a single pattern:
 
-```python
-import json
-from frc_design_kernel.measure.field_geometry import read_parts
-from frc_design_kernel.kernel import footprint
-
-parts = read_parts("FIELD.step", (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0))   # the file's own frame, millimetres
-rows = [{"name": n, "box": footprint.rough_box(p.solids())} for n, p in parts.items() if p.held]
-json.dump(rows, open("parts.json", "w", encoding="utf-8"), indent=0)
+```
+python -m frc_design_kernel field-geometry --cad FIELD.step --list-parts > parts.tsv
 ```
 
-A whole field (several thousand parts) reads in about half a minute. Then sum boxes by assembly to see each
-structure, each copy and what sits under what. Run scripts that read these files with `-X utf8`, not `-I`: names
+Two `#` lines (the file name, part count, SHA-256 and the CAD kernel version; the frame and units), a header, then
+one tab-separated row per part: the name a map pattern matches (a repeated name gets its occurrence appended, `[1.12.1]`),
+its rough box in the file's own frame in millimetres (`xmin ymin zmin xmax ymax zmax`), and, for a part with no
+solid, six empty cells and why. A whole field (several thousand parts) reads in about a quarter of a minute. Then sum
+boxes by assembly to see each structure, each copy and what sits under what. Run scripts that read these files with `-X utf8`, not `-I`: names
 may hold characters the console cannot print. Things to notice:
 
 - A top assembly is usually `PART-NUMBER: Name <instance>`, so a pattern is `*Name <2>/...`, not `*/Name <2>/...`.
@@ -148,13 +145,14 @@ the dimension used:
 - `boundary`: the field's plan outline from the drawings.
 - **Zones** as shapes: an outline per convex piece and a band. Measure to the tape edge the zone's `Tape` word
   names (INCLUDED: the line's far edge; EXCLUDED: its near edge); where the season states none, say which edge you
-  used. A zone the season calls infinitely tall needs a number for its top: use one convention for every such zone
-  and state it in the notes. A zone formed by structures follows them; read the manual's figure for where.
+  used. A zone whose top is UNBOUNDED has a band top of `null`; a top the season does not state needs a number: use
+  one convention for every such zone and state it in the notes. A zone formed by structures follows them; read the manual's figure for where.
 - **A PLANE zone** as an opening: its outline is the plane's extent, `through` the direction a crossing goes.
 - **Openings** (an absence of material): the outline in its plane and the direction pieces pass through.
 - **Clearance volumes** (the space under an arm), and **starting zones and lines** not drawn as tape.
 - **Setup fixtures** removed before play (a frame that stages pieces and is lifted before the match) are never
-  shapes: a shape is an obstacle in play. Give them a reason that says so, with their drawn extent.
+  shapes: a shape is an obstacle in play. Give them a reason that says so. The place they stage pieces in is a
+  zone: if the season has no row for it, add one (step 8) with the drawn extent, and give it an item.
 - **A setting of a moving structure** the CAD does not draw (step 4): a `configurations` entry with that setting's
   name only; it joins the extracted settings of the same item.
 - `reasons`: every structure and zone with no item, with why: part of another item's pieces (name it), not drawn
@@ -178,10 +176,14 @@ installed-copy test does. Each problem names its check:
   it to fail; if it does not, the reference cannot tell the ends apart: choose another.
 - **sizes:** a stated size the record draws beyond tolerance (25.4 mm unless a `comparisons` entry gives the
   drawings' own). First check the item: does it hold parts that are not the Thing's (a base running under a
-  neighbour, an arm resting outside the wall)? If the item is right, the drawings and CAD win: list the difference in
-  `nominal_differences` with the manual's value, the drawn value, `drawn_from` (the part and why it differs) and
-  the fixed reason. Never change the `Dimension` row. A structure turned on the field (its WIDTH along x) needs a
-  `comparisons` entry with `along`.
+  neighbour, an arm resting outside the wall)? Then read the drawings' own value for the same measure (step 1). If
+  they draw it on one part, piece or copy, say so in a `comparisons` entry (`items`, `pieces`) and it is compared
+  there; put a controlled dimension's tolerance in `tolerance`. Only where the item is right and the drawings give
+  no value of their own that agrees, list the difference in `nominal_differences` with the manual's value, the
+  drawn value, `drawn_from` (the part, the drawings' value or that they state none, and why it differs) and the
+  fixed reason. Never change the `Dimension` row. A structure turned on the field (its WIDTH along x) needs a
+  `comparisons` entry with `along`. A Dimension of a part with no item (a target's height, an opening's edge) is
+  compared through a `comparisons` entry naming the items it is measured on; the report lists every one skipped.
 
 Then make a control of your own: a copy with one landmark's alliance swapped, or a size listing removed, must fail.
 
@@ -189,7 +191,9 @@ Then make a control of your own: a copy with one landmark's alliance swapped, or
 
 `check` and the statement check must pass, and `todo --manual` must report every new sheet `Source` ENTERED (the
 other counts as before); `answers` must equal the season's `answers.json` with `field.geometry` (and `trace`, `manual`)
-left out. `answers.json` is written from the manual and the drawings and never holds geometry: its one new entry is
-the DRAWING document in `season.documents` (step 1). A coordinate the drawings table (a numbered target's x, y, z)
+left out. `answers.json` is written from the manual and the drawings and never holds geometry: its new entries are
+the DRAWING document in `season.documents` (step 1) and the entries of any row added for the geometry (a place the
+drawings draw, or a size that tells two unnamed parts apart, which `geometry` asks for when their entries coincide),
+each written by hand from the manual and the drawings. A coordinate the drawings table (a numbered target's x, y, z)
 goes into its `Location` row, citing the sheet. List every amended row in the pull request, as for any season
 change.
