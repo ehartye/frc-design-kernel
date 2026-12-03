@@ -8,7 +8,6 @@ import functools
 import multiprocessing
 import os
 import pickle
-import queue
 import tempfile
 import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
@@ -45,7 +44,6 @@ def silent(*_):
 
 def _begin(start, told, every_s):
     global _worker
-    told.cancel_join_thread()       # a worker that is ended never waits for its counts to be read
     begin, arguments = pickle.loads(Path(start).read_bytes())
     _worker = (begin(*arguments), told, every_s)
 
@@ -81,8 +79,7 @@ class Crew:
     def close(self):
         if self.pool is not None:
             self.pool.shutdown()
-            self.folder.cleanup()
-            self.pool = None
+            self._release()
 
     def ask(self, tasks, notice=silent):
         """Yield (task index, process, answer) for each task as it finishes: in order in this process, else as the workers
@@ -126,23 +123,25 @@ class Crew:
     def _start(self):
         """Make the pool. What each worker starts with waits for it in a temporary file, because arguments too big for a pipe
         handed to a process that dies as it starts would leave this one waiting for good."""
-        self.folder, self.told = tempfile.TemporaryDirectory(ignore_cleanup_errors=True), multiprocessing.Queue()
+        # Send progress in the worker itself so the result cannot overtake a feeder thread's pending messages.
+        self.folder, self.told = tempfile.TemporaryDirectory(ignore_cleanup_errors=True), multiprocessing.SimpleQueue()
         start = Path(self.folder.name) / "start"
         start.write_bytes(pickle.dumps((self.begin, self.arguments)))
         self.pool = ProcessPoolExecutor(self.workers, initializer=_begin, initargs=(str(start), self.told, self.every_s))
 
     def _hear(self, notice, first, running):
         """Pass on every count that has arrived from a task still running."""
-        while True:
-            try:
-                number, process, done, of = self.told.get_nowait()
-            except queue.Empty:
-                return
+        while not self.told.empty():
+            number, process, done, of = self.told.get()
             if number - first in running:
                 notice(number - first, process, done, of)
 
     def _end(self):
         """End the worker processes now, whatever they are doing."""
-        pool, self.pool = self.pool, None
-        pool.terminate_workers()
+        self.pool.terminate_workers()
+        self._release()
+
+    def _release(self):
+        self.told.close()
         self.folder.cleanup()
+        self.pool, self.told, self.folder = None, None, None

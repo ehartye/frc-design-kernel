@@ -935,9 +935,10 @@ every `every_s` seconds (0.5) from each process, and once more as each task ends
 ```
 
 `done` of `of` is the whole job, over every process working on it; `processDone` of `processOf` is the share of the one
-that spoke. They are pairs for a clearance or an attachment (for a pose, the pairs near enough to measure), and one
-question for any other job. At an adjustment's end the event also has `adjustment` and `setting`. A worker that is
-stuck is a count that stops rising. The counts never reach a record. On the invented design of 12.4 they cost nothing
+that spoke. A process can measure several shares, each with its own count. The caller receives a share's progress
+before its answer. The meter counts pairs for a clearance or an attachment (for a pose, the pairs near enough to
+measure), and one question for any other job. At an adjustment's end the event also has `adjustment` and `setting`.
+A worker that is stuck is a count that stops rising. The counts never reach a record. On the invented design of 12.4 they cost nothing
 that can be measured (under 1 % of a run, which is less than two runs differ).
 
 ### 12.4 The records: one file per job

@@ -11,6 +11,7 @@ import tempfile
 import time
 import types
 import unittest
+from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 from unittest import mock
@@ -41,6 +42,23 @@ def begin(step_s):
     return answer
 
 
+class SlowCount(int):
+    """Hold an early progress message in serialization while a fast answer can be ready."""
+
+    def __reduce__(self):
+        time.sleep(0.2)
+        return int, (int(self),)
+
+
+def begin_fast():
+    def answer(task, meter):
+        meter(SlowCount(1), 3)
+        meter(2, 3)
+        meter(3, 3)
+        return task.upper()
+    return answer
+
+
 def rises(values):
     """Whether a count never falls and is seen part way as well as at its end."""
     return values == sorted(values) and len(set(values)) > 2
@@ -48,18 +66,17 @@ def rises(values):
 
 class Crew(unittest.TestCase):
     def test_answers_and_counts_come_back_with_the_process_they_came_from(self):
-        """Catches counts lost between processes, or a count nobody can tie to a process."""
+        """Catches a fast answer overtaking progress between processes, or a count with the wrong process."""
         for count in (1, 2):
             told, done = [], {}
-            with workers.Crew(begin, (0.02,), count, every_s=0.0) as crew:
+            with workers.Crew(begin_fast, workers=count, every_s=0.0) as crew:
                 for index, process, answer in crew.ask(["a", "b"], lambda *event: told.append(event)):
                     done[index] = (process, answer)
+                    mine = [row for row in told if row[0] == index]
+                    self.assertEqual([row[2] for row in mine], [1, 2, 3, 3], (count, index))
+                    self.assertEqual({row[3] for row in mine}, {3})
+                    self.assertEqual({row[1] for row in mine}, {process})
             self.assertEqual([done[i][1] for i in (0, 1)], ["A", "B"])
-            for index in (0, 1):
-                mine = [row for row in told if row[0] == index]
-                self.assertTrue(rises([row[2] for row in mine]), (count, mine))
-                self.assertEqual({row[3] for row in mine}, {10})
-                self.assertEqual({row[1] for row in mine}, {done[index][0]})
             self.assertEqual(os.getpid() in {process for process, _ in done.values()}, count == 1)
 
     def test_a_stuck_worker_is_a_count_that_stops_and_stopping_does_not_wait_for_it(self):
@@ -109,17 +126,30 @@ class InsideAJob(unittest.TestCase):
         """Catches a job that only speaks when it is finished: a long motion and a hung one then look the same."""
         for count in (1, 2):
             told, answer = self.sweep(count)
-            self.assertEqual({row["job"] for row in told}, {"clearance.motion.mech-0-slide-1"})
-            self.assertEqual({row["of"] for row in told}, {answer["record"]["counts"]["pairs"]})
-            self.assertTrue(rises([row["done"] for row in told]), count)
-            self.assertEqual((told[0]["done"] < told[-1]["of"], told[-1]["done"]), (True, told[-1]["of"]))
-            processes = {row["process"] for row in told}
-            self.assertEqual(len(processes), count)
-            self.assertEqual(os.getpid() in processes, count == 1)
-            for process in processes:
-                mine = [row for row in told if row["process"] == process]
-                self.assertTrue(rises([row["processDone"] for row in mine]))
-                self.assertLessEqual(mine[-1]["processOf"], mine[-1]["of"])
+            self.assert_motion_progress(told, answer, count)
+
+    def test_one_worker_can_report_both_shares_of_a_motion(self):
+        """Catches treating per-share counters as one continuously rising counter per process."""
+        with mock.patch.object(workers, "ProcessPoolExecutor", side_effect=lambda _, **kw: ProcessPoolExecutor(1, **kw)):
+            told, answer = self.sweep(2)
+        self.assertEqual(len({row["process"] for row in told}), 1)
+        counts = [row["processDone"] for row in told]
+        self.assertTrue(any(a > b for a, b in zip(counts, counts[1:])))
+        self.assert_motion_progress(told, answer, 2)
+
+    def assert_motion_progress(self, told, answer, count):
+        self.assertEqual({row["job"] for row in told}, {"clearance.motion.mech-0-slide-1"})
+        total = answer["record"]["counts"]["pairs"]
+        self.assertEqual({row["of"] for row in told}, {total})
+        self.assertTrue(rises([row["done"] for row in told]), count)
+        self.assertEqual((told[0]["done"] < total, told[-1]["done"]), (True, total))
+        processes = {row["process"] for row in told}
+        self.assertLessEqual(len(processes), count)
+        self.assertEqual(os.getpid() in processes, count == 1)
+        share, remainder = divmod(total, count)
+        self.assertEqual({row["processOf"] for row in told}, {share, share + bool(remainder)})
+        self.assertTrue(all(0 <= row["processDone"] <= row["processOf"] for row in told))
+        self.assertTrue(any(0 < row["processDone"] < row["processOf"] for row in told))
 
     def test_a_limited_measurement_counts_only_the_pairs_it_measures(self):
         """Catches a total of every pair for a measurement of one solid's pairs, so it would never read as near its end."""
