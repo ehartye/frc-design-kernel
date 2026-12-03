@@ -486,8 +486,8 @@ its layer (counted per layer), and every Gap with why no row could hold it.
 
 ## Measuring agreement
 
-Compare a season's outcomes (`answers`, `robot` on claims, `score` on logs) with anchors written from the
-manual, by term: `references/compare_seasons.py`, explained with its limits in `references/agreement.md`.
+Compare answers, robot verdicts, scored logs and refereed streams with manual-written anchors by term.
+Run `references/compare_seasons.py` using the anchor formats in `references/agreement.md`.
 
 ## More detail
 

@@ -1,12 +1,12 @@
-"""Measure whether a season answers as its anchor does: the answers document, `robot` on fixed claims and `score` on
-fixed match logs, compared outcome by outcome (`references/agreement.md`).
+"""Measure whether a season answers as its anchor does: answers, robot claims, scored logs and refereed streams
+compared outcome by outcome (`references/agreement.md`).
 
     python skills/season-rules-breakdown/references/compare_seasons.py SEASON --anchor DIR [--against SEASON_B] [--json]
 
 SEASON and SEASON_B are a season file (.py), a snapshot (.json), `example`, or the name of an installed season. DIR is
 a season folder: its `answers.json` (the expected answers) and its `agreement/` folder (`claims.json`, the designs a
-designer claims with the verdicts the manual gives; `logs.json`, match logs with the totals the manual gives). Claims
-and logs name rows by the manual's terms, by part role, or as the answers name them, never by row id; the tool finds
+designer claims with the verdicts the manual gives; `logs.json`, match logs; `streams.json`, recorded matches). Anchors
+name rows by the manual's terms, by part role, or as the answers name them, never by row id; the tool finds
 each name in each season, and a name a season lacks, or holds twice, is a difference. With --against the tool also
 compares SEASON's outcomes with SEASON_B's on the same claims and logs.
 
@@ -21,7 +21,8 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # the kernel checkout, as check_statements.py
+sys.path[:0] = [str(Path(__file__).resolve().parents[3]), str(Path(__file__).resolve().parent)]
+from agreement_streams import stream_diffs, stream_outcomes  # noqa: E402
 from game_model.answer_values import naming, ref, roles  # noqa: E402
 from game_model.answers import answers  # noqa: E402
 from game_model.batch import player, robot_json, score_logs  # noqa: E402
@@ -33,9 +34,9 @@ from game_model.measures import MEASURE_QUANTITY  # noqa: E402
 from game_model.needed import NEEDS, reading  # noqa: E402
 from game_model.rules import Deem, Limit, Requirement  # noqa: E402
 from game_model.ceilings import Penalty  # noqa: E402
-from game_model.scoring import Achievement, Copy, InState, Observed  # noqa: E402
+from game_model.scoring import Achievement, Copy, InState, Observed, Touches, unwrap  # noqa: E402
 from game_model.season import Season  # noqa: E402
-from game_model.vocab import Actor, Blank, Datum, Per, Side, Stage  # noqa: E402
+from game_model.vocab import Actor, Blank, Datum, Per, Side, Stage, Support  # noqa: E402
 from game_model.vocab_docs import SourceKind  # noqa: E402
 from game_model.vocab_select import PartRole  # noqa: E402
 
@@ -96,6 +97,8 @@ class Names:
             found = [r for r in self.s.of_type(Thing) if isinstance(r, kinds)
                      and r.term is Blank.NOT_STATED and r.kind.name == token["kind"]
                      and any(s.kind is SourceKind.NUMBERED_RULE and s.key == token["rule"] for s in r.sources)]
+        elif set(token) == {"rule", "support", "belongs"}:
+            found = self.supports(token, kinds)
         elif set(token) == {"whole", "leaves_out"}:
             whole = self.row(token["whole"], kinds, case, f"{what} whole")
             less = {self.row(x, kinds, case, f"{what} left out") for x in token["leaves_out"]}
@@ -112,6 +115,21 @@ class Names:
             self.problem(case, label, f"{len(found)} rows" if found else "no row")
             return None
         return found[0].id + side
+
+    def supports(self, token: dict, kinds: tuple) -> list:
+        """Resolve an unnamed support through the rule that requires it and its ownership."""
+        want = canon_text(bare(token["support"]))
+        found = {}
+        for rule in self.s.of_type(Requirement):
+            if not any(s.kind is SourceKind.NUMBERED_RULE and s.key == token["rule"] for s in rule.sources):
+                continue
+            for test in rule.demands:
+                if isinstance(test, Touches) and test.touching and test.support in (Support.SOME, Support.ALL):
+                    for row in map(unwrap, test.things):
+                        if isinstance(row, (Thing, Zone)) and isinstance(row, kinds) and row.belongs.name == token["belongs"] \
+                                and self._ref_text(row) == want:
+                            found[row.id] = row
+        return list(found.values())
 
     def period(self, token, case: str, what: str) -> str | None:
         """The Period that starts and ends at these seconds ({"start": 18, "end": 153})."""
@@ -377,31 +395,34 @@ def diff(a, b, path: str = "") -> list[tuple[str, object, object]]:
 # ---- the comparison ----
 
 def read_anchor(folder: Path) -> dict:
-    """An anchor folder's expected answers, designs and logs (each may be absent, but not all)."""
+    """An anchor folder's expected answers and cases. Each of its four files is optional."""
     def read(path: Path):
         try:
             return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
         except (OSError, ValueError) as e:
             raise AnchorError(f"cannot read {path}: {e}") from None
     found = {"answers": read(folder / "answers.json"), "claims": read(folder / "agreement" / "claims.json"),
-             "logs": read(folder / "agreement" / "logs.json")}
+             "logs": read(folder / "agreement" / "logs.json"), "streams": read(folder / "agreement" / "streams.json")}
     if all(v is None for v in found.values()):
-        raise AnchorError(f"{folder}: no answers.json, agreement/claims.json or agreement/logs.json")
+        raise AnchorError(f"{folder}: no answers.json, agreement/claims.json, agreement/logs.json or agreement/streams.json")
     designs = (found["claims"] or {}).get("designs", [])
     logs = (found["logs"] or {}).get("logs", [])
-    for rows, key in ((designs, "design"), (logs, "case")):
+    streams = (found["streams"] or {}).get("streams", [])
+    for rows, key in ((designs, "design"), (logs, "case"), (streams, "case")):
         labels = set()
         for row in rows:
             label = row[key]
             if label in labels:
                 raise AnchorError(f"{folder}: duplicate {key} {label!r}")
             labels.add(label)
-    return {"answers": found["answers"], "designs": designs, "logs": logs}
+    for stream in streams:
+        if set(stream["expected"]) != {"credits", "changes", "violations", "totals"} or not stream["watch"]:
+            raise AnchorError(f"{folder}: {stream['case']!r} needs watched states and all four expected decisions")
+    return {"answers": found["answers"], "designs": designs, "logs": logs, "streams": streams}
 
 
 def outcomes(season: Season, anchor: dict) -> dict:
-    """A season's outcomes on an anchor's claims and logs: its answers, each design's verdicts, each log's totals,
-    and the names it could not find."""
+    """Answers, robot verdicts, scored totals, referee decisions and the names the season could not find."""
     names = Names(season)
     try:
         doc = bare(answers(season), top=True)
@@ -410,7 +431,8 @@ def outcomes(season: Season, anchor: dict) -> dict:
     designs = {d["design"]: robot_outcome(season, season_claims(names, d["claims"], d["design"]))
                for d in anchor["designs"]}
     logs = {g["case"]: score_outcome(season, season_log(names, g["log"], g["case"])) for g in anchor["logs"]}
-    return {"answers": doc, "designs": designs, "logs": logs, "names": names.problems}
+    streams = stream_outcomes(names, anchor.get("streams", []), number, canon_text)
+    return {"answers": doc, "designs": designs, "logs": logs, "streams": streams, "names": names.problems}
 
 
 def _robot_diffs(case: str, want: dict, got: list[dict]) -> list[dict]:
@@ -474,6 +496,8 @@ def against_anchor(anchor: dict, mine: dict) -> list[dict]:
         out += _robot_diffs(d["design"], want, mine["designs"][d["design"]])
     for g in anchor["logs"]:
         out += _score_diffs(g["case"], g["expected"], mine["logs"][g["case"]])
+    for stream in anchor.get("streams", []):
+        out += stream_diffs(stream["case"], stream["expected"], mine["streams"][stream["case"]], canon_text)
     return out
 
 
@@ -490,13 +514,15 @@ def against_season(mine: dict, theirs: dict) -> list[dict]:
             out.append({"outcome": "robot", "case": case, "where": "readings", "expected": len(want), "got": len(got)})
     for case, got in theirs["logs"].items():
         out += _score_diffs(case, mine["logs"][case], got)
+    for case, got in theirs.get("streams", {}).items():
+        out += stream_diffs(case, mine["streams"][case], got, canon_text)
     return out
 
 
 def compare(season: Season, anchor: str | Path, against: Season | None = None) -> list[dict]:
     """Every difference between a season's outcomes and its anchor's (compared "anchor"), and, with `against`,
-    between its outcomes and another season's on the same claims and logs (compared "against"). Each difference:
-    {"compared", "outcome" (answers, robot, score or names), "case" (the design or log, or None), "where",
+    between its outcomes and another season's on the same cases (compared "against"). Each difference:
+    {"compared", "outcome" (answers, robot, score, referee or names), "case", "where",
     "expected", "got"}."""
     anchor = read_anchor(Path(anchor))
     mine = outcomes(season, anchor)
@@ -522,7 +548,7 @@ def open_season(name: str) -> Season:
 
 def text(found: list[dict], checked: dict) -> str:
     head = (f"checked: answers {'yes' if checked['answers'] else 'no'}, {checked['designs']} designs, "
-            f"{checked['logs']} logs")
+            f"{checked['logs']} logs, {checked['streams']} streams")
     if not found:
         return head + "\nno differences"
     lines = [head]
@@ -538,7 +564,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="compare_seasons.py", description=__doc__.split("\n\n")[0])
     p.add_argument("season", help="a season file (.py), a snapshot (.json), `example`, or an installed season")
     p.add_argument("--anchor", required=True, help="a season folder: answers.json and agreement/")
-    p.add_argument("--against", help="a second season, compared with SEASON on the same claims and logs")
+    p.add_argument("--against", help="a second season, compared with SEASON on the same anchor cases")
     p.add_argument("--json", action="store_true", help="the differences as data")
     a = p.parse_args(argv)
     try:
@@ -546,11 +572,11 @@ def main(argv: list[str] | None = None) -> int:
         other = open_season(a.against) if a.against else None
         found = compare(season, a.anchor, other)
         anchor = read_anchor(Path(a.anchor))
-    except (AnchorError, KeyError, TypeError) as e:
+    except (ValueError, KeyError, TypeError) as e:
         print(f"compare_seasons: {e}", file=sys.stderr)
         return 2
     checked = {"answers": anchor["answers"] is not None, "designs": len(anchor["designs"]),
-               "logs": len(anchor["logs"])}
+               "logs": len(anchor["logs"]), "streams": len(anchor["streams"])}
     if a.json:
         print(json.dumps({"format": "compare_seasons", "season": a.season, "anchor": a.anchor, "against": a.against,
                           "checked": checked, "differences": found}, indent=1, ensure_ascii=False))

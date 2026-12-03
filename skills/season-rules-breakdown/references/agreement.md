@@ -9,13 +9,13 @@ python skills/season-rules-breakdown/references/compare_seasons.py SEASON --anch
 ```
 
 - **SEASON, SEASON_B:** a season file (`.py`), a snapshot (`.json`), `example`, or the name of an installed season.
-- **DIR:** a season folder that holds `answers.json`, and an `agreement/` folder with `claims.json` and
-  `logs.json`. Any of the three may be missing, but not all.
-- **--against:** also compares SEASON's outcomes with SEASON_B's, on the same claims and logs.
+- **DIR** is a season folder. The tool reads `answers.json` and `agreement/claims.json`, `logs.json` and
+  `streams.json`. Provide at least one of these files.
+- **--against** also compares SEASON's outcomes with SEASON_B's on the same anchor cases.
 - **Exit status:** 0 when nothing differs, 1 when something does, 2 when an input cannot be read.
 
-Each difference names what was compared (`anchor` or `against`), the outcome (`answers`, `robot`, `score` or
-`names`), the design or log it came from, where it is, and both values.
+Each difference gives the comparison (`anchor` or `against`), the outcome (`answers`, `robot`, `score`, `referee`
+or `names`), the case, where it differs, and both values.
 
 ## What is compared
 
@@ -24,7 +24,8 @@ Each difference names what was compared (`anchor` or `against`), the outcome (`a
 | answers | `answers` | the whole document, value for value, without `identity`, `field.geometry` and citations (`manual`, `trace`). An amount is compared as an exact fraction in its base unit, so 1.2 m written as 120 cm is the same answer. |
 | robot | `robot` on each design's claims | for each needed selector (`explain Need`: starting perimeter, height in play, robot mass, ...), the verdicts of the rules that answer it: status and exact margin. |
 | score | `score` on each log | for each alliance, the match points, ranking points and result the anchor gives; a log the season cannot score, or scores incomplete, is a difference. |
-| names | finding each name in the season | a name the season lacks, or holds twice. The claim or log line is then left out, so its verdict or total differs too. |
+| referee | `referee` on each snapshot stream | paid credits for watched states with their periods, transitions of watched states with their times, violations and alliance totals. Each season uses its own field geometry. |
+| names | finding each name in the season | a name the season lacks, or holds twice. For a stream, the name difference reports why the case could not run. |
 
 Between two seasons (`--against`), every selector's verdicts and every alliance's totals are compared. A log both
 seasons cannot score is not a difference, whichever rows each names as the cause.
@@ -69,9 +70,28 @@ times holds at all times, the start included. A claim meets a rule only when it 
 A log has the form `score` reads (`explain MatchLog`), with names in place of ids. Leave out of `expected` what the
 manual does not settle (ranking points in a match that gives none).
 
+**streams.json** holds `{"streams": [...]}`. Each entry gives a unique `case`, its `manual` citations, a `match`,
+the states to `watch`, and `expected` decisions worked from the manual. A `match` uses the `referee` input form,
+with the same snapshot time, robot and piece ids, role names, and coordinates. Each match `events` entry names its
+kind by event level as in `logs.json`.
+
+- Use a piece term for `pieces[].kind` and an achievement term for `states[].state`.
+- Name a field element with `{"name": "ledge", "alliance": "BLUE", "copy": 1}`. Use this object for a field event's
+  `key`, an element state's `holder`, or a field object in a touch's `other` or a piece's `borne_by`.
+  Use `NONE` for a shared copy. Robot and piece references use the capture's body ids.
+- Give moving field settings as a list of `{"key": FIELD_COPY, "name": "open"}` objects.
+- Each `watch` entry is a state term or `{"state": TERM, "through": SECONDS}`. A cutoff limits which transitions
+  count in the comparison. Credits still count across the full match.
+
+Specify all four keys in `expected`. `totals` gives alliance points, RP and result as in a scored log. `credits`
+lists the watched states that earned awards, each with `state`, `alliance`, `robot`, `period` (start and end), and
+`count`. `changes` lists watched state transitions with `state`, `holder`, `change` and `at`. `violations` lists the
+rule's numbered sources, the alliance, robot, begin, end and period. The empty list expects none. The tool compares
+each reading and reports which of these decisions differ. It ignores the order of entries in each list.
+
 ## Names
 
-Claims and logs never name a row by id: ids differ between authors.
+Claims, logs and streams use manual names so they work when authors choose different ids.
 
 - **An achievement or a penalty:** its term, as printed (`"on perch"`, `"minor"`). A threshold listed in a log is
   reached, as in any log.
@@ -82,6 +102,9 @@ Claims and logs never name a row by id: ids differ between authors.
   (`{"term": {"not_stated": "..."}, "roles": [], "part_of": [...], "copies": null}`). An unnamed Thing may also
   use a defining numbered rule and Thing kind, for example `{"rule": "X102", "kind": "ROBOT_PART"}`. Use this
   when the rule defines one unnamed Thing of that kind and authors may attach it to different parent rows.
+- **An unnamed support distinguished by a rule** may use `{"rule": "X103", "support": REF, "belongs": "SHARED"}`.
+  Use the answers reference for `REF` and the Thing or Zone's ownership. The selector searches the supports named
+  by that rule's support demands, so other field elements with the same answers reference cannot match it.
 - **A copy:** a role with `:SIDE` (`"PERIMETER:OWN"`), or `"side"` in an object.
 - **A period:** its start and end on the match clock, in seconds (`{"start": 20, "end": 120}`).
 - **A kind of event:** `{"level": WORD}` (`explain EventLevel`).
@@ -92,8 +115,6 @@ Claims and logs never name a row by id: ids differ between authors.
 
 ## What it cannot see
 
-The tool sees only what an outcome reads. `score` reads the states in a log by presence. Nothing works out whether a
-robot or a piece is in a state, so a word in a scoring state's definition reaches no outcome. "Supported by" read as
-"touching" is one example. Words that reach the answers are seen: the conditions of a needed limit and the rules
-placing a robot at the start. Check every scoring state's contact and support words by reading the statements
-(`references/statements.md`). Agreement on outcomes is not agreement on everything.
+The tool compares the facts exercised by the anchors. A scored log takes a reached state as given. A refereed stream
+can test the conditions that make the state hold, including the distinction between contact and support. Read the
+statements to check the rules and conditions that the anchors do not exercise (`references/statements.md`).

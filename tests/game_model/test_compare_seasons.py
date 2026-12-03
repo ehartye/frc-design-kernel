@@ -14,9 +14,11 @@ from pathlib import Path
 
 from game_model import Blank, InState, Observed, PartRole, Support, Thing, ThingKind, Touches
 from game_model.answers import answers
+from game_model.season import Season
 from game_model.serial import season_from_json, season_to_json
 from game_model.vocab import Judge, Nature, Tested
 
+from . import referee_yard as yard
 from .helpers import example, plus, swap
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -360,6 +362,42 @@ class AnswersCompared(Fixture):
         self.assertEqual(cs.compare(same, self.anchor(claims={"designs": []}, logs={"logs": []})), [])
         off = swap(b, height, most=type(b.get(height).most)(121, "cm"))
         self.assertTrue(cs.compare(off, self.anchor(claims={"designs": []}, logs={"logs": []})))
+
+
+class RefereedAgreement(Fixture):
+    def test_scoring_support_word_changes_only_the_refereed_case(self):
+        """Catches the comparison missing a support requirement in a state paid at a fixed check."""
+        ledge = replace(yard.LEDGE, term="ledge")
+        support = replace(yard.ON_LEDGE.test.conditions[0], things=(yard.own(ledge),))
+        resting = replace(yard.ON_LEDGE, term="on ledge", test=replace(yard.ON_LEDGE.test, conditions=(support,)))
+        season = Season([yard.DOC, yard.SRC, yard.GAME, yard.OPENING, yard.MAIN, yard.FIELD, yard.ROBOT, ledge,
+                         resting, yard._checked("award.on-ledge", resting, 5)])
+        wrong = swap(season, resting.id, test=replace(resting.test,
+                                                    conditions=(replace(support, support=Support.CONTACT),)))
+        folder = Path(self.tmp.name)
+        (folder / "agreement").mkdir()
+        stream = {"case": "touches without resting", "manual": BOOK, "watch": ["on ledge"],
+                  "match": {"level": "PLAYOFF", "snapshots": [
+                      yard.full(0), {"t": 11, "robots": {"B1": yard.robot("B1", touches=[
+                          {"other": {"name": "ledge", "alliance": "BLUE", "copy": 1}, "kind": "CONTACT"}])}},
+                      {"t": 60}]},
+                  "expected": {"credits": [], "changes": [], "violations": [], "totals": {
+                      side: {"match_points": 0, "ranking_points": 0, "result": "TIE"} for side in ("RED", "BLUE")}}}
+        (folder / "agreement" / "streams.json").write_text(json.dumps({"streams": [stream]}), encoding="utf-8")
+        self.assertEqual(cs.compare(season, folder, other_author(season)), [])
+        differences = cs.compare(wrong, folder)
+        self.assertEqual([(d["outcome"], d["case"]) for d in differences], [("referee", "touches without resting")])
+        self.assertEqual(differences[0]["got"]["totals"]["BLUE"]["match_points"], 5)
+        self.assertEqual(differences[0]["got"]["changes"], [
+            {"state": "on ledge", "holder": "B1", "change": "BEGIN", "at": 11}])
+        self.assertEqual(cs.compare(wrong, folder, other_author(wrong)), differences)
+        against = cs.compare(season, folder, wrong)
+        self.assertEqual([(d["compared"], d["outcome"]) for d in against], [("against", "referee")])
+
+        missing_ledge = swap(season, ledge.id, term="different term")
+        missing = cs.compare(missing_ledge, folder)
+        self.assertEqual([(d["outcome"], d["got"]) for d in missing], [("names", "no row")])
+        self.assertIn("B1 touch ledge", missing[0]["where"])
 
 
 class SeasonAnchors(Fixture):
