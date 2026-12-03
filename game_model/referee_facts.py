@@ -38,6 +38,7 @@ class Facts(CopyCounts, RunningCounts):
         self.copy_bounds: dict = {}
         self.copy_holders: dict = {}
         self.element_candidates: dict = {}
+        self.locating_robots: set = set()
         self.shared_copy_answers: dict = {}
         self.copy_conditions: dict = {}
         self.deps: set | None = None
@@ -76,7 +77,7 @@ class Facts(CopyCounts, RunningCounts):
                 return any_of([self.condition(x, who, grace_at, excludes) for x in c.cases])
             return any_of([self.condition(x, who, grace_at, excludes) if self.binds(x, who.copy.places)
                            else all_of([self.condition(x, who, grace_at, excludes),
-                                        self._reaches_copy(who.name, who.copy.holder, False)])
+                                        self._reaches_copy(who.name, who.copy.holder, who.kind == "robot")])
                            for x in c.cases])
         if isinstance(c, InZone):
             return self.in_zone(c, who)
@@ -204,7 +205,7 @@ class Facts(CopyCounts, RunningCounts):
             found = self._all_borne(c, who, who.name, frozenset())
         else:
             found = any_of(self._reached(c, who, excludes))
-        found = V(found.holds, True, found.missing)
+        found = V(found.holds, True, found.missing, found.call)
         return found if c.touching else negate(found)
 
     def _reached(self, c: Touches, who: Who, excludes: tuple) -> list:
@@ -342,7 +343,12 @@ class Facts(CopyCounts, RunningCounts):
             return unknown(PAIRS)
         row, side = (state.of, state.side) if type(state) is Copy else (state, None)
         if row.actor is Actor.ROBOT:
-            v = unknown(PAIRS) if side is not None or who.kind != "robot" else self.held(row, who.name, grace_at)
+            if side is not None or who.kind != "robot":
+                v = unknown(PAIRS)
+            elif c.holds and who.copy is not None and self.binds(row, who.copy.places):
+                v = self._robot_copy(row, who, who.copy.holder, grace_at)
+            else:
+                v = self.held(row, who.name, grace_at)
         elif row.actor is Actor.ALLIANCE:
             v = any_of([self.held(row, a.name, grace_at) for a in allowed(side, who.alliance, 1) if a is not NA])
         elif row.actor is Actor.ELEMENT:
@@ -402,7 +408,7 @@ class Facts(CopyCounts, RunningCounts):
         self.deps, self.robot_read, self.volatile = deps, robot_read or self.robot_read, volatile or entry[2]
         return v
 
-    def _copy_state(self, state: Achievement, who: Who, scope: CopyScope) -> V:
+    def _copy_state(self, state: Achievement, who: Who, scope: CopyScope, locating_only: bool = False) -> V:
         """A positive per-copy proof needs every condition. Test the conditions that locate the piece first."""
         key = state.id, scope.places
         conditions = self.copy_conditions.get(key)
@@ -417,6 +423,8 @@ class Facts(CopyCounts, RunningCounts):
             if answer.holds is False:
                 return answer
             answers[i] = answer
+        if locating_only:
+            return all_of([answers[i] for i, _ in conditions[0]])
         for i, c in conditions[1]:
             key = id(c), who.name, id(who.alliance), who.robot
             answers[i] = self._shared_copy_answer(key, lambda: self.condition(

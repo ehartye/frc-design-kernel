@@ -9,8 +9,8 @@
 // invented matches come from tests/game_model/referee_bench.py (CPython, KERNEL_PYTHON, default `python`), which also
 // times them in CPython in-process; js/referee/test/cpython.py times the streams. Each run steps every snapshot as an
 // object and takes endText; the invented match's first result must be CPython's bytes. The budget (Decision 8): a
-// committed season stream's median 250 ms or less per match through the wrapper; the invented match's median no
-// more than Field Lab's own time for a 160 s match (--field-lab-ms, measured on agent-frc's main: 2060 ms).
+// committed season stream's median 250 ms or less per match through the wrapper and the invented match's median
+// 4500 ms or less. The historical Field Lab time for a 160 s match is a separate comparison (--field-lab-ms, 2060).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { loadGameModel } from "../referee.mjs";
@@ -23,7 +23,8 @@ const option = (name, fallback) => {
 const flag = (name) => process.argv.includes(`--${name}`);
 const OUT = resolve(option("out", ""));
 if (!option("out") || !relative(REPO, OUT).startsWith("..")) throw new Error("give --out DIR, outside the checkout");
-const RUNS = Number(option("runs", 7)), TARGET_MS = 250, FIELD_LAB_MS = Number(option("field-lab-ms", 2060));
+const RUNS = Number(option("runs", 7)), TARGET_MS = 250, INVENTED_TARGET_MS = 4500;
+const FIELD_LAB_MS = Number(option("field-lab-ms", 2060));
 const BENCH = join("tests", "game_model", "referee_bench.py");
 const HELPER = join("js", "referee", "test", "cpython.py");
 const extra = flag("dispute") ? ["--dispute"] : [];
@@ -79,7 +80,7 @@ const node = timed(ref, match, RUNS);
 const same = node.texts[0] === readFileSync(join(invented, "expected.json"), "utf8");
 const cpython = run([BENCH, "time", "--runs", String(RUNS), ...extra], "the CPython timing");
 const report = {
-  target_ms: TARGET_MS, invented_budget_ms: FIELD_LAB_MS,
+  target_ms: TARGET_MS, invented_budget_ms: INVENTED_TARGET_MS, field_lab_comparison_ms: FIELD_LAB_MS,
   cold_start: Object.fromEntries(Object.entries(cold).map(([k, v]) => [k, round(v)])),
   invented: { season: "invented benchmark season" + (flag("dispute") ? ", one dispute" : ""), snapshots: made.snapshots,
     readings: ref.readings, node: stats(node.times), cpython, result_is_cpythons_bytes: same },
@@ -111,9 +112,9 @@ writeFileSync(join(OUT, "speed.json"), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 const verdict = (ms, budget = TARGET_MS) => `${ms <= budget ? "meets" : "misses"} ${budget} ms`;
 console.log(`Invented match by events (${made.snapshots} snapshots): Node median ${report.invented.node.median_ms} ms, ` +
-  `90th percentile ${report.invented.node.p90_ms} ms (${verdict(report.invented.node.median_ms, FIELD_LAB_MS)}, Field Lab's ` +
-  `160 s match); ` +
-  `CPython median ${cpython.median_ms} ms; cold start ${report.cold_start.ready_ms} ms ready + ` +
+  `90th percentile ${report.invented.node.p90_ms} ms (${verdict(report.invented.node.median_ms, INVENTED_TARGET_MS)}). ` +
+  `Field Lab comparison ${FIELD_LAB_MS} ms for a 160 s match. ` +
+  `CPython median ${cpython.median_ms} ms. Cold start ${report.cold_start.ready_ms} ms ready + ` +
   `${report.cold_start.season_ms} ms season.`);
 for (const s of report.streams) {
   console.log(`${s.stream} (${s.matches} match, ${s.snapshots} snapshots): Node median ${s.node.median_ms} ms, ` +

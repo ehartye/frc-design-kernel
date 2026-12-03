@@ -222,7 +222,8 @@ class Credits:
                       and c.groups is not Groups.WHOLE), None)
         beyond = any(isinstance(aw.each_beyond, Count) for aw in self.ix.awards.get(state.id, []))
         for line in lines or [{"count": 1}]:
-            self.add(state, who.alliance, who.name if state.actor is Actor.ROBOT else None, period, v,
+            source = V(True, v.asserted or line.get("asserted", False), (), v.call or line.get("call", False))
+            self.add(state, who.alliance, who.name if state.actor is Actor.ROBOT else None, period, source,
                      copy=line.get("copy") if state.id in self.ix.copy_of else None,
                      counted=line.get("counted") if group is Groups.SETS or beyond else None,
                      copies=tuple(line.get("copies", ())) if group is Groups.RUNS else (), count=line["count"],

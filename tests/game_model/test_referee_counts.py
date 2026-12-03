@@ -145,6 +145,31 @@ class Runs(unittest.TestCase):
 
 
 class CountedPrerequisites(unittest.TestCase):
+    def test_a_false_touch_state_keeps_its_provenance_when_negated(self):
+        """Catches a position-and-no-support credit dropping the asserted answer that ruled out support."""
+        waiting = fixes._state("ach.waiting", Actor.ROBOT,
+                                 InState(robot=Tested.ACTOR, state=yard.IN_YARD, holds=True),
+                                 InState(robot=Tested.ACTOR, state=yard.ON_LEDGE, holds=False))
+        award = yard._checked("award.waiting", waiting, 2)
+        ref = Referee(Season([*yard.ROWS, waiting, award]), yard.geometry())
+        for surface, expected in ((yard.FIELD.id + " none 1", [("BLUE", 1, True, False)]),
+                                  (yard.LEDGE.id + " blue 1", [])):
+            robot = yard.robot("B1", 2.4, -0.4, touches=[{"other": surface, "kind": "SUPPORT"}])
+            result = ref.run(calls(robots={"B1": robot}))["readings"][0]
+            self.assertEqual(credited(result, waiting.id), expected)
+
+    def test_a_touch_of_an_officials_called_element_keeps_the_call(self):
+        """Catches a credit supported by a called element state losing its officials' call flag."""
+        contact = replace(yard.ON_LEDGE.test.conditions[0], things=(yard.own(PEG_HELD),))
+        active = fixes._state("ach.on-checked-peg", Actor.ROBOT, contact)
+        award = yard._checked("award.on-checked-peg", active, 2)
+        ref = Referee(Season([*yard.ROWS, PEG, PEG_HELD, active, award]), yard.geometry())
+        key = "thing.peg blue 2"
+        robot = yard.robot("B1", touches=[{"other": key, "kind": "SUPPORT"}])
+        for holder, expected in ((key, [("BLUE", 1, True, True)]), ("thing.peg blue 3", [])):
+            result = ref.run(calls({"state": PEG_HELD.id, "holder": holder}, robots={"B1": robot}))["readings"][0]
+            self.assertEqual(credited(result, active.id), expected)
+
     def test_a_held_count_keeps_the_first_period_for_each_scoring_position(self):
         """Catches later items in a continuing count all paid at its first period's higher rate."""
         aid = yard._checked("award.net-main", IN_NET, 2)
@@ -197,6 +222,25 @@ class CountedPrerequisites(unittest.TestCase):
 
 
 class DistinctCopies(unittest.TestCase):
+    def test_two_supported_robots_need_the_same_bar_even_if_they_touch(self):
+        """Catches plain contact joining robots that are actually supported by different copies."""
+        via = replace(ON_BAR.test.conditions[0], via=(yard.own(yard.ROBOT),))
+        on_bar = replace(ON_BAR, test=replace(ON_BAR.test, conditions=(via,)))
+        pair = _per_copy(PAIRED.id, on_bar, BARS, 2)
+        award = yard._checked("award.paired-on-bar", pair, 2)
+        season = Season([*yard.ROWS, BAR_A, BAR_B, BARS, on_bar, pair, award])
+        b2 = yard.robot("B2", touches=[{"other": "thing.bar-b blue 1", "kind": "SUPPORT"}])
+        for running in (True, False):
+            ref = Referee(season, yard.geometry(), running=running)
+            for touches, count in (([{"other": "thing.bar-a blue 1", "kind": "SUPPORT"},
+                                     {"other": "B2", "kind": "CONTACT"}], 0),
+                                   ([{"other": "thing.bar-a blue 1", "kind": "SUPPORT"},
+                                     {"other": "thing.bar-b blue 1", "kind": "CONTACT"}], 0),
+                                   ([{"other": "B2", "kind": "SUPPORT"}], 1)):
+                b1 = yard.robot("B1", touches=touches)
+                found = ref.run(calls(robots={"B1": b1, "B2": b2}))["readings"][0]["credits"]
+                self.assertEqual(sum(c["count"] for c in found if c["achievement"] == pair.id), count)
+
     def test_each_copy_is_counted_once(self):
         """Catches copies counted by assertions rather than by copy: pegs 2 and 4 holding rings credit two, though
         peg 2 is called twice. Control: one peg credits one."""

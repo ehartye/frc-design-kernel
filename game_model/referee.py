@@ -78,7 +78,8 @@ class Match:
         self.events = tuple(events)
         game = referee.season.of_type(Game)[0]
         self.world = World(rows=referee.season.rows,
-                           robots_in_match=int(game.alliances.si) * int(game.robots_per_alliance.si))
+                           robots_in_match=int(game.alliances.si) * int(game.robots_per_alliance.si),
+                           field_keys=referee.field_keys)
         self.cores = [(name, _Core(ix, self.level, self.events, self.world, referee.running))
                       for name, ix in referee.built()]
         self.disputed = [d.id for d in open_disputes(referee.season)]
@@ -122,6 +123,9 @@ class Referee:
         count out in full at every snapshot, the oracle the running counts are checked against."""
         self.season, self.running = season, running
         self.geometry = season_geometry(season) if geometry is SEASONS_OWN else geometry
+        self.field_keys: dict = {}
+        for item in getattr(self.geometry, "items", ()):
+            self.field_keys.setdefault(item.of, set()).add((item.alliance, item.copy))
         self._built: list | None = None
 
     def built(self) -> list[tuple]:

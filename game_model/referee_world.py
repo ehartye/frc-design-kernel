@@ -3,8 +3,9 @@ later snapshot applied over what is held (a sparse snapshot gives only the bodie
 
 from dataclasses import dataclass, field, fields
 
+from .quantities import Count
 from .referee_types import FieldEvent, PartPlace, PieceFacts, RobotFacts, Snapshot, StateFact, Touch
-from .vocab import Alliance, Blank
+from .vocab import Alliance, Belonging, Blank
 from .vocab_select import PartRole
 
 NA = Blank.NOT_APPLICABLE
@@ -186,6 +187,7 @@ class World:
     """Every body as the snapshots so far report it, and this tick's events."""
     rows: dict
     robots_in_match: int
+    field_keys: dict = field(default_factory=dict)
     t: float | None = None
     robots: dict = field(default_factory=dict)
     pieces: dict = field(default_factory=dict)
@@ -221,14 +223,15 @@ class World:
                 raise RefereeInputError(f"snapshot.robots.{k}: is not a robot of the first snapshot")
             if old is not None and (old.alliance, old.slot) != (r.alliance, r.slot):
                 raise RefereeInputError(f"snapshot.robots.{k}: its alliance and slot are fixed for the match")
-        gone = {}
+        gone = []
         new_pieces = {}
         for k, v in pieces.items():
             _body_id(k, "snapshot.pieces")
             if v is None:
-                gone[k] = self.pieces.get(k)
+                gone.append(k)
             else:
                 new_pieces[k] = read_piece(v, f"snapshot.pieces.{k}", self.rows)
+        events = self._events(raw.get("events", []), t, new_pieces, new_robots)
         self.moved = {k for k, r in new_robots.items() if k in self.robots
                       and _plan_of(self.robots[k]) != _plan_of(r)}
         self.changed = _changed(self.robots, new_robots, self.pieces, pieces, new_pieces)
@@ -245,7 +248,7 @@ class World:
                 raise RefereeInputError(f"snapshot.settings.{k}: is not a setting's name")
             self.settings[k] = v
         self.t = t
-        self.events = self._events(raw.get("events", []), t, gone)
+        self.events = events
         self._states(raw.get("states", []), t)
         self._check_bodies(new_robots, new_pieces)
         self._edges = None
@@ -257,7 +260,7 @@ class World:
             if other != k:
                 raise RefereeInputError(f"snapshot.robots.{k}: {other} already has {r.alliance.name} slot {r.slot}")
 
-    def _events(self, raw: object, t: float, gone: dict) -> list:
+    def _events(self, raw: object, t: float, new_pieces: dict, new_robots: dict) -> list:
         if not isinstance(raw, list):
             raise RefereeInputError("snapshot.events: is not a list of field events")
         out = []
@@ -265,17 +268,34 @@ class World:
             at = f"snapshot.events[{i}]"
             _keys(e, at, FieldEvent, ("key",))
             of, alliance, copy = parse_key(e["key"], f"{at}.key", self.rows)
+            self._event_copy(of, alliance, copy, f"{at}.key")
             piece = _id(e.get("piece"), f"{at}.piece")
-            facts = None if piece is None else self.pieces.get(piece) or gone.get(piece)
+            facts = None if piece is None else new_pieces.get(piece, self.pieces.get(piece))
             if piece is not None and facts is None:
                 raise RefereeInputError(f"{at}.piece: {piece!r} is not a piece on the field")
             robot = _id(e.get("robot"), f"{at}.robot")
-            if robot is not None and robot not in self.robots:
+            if robot is not None and robot not in self.robots and robot not in new_robots:
                 raise RefereeInputError(f"{at}.robot: {robot!r} is not a robot of the match")
             when = _number(e["at"], f"{at}.at") if "at" in e else t
+            if not 0 <= when <= t or (self.t is not None and when <= self.t):
+                raise RefereeInputError(f"{at}.at: event time {when} must be after the previous snapshot "
+                                        f"and at or before its snapshot ({t})")
             out.append(Event(key=e["key"], of=of, alliance=alliance, copy=copy, piece=piece, piece_facts=facts,
                              robot=robot, at=when))
         return out
+
+    def _event_copy(self, of: str, alliance: object, copy: int, where: str) -> None:
+        row = self.rows[of]
+        if (row.belongs is Belonging.SHARED and alliance is not NA) or (
+                row.belongs is Belonging.EACH_ALLIANCE and alliance is NA):
+            raise RefereeInputError(f"{where}: {of} has no copy for that alliance key")
+        copies = self.field_keys.get(of)
+        if copies is not None:
+            exists = (alliance, copy) in copies
+        else:
+            exists = not isinstance(row.copies, Count) or copy <= row.copies.si
+        if not exists:
+            raise RefereeInputError(f"{where}: {key_text(of, alliance, copy)!r} names no existing field copy")
 
     def _states(self, raw: object, t: float) -> None:
         """Hold each asserted state (`explain StateFact`): only a state with no typed condition that the field system

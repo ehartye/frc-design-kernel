@@ -369,7 +369,8 @@ assert a state with no typed condition.
   snapshot gives every robot and piece; a later one may give only the bodies whose values changed (sparse), and the
   rest is held; a piece given as null leaves the field. A robot touches only what it lists, the carpet included.
   An unknown key, a misspelt field, a key naming no Thing or Zone, an event piece not on the field: refused, naming
-  the place (`RefereeInputError`).
+  the place (`RefereeInputError`). A field event must name an actual copy and belong to the appropriate alliance.
+  Its time must be after the previous snapshot and at or before the current snapshot.
 - **When to send a snapshot** (Decision 8 of the referee spec: report by events). An engine steps at its own rate
   but sends a snapshot only at a moment something the rules can see changes:
   - a field event (a piece through an opening, a scoring), at its moment;

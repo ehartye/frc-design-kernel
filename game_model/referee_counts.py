@@ -67,7 +67,7 @@ class CopyCounts:
                     continue
                 got, asserted = [(None, None)] * n, (said, call)
             else:
-                items = self._items_on(c.subject, holder, who)
+                items = self._items_on(c.subject, holder, who, place)
                 if isinstance(items, V):
                     return items
                 lacking = [v for v, _ in items if v.holds is None]
@@ -83,6 +83,7 @@ class CopyCounts:
             answers.append(V(line is not None, asserted[0], (), asserted[1]))
             if line is not None:
                 line["holder"] = holder
+                line["asserted"], line["call"] = asserted
                 lines.append(line)
         if who.state:
             self.multi[(who.state, who.name)] = lines
@@ -118,7 +119,7 @@ class CopyCounts:
                    for ref in self._copy_sources(test) if self._binds(ref, places))
 
     def _copy_sources(self, test) -> tuple:
-        if isinstance(test, Achievement) and test.actor is Actor.PIECE:
+        if isinstance(test, Achievement) and test.actor in (Actor.PIECE, Actor.ROBOT):
             return getattr(test.test, "conditions", ())
         if isinstance(test, AnyOf):
             return test.cases
@@ -245,7 +246,7 @@ class CopyCounts:
         single = isinstance(whole.copies, Count) and int(whole.copies.si) == 1
         return (True if single else None), (copy if direct else None)
 
-    def _items_on(self, subject: object, holder: tuple, who: Who):
+    def _items_on(self, subject: object, holder: tuple, who: Who, place: Thing | Zone):
         """[(in the counted state on the holder copy, place along it)] for each item that may be counted."""
         row = unwrap(subject)
         if isinstance(row, Achievement) and row.actor is Actor.ELEMENT:
@@ -263,7 +264,8 @@ class CopyCounts:
         if isinstance(row, Achievement) and row.actor is Actor.ROBOT:
             names = [n for n, r in self.world.robots.items() if r.alliance is who.alliance
                      and (who.kind != "robot" or n == who.name)]
-            return [(all_of([self.held(row, n, None), self._reaches_copy(n, holder, True)]), None) for n in names]
+            scope = self._scope(row, place, holder)
+            return [(self._robot_copy(row, Who("robot", n, who.alliance, n, copy=scope), holder), None) for n in names]
         if isinstance(row, Achievement) and row.actor is Actor.PIECE:
             return [(all_of([self.piece_state(row, p, who.alliance, None), self._reaches_copy(p, holder, False)]), None)
                     for p in self.world.pieces]
@@ -271,6 +273,22 @@ class CopyCounts:
             return [(all_of([V(row.id in self.ix.kinds.get(p.kind, ())), self._reaches_copy(n, holder, False)]), None)
                     for n, p in self.world.pieces.items()]
         return unknown(f"a count of {getattr(row, 'id', row)} per copy")
+
+    def _robot_copy(self, state: Achievement, who: Who, holder: tuple, at: float | None = None) -> V:
+        """A currently qualified robot whose locating condition holds at this copy."""
+        held = self.held(state, who.name, at)
+        if held.holds is False:
+            return held
+        if who.copy is None:
+            return all_of([held, self._reaches_copy(who.name, holder, True)])
+        key = state.id, who.name, who.copy
+        if key in self.locating_robots:
+            return unknown(f"{state.id} on {_text(holder)} (it names itself)")
+        self.locating_robots.add(key)
+        try:
+            return all_of([held, self._copy_state(state, who, who.copy, locating_only=True)])
+        finally:
+            self.locating_robots.remove(key)
 
     def _reaches_copy(self, body: str, holder: tuple, through_partners: bool) -> V:
         """Whether a body touches (or rests on) the holder copy, directly or, for a robot, through robots of its

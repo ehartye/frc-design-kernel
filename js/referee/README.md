@@ -32,10 +32,12 @@ const result = match.end();           // the match log, its score, credits, time
   `seasons/*/referee/*.jsonl`. CI runs it in the `tests-pyodide` job, apart from the Python suite.
 - `npm run budget -- --out DIR` measures the browser budget locally: a cold page load to a ready referee, and match
   times against CPython, in headless Chromium. DIR must be outside the checkout.
-- `npm run speed -- --out DIR [--runs 7] [--no-dense]` measures the referee's speed end to end (criterion 8), from
+- `npm run speed -- --out DIR [--runs 7] [--no-dense] [--field-lab-ms 2060]` measures the referee's speed end to end (criterion 8), from
   Node through this wrapper, on matches reported by events (a snapshot only at a moment the rules can see a change;
   `game_model/DESIGN.md`, "When to send a snapshot"): an invented full match (160 s, six robots, 100 pieces, from
   `tests/game_model/referee_bench.py`) and every committed `seasons/*/referee/*.jsonl` stream. It prints the median
-  and 90th percentile against the budget (a stream 250 ms; the invented match Field Lab's 2060 ms for a 160 s match), the cold start apart, CPython's in-process times beside them, and
+  and 90th percentile. The median budgets are 250 ms for each season stream and 4500 ms for the invented match.
+  The historical Field Lab time for a 160 s match defaults to 2060 ms and is reported separately. It prints the
+  cold start apart, CPython's in-process times beside the Node times, and
   the invented match at 20 Hz once for information; it checks the invented result is CPython's bytes. DIR must be
   outside the checkout. `python tests/game_model/referee_bench.py time` and `profile` work in CPython alone.

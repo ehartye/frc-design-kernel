@@ -35,6 +35,8 @@ class Track:
     value: V = FALSE
     status: str = "out"
     begins: list = field(default_factory=list)
+    active_from: float | None = None
+    assertion_at: float | None = None
     ended_at: float | None = None
     end_reason: str = ""
     latched: V | None = None
@@ -76,22 +78,39 @@ class StateBook:
         self.world: World | None = None
         self.now = 0.0
         self.exact_now = exact(0.0)
+        self.before_tick: dict = {}
 
     def __call__(self, row: Achievement, holder: str, at: float | None) -> V:
         """Whether a holder is in a state this tick; with `at`, as an achievement's condition reads it at that moment:
         also while an occurrence ended at this tick still ran, and within the state's GRACE after it ended."""
-        tr = self.tracks.get((row.id, holder))
+        key = row.id, holder
+        tr = self.tracks.get(key)
         if tr is None:
             return FALSE
-        if tr.value.holds is True or at is None or tr.ended_at is None or not tr.begins:
+        if at is None:
+            return tr.value
+        if tr.value.holds is True:
+            if tr.active_from is None or at >= tr.active_from - EPS:
+                return tr.value
+            before = self.before_tick.get(key, FALSE)
+            if tr.ended_at is None or at < tr.ended_at - EPS:
+                return before
+            return V(self._in_grace(row, tr, at), before.asserted, (), before.call)
+        if tr.assertion_at is not None and at < tr.assertion_at - EPS:
+            return self.before_tick.get(key, FALSE)
+        if tr.status == "paused" and at < self.now - EPS:
+            return self.before_tick.get(key, FALSE)
+        if tr.ended_at is None or not tr.begins:
             return tr.value
         since = at - tr.ended_at
-        if tr.begins[-1] - EPS <= at and since < -EPS:
+        if (tr.begins[-1] - EPS <= at and since < -EPS) or self._in_grace(row, tr, at):
             return V(True, tr.asserted, (), tr.call)
-        for seconds, reference in self.ix.grace.get(row.id, []):
-            if seconds is not None and -EPS <= since <= seconds + EPS and reference in (None, tr.end_reason):
-                return V(True, tr.asserted, (), tr.call)
         return tr.value
+
+    def _in_grace(self, row: Achievement, tr: Track, at: float) -> bool:
+        since = at - tr.ended_at
+        return any(seconds is not None and -EPS <= since <= seconds + EPS and reference in (None, tr.end_reason)
+                   for seconds, reference in self.ix.grace.get(row.id, ()))
 
     def track(self, row: Achievement, holder: str) -> float | None:
         """How long the holder's current occurrence of a state has run, unpaused, or None when it is not in one."""
@@ -112,6 +131,7 @@ class StateBook:
         """Advance every state to this tick; the changes, in order."""
         changes: list[dict] = []
         self.now, self.exact_now, self.world = t, exact(t), world
+        self.before_tick = {k: tr.value for k, tr in self.tracks.items()} if any(e.at < t for e in world.events) else {}
         robots = sorted(world.robots.items(), key=lambda x: (x[1].alliance.name, x[1].slot))
         for state in self.ix.states:
             whos = self.holders(state, world, robots)
@@ -132,7 +152,7 @@ class StateBook:
                 tr = self._track(state, who)
                 changes += self._advance(state, who, tr, values, t, world)
                 tr.lines = facts_now.multi.pop((state.id, who.name), None) if tr.status == "running" else None
-                if tr.lines and state.id in self.ix.reached_copies:
+                if tr.lines and state.id in self.ix.reached_states:
                     if tr.first_copy is None:
                         tr.first_copy = {}
                     for line in tr.lines:
@@ -154,12 +174,15 @@ class StateBook:
         tr.lines = [{"count": count}] if count != 1 else None
         decided = float(test.decided_at.si) if isinstance(test.decided_at, Instant) else None
         start = at if decided is None else max(at, decided)
+        if found is not None:
+            tr.assertion_at = start
         timely = lambda moment: (decided is None or moment >= decided - EPS) and (
             not test.when or self.ix.in_times(test.when, moment, False))
         now, out = holds and timely(t), []
         if now and tr.status != "running":
             begun = start if start <= t + EPS and timely(start) else t
             tr.begins.append(begun)
+            tr.active_from = begun
             tr.status, tr.asserted = "running", True
             out.append(self._change(state, who, "BEGIN", begun))
         elif not now and tr.status == "running":
@@ -231,6 +254,7 @@ class StateBook:
                 tr.value = conds
             if tr.latched is not None and tr.latched.holds is True:
                 tr.begins.append(t)
+                tr.active_from = t
                 tr.asserted, tr.call = tr.latched.asserted, tr.latched.call
                 out.append(self._change(state, who, "BEGIN", t))
         if tr.latched is not None and tr.latched.holds is None:
@@ -258,10 +282,13 @@ class StateBook:
             out.append(self._ended(state, who, tr, t, "ended"))
         if run.occurrence > occurrence:
             tr.begins.append(t)
+            tr.active_from = t
             tr.tally, tr.status = 0, "running"
             out.append(self._change(state, who, "BEGIN", t))
         status = "out" if not run.active else "running" if not run.pauses and run.plain_since is None else "paused"
         if {tr.status, status} == {"running", "paused"}:
+            if status == "running":
+                tr.active_from = t
             out.append(self._change(state, who, "PAUSE" if status == "paused" else "RESUME", t))
         tr.status = status
         tr.value = self._value(test, tr, values, on)
@@ -278,8 +305,14 @@ class StateBook:
             return V(True, tr.asserted, (), tr.call)
         starts = ("begun_by",) if test.begun_by and tr.status == "out" else ("conditions",) if tr.status == "out" \
             else tuple({n.split(".")[0] for n in values})
-        lacking = [v for n, v in values.items() if v.holds is None and n.split(".")[0] in starts]
-        return all_of(lacking) if lacking else FALSE
+        lacking, asserted, called = [], False, False
+        for name, value in values.items():
+            if name.split(".")[0] in starts:
+                if value.holds is None:
+                    lacking.append(value)
+                elif value.holds is False:
+                    asserted, called = asserted or value.asserted, called or value.call
+        return all_of(lacking) if lacking else V(False, asserted, (), called) if asserted or called else FALSE
 
     def _count(self, state: Achievement, who: Who, tr: Track) -> list[dict]:
         """Add the stretch since the last tick to a running occurrence; end it at its DURATION Dimension."""

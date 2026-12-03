@@ -95,6 +95,17 @@ class PieceCopyAttribution(unittest.TestCase):
         self.check_copies({"orb": yard.orb(0.5) | {"touches": [contact]}}, [])
         self.check_copies({"orb": yard.orb(0.5) | {"touches": [touch(support["other"], "SUPPORT", 3)]}}, [])
 
+    def test_modes_label_position_and_support_credits_separately(self):
+        """Catches a position-only copy masking the assertion used to credit a different copy."""
+        support = touch("thing.pedestal blue 2", "SUPPORT", 2)
+        pieces = {"position": yard.orb(1.0), "support": yard.orb(0.5) | {"touches": [support]}}
+        for running in (True, False):
+            ref = Referee(self.season, self.geometry, running=running)
+            answer = ref.run([yard.full(0.0), {"t": 30, "pieces": pieces}, {"t": 60}])["readings"][0]
+            credits = [c for c in answer["credits"] if c["achievement"] == COUNTED.id]
+            self.assertEqual([(c["asserted"], c["count"]) for c in credits], [(False, 1), (True, 1)])
+            self.assertEqual(answer["score"]["alliances"]["BLUE"]["match_points"]["si"], 14)
+
     def test_a_supported_piece_inherits_the_supporting_pieces_copy(self):
         """Catches support through a qualifying piece losing its copy or spreading to a nearby pedestal."""
         support = touch("thing.pedestal blue 2", "SUPPORT", 2)
@@ -143,8 +154,7 @@ class PieceCopyAttribution(unittest.TestCase):
         opening = replace(AWARD, id="award.pedestal-opening", during=(yard.OPENING,),
                           assessed=CheckedAt(at=Instant(60), reached_by=Instant(10)), credit_event=CreditEvent.REACHED)
         main = replace(AWARD, during=(yard.MAIN,), credit_event=CreditEvent.REACHED)
-        season = Season([*yard.ROWS, PEDESTAL, RECESS, INSIDE, BORNE, PLACED, COUNTED, opening, main,
-                         replace(CAP, over=(opening, main))])
+        rows = [*yard.ROWS, PEDESTAL, RECESS, INSIDE, BORNE, PLACED, COUNTED, opening, main]
         opening_pieces = {"keep": yard.orb(1.0), "lose": yard.orb(3.0)}
         ending_pieces = {"return": yard.orb(1.0), "late": yard.orb(2.0)}
         sparse = [yard.full(0.0), {"t": 5.0, "pieces": opening_pieces},
@@ -152,10 +162,15 @@ class PieceCopyAttribution(unittest.TestCase):
                   {"t": 35.0, "pieces": ending_pieces}, {"t": 60.0}]
         full = [yard.full(t, pieces=pieces) for t, pieces in ((0, {}), (5, opening_pieces), (12, dict.fromkeys(opening_pieces)),
                                                            (35, ending_pieces), (60, ending_pieces))]
-        for running in (True, False):
-            ref = Referee(season, self.geometry, running=running)
-            answer = ref.run(sparse)
-            self.assertEqual(answer, ref.run(full))
-            blue = next(a for a in answer["readings"][0]["log"]["alliances"] if a["alliance"] == "BLUE")
-            self.assertEqual(sorted((h["copy"], h["period"]) for h in blue["happened"] if h["achievement"] == COUNTED.id),
-                             [(1, yard.OPENING.id), (2, yard.MAIN.id)])
+        for caps in ([replace(CAP, over=(opening, main))], []):
+            for running in (True, False):
+                ref = Referee(Season(rows + caps), self.geometry, running=running)
+                answer = ref.run(sparse)
+                self.assertEqual(answer, ref.run(full))
+                reading = answer["readings"][0]
+                blue = next(a for a in reading["log"]["alliances"] if a["alliance"] == "BLUE")
+                lines = [h for h in blue["happened"] if h["achievement"] == COUNTED.id]
+                expected = ([(1, yard.OPENING.id), (2, yard.MAIN.id)] if caps else
+                            [(0, yard.MAIN.id), (0, yard.OPENING.id)])
+                self.assertEqual(sorted((h.get("copy", 0), h["period"]) for h in lines), expected)
+                self.assertEqual(reading["score"]["alliances"]["BLUE"]["match_points"]["si"], 14)

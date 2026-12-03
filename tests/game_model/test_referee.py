@@ -268,6 +268,38 @@ class UndecidedTestsAreListed(unittest.TestCase):
 
 
 class SnapshotFormat(unittest.TestCase):
+    def test_events_name_existing_owned_copies_and_stay_in_the_snapshot_interval(self):
+        """Catches impossible field copies and events outside the tick; a valid retry must still count."""
+        match = referee().begin()
+        match.step(yard.full(0))
+        match.step({"t": 10})
+        for key, when, message in (("thing.goal-mouth blue 999", 12, "copy"),
+                                   ("thing.goal-mouth none 1", 12, "alliance"),
+                                   ("thing.goal-mouth blue 1", 20, "snapshot.events.*at"),
+                                   ("thing.goal-mouth blue 1", 10, "snapshot.events.*at"),
+                                   ("thing.goal-mouth blue 1", 9, "snapshot.events.*at")):
+            with self.subTest(key=key, when=when):
+                tick = {"t": 12, "pieces": {"orb": yard.orb()}, "events": [yard.orb_event(when, key, "orb")]}
+                with self.assertRaisesRegex(RefereeInputError, message):
+                    match.step(tick)
+        match.step({"t": 12, "pieces": {"orb": yard.orb()},
+                    "events": [yard.orb_event(11, piece="orb"), yard.orb_event(12, piece="orb")]})
+        self.assertEqual(credited(match.end()).get(("ach.orb-in-goal", "BLUE")), 2)
+
+    def test_an_authored_event_place_uses_its_numbered_copy(self):
+        """Catches replacing authored numbering with the quantity of copies in the rule book."""
+        from dataclasses import replace
+        geometry = yard.geometry()
+        item = next(i for i in geometry.items if i.alliance.name == "BLUE")
+        geometry = replace(geometry, items=(*geometry.items, replace(item, of=yard.MOUTH.id, copy=3)))
+        ref = Referee(yard.season(), geometry)
+        match = ref.begin()
+        match.step(yard.full(0))
+        with self.assertRaisesRegex(RefereeInputError, "existing field copy"):
+            match.step(yard.full(12, pieces={"o1": yard.orb()}, events=[yard.orb_event(12)]))
+        match.step(yard.full(12, pieces={"o1": yard.orb()}, events=[yard.orb_event(12, "thing.goal-mouth blue 3")]))
+        self.assertEqual(credited(match.end()).get(("ach.orb-in-goal", "BLUE")), 1)
+
     def test_an_unknown_or_misplaced_fact_is_refused(self):
         """Catches a snapshot fact the referee would silently ignore (a misspelt key, a delta before a full
         snapshot, a key naming no row): each is refused, naming the place. Control: the same snapshot spelt right

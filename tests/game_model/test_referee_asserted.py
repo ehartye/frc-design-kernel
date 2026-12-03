@@ -4,8 +4,9 @@ holds only there. On the invented season (referee_yard.py, test_referee_fixes.py
 names the failure it catches and has a control."""
 
 import unittest
+from dataclasses import replace
 
-from game_model import Achievement, Actor, Judge, Nature, Observed, Season
+from game_model import Achievement, Actor, InState, Judge, Nature, Observed, Season, Tested
 from game_model.referee import Referee, RefereeInputError
 from tests.game_model import referee_yard as yard
 from tests.game_model import test_referee_fixes as fixes
@@ -53,6 +54,26 @@ class FieldSystemOrOfficials(unittest.TestCase):
 
 
 class TheSeasonsTiming(unittest.TestCase):
+    def test_a_dated_negative_call_does_not_resolve_an_earlier_event(self):
+        """Catches using a newly asserted false answer for an event from before the call was effective."""
+        event = replace(fixes.LED_ORB, id="ach.unled-orb", test=replace(fixes.LED_ORB.test, conditions=(
+            InState(robot=Tested.ACTOR, state=fixes.LEADER, holds=False),)))
+        ref = Referee(Season(yard.ROWS + fixes.MORE + [event]), yard.geometry())
+        events = [yard.orb_event(t, "thing.bell-mouth blue 1", part) for t, part in ((8, "early"), (11, "late"))]
+        tick = {"t": 12, "pieces": {p: yard.orb(5) for p in ("early", "late")}, "events": events,
+                "states": [dict(LEADS, at=10, holds=False)]}
+        answer = ref.run([yard.full(0), tick, {"t": 60}])["readings"][0]
+        self.assertEqual([e["credited"] for e in answer["events"]], [[], [event.id]])
+
+    def test_batched_events_read_the_state_at_their_individual_times(self):
+        """Catches a scheduled or dated assertion paying an event from before it took effect within a snapshot."""
+        a, b, c = (yard.orb_event(t, "thing.bell-mouth blue 1", p) for t, p in ((8, "early"), (11, "later"), (12, "last")))
+        tick = {"t": 12, "pieces": {p: yard.orb(5.0) for p in ("early", "later", "last")}, "events": [a, b, c]}
+        first = yard.full(0.0)
+        for opening, later in (([LEADS], []), ([], [dict(LEADS, at=10)])):
+            result = reading([first | {"states": opening}, tick | {"states": later}, {"t": 60}])
+            self.assertEqual([e["credited"] for e in result["events"]], [[], ["ach.led-orb"], ["ach.led-orb"]])
+
     def test_a_state_decided_at_a_moment_takes_effect_then(self):
         """Catches an asserted state that holds before the moment the season decides it: the leader (decided at 10 s)
         asserted at 0 s begins at 10 s, so an orb at 5 s in Opening earns nothing and one at 20 s earns. Control: the
