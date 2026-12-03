@@ -15,6 +15,7 @@ from .sizes import Dimension
 from .timeline import _plain_gap, facts
 from .vocab import (Actor, Alliance, Basis, Belonging, Blank, Judge, Measure, Must, Nature, PeriodKind, Side, Stage,
                     ThingKind, ZoneForm)
+from .vocab_select import CreditEvent
 
 NA = Blank.NOT_APPLICABLE
 MATCH_TIMES = (Stage.WHOLE_MATCH, Stage.ALWAYS, Stage.MATCH_START)
@@ -125,6 +126,9 @@ class Index:
         self.gap = {s.id: _plain_gap(season, s) for s in self.states}
         self.copy_of = {aw.achievement.id: cap.each_copy_of.id for cap in season.of_type(Cap)
                         if not isinstance(cap.each_copy_of, Blank) for aw in cap.over}
+        self.reached_states = {state for state, awards in self.awards.items()
+                               if any(aw.credit_event is CreditEvent.REACHED for aw in awards)}
+        self.reached_copies = self.reached_states & self.copy_of.keys()
         self.counted = {x.id for a in season.of_type(Achievement) if isinstance(a.test, CountAtLeast)
                         for x in a.test.counts if isinstance(x, Achievement)}
         self.limits = [x for x in season.of_type(Limit) if match_rule(x)]

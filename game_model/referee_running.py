@@ -82,13 +82,15 @@ class RunningCounts:
         tally, undecided = self._kept((subject.id, id(alliance), robot, None), subject, alliance, robot, None)
         return tally.true, tally.said > 0, undecided
 
-    def copy_tally(self, subject, alliance: object, holder: tuple) -> tuple:
+    def copy_tally(self, subject, alliance: object, holder: tuple, scope) -> tuple:
         """The same for the pieces in the piece state on one copy of a Thing (`holder`: its key, referee_counts):
         (how many, whether one rests on an asserted fact, whether one on an officials' call, undecided or None)."""
-        tally, undecided = self._kept((subject.id, id(alliance), None, holder), subject, alliance, None, holder)
+        tally, undecided = self._kept((subject.id, id(alliance), None, holder, id(scope)),
+                                     subject, alliance, None, holder, scope)
         return tally.true, tally.said > 0, tally.call > 0, undecided
 
-    def _kept(self, key: tuple, subject, alliance: object, robot: str | None, holder: tuple | None) -> tuple:
+    def _kept(self, key: tuple, subject, alliance: object, robot: str | None, holder: tuple | None,
+              scope=None) -> tuple:
         tally = self.tallies.get(key)
         if tally is None:
             tally = self.tallies[key] = Tally()
@@ -96,14 +98,14 @@ class RunningCounts:
             tally.tick = self.tick_no
             todo = tally.dirty | tally.volatile
             tally.dirty = set()
-            self._refresh(key, tally, todo, subject, alliance, robot, holder)
-            if holder is not None and self.running:  # only the pieces touching the copy can count on it
+            self._refresh(key, tally, todo, subject, alliance, robot, holder, scope)
+            if holder is not None and self.running and (scope is None or not scope.needs_position_or_chain):
                 missing = {p for p in self._on_copy(holder) if p not in tally.answers}
             elif len(tally.answers) != len(self.world.pieces):
                 missing = {p for p in self.world.pieces if p not in tally.answers}
             else:
                 missing = set()
-            self._refresh(key, tally, missing, subject, alliance, robot, holder)
+            self._refresh(key, tally, missing, subject, alliance, robot, holder, scope)
         undecided = None
         if tally.none:
             answers = tally.answers
@@ -129,7 +131,7 @@ class RunningCounts:
         return out
 
     def _refresh(self, key: tuple, tally: Tally, todo: set, subject, alliance: object, robot: str | None,
-                 holder: tuple | None) -> None:
+                 holder: tuple | None, scope) -> None:
         """Work out again the answers of these pieces, in the order the field lists them."""
         if not todo:
             return
@@ -145,8 +147,8 @@ class RunningCounts:
                 continue
             saved = (self.deps, self.robot_read, self.volatile)
             self.deps, self.robot_read, self.volatile = set(), False, False
-            if holder is None:
-                v = self.piece_state(subject, piece, alliance, robot)
+            if holder is None or scope is not None:
+                v = self.piece_state(subject, piece, alliance, robot, scope)
             else:  # as referee_counts._items_on: in the state, and touching (or resting on) the holder copy
                 v = all_of([self.piece_state(subject, piece, alliance, None), self._reaches_copy(piece, holder, False)])
             deps, volatile = self.deps, self.volatile

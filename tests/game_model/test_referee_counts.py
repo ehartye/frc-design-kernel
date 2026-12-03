@@ -5,10 +5,13 @@ Groups). On the invented season (referee_yard.py) with more invented rows. Each 
 has a control."""
 
 import unittest
+from dataclasses import replace
 
-from game_model import (Achievement, Actor, Basis, Belonging, Blank, Count, Edges, Groups, Judge, Measure, Measured,
-                        Nature, Observed, Per, Season, Support, Tested, Thing, ThingKind, Touches, Unbounded)
+from game_model import (Achievement, Actor, Award, Basis, Belonging, Blank, CheckedAt, Count, CountAtLeast, Edges,
+                        Groups, InState, Instant, Judge, Measure, Measured, Nature, Observed, Per, RankingPoints, Season,
+                        Support, Tested, Thing, ThingKind, Touches, Unbounded, Whose)
 from game_model.referee import Referee, RefereeInputError
+from game_model.vocab_select import CreditEvent
 from tests.game_model import referee_yard as yard
 from tests.game_model import test_referee_fixes as fixes
 
@@ -121,6 +124,76 @@ class Runs(unittest.TestCase):
         self.assertEqual(credited(reading(calls(*filled("ach.slot-filled", "thing.slot", 1, 2, 4))), "ach.run"), [])
         self.assertEqual(credited(reading(calls(*filled("ach.slot-filled", "thing.slot", 1, 2, 3, 4, 5))), "ach.run"),
                          [("BLUE", 1, True, True)])  # control
+
+    def test_two_racks_with_identical_runs_have_separate_scoring_lines(self):
+        """Catches identical copy numbers from distinct racks merged into one invalid scoring line."""
+        other_rack = replace(RACK, id="thing.second-rack", label="second rack")
+        other_slot = replace(SLOT, id="thing.second-slot", label="second slot", part_of=(other_rack,))
+        racks = replace(BARS, id="thing.racks", label="racks", members=(RACK, other_rack))
+        full = replace(SLOT_FILLED, test=replace(SLOT_FILLED.test, involves=(SLOT, other_slot)))
+        run = _per_copy(RUN.id, full, racks, 3, Groups.RUNS)
+        award = yard._checked("award.run", run, 2)
+        season = Season([*yard.ROWS, RACK, SLOT, other_rack, other_slot, racks, full, run, award])
+        only_first = filled(full.id, SLOT.id, 1, 2, 3)
+        for running in (True, False):
+            ref = Referee(season, yard.geometry(), running=running)
+            for second, count in (((), 1), (filled(full.id, other_slot.id, 1, 2, 3), 2)):
+                answer = ref.run(calls(*only_first, *second))["readings"][0]
+                self.assertNotIn("error", answer["score"])
+                self.assertEqual(credited(answer, run.id), [("BLUE", count, True, True)])
+                self.assertEqual(answer["score"]["alliances"]["BLUE"]["match_points"]["si"], 2 * count)
+
+
+class CountedPrerequisites(unittest.TestCase):
+    def test_a_held_count_keeps_the_first_period_for_each_scoring_position(self):
+        """Catches later items in a continuing count all paid at its first period's higher rate."""
+        aid = yard._checked("award.net-main", IN_NET, 2)
+        main = replace(aid, credit_event=CreditEvent.REACHED)
+        opening = replace(main, id="award.net-opening", during=(yard.OPENING,),
+                          assessed=CheckedAt(at=Instant(60), reached_by=Instant(10)))
+        ref = Referee(Season([*yard.ROWS, NET, IN_NET, opening, main]), yard.geometry())
+        announced = lambda t, n: {"t": t, "states": [{"state": IN_NET.id, "holder": "BLUE", "count": n}]}
+        for final, counts in ((2, {yard.OPENING.id: 1, yard.MAIN.id: 1}), (1, {yard.OPENING.id: 1})):
+            answer = ref.run([yard.full(0.0), announced(3, 1), announced(30, 3),
+                              announced(50, final), {"t": 60}])["readings"][0]
+            self.assertEqual({period: count for _, period, count, _ in fixes.credits(answer, IN_NET.id)}, counts)
+
+    def test_a_robot_condition_can_count_its_alliance_partners(self):
+        """Catches a robot unable to use an alliance-wide count that includes its other robot."""
+        needs_orb = fixes._state("ach.partner-orb", Actor.ROBOT, yard._count_of(yard.ON_LEDGE))
+        award = yard._checked("award.partner-orb", needs_orb, 2)
+        ref = Referee(Season([*yard.ROWS, needs_orb, award]), yard.geometry())
+        ledge = {"other": yard.LEDGE.id + " blue 1", "kind": "SUPPORT"}
+        on = ref.run(calls(robots={"B2": yard.robot("B2", touches=[ledge])}))["readings"][0]
+        self.assertEqual(credited(on, needs_orb.id), [("BLUE", 1, True, False)] * 2)
+        self.assertEqual(credited(ref.run(calls())["readings"][0], needs_orb.id), [])
+
+    def test_called_prerequisite_reports_the_count_officials_called(self):
+        """Catches a called count reduced to one occurrence in the scoring log when no award directly pays it."""
+        meets = Achievement(id="ach.met-target", label="net target met", sources=S, actor=Actor.ALLIANCE,
+                            test=CountAtLeast(counts=(IN_NET,), at_least=Count(3), whose=Whose.OWN))
+        award = Award(id="award.met-target", label="net target", sources=S, achievement=meets, value=RankingPoints(1),
+                      during=(), assessed=CheckedAt(at=Instant(60), reached_by=yard.NA), levels=yard.BOTH,
+                      credit_event=Blank.NOT_APPLICABLE)
+        ref = Referee(Season([*yard.ROWS, NET, IN_NET, meets, award]), yard.geometry())
+        for count, expected in ((3, 1), (2, 0)):
+            answer = ref.run(calls({"state": IN_NET.id, "holder": "BLUE", "count": count}))["readings"][0]
+            self.assertEqual(answer["score"]["alliances"]["BLUE"]["ranking_points"]["si"], expected)
+
+    def test_a_nested_prerequisite_keeps_its_field_element_state(self):
+        """Catches a valid robot credit with a nested field state missing from the scorer's log."""
+        gate = _element("ach.gate-open", yard.LEDGE)
+        eligible = fixes._state("ach.eligible", Actor.ROBOT,
+                                 InState(robot=Tested.ACTOR, state=yard.own(gate), holds=True))
+        checked = fixes._state("ach.gate-bonus", Actor.ROBOT,
+                                InState(robot=Tested.ACTOR, state=eligible, holds=True))
+        award = yard._checked("award.gate-bonus", checked, 2)
+        ref = Referee(Season([*yard.ROWS, gate, eligible, checked, award]), yard.geometry())
+        for holds in (True, False):
+            answer = ref.run(calls({"state": gate.id, "holder": "thing.ledge blue 1", "holds": holds}))["readings"][0]
+            self.assertNotIn("error", answer["score"])
+            expected = [("BLUE", 1, True, True)] if holds else []
+            self.assertEqual(credited(answer, gate.id), expected)
 
 
 class DistinctCopies(unittest.TestCase):

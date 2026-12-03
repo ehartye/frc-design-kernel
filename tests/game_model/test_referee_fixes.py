@@ -4,10 +4,11 @@ things, and a part's role through the wholes it is part of. Each test names the 
 control."""
 
 import unittest
+from dataclasses import replace
 
-from game_model import (Achievement, Actor, Award, Belonging, Blank, Count, CountedUntil, Instant, InState,
-                        InZone, Judge, MatchLevel, Nature, Observed, Period, PeriodKind, Points, Season, Support,
-                        Tested, Thing, ThingKind, Touches, ZoneTest)
+from game_model import (Achievement, Actor, Award, Band, Belonging, Blank, Count, CountedUntil, Dimension, Exactness,
+                        Instant, InState, InZone, Judge, MatchLevel, Measure, Nature, Observed, Period, PeriodKind,
+                        Points, Season, Support, Tested, Thing, ThingKind, Touches, ZoneTest)
 from game_model.referee import Referee, RefereeInputError
 from game_model.vocab_select import CreditEvent
 from tests.game_model import referee_yard as yard
@@ -146,6 +147,34 @@ class AssertedFieldStates(unittest.TestCase):
 
 
 class CreditPeriods(unittest.TestCase):
+    def test_the_event_that_ends_a_state_is_classified_before_ending_it(self):
+        """Catches one event counted in both state-dependent alternatives after it ends the state."""
+        active = replace(LEADER, test=replace(LEADER.test, decided_at=NA))
+        led = replace(LED_ORB, test=replace(LED_ORB.test, conditions=(
+            InState(robot=Tested.ACTOR, state=active, holds=True),)))
+        plain = replace(led, id="ach.plain-orb", test=replace(led.test, conditions=(
+            InState(robot=Tested.ACTOR, state=active, holds=False),)))
+        end = Dimension(id="dim.one-orb", label="one orb ends the leader state", sources=S, of=led,
+                        measure=Measure.OCCURRENCES, reference=yard.own(active),
+                        value=Band(nominal=Count(1), least=Count(1), most=Count(1), exactness=Exactness.EXACT))
+        ref = Referee(Season([*yard.ROWS, BELL, BELL_MOUTH, active, led, plain, end]), yard.geometry())
+        first, second = (yard.orb_event(t, "thing.bell-mouth blue 1", p) for t, p in ((19.0, "one"), (20.0, "two")))
+        stream = [yard.full(0.0), {"t": 10, "states": [{"state": active.id, "holder": "BLUE"}]},
+                  {"t": 20, "pieces": {p: yard.orb(5.0) for p in ("one", "two")}, "events": [first, second]}]
+        answer = ref.run(stream)["readings"][0]
+        self.assertEqual([event["credited"] for event in answer["events"]], [[led.id], [plain.id]])
+
+    def test_an_unawarded_event_keeps_its_own_window(self):
+        """Catches an unawarded event filed under its enclosing phase and rejected by score."""
+        windowed = replace(CHIMED, test=replace(CHIMED.test, when=(W2,)))
+        ref = Referee(Season([*yard.ROWS, W2, CHIME, CHIME_MOUTH, windowed]), yard.geometry())
+        stream = [yard.full(0.0), orb_at(15.0, "thing.chime-mouth blue 1", "outside"),
+                  orb_at(25.0, "thing.chime-mouth blue 1", "inside"), {"t": 60.0}]
+        result = ref.run(stream)["readings"][0]
+        self.assertEqual(credits(result, windowed.id), [("BLUE", W2.id, 1, True)])
+        self.assertNotIn("error", result["score"])
+        self.assertEqual(result["events"][0]["credited"], [])
+
     def test_an_event_is_credited_to_its_own_window_or_its_grace_only(self):
         """Catches an Award's counted-until stretched over every window it pays (an event in a window the Award does
         not pay credited to an earlier one): orbs at 15 and 21 s (2 s grace after window 1) go to window 1, at 35

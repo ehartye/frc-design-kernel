@@ -29567,8 +29567,12 @@
     "begun_by": [],
     "pauses": [],
     "decided_at": {
-     "word": "Blank",
-     "name": "NOT_APPLICABLE"
+     "q": "Instant",
+     "si": 15.0,
+     "num": 15,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
     },
     "when": [],
     "ever_in": [],

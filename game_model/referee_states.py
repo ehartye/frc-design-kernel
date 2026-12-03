@@ -42,6 +42,9 @@ class Track:
     tally: int = 0
     call: bool = False
     lines: list | None = None
+    first_copy: dict | None = None
+    first_claim: list | None = None
+    called_counts: dict | None = None
 
 
 class Undecided:
@@ -129,6 +132,11 @@ class StateBook:
                 changes += self._advance(state, who, values, t, world)
                 tr = self._track(state, who)
                 tr.lines = facts_now.multi.pop((state.id, who.name), None) if tr.status == "running" else None
+                if tr.lines and state.id in self.ix.reached_copies:
+                    if tr.first_copy is None:
+                        tr.first_copy = {}
+                    for line in tr.lines:
+                        tr.first_copy.setdefault(line["holder"], t)
         self.prev_t = t
         self.timeline += changes
         return changes
@@ -156,6 +164,16 @@ class StateBook:
             out.append(self._change(state, who, "BEGIN", begun))
         elif not now and tr.status == "running":
             out.append(self._ended(state, who, tr, at if not holds else t, "asserted"))
+        if now and (count != 1 or tr.called_counts is not None):
+            if tr.called_counts is None:
+                tr.called_counts = {}
+            tr.called_counts[tr.begins[-1]] = count
+        if now and state.id in self.ix.reached_states:
+            if tr.first_claim is None:
+                tr.first_claim = []
+            # A count without named places keeps its first claims when the total drops and then recovers.
+            if not tr.first_claim or count > tr.first_claim[-1][0]:
+                tr.first_claim.append((count, start))
         tr.value = V(now, True, (), tr.call)
         return out
 

@@ -90,3 +90,4 @@ class Who:
     robot: str | None = None
     this: frozenset | None = None
     state: str = ""
+    copy: object = None

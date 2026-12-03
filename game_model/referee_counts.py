@@ -4,13 +4,15 @@ it in the counted state, each counted once; the condition holds where a copy's c
 makes a set (SETS) or a run of adjacent copies along it (RUNS, the copies numbered along the copy holding them). The
 lines a match log gives for the state (one per copy) are kept for the state being worked out (`multi`)."""
 
+from dataclasses import dataclass
+
 from .field import Piece, Thing, Zone
 from .measures import groups_made
 from .quantities import Count
 from .referee_answers import FALSE, V, Who, all_of, any_of, unknown
 from .referee_world import key_text
-from .scoring import Achievement, Measured, unwrap
-from .vocab import Actor, Belonging, Blank, Groups, ThingKind
+from .scoring import Achievement, AnyOf, InState, InZone, Measured, Touches, unwrap
+from .vocab import Actor, Belonging, Blank, Groups, Measure, Per, ThingKind, ZoneTest
 
 NA = Blank.NOT_APPLICABLE
 
@@ -22,6 +24,14 @@ def _text(key: tuple) -> str:
 def _key(text: str) -> tuple:
     of, alliance, copy = text.split(" ")
     return of, alliance, int(copy)
+
+
+@dataclass(frozen=True, slots=True)
+class CopyScope:
+    holder: tuple
+    places: frozenset
+    target: frozenset
+    needs_position_or_chain: bool
 
 
 class CopyCounts:
@@ -43,7 +53,11 @@ class CopyCounts:
         row = unwrap(c.subject)
         for holder in holders:
             if isinstance(row, Achievement) and row.actor is Actor.PIECE:  # a running tally (referee_running)
-                n, said, call, undecided = self.copy_tally(row, who.alliance, holder)
+                scope = self._scope(row, things[0], holder)
+                if scope is not None and not self.binds(row, scope.target):
+                    n, said, call, undecided = 0, False, False, None
+                else:
+                    n, said, call, undecided = self.copy_tally(row, who.alliance, holder, scope)
                 if undecided is not None:
                     answers.append(undecided)
                     continue
@@ -64,19 +78,81 @@ class CopyCounts:
                 continue
             answers.append(V(line is not None, asserted[0], (), asserted[1]))
             if line is not None:
+                line["holder"] = holder
                 lines.append(line)
         if who.state:
             self.multi[(who.state, who.name)] = lines
         return any_of(answers) if answers else FALSE
 
-    def zone_copies_touched(self, c: Measured, who: Who) -> V:
+    def binds(self, test, places: frozenset) -> bool:
+        """Can a condition establish which of the counted places a piece occupies?"""
+        key = id(test), places
+        if key not in self.copy_sources:
+            self.copy_sources[key] = False  # a reference to itself is not a place
+            self.copy_sources[key] = any(self._binds(ref, places) for ref in self._copy_sources(test))
+        return self.copy_sources[key]
+
+    def _scope(self, state: Achievement, thing: Thing | Zone, holder: tuple) -> CopyScope | None:
+        key = state.id, thing.id, holder
+        if key not in self.copy_scopes:
+            places = self.ix.places(thing)
+            self.copy_scopes[key] = CopyScope(holder, places, frozenset((holder[0],)),
+                                              self._needs_position_or_chain(state, places)) \
+                if self.binds(state, places) else None
+        return self.copy_scopes[key]
+
+    def _needs_position_or_chain(self, test, places: frozenset, seen: frozenset = frozenset()) -> bool:
+        """Whether a binding may come from something other than a direct edge to the counted place."""
+        if id(test) in seen:
+            return False
+        if isinstance(test, (InZone, Measured)):
+            return True
+        if isinstance(test, Touches) and (test.within or test.via or any(
+                isinstance(unwrap(ref), Achievement) and self._binds(ref, places) for ref in test.things)):
+            return True
+        return any(self._needs_position_or_chain(unwrap(ref), places, seen | {id(test)})
+                   for ref in self._copy_sources(test) if self._binds(ref, places))
+
+    def _copy_sources(self, test) -> tuple:
+        if isinstance(test, Achievement) and test.actor is Actor.PIECE:
+            return getattr(test.test, "conditions", ())
+        if isinstance(test, AnyOf):
+            return test.cases
+        if isinstance(test, InZone) and test.test in (ZoneTest.PARTLY_IN, ZoneTest.ENTIRELY_IN):
+            return test.zones
+        if isinstance(test, Touches) and test.touching:
+            return test.within + test.things
+        if isinstance(test, InState) and test.holds:
+            return (test.state,)
+        if isinstance(test, Measured) and test.measure is Measure.COUNT and tuple(test.per) == (Per.EACH_ITEM,):
+            return (test.subject,)
+        return ()
+
+    def _binds(self, ref, places: frozenset) -> bool:
+        row = unwrap(ref)
+        if isinstance(row, (Zone, Thing)) and self.ix.is_place(row):
+            return any(places & self.ix.wholes.get(of, frozenset()) for of in self.ix.places(row))
+        return self.binds(row, places)
+
+    def _scoped_key(self, key: tuple, scope: CopyScope) -> bool:
+        """A typed place or child region uses the copy number of its holder when the holder repeats."""
+        of, side, number = key
+        target, own_side, copy = scope.holder
+        if not scope.places & self.ix.wholes.get(of, frozenset()):
+            return True
+        if target not in self.ix.wholes[of] or (side != own_side and "none" not in (side, own_side)):
+            return False
+        holder = self.ix.season.get(target)
+        return number == copy or (of != target and isinstance(holder.copies, Count) and holder.copies.si == 1)
+
+    def zone_copies_touched(self, c: Measured, who: Who, scope: CopyScope | None = None) -> V:
         """A piece's COUNT of its own contact state per EACH_ITEM: in how many copies of that state's `within` zones
         it touches what the state names (`explain Measure` COUNT), from where each touch is (Touch.at)."""
         touches = [x for x in c.subject.test.conditions if type(x).__name__ == "Touches" and x.within]
         if len(touches) != 1 or len(c.subject.test.conditions) != 1:
             return unknown(f"a count of {c.subject.id} per item (one Touches with `within` is counted)")
         t = touches[0]
-        found, answers = set(), []
+        found, answers, in_scope = set(), [], False
         self.read(who.name)
         for e in self.world.edges(who.name):
             hit = self._hit(t.things, t.excludes, e.other, who)
@@ -86,20 +162,26 @@ class CopyCounts:
             if e.at is None:
                 return unknown(f"where the touch of {who.name} and {e.other} is made")
             for z in t.within:
-                copies = self._zone_copies((z,), who)
+                copies = self._zone_copies((z,), who, keys=True)
                 if isinstance(copies, V):
                     return copies
-                found |= {(unwrap(z).id, i) for i, (pieces, tall) in enumerate(copies)
-                          if self._partly(None, None, e.at, pieces, tall).holds}
+                for key, pieces, tall in copies:
+                    if self._partly(None, None, e.at, pieces, tall).holds:
+                        found.add(key)
+                        in_scope |= scope is not None and self._scoped_key(key, scope)
         if answers:
             return all_of(answers)
-        return V(c.holds(Count(len(found))), True)
+        return V(c.holds(Count(len(found))) and (scope is None or in_scope), True)
 
     def _copy_line(self, c: Measured, holder: tuple, got: list):
         """The log line one holder copy gives, None when it gives none, or a V when its places are unknown."""
         n = len(got)
         if c.groups is Groups.WHOLE:
-            return {"count": 1, "copy": holder[2], "counted": n} if c.holds(Count(n)) else None
+            key = id(c), n
+            holds = self.copy_bounds.get(key)
+            if holds is None:
+                holds = self.copy_bounds[key] = c.holds(Count(n))
+            return {"count": 1, "copy": holder[2], "counted": n} if holds else None
         if c.groups is Groups.SETS:
             sets = groups_made(int(c.least.si), counted=n)
             return {"count": sets, "copy": holder[2], "counted": n} if sets else None
@@ -150,15 +232,17 @@ class CopyCounts:
         """[(in the counted state on the holder copy, place along it)] for each item that may be counted."""
         row = unwrap(subject)
         if isinstance(row, Achievement) and row.actor is Actor.ELEMENT:
-            out = []
-            for k in self.ix.element_keys(row):
-                key = (k[0], "none" if k[1] is NA else k[1].name.lower(), k[2])
-                inside, place = self._in_copy(key, holder)
-                if inside is False:
-                    continue
-                out.append((unknown(f"which copy of {holder[0]} holds {key_text(*k)}") if inside is None
-                            else self.held(row, key_text(*k), None), place))
-            return out
+            cache_key = row.id, holder
+            candidates = self.element_candidates.get(cache_key)
+            if candidates is None:
+                candidates = self.element_candidates[cache_key] = []
+                for k in self.ix.element_keys(row):
+                    key = (k[0], "none" if k[1] is NA else k[1].name.lower(), k[2])
+                    inside, place = self._in_copy(key, holder)
+                    if inside is not False:
+                        candidates.append((key_text(*k), inside, place))
+            return [(unknown(f"which copy of {holder[0]} holds {text}") if inside is None
+                     else self.held(row, text, None), place) for text, inside, place in candidates]
         if isinstance(row, Achievement) and row.actor is Actor.ROBOT:
             names = [n for n, r in self.world.robots.items() if r.alliance is who.alliance
                      and (who.kind != "robot" or n == who.name)]

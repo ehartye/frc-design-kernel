@@ -7,7 +7,7 @@ from . import plane
 from .field import Piece, Thing, Zone
 from .quantities import Count, Duration
 from .referee_answers import FALSE, TRUE, V, Who, all_of, allowed, any_of, negate, other, unknown  # noqa: F401
-from .referee_counts import CopyCounts
+from .referee_counts import CopyCounts, CopyScope, _key
 from .referee_index import Index, exact, role_of, sees
 from .referee_running import RunningCounts
 from .referee_world import SETTINGS, World, key_text
@@ -33,6 +33,11 @@ class Facts(CopyCounts, RunningCounts):
         self.multi: dict = {}
         self.shapes: dict = {}
         self.holding: dict | None = None
+        self.copy_sources: dict = {}
+        self.copy_scopes: dict = {}
+        self.copy_bounds: dict = {}
+        self.element_candidates: dict = {}
+        self.copy_guards: dict = {}
         self.deps: set | None = None
         self.robot_read = self.volatile = False
         self.itself = {sid: (unknown(f"{sid} (it names itself)"), frozenset(), True) for sid in ix.piece_states}
@@ -51,6 +56,7 @@ class Facts(CopyCounts, RunningCounts):
     def new_tick(self, changed: set | None = None) -> None:
         """A new snapshot (`changed`: the bodies it may have changed), or the same one again (None)."""
         self.memo, self.multi, self.shapes, self.holding = {}, {}, {}, None
+        self.copy_guards = {}
         if changed is not None:
             self.forget(changed)
 
@@ -64,7 +70,12 @@ class Facts(CopyCounts, RunningCounts):
         if kind is InState:
             return self.in_state(c, who, grace_at)
         if isinstance(c, AnyOf):
-            return any_of([self.condition(x, who, grace_at, excludes) for x in c.cases])
+            if who.copy is None or not self.binds(c, who.copy.places):
+                return any_of([self.condition(x, who, grace_at, excludes) for x in c.cases])
+            return any_of([self.condition(x, who, grace_at, excludes) if self.binds(x, who.copy.places)
+                           else all_of([self.condition(x, who, grace_at, excludes),
+                                        self._reaches_copy(who.name, who.copy.holder, False)])
+                           for x in c.cases])
         if isinstance(c, InZone):
             return self.in_zone(c, who)
         if isinstance(c, Touches):
@@ -98,13 +109,15 @@ class Facts(CopyCounts, RunningCounts):
             shape = self.shapes[key] = plane.ready(place.plan)
         return shape, place.band, None
 
-    def _zone_copies(self, zones: tuple, who: Who):
+    def _zone_copies(self, zones: tuple, who: Who, scope: CopyScope | None = None, keys: bool = False):
         """[((piece, outline) pairs, height matters)] for each copy of the zones named, or a V saying what is
         missing (the copies seen from each alliance are the Index's, worked out once)."""
         if self.ix.geometry is None:
             return unknown("the season's field geometry (it has none yet)")
         out = []
         for z in zones:
+            if scope is not None and not self._binds(z, scope.target):
+                continue
             if type(z) is Copy:
                 zone, side = z.of, z.side
             else:
@@ -115,6 +128,11 @@ class Facts(CopyCounts, RunningCounts):
             if type(items) is str:
                 return unknown(items)
             for item, pieces, tall in items:
+                if scope is not None or keys:
+                    side = item.alliance.name.lower() if item.alliance is not NA else "none"
+                    key = (item.of, side, item.copy)
+                    if scope is not None and not self._scoped_key(key, scope):
+                        continue
                 if pieces is None:
                     self.read(SETTINGS)
                     name = self.world.settings.get(key_text(item.of, item.alliance, item.copy))
@@ -122,13 +140,14 @@ class Facts(CopyCounts, RunningCounts):
                     if not found:
                         return unknown(f"the setting of {key_text(item.of, item.alliance, item.copy)}")
                     pieces, tall = self.ix.ready(found[0].pieces), self.ix.tall(zone, found[0].pieces)
-                out.append((pieces, tall))
+                out.append((key, pieces, tall) if keys else (pieces, tall))
         return out
 
     def in_zone(self, c: InZone, who: Who) -> V:
         if c.robot is not Tested.ACTOR:
             return unknown(PAIRS)
-        shape, copies = self._footprint(c.part, who), self._zone_copies(c.zones, who)
+        scope = who.copy if who.copy is not None and self.binds(c, who.copy.places) else None
+        shape, copies = self._footprint(c.part, who), self._zone_copies(c.zones, who, scope)
         for found in (shape, copies):
             if isinstance(found, V):
                 return found
@@ -202,8 +221,9 @@ class Facts(CopyCounts, RunningCounts):
                 part = self._part_ok(c.part, e, who, first)
                 if part.holds is False:
                     continue
-                where = self._within(c.within, e, who) if c.within else TRUE
-                out.append(all_of([part, where, self._hit(c.things, c.excludes + excludes, e.other, who)]))
+                scope = who.copy if c.touching else None
+                where = self._within(c.within, e, who, scope) if c.within else TRUE
+                out.append(all_of([part, where, self._hit(c.things, c.excludes + excludes, e.other, who, scope)]))
                 if c.via and e.other not in seen and any_of([self.match(x, e.other, who) for x in c.via]).holds:
                     seen.add(e.other)
                     todo.append((e.other, False))
@@ -217,28 +237,29 @@ class Facts(CopyCounts, RunningCounts):
             return FALSE
         answers = []
         for e in held:
-            direct = self._hit(c.things, c.excludes, e.other, who)
+            direct = self._hit(c.things, c.excludes, e.other, who, who.copy if c.touching else None)
             through = FALSE
             if c.via and e.other not in seen and any_of([self.match(x, e.other, who) for x in c.via]).holds:
                 through = self._all_borne(c, who, e.other, seen | {body})
             answers.append(any_of([direct, through]))
         return all_of(answers)
 
-    def _within(self, zones: tuple, edge, who: Who) -> V:
+    def _within(self, zones: tuple, edge, who: Who, scope: CopyScope | None = None) -> V:
         if edge.at is None:
             return unknown(f"where the touch of {who.name} and {edge.other} is made")
-        copies = self._zone_copies(zones, who)
+        bound = scope if scope is not None and any(self._binds(z, scope.places) for z in zones) else None
+        copies = self._zone_copies(zones, who, bound)
         if isinstance(copies, V):
             return copies
         return any_of([self._partly(None, None, edge.at, pieces, tall) for pieces, tall in copies])
 
-    def _hit(self, things: tuple, excludes: tuple, body: str, who: Who) -> V:
+    def _hit(self, things: tuple, excludes: tuple, body: str, who: Who, scope: CopyScope | None = None) -> V:
         out = negate(any_of([self.match(x, body, who) for x in excludes])) if excludes else TRUE
         if out.holds is False or not things:
             return out
-        return all_of([out, any_of([self.match(x, body, who) for x in things])])
+        return all_of([out, any_of([self.match(x, body, who, scope) for x in things])])
 
-    def match(self, item: object, body: str, who: Who) -> V:
+    def match(self, item: object, body: str, who: Who, scope: CopyScope | None = None) -> V:
         """Whether a body (a robot, a piece or a field thing's key) is what a reference names, seen from `who`."""
         if isinstance(item, Tested):
             return unknown(PAIRS)
@@ -260,16 +281,18 @@ class Facts(CopyCounts, RunningCounts):
                 return V(body == who.robot)
             return V(sees(side, who.alliance, 1, robot.alliance))
         if self.ix.is_place(row):
-            return self._place_match(row, side, body, who)
+            return self._place_match(row, side, body, who, scope)
         if isinstance(row, (Piece, Thing)):
             return V(piece is not None and row.id in self.ix.kinds.get(piece.kind, ())
                      and sees(side, who.alliance, row.belongs, piece.alliance))
         if isinstance(row, Achievement):
-            return self._state_match(row, side, body, who)
+            return self._state_match(row, side, body, who, scope)
         return FALSE
 
-    def _place_match(self, row: Thing | Zone, side, body: str, who: Who) -> V:
+    def _place_match(self, row: Thing | Zone, side, body: str, who: Who, scope: CopyScope | None) -> V:
         if " " in body:
+            if scope is not None and self._binds(row, scope.places) and not self._scoped_key(_key(body), scope):
+                return FALSE
             of, alliance, _ = body.split(" ")[0], body.split(" ")[1], 0
             al = {"blue": Alliance.BLUE, "red": Alliance.RED}.get(alliance, NA)
             return V(bool(self.ix.places(row) & self.ix.wholes.get(of, frozenset()))
@@ -280,12 +303,13 @@ class Facts(CopyCounts, RunningCounts):
             point = piece.at if piece else None
             if point is None:
                 return unknown(f"whether robot {body} is inside zone {row.id}")
-            copies = self._zone_copies((row if side is None else Copy(of=row, side=side),), who)
+            bound = scope if scope is not None and self._binds(row, scope.places) else None
+            copies = self._zone_copies((row if side is None else Copy(of=row, side=side),), who, bound)
             return copies if isinstance(copies, V) else any_of(
                 [self._partly(None, None, point, pieces, tall) for pieces, tall in copies])
         return FALSE
 
-    def _state_match(self, row: Achievement, side, body: str, who: Who) -> V:
+    def _state_match(self, row: Achievement, side, body: str, who: Who, scope: CopyScope | None) -> V:
         views = [who.alliance] if side in (None, Side.OWN) else [other(who.alliance)] if side is Side.OPPONENT else [
             Alliance.RED, Alliance.BLUE]
         self.read(body)
@@ -293,7 +317,10 @@ class Facts(CopyCounts, RunningCounts):
             if body not in self.world.pieces:
                 return FALSE
             robot = who.name if who.kind == "robot" else who.robot
-            return any_of([self.piece_state(row, body, v, robot) for v in views])
+            bound = scope if scope is not None and self.binds(row, scope.places) else None
+            if bound is not None and not self.binds(row, bound.target):
+                return FALSE
+            return any_of([self.piece_state(row, body, v, robot, bound) for v in views])
         if row.actor is Actor.ROBOT:
             r = self.world.robots.get(body)
             if r is None or body == who.name or r.alliance not in views:
@@ -323,15 +350,20 @@ class Facts(CopyCounts, RunningCounts):
                     if sees(side, who.alliance, Belonging.SHARED if k[1] is NA else Belonging.EACH_ALLIANCE, k[1])]
             v = any_of([self.held(row, k, grace_at) for k in keys]) if keys else unknown(f"a copy of {row.id}")
         elif row.actor is Actor.PIECE and who.kind == "piece":
-            v = self.piece_state(row, who.name, who.alliance, who.robot)
+            scope = who.copy if c.holds and who.copy is not None and self.binds(row, who.copy.places) else None
+            v = FALSE if scope is not None and not self.binds(row, scope.target) else self.piece_state(
+                row, who.name, who.alliance, who.robot, scope)
         else:
             v = unknown(f"{row.id}: a {row.actor.name.lower()} state (a snapshot holds no such facts)")
         return v if c.holds else negate(v)
 
-    def piece_state(self, state: Achievement, piece: str, view: object, robot: str | None) -> V:
+    def piece_state(self, state: Achievement, piece: str, view: object, robot: str | None,
+                    scope: CopyScope | None = None) -> V:
         """Whether a piece is in a piece state, read from alliance `view`, 'that robot' being `robot`. An answer that
         read neither 'that robot' nor anything volatile is kept for every robot this tick."""
         shared = (state.id, piece, id(view))
+        if scope is not None:
+            shared += (id(scope),)
         found = self.memo.get(shared)
         if found is None:
             found = self.memo.get(shared + (robot,))
@@ -357,8 +389,9 @@ class Facts(CopyCounts, RunningCounts):
         elif history:
             v = unknown(f"{state.id}: a piece state with a history (officials see it)")
         else:
-            who = Who("piece", piece, view if view is not NA else facts.alliance, robot)
-            v = all_of([self.condition(c, who) for c in test.conditions])
+            who = Who("piece", piece, view if view is not NA else facts.alliance, robot, copy=scope)
+            v = all_of([self.condition(c, who) for c in test.conditions]) if scope is None else all_of(
+                [self._copy_condition(c, who, scope) for c in test.conditions])
         entry = (v, frozenset(self.deps), self.volatile)
         self.memo[key] = entry
         if not self.robot_read and not self.volatile:
@@ -369,6 +402,27 @@ class Facts(CopyCounts, RunningCounts):
         self.deps, self.robot_read, self.volatile = deps, robot_read or self.robot_read, volatile or entry[2]
         return v
 
+    def _copy_condition(self, c, who: Who, scope: CopyScope) -> V:
+        """A guard that does not locate the piece reads the same facts for every copy this tick."""
+        if self.binds(c, scope.places):
+            return self.condition(c, who)
+        key = id(c), who.name, id(who.alliance), who.robot
+        found = self.copy_guards.get(key)
+        if found is not None:
+            v, deps, robot_read = found
+            self.deps.update(deps)
+            self.robot_read |= robot_read
+            return v
+        outer = self.deps, self.robot_read, self.volatile
+        self.deps, self.robot_read, self.volatile = set(), False, False
+        v = self.condition(c, Who(who.kind, who.name, who.alliance, who.robot))
+        if not self.volatile:
+            self.copy_guards[key] = v, frozenset(self.deps), self.robot_read
+        deps, robot_read, volatile = outer
+        deps.update(self.deps)
+        self.deps, self.robot_read, self.volatile = deps, robot_read or self.robot_read, volatile or self.volatile
+        return v
+
     def measured(self, c: Measured, who: Who) -> V:
         subject, per = c.subject, tuple(c.per)
         if c.measure is Measure.COUNT and who.kind != "piece":
@@ -377,7 +431,8 @@ class Facts(CopyCounts, RunningCounts):
             return self.per_copy(c, who)
         if c.measure is Measure.COUNT and who.kind == "piece" and per == (Per.EACH_ITEM,) and isinstance(
                 subject, Achievement) and subject.actor is Actor.PIECE:
-            return self.zone_copies_touched(c, who)
+            scope = who.copy if who.copy is not None and self.binds(c, who.copy.places) else None
+            return self.zone_copies_touched(c, who, scope)
         if c.groups is not Groups.WHOLE:
             return unknown(f"a count of {subject.id} in groups ({c.groups.name})")
         if c.measure is Measure.DURATION and isinstance(subject, Achievement):
@@ -388,8 +443,8 @@ class Facts(CopyCounts, RunningCounts):
             return V(c.holds(Duration(exact(run or 0.0))), now.asserted, (), now.call)
         if c.measure is not Measure.COUNT:
             return unknown(f"the {c.measure.name} of {subject.id}")
-        if per == (Per.EACH_ALLIANCE,) and who.kind == "alliance":
-            alliance, robot = Alliance[who.name], None
+        if per == (Per.EACH_ALLIANCE,) and who.kind in ("alliance", "robot"):
+            alliance, robot = who.alliance, None
         elif per in ((Per.EACH_ROBOT,), (Per.EACH_ITEM,)) and who.kind == "robot":
             alliance, robot = who.alliance, who.name
         else:
