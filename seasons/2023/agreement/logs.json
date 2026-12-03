@@ -1,0 +1,1203 @@
+{
+ "about": "Match logs keyed by the manual's terms, with the totals Table 6-2 and Table 6-3 give, worked by hand. A period is named by its start and end on the match clock: AUTO 0-15 s, TELEOP 18-153 s (6.2: a 3 s delay after the 15 s AUTO; 6.3: the remaining 2:15). Each GAME PIECE line names its NODE (`copy`, 1-9 along the ROW): one GAME PIECE counts per NODE (6.4.1). A LINK line lists the NODES of one ROW that hold a scored GAME PIECE (`copies`) and the LINKS they make. The states a score needs (DOCKED, ENGAGED, LEVEL) are listed by their glossary terms. COOPERTITION BONUS is listed as reached (a threshold named in a log is reached).",
+ "logs": [
+  {
+   "case": "AUTO and TELEOP GAME PIECES, MOBILITY, ENGAGED in AUTO, DOCKED and PARK in TELEOP, a FOUL",
+   "manual": [
+    {
+     "page": 44,
+     "lines": "1203"
+    },
+    {
+     "page": 44,
+     "lines": "1207"
+    },
+    {
+     "page": 47,
+     "lines": "1292-1301"
+    },
+    {
+     "page": 48,
+     "lines": "1303-1306"
+    },
+    {
+     "page": 48,
+     "lines": "1309"
+    },
+    {
+     "page": 48,
+     "lines": "1319-1320"
+    },
+    {
+     "page": 45,
+     "lines": "1239-1248"
+    },
+    {
+     "page": 46,
+     "lines": "1260-1262"
+    },
+    {
+     "page": 47,
+     "lines": "1276-1282"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "MOBILITY",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "MOBILITY",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "DOCKED and ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 3
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 3
+       },
+       {
+        "achievement": "ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 3
+       },
+       {
+        "achievement": "LEVEL",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 3
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "DOCKED and not ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "DOCKED and not ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "PARK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 3
+       }
+      ],
+      "penalties": [
+       {
+        "penalty": "FOUL",
+        "robot": 1
+       }
+      ]
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {
+        "achievement": "MOBILITY",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 1
+       }
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "expected": {
+    "RED": {
+     "match_points": 60,
+     "ranking_points": 2,
+     "result": "WIN"
+    },
+    "BLUE": {
+     "match_points": 10,
+     "ranking_points": 0,
+     "result": "LOSS"
+    }
+   }
+  },
+  {
+   "case": "complete GRIDS with LINKS and SUPERCHARGED NODES, three ENGAGED ROBOTS; 5 LINKS with the COOPERTITION BONUS",
+   "manual": [
+    {
+     "page": 44,
+     "lines": "1203"
+    },
+    {
+     "page": 44,
+     "lines": "1207"
+    },
+    {
+     "page": 47,
+     "lines": "1292-1301"
+    },
+    {
+     "page": 48,
+     "lines": "1303-1306"
+    },
+    {
+     "page": 48,
+     "lines": "1309"
+    },
+    {
+     "page": 45,
+     "lines": "1239-1248"
+    },
+    {
+     "page": 46,
+     "lines": "1260-1262"
+    },
+    {
+     "page": 47,
+     "lines": "1276-1282"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 3
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 4
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 5
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 6
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 7
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 8
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 9
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 3
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 4
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 5
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 6
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 7
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 8
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 9
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 3
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 4
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 5
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 6
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 7
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 8
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 9
+       },
+       {
+        "achievement": "LINK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 3,
+        "copies": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ]
+       },
+       {
+        "achievement": "LINK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 3,
+        "copies": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ]
+       },
+       {
+        "achievement": "LINK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 3,
+        "copies": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ]
+       },
+       {
+        "achievement": "SUPERCHARGED NODE",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 2
+       },
+       {
+        "achievement": "DOCKED and ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "LEVEL",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1
+       },
+       {
+        "achievement": "DOCKED and ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "DOCKED and ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 3
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 3
+       },
+       {
+        "achievement": "ENGAGED",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 3
+       },
+       {
+        "achievement": "COOPERTITION BONUS",
+        "period": null,
+        "count": 1
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 3
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 4
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 5
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 6
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 7
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 8
+       },
+       {
+        "achievement": "scored on a bottom ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 9
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 3
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 4
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 5
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 6
+       },
+       {
+        "achievement": "LINK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 3,
+        "copies": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ]
+       },
+       {
+        "achievement": "LINK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 2,
+        "copies": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       },
+       {
+        "achievement": "COOPERTITION BONUS",
+        "period": null,
+        "count": 1
+       }
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "expected": {
+    "RED": {
+     "match_points": 171,
+     "ranking_points": 4,
+     "result": "WIN"
+    },
+    "BLUE": {
+     "match_points": 61,
+     "ranking_points": 1,
+     "result": "LOSS"
+    }
+   }
+  },
+  {
+   "case": "a tie: MOBILITY, ENGAGED and DOCKED in AUTO, PARK, a FOUL and a TECH FOUL",
+   "manual": [
+    {
+     "page": 44,
+     "lines": "1203"
+    },
+    {
+     "page": 44,
+     "lines": "1207"
+    },
+    {
+     "page": 47,
+     "lines": "1292-1301"
+    },
+    {
+     "page": 48,
+     "lines": "1303-1306"
+    },
+    {
+     "page": 48,
+     "lines": "1309"
+    },
+    {
+     "page": 48,
+     "lines": "1319-1320"
+    },
+    {
+     "page": 47,
+     "lines": "1276-1282"
+    }
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "MOBILITY",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "MOBILITY",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "DOCKED and ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "LEVEL",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1
+       }
+      ],
+      "penalties": [
+       {
+        "penalty": "FOUL",
+        "robot": 3
+       }
+      ]
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "scored on a middle ROW",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "copy": 1
+       },
+       {
+        "achievement": "DOCKED and not ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "PARK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 1
+       },
+       {
+        "achievement": "scored on a top ROW",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "copy": 2
+       }
+      ],
+      "penalties": [
+       {
+        "penalty": "TECH FOUL",
+        "robot": 3
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "RED": {
+     "match_points": 30,
+     "ranking_points": 1,
+     "result": "TIE"
+    },
+    "BLUE": {
+     "match_points": 30,
+     "ranking_points": 1,
+     "result": "TIE"
+    }
+   }
+  },
+  {
+   "case": "playoff: a DOCKED and ENGAGED ROBOT given by G302, beside a real one in AUTO (1 ROBOT max), a PARK",
+   "manual": [
+    {
+     "page": 44,
+     "lines": "1203"
+    },
+    {
+     "page": 44,
+     "lines": "1207"
+    },
+    {
+     "page": 47,
+     "lines": "1292-1301"
+    },
+    {
+     "page": 48,
+     "lines": "1303-1306"
+    },
+    {
+     "page": 48,
+     "lines": "1319-1320"
+    },
+    {
+     "page": 47,
+     "lines": "1276-1282"
+    },
+    {
+     "page": 60,
+     "lines": "1734-1738"
+    }
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {
+        "achievement": "DOCKED and ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 1,
+        "deemed_by": "G302"
+       },
+       {
+        "achievement": "DOCKED and ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "DOCKED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "ENGAGED",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1,
+        "robot": 2
+       },
+       {
+        "achievement": "LEVEL",
+        "period": {
+         "start": 0,
+         "end": 15
+        },
+        "count": 1
+       },
+       {
+        "achievement": "PARK",
+        "period": {
+         "start": 18,
+         "end": 153
+        },
+        "count": 1,
+        "robot": 3
+       }
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": [
+       {
+        "penalty": "FOUL",
+        "robot": 2
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "RED": {
+     "match_points": 19,
+     "result": "WIN"
+    },
+    "BLUE": {
+     "match_points": 0,
+     "result": "LOSS"
+    }
+   }
+  }
+ ]
+}

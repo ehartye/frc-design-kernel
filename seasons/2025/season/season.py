@@ -2437,7 +2437,7 @@ S("st.r618-holders", "R618", "Only 1 wire shall be connected to each terminal on
 # ---------------------------------------------------------------- 8.1 General ROBOT Design (R101-R105)
 INSP = (Stage.INSPECTION,)
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets ...)",
-                        (R("R101"), R("R102")), (ROBOT,), term=Blank.NOT_STATED)
+                        (R("R101"),), (ROBOT,), term=Blank.NOT_STATED)
 PROTRUSION_DIM = dim("dim.minor-protrusion", "minor protrusions no greater than 1/4 in.", (R("R101"),), MINOR_PROTRUSION,
                      Measure.EXTENSION, most=inch(Fraction(1, 4)), exact=EXACT, reference=own(PERIMETER))
 PERIM_ARTICULATED = state("ach.perimeter-element-articulated", "ROBOT PERIMETER element that is articulated or not fixed",
@@ -2448,8 +2448,6 @@ R101 = (limit("limit.r101-perimeter", "the ROBOT (excluding BUMPERS) has a ROBOT
               PERIM_ARTICULATED, Measure.COUNT, most=Count(0), per=(Per.EACH_ROBOT,)))
 # READING: R101 "contained within the BUMPER ZONE": where the PERIMETER is taken (the glossary: "the part of a ROBOT
 # contained within the BUMPER ZONE"; the box: a string wrapped at the BUMPER ZONE), not a further bound.
-# READING: R101 and R102 both speak of "minor protrusions"; R101 bounds them at 1/4 in. (a Dimension of the Thing);
-# R102's box adds "minor in extension and cross-sectional area", judged; one Thing cites both.
 S("st.r101-1", "R101", "The ROBOT (excluding BUMPERS) must have a ROBOT PERIMETER, contained within the BUMPER ZONE and established while in the ROBOT’S STARTING CONFIGURATION",
   "MUST", "thing.robot-perimeter", "have", measure="COUNT", number=num("1", "1", "items"), conditions=[("STATE", "in the ROBOT’S STARTING CONFIGURATION")],
   when=["INSPECTION"], rows=ids(R101[0], ROBOT_LESS_BUMPERS))
@@ -2462,8 +2460,11 @@ S("st.r101-3", "R101", "Minor protrusions no greater than ¼ in. (~6 mm) such as
 S("st.r101-4", "R101", "To determine the ROBOT PERIMETER, wrap a piece of string around the outer most parts of the ROBOT (excluding BUMPERS) at the BUMPER ZONE described in R405 and pull it taut. The string outlines the ROBOT PERIMETER.",
   "IS", "thing.robot-perimeter", "how it is found", object=["thing.robot-perimeter"], rows=ids(R101[0]))
 
+START_MINOR_PROTRUSION = part("thing.start-minor-protrusion",
+                              "starting protrusion minor in extension and cross-sectional area",
+                              (R("R102"),), (ROBOT,), term=Blank.NOT_STATED)
 ROBOT_CORE = part("thing.robot-less-bumpers-and-protrusions", "ROBOT, BUMPERS and minor protrusions excluded", (R("R102"),),
-                  (ROBOT,), Count(1), leaves_out=(BUMPERS, MINOR_PROTRUSION), term=Blank.NOT_STATED)
+                  (ROBOT,), Count(1), leaves_out=(BUMPERS, START_MINOR_PROTRUSION), term=Blank.NOT_STATED)
 R102 = limit("limit.r102", "STARTING CONFIGURATION: no overhang beyond the ROBOT PERIMETER", (R("R102"), R("G303")),
              ROBOT_CORE, Measure.EXTENSION, most=Length(0), reference=own(PERIMETER), conditions=(ins(STARTING_CONFIG),),
              when=(Stage.MATCH_START,))
@@ -2476,6 +2477,8 @@ S("st.g303-g-3", "G303", "G. it’s confined to its STARTING CONFIGURATION (refe
   conditions=[("STATE", "its STARTING CONFIGURATION")], consequence=_g303c, when=["MATCH_START"], rows=ids(R102))
 S("st.r102-2", "R102", "If a ROBOT is designed as intended and each side is pushed up against a vertical wall (in STARTING CONFIGURATION and with BUMPERS removed), only the ROBOT PERIMETER (or minor protrusions) will be in contact with the wall. ... If a ROBOT uses interchangeable MECHANISMS per I103, Teams should be prepared to show compliance with this rule and R105 in all configurations.",
   "IS", "limit.r102", "how it is checked (Pass 9 scenario)", rows=ids(R102))
+S("st.r102-3", "R102", "The allowance for minor protrusions in this rule is intended to allow protrusions that are both minor in extension from the ROBOT PERIMETER and cross-sectional area.",
+  "IS", START_MINOR_PROTRUSION.id, "minor in extension and cross-sectional area", rows=ids(START_MINOR_PROTRUSION))
 
 # READING (amended): roles: BATTERY (R103 B names the battery's half of the Anderson pair with it: "ROBOT battery and
 # its associated half of the Anderson cable quick connect/disconnect pair"; here a part of the battery, so it plays no

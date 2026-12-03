@@ -7,7 +7,7 @@ from .field import Thing, Zone
 from .quantities import Count, OtherCredit, Points, RankingPoints
 from .scoring import Award
 from .typecheck import FieldError
-from .vocab import Blank, CapScope, PenaltyEffect
+from .vocab import Blank, CapScope, PenaltyEffect, ThingKind
 
 
 @record
@@ -31,6 +31,10 @@ class Cap(Fact):
         Fact.__post_init__(self)
         if not self.over:
             raise FieldError(f"Cap {self.id!r}: name at least one award")
+        target = self.each_copy_of
+        if isinstance(target, Thing) and target.kind is ThingKind.GROUPING and not isinstance(target.copies, Count):
+            raise FieldError(f"Cap {self.id!r}: {target.id} is a grouping without its own numbered copies. "
+                             "Use a target with a single set of numbered copies in each_copy_of")
         if not isinstance(self.each_copy_of, Blank) and (not isinstance(self.most, Count) or any(
                 not isinstance(a.each_beyond, Blank) for a in self.over)):
             raise FieldError(f"Cap {self.id!r}: a ceiling in each copy is a Count of occurrences, over awards paid once "

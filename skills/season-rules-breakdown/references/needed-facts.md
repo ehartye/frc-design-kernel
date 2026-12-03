@@ -6,6 +6,10 @@ points here from Passes 3 to 6.
 
 ## The document and the cutoff (Passes 3 and 4)
 
+When handoff includes a converted manual alone, put the publisher's URL, the input PDF's SHA-256 and its printed
+edition marks in the brief. Verify these against the exact conversion input. They let another author identify
+the edition after conversion strips the running headers.
+
 - **`Document.location`**: the address its publisher gives for the manual, as the brief records it. The publisher
   may replace the file there with later editions: a reading line says the address may now serve a later edition
   than the copy you read. When no address is recorded anywhere you may read, Blank.NOT_STATED and a reading line;
@@ -74,12 +78,22 @@ a rule number cannot tell them apart.
   footnote mark is dropped. Awards split from one row by period or by case share the term: their credit periods
   tell them apart.
 - An Achievement an award pays takes the capitalised term the manual defines for that state or act, as printed
-  (a glossary term; a level name a section prints). Failing that, when it is the only Achievement its scoring
-  row's awards pay, it takes that row's own cell, as its Awards do. Cases of one state that share a row (the
+  (a glossary term; a level name a section prints). When the table names the occurrence it counts and the prose
+  defines a qualifier for that occurrence, the paid Achievement takes the table's occurrence name.
+  If the prose supplies no defined name and it is the only Achievement the scoring row's awards pay, it takes
+  that row's own cell, as its Awards do. Cases of one state that share a row (the
   same act for the alliance that led and for the other) are Blank.NOT_STATED: the row's name belongs to the
   Awards.
 - Write the rule you used in one reading line near the Document row, and a reading line at each row where you
   chose (a Zone sharing a Thing's term, a level name printed only in a table).
+
+## Per-copy scoring ceilings (Pass 6)
+
+Name the Thing or Zone with numbered copies in `Cap.each_copy_of`. A counted group can supply the numbers when
+the manual identifies its targets in one shared sequence. Write one ceiling per target whose numbering starts
+separately, with all credit periods that share that ceiling. In the hand-worked log, give two separately numbered
+targets the same local copy number and check that both pay. Add a second occurrence on one copy and check that
+its cap applies.
 
 ## Kinds of event (Pass 5)
 
@@ -103,6 +117,8 @@ name it, so `check` reports one they do name. Two kinds never share a level.
 - the robot itself plays ROBOT by its kind; never list it.
 
 A row with a role needs a term too (Blank.NOT_STATED when the manual prints none for it).
+For a weight limit that lists items to leave off the scale, use the robot as the subject and list those parts in
+the Limit's `excludes`. A claim on that weight supplies the same exclusions.
 
 ## Sizes of a role (Passes 5 and 7)
 

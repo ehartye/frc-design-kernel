@@ -1112,8 +1112,11 @@ PORTAL_SINGLE = zone("zone.portal-single", "SINGLE SUBSTATION PORTAL", (S5_6, S5
 PORTAL_DOUBLE = zone("zone.portal-double", "DOUBLE SUBSTATION PORTAL", (S5_6, S5_6_2, gloss("PORTAL")),
                      Belonging.EACH_ALLIANCE, 1, Blank.NOT_STATED, Blank.NOT_APPLICABLE, (DOUBLE_SUB,),
                      term="DOUBLE SUBSTATION PORTAL")
+# Section 5.6 defines PORTAL for both substations. Its two members have no stated order.
+PORTAL = thing("thing.portal", "PORTAL", (S5_6, gloss("PORTAL")), ThingKind.GROUPING, Belonging.EACH_ALLIANCE,
+               Blank.NOT_APPLICABLE, members=(PORTAL_SINGLE, PORTAL_DOUBLE), term="PORTAL")
 fact("st.5.6-1", "5.6", _su1, "thing.substation", ["thing.substation"], object=["zone.substation-area"])
-fact("st.5.6-2", "5.6", _su2, "thing.substation", ["zone.portal-single", "zone.portal-double"])
+fact("st.5.6-2", "5.6", _su2, "thing.substation", ["thing.portal", "zone.portal-single", "zone.portal-double"])
 fact("st.5.6-3", "5.6", words(_su3, "Each ALLIANCE’S DOUBLE SUBSTATION is attached", "ALLIANCE WALL."),
      "thing.double-substation", ["dim.double-substation-to-opponent-wall"])
 fact("st.5.6-4", "5.6", words(_su3, "Each SINGLE SUBSTATION is in-line with the guardrail."), "thing.single-substation",
@@ -2094,15 +2097,15 @@ S("st.g106-2", "G106", rq("G106", "This measurement is intended to be made as if
                            "compared to the carpet of the FIELD."), "IS", "limit.g106", "measured as if on a flat floor",
   rows=["Measure.HEIGHT"])
 
-# G107, G108, G109: reach beyond the FRAME PERIMETER (the ROBOT less its BUMPERS)
+# G107 applies to the ROBOT, which includes BUMPERS (section 9 and the glossary).
 BLOCKING = state("ach.blocking-all-access-to-field-element", "ROBOT blocking all access to a FIELD ELEMENT",
                  (G["G107"], G["G109"]), Actor.ROBOT, involves=(ARENA,))
-G107 = lim("limit.g107", "Don't overextend yourself", (G["G107"],), ROBOT_LESS_BUMPERS, Measure.EXTENSION,
+G107 = lim("limit.g107", "Don't overextend yourself", (G["G107"],), ROBOT, Measure.EXTENSION,
            most=inch(48), reference=own(FRAME_PERIMETER), allowance=(MOM_INCONSEQ,),
            tiers=(tier(give(FOUL)), tier(give(TECH_FOUL), if_any=(Trigger.IT_SCORES,)),
                   tier(give(RED_CARD), if_any=(instate(BLOCKING),), combine=Combine.ADD)))
 S("st.g107-1", "G107", rq("G107", "ROBOTS may not extend beyond their FRAME PERIMETER in more than 48 in.", "(~122 cm)."),
-  "MUST", "thing.robot-less-bumpers", "extend beyond", measure="EXTENSION", number=num(None, "48", "in"),
+  "MUST", "thing.robot", "extend beyond", measure="EXTENSION", number=num(None, "48", "in"),
   when=["period.auto", "period.auto-teleop-delay", "period.teleop"], object=["thing.frame-perimeter"],
   exceptions=[("EXCUSED", "MOMENTARY and inconsequential extensions")],
   consequence=("STATED", rq("G107", "Violation: FOUL.", "RED CARD")),
@@ -3178,7 +3181,7 @@ def rreq(*a, when=INSP, judge=INS, **k) -> Requirement:
 
 
 MINOR_PROTRUSION = thing("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets)",
-                         (R["R101"], R["R102"]), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_APPLICABLE,
+                         (R["R101"],), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_APPLICABLE,
                          (ROBOT,), term=Blank.NOT_STATED)
 KEPT.append(dim("dim.minor-protrusion", "minor protrusions no greater than 1/4 in.", (R["R101"],), MINOR_PROTRUSION,
                 Measure.EXTENSION, band(most=inch(Fraction(1, 4))), own(FRAME_PERIMETER)))
@@ -3205,15 +3208,20 @@ S("st.r101-5", "R101", rq("R101", "To determine the FRAME PERIMETER, wrap a piec
   "thing.frame-perimeter", "taut string", rows=["thing.frame-perimeter"])
 # READING (amended): R102's extension "outside the vertical projection of the FRAME PERIMETER" is measured from the
 # FRAME PERIMETER itself (one form: an extension beyond the perimeter names the perimeter, as R105 does).
+START_MINOR_PROTRUSION = thing("thing.start-minor-protrusion",
+                               "starting protrusion minor in extension and cross-sectional area",
+                               (R["R102"],), ThingKind.ROBOT_PART, Belonging.EACH_ROBOT, Blank.NOT_APPLICABLE,
+                               (ROBOT_LESS_BUMPERS,), term=Blank.NOT_STATED)
 R102 = rlim("limit.r102", "STARTING CONFIGURATION: no overhang", (R["R102"],), ROBOT_LESS_BUMPERS, Measure.EXTENSION,
-            most=Length(0), reference=own(FRAME_PERIMETER), excludes=(MINOR_PROTRUSION,), when=START)
+            most=Length(0), reference=own(FRAME_PERIMETER), excludes=(START_MINOR_PROTRUSION,), when=START)
 S("st.r102-1", "R102", rq("R102", "In the STARTING CONFIGURATION", "rivets, cable ties, etc."), "MUST",
   "thing.robot-less-bumpers", "extend outside", measure="EXTENSION", number=num(None, "0", "in"), when=["MATCH_START"],
-  object=["thing.frame-perimeter"],
+  object=["thing.frame-perimeter", "thing.start-minor-protrusion"],
   exceptions=[("LEFT_OUT", "its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties")],
   rows=["limit.r102"])
 S("st.r102-2", "R102", rq("R102", "If a ROBOT is designed as intended", "minor in extension from the FRAME PERIMETER and cross-sectional area."),
-  "IS", "thing.minor-protrusion", "minor", rows=["thing.minor-protrusion"])
+  "IS", "thing.start-minor-protrusion", "minor in extension and cross-sectional area",
+  rows=["thing.start-minor-protrusion"])
 S("st.r102-3", "R102", rq("R102", "If a ROBOT uses interchangeable MECHANISMS per I103"), "IS", "limit.r102",
   "show compliance at inspection", scope="OUT_EVENT")
 # READING (amended): roles: LOCATION_TAG on the tag R103 C leaves out of the ROBOT weight; no defined term for it.
@@ -3254,10 +3262,10 @@ S("st.r104-2", "R104", rq("R104", "and may not be more than 4 ft. 6 in.", "tall.
   measure="HEIGHT", number=num(None, "54", "in"), when=["MATCH_START"], rows=["limit.r104-height"])
 S("st.r104-3", "R104", rq("R104", "Be sure to consider the size of the ROBOT on its cart"), "IS", "", "advice",
   scope="OUT_NOT_A_RULE")
-R105 = rlim("limit.r105", "ROBOT extension limit", (R["R105"],), ROBOT_LESS_BUMPERS, Measure.EXTENSION, most=inch(48),
+R105 = rlim("limit.r105", "ROBOT extension limit", (R["R105"],), ROBOT, Measure.EXTENSION, most=inch(48),
             reference=own(FRAME_PERIMETER))
 S("st.r105-1", "R105", rq("R105", "ROBOTS may not extend more than 48 in.", "beyond their FRAME PERIMETER."), "MUST",
-  "thing.robot-less-bumpers", "extend", measure="EXTENSION", number=num(None, "48", "in"), when=["INSPECTION"],
+  "thing.robot", "extend", measure="EXTENSION", number=num(None, "48", "in"), when=["INSPECTION"],
   object=["thing.frame-perimeter"], rows=["limit.r105"])
 S("st.r105-2", "R105", rq("R105", "Teams should expect to have to demonstrate"), "IS", "limit.r105", "demonstrate",
   scope="OUT_EVENT")

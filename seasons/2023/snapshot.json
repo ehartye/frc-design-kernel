@@ -9471,9 +9471,6 @@
    "sources": [
     {
      "ref": "src.r101"
-    },
-    {
-     "ref": "src.r102"
     }
    ],
    "term": {
@@ -10357,6 +10354,44 @@
     }
    ],
    "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.portal",
+   "label": "PORTAL",
+   "sources": [
+    {
+     "ref": "src.5.6"
+    },
+    {
+     "ref": "src.glossary-portal"
+    }
+   ],
+   "term": "PORTAL",
+   "kind": {
+    "word": "ThingKind",
+    "name": "GROUPING"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [],
+   "members": [
+    {
+     "ref": "zone.portal-single"
+    },
+    {
+     "ref": "zone.portal-double"
+    }
+   ],
    "leaves_out": [],
    "roles": [],
    "ordered_by": []
@@ -11948,6 +11983,41 @@
      "ref": "thing.human-player-feet"
     }
    ],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.start-minor-protrusion",
+   "label": "starting protrusion minor in extension and cross-sectional area",
+   "sources": [
+    {
+     "ref": "src.r102"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "ROBOT_PART"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ROBOT"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [
+    {
+     "ref": "thing.robot-less-bumpers"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
    "roles": [],
    "ordered_by": []
   },
@@ -43928,7 +43998,7 @@
     }
    ],
    "subject": {
-    "ref": "thing.robot-less-bumpers"
+    "ref": "thing.robot"
    },
    "measure": {
     "word": "Measure",
@@ -46184,7 +46254,7 @@
    "events": [],
    "excludes": [
     {
-     "ref": "thing.minor-protrusion"
+     "ref": "thing.start-minor-protrusion"
     }
    ],
    "when": [
@@ -46425,7 +46495,7 @@
     }
    ],
    "subject": {
-    "ref": "thing.robot-less-bumpers"
+    "ref": "thing.robot"
    },
    "measure": {
     "word": "Measure",

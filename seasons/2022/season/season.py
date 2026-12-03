@@ -3595,7 +3595,7 @@ ST += [
 
 # ---- 9.1 General ROBOT design
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets ...)",
-                        (R101, R102), term=Blank.NOT_STATED)
+                        (R101,), term=Blank.NOT_STATED)
 MINOR_PROTRUSION_SIZE = dim("dim.minor-protrusion", "no greater than ¼ in.", (R101,), MINOR_PROTRUSION,
                             Measure.EXTENSION, Band(nominal=NS, least=NS, most=Length(Fraction(1, 4), "in"),
                                                     exactness=Exactness.EXACT), own(FRAME_PERIMETER))
@@ -3639,24 +3639,27 @@ ST += [
 ]
 GLOSSARY_SC = glossary("STARTING CONFIGURATION")
 
+START_MINOR_PROTRUSION = part("thing.start-minor-protrusion",
+                              "starting protrusion minor in extension and cross-sectional area",
+                              (R102,), term=Blank.NOT_STATED)
 LIMIT_R102 = limit("limit.r102", "STARTING CONFIGURATION – no overhang", (R102, GLOSSARY_SC), ROBOT, Measure.EXTENSION,
                    most=Length(0),
-                   reference=own(FRAME_PERIMETER), excludes=(BUMPERS, MINOR_PROTRUSION), when=(Stage.MATCH_START,),
+                   reference=own(FRAME_PERIMETER), excludes=(BUMPERS, START_MINOR_PROTRUSION), when=(Stage.MATCH_START,),
                    judged=IJ)
 # READING: R102 "no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER, with the
 # exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties": EXTENSION most 0
-# leaving out the BUMPERS and the minor protrusions (R101's part; the box adds they must be minor in extension and
-# cross-sectional area: the inspectors').
+# leaving out the BUMPERS and the protrusions inspectors judge minor in extension and cross-sectional area.
 ST += [
     st("st.r102-1", "R102", "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no "
        "part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER, with the exception of its "
        "BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc.", "MUST", "thing.robot",
        "extend", measure="EXTENSION", number=num(None, "0", "in"),
        object=["thing.frame-perimeter:OWN", "thing.outside-frame-perimeter", "dim.outside-frame-perimeter",
-               "thing.minor-protrusion"],
+               "thing.start-minor-protrusion"],
        exceptions=[("LEFT_OUT", "its BUMPERS and minor protrusions")], when=["MATCH_START"], rows=["limit.r102"]),
     st("st.r102-2", "R102", rule_text("R102", "If a ROBOT is designed as intended", "in all configurations."), "IS",
-       "limit.r102", "box", rows=["limit.r102"]),
+       "thing.start-minor-protrusion", "minor in extension and cross-sectional area",
+       rows=["limit.r102", "thing.start-minor-protrusion"]),
 ]
 
 BATTERY = part("thing.robot-battery", "ROBOT battery", (R103, R601), copies=Count(1), term=NS,
