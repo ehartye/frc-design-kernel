@@ -212,13 +212,35 @@ def piece_geometry(args):
     return 1 if failed else 0
 
 
+def list_parts(args, fields):
+    """Every part of the CAD file, tab-separated, with a rough box in the file's own frame: what a map is written from."""
+    if args.map or args.out:
+        raise DesignError("--list-parts", "reads only the CAD file, so a map or an out file is not used", "Leave out --map and --out")
+    print(f"Reading {Path(args.cad).name}; a whole field takes about a quarter of a minute.", file=sys.stderr)
+    try:
+        sha, rows = fields.part_list(args.cad)
+    except (OSError, ValueError) as problem:
+        raise DesignError(str(args.cad), f"cannot be read as a STEP file ({problem})", "Give the path of the STEP file") from None
+    print(f"# {Path(args.cad).name}: {count(len(rows), 'part')}, {sum(1 for _, box, _ in rows if box is None)} empty; "
+          f"SHA-256 {sha}; read with {fields.kernel_version()}")
+    print("# Rough boxes in the file's own frame, in millimetres; a box may stand a little outside a curved face.")
+    print("\t".join(["part", "xmin", "ymin", "zmin", "xmax", "ymax", "zmax", "empty"]))
+    for name, box, why in rows:
+        cells = [f"{round(v, 1) + 0.0:.1f}" for v in box] if box else [""] * 6
+        print("\t".join([name.translate({9: " ", 10: " ", 13: " "}), *cells, why]))
+
+
 def field_geometry(args):
     from .measure import field_geometry as fields    # the CAD kernel is needed only from here on
+    if args.list_parts:
+        return list_parts(args, fields)
+    if not (args.map and args.out):
+        raise DesignError("field-geometry", "needs --map and --out to extract", "Give both, or give --list-parts to list the CAD file's parts")
     out = Path(args.out)
     for given, what in ((args.map, "map"), (args.cad, "CAD file")):
         if out.resolve() == Path(given).resolve():
             raise DesignError(str(out), f"is the {what} itself, so the record would be written over it", "Give --out another file")
-    print(f"Checking and reading {Path(args.cad).name}; a whole field can take a minute.")
+    print(f"Checking and reading {Path(args.cad).name} with {fields.kernel_version()} (note it in the map); a whole field can take a minute.")
     record = fields.extract(args.cad, args.map, lambda done, of: print(f"{done} of {count(of, 'item')} extracted."))
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -310,8 +332,9 @@ def main(argv=None):
     fields = commands.add_parser("field-geometry", help="turn a field's CAD file into field items through its map: convex pieces with "
                                  "height bands, points and poses")
     fields.add_argument("--cad", required=True, help="the field's STEP file, as it comes out of its zip")
-    fields.add_argument("--map", required=True, help="the map from CAD parts to field items (cad.json)")
-    fields.add_argument("--out", required=True, help="the JSON file to write the record to")
+    fields.add_argument("--map", help="the map from CAD parts to field items (cad.json)")
+    fields.add_argument("--out", help="the JSON file to write the record to")
+    fields.add_argument("--list-parts", action="store_true", help="list every part of the CAD file with a rough box, to write a map from")
     fields.set_defaults(run=field_geometry)
     args = parser.parse_args(argv)
     if args.command == "try" and not (args.out or args.estimate):
