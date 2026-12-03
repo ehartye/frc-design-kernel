@@ -14,10 +14,11 @@ import json
 import math
 from dataclasses import replace
 
-from .geometry_types import (Configuration, FieldGeometry, GeometryItem, GeometryKind, ItemSource, Landmark,
-                             NoItem, NominalDifference, NumberedCopy, PlanPiece, SizeComparison, SkippedItem)
+from .field import FIELD_SIDE, ROBOT_SIDE, Thing, Zone
+from .geometry_types import (CadFile, Configuration, FieldGeometry, GeometryItem, GeometryKind, ItemKey, ItemSource,
+                             Landmark, NoItem, NominalDifference, NumberedCopy, PlanPiece, SizeComparison, SkippedItem)
 from .typecheck import FieldError
-from .vocab import Alliance, Blank
+from .vocab import Alliance, Blank, ThingKind
 
 EXTRACTED, AUTHORED = "extracted.json", "authored.json"
 EXTRACTED_SCHEMA = "frc-design-kernel/field-geometry@1"
@@ -123,18 +124,53 @@ def _turn(a: tuple, b: tuple, c: tuple) -> float:
     return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
 
 
-def convex(plan: tuple) -> bool:
-    """Whether an outline (corners in turning order) is convex: no corner bends the other way by more than BEND_M."""
+def _area(plan: tuple) -> float:
     n = len(plan)
-    area = sum(plan[i][0] * plan[(i + 1) % n][1] - plan[(i + 1) % n][0] * plan[i][1] for i in range(n))
+    return sum(plan[i][0] * plan[(i + 1) % n][1] - plan[(i + 1) % n][0] * plan[i][1] for i in range(n)) / 2
+
+
+def convex(plan: tuple) -> bool:
+    """Whether an outline (corners in turning order) is convex: no corner bends the other way by more than BEND_M,
+    and it turns once round, not twice (a star's corners all bend one way too)."""
+    n, area = len(plan), _area(plan)
     if abs(area) < 1e-12:
         return False
+    turning = 0.0
     for i in range(n):
         a, b, c = plan[i - 1], plan[i], plan[(i + 1) % n]
         span = math.dist(a, c)
         if _turn(a, b, c) * math.copysign(1, area) < 0 and span and abs(_turn(a, b, c)) / span > BEND_M:
             return False
+        if b != a and c != b:
+            turning += math.remainder(math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]),
+                                      math.tau)
+    return abs(abs(turning) - math.tau) < 1e-6
+
+
+def simple(plan: tuple) -> bool:
+    """Whether an outline encloses an area and no two of its sides cross (it may be concave)."""
+    n = len(plan)
+    if abs(_area(plan)) < 1e-12:
+        return False
+
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    for i in range(n):
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            p, q, r, t = plan[i], plan[(i + 1) % n], plan[j], plan[(j + 1) % n]
+            if side(p, q, r) * side(p, q, t) < 0 and side(r, t, p) * side(r, t, q) < 0:
+                return False
     return True
+
+
+def _heading(value: object, where: str) -> float:
+    """A heading an author writes: degrees in (-180, 180], so one direction has one number."""
+    heading = _number(value, where)
+    if not -180 < heading <= 180:
+        raise GeometryError(f"{where}: is {heading:g}; write headings in (-180, 180] degrees (270 is -90, -180 is 180)")
+    return heading
 
 
 def _plan(value: object, where: str) -> tuple:
@@ -151,11 +187,15 @@ def _pieces(value: object, where: str) -> tuple[PlanPiece, ...]:
     for i, p in enumerate(value):
         at = f"{where}[{i}]"
         _keys(p, at, ("plan", "band"), ("rough",))
-        plan, band = _plan(p["plan"], f"{at}.plan"), _numbers(p["band"], f"{at}.band", (2,))
+        plan = _plan(p["plan"], f"{at}.plan")
+        top = p["band"][1] if isinstance(p["band"], list) and len(p["band"]) == 2 else 0
+        band = _numbers(p["band"][:1] if top is None else p["band"], f"{at}.band", (1,) if top is None else (2,))
+        band = band + (math.inf,) if top is None else band
         if not convex(plan):
             raise GeometryError(f"{at}.plan: is not convex (or encloses no area); split it into convex pieces")
         if band[0] >= band[1]:
-            raise GeometryError(f"{at}.band: runs from {band[0]} to {band[1]}; give [bottom, top], bottom first")
+            raise GeometryError(f"{at}.band: runs from {band[0]} to {band[1]}; give [bottom, top], bottom first (a "
+                                f"top of null for none)")
         if p.get("rough", False) not in (True, False):
             raise GeometryError(f"{at}.rough: is not true or false")
         out.append(PlanPiece(plan=plan, band=band, rough=p.get("rough", False)))
@@ -192,7 +232,7 @@ def _opening(value: dict, where: str) -> dict:
     if outline is None:
         raise GeometryError(f"{where}.outline: is not a list of at least 3 corners [x, y, z]")
     through = _numbers(value["through"], f"{where}.through", (3,))
-    normal = _normal(outline)
+    normal = plane_normal(outline)
     size = math.sqrt(sum(v * v for v in through))
     if normal is None:
         raise GeometryError(f"{where}.outline: its corners lie in a line; an opening encloses an area")
@@ -205,7 +245,7 @@ def _opening(value: dict, where: str) -> dict:
     return {"outline": outline, "through": tuple(v / size + 0.0 for v in through)}
 
 
-def _normal(outline: tuple) -> tuple | None:
+def plane_normal(outline: tuple) -> tuple | None:
     """The unit normal of an outline's plane (Newell's method), or None when its corners lie in a line."""
     n = [0.0, 0.0, 0.0]
     for p, q in zip(outline, outline[1:] + outline[:1]):
@@ -241,7 +281,7 @@ def _item(value: object, where: str, authored_file: bool) -> tuple[GeometryItem,
     elif kind in ("point", "pose"):
         found["at"] = _numbers(value["at"], f"{where}.at", (3,))
         if kind == "pose":
-            found.update(heading=_number(value["heading"], f"{where}.heading"),
+            found.update(heading=(_heading if authored_file else _number)(value["heading"], f"{where}.heading"),
                          pitch=_number(value["pitch"], f"{where}.pitch"))
     elif kind == "opening":
         found.update(_opening(value, where))
@@ -286,9 +326,13 @@ def extracted(raw: object) -> dict:
         of, alliance, copy = _key(p, at)
         dropped.append(SkippedItem(of=of, alliance=alliance, copy=copy, reason=_text(p["reason"], f"{at}.reason"),
                                    configuration=_text(p["configuration"], at) if "configuration" in p else ""))
-    cad = raw.get("cad", {})
+    cad = raw.get("cad")
+    if cad is not None:
+        if not isinstance(cad, dict):
+            raise GeometryError(f"{EXTRACTED} cad: is not an object")
+        cad = CadFile(**{k: _text(cad.get(k), f"{EXTRACTED} cad.{k}") for k in ("url", "file", "sha256")})
     return {"items": _items(raw["items"], f"{EXTRACTED} items", False), "to_author": tuple(dropped),
-            "skipped_parts": tuple(parts), "cad_sha256": cad.get("sha256", "") if isinstance(cad, dict) else ""}
+            "skipped_parts": tuple(parts), "cad": Blank.NOT_STATED if cad is None else cad}
 
 
 def _entries(raw: dict, name: str, make, required: tuple, optional: tuple = ()) -> tuple:
@@ -309,7 +353,7 @@ def _entries(raw: dict, name: str, make, required: tuple, optional: tuple = ()) 
 
 def _landmark(v: dict, at: str) -> Landmark:
     of, alliance, copy = _key(v, at)
-    heading = _number(v["heading"], f"{at}.heading") if "heading" in v else Blank.NOT_APPLICABLE
+    heading = _heading(v["heading"], f"{at}.heading") if "heading" in v else Blank.NOT_APPLICABLE
     return Landmark(of=of, alliance=alliance, copy=copy, at=_numbers(v["at"], f"{at}.at", (2, 3)), heading=heading,
                     cited=_texts(v["cited"], f"{at}.cited", 1))
 
@@ -320,8 +364,20 @@ def _comparison(v: dict, at: str) -> SizeComparison:
     tolerance = _number(v["tolerance"], f"{at}.tolerance") if "tolerance" in v else Blank.NOT_APPLICABLE
     if not isinstance(tolerance, Blank) and tolerance <= 0:
         raise GeometryError(f"{at}.tolerance: is {tolerance}; give a tolerance above 0, in metres")
+    items = v.get("items", [])
+    if not isinstance(items, list):
+        raise GeometryError(f"{at}.items: is not a list of items")
+    keys = tuple(ItemKey(**dict(zip(("of", "alliance", "copy"), _key(_keys(k, f"{at}.items[{i}]",
+                                                                         ("of", "alliance", "copy")),
+                                                                   f"{at}.items[{i}]"))))
+                 for i, k in enumerate(items))
+    pieces = v.get("pieces", [])
+    if not isinstance(pieces, list) or not all(isinstance(n, int) and not isinstance(n, bool) and n >= 0
+                                               for n in pieces):
+        raise GeometryError(f"{at}.pieces: is not a list of piece numbers, counted from 0")
     return SizeComparison(dimension=_text(v["dimension"], f"{at}.dimension"), along=v.get("along", ""),
-                          tolerance=tolerance, cited=_texts(v["cited"], f"{at}.cited", 1))
+                          tolerance=tolerance, items=keys, pieces=tuple(pieces),
+                          cited=_texts(v["cited"], f"{at}.cited", 1))
 
 
 def authored(raw: object) -> dict:
@@ -335,6 +391,9 @@ def authored(raw: object) -> dict:
     if isinstance(ident["year"], bool) or not isinstance(ident["year"], int):
         raise GeometryError(f"{AUTHORED} identity.year: is {json.dumps(ident['year'])}, not a year")
     boundary = _plan(raw["boundary"], f"{AUTHORED} boundary")
+    if not simple(boundary):
+        raise GeometryError(f"{AUTHORED} boundary: two of its sides cross, or it encloses no area; give its corners "
+                            f"in turning order")
     keyed = ("of", "alliance", "copy")
     return {
         "year": ident["year"], "manuals": tuple(sorted(_texts(ident["manuals"], f"{AUTHORED} identity.manuals", 1))),
@@ -347,7 +406,8 @@ def authored(raw: object) -> dict:
             dimension=_text(v["dimension"], f"{at}.dimension"), nominal=_number(v["nominal"], f"{at}.nominal"),
             drawn=_number(v["drawn"], f"{at}.drawn"), drawn_from=_text(v["drawn_from"], f"{at}.drawn_from"),
             reason=_text(v["reason"], f"{at}.reason")), ("dimension", "nominal", "drawn", "drawn_from", "reason")),
-        "comparisons": _entries(raw, "comparisons", _comparison, ("dimension", "cited"), ("along", "tolerance")),
+        "comparisons": _entries(raw, "comparisons", _comparison, ("dimension", "cited"),
+                                ("along", "tolerance", "items", "pieces")),
         "numbered": _entries(raw, "numbered", lambda v, at: NumberedCopy(
             **dict(zip(keyed, _key(v, at))), cited=_texts(v["cited"], f"{at}.cited", 1)), (*keyed, "cited")),
     }
@@ -374,7 +434,7 @@ def combine(ex: dict, au: dict) -> FieldGeometry:
         items[key] = (item, where)
     rest = {k: v for k, v in au.items() if k != "items"}
     return FieldGeometry(items=tuple(sorted((i for i, _ in items.values()), key=_order)), to_author=ex["to_author"],
-                         skipped_parts=ex["skipped_parts"], cad_sha256=ex["cad_sha256"], **rest)
+                         skipped_parts=ex["skipped_parts"], cad=ex["cad"], **rest)
 
 
 def _turned(point: tuple) -> tuple:
@@ -382,7 +442,11 @@ def _turned(point: tuple) -> tuple:
 
 
 def _turned_heading(heading: object) -> object:
-    return heading if isinstance(heading, Blank) else (heading + 180.0) % 360.0
+    """A heading turned half way round, kept in (-180, 180]."""
+    if isinstance(heading, Blank):
+        return heading
+    turned = (heading + 180.0) % 360.0
+    return turned - 360.0 if turned > 180.0 else turned
 
 
 def _turned_pieces(pieces: tuple) -> tuple:
@@ -399,6 +463,29 @@ def half_turn(geometry: FieldGeometry) -> FieldGeometry:
                        heading=_turned_heading(i.heading), outline=tuple(map(_turned, i.outline)),
                        through=_turned(i.through) if i.through else ())
     return replace(geometry, boundary=tuple(map(_turned, geometry.boundary)), items=tuple(map(turn, geometry.items)))
+
+
+def placeable(row: object) -> str | None:
+    """Why a row cannot carry a geometry item, or None when it can: a Zone, a field Thing, or a FEATURE of one."""
+    if isinstance(row, Zone):
+        return None
+    if not isinstance(row, Thing):
+        return f"is a {type(row).__name__}, not a Thing or Zone" if row is not None else "is no row of the season"
+    if row.kind in FIELD_SIDE or (row.kind is ThingKind.FEATURE and not _robot_side(row)):
+        return None
+    return f"is a {row.kind.name} Thing, not a field thing or zone"
+
+
+def _robot_side(row: Thing) -> bool:
+    stack, seen = [row], set()
+    while stack:
+        r = stack.pop()
+        if isinstance(r, Thing) and r.kind in ROBOT_SIDE:
+            return True
+        if r.id not in seen:
+            seen.add(r.id)
+            stack.extend(getattr(r, "part_of", ()))
+    return False
 
 
 def all_pieces(item: GeometryItem) -> tuple[PlanPiece, ...]:

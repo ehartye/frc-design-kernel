@@ -1,7 +1,7 @@
 """An invented season and an invented field-geometry record for it, for the geometry tests. The season is the example
-season with a moving gate, four numbered markers that Location rows place, a FEATURE for the bin's mouth and three
-stated sizes. The record is what a season's field folder holds: extracted.json (the extraction's output) and
-authored.json. Nothing here copies a real field; every number is made up."""
+season with a moving gate, four numbered markers that Location rows place, FEATUREs for the bin's mouth and its hatch,
+a two-tier step, a lane marked by two lines, and stated sizes. The record is what a season's field folder holds:
+extracted.json (the extraction's output) and authored.json. Nothing here copies a real field; every number is made up."""
 
 import copy
 import json
@@ -46,7 +46,20 @@ def season() -> Season:
                        heading=Angle(Fraction(str(heading)))) for n, (at, heading) in MARKERS.items()]
     sizes = [_size("dim.bin-width", bin_, Measure.WIDTH, "1.2"), _size("dim.bin-height", bin_, Measure.HEIGHT, "0.9"),
              _size("dim.perch-top", base.get("thing.perch"), Measure.TOP_ABOVE, "0.5", Datum.FIELD_CARPET)]
-    _CACHE["s"] = plus(base, gate, marker, mouth, *places, *sizes)
+    hatch = Thing(id="thing.bin-hatch", label="bin's hatch", term=Blank.NOT_STATED, sources=(src,),
+                  kind=ThingKind.FEATURE, belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(bin_,))
+    step = Thing(id="thing.step", label="step", term="step", sources=(src,), kind=ThingKind.FIXED_STRUCTURE,
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(field,))
+    lane = Thing(id="thing.lane", label="lane", term="lane", sources=(src,), kind=ThingKind.MARKING,
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(1), part_of=(field,))
+    line = Thing(id="thing.lane-line", label="lane line", term=Blank.NOT_STATED, sources=(src,), kind=ThingKind.MARKING,
+                 belongs=Belonging.EACH_ALLIANCE, copies=Count(2), part_of=(lane,))
+    sizes += [_size("dim.hatch-width", hatch, Measure.WIDTH, "0.3"),
+              _size("dim.hatch-bottom", hatch, Measure.BOTTOM_ABOVE, "0.2", Datum.FIELD_CARPET),
+              _size("dim.step-width", step, Measure.WIDTH, "0.8"), _size("dim.lane-width", lane, Measure.WIDTH, "1"),
+              _size("dim.dock-width", base.get("zone.dock"), Measure.WIDTH, "1"),
+              _size("dim.marker-diameter", marker, Measure.DIAMETER, "0.2")]
+    _CACHE["s"] = plus(base, gate, marker, mouth, hatch, step, lane, line, *places, *sizes)
     return _CACHE["s"]
 
 
@@ -81,6 +94,11 @@ def extracted() -> dict:
     for n, (at, heading) in MARKERS.items():
         items.append({"of": "thing.marker", "alliance": "none", "copy": n, "kind": "pose",
                       "source": {"cadParts": [f"Yard/Marker {n}"]}, "at": at, "heading": heading, "pitch": 0.0})
+    for alliance, base, tread in (("blue", box(2.5, 3.0, -1.5, -0.5), box(2.6, 2.9, -1.4, -0.6)),
+                                  ("red", box(-3.0, -2.5, 0.5, 1.5), box(-2.9, -2.6, 0.575, 1.425))):
+        items.append({"of": "thing.step", "alliance": alliance, "copy": 1, "kind": "shape",
+                      "source": {"cadParts": [f"Yard/Step {alliance}"]},
+                      "pieces": [{"plan": base, "band": [0.0, 0.1]}, {"plan": tread, "band": [0.1, 0.3]}]})
     return {"schema": "frc-design-kernel/field-geometry@1", "map": "cad.json",
             "cad": {"url": "https://example.invalid/yard.zip", "file": "yard.step", "sha256": "0" * 64,
                     "variant": "welded", "units": "mm", "axes": "Z up", "apVersion": None},
@@ -111,6 +129,13 @@ def authored() -> dict:
         corners = [[sign * x, sign * y, 0.9] for x, y in box(5.5, 6.5, 1.4, 2.6)]
         items.append({"of": "thing.bin-mouth", "alliance": alliance, "copy": 1, "kind": "opening",
                       "source": {"cited": ["src.x102"]}, "outline": corners, "through": [0.0, 0.0, -1.0]})
+    for alliance, sign in (("blue", 1), ("red", -1)):
+        hatch = [[sign * 5.5, sign * y, z] for y, z in ((1.85, 0.2), (2.15, 0.2), (2.15, 0.5), (1.85, 0.5))]
+        items.append({"of": "thing.bin-hatch", "alliance": alliance, "copy": 1, "kind": "opening",
+                      "source": {"cited": ["src.x102"]}, "outline": hatch, "through": [sign * 1.0, 0.0, 0.0]})
+        for copy, (y0, y1) in ((1, (-3.0, -2.95)), (2, (-2.05, -2.0))):
+            plan = box(*sorted((sign * 0.5, sign * 1.5)), *sorted((sign * y0, sign * y1)))
+            items.append({**_zone("thing.lane-line", alliance, plan, 0.002), "copy": copy})
     reasons = [{"of": of, "reason": "its shape is part of its whole's pieces"}
                for of in ("thing.shelf-1", "thing.shelf-2", "thing.shelf-3", "thing.rack-slot", "thing.perch-posts")]
     reasons += [{"of": "thing.floor", "reason": "the carpet is the field frame's floor, z = 0"},
@@ -122,7 +147,9 @@ def authored() -> dict:
             "boundary": box(-8.0, 8.0, -4.0, 4.0), "items": items, "reasons": reasons, "landmarks": marks,
             "nominal_differences": [{"dimension": "dim.perch-top", "nominal": 0.5, "drawn": 0.55,
                                      "drawn_from": "Yard/Perch", "reason": NOMINAL}],
-            "comparisons": [{"dimension": "dim.bin-height", "tolerance": 0.01, "cited": ["src.x102"]}],
+            "comparisons": [{"dimension": "dim.bin-height", "tolerance": 0.01, "cited": ["src.x102"]},
+                            {"dimension": "dim.step-width", "pieces": [1], "cited": ["src.x102"],
+                             "items": [{"of": "thing.step", "alliance": "blue", "copy": 1}]}],
             "numbered": [{"of": "thing.marker", "alliance": "none", "copy": n, "cited": ["src.x102"]}
                          for n in MARKERS]}
 

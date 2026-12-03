@@ -236,12 +236,13 @@ class Orientation(unittest.TestCase):
         self.assertIn("orientation", checks(turned))  # the control is the line above
 
     def test_a_landmark_off_by_more_than_the_tolerance_fails(self):
-        """Catches a reference that is not compared: a landmark stated 30 mm, or 3 degrees, from its item fails.
+        """Catches a reference that is not compared: a landmark stated 30 mm, or 3 degrees (across 180), from its item
+        fails.
         Control: 20 mm and 1.5 degrees pass."""
         au = yard.authored()
         self.assertIn("orientation", checks(problems(None, yard.changed(au, "landmarks.0.at", [7.93, 1.0, 0.5]))))
-        self.assertIn("orientation", checks(problems(None, yard.changed(au, "landmarks.0.heading", 183.0))))
-        near = yard.changed(yard.changed(au, "landmarks.0.at", [7.92, 1.0, 0.5]), "landmarks.0.heading", 181.5)
+        self.assertIn("orientation", checks(problems(None, yard.changed(au, "landmarks.0.heading", -177.0))))
+        near = yard.changed(yard.changed(au, "landmarks.0.at", [7.92, 1.0, 0.5]), "landmarks.0.heading", -178.5)
         self.assertNotIn("orientation", checks(problems(None, near)))  # control
 
     def test_a_reference_that_a_half_turn_cannot_fail_is_refused(self):

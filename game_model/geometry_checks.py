@@ -16,8 +16,9 @@ check_geometry(season, geometry) runs them all and returns each check's findings
 import math
 
 from .base import Document, Source
-from .field import FIELD_SIDE, ROBOT_SIDE, Game, Thing, Zone
-from .geometry import centre, half_turn, label
+from .answer_geometry import coinciding
+from .field import Game, Thing, Zone
+from .geometry import centre, half_turn, label, placeable
 from .geometry_sizes import TOLERANCE_M, sizes
 from .geometry_types import FieldGeometry, GeometryItem
 from .problem import Problem
@@ -30,29 +31,6 @@ from .vocab_docs import DocKind
 ANGLE_DEG = 2.0
 """How far a heading may differ from the stated one: 2 degrees."""
 COVERED = (ThingKind.FIXED_STRUCTURE, ThingKind.MOVING_STRUCTURE)
-
-
-def _robot_side(row: Thing) -> bool:
-    stack, seen = [row], set()
-    while stack:
-        r = stack.pop()
-        if isinstance(r, Thing) and r.kind in ROBOT_SIDE:
-            return True
-        if r.id not in seen:
-            seen.add(r.id)
-            stack.extend(getattr(r, "part_of", ()))
-    return False
-
-
-def _placeable(row: object) -> str | None:
-    """Why a row cannot carry a geometry item, or None when it can: a Zone, a field Thing, or a FEATURE of one."""
-    if isinstance(row, Zone):
-        return None
-    if not isinstance(row, Thing):
-        return f"is a {type(row).__name__}, not a Thing or Zone"
-    if row.kind in FIELD_SIDE or (row.kind is ThingKind.FEATURE and not _robot_side(row)):
-        return None
-    return f"is a {row.kind.name} Thing, not a field thing or zone"
 
 
 def _row(season: Season, ident: str, kind: tuple, where: str, problems: list) -> object | None:
@@ -72,7 +50,7 @@ def keys(season: Season, geometry: FieldGeometry) -> dict:
     for what, entry in keyed:
         row = season.rows.get(entry.of)
         where = f"{what} ({label(entry.of, entry.alliance, entry.copy)})"
-        why = "the season has no row with that id" if row is None else _placeable(row)
+        why = "the season has no row with that id" if row is None else placeable(row)
         if why:
             problems.append(Problem("keys", entry.of, f"{where} names it, but {why}"))
             continue
@@ -98,10 +76,17 @@ def keys(season: Season, geometry: FieldGeometry) -> dict:
     for ident, where in ([(n.dimension, "nominal_differences") for n in geometry.nominal_differences]
                          + [(c.dimension, "comparisons") for c in geometry.comparisons]):
         _row(season, ident, (Dimension,), where, problems)
-    for n in geometry.numbered:
+    named = [("numbered", n) for n in geometry.numbered]
+    named += [(f"the comparison of {c.dimension}", k) for c in geometry.comparisons for k in c.items]
+    for where, n in named:
         if geometry.item(n.of, n.alliance, n.copy) is None:
-            problems.append(Problem("keys", n.of, f"numbered names {label(n.of, n.alliance, n.copy)}, which has no "
+            problems.append(Problem("keys", n.of, f"{where} names {label(n.of, n.alliance, n.copy)}, which has no "
                                                   f"item"))
+    if not problems:  # entries can be named only when every item's row is there
+        problems += [Problem("keys", ", ".join(rows), f"these rows' items ({what}) are answered alike: the same "
+                                                     f"reference and stated sizes; give the rows terms or roles, or "
+                                                     f"state the sizes that tell them apart")
+                     for rows, what in coinciding(season, geometry)]
     return {"items": len(geometry.items), "problems": problems}
 
 

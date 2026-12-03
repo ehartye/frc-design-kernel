@@ -17,8 +17,9 @@ class GeometryKind(Word):
              "pieces of each configuration.")
     POINT = "One position: a station, a place a piece is set, the centre of something."
     POSE = "A position and the way a flat face looks from it (heading and pitch), such as a sensing target's."
-    OPENING = ("A flat outline that pieces or robots pass through, and the direction they pass; only an author gives "
-               "one, from the drawings.")
+    OPENING = ("A flat outline that pieces, robots or a person's reach pass through or cross, and the direction they "
+               "pass: an opening in a structure, or a plane a rule tests reaching past. Only an author gives one, from "
+               "the drawings.")
 
 
 @record
@@ -27,7 +28,9 @@ class PlanPiece(Checked):
     arm over open space, is several pieces."""
     plan: tuple[tuple[float, ...], ...] = field(
         doc="The outline's corners, each [x, y] in metres in the field frame, in turning order; at least 3, convex.")
-    band: tuple[float, ...] = field(doc="[bottom, top]: the heights it fills above the carpet, in metres; bottom first.")
+    band: tuple[float, ...] = field(
+        doc="[bottom, top]: the heights it fills above the carpet, in metres, bottom first. A zone with no top has the "
+            "top null in the files and the answers, and infinite here.")
     rough: bool = field(
         doc="True when the extraction kept a convex piece around a part it could not split or cut exactly, so the "
             "piece may fill space the part does not. False (the default): the piece is the part's own.", default=False)
@@ -63,8 +66,8 @@ class GeometryItem(Checked):
     of: str = field(doc="Id of the season's Thing or Zone row that this item places.")
     alliance: Alliance | Blank = field(
         doc="Whose copy it is, for a row each alliance has its own of; Blank.NOT_APPLICABLE for a shared row.")
-    copy: int = field(doc="Which copy, counted as Location.copy counts them: the official number when the sources "
-                          "number the copies (a target's ID), else 1, 2, 3 in the order they list them.")
+    copy: int = field(doc="The copy number the season's field notes give, the same numbering for both alliances; "
+                          "where the manual numbers copies, that numbering.")
     kind: GeometryKind = field(doc="What it gives: SHAPE, POINT, POSE or OPENING.")
     source: ItemSource = field(doc="Where its numbers come from; for a SHAPE with configurations, each "
                                    "configuration's own source, and this the CAD parts of them all.")
@@ -75,8 +78,8 @@ class GeometryItem(Checked):
     at: tuple[float, ...] = field(doc="A POINT's or POSE's position [x, y, z], in metres. Empty for other kinds.",
                                   default=())
     heading: float | Blank = field(
-        doc="A POSE's heading: the direction its face looks, in degrees from +x toward +y. Blank.NOT_APPLICABLE "
-            "(the default) for other kinds.", default=NA)
+        doc="A POSE's heading: the direction its face looks, in degrees from +x toward +y, in (-180, 180]. "
+            "Blank.NOT_APPLICABLE (the default) for other kinds.", default=NA)
     pitch: float | Blank = field(
         doc="A POSE's pitch: how far its face looks above level, in degrees (down is negative). "
             "Blank.NOT_APPLICABLE (the default) for other kinds.", default=NA)
@@ -103,7 +106,8 @@ class SkippedItem(Checked):
     """An item of the CAD map whose every part was read as empty, or one setting of it, so it must be authored."""
     of: str = field(doc="Id of the season's Thing or Zone row the map item was for.")
     alliance: Alliance | Blank = field(doc="Its alliance, as GeometryItem.alliance.")
-    copy: int = field(doc="Its copy, as GeometryItem.copy.")
+    copy: int = field(doc="The copy number the season's field notes give, the same numbering for both alliances; "
+                          "where the manual numbers copies, that numbering.")
     configuration: str = field(doc="The setting whose parts were all empty; empty text for the whole item.")
     reason: str = field(doc="Why it was skipped, as the extraction says.")
 
@@ -115,11 +119,12 @@ class Landmark(Checked):
     swapped) fails."""
     of: str = field(doc="Id of the Thing or Zone row whose item it places.")
     alliance: Alliance | Blank = field(doc="Its alliance, as GeometryItem.alliance.")
-    copy: int = field(doc="Its copy, as GeometryItem.copy.")
+    copy: int = field(doc="The copy number the season's field notes give, the same numbering for both alliances; "
+                          "where the manual numbers copies, that numbering.")
     at: tuple[float, ...] = field(doc="Its stated position [x, y] or [x, y, z] in metres, in the field frame.")
     heading: float | Blank = field(
-        doc="Its stated heading in degrees from +x toward +y, compared with a POSE item's; Blank.NOT_APPLICABLE (the "
-            "default) when the source states none.", default=NA)
+        doc="Its stated heading in degrees from +x toward +y, in (-180, 180], compared with a POSE item's; "
+            "Blank.NOT_APPLICABLE (the default) when the source states none.", default=NA)
     cited: tuple[str, ...] = field(doc="Ids of the season's Source rows that state it, at least one.")
 
 
@@ -136,16 +141,32 @@ class NominalDifference(Checked):
 
 
 @record
+class ItemKey(Checked):
+    """Which item: its row, alliance and copy, as GeometryItem keys it."""
+    of: str = field(doc="Id of the season's Thing or Zone row.")
+    alliance: Alliance | Blank = field(doc="Its alliance, as GeometryItem.alliance.")
+    copy: int = field(doc="Its copy, as GeometryItem.copy.")
+
+
+@record
 class SizeComparison(Checked):
-    """How one stated size is compared with the geometry, where the drawings say more than the defaults: the field
-    axis a width or depth runs along, or the drawings' own tolerance."""
+    """How one stated size is compared with the geometry, where the drawings say more than the defaults: the items
+    and pieces it is a size of, the field axis a width or depth runs along, or the drawings' own tolerance."""
     dimension: str = field(doc="Id of the season's Dimension row.")
+    items: tuple[ItemKey, ...] = field(
+        doc="The items it is a size of, each compared on its own (the drawings give it for one copy, or for a part "
+            "of the row that has its own row). Empty (the default): every item of the Dimension's row, or, when it "
+            "has none, the union of its parts' items.", default=())
+    pieces: tuple[int, ...] = field(
+        doc="Which pieces of each item it is a size of, counted from 0 in the record's order (the drawings give a "
+            "ramp's width, not the base under it). Empty (the default): all of them.", default=())
     along: str = field(doc="For a WIDTH or DEPTH: the field axis it runs along, 'x' or 'y' (a thing turned across the "
                            "field). Empty (the default): y for a width, x for a depth.", default="")
     tolerance: float | Blank = field(
         doc="The drawings' stated tolerance, in metres. Blank.NOT_APPLICABLE (the default): 25.4 mm, an assumption "
             "with no source.", default=NA)
-    cited: tuple[str, ...] = field(doc="Ids of the season's Source rows that state the axis or tolerance.")
+    cited: tuple[str, ...] = field(doc="Ids of the season's Source rows that state what it is a size of, the axis or "
+                                       "the tolerance.")
 
 
 @record
@@ -154,8 +175,17 @@ class NumberedCopy(Checked):
     number `copy`."""
     of: str = field(doc="Id of the Thing or Zone row.")
     alliance: Alliance | Blank = field(doc="Its alliance, as GeometryItem.alliance.")
-    copy: int = field(doc="The official number, as GeometryItem.copy.")
+    copy: int = field(doc="The copy number the season's field notes give, the same numbering for both alliances; "
+                          "where the manual numbers copies, that numbering.")
     cited: tuple[str, ...] = field(doc="Ids of the season's Source rows that number it, at least one.")
+
+
+@record
+class CadFile(Checked):
+    """The official CAD file a season's extracted items were read from."""
+    url: str = field(doc="Where its publisher offers it.")
+    file: str = field(doc="Its name (inside the archive it comes in, if any).")
+    sha256: str = field(doc="The SHA-256 of the file the extraction read.")
 
 
 @record
@@ -179,7 +209,8 @@ class FieldGeometry(Checked):
         doc="Map items the extraction read as empty, each to be authored.", default=())
     skipped_parts: tuple[str, ...] = field(
         doc="Every CAD part the extraction read as empty, as 'name: reason'.", default=())
-    cad_sha256: str = field(doc="The SHA-256 of the official CAD file the extraction read.", default="")
+    cad: CadFile | Blank = field(doc="The official CAD file the extraction read; Blank.NOT_STATED (the default) when "
+                                     "the extraction names none.", default=Blank.NOT_STATED)
 
     def item(self, of: str, alliance: Alliance | Blank, copy: int) -> GeometryItem | None:
         """The item with this key, or None."""
@@ -190,6 +221,7 @@ class FieldGeometry(Checked):
         return [i for i in self.items if i.of == of]
 
 
-GEOMETRY_TYPES: tuple[type, ...] = (FieldGeometry, GeometryItem, PlanPiece, Configuration, ItemSource, NoItem,
-                                    SkippedItem, Landmark, NominalDifference, SizeComparison, NumberedCopy)
+GEOMETRY_TYPES: tuple[type, ...] = (FieldGeometry, CadFile, GeometryItem, PlanPiece, Configuration, ItemSource,
+                                    NoItem, SkippedItem, Landmark, NominalDifference, SizeComparison, ItemKey,
+                                    NumberedCopy)
 """The field geometry's own types (GeometryKind is a word list, with the others)."""

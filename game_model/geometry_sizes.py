@@ -1,56 +1,90 @@
-"""The size check of a season's field geometry (`geometry`): each stated Dimension of a field Thing whose measure has
-a defined meaning on the record is compared with what the geometry draws, and a difference beyond tolerance must be
-listed in authored.json's nominal_differences with both values. The drawings and CAD win for the field: the
-Dimension keeps the manual's nominal value, the geometry the drawn one, and the listing records both.
+"""The size check of a season's field geometry (`geometry`): each stated Dimension of a field Thing or a Zone whose
+measure has a meaning on the record is compared with what the geometry draws, and a difference beyond tolerance must
+be listed in authored.json's nominal_differences with both values. The drawings and CAD win for the field: the
+Dimension keeps the manual's nominal value, the geometry the drawn one, and the listing records both. Every Dimension
+of a field thing or zone that is not compared is listed under `skipped`, with the reason.
 
-Compared: a WIDTH (along y) or DEPTH (along x), unless a comparison names the other axis: a shape's overall extent, or
-the boundary's for the FIELD; a HEIGHT: bottom to top; a TOP_ABOVE or BOTTOM_ABOVE the field carpet: a shape's top or
-bottom, a point's height; a HORIZONTAL_DISTANCE (seen from above) or CENTER_DISTANCE (centre to centre) to a
-reference Thing, to the nearest of its items on the side the reference names; a DISTANCE between two points. A moving
-structure's settings are compared one by one. Anything else is not compared."""
+What is measured: the items of the Dimension's row, each on its own (the items and pieces a comparison names, if it
+names any); a row with no item of its own, the union of its parts' items, per alliance; the FIELD, its boundary.
+
+How: a WIDTH (along y) or DEPTH (along x), unless a comparison names the other axis, is the overall extent; for an
+opening in an upright plane the WIDTH runs across the plane and the HEIGHT up it. A HEIGHT runs bottom to top; a
+TOP_ABOVE or BOTTOM_ABOVE the field carpet is the top or bottom; a point has a height and no extent. A
+HORIZONTAL_DISTANCE (seen from above) or CENTER_DISTANCE (centre to centre) runs to the nearest item of the reference
+on the side its Copy names; a DISTANCE runs between two points. A moving structure's settings are compared one by one.
+Anything else is skipped, with the reason."""
 
 import math
 
-from .field import Thing
-from .geometry import NOMINAL_REASON, all_pieces, centre, label
-from .geometry_types import FieldGeometry, GeometryItem, GeometryKind
+from .field import Thing, Zone
+from .geometry import NOMINAL_REASON, plane_normal, all_pieces, centre, label, placeable
+from .geometry_types import FieldGeometry, GeometryItem, GeometryKind, SizeComparison
 from .problem import Problem
 from .quantities import Length
 from .scoring import Copy
 from .season import Season
 from .sizes import Dimension
-from .vocab import Alliance, Blank, Datum, Measure, Side, ThingKind
+from .vocab import Alliance, Belonging, Blank, Datum, Measure, Side, ThingKind
 
 TOLERANCE_M = 0.0254
 """The tolerance where the drawings state none: 25.4 mm, an assumption with no source."""
 LISTED_M = 0.001
 """How near a listed drawn value must be to the record's (1 mm), so a listing says what the record holds."""
-COMPARED = (Measure.WIDTH, Measure.DEPTH, Measure.HEIGHT, Measure.TOP_ABOVE, Measure.BOTTOM_ABOVE,
-            Measure.HORIZONTAL_DISTANCE, Measure.CENTER_DISTANCE, Measure.DISTANCE)
+EXTENTS = (Measure.WIDTH, Measure.DEPTH, Measure.HEIGHT, Measure.TOP_ABOVE, Measure.BOTTOM_ABOVE)
+DISTANCES = (Measure.HORIZONTAL_DISTANCE, Measure.CENTER_DISTANCE, Measure.DISTANCE)
 
 
 def _metres(q: object) -> float | None:
     return float(q.si) if isinstance(q, Length) else None
 
 
-def _extent(plans: list, axis: int) -> float:
-    values = [c[axis] for plan in plans for c in plan]
-    return max(values) - min(values)
+def _corners(item: GeometryItem, pieces: tuple) -> list[tuple]:
+    """Every corner of the parts of an item that are measured, as (x, y, z); a piece gives its plan at both heights."""
+    if item.kind is GeometryKind.SHAPE:
+        return [(c[0], c[1], z) for p in pieces for c in p.plan for z in p.band]
+    if item.outline:
+        return list(item.outline)
+    return [item.at]
 
 
-def _shape_value(dim: Dimension, pieces: tuple, along: str) -> float | None:
-    """What a set of pieces draws for one measure, or None when the measure means nothing on it."""
-    plans, bands = [p.plan for p in pieces], [p.band for p in pieces]
+def _upright(item: GeometryItem) -> tuple | None:
+    """For an opening in an upright plane, the level direction across it; None otherwise."""
+    if not item.outline:
+        return None
+    n = plane_normal(item.outline)
+    if n is None or abs(n[2]) > 0.5:
+        return None
+    size = math.hypot(n[0], n[1])
+    return -n[1] / size, n[0] / size
+
+
+def _extent(dim: Dimension, items: list[tuple], along: str) -> tuple[float | None, str]:
+    """What a set of (item, pieces) draws for an extent measure, or None with the reason it means nothing there."""
+    corners = [c for item, pieces in items for c in _corners(item, pieces)]
+    zs = [c[2] for c in corners]
     m = dim.measure
-    if m in (Measure.WIDTH, Measure.DEPTH):
-        return _extent(plans, "xy".index(along or ("y" if m is Measure.WIDTH else "x")))
+    if m in (Measure.TOP_ABOVE, Measure.BOTTOM_ABOVE):
+        if dim.reference is not Datum.FIELD_CARPET:
+            return None, f"its {m.name} is measured from {value_name(dim.reference)}, not the field carpet"
+        found = max(zs) if m is Measure.TOP_ABOVE else min(zs)
+        return (None, "its top is unbounded") if math.isinf(found) else (found, "")
+    if all(i.kind in (GeometryKind.POINT, GeometryKind.POSE) for i, _ in items):
+        return None, f"a {m.name} means nothing on a point"
+    across = _upright(items[0][0]) if len(items) == 1 else None
     if m is Measure.HEIGHT:
-        return max(b[1] for b in bands) - min(b[0] for b in bands)
-    if m is Measure.TOP_ABOVE and dim.reference is Datum.FIELD_CARPET:
-        return max(b[1] for b in bands)
-    if m is Measure.BOTTOM_ABOVE and dim.reference is Datum.FIELD_CARPET:
-        return min(b[0] for b in bands)
-    return None
+        span = max(zs) - min(zs)
+        return (None, "its top is unbounded") if math.isinf(span) else (span, "")
+    if across and m is Measure.WIDTH and not along:
+        values = [c[0] * across[0] + c[1] * across[1] for c in corners]
+        return max(values) - min(values), ""
+    if across:
+        return None, f"a {m.name} of an opening in an upright plane is not measured (its WIDTH and HEIGHT are)"
+    axis = "xy".index(along or ("y" if m is Measure.WIDTH else "x"))
+    return max(c[axis] for c in corners) - min(c[axis] for c in corners), ""
+
+
+def value_name(v: object) -> str:
+    return v.name if hasattr(v, "name") else getattr(v, "id", str(v))
 
 
 def _point_segment(p: tuple, a: tuple, b: tuple) -> float:
@@ -66,25 +100,22 @@ def _inside(p: tuple, plan: tuple) -> bool:
     return all(t >= -1e-12 for t in turns) or all(t <= 1e-12 for t in turns)
 
 
+def _crossing(a: tuple, b: tuple) -> bool:
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return any(side(p, q, r) * side(p, q, s) < 0 and side(r, s, p) * side(r, s, q) < 0
+               for p, q in zip(a, a[1:] + a[:1]) for r, s in zip(b, b[1:] + b[:1]))
+
+
 def _plan_gap(a: tuple, b: tuple) -> float:
     """The shortest distance seen from above between two convex outlines (a point is an outline of one corner)."""
     if (len(b) > 2 and any(_inside(p, b) for p in a)) or (len(a) > 2 and any(_inside(p, a) for p in b)):
         return 0.0
-    edges = lambda plan: list(zip(plan, plan[1:] + plan[:1])) if len(plan) > 1 else [(plan[0], plan[0])]
-    found = [_point_segment(p, *e) for p in a for e in edges(b)] + [_point_segment(p, *e) for p in b for e in edges(a)]
     if len(a) > 2 and len(b) > 2 and _crossing(a, b):
         return 0.0
-    return min(found)
-
-
-def _crossing(a: tuple, b: tuple) -> bool:
-    def side(p, q, r):
-        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
-    for p, q in zip(a, a[1:] + a[:1]):
-        for r, s in zip(b, b[1:] + b[:1]):
-            if side(p, q, r) * side(p, q, s) < 0 and side(r, s, p) * side(r, s, q) < 0:
-                return True
-    return False
+    edges = lambda plan: list(zip(plan, plan[1:] + plan[:1])) if len(plan) > 1 else [(plan[0], plan[0])]
+    return min([_point_segment(p, *e) for p in a for e in edges(b)]
+               + [_point_segment(p, *e) for p in b for e in edges(a)])
 
 
 def _outlines(item: GeometryItem) -> list[tuple]:
@@ -100,7 +131,7 @@ def _between(dim: Dimension, item: GeometryItem, other: GeometryItem) -> float |
         return math.dist(centre(item), centre(other))
     if dim.measure is Measure.HORIZONTAL_DISTANCE:
         return min(_plan_gap(a, b) for a in _outlines(item) for b in _outlines(other))
-    if dim.measure is Measure.DISTANCE and item.at and other.at:
+    if item.at and other.at:
         return math.dist(item.at, other.at)
     return None
 
@@ -116,32 +147,72 @@ def _references(dim: Dimension, item: GeometryItem, geometry: FieldGeometry) -> 
     return [i for i in found if i.alliance is wanted]
 
 
-def drawn(dim: Dimension, item: GeometryItem, geometry: FieldGeometry, along: str) -> list[tuple[str, float]]:
-    """(what was measured, the value the geometry draws) for one item: one per setting of a moving structure; empty
-    when the measure means nothing on this item."""
-    if dim.measure in (Measure.HORIZONTAL_DISTANCE, Measure.CENTER_DISTANCE, Measure.DISTANCE):
-        ref = dim.reference.of if isinstance(dim.reference, Copy) else dim.reference
-        if not isinstance(ref, Thing):
-            return []
-        values = [v for o in _references(dim, item, geometry) if (v := _between(dim, item, o)) is not None]
-        return [(label(item.of, item.alliance, item.copy), min(values))] if values else []
-    if item.kind is GeometryKind.SHAPE:
-        sets = [(c.name, c.pieces) for c in item.configurations] or [("", item.pieces)]
-        found = [(f"{label(item.of, item.alliance, item.copy)} {name}".strip(), _shape_value(dim, pieces, along))
-                 for name, pieces in sets]
-        return [(what, v) for what, v in found if v is not None]
-    if item.at and dim.measure in (Measure.TOP_ABOVE, Measure.BOTTOM_ABOVE) and dim.reference is Datum.FIELD_CARPET:
-        return [(label(item.of, item.alliance, item.copy), item.at[2])]
-    return []
+def _sets(item: GeometryItem, pieces: tuple) -> list[tuple[str, tuple]]:
+    """(name, the pieces measured) for each setting of an item: the named pieces only, when a comparison names them."""
+    sets = [(c.name, c.pieces) for c in item.configurations] or [("", item.pieces)]
+    return [(name, tuple(p[k] for k in pieces if k < len(p)) if pieces else p) for name, p in sets]
 
 
-def _values(dim: Dimension, geometry: FieldGeometry, along: str) -> list[tuple[str, float]]:
-    if dim.of.kind is ThingKind.FIELD:
+def _parts(season: Season, row: object, geometry: FieldGeometry) -> list[tuple[str, list[GeometryItem]]]:
+    """A whole's parts' items, grouped as the whole's copies: per alliance (or one group for a shared whole); none when
+    the whole has more than one copy per owner, whose parts' copies could not be matched to its own."""
+    parts = {part.id for part, field in season.referrers(row.id) if field == "part_of"}
+    items = [i for part in sorted(parts) for i in geometry.items_of(part)]
+    copies = getattr(row, "copies", None)
+    if not items or (hasattr(copies, "si") and copies.si > 1):
+        return []
+    groups: dict[object, list[GeometryItem]] = {}
+    for i in items:
+        groups.setdefault(i.alliance if row.belongs is not Belonging.SHARED else Blank.NOT_APPLICABLE, []).append(i)
+    return [(f"{label(row.id, a, 1)} (its parts)", g) for a, g in sorted(groups.items(), key=lambda x: str(x[0]))]
+
+
+def drawn(season: Season, dim: Dimension, geometry: FieldGeometry, rule: SizeComparison | None,
+          problems: list) -> tuple[list[tuple[str, float]], str]:
+    """(what was measured, the drawn value) for each measured set, or none and the reason the Dimension is skipped."""
+    along, pieces = (rule.along, rule.pieces) if rule else ("", ())
+    row = dim.of
+    if isinstance(row, Thing) and row.kind is ThingKind.FIELD:
         if dim.measure not in (Measure.WIDTH, Measure.DEPTH):
-            return []
+            return [], f"a {dim.measure.name} of the field is not drawn (its boundary has no height)"
         axis = "xy".index(along or ("y" if dim.measure is Measure.WIDTH else "x"))
-        return [("the boundary", _extent([geometry.boundary], axis))]
-    return [x for item in geometry.items_of(dim.of.id) for x in drawn(dim, item, geometry, along)]
+        return [("the boundary", max(c[axis] for c in geometry.boundary) - min(c[axis] for c in geometry.boundary))], ""
+    items = [geometry.item(k.of, k.alliance, k.copy) for k in rule.items] if rule and rule.items else \
+        geometry.items_of(row.id)
+    items = [i for i in items if i is not None]
+    for i in items:
+        for k in pieces:
+            if all(k >= len(p) for _, p in _sets(i, ())):
+                problems.append(Problem("sizes", dim.id, f"the comparison names piece {k} of "
+                                                         f"{label(i.of, i.alliance, i.copy)}, which has none"))
+    if dim.measure in DISTANCES:
+        ref = dim.reference.of if isinstance(dim.reference, Copy) else dim.reference
+        if not isinstance(ref, (Thing, Zone)):
+            return [], f"its {dim.measure.name} is measured from {value_name(ref)}, not a field thing or zone"
+        found = [(label(i.of, i.alliance, i.copy), min(vs)) for i in items
+                 if (vs := [v for o in _references(dim, i, geometry) if (v := _between(dim, i, o)) is not None])]
+        return found, "" if found else ("it has no item, or its reference has no item on that side"
+                                        if items else "it has no item")
+    sets = [(f"{label(i.of, i.alliance, i.copy)} {name}".strip(), [(i, p)]) for i in items
+            for name, p in _sets(i, pieces) if p or i.kind is not GeometryKind.SHAPE]
+    if not items:
+        sets = [(what, [(i, all_pieces(i)) for i in group]) for what, group in _parts(season, row, geometry)]
+    if not sets:
+        return [], "it has no item, and no part of it has one it could be measured on"
+    found, why = [], ""
+    for what, measured in sets:
+        v, why = _extent(dim, measured, along)
+        if v is not None:
+            found.append((what, v))
+    return found, "" if found else why
+
+
+def _skip_reason(dim: Dimension) -> str:
+    if dim.measure not in EXTENTS + DISTANCES:
+        return f"{dim.measure.name} is not compared: the record gives it no meaning"
+    if all(_metres(q) is None for q in (dim.value.nominal, dim.value.least, dim.value.most)):
+        return "it states no length"
+    return ""
 
 
 def _off(stated: tuple, value: float) -> float:
@@ -153,25 +224,28 @@ def _off(stated: tuple, value: float) -> float:
 
 
 def sizes(season: Season, geometry: FieldGeometry) -> dict:
-    """Every compared size, each within tolerance, listed, or a problem; and each listing that matches nothing."""
-    listed = {}
+    """Every compared size, each within tolerance, listed, or a problem; every field Dimension skipped, with why; and
+    each listing that matches nothing."""
+    listed: dict[str, list] = {}
     for n in geometry.nominal_differences:
         listed.setdefault(n.dimension, []).append(n)
     how = {c.dimension: c for c in geometry.comparisons}
-    compared, problems, used = [], [], set()
+    compared, skipped, problems, used = [], [], [], set()
     for dim in season.of_type(Dimension):
-        if not (isinstance(dim.of, Thing) and dim.measure in COMPARED):
+        if not isinstance(dim.of, (Thing, Zone)) or placeable(dim.of):
+            continue
+        why = _skip_reason(dim)
+        found, why = ([], why) if why else drawn(season, dim, geometry, how.get(dim.id), problems)
+        if not found:
+            skipped.append({"dimension": dim.id, "measure": dim.measure.name, "reason": why})
             continue
         stated = tuple(_metres(q) for q in (dim.value.nominal, dim.value.least, dim.value.most))
-        if stated == (None, None, None):
-            continue
         rule = how.get(dim.id)
         tolerance = rule.tolerance if rule and not isinstance(rule.tolerance, Blank) else TOLERANCE_M
-        for what, value in _values(dim, geometry, rule.along if rule else ""):
-            off = _off(stated, value)
+        for what, value in found:
             entry = {"dimension": dim.id, "item": what, "measure": dim.measure.name, "stated": stated[0],
                      "drawn": round(value, 6), "tolerance": tolerance, "status": "within"}
-            if off > tolerance:
+            if _off(stated, value) > tolerance:
                 match = [n for n in listed.get(dim.id, ()) if abs(n.drawn - value) <= LISTED_M
                          and (stated[0] is None or abs(n.nominal - stated[0]) <= 1e-9)]
                 entry["status"] = "listed" if match else "unlisted"
@@ -188,7 +262,7 @@ def sizes(season: Season, geometry: FieldGeometry) -> dict:
             problems.append(Problem("sizes", n.dimension, f"nominal_differences lists it (manual {n.nominal:g} m, "
                                                           f"drawn {n.drawn:g} m), but no compared value of it differs "
                                                           f"so beyond tolerance: remove or correct the entry"))
-    return {"compared": compared, "problems": problems}
+    return {"compared": compared, "skipped": skipped, "problems": problems}
 
 
 def _unlisted(what: str, stated: tuple, value: float, tolerance: float, entries: tuple) -> str:
