@@ -6482,8 +6482,8 @@
       "reference": "FIELD_CARPET",
       "manual": [
        {
-        "page": 22,
-        "lines": "728"
+        "source": "src.fe-2026-sheet-4",
+        "printed": "(120.36)"
        }
       ]
      }
@@ -12474,8 +12474,8 @@
       "reference": null,
       "manual": [
        {
-        "page": 43,
-        "lines": "1275"
+        "source": "src.fe-2026-sheet-3",
+        "printed": "(35.95) (35.95)"
        }
       ]
      },
@@ -12520,8 +12520,8 @@
       "reference": null,
       "manual": [
        {
-        "page": 43,
-        "lines": "1275"
+        "source": "src.fe-2026-sheet-3",
+        "printed": "(90.95) (90.95)"
        }
       ]
      }

@@ -23,10 +23,13 @@
    "pieces": [
     {
      "plan": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
-   "note": "the FIELD's boundary (FE-2026 sheet 3: 651.22 in by 317.69 in, welded); the season states no top (10 m)"
+   "note": "the FIELD's boundary (FE-2026 sheet 3: 651.22 in by 317.69 in, welded); no top (null): neither the season nor the drawings state one"
   },
   {
    "of": "zone.alliance-zone",
@@ -261,10 +264,13 @@
    "pieces": [
     {
      "plan": [[-9.2244, -3.8224], [-8.27049, -3.8224], [-8.27049, -2.915], [-9.2244, -2.915]],
-     "band": [0.0, 0.2065]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
-   "note": "inside the CORRAL panels (CAD GE-26010 inner faces), from the OUTPOST wall; up to the panels' 8.13 in, as the season states no top"
+   "note": "inside the CORRAL panels (CAD GE-26010 inner faces), from the OUTPOST wall; no top (null): neither the season nor the drawings state one"
   },
   {
    "of": "zone.chute",
@@ -280,10 +286,13 @@
    "pieces": [
     {
      "plan": [[-9.0625, -3.7751], [-8.2753, -3.7751], [-8.2753, -2.9623], [-9.0625, -2.9623]],
-     "band": [0.7062, 1.0707]
+     "band": [
+      0.7062,
+      null
+     ]
     }
    ],
-   "note": "the box of the CHUTE (CAD GE-26005): the sloped tunnel behind the upper opening"
+   "note": "the plan of the CHUTE (CAD GE-26005), the sloped tunnel behind the upper opening, from the tunnel's floor (0.706 m) up; no top (null): neither the season nor the drawings state one (GE-26000 sheet 2 gives the tunnel's (6.10) in depth across its 15 degree slope, not a height)"
   },
   {
    "of": "zone.chute-tape-plane",
@@ -296,9 +305,22 @@
      "src.5.9.2"
     ]
    },
-   "outline": [[-8.5962, -3.7751, 0.7062], [-8.5962, -2.9623, 0.7062], [-8.5962, -2.9623, 1.9909], [-8.5962, -3.7751, 1.9909]],
+   "outline": [
+    [-8.5962, -3.7751, 0.7062],
+    [-8.5962, -2.9623, 0.7062],
+    [
+     -8.5962,
+     -2.9623,
+     null
+    ],
+    [
+     -8.5962,
+     -3.7751,
+     null
+    ]
+   ],
    "through": [1, 0, 0],
-   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up to the OUTPOST's top, as the season gives it no top. 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
+   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up with no top (null upper corners: the season's top is UNBOUNDED). 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
   },
   {
    "of": "zone.corral-tape-plane",
@@ -311,9 +333,22 @@
      "src.5.9.2"
     ]
    },
-   "outline": [[-8.5928, -3.8224, 0.0], [-8.5928, -2.915, 0.0], [-8.5928, -2.915, 1.9909], [-8.5928, -3.8224, 1.9909]],
+   "outline": [
+    [-8.5928, -3.8224, 0.0],
+    [-8.5928, -2.915, 0.0],
+    [
+     -8.5928,
+     -2.915,
+     null
+    ],
+    [
+     -8.5928,
+     -3.8224,
+     null
+    ]
+   ],
    "through": [1, 0, 0],
-   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up to the OUTPOST's top, as the season gives it no top. 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
+   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up with no top (null upper corners: the season's top is UNBOUNDED). 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
   },
   {
    "of": "thing.hub-opening",
@@ -595,10 +630,13 @@
    "pieces": [
     {
      "plan": [[8.27049, 2.915], [9.2244, 2.915], [9.2244, 3.8224], [8.27049, 3.8224]],
-     "band": [0.0, 0.2065]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
-   "note": "inside the CORRAL panels (CAD GE-26010 inner faces), from the OUTPOST wall; up to the panels' 8.13 in, as the season states no top"
+   "note": "inside the CORRAL panels (CAD GE-26010 inner faces), from the OUTPOST wall; no top (null): neither the season nor the drawings state one"
   },
   {
    "of": "zone.chute",
@@ -614,10 +652,13 @@
    "pieces": [
     {
      "plan": [[8.2753, 2.9623], [9.0625, 2.9623], [9.0625, 3.7751], [8.2753, 3.7751]],
-     "band": [0.7062, 1.0707]
+     "band": [
+      0.7062,
+      null
+     ]
     }
    ],
-   "note": "the box of the CHUTE (CAD GE-26005): the sloped tunnel behind the upper opening"
+   "note": "the plan of the CHUTE (CAD GE-26005), the sloped tunnel behind the upper opening, from the tunnel's floor (0.706 m) up; no top (null): neither the season nor the drawings state one (GE-26000 sheet 2 gives the tunnel's (6.10) in depth across its 15 degree slope, not a height)"
   },
   {
    "of": "zone.chute-tape-plane",
@@ -630,9 +671,22 @@
      "src.5.9.2"
     ]
    },
-   "outline": [[8.5962, 2.9623, 0.7062], [8.5962, 3.7751, 0.7062], [8.5962, 3.7751, 1.9909], [8.5962, 2.9623, 1.9909]],
+   "outline": [
+    [8.5962, 2.9623, 0.7062],
+    [8.5962, 3.7751, 0.7062],
+    [
+     8.5962,
+     3.7751,
+     null
+    ],
+    [
+     8.5962,
+     2.9623,
+     null
+    ]
+   ],
    "through": [-1, 0, 0],
-   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up to the OUTPOST's top, as the season gives it no top. 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
+   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up with no top (null upper corners: the season's top is UNBOUNDED). 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
   },
   {
    "of": "zone.corral-tape-plane",
@@ -645,9 +699,22 @@
      "src.5.9.2"
     ]
    },
-   "outline": [[8.5928, 2.915, 0.0], [8.5928, 3.8224, 0.0], [8.5928, 3.8224, 1.9909], [8.5928, 2.915, 1.9909]],
+   "outline": [
+    [8.5928, 2.915, 0.0],
+    [8.5928, 3.8224, 0.0],
+    [
+     8.5928,
+     3.8224,
+     null
+    ],
+    [
+     8.5928,
+     2.915,
+     null
+    ]
+   ],
    "through": [-1, 0, 0],
-   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up to the OUTPOST's top, as the season gives it no top. 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
+   "note": "the plane through the tape line's near edge (CAD tape; 5.9.2: 12.9 in for the CHUTE, 12.7 in for the CORRAL, from the OUTPOST's field-facing wall), across the CHUTE or CORRAL and up with no top (null upper corners: the season's top is UNBOUNDED). 'through' points from the DRIVE TEAM's side toward the FIELD: the way a reach past the plane goes"
   },
   {
    "of": "thing.hub-opening",
@@ -881,22 +948,34 @@
    "pieces": [
     {
      "plan": [[8.27049, -50.0], [50.0, -50.0], [50.0, 50.0], [8.27049, 50.0]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-50.0, -50.0], [-8.27049, -50.0], [-8.27049, 50.0], [-50.0, 50.0]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-8.27049, 4.03454], [8.27049, 4.03454], [8.27049, 50.0], [-8.27049, 50.0]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     },
     {
      "plan": [[-8.27049, -50.0], [8.27049, -50.0], [8.27049, -4.03454], [-8.27049, -4.03454]],
-     "band": [0.0, 10.0]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
-   "note": "the space outside the FIELD: beyond the boundary on all four sides, four convex pieces; 50 m outward stands for no limit, and 10 m up for the top the season does not state"
+   "note": "the space outside the FIELD: beyond the boundary on all four sides, four convex pieces; 50 m outward stands for no limit (a plan needs numbers); no top (null)"
   },
   {
    "of": "zone.neutral-zone",
@@ -992,10 +1071,13 @@
    "pieces": [
     {
      "plan": [[-0.91313, -2.31013], [0.91313, -2.31013], [0.91313, 2.31013], [-0.91313, 2.31013]],
-     "band": [0.0, 0.15011]
+     "band": [
+      0.0,
+      null
+     ]
     }
    ],
-   "note": "where the NEUTRAL ZONE FUEL is staged before the MATCH (6.3.4.1): the FUEL block FE-2026 sheet 3 draws, 90.95 in each side of the long centreline and 35.95 in each side of the CENTER LINE (181.90 in by 71.90 in; the official CAD's FUEL spans the same, within 1 mm), inside the manual's approximate 206 in by 72 in bounding box. The season states no top: the band's top is one FUEL (5.10.1, 5.91 in), the layer it holds. A zone, not an obstacle"
+   "note": "where the NEUTRAL ZONE FUEL is staged before the MATCH (6.3.4.1): the FUEL block FE-2026 sheet 3 draws, 90.95 in each side of the long centreline and 35.95 in each side of the CENTER LINE (181.90 in by 71.90 in; the official CAD's FUEL spans the same, within 1 mm), inside the manual's approximate 206 in by 72 in bounding box. No top (null): neither the season nor the drawings state one. A zone, not an obstacle"
   }
  ],
  "reasons": [
@@ -1418,15 +1500,7 @@
    ]
   }
  ],
- "nominal_differences": [
-  {
-   "dimension": "dim.tower-depth",
-   "nominal": 1.143,
-   "drawn": 1.17296,
-   "drawn_from": "CAD GE-26501 Tower Base, the TOWER's deepest part (compared on it, comparisons): 46.18 in, of which 1.43 in lie under the TOWER WALL behind its field face; from that face to the base's far edge the CAD gives 44.75 in. The drawings state no overall TOWER depth (GE-26500 sheet 2: 40.000 +/-1.000 in from the TOWER WALL to the UPRIGHT, the UPRIGHT (3.510) in deep)",
-   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
-  }
- ],
+ "nominal_differences": [],
  "comparisons": [
   {
    "dimension": "dim.bump-width",
@@ -1517,21 +1591,17 @@
   },
   {
    "dimension": "dim.tower-depth",
-   "items": [
-    {
-     "of": "thing.tower-base",
-     "alliance": "red",
-     "copy": 1
-    },
-    {
-     "of": "thing.tower-base",
-     "alliance": "blue",
-     "copy": 1
-    }
-   ],
    "cited": [
     "src.5.8"
-   ]
+   ],
+   "skip": "the record cannot measure from the TOWER WALL's field face, where the manual measures the TOWER's depth (5.8: 'extends from the TOWER WALL'): the TOWER WALL's item holds the wall's 2.26 in behind that face, and the TOWER BASE runs 1.43 in under it, so its parts span 47.0 in; from the face (x 8.262 m) to the base's far edge (7.126 m) the CAD gives 44.74 in, within 25.4 mm of 45.0 in. The drawings state no overall depth"
+  },
+  {
+   "dimension": "dim.tower-base-depth",
+   "cited": [
+    "src.5.8"
+   ],
+   "skip": "the record cannot measure from the TOWER WALL's field face: the TOWER BASE is one solid (GE-26501-01) that runs 1.43 in under the wall, so the whole plate is 46.18 in, 25.3 mm from the manual's 45.18 in; from the face to its far edge the CAD gives 44.74 in, 11 mm from it. The drawings state no base depth"
   },
   {
    "dimension": "dim.hub-opening-front-height",
@@ -2120,7 +2190,7 @@
  "notes": [
   "Drawn values are read off the 2026 Field Dimension Drawings themselves, FE-2026 rev B (2026-02-26), https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf (SHA-256 3e2c1a0c35424a66821186584dda4f6709221ac8eb88036e09091452b8235f82), welded perimeter: sheets 3 and 4 (reference dimensions), 7 and 8 (controlled dimensions, with their tolerances), 11 (AprilTag coordinates) and the OUTPOST assembly GE-26000 (PDF page 17); and from the official field CAD (cad.json) where an item says so. Each sheet is a Source of the season (doc.field-drawings) and items cite the sheets they are measured from. Inches are turned into the game_model frame: x = (325.61 - X) in from the blue wall, y = (158.84 - Y) in from the scoring-table guardrail, z up from the carpet.",
   "landmarks: the welded AprilTag table of FE-2026 sheet 11, cited to that sheet (src.fe-2026-sheet-11); section 5.11 places the IDs (Figure 5-21) and refers to the drawings for their coordinates. heading = the sheet's Z-rotation + 180 deg. The season's Location rows hold the same x, y, z.",
-  "A band's top of null is none: the zone's Zone.top is UNBOUNDED. A top of 10 m (zone.field-space, zone.outside-field) stands for a top the season does not state (Zone.top NOT_STATED); 50 m outward stands for no outer edge, as a plan needs numbers.",
+  "A band's top of null, or an opening's corner height of null, is no top: the zone's Zone.top is UNBOUNDED, or NOT_STATED with no drawing that states one (zone.field-space, zone.outside-field, zone.chute, zone.corral, zone.neutral-zone-fuel-staging). 50 m outward stands for no outer edge, as a plan needs numbers.",
   "comparisons: the drawings' controlled tolerances (sheet 7: DEPOT 27.00 +/-2.00 in; sheet 8: BUMP 73.00 +/-1.00, space under the TRENCH arm 50.34 +/-2.00; element assemblies: GE-26000 sheet 2, CHUTE exit bottom 28.13 +/-0.25; GE-26300 sheet 4, HUB rim 72.000 +/-0.500; GE-26500 sheet 2, RUNG centres 27/45/63 +/-0.250) on the Dimensions they control; piece numbers count in extracted.json's order (band, then outline), not the map's; the items or pieces a stated size is of (the BUMP's ramp, piece 1; the HUB's body, piece 0; the hinged TRENCH, copy 2; the TOWER WALL for the TOWER's width and height; the AprilTags for their heights; the HUB opening for its front edge). Sheet 8's 22.25 +/-0.25 in is the space under the arm's top (a Zone.top, not a Dimension); sheet 7's 24.00 +/-4.00 and 15.50 +/-2.00 in are distances from tape lines the record does not compare.",
   "A PLANE zone is written as an opening: its outline is the plane's extent and 'through' the direction a crossing of it goes.",
   "Zones and lines are measured to the tape edges the season's Tape word names (INCLUDED, EXCLUDED); where the season states none, the note says which edge was used.",
