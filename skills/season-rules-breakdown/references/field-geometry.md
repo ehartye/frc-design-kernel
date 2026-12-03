@@ -32,11 +32,15 @@ ids, and the checks read its `Location` and `Dimension` rows.
   extraction refuses any other file. Hash the drawings PDF the same way.
 - **Read the drawings themselves**, sheet by sheet, never a restatement of them: render the sheets to images
   (`pdftopng -r 110`, or any PDF renderer) and read every number you will use off the sheet, with its tolerance
-  where one is printed (a dimension in parentheses is a reference dimension and carries none). Note the drawing
-  number, its revision and its date from the title block and revision table.
+  where one is printed (a dimension in parentheses is a reference dimension and carries none). Read the element
+  assembly drawings in the same package too: the controlled-dimension sheets say more controlled dimensions are in
+  them, and each controlled dimension's tolerance becomes a comparison (step 7). Note the drawing number, its
+  revision and its date from the title block and revision table.
 - **Add the drawings to the season** (Pass 1 amended): a `Document` of kind DRAWING (version: the drawing number and
   revision; issued: the revision's date; location: the publisher's URL; sha256), and one `Source` of kind FIGURE per
-  sheet you take a number from (key: drawing number and sheet; quote: the sheet's printed words and numbers you use).
+  sheet you take a number from (key: drawing number and sheet; quote: only the numbers and short labels you use, as
+  printed with their tolerances; never the sheet's sentences or notes, since drawings are commonly marked not to be
+  reproduced).
   Write a ledger statement per number (`read_from` IMAGE), cite the sheet from the rows whose values it states, and
   regenerate the snapshot. The DRAWING document then appears in the `season` answer: add its entry to `answers.json`
   by hand from the PDF itself (step 8).
@@ -178,7 +182,8 @@ installed-copy test does. Each problem names its check:
   drawings' own). First check the item: does it hold parts that are not the Thing's (a base running under a
   neighbour, an arm resting outside the wall)? Then read the drawings' own value for the same measure (step 1). If
   they draw it on one part, piece or copy, say so in a `comparisons` entry (`items`, `pieces`) and it is compared
-  there; put a controlled dimension's tolerance in `tolerance`. Only where the item is right and the drawings give
+  there; put a controlled dimension's tolerance in `tolerance`. Piece numbers count from 0 in `extracted.json`'s
+  order (by band, then outline), not the order the map lists the parts: read them from the record. Only where the item is right and the drawings give
   no value of their own that agrees, list the difference in `nominal_differences` with the manual's value, the
   drawn value, `drawn_from` (the part, the drawings' value or that they state none, and why it differs) and the
   fixed reason. Never change the `Dimension` row. A structure turned on the field (its WIDTH along x) needs a

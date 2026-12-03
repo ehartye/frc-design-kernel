@@ -5062,7 +5062,7 @@
     "ref": "doc.field-drawings"
    },
    "page": 3,
-   "quote": "REFERENCE DIMENSIONS: WELDED PERIMETER ... (651.22) TO DIAMOND PLATE ... (325.61) (325.61) ... (182.11) (182.11) ... (15.50) ... (27.00) (120.00) (26.22) (49.84) ... (42.00) (47.00) ... (317.69) ... (75.93) (90.95) ... (158.84) (121.30) (121.25) ... (11.38) (90.95) (44.40) ... (24.00) (132.63) ... (47.00) (115.05) TO UPRIGHTS ... (87.38) ... (35.95) (35.95) ... (2.00) ... (143.50) (143.50) ... (167.00) ... (156.61)",
+   "quote": "(325.61) (158.84) (143.50) (120.00) (121.30) (167.00) (156.61) (2.00) (47.00) (44.40) (42.00) (26.22) (49.84) (90.95) (35.95)",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -5081,7 +5081,7 @@
     "ref": "doc.field-drawings"
    },
    "page": 4,
-   "quote": "REFERENCE DIMENSIONS: WELDED PERIMETER ... (58.41) ... (41.73) INSIDE ... (120.36) ... (50.67) (12.00) ... (12.00) (50.35) ... (72.00) ... (44.25) ... (35.00) ... (22.25) ... (73.00) (47.00) (73.00) ... (24.97) (14.00) (24.97) ... (133.47) (133.47) ... (158.84) (158.84) ... (317.688) ... SECTION A - A",
+   "quote": "(41.73) INSIDE (72.00) (120.36) (73.00) (47.00) (12.00) (22.25)",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -5100,7 +5100,7 @@
     "ref": "doc.field-drawings"
    },
    "page": 7,
-   "quote": "CONTROLLED DIMENSIONS: WELDED PERIMETER ... 2x 324.61 +6.00 -2.00 FROM EDGE OF TAPE LINE TO DIAMOND PLATE ... 2x 324.56 +6.00 -2.00 FROM EDGE OF TAPE LINE TO OUTPOST PLASTIC ... 4x 15.50 +2.00 -2.00 FROM EDGE OF TAPE LINE TO REAR OF FRAME MEMBER ... 2x 27.00 +2.00 -2.00 ... 4x 119.16 +2.00 -2.00 TO EDGE OF TAPE LINE ... 2x 5.13 +1.00 -1.00 FROM BASE PLATE TO EDGE OF DIAMOND PLATE ... 2x 24.00 +4.00 -4.00 ... 2x 46.88 +2.00 -2.00 TO EDGE OF BASE PLATE",
+   "quote": "2x 27.00 +2.00 -2.00; 2x 24.00 +4.00 -4.00",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -5119,7 +5119,7 @@
     "ref": "doc.field-drawings"
    },
    "page": 8,
-   "quote": "CONTROLLED DIMENSIONS: WELDED PERIMETER ... HINGED TRENCHES TO BE MEASURED IN THE CLOSED AND LOCKED STATE ... 2x 22.25 +.25 -.25 ... 4x 73.00 +1.00 -1.00 ... 4x 50.34 +2.00 -2.00 ... SECTION C - C",
+   "quote": "HINGED TRENCHES TO BE MEASURED IN THE CLOSED AND LOCKED STATE; 2x 22.25 +.25 -.25; 4x 73.00 +1.00 -1.00; 4x 50.34 +2.00 -2.00",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -5138,7 +5138,7 @@
     "ref": "doc.field-drawings"
    },
    "page": 11,
-   "quote": "APRILTAGS ... Welded Perimeter ID Field Element X Y Z Z-Rotation ... The XYZ origin is established in the top right corner of the field (as viewed in the image above). An X coordinate of 0 is aligned with the Blue Alliance Station diamond plate ... A Y coordinate of 0 is aligned with the Scoring Table side guardrail polycarbonate ... A Z coordinate of 0 is on the surface of the carpet. Distances are measured to the center of the front face of the tag. +Z is up in the air from the carpet, +X is toward the red alliance station (left, in the image above), and +Y is away from the scoring table (down, in the image above). The orientation of the tag is specified by the Z-rotation. 0° faces the Red Alliance Station, 90° faces the audience side (non-Scoring Table side), and 180° faces the Blue Alliance Station.",
+   "quote": "Welded Perimeter: ID, X, Y, Z, Z-Rotation (origin: the blue diamond plate and the scoring table guardrail, at the carpet; +X toward red, +Y away from the scoring table; 0 deg faces red); the 32 rows as in TAG_TABLE",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -5157,7 +5157,64 @@
     "ref": "doc.field-drawings"
    },
    "page": 17,
-   "quote": "OUTPOST ... 6 1 GE-26006 Outpost Chute Door ... 7 4 GE-26007 Outpost Slot Support Assy ... 15 1 8492A078 Press-Fit Drill Bushing with Head",
+   "quote": "GE-26006 Outpost Chute Door; 8492A078",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-26000-sheet-2",
+   "label": "GE-26000 OUTPOST, sheet 2 of 2 (PDF page 18)",
+   "key": "GE-26000 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 18,
+   "quote": "28.13±.25",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-26300-sheet-4",
+   "label": "GE-26300 HUB, sheet 4 of 4 (PDF page 25)",
+   "key": "GE-26300 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 25,
+   "quote": "72.000±.500",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.ge-26500-sheet-2",
+   "label": "GE-26500 TOWER, sheet 2 of 2 (PDF page 28)",
+   "key": "GE-26500 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-drawings"
+   },
+   "page": 28,
+   "quote": "27.000 +.250 -.250; 45.000 +.250 -.250; 63.000 +.250 -.250",
    "coverage": {
     "word": "Coverage",
     "name": "COVERED"
@@ -25015,6 +25072,9 @@
      "ref": "src.5.9.2"
     },
     {
+     "ref": "src.ge-26000-sheet-2"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -25850,6 +25910,9 @@
      "ref": "src.fe-2026-sheet-4"
     },
     {
+     "ref": "src.ge-26300-sheet-4"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26600,6 +26663,9 @@
      "ref": "src.glossary-low-rung"
     },
     {
+     "ref": "src.ge-26500-sheet-2"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26650,6 +26716,9 @@
      "ref": "src.glossary-mid-rung"
     },
     {
+     "ref": "src.ge-26500-sheet-2"
+    },
+    {
      "ref": "src.5.1"
     }
    ],
@@ -26698,6 +26767,9 @@
     },
     {
      "ref": "src.glossary-high-rung"
+    },
+    {
+     "ref": "src.ge-26500-sheet-2"
     },
     {
      "ref": "src.5.1"

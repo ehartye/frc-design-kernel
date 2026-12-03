@@ -339,12 +339,13 @@
    "source": {
     "cited": [
      "src.5.9.2",
-     "src.fe-2026-sheet-3"
+     "src.fe-2026-sheet-3",
+     "src.ge-26000-sheet-2"
     ]
    },
-   "outline": [[-8.27049, -3.77241, 0.71374], [-8.27049, -2.96469, 0.71374], [-8.27049, -2.96469, 0.89154], [-8.27049, -3.77241, 0.89154]],
+   "outline": [[-8.27049, -3.77241, 0.7145], [-8.27049, -2.96469, 0.7145], [-8.27049, -2.96469, 0.8923], [-8.27049, -3.77241, 0.8923]],
    "through": [1, 0, 0],
-   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 31.8 in wide, 7.0 in tall, its bottom 28.1 in up (5.9.2); FUEL passes from the CHUTE into the FIELD"
+   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 31.8 in wide, 7.0 in tall (5.9.2), its bottom 28.13 in up (GE-26000 sheet 2: 28.13 +/-0.25); FUEL passes from the CHUTE into the FIELD"
   },
   {
    "of": "thing.outpost-bottom-opening",
@@ -359,7 +360,7 @@
    },
    "outline": [[-8.27049, -3.77495, 0.04775], [-8.27049, -2.96215, 0.04775], [-8.27049, -2.96215, 0.22555], [-8.27049, -3.77495, 0.22555]],
    "through": [-1, 0, 0],
-   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 32.0 in wide, 7.0 in tall, its bottom 1.88 in up (5.9.2); ROBOTS push FUEL through it into the CORRAL"
+   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 32.0 in wide, 7.0 in tall (5.9.2), its bottom 1.88 in up (5.9.2); ROBOTS push FUEL through it into the CORRAL"
   },
   {
    "of": "zone.alliance-zone",
@@ -672,12 +673,13 @@
    "source": {
     "cited": [
      "src.5.9.2",
-     "src.fe-2026-sheet-3"
+     "src.fe-2026-sheet-3",
+     "src.ge-26000-sheet-2"
     ]
    },
-   "outline": [[8.27049, 2.96469, 0.71374], [8.27049, 3.77241, 0.71374], [8.27049, 3.77241, 0.89154], [8.27049, 2.96469, 0.89154]],
+   "outline": [[8.27049, 2.96469, 0.7145], [8.27049, 3.77241, 0.7145], [8.27049, 3.77241, 0.8923], [8.27049, 2.96469, 0.8923]],
    "through": [-1, 0, 0],
-   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 31.8 in wide, 7.0 in tall, its bottom 28.1 in up (5.9.2); FUEL passes from the CHUTE into the FIELD"
+   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 31.8 in wide, 7.0 in tall (5.9.2), its bottom 28.13 in up (GE-26000 sheet 2: 28.13 +/-0.25); FUEL passes from the CHUTE into the FIELD"
   },
   {
    "of": "thing.outpost-bottom-opening",
@@ -692,7 +694,7 @@
    },
    "outline": [[8.27049, 2.96215, 0.04775], [8.27049, 3.77495, 0.04775], [8.27049, 3.77495, 0.22555], [8.27049, 2.96215, 0.22555]],
    "through": [1, 0, 0],
-   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 32.0 in wide, 7.0 in tall, its bottom 1.88 in up (5.9.2); ROBOTS push FUEL through it into the CORRAL"
+   "note": "in the plane of the ALLIANCE WALL's face, centred 26.22 in from the guardrail (FE-2026 sheet 3), 32.0 in wide, 7.0 in tall (5.9.2), its bottom 1.88 in up (5.9.2); ROBOTS push FUEL through it into the CORRAL"
   },
   {
    "of": "zone.above-low-rung",
@@ -1041,7 +1043,7 @@
   },
   {
    "of": "thing.bump-ramp",
-   "reason": "each BUMP's two ramps are its item's first piece (GE-26101, the HDPE ramp plastic)"
+   "reason": "each BUMP's two ramps are piece 1 of its item in extracted.json's order (GE-26101, the HDPE ramp plastic; piece 0 is the base, GE-26102)"
   },
   {
    "of": "thing.trench-arm",
@@ -1543,9 +1545,39 @@
      "copy": 1
     }
    ],
+   "tolerance": 0.0127,
    "cited": [
     "src.5.4",
-    "src.fe-2026-sheet-4"
+    "src.fe-2026-sheet-4",
+    "src.ge-26300-sheet-4"
+   ]
+  },
+  {
+   "dimension": "dim.chute-opening-bottom",
+   "tolerance": 0.00635,
+   "cited": [
+    "src.ge-26000-sheet-2"
+   ]
+  },
+  {
+   "dimension": "dim.rung-low-center-height",
+   "tolerance": 0.00635,
+   "cited": [
+    "src.ge-26500-sheet-2"
+   ]
+  },
+  {
+   "dimension": "dim.rung-mid-center-height",
+   "tolerance": 0.00635,
+   "cited": [
+    "src.ge-26500-sheet-2"
+   ]
+  },
+  {
+   "dimension": "dim.rung-high-center-height",
+   "tolerance": 0.00635,
+   "cited": [
+    "src.ge-26500-sheet-2"
    ]
   },
   {
@@ -2087,7 +2119,7 @@
   "Drawn values are read off the 2026 Field Dimension Drawings themselves, FE-2026 rev B (2026-02-26), https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf (SHA-256 3e2c1a0c35424a66821186584dda4f6709221ac8eb88036e09091452b8235f82), welded perimeter: sheets 3 and 4 (reference dimensions), 7 and 8 (controlled dimensions, with their tolerances), 11 (AprilTag coordinates) and the OUTPOST assembly GE-26000 (PDF page 17); and from the official field CAD (cad.json) where an item says so. Each sheet is a Source of the season (doc.field-drawings) and items cite the sheets they are measured from. Inches are turned into the game_model frame: x = (325.61 - X) in from the blue wall, y = (158.84 - Y) in from the scoring-table guardrail, z up from the carpet.",
   "landmarks: the welded AprilTag table of FE-2026 sheet 11, cited to that sheet (src.fe-2026-sheet-11); section 5.11 places the IDs (Figure 5-21) and refers to the drawings for their coordinates. heading = the sheet's Z-rotation + 180 deg. The season's Location rows hold the same x, y, z.",
   "A band's top of null is none: the zone's Zone.top is UNBOUNDED. A top of 10 m (zone.field-space, zone.outside-field) stands for a top the season does not state (Zone.top NOT_STATED); 50 m outward stands for no outer edge, as a plan needs numbers.",
-  "comparisons: the drawings' controlled tolerances (sheet 7: DEPOT 27.00 +/-2.00 in; sheet 8: BUMP 73.00 +/-1.00, space under the TRENCH arm 50.34 +/-2.00) on the Dimensions they control; the items or pieces a stated size is of (the BUMP's ramp, piece 1; the HUB's body, piece 0; the hinged TRENCH, copy 2; the TOWER WALL for the TOWER's width and height; the AprilTags for their heights; the HUB opening for its front edge). Sheet 8's 22.25 +/-0.25 in is the space under the arm's top (a Zone.top, not a Dimension); sheet 7's 24.00 +/-4.00 and 15.50 +/-2.00 in are distances from tape lines the record does not compare.",
+  "comparisons: the drawings' controlled tolerances (sheet 7: DEPOT 27.00 +/-2.00 in; sheet 8: BUMP 73.00 +/-1.00, space under the TRENCH arm 50.34 +/-2.00; element assemblies: GE-26000 sheet 2, CHUTE exit bottom 28.13 +/-0.25; GE-26300 sheet 4, HUB rim 72.000 +/-0.500; GE-26500 sheet 2, RUNG centres 27/45/63 +/-0.250) on the Dimensions they control; piece numbers count in extracted.json's order (band, then outline), not the map's; the items or pieces a stated size is of (the BUMP's ramp, piece 1; the HUB's body, piece 0; the hinged TRENCH, copy 2; the TOWER WALL for the TOWER's width and height; the AprilTags for their heights; the HUB opening for its front edge). Sheet 8's 22.25 +/-0.25 in is the space under the arm's top (a Zone.top, not a Dimension); sheet 7's 24.00 +/-4.00 and 15.50 +/-2.00 in are distances from tape lines the record does not compare.",
   "A PLANE zone is written as an opening: its outline is the plane's extent and 'through' the direction a crossing of it goes.",
   "Zones and lines are measured to the tape edges the season's Tape word names (INCLUDED, EXCLUDED); where the season states none, the note says which edge was used.",
   "Copies the manual does not number (guardrails, BUMPS, TRENCHES, UPRIGHTS, the spaces under the TRENCH arms) are copy 1 on the scoring-table side (+y) and copy 2 on the other, as in cad.json."

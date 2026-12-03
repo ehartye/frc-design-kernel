@@ -179,47 +179,35 @@ SEC = {k: section(k, f"section {k} {lab}") for k, lab in (
 
 
 def drawing_sheet(key: str, page: int, label: str, quote: str) -> Source:
-    """A sheet of the Field Dimension Drawings: its words as printed (dimensions in parentheses are reference
-    dimensions; a tolerance is printed after a controlled one)."""
+    """A sheet of the Field Dimension Drawings. Its quote holds only the numbers and labels the rows use (the sheets
+    are marked not to be reproduced): a number in parentheses is a reference dimension, with no tolerance; a
+    controlled one carries its tolerance."""
     return Source(id=f"src.{key.lower().replace(' ', '-')}", label=label, key=key, kind=SourceKind.FIGURE,
                   document=DRAWINGS, page=page, quote=quote, coverage=Coverage.COVERED)
 
 
 DWG = {
     "3": drawing_sheet("FE-2026 sheet 3", 3, "FE-2026 sheet 3: reference dimensions, welded perimeter (plan)",
-                       "REFERENCE DIMENSIONS: WELDED PERIMETER ... (651.22) TO DIAMOND PLATE ... (325.61) (325.61) ... "
-                       "(182.11) (182.11) ... (15.50) ... (27.00) (120.00) (26.22) (49.84) ... (42.00) (47.00) ... "
-                       "(317.69) ... (75.93) (90.95) ... (158.84) (121.30) (121.25) ... (11.38) (90.95) (44.40) ... "
-                       "(24.00) (132.63) ... (47.00) (115.05) TO UPRIGHTS ... (87.38) ... (35.95) (35.95) ... (2.00) "
-                       "... (143.50) (143.50) ... (167.00) ... (156.61)"),
+                       "(325.61) (158.84) (143.50) (120.00) (121.30) (167.00) (156.61) (2.00) (47.00) (44.40) (42.00) "
+                       "(26.22) (49.84) (90.95) (35.95)"),
     "4": drawing_sheet("FE-2026 sheet 4", 4, "FE-2026 sheet 4: reference dimensions, welded perimeter (section A-A)",
-                       "REFERENCE DIMENSIONS: WELDED PERIMETER ... (58.41) ... (41.73) INSIDE ... (120.36) ... (50.67) "
-                       "(12.00) ... (12.00) (50.35) ... (72.00) ... (44.25) ... (35.00) ... (22.25) ... (73.00) "
-                       "(47.00) (73.00) ... (24.97) (14.00) (24.97) ... (133.47) (133.47) ... (158.84) (158.84) ... "
-                       "(317.688) ... SECTION A - A"),
+                       "(41.73) INSIDE (72.00) (120.36) (73.00) (47.00) (12.00) (22.25)"),
     "7": drawing_sheet("FE-2026 sheet 7", 7, "FE-2026 sheet 7: controlled dimensions, welded perimeter (plan)",
-                       "CONTROLLED DIMENSIONS: WELDED PERIMETER ... 2x 324.61 +6.00 -2.00 FROM EDGE OF TAPE LINE TO "
-                       "DIAMOND PLATE ... 2x 324.56 +6.00 -2.00 FROM EDGE OF TAPE LINE TO OUTPOST PLASTIC ... 4x 15.50 "
-                       "+2.00 -2.00 FROM EDGE OF TAPE LINE TO REAR OF FRAME MEMBER ... 2x 27.00 +2.00 -2.00 ... 4x "
-                       "119.16 +2.00 -2.00 TO EDGE OF TAPE LINE ... 2x 5.13 +1.00 -1.00 FROM BASE PLATE TO EDGE OF "
-                       "DIAMOND PLATE ... 2x 24.00 +4.00 -4.00 ... 2x 46.88 +2.00 -2.00 TO EDGE OF BASE PLATE"),
+                       "2x 27.00 +2.00 -2.00; 2x 24.00 +4.00 -4.00"),
     "8": drawing_sheet("FE-2026 sheet 8", 8, "FE-2026 sheet 8: controlled dimensions, welded perimeter (section C-C)",
-                       "CONTROLLED DIMENSIONS: WELDED PERIMETER ... HINGED TRENCHES TO BE MEASURED IN THE CLOSED AND "
-                       "LOCKED STATE ... 2x 22.25 +.25 -.25 ... 4x 73.00 +1.00 -1.00 ... 4x 50.34 +2.00 -2.00 ... "
-                       "SECTION C - C"),
+                       "HINGED TRENCHES TO BE MEASURED IN THE CLOSED AND LOCKED STATE; 2x 22.25 +.25 -.25; 4x 73.00 "
+                       "+1.00 -1.00; 4x 50.34 +2.00 -2.00"),
     "11": drawing_sheet("FE-2026 sheet 11", 11, "FE-2026 sheet 11: AprilTag coordinates",
-                        "APRILTAGS ... Welded Perimeter ID Field Element X Y Z Z-Rotation ... The XYZ origin is "
-                        "established in the top right corner of the field (as viewed in the image above). An X "
-                        "coordinate of 0 is aligned with the Blue Alliance Station diamond plate ... A Y coordinate of 0 "
-                        "is aligned with the Scoring Table side guardrail polycarbonate ... A Z coordinate of 0 is on "
-                        "the surface of the carpet. Distances are measured to the center of the front face of the tag. "
-                        "+Z is up in the air from the carpet, +X is toward the red alliance station (left, in the "
-                        "image above), and +Y is away from the scoring table (down, in the image above). The "
-                        "orientation of the tag is specified by the Z-rotation. 0° faces the Red Alliance Station, 90° "
-                        "faces the audience side (non-Scoring Table side), and 180° faces the Blue Alliance Station."),
+                        "Welded Perimeter: ID, X, Y, Z, Z-Rotation (origin: the blue diamond plate and the scoring "
+                        "table guardrail, at the carpet; +X toward red, +Y away from the scoring table; 0 deg faces "
+                        "red); the 32 rows as in TAG_TABLE"),
     "GE-26000": drawing_sheet("GE-26000 sheet 1", 17, "GE-26000 OUTPOST, sheet 1 of 2 (PDF page 17)",
-                              "OUTPOST ... 6 1 GE-26006 Outpost Chute Door ... 7 4 GE-26007 Outpost Slot Support Assy "
-                              "... 15 1 8492A078 Press-Fit Drill Bushing with Head"),
+                              "GE-26006 Outpost Chute Door; 8492A078"),
+    "GE-26000-2": drawing_sheet("GE-26000 sheet 2", 18, "GE-26000 OUTPOST, sheet 2 of 2 (PDF page 18)",
+                                "28.13±.25"),
+    "GE-26300-4": drawing_sheet("GE-26300 sheet 4", 25, "GE-26300 HUB, sheet 4 of 4 (PDF page 25)", "72.000±.500"),
+    "GE-26500-2": drawing_sheet("GE-26500 sheet 2", 28, "GE-26500 TOWER, sheet 2 of 2 (PDF page 28)",
+                                "27.000 +.250 -.250; 45.000 +.250 -.250; 63.000 +.250 -.250"),
 }
 
 TAB = {n: table_source(n) for n in ("Table 6-1", "Table 6-2", "Table 6-3", "Table 6-4", "Table 6-5", "Table 6-6",
@@ -480,7 +468,8 @@ OUTPOST_DIMS = (
         nominal(L(31.8))),
     dim("dim.chute-opening-height", "OUTPOST opening to the FIELD", (SEC["5.9.2"],), T_CHUTE_OPENING, Measure.HEIGHT,
         nominal(L(7.0))),
-    dim("dim.chute-opening-bottom", "bottom of the opening off the floor", (SEC["5.9.2"],), T_CHUTE_OPENING,
+    dim("dim.chute-opening-bottom", "bottom of the opening off the floor", (SEC["5.9.2"], DWG["GE-26000-2"]),
+        T_CHUTE_OPENING,
         Measure.BOTTOM_ABOVE, nominal(L(28.1)), Datum.FIELD_CARPET),
     dim("dim.chute-slope", "CHUTE slope", (SEC["5.9.2"], GLO["CHUTE"]), T_CHUTE, Measure.ANGLE, nominal(Angle(15))),
     dim("dim.chute-holds", "CHUTE holds approximately 25 FUEL", (SEC["5.9.2"],), T_CHUTE, Measure.HOLDS, approx(Count(25))),
@@ -528,8 +517,8 @@ HUB_DIMS = (
     dim("dim.hub-to-alliance-wall", "HUB from its ALLIANCE WALL", (SEC["5.4"],), T_HUB, Measure.HORIZONTAL_DISTANCE,
         nominal(L(158.6)), own(T_ALLIANCE_WALL)),
     dim("dim.hub-opening-width", "hexagonal opening", (SEC["5.4"],), T_HUB_OPENING, Measure.WIDTH, nominal(L(41.7))),
-    dim("dim.hub-opening-front-height", "front edge of the opening off the carpet", (SEC["5.4"], DWG["4"]),
-        T_HUB_OPENING_FRONT, Measure.TOP_ABOVE, nominal(L(72)), Datum.FIELD_CARPET),
+    dim("dim.hub-opening-front-height", "front edge of the opening off the carpet",
+        (SEC["5.4"], DWG["4"], DWG["GE-26300-4"]), T_HUB_OPENING_FRONT, Measure.TOP_ABOVE, nominal(L(72)), Datum.FIELD_CARPET),
 )
 
 # ---- BUMP (5.5), TRENCH (5.6), DEPOT (5.7)
@@ -589,7 +578,7 @@ RUNG_CENTERS = {}
 for _t, _h in ((T_RUNG_LOW, 27.0), (T_RUNG_MID, 45.0), (T_RUNG_HIGH, 63.0)):
     _c = thing(f"{_t.id}-center", f"center of the {_t.label}", (SEC["5.8"],), FT, EA, 1, (_t,), term=NS)
     RUNG_CENTERS[_t.id] = (_c, dim(f"dim.{_t.id[6:]}-center-height", f"center of the {_t.label} from the floor",
-                                   (SEC["5.8"], GLO[_t.label]), _c, Measure.TOP_ABOVE, nominal(L(_h)), Datum.FIELD_CARPET))
+                                   (SEC["5.8"], GLO[_t.label], DWG["GE-26500-2"]), _c, Measure.TOP_ABOVE, nominal(L(_h)), Datum.FIELD_CARPET))
 # READING (amended, WP4): "The edges of the TOWER BASE are approximately 0.2in ... to 0.3in ... tall": a size of the
 # base's edges, not of the whole base.
 T_TOWER_BASE_EDGE = thing("thing.tower-base-edge", "edges of the TOWER BASE", (SEC["5.8"],), FT, EA, NS, (T_TOWER_BASE,),
