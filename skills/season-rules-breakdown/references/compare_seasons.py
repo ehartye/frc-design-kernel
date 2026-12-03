@@ -22,14 +22,14 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[3]), str(Path(__file__).resolve().parent)]
-from agreement_streams import stream_diffs, stream_outcomes  # noqa: E402
+from agreement_streams import stream_cases, stream_diffs, stream_outcomes  # noqa: E402
 from game_model.answer_values import naming, ref, roles  # noqa: E402
 from game_model.answers import answers  # noqa: E402
 from game_model.batch import player, robot_json, score_logs  # noqa: E402
 from game_model.cli import INSTALLED, Stop, load  # noqa: E402
 from game_model.comply import read_claims  # noqa: E402
 from game_model.field import EventKind, Period, Piece, Thing, Zone  # noqa: E402
-from game_model.installed import names as installed_names  # noqa: E402
+from game_model.installed import NotInstalled, names as installed_names  # noqa: E402
 from game_model.measures import MEASURE_QUANTITY  # noqa: E402
 from game_model.needed import NEEDS, reading  # noqa: E402
 from game_model.rules import Deem, Limit, Requirement  # noqa: E402
@@ -84,7 +84,7 @@ class Names:
         if isinstance(token, dict) and "side" in token:
             side, token = ":" + token["side"], {k: v for k, v in token.items() if k != "side"}
         label = f"{what} {token if isinstance(token, str) else json.dumps(token, ensure_ascii=False)}"
-        if isinstance(token, str) and token in PartRole.__members__:
+        if isinstance(token, str) and token in PartRole.__members__ and Thing in kinds:
             try:
                 return player(self.s, PartRole[token]).id + side
             except ValueError as e:
@@ -401,13 +401,14 @@ def read_anchor(folder: Path) -> dict:
             return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
         except (OSError, ValueError) as e:
             raise AnchorError(f"cannot read {path}: {e}") from None
+    stream_file = folder / "agreement" / "streams.json"
+    streams = stream_cases(read(stream_file), stream_file) if stream_file.is_file() else []
     found = {"answers": read(folder / "answers.json"), "claims": read(folder / "agreement" / "claims.json"),
-             "logs": read(folder / "agreement" / "logs.json"), "streams": read(folder / "agreement" / "streams.json")}
-    if all(v is None for v in found.values()):
+             "logs": read(folder / "agreement" / "logs.json")}
+    if not streams and all(v is None for v in found.values()):
         raise AnchorError(f"{folder}: no answers.json, agreement/claims.json, agreement/logs.json or agreement/streams.json")
     designs = (found["claims"] or {}).get("designs", [])
     logs = (found["logs"] or {}).get("logs", [])
-    streams = (found["streams"] or {}).get("streams", [])
     for rows, key in ((designs, "design"), (logs, "case"), (streams, "case")):
         labels = set()
         for row in rows:
@@ -415,9 +416,6 @@ def read_anchor(folder: Path) -> dict:
             if label in labels:
                 raise AnchorError(f"{folder}: duplicate {key} {label!r}")
             labels.add(label)
-    for stream in streams:
-        if set(stream["expected"]) != {"credits", "changes", "violations", "totals"} or not stream["watch"]:
-            raise AnchorError(f"{folder}: {stream['case']!r} needs watched states and all four expected decisions")
     return {"answers": found["answers"], "designs": designs, "logs": logs, "streams": streams}
 
 
@@ -502,7 +500,7 @@ def against_anchor(anchor: dict, mine: dict) -> list[dict]:
 
 
 def against_season(mine: dict, theirs: dict) -> list[dict]:
-    """One season's outcomes against another's, on the same claims and logs."""
+    """One season's outcomes against another's, on the same anchor cases."""
     out = [{**p, "expected": "one row"} for p in theirs["names"]]
     out += [{"outcome": "answers", "case": None, "where": p, "expected": a, "got": b}
             for p, a, b in diff(mine["answers"], theirs["answers"])]
@@ -536,13 +534,13 @@ def compare(season: Season, anchor: str | Path, against: Season | None = None) -
 
 def open_season(name: str) -> Season:
     """A season file, a snapshot, `example`, or an installed season's name."""
-    if name != "example" and not Path(name).exists():
-        if name not in installed_names():
-            raise AnchorError(f"{name}: no such file, and no installed season of that name")
-        name = INSTALLED + name
     try:
+        if name != "example" and not Path(name).exists():
+            if name not in installed_names():
+                raise AnchorError(f"{name}: no such file, and no installed season of that name")
+            name = INSTALLED + name
         return load(name)
-    except Stop as e:
+    except (Stop, NotInstalled) as e:
         raise AnchorError(str(e)) from None
 
 

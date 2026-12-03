@@ -8,11 +8,12 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from game_model import Blank, InState, Observed, PartRole, Support, Thing, ThingKind, Touches
+from game_model import Blank, InState, Instant, Observed, PartRole, Support, Thing, ThingKind, Touches
 from game_model.answers import answers
 from game_model.season import Season
 from game_model.serial import season_from_json, season_to_json
@@ -370,12 +371,23 @@ class RefereedAgreement(Fixture):
         ledge = replace(yard.LEDGE, term="ledge")
         support = replace(yard.ON_LEDGE.test.conditions[0], things=(yard.own(ledge),))
         resting = replace(yard.ON_LEDGE, term="on ledge", test=replace(yard.ON_LEDGE.test, conditions=(support,)))
-        season = Season([yard.DOC, yard.SRC, yard.GAME, yard.OPENING, yard.MAIN, yard.FIELD, yard.ROBOT, ledge,
-                         resting, yard._checked("award.on-ledge", resting, 5)])
+        award = yard._checked("award.on-ledge", resting, 5)
+        season = Season([yard.DOC, yard.SRC, yard.GAME, yard.OPENING, yard.MAIN, yard.FIELD, yard.ROBOT, ledge, resting,
+                         award, yard.MINOR, yard.TALL])
         wrong = swap(season, resting.id, test=replace(resting.test,
                                                     conditions=(replace(support, support=Support.CONTACT),)))
         folder = Path(self.tmp.name)
         (folder / "agreement").mkdir()
+        claims = {"designs": [{"design": "below the height limit",
+                               "claims": [{"subject": "ROBOT", "measure": "HEIGHT", "value": ["0.8", "m"]}],
+                               "expected": [{"need": "height in play", "verdicts": [
+                                   {"status": "PASS", "margin": ["0.2", "m"]}]}]}]}
+        log = {"case": "a reached ledge state", "log": {"level": "PLAYOFF", "alliances": [side("RED", []),
+               side("BLUE", [{"achievement": "on ledge", "period": {"start": 10, "end": 60}, "robot": 1}])]},
+               "expected": {"RED": {"match_points": 0, "result": "LOSS"},
+                            "BLUE": {"match_points": 5, "result": "WIN"}}}
+        (folder / "agreement" / "claims.json").write_text(json.dumps(claims), encoding="utf-8")
+        (folder / "agreement" / "logs.json").write_text(json.dumps({"logs": [log]}), encoding="utf-8")
         stream = {"case": "touches without resting", "manual": BOOK, "watch": ["on ledge"],
                   "match": {"level": "PLAYOFF", "snapshots": [
                       yard.full(0), {"t": 11, "robots": {"B1": yard.robot("B1", touches=[
@@ -393,11 +405,57 @@ class RefereedAgreement(Fixture):
         self.assertEqual(cs.compare(wrong, folder, other_author(wrong)), differences)
         against = cs.compare(season, folder, wrong)
         self.assertEqual([(d["compared"], d["outcome"]) for d in against], [("against", "referee")])
+        changed_check = swap(wrong, award.id, assessed=replace(award.assessed, at=Instant(59)))
+        shifted = [d for d in cs.compare(wrong, folder, changed_check) if d["compared"] == "against"]
+        self.assertEqual([d["where"] for d in shifted], ["credits"])
+        self.assertEqual(shifted[0]["expected"]["credits"][0]["checks"], [60])
+        self.assertEqual(shifted[0]["got"]["credits"][0]["checks"], [59])
 
         missing_ledge = swap(season, ledge.id, term="different term")
         missing = cs.compare(missing_ledge, folder)
         self.assertEqual([(d["outcome"], d["got"]) for d in missing], [("names", "no row")])
         self.assertIn("B1 touch ledge", missing[0]["where"])
+
+        named_like_a_role = swap(season, resting.id, term="BUMPERS")
+        self.assertEqual(cs.Names(named_like_a_role).row("BUMPERS", (cs.Achievement,), stream["case"], "watch"), resting.id)
+        stream["watch"] = ["BUMPERS"]
+        log["log"]["alliances"][1]["happened"][0]["achievement"] = "BUMPERS"
+        (folder / "agreement" / "logs.json").write_text(json.dumps({"logs": [log]}), encoding="utf-8")
+        (folder / "agreement" / "streams.json").write_text(json.dumps({"streams": [stream]}), encoding="utf-8")
+        self.assertEqual(cs.compare(named_like_a_role, folder), [])
+
+    def test_incomplete_score_keeps_reported_state_changes(self):
+        """Catches two incomplete readings silently agreeing despite a changed referee decision."""
+        from agreement_streams import _decisions, stream_diffs
+
+        season = yard.season()
+        names = cs.Names(season)
+        watched = {yard.ON_LEDGE.id: ("on ledge", 60)}
+        reading = {"score": {"complete": False, "incomplete": ["an award needs a ruling"]}, "credits": [],
+                   "timeline": [], "events": [], "violations": []}
+        before = _decisions(names, season, "QUALIFICATION", reading, watched, cs.number, cs.canon_text)
+        reading["timeline"].append({"state": yard.ON_LEDGE.id, "holder": "B1", "change": "BEGIN", "at": 10})
+        after = _decisions(names, season, "QUALIFICATION", reading, watched, cs.number, cs.canon_text)
+        self.assertEqual(after["error"], before["error"])
+        self.assertEqual(stream_diffs("ruling pending", [before], [after], cs.canon_text)[0]["where"], "changes")
+
+    def test_bad_stream_input_and_missing_install_exit_with_diagnostics(self):
+        """Catches malformed anchor files passing vacuously or crashing the command."""
+        folder = Path(self.tmp.name)
+        (folder / "agreement").mkdir()
+        path = folder / "agreement" / "streams.json"
+        match = {"snapshots": [{"t": 0, "robots": []}]}
+        expected = {"totals": {}, "credits": [], "violations": [], "changes": []}
+        for data in ({"streamz": [1]}, [1], {"streams": [{"case": "bad robots", "watch": ["on ledge"],
+                                                       "match": match, "expected": expected}]}):
+            with self.subTest(data=data), contextlib.redirect_stderr(io.StringIO()) as stderr:
+                path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertEqual(cs.main(["example", "--anchor", str(folder)]), 2)
+                self.assertIn("streams.json", stderr.getvalue())
+        with patch.object(cs, "installed_names", side_effect=cs.NotInstalled("season package absent")), \
+                contextlib.redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual(cs.main(["example", "--anchor", str(folder), "--against", "unknown"]), 2)
+            self.assertIn("season package absent", stderr.getvalue())
 
 
 class SeasonAnchors(Fixture):

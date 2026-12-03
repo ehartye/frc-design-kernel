@@ -3,13 +3,36 @@
 import json
 from fractions import Fraction
 
-from game_model.field import Period, Piece, Thing, Zone
+from game_model.field import CheckedAt, Period, Piece, Thing, Zone
 from game_model.referee import Referee
 from game_model.scoring import Achievement, Award
 from game_model.vocab_docs import SourceKind
+from game_model.vocab_select import CreditEvent
 
 
 PLACES = (Thing, Zone)
+
+
+def stream_cases(data, path) -> list:
+    """Require the stream file to contain named cases and complete expected decision documents."""
+    if not isinstance(data, dict) or not isinstance(data.get("streams"), list) or not data["streams"]:
+        raise ValueError(f"{path}: expected an object with a non-empty streams list")
+    for i, stream in enumerate(data["streams"], 1):
+        where = f"{path}: stream {i}"
+        if not isinstance(stream, dict) or not isinstance(stream.get("case"), str) or not stream["case"].strip():
+            raise ValueError(f"{where}: expected a case name")
+        watch, match, expected = stream.get("watch"), stream.get("match"), stream.get("expected")
+        if not isinstance(watch, list) or not watch:
+            raise ValueError(f"{where}: expected a non-empty watch list")
+        if not isinstance(match, dict) or not isinstance(match.get("snapshots"), list) or not match["snapshots"]:
+            raise ValueError(f"{where}: expected match.snapshots to be a non-empty list")
+        if not isinstance(expected, dict) or not isinstance(expected.get("totals"), dict) or any(
+                not isinstance(expected.get(key), list) for key in ("credits", "changes", "violations")):
+            raise ValueError(f"{where}: expected totals, credits, changes and violations")
+        for j, shot in enumerate(match["snapshots"], 1):
+            if not isinstance(shot, dict) or any(k in shot and not isinstance(shot[k], dict) for k in ("robots", "pieces")):
+                raise ValueError(f"{where}, snapshot {j}: expected an object with robots and pieces by id")
+    return data["streams"]
 
 
 def _field_key(names, key: dict, case: str, where: str) -> str | None:
@@ -69,11 +92,11 @@ def _holder(names, key: str):
     return {"name": label, "alliance": side.upper(), "copy": int(copy)}
 
 
-def _violation(names, row: dict, number) -> dict:
-    rule = names.s.get(row["rule"])
+def _violation(names, season, row: dict, number) -> dict:
+    rule = season.get(row["rule"])
     sources = sorted({source.key for source in rule.sources if source.kind is SourceKind.NUMBERED_RULE})
     return {"rule": sources or json.loads(names._ref_text(rule)), "robot": row["robot"], "alliance": row["alliance"],
-            "begin": row["begin"], "end": row["end"], "period": _period(names.s, row["period"], number)}
+            "begin": row["begin"], "end": row["end"], "period": _period(season, row["period"], number)}
 
 
 def _quantity(value, number):
@@ -89,25 +112,39 @@ def _watched_states(names, entries: list, case: str) -> dict:
     return out
 
 
-def _decisions(names, reading: dict, watch: dict, awards: set, number, canon) -> dict:
+def _checks(awards: list[Award], ident: str, period: str, level: str, number) -> dict:
+    times = {award.assessed.at.si for award in awards if award.achievement.id == ident and
+             award.credit_event is CreditEvent.CHECKED and isinstance(award.assessed, CheckedAt) and
+             any(p.id == period for p in award.during) and any(v.name == level for v in award.levels)}
+    return {"checks": [number(at) for at in sorted(times)]} if times else {}
+
+
+def _decisions(names, season, level: str, reading: dict, watch: dict, number, canon) -> dict:
     score = reading["score"]
-    if "error" in score or not score["complete"]:
-        return {"error": score.get("error", "the score is incomplete")}
     totals = {side: {"match_points": _quantity(row["match_points"], number),
                      "ranking_points": _quantity(row["ranking_points"], number), "result": row["result"]}
-              for side, row in score["alliances"].items()}
+              for side, row in score.get("alliances", {}).items()}
+    awards = season.of_type(Award)
+    paid = {award.achievement.id for award in awards}
     counted = {}
     for row in reading["credits"]:
         ident = row["achievement"]
-        if ident in watch and ident in awards:
+        if ident in watch and ident in paid:
             key = ident, row["alliance"], row["robot"], row["period"]
             counted[key] = counted.get(key, 0) + row["count"]
     credits = [{"state": watch[ident][0], "alliance": side, "robot": robot, "count": count,
-                "period": _period(names.s, period, number)} for (ident, side, robot, period), count in counted.items()]
+                "period": _period(season, period, number), **_checks(awards, ident, period, level, number)}
+               for (ident, side, robot, period), count in counted.items()]
     changes = [{**row, "state": watch[row["state"]][0], "holder": _holder(names, row["holder"])}
                for row in reading["timeline"] if row["state"] in watch and row["at"] <= watch[row["state"]][1]]
-    return {"totals": totals, "credits": sorted(credits, key=canon), "changes": sorted(changes, key=canon),
-            "violations": sorted((_violation(names, row, number) for row in reading["violations"]), key=canon)}
+    changes.extend({"state": watch[ident][0], "holder": event["robot"] or _holder(names, event["key"]),
+                    "change": "EVENT", "at": event["at"]} for event in reading["events"] for ident in event["credited"]
+                   if ident in watch and event["at"] <= watch[ident][1])
+    out = {"totals": totals, "credits": sorted(credits, key=canon), "changes": sorted(changes, key=canon),
+           "violations": sorted((_violation(names, season, row, number) for row in reading["violations"]), key=canon)}
+    if not score.get("complete"):
+        out["error"] = score.get("error", "the score is incomplete")
+    return out
 
 
 def stream_outcomes(names, streams: list, number, canon) -> dict:
@@ -115,7 +152,6 @@ def stream_outcomes(names, streams: list, number, canon) -> dict:
     if not streams:
         return {}
     referee = Referee(names.s)
-    awards = {award.achievement.id for award in names.s.of_type(Award)}
     out = {}
     for stream in streams:
         case, source = stream["case"], stream["match"]
@@ -128,7 +164,8 @@ def stream_outcomes(names, streams: list, number, canon) -> dict:
             continue
         result = referee.run_matches([match])[0]
         out[case] = ([{"error": result["error"]}] if "error" in result else
-                     [_decisions(names, reading, watch, awards, number, canon) for reading in result["readings"]])
+                     [_decisions(names, index.season, result["level"], reading, watch, number, canon)
+                      for (_, index), reading in zip(referee.built(), result["readings"], strict=True)])
     return out
 
 

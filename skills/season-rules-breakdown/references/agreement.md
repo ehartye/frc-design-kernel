@@ -24,7 +24,7 @@ or `names`), the case, where it differs, and both values.
 | answers | `answers` | the whole document, value for value, without `identity`, `field.geometry` and citations (`manual`, `trace`). An amount is compared as an exact fraction in its base unit, so 1.2 m written as 120 cm is the same answer. |
 | robot | `robot` on each design's claims | for each needed selector (`explain Need`: starting perimeter, height in play, robot mass, ...), the verdicts of the rules that answer it: status and exact margin. |
 | score | `score` on each log | for each alliance, the match points, ranking points and result the anchor gives; a log the season cannot score, or scores incomplete, is a difference. |
-| referee | `referee` on each snapshot stream | paid credits for watched states with their periods, transitions of watched states with their times, violations and alliance totals. Each season uses its own field geometry. |
+| referee | `referee` on each snapshot stream | paid credits with their periods and fixed check times, watched state transitions and field events with their times, violations and alliance totals. Each season uses its own field geometry. |
 | names | finding each name in the season | a name the season lacks, or holds twice. For a stream, the name difference reports why the case could not run. |
 
 Between two seasons (`--against`), every selector's verdicts and every alliance's totals are compared. A log both
@@ -85,9 +85,12 @@ kind by event level as in `logs.json`.
 
 Specify all four keys in `expected`. `totals` gives alliance points, RP and result as in a scored log. `credits`
 lists the watched states that earned awards, each with `state`, `alliance`, `robot`, `period` (start and end), and
-`count`. `changes` lists watched state transitions with `state`, `holder`, `change` and `at`. `violations` lists the
+`count`. A checked award also has `checks`, the list of assessment times in seconds. `changes` lists watched state
+transitions with `state`, `holder`, `change` and `at`. A credited field event uses `change: "EVENT"` and gives the robot
+or field copy as its holder. `violations` lists the
 rule's numbered sources, the alliance, robot, begin, end and period. The empty list expects none. The tool compares
-each reading and reports which of these decisions differ. It ignores the order of entries in each list.
+each reading and reports which of these decisions differ. When a score is incomplete, the comparison still includes
+the referee's known decisions. It ignores the order of entries in each list.
 
 ## Names
 
