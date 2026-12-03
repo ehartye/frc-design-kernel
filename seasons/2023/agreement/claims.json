@@ -1,0 +1,1097 @@
+{
+ "about": "Robot designs checked against the robot rules a designer checks: the frame perimeter and height at the start (R104), the height in play (G106), the extension at the start (R102) and in play (G107, G108), the bumpers in the bumper zone (G103, R402) and the mass (R103). Each claim and each expected verdict was worked from the manual, which it cites (page and manual.md lines). G108 forbids any extension while the bumpers are in the opponent's zones: a claim of an extension in play holds there too, so G108 fails it. A margin is how far inside the bound the claim is, negative when it breaks it; at a bound ('may not exceed', 'not greater than') the claim passes with margin 0. BUMPERS 'entirely within' the BUMPER ZONE (floor to 7.5 in.) bound their top from above and their bottom from below (the floor): bumpers riding at 8 to 13 in. break the top bound, not the bottom one. G107 measures the whole ROBOT (section 9 and glossary). The separate G108 claim measures beyond the perimeter with bumpers excluded.",
+ "designs": [
+  {
+   "design": "a robot inside every limit",
+   "claims": [
+    {
+     "subject": "PERIMETER",
+     "measure": "PERIMETER",
+     "value": [
+      "112",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "HEIGHT",
+     "value": [
+      "52",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "HEIGHT",
+     "value": [
+      "70",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1460"
+      }
+     ]
+    },
+    {
+     "subject": {
+      "whole": "ROBOT",
+      "leaves_out": [
+       "BUMPERS"
+      ]
+     },
+     "measure": "EXTENSION",
+     "value": [
+      "0",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "reference": "PERIMETER:OWN",
+     "excludes": [
+      {
+       "rule": "R102",
+       "kind": "ROBOT_PART"
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2396-2402"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "EXTENSION",
+     "value": [
+      "40",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "PERIMETER:OWN",
+     "manual": [
+      {
+       "page": 53,
+       "lines": "1477"
+      }
+     ]
+    },
+    {
+     "subject": {
+      "whole": "ROBOT",
+      "leaves_out": [
+       "BUMPERS"
+      ]
+     },
+     "measure": "EXTENSION",
+     "value": [
+      "40",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "PERIMETER:OWN",
+     "manual": [
+      {
+       "page": 54,
+       "lines": "1504"
+      },
+      {
+       "page": 78,
+       "lines": "2426"
+      }
+     ]
+    },
+    {
+     "subject": "BUMPERS",
+     "measure": "TOP_ABOVE",
+     "value": [
+      "5",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "FLAT_FLOOR",
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "subject": "BUMPERS",
+     "measure": "BOTTOM_ABOVE",
+     "value": [
+      "1",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "FLAT_FLOOR",
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "MASS",
+     "value": [
+      "120",
+      "lb"
+     ],
+     "when": [
+      "INSPECTION"
+     ],
+     "per": [
+      "EACH_ROBOT"
+     ],
+     "excludes": [
+      "BUMPERS",
+      "BATTERY",
+      "LOCATION_TAG"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2406-2414"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "need": "starting perimeter",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "8",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "need": "starting height",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "2",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "need": "height in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "8",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1460"
+      }
+     ]
+    },
+    {
+     "need": "extension beyond the perimeter at the start",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2396"
+      }
+     ]
+    },
+    {
+     "need": "extension beyond the perimeter in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "8",
+        "in"
+       ]
+      },
+      {
+       "status": "FAIL",
+       "margin": [
+        "-40",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 53,
+       "lines": "1477"
+      },
+      {
+       "page": 54,
+       "lines": "1504"
+      }
+     ]
+    },
+    {
+     "need": "bumper top height in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "5/2",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "need": "bumper bottom height in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "1",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "need": "robot mass",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "5",
+        "lb"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2406-2414"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "design": "a robot over every limit",
+   "claims": [
+    {
+     "subject": "PERIMETER",
+     "measure": "PERIMETER",
+     "value": [
+      "124",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "HEIGHT",
+     "value": [
+      "56",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "HEIGHT",
+     "value": [
+      "80",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1460"
+      }
+     ]
+    },
+    {
+     "subject": {
+      "whole": "ROBOT",
+      "leaves_out": [
+       "BUMPERS"
+      ]
+     },
+     "measure": "EXTENSION",
+     "value": [
+      "1",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "reference": "PERIMETER:OWN",
+     "excludes": [
+      {
+       "rule": "R102",
+       "kind": "ROBOT_PART"
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2396-2402"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "EXTENSION",
+     "value": [
+      "50",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "PERIMETER:OWN",
+     "manual": [
+      {
+       "page": 53,
+       "lines": "1477"
+      }
+     ]
+    },
+    {
+     "subject": {
+      "whole": "ROBOT",
+      "leaves_out": [
+       "BUMPERS"
+      ]
+     },
+     "measure": "EXTENSION",
+     "value": [
+      "50",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "PERIMETER:OWN",
+     "manual": [
+      {
+       "page": 54,
+       "lines": "1504"
+      },
+      {
+       "page": 78,
+       "lines": "2426"
+      }
+     ]
+    },
+    {
+     "subject": "BUMPERS",
+     "measure": "TOP_ABOVE",
+     "value": [
+      "13",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "FLAT_FLOOR",
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "subject": "BUMPERS",
+     "measure": "BOTTOM_ABOVE",
+     "value": [
+      "8",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "FLAT_FLOOR",
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "MASS",
+     "value": [
+      "130",
+      "lb"
+     ],
+     "when": [
+      "INSPECTION"
+     ],
+     "per": [
+      "EACH_ROBOT"
+     ],
+     "excludes": [
+      "BUMPERS",
+      "BATTERY",
+      "LOCATION_TAG"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2406-2414"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "need": "starting perimeter",
+     "verdicts": [
+      {
+       "status": "FAIL",
+       "margin": [
+        "-4",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "need": "starting height",
+     "verdicts": [
+      {
+       "status": "FAIL",
+       "margin": [
+        "-2",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "need": "height in play",
+     "verdicts": [
+      {
+       "status": "FAIL",
+       "margin": [
+        "-2",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1460"
+      }
+     ]
+    },
+    {
+     "need": "extension beyond the perimeter at the start",
+     "verdicts": [
+      {
+       "status": "FAIL",
+       "margin": [
+        "-1",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2396"
+      }
+     ]
+    },
+    {
+     "need": "extension beyond the perimeter in play",
+     "verdicts": [
+      {
+       "status": "FAIL",
+       "margin": [
+        "-2",
+        "in"
+       ]
+      },
+      {
+       "status": "FAIL",
+       "margin": [
+        "-50",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 53,
+       "lines": "1477"
+      },
+      {
+       "page": 54,
+       "lines": "1504"
+      }
+     ]
+    },
+    {
+     "need": "bumper top height in play",
+     "verdicts": [
+      {
+       "status": "FAIL",
+       "margin": [
+        "-11/2",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "need": "bumper bottom height in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "8",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "need": "robot mass",
+     "verdicts": [
+      {
+       "status": "FAIL",
+       "margin": [
+        "-5",
+        "lb"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2406-2414"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "design": "a robot at every bound",
+   "claims": [
+    {
+     "subject": "PERIMETER",
+     "measure": "PERIMETER",
+     "value": [
+      "120",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "HEIGHT",
+     "value": [
+      "54",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "HEIGHT",
+     "value": [
+      "78",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1460"
+      }
+     ]
+    },
+    {
+     "subject": {
+      "whole": "ROBOT",
+      "leaves_out": [
+       "BUMPERS"
+      ]
+     },
+     "measure": "EXTENSION",
+     "value": [
+      "0",
+      "in"
+     ],
+     "when": [
+      "MATCH_START"
+     ],
+     "reference": "PERIMETER:OWN",
+     "excludes": [
+      {
+       "rule": "R102",
+       "kind": "ROBOT_PART"
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2396-2402"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "EXTENSION",
+     "value": [
+      "48",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "PERIMETER:OWN",
+     "manual": [
+      {
+       "page": 53,
+       "lines": "1477"
+      }
+     ]
+    },
+    {
+     "subject": {
+      "whole": "ROBOT",
+      "leaves_out": [
+       "BUMPERS"
+      ]
+     },
+     "measure": "EXTENSION",
+     "value": [
+      "48",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "PERIMETER:OWN",
+     "manual": [
+      {
+       "page": 54,
+       "lines": "1504"
+      },
+      {
+       "page": 78,
+       "lines": "2426"
+      }
+     ]
+    },
+    {
+     "subject": "BUMPERS",
+     "measure": "TOP_ABOVE",
+     "value": [
+      "15/2",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "FLAT_FLOOR",
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "subject": "BUMPERS",
+     "measure": "BOTTOM_ABOVE",
+     "value": [
+      "0",
+      "in"
+     ],
+     "when": [
+      "WHOLE_MATCH"
+     ],
+     "reference": "FLAT_FLOOR",
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "subject": "ROBOT",
+     "measure": "MASS",
+     "value": [
+      "125",
+      "lb"
+     ],
+     "when": [
+      "INSPECTION"
+     ],
+     "per": [
+      "EACH_ROBOT"
+     ],
+     "excludes": [
+      "BUMPERS",
+      "BATTERY",
+      "LOCATION_TAG"
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2406-2414"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "need": "starting perimeter",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "need": "starting height",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2416"
+      }
+     ]
+    },
+    {
+     "need": "height in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1460"
+      }
+     ]
+    },
+    {
+     "need": "extension beyond the perimeter at the start",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2396"
+      }
+     ]
+    },
+    {
+     "need": "extension beyond the perimeter in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      },
+      {
+       "status": "FAIL",
+       "margin": [
+        "-48",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 53,
+       "lines": "1477"
+      },
+      {
+       "page": 54,
+       "lines": "1504"
+      }
+     ]
+    },
+    {
+     "need": "bumper top height in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "need": "bumper bottom height in play",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "in"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 52,
+       "lines": "1448"
+      },
+      {
+       "page": 85,
+       "lines": "2658"
+      }
+     ]
+    },
+    {
+     "need": "robot mass",
+     "verdicts": [
+      {
+       "status": "PASS",
+       "margin": [
+        "0",
+        "lb"
+       ]
+      }
+     ],
+     "manual": [
+      {
+       "page": 77,
+       "lines": "2406-2414"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

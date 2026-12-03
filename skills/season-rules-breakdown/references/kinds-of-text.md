@@ -8,6 +8,7 @@ description, `~~struck~~` words are deleted.
 | Text | How | Ask |
 |---|---|---|
 | Definition (glossary, "is defined as") | a Thing, Zone, Piece or Achievement; numbers in it are Dimensions | `patterns definition`, `explain Dimension` |
+| Two rules describe an exception in the same words and give it different tests | one part per definition; attach a Dimension to the part the numeric rule defines and describe judged criteria on the separately sourced part. Reuse a part when the other rule points to its definition | `patterns definition`, `explain Thing` |
 | Note, box, example beside a rule | official: enter the numbers, costs and exceptions it states, citing the rule; examples become Pass 9 scenarios; advice stays in the quote | `patterns box`, `patterns note` |
 | Table | manual.md's HTML table: loop over its cells in the season file (a `rowspan`/`colspan` cell holds for every row or column it spans; one table even over a page break) | `patterns table`, `patterns merged` |
 | Figure | manual.md's image and its description; open the PNG for every number or label a row needs (read_from IMAGE); a point it measures from is a FEATURE | `patterns corner`, `patterns figure` |

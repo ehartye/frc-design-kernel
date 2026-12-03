@@ -86,8 +86,7 @@ message, never worked around by reading the PDF. From then on read only `manual/
 `manual/figures/`; the PDF is never opened again.
 
 **Done when** `python skills/season-rules-breakdown/scripts/manual_audit.py manual MANUAL.pdf` exits 0 and
-prints `audit passed: manual.md is ready for use.` When `manual/manual.md` is supplied already converted (with `manual/figures/`), this pass is done:
-start at Pass 1.
+prints `audit passed: manual.md is ready for use.` When `manual/manual.md` is supplied already converted (with `manual/figures/`), this pass is done: start at Pass 1.
 
 ### Pass 1. Learn the format (about 30 minutes)
 
@@ -163,8 +162,7 @@ If your instructions say to stop at the first roadblock, stop there and list the
 are what you hand over; the season file starts in Pass 3.
 
 **Done when** every numbered rule has a scope call, every table and figure has a page, every noun has an
-owner, every item of `references/stock-list.md` has its entries or "none", and every probe either loads with `check` clean or is written up as a finding with the provision and
-what you tried.
+owner, every item of `references/stock-list.md` has its entries or "none", and every probe either loads with `check` clean or is written up as a finding with the provision and what you tried.
 
 ### Pass 3. Sources and scope
 
@@ -180,8 +178,7 @@ box, marking each cut with "...", never a paraphrase. Words printed only on a fi
 read from its PNG and quoted with read_from IMAGE. Mark out-of-scope sources now (`explain Coverage`), each with its `# READING:` reason. A box or note inside an
 out-of-scope rule that an in-scope rule points at gets a Source of its own (`patterns box`).
 
-**Done when** `todo FILE --manual manual/manual.md` shows NO_SOURCE 0 and every OUTSIDE has the reason from your
-ledger.
+**Done when** `todo FILE --manual manual/manual.md` shows NO_SOURCE 0 and every OUTSIDE has the reason from your ledger.
 
 ### Pass 4. Clock and penalties
 
@@ -247,8 +244,7 @@ resumption or end ("until the pinning robot moves back", "a re-pin within 3 s re
 (`patterns pauses`); and "a pinned robot" is InState of Copy(pin, OPPONENT) (`check` reports a state with
 `when` that can never hold where it is used). Points "for each robot beyond the first" on one bar are the
 Award's `each_beyond` (`patterns additional`); "3 adjacent ... make one, each piece in one" a count in
-groups (`patterns adjacent`). Write each
-definition from the
+groups (`patterns adjacent`). Write each definition from the
 side of the one it is about (its own goal, robots of its alliance, that robot bare in a piece state); rules
 that use it from the other side name Copy(state, OPPONENT), never a mirrored copy.
 
@@ -256,8 +252,8 @@ that use it from the other side name Copy(state, OPPONENT), never a mirrored cop
 the Awards and Caps when you reach the scoring table, which usually comes after the states it values; a
 state's value never waits in a quote. A footnote "may increase" beside numbers the table states leaves the
 numbers as they are (`patterns may increase`). Each Award takes its `term` (its scoring row's own cell) and,
-with credit periods, its `credit_event` from the words that say when an occurrence counts
-(`references/needed-facts.md`, `explain CreditEvent`).
+with credit periods, its `credit_event` from the words that say when an occurrence counts.
+Use `references/needed-facts.md` for paid terms and per-copy Caps, and `explain CreditEvent` for timing.
 
 **Done when** you wrote a match log by hand from the scoring table (a few of every scoring action, one of
 each threshold written so far, the states they need, an award a rule's Deem gives listed with `deemed_by`, and
@@ -293,8 +289,7 @@ Only now, with every rule written, go back over:
   sentence's statement names those rows by `statement_kit.citing(season file, key)`, never a walker of your own.
 - **Notes in one rule that change another** (a further threshold, an exception): rows citing that note.
 
-**Done when** a text search of the manual for "rule", "per ", "see ", "section", "any rule" finds no pointer
-without a place.
+**Done when** a text search of the manual for "rule", "per ", "see ", "section", "any rule" finds no pointer without a place.
 
 ### Pass 9. Behaviour checks
 
@@ -488,6 +483,11 @@ A second author should be able to read your ledger and log and predict your rows
 
 Report counts from `todo` and from the statement check, the scenarios and their answers, every finding with
 its layer (counted per layer), and every Gap with why no row could hold it.
+
+## Measuring agreement
+
+Compare a season's outcomes (`answers`, `robot` on claims, `score` on logs) with anchors written from the
+manual, by term: `references/compare_seasons.py`, explained with its limits in `references/agreement.md`.
 
 ## More detail
 

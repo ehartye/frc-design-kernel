@@ -1491,7 +1491,7 @@ G412 = tuple(req(f"req.g412-{k}", lab, (SRC["G412"],), T_ROBOT, MUST_NOT, condit
 # G413 expansion limits in play (R105, R106, R107 state the bounds; G413 gives their cost in a MATCH). The parts
 # the bounds measure are written here, citing the R rules that define them (rows point only at earlier rows).
 T_MINOR_PROTRUSION = thing("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets)",
-                           (SRC["R101"], SRC["R102"], SRC["R106"]), ThingKind.ROBOT_PART, ER, NA, (T_ROBOT_NO_BUMPERS,),
+                           (SRC["R101"], SRC["R106"]), ThingKind.ROBOT_PART, ER, NA, (T_ROBOT_NO_BUMPERS,),
                            term=Blank.NOT_STATED)
 D_MINOR_PROTRUSION = dim("dim.minor-protrusion", "minor protrusions no greater than 0.25in", (SRC["R101"],),
                          T_MINOR_PROTRUSION, Measure.EXTENSION,
@@ -1499,10 +1499,14 @@ D_MINOR_PROTRUSION = dim("dim.minor-protrusion", "minor protrusions no greater t
 # READING (amended, WP4): R102 "no part of the ROBOT shall extend outside the vertical projection of the ROBOT
 # PERIMETER, with the exception of its BUMPERS and minor protrusions": the bound is on the robot less those parts (a
 # whole less some parts), not on the parts beyond the perimeter, which that place picks out (explain Thing.leaves_out).
+T_START_MINOR_PROTRUSION = thing("thing.start-minor-protrusion",
+                                 "starting protrusion minor in extension and cross-sectional area",
+                                 (SRC["R102"],), ThingKind.ROBOT_PART, ER, NA, (T_ROBOT_NO_BUMPERS,),
+                                 term=Blank.NOT_STATED)
 T_ROBOT_NO_BUMPERS_PROTRUSIONS = thing("thing.robot-excluding-bumpers-and-protrusions",
                                        "ROBOT except its BUMPERS and minor protrusions", (SRC["R102"],),
                                        ThingKind.ROBOT_PART, ER, NA, (T_ROBOT,),
-                                       leaves_out=(T_BUMPERS, T_MINOR_PROTRUSION), term=Blank.NOT_STATED)
+                                       leaves_out=(T_BUMPERS, T_START_MINOR_PROTRUSION), term=Blank.NOT_STATED)
 T_BEYOND_PERIM = thing("thing.beyond-robot-perimeter", "what extends beyond the ROBOT PERIMETER", (SRC["R105"], SRC["R106"]),
                        ThingKind.ROBOT_PART, ER, NA, (T_ROBOT,), leaves_out=(T_BUMPERS, T_MINOR_PROTRUSION),
                        term=Blank.NOT_STATED)
@@ -1757,8 +1761,8 @@ ACH_START_CONFIG = ach("ach.robot-in-starting-configuration", "in its STARTING C
 R101 = req("req.r101", "ROBOT PERIMETER must be fixed", (SRC["R101"],), T_ROBOT_NO_BUMPERS, MUST, involves=(own(T_PERIMETER),),
            demands=(in_zone(T_PERIMETER, ZoneTest.ENTIRELY_IN, (own(Z_BUMPER_ZONE),)),),
            conditions=(holds(ACH_START_CONFIG),), when=(INSPECTION,), judged_by=INSP)
-# READING: R102's "minor protrusions such as bolt heads, fastener ends, rivets, cable ties" are R101's minor
-# protrusions (no greater than 0.25in): one Thing, already left out of what extends beyond the perimeter.
+# READING: R102's box leaves out protrusions minor in extension and cross-sectional area.
+# R106 B expressly takes the protrusions excluded by R101 for sideways extension in play.
 # READING (amended): R102's STARTING CONFIGURATION is "the physical configuration in which a ROBOT starts a MATCH": the
 # bound holds at MATCH_START (one form for the starting configuration: Stage.MATCH_START); G303's cost on every ROBOT
 # rule still covers it.

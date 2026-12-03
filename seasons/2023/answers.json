@@ -839,9 +839,35 @@
         "roles": [],
         "part_of": [
          {
-          "term": "ROBOT",
+          "term": {
+           "not_stated": "the manual prints no name for it"
+          },
           "roles": [
            "ROBOT"
+          ],
+          "part_of": [
+           {
+            "term": "ROBOT",
+            "roles": [
+             "ROBOT"
+            ]
+           }
+          ],
+          "copies": {
+           "q": "Count",
+           "si": 1.0,
+           "num": 1,
+           "den": 1,
+           "base": "items",
+           "shown": "items"
+          },
+          "leaves_out": [
+           {
+            "term": "BUMPER",
+            "roles": [
+             "BUMPERS"
+            ]
+           }
           ]
          }
         ],
@@ -873,7 +899,7 @@
       "manual": [
        {
         "page": 77,
-        "lines": "2396"
+        "lines": "2396-2402"
        },
        {
         "page": 71,
@@ -897,35 +923,9 @@
     "limits": [
      {
       "subject": {
-       "term": {
-        "not_stated": "the manual prints no name for it"
-       },
+       "term": "ROBOT",
        "roles": [
         "ROBOT"
-       ],
-       "part_of": [
-        {
-         "term": "ROBOT",
-         "roles": [
-          "ROBOT"
-         ]
-        }
-       ],
-       "copies": {
-        "q": "Count",
-        "si": 1.0,
-        "num": 1,
-        "den": 1,
-        "base": "items",
-        "shown": "items"
-       },
-       "leaves_out": [
-        {
-         "term": "BUMPER",
-         "roles": [
-          "BUMPERS"
-         ]
-        }
        ]
       },
       "measure": "EXTENSION",
@@ -1035,6 +1035,10 @@
        {
         "page": 53,
         "lines": "1477"
+       },
+       {
+        "page": 74,
+        "lines": "2316"
        },
        {
         "page": 53,
@@ -5628,19 +5632,9 @@
       "term": {
        "not_stated": "the manual prints no name for it"
       },
-      "part_of": [
-       {
-        "term": "SINGLE SUBSTATION",
-        "roles": []
-       }
-      ],
-      "copies": {
-       "q": "Count",
-       "si": 1.0,
-       "num": 1,
-       "den": 1,
-       "base": "items",
-       "shown": "items"
+      "group": {
+       "term": "PORTAL",
+       "of": 2
       },
       "side": "OWN"
      }
@@ -6259,6 +6253,34 @@
      {
       "page": 26,
       "lines": "771"
+     }
+    ]
+   },
+   {
+    "term": "PORTAL",
+    "kind": "GROUPING",
+    "belongs": "EACH_ALLIANCE",
+    "copies": null,
+    "part_of": [],
+    "members": [
+     {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "group": {
+       "term": "PORTAL",
+       "of": 2
+      }
+     },
+     {
+      "term": "DOUBLE SUBSTATION PORTAL"
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 28,
+      "lines": "803-805"
      }
     ]
    },
@@ -15353,6 +15375,50 @@
     "term": {
      "not_stated": "the manual prints no name for it"
     },
+    "group": {
+     "term": "PORTAL",
+     "of": 2
+    },
+    "form": "VOLUME",
+    "belongs": "EACH_ALLIANCE",
+    "copies": {
+     "q": "Count",
+     "si": 1.0,
+     "num": 1,
+     "den": 1,
+     "base": "items",
+     "shown": "items"
+    },
+    "top": {
+     "not_stated": "the sources state none"
+    },
+    "tape": null,
+    "part_of": [
+     {
+      "term": "SINGLE SUBSTATION",
+      "roles": []
+     }
+    ],
+    "sizes": [],
+    "manual": [
+     {
+      "page": 28,
+      "lines": "803-811"
+     },
+     {
+      "page": 29,
+      "lines": "829"
+     },
+     {
+      "page": 141,
+      "lines": "4619"
+     }
+    ]
+   },
+   {
+    "term": {
+     "not_stated": "the manual prints no name for it"
+    },
     "form": "VOLUME",
     "belongs": "EACH_ALLIANCE",
     "copies": {
@@ -15936,46 +16002,6 @@
      {
       "page": 140,
       "lines": "4601"
-     }
-    ]
-   },
-   {
-    "term": {
-     "not_stated": "the manual prints no name for it"
-    },
-    "form": "VOLUME",
-    "belongs": "EACH_ALLIANCE",
-    "copies": {
-     "q": "Count",
-     "si": 1.0,
-     "num": 1,
-     "den": 1,
-     "base": "items",
-     "shown": "items"
-    },
-    "top": {
-     "not_stated": "the sources state none"
-    },
-    "tape": null,
-    "part_of": [
-     {
-      "term": "SINGLE SUBSTATION",
-      "roles": []
-     }
-    ],
-    "sizes": [],
-    "manual": [
-     {
-      "page": 28,
-      "lines": "803-811"
-     },
-     {
-      "page": 29,
-      "lines": "829"
-     },
-     {
-      "page": 141,
-      "lines": "4619"
      }
     ]
    },

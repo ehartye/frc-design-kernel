@@ -948,7 +948,7 @@ G_BUMPER, G_FRAME, G_BUMPER_ZONE = gloss("BUMPER"), gloss("FRAME PERIMETER"), gl
 # READING (amended): roles: BUMPERS (term: the glossary prints BUMPER) and PERIMETER (the FRAME PERIMETER).
 BUMPERS = part("thing.bumpers", "BUMPERS", (S8, G_BUMPER), (ROBOT,), Count(1), term="BUMPER", roles=(PartRole.BUMPERS,))
 MINOR_PROTRUSION = part("thing.minor-protrusion", "minor protrusion (bolt heads, fastener ends, weld beads, rivets)",
-                        (R101, R102), (ROBOT,), term=Blank.NOT_STATED)
+                        (R101,), (ROBOT,), term=Blank.NOT_STATED)
 FRAME = part("thing.frame-perimeter", "FRAME PERIMETER", (G_FRAME, R101), (ROBOT,), Count(1), leaves_out=(MINOR_PROTRUSION,),
              term="FRAME PERIMETER", roles=(PartRole.PERIMETER,))
 ROBOT_LESS_BUMPERS = part("thing.robot-less-bumpers", "ROBOT, BUMPERS excluded", (R101, S6_5_2), (ROBOT,), Count(1),
@@ -2320,21 +2320,24 @@ RS("st.r101-4", "R101", qt("R101", "To determine the FRAME PERIMETER, wrap a pie
                            "the resulting FRAME PERIMETER is a triangle with 3 sides."), "IS", FRAME, "is determined", [FRAME])
 # READING: R101 "established while in the ROBOT'S STARTING CONFIGURATION": the place demand is MATCH_START (the
 # starting configuration), the structural quality at inspection.
+START_MINOR_PROTRUSION = part("thing.start-minor-protrusion",
+                              "starting protrusion minor in extension and cross-sectional area",
+                              (R102,), (ROBOT,), term=Blank.NOT_STATED)
 LIM_R102 = limit("limit.r102", "STARTING CONFIGURATION: nothing outside the FRAME PERIMETER's projection", (R102, G303), ROBOT,
-                 Measure.EXTENSION, most=inch(0), reference=own(FRAME), excludes=(BUMPERS, MINOR_PROTRUSION),
+                 Measure.EXTENSION, most=inch(0), reference=own(FRAME), excludes=(BUMPERS, START_MINOR_PROTRUSION),
                  when=(Stage.MATCH_START,), judged_by=INSPECTORS)
 RS("st.r102-1", "R102", qt("R102", "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER",
                            "with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."),
    "MUST", ROBOT, "extend", [LIM_R102], when=("MATCH_START",), measure="EXTENSION", number=num(None, "0", "in"),
    exceptions=[("LEFT_OUT", "its BUMPERS and minor protrusions")], consequence=("ELSEWHERE", "G303"),
-   object=[MINOR_PROTRUSION, FRAME_PROJECTION])
+   object=[START_MINOR_PROTRUSION, FRAME_PROJECTION])
 RS("st.r102-2", "R102", qt("R102", "If a ROBOT is designed as intended and each side is pushed up against a vertical wall",
                            "Teams should be prepared to show compliance with this rule and R105 in all configurations."),
-   "IS", LIM_R102, "explained", [LIM_R102], when=("MATCH_START",))
+   "IS", START_MINOR_PROTRUSION, "minor in extension and cross-sectional area",
+   [LIM_R102, START_MINOR_PROTRUSION], when=("MATCH_START",))
 S("st.g303-g-1", "G303", qt("G303", "G. it’s confined to its STARTING CONFIGURATION (reference R102 and R104), and"), "MUST",
   ROBOT, "be confined", item="G", measure="EXTENSION", number=num(None, "0", "in"), consequence=V_G303,
   when=["MATCH_START"], rows=[LIM_R102, "limit.r104-perimeter", "limit.r104-height"])
-# READING: R102 names minor protrusions without a size; R101 sizes them (¼ in.): one Thing for both rules.
 
 BATTERY = part("thing.battery", "ROBOT battery", (R103, R601), (ROBOT,), Count(1), term=Blank.NOT_STATED,
                roles=(PartRole.BATTERY,))

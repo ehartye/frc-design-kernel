@@ -2,10 +2,12 @@
 period no award pays, and a ceiling of one piece in each copy of a target."""
 
 import unittest
+from dataclasses import replace
 
 from game_model import *
 from game_model.readings import each_reading, readings
 from game_model.score import LogError, score
+from game_model.typecheck import FieldError
 
 from .helpers import happened, log, plus, without_gaps
 
@@ -103,6 +105,25 @@ class PerCopyCeiling(unittest.TestCase):
 
     def lines(self, *copies):
         return [happened("ach.crate-in-cubby", "period.main", n, copy=c) for c, n in copies]
+
+    def test_a_ceiling_can_use_a_group_with_its_own_numbered_copies(self):
+        """Rejects a grouping with no copy namespace and preserves a counted group's shared namespace."""
+        first = replace(self.cubby, copies=Count(1))
+        other = replace(first, id="thing.other-cubby")
+        group = Thing(id="thing.cubby-group", label="cubby group", sources=self.cubby.sources,
+                      kind=ThingKind.GROUPING, belongs=Belonging.EACH_ALLIANCE, copies=Blank.NOT_APPLICABLE,
+                      part_of=(), members=(first, other))
+        self.assertEqual(replace(self.cap, each_copy_of=other).each_copy_of, other)
+        with self.assertRaisesRegex(FieldError, "numbered copies"):
+            replace(self.cap, each_copy_of=group)
+        numbered = replace(group, copies=Count(2), ordered_by=group.sources)
+        achievement = replace(self.ach, test=replace(self.ach.test, involves=(
+            self.ach.test.involves[0], Copy(of=numbered, side=Side.OWN))))
+        award = replace(self.award, achievement=achievement)
+        cap = replace(self.cap, over=(award,), each_copy_of=numbered)
+        season = plus(without_gaps(), first, other, numbered, achievement, award, cap)
+        scored = score(season, log(self.lines((1, 1), (1, 1), (2, 1)), []))
+        self.assertEqual(scored.alliances[BLUE].match_points, Points(10))
 
     def test_one_per_copy(self):
         """Catches a ceiling of one piece per copy that the model could not hold (criterion 9): three crates in

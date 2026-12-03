@@ -8516,9 +8516,6 @@
    "sources": [
     {
      "ref": "src.r101"
-    },
-    {
-     "ref": "src.r102"
     }
    ],
    "term": {
@@ -10694,6 +10691,41 @@
    "term": {
     "word": "Blank",
     "name": "NOT_ENTERED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "ROBOT_PART"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ROBOT"
+   },
+   "copies": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "part_of": [
+    {
+     "ref": "thing.robot"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.start-minor-protrusion",
+   "label": "starting protrusion minor in extension and cross-sectional area",
+   "sources": [
+    {
+     "ref": "src.r102"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
    },
    "kind": {
     "word": "ThingKind",
@@ -38292,7 +38324,7 @@
      "ref": "thing.bumpers"
     },
     {
-     "ref": "thing.minor-protrusion"
+     "ref": "thing.start-minor-protrusion"
     }
    ],
    "when": [
