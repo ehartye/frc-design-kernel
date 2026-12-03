@@ -129,8 +129,8 @@ class StateBook:
             for who in whos:
                 work = lambda: {name: facts_now.condition(c, who, t if condition else None) for name, c, condition in named}
                 values = facts_now.carried(("state", state.id, who.name), work) if alone else work()
-                changes += self._advance(state, who, values, t, world)
                 tr = self._track(state, who)
+                changes += self._advance(state, who, tr, values, t, world)
                 tr.lines = facts_now.multi.pop((state.id, who.name), None) if tr.status == "running" else None
                 if tr.lines and state.id in self.ix.reached_copies:
                     if tr.first_copy is None:
@@ -192,7 +192,11 @@ class StateBook:
         return V(found[0] and timely, True, (), test.judged_by is Judge.OFFICIALS)
 
     def _track(self, state: Achievement, who: Who) -> Track:
-        return self.tracks.setdefault((state.id, who.name), Track())
+        key = state.id, who.name
+        tr = self.tracks.get(key)
+        if tr is None:
+            tr = self.tracks[key] = Track()
+        return tr
 
     def _fixed_point(self, facts_now: Facts, state: Achievement, whos: list[Who]) -> None:
         """'Touching only ... and others that are themselves in it': the largest set of robots each of which meets
@@ -233,8 +237,8 @@ class StateBook:
             self.undecided.add(state.id, who.name, "conditions", tr.latched, t)
         return out
 
-    def _advance(self, state: Achievement, who: Who, values: dict, t: float, world: World) -> list[dict]:
-        test, tr = state.test, self._track(state, who)
+    def _advance(self, state: Achievement, who: Who, tr: Track, values: dict, t: float, world: World) -> list[dict]:
+        test = state.test
         if test.ever_in or isinstance(test.decided_at, Instant):
             return self._latched(state, who, tr, values, t)
         out, run = [], tr.run

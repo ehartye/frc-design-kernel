@@ -122,6 +122,22 @@ class PieceCopyAttribution(unittest.TestCase):
                 blue = next(a for a in answer["log"]["alliances"] if a["alliance"] == "BLUE")
                 self.assertEqual([h["copy"] for h in blue["happened"] if h["achievement"] == pair.id], expected)
 
+    def test_a_negative_guard_reads_every_copy_and_keeps_its_provenance(self):
+        """Catches a scoped positive proof restricting a negated state to the same pedestal or losing its assertion."""
+        clear = piece_state("in-recess-without-support", InState(robot=Tested.ACTOR, state=INSIDE, holds=True),
+                            InState(robot=Tested.ACTOR, state=BORNE, holds=False))
+        counted = _per_copy(COUNTED.id, clear, PEDESTAL, 1)
+        award = replace(AWARD, achievement=counted)
+        season = Season([*yard.ROWS, PEDESTAL, RECESS, INSIDE, BORNE, clear, counted, award,
+                         replace(CAP, over=(award,))])
+        support = touch("thing.pedestal blue 2", "SUPPORT", 2)
+        for running in (True, False):
+            ref = Referee(season, self.geometry, running=running)
+            for touches, expected in (([], [True]), ([support], [])):
+                orb = yard.orb(1.0) | {"touches": touches}
+                answer = ref.run([yard.full(0.0, pieces={"orb": orb}), {"t": 60}])["readings"][0]
+                self.assertEqual([x["asserted"] for x in answer["credits"] if x["achievement"] == counted.id], expected)
+
     def test_reached_credits_each_filled_copy_at_its_own_first_reach(self):
         """Catches the first copy's phase used for every copy, or lost opening credit when its occupant returns."""
         opening = replace(AWARD, id="award.pedestal-opening", during=(yard.OPENING,),

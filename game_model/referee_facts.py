@@ -36,8 +36,10 @@ class Facts(CopyCounts, RunningCounts):
         self.copy_sources: dict = {}
         self.copy_scopes: dict = {}
         self.copy_bounds: dict = {}
+        self.copy_holders: dict = {}
         self.element_candidates: dict = {}
-        self.copy_guards: dict = {}
+        self.shared_copy_answers: dict = {}
+        self.copy_conditions: dict = {}
         self.deps: set | None = None
         self.robot_read = self.volatile = False
         self.itself = {sid: (unknown(f"{sid} (it names itself)"), frozenset(), True) for sid in ix.piece_states}
@@ -56,7 +58,7 @@ class Facts(CopyCounts, RunningCounts):
     def new_tick(self, changed: set | None = None) -> None:
         """A new snapshot (`changed`: the bodies it may have changed), or the same one again (None)."""
         self.memo, self.multi, self.shapes, self.holding = {}, {}, {}, None
-        self.copy_guards = {}
+        self.shared_copy_answers = {}
         if changed is not None:
             self.forget(changed)
 
@@ -152,11 +154,9 @@ class Facts(CopyCounts, RunningCounts):
             if isinstance(found, V):
                 return found
         plan, band, point = shape
-        partly = any_of([self._partly(plan, band, point, pieces, tall) for pieces, tall in copies])
-        if c.test in (ZoneTest.PARTLY_IN, ZoneTest.NOT_IN):
-            return partly if c.test is ZoneTest.PARTLY_IN else negate(partly)
-        whole = any_of([self._entirely(plan, band, point, pieces, tall) for pieces, tall in copies])
-        return whole if c.test is ZoneTest.ENTIRELY_IN else negate(whole)
+        test = self._partly if c.test in (ZoneTest.PARTLY_IN, ZoneTest.NOT_IN) else self._entirely
+        found = any_of([test(plan, band, point, pieces, tall) for pieces, tall in copies])
+        return found if c.test in (ZoneTest.PARTLY_IN, ZoneTest.ENTIRELY_IN) else negate(found)
 
     def _height(self, band, pieces, tall: bool, inside: bool) -> V:
         if not tall:
@@ -390,8 +390,8 @@ class Facts(CopyCounts, RunningCounts):
             v = unknown(f"{state.id}: a piece state with a history (officials see it)")
         else:
             who = Who("piece", piece, view if view is not NA else facts.alliance, robot, copy=scope)
-            v = all_of([self.condition(c, who) for c in test.conditions]) if scope is None else all_of(
-                [self._copy_condition(c, who, scope) for c in test.conditions])
+            v = all_of([self.condition(c, who) for c in test.conditions]) if scope is None else self._copy_state(
+                state, who, scope)
         entry = (v, frozenset(self.deps), self.volatile)
         self.memo[key] = entry
         if not self.robot_read and not self.volatile:
@@ -402,12 +402,30 @@ class Facts(CopyCounts, RunningCounts):
         self.deps, self.robot_read, self.volatile = deps, robot_read or self.robot_read, volatile or entry[2]
         return v
 
-    def _copy_condition(self, c, who: Who, scope: CopyScope) -> V:
-        """A guard that does not locate the piece reads the same facts for every copy this tick."""
-        if self.binds(c, scope.places):
-            return self.condition(c, who)
-        key = id(c), who.name, id(who.alliance), who.robot
-        found = self.copy_guards.get(key)
+    def _copy_state(self, state: Achievement, who: Who, scope: CopyScope) -> V:
+        """A positive per-copy proof needs every condition. Test the conditions that locate the piece first."""
+        key = state.id, scope.places
+        conditions = self.copy_conditions.get(key)
+        if conditions is None:
+            bound, shared = [], []
+            for i, c in enumerate(state.test.conditions):
+                (bound if self.binds(c, scope.places) else shared).append((i, c))
+            conditions = self.copy_conditions[key] = bound, shared
+        answers = [None] * len(state.test.conditions)
+        for i, c in conditions[0]:
+            answer = self.condition(c, who)
+            if answer.holds is False:
+                return answer
+            answers[i] = answer
+        for i, c in conditions[1]:
+            key = id(c), who.name, id(who.alliance), who.robot
+            answers[i] = self._shared_copy_answer(key, lambda: self.condition(
+                c, Who(who.kind, who.name, who.alliance, who.robot)))
+        return all_of(answers)
+
+    def _shared_copy_answer(self, key: tuple, work):
+        """Keep a fact read the same way for every copy this tick, with the dependencies that produced it."""
+        found = self.shared_copy_answers.get(key)
         if found is not None:
             v, deps, robot_read = found
             self.deps.update(deps)
@@ -415,9 +433,9 @@ class Facts(CopyCounts, RunningCounts):
             return v
         outer = self.deps, self.robot_read, self.volatile
         self.deps, self.robot_read, self.volatile = set(), False, False
-        v = self.condition(c, Who(who.kind, who.name, who.alliance, who.robot))
+        v = work()
         if not self.volatile:
-            self.copy_guards[key] = v, frozenset(self.deps), self.robot_read
+            self.shared_copy_answers[key] = v, frozenset(self.deps), self.robot_read
         deps, robot_read, volatile = outer
         deps.update(self.deps)
         self.deps, self.robot_read, self.volatile = deps, robot_read or self.robot_read, volatile or self.volatile

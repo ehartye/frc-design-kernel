@@ -46,14 +46,18 @@ class CopyCounts:
         things = [p for p in c.per if isinstance(p, (Thing, Zone))]
         if len(things) != 1 or who.kind not in ("alliance", "element", "robot"):
             return unknown(f"a count of {c.subject.id} per {', '.join(getattr(p, 'id', getattr(p, 'name', '')) for p in c.per)}")
-        holders = self._copies_of(things[0], who)
+        place = things[0]
+        holder_key = place.id, who.kind, who.name if who.kind == "element" else who.alliance
+        holders = self.copy_holders.get(holder_key)
+        if holders is None:
+            holders = self.copy_holders[holder_key] = self._copies_of(place, who)
         if isinstance(holders, V):
             return holders
         answers, lines = [], []
         row = unwrap(c.subject)
         for holder in holders:
             if isinstance(row, Achievement) and row.actor is Actor.PIECE:  # a running tally (referee_running)
-                scope = self._scope(row, things[0], holder)
+                scope = self._scope(row, place, holder)
                 if scope is not None and not self.binds(row, scope.target):
                     n, said, call, undecided = 0, False, False, None
                 else:
@@ -148,11 +152,25 @@ class CopyCounts:
     def zone_copies_touched(self, c: Measured, who: Who, scope: CopyScope | None = None) -> V:
         """A piece's COUNT of its own contact state per EACH_ITEM: in how many copies of that state's `within` zones
         it touches what the state names (`explain Measure` COUNT), from where each touch is (Touch.at)."""
+        if scope is None:
+            found = self._touched_zones(c, who)
+        else:
+            key = id(c), who.name, id(who.alliance), who.robot, "contact zones"
+            found = self._shared_copy_answer(key, lambda: self._touched_zones(c, who))
+        if isinstance(found, V):
+            return found
+        key = id(c), len(found)
+        holds = self.copy_bounds.get(key)
+        if holds is None:
+            holds = self.copy_bounds[key] = c.holds(Count(len(found)))
+        return V(holds and (scope is None or any(self._scoped_key(key, scope) for key in found)), True)
+
+    def _touched_zones(self, c: Measured, who: Who) -> set | V:
         touches = [x for x in c.subject.test.conditions if type(x).__name__ == "Touches" and x.within]
         if len(touches) != 1 or len(c.subject.test.conditions) != 1:
             return unknown(f"a count of {c.subject.id} per item (one Touches with `within` is counted)")
         t = touches[0]
-        found, answers, in_scope = set(), [], False
+        found, answers = set(), []
         self.read(who.name)
         for e in self.world.edges(who.name):
             hit = self._hit(t.things, t.excludes, e.other, who)
@@ -168,10 +186,9 @@ class CopyCounts:
                 for key, pieces, tall in copies:
                     if self._partly(None, None, e.at, pieces, tall).holds:
                         found.add(key)
-                        in_scope |= scope is not None and self._scoped_key(key, scope)
         if answers:
             return all_of(answers)
-        return V(c.holds(Count(len(found))) and (scope is None or in_scope), True)
+        return found
 
     def _copy_line(self, c: Measured, holder: tuple, got: list):
         """The log line one holder copy gives, None when it gives none, or a V when its places are unknown."""
