@@ -174,18 +174,24 @@ class CountedPrerequisites(unittest.TestCase):
             self.assertEqual(answer["score"]["alliances"]["RED"]["match_points"]["si"], 2)
 
     def test_an_event_preserves_the_call_on_its_involved_piece(self):
-        """Catches an event fit dropping a call used to qualify its piece, or crediting an uncalled piece."""
+        """Catches losing a piece's call, applying it too early, or crediting a piece without one."""
         marked = fixes._state("ach.checked-orb", Actor.PIECE, involves=(yard.ORB,))
         event = replace(yard.ORB_IN, id="ach.checked-orb-in-goal",
                         test=replace(yard.ORB_IN.test, involves=(marked, yard.own(yard.GOAL))))
         award = yard._sensed("award.checked-orb", event, 2, yard.MAIN)
         ref = Referee(Season([*yard.ROWS, marked, event, award]), yard.geometry())
-        events = [yard.orb_event(t, piece=piece) for t, piece in ((11, "called"), (12, "other"))]
-        answer = ref.run([yard.full(0, pieces={p: yard.orb() for p in ("called", "other")}),
-                          {"t": 12, "states": [{"state": marked.id, "holder": "called", "at": 10}], "events": events},
-                          {"t": 60}])["readings"][0]
-        self.assertEqual(credited(answer, event.id), [("BLUE", 1, True, True)])
-        self.assertEqual([event.id in entry["credited"] for entry in answer["events"]], [True, False])
+        events = [yard.orb_event(t, piece=piece) for t, piece in ((11, "called"), (12, "called"),
+                                                               (13, "called"), (13, "other"))]
+        call = {"state": marked.id, "holder": "called"}
+        first = yard.full(0, pieces={p: yard.orb() for p in ("called", "other")})
+        for initial, holds, expected in (([], True, [False, True, True, False]),
+                                         ([call], False, [True, False, False, False])):
+            answer = ref.run([first | {"states": initial},
+                              {"t": 13, "states": [dict(call, at=12, holds=holds)], "events": events},
+                              {"t": 60}])["readings"][0]
+            self.assertEqual([event.id in entry["credited"] for entry in answer["events"]], expected)
+            self.assertEqual(credited(answer, event.id), [("BLUE", sum(expected), True, True)])
+            self.assertEqual(any(u["test"] == event.id and marked.id in u["missing"] for u in answer["undecided"]), holds)
 
     def test_a_false_touch_state_keeps_its_provenance_when_negated(self):
         """Catches a position-and-no-support credit dropping the asserted answer that ruled out support."""

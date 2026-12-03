@@ -126,7 +126,7 @@ class Credits:
             if isinstance(row, Achievement) and row.actor is Actor.PIECE:
                 views = [v for v in allowed(side, a, 1) if v is not NA] if side else [a]
                 out.append(FALSE if e.piece is None else any_of(
-                    [self.facts.piece_state(row, e.piece, v, e.robot) for v in views]))
+                    [self.facts.piece_state(row, e.piece, v, e.robot, at=e.at) for v in views]))
             elif isinstance(row, Piece) or row.id in self.ix.piece_groups:
                 p = e.piece_facts
                 out.append(V(p is not None and row.id in self.ix.kinds.get(p.kind, ())

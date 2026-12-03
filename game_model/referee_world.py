@@ -194,6 +194,8 @@ class World:
     settings: dict = field(default_factory=dict)
     events: list = field(default_factory=list)
     asserted: dict = field(default_factory=dict)
+    previous_piece_calls: dict = field(default_factory=dict)
+    """Calls replaced this tick, for events dated before a piece's replacement call."""
     called: dict[str, float] = field(default_factory=dict)
     """First call time by state. Other eligible holders are known not to hold it from that call."""
     moved: set = field(default_factory=set)
@@ -250,6 +252,7 @@ class World:
             self.settings[k] = v
         self.t = t
         self.events = events
+        self.previous_piece_calls = {}
         self._states(raw.get("states", []), t)
         self._check_bodies(new_robots, new_pieces)
         self._edges = None
@@ -336,6 +339,8 @@ class World:
             if getattr(test.decided_at, "si", None) is not None and prior is not None and prior[0] != holds:
                 raise RefereeInputError(f"{at}: {row.id} is decided once, at {float(test.decided_at.si):g} s "
                                         f"(Observed.decided_at), and holds or not to the end of the match")
+            if prior is not None and row.actor.name == "PIECE":
+                self.previous_piece_calls.setdefault((row.id, holder), prior)
             self.asserted[(row.id, holder)] = (holds, when, count)
             self.called[row.id] = min(when, self.called.get(row.id, when))
             if test.one_alliance and all(self.asserted.get((row.id, a), (False,))[0] for a in ("RED", "BLUE")):

@@ -358,18 +358,21 @@ class Facts(CopyCounts, RunningCounts):
         elif row.actor is Actor.PIECE and who.kind == "piece":
             scope = who.copy if c.holds and who.copy is not None and self.binds(row, who.copy.places) else None
             v = FALSE if scope is not None and not self.binds(row, scope.target) else self.piece_state(
-                row, who.name, who.alliance, who.robot, scope)
+                row, who.name, who.alliance, who.robot, scope, at=grace_at)
         else:
             v = unknown(f"{row.id}: a {row.actor.name.lower()} state (a snapshot holds no such facts)")
         return v if c.holds else negate(v)
 
     def piece_state(self, state: Achievement, piece: str, view: object, robot: str | None,
-                    scope: CopyScope | None = None) -> V:
+                    scope: CopyScope | None = None, *, at: float | None = None) -> V:
         """Whether a piece is in a piece state, read from alliance `view`, 'that robot' being `robot`. An answer that
-        read neither 'that robot' nor anything volatile is kept for every robot this tick."""
+        read neither 'that robot' nor anything volatile is kept for every robot this tick. Event reads use their own
+        time."""
         shared = (state.id, piece, id(view))
         if scope is not None:
             shared += (id(scope),)
+        if at is not None:
+            shared += ("event time", at)
         found = self.memo.get(shared)
         if found is None:
             found = self.memo.get(shared + (robot,))
@@ -391,12 +394,12 @@ class Facts(CopyCounts, RunningCounts):
             v = FALSE
         elif asserted_only:
             self.volatile = True  # the referee's clock, which moves within a tick (the checks before it)
-            v = self.values.asserted_piece(state, piece)
+            v = self.values.asserted_piece(state, piece, at)
         elif history:
             v = unknown(f"{state.id}: a piece state with a history (officials see it)")
         else:
             who = Who("piece", piece, view if view is not NA else facts.alliance, robot, copy=scope)
-            v = all_of([self.condition(c, who) for c in test.conditions]) if scope is None else self._copy_state(
+            v = all_of([self.condition(c, who, at) for c in test.conditions]) if scope is None else self._copy_state(
                 state, who, scope)
         entry = (v, frozenset(self.deps), self.volatile)
         self.memo[key] = entry

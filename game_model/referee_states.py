@@ -231,19 +231,23 @@ class StateBook:
         tr.value = V(now, True, (), tr.call)
         return out
 
-    def asserted_piece(self, state: Achievement, piece: str) -> V:
-        """A piece state with no typed condition, as asserted for the piece (in the season's time), else undecided."""
-        found = self.world.asserted.get((state.id, piece)) if self.world is not None else None
-        if found is None and self.world is not None and state.id in self.world.called:
-            found = (False, self.now, 1)  # asserted for some piece: the others are not in it
-        if found is None:
+    def asserted_piece(self, state: Achievement, piece: str, at: float | None = None) -> V:
+        """The applicable call about a piece at the event or snapshot time."""
+        at = self.now if at is None else at
+        key = state.id, piece
+        found = self.world.asserted.get(key) if self.world is not None else None
+        if found is not None and found[1] > at + EPS:
+            found = self.world.previous_piece_calls.get(key)
+        first_call = self.world.called.get(state.id) if self.world is not None else None
+        if first_call is None or first_call > at + EPS:
             return unknown(f"{state.id}: its definition holds no typed condition (its judge decides; the engine may "
                            f"assert it: `explain StateFact`)")
         test = state.test
         decided = float(test.decided_at.si) if isinstance(test.decided_at, Instant) else None
-        timely = (decided is None or self.now >= decided - EPS) and (
-            not test.when or self.ix.in_times(test.when, self.now, False))
-        return V(found[0] and timely, True, (), test.judged_by is Judge.OFFICIALS)
+        timely = (decided is None or at >= decided - EPS) and (
+            not test.when or self.ix.in_times(test.when, at, False))
+        holds = found is not None and found[0] and found[1] <= at + EPS
+        return V(holds and timely, True, (), test.judged_by is Judge.OFFICIALS)
 
     def _track(self, state: Achievement, who: Who) -> Track:
         key = state.id, who.name
