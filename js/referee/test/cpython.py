@@ -4,6 +4,8 @@
     python js/referee/test/cpython.py steps SEASON FIELD MATCHES.jsonl
                                                              each match through begin/step/end: one JSON line per step
                                                              reply, then the end result (or the match's error line)
+    python js/referee/test/cpython.py observations SEASON FIELD
+                                                             the observation schedule before the first snapshot
     python js/referee/test/cpython.py time SEASON FIELD MATCHES.jsonl RUNS
                                                              the median milliseconds of each match, stepwise (null: not
                                                              refereed)
@@ -50,9 +52,10 @@ def _disputed() -> Season:
 
 
 def invented(out: Path) -> None:
-    """Two invented seasons (yard/, disputed/), each with snapshot.json, field/ and matches.jsonl."""
+    """Invented seasons, each with snapshot.json, field/ and matches.jsonl."""
     from tests.game_model import referee_yard as yard
     from tests.game_model.test_referee import boost_match, moving_match, sparse, still
+    from tests.game_model.test_referee_observations import LATER_TICK, OFF_GRID, observation_season, observation_snapshots
     _write_season(out / "yard", yard.season())
     _write_season(out / "disputed", _disputed())
     tall = [yard.full(k / 2, {"B1": yard.robot("B1", band=(0.0, 1.3) if 15.0 <= k / 2 < 20.0 else (0.0, 0.8))})
@@ -74,6 +77,10 @@ def invented(out: Path) -> None:
     touch = {"B1": yard.robot("B1", touches=[{"other": "thing.ledge blue 1", "kind": "CONTACT"}])}
     (out / "disputed" / "matches.jsonl").write_text(
         json.dumps({"level": "QUALIFICATION", "events": [], "snapshots": still(touch)}) + "\n", encoding="utf-8")
+    _write_season(out / "observations", observation_season())
+    (out / "observations" / "matches.jsonl").write_text(json.dumps({
+        "snapshots": observation_snapshots((0.0, 10.0, 60.0, float(OFF_GRID), LATER_TICK))}) + "\n",
+        encoding="utf-8")
 
 
 def _referee(season: str, field: str) -> Referee:
@@ -106,6 +113,10 @@ def steps(season: str, field: str, path: str) -> None:
     sys.stdout.write("\n".join(out) + "\n")
 
 
+def observations(season: str, field: str) -> None:
+    print(json.dumps(_referee(season, field).begin().observation_schedule()))
+
+
 def timed(season: str, field: str, path: str, runs: str) -> None:
     ref = _referee(season, field)
     ref.built()
@@ -124,4 +135,5 @@ def timed(season: str, field: str, path: str, runs: str) -> None:
 
 
 if __name__ == "__main__":
-    {"invented": lambda out: invented(Path(out)), "steps": steps, "time": timed}[sys.argv[1]](*sys.argv[2:])
+    {"invented": lambda out: invented(Path(out)), "steps": steps, "observations": observations,
+     "time": timed}[sys.argv[1]](*sys.argv[2:])

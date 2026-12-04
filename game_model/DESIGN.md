@@ -381,16 +381,29 @@ assert a state with no typed condition.
     asserted state (a field-system state or an officials' call) changing;
   - a part's height band crossing a height a Limit names (HEIGHT, TOP_ABOVE, BOTTOM_ABOVE) or the band of a zone a
     test reads;
-  - a fixed moment: a period's start or end, an Award's check (CheckedAt.at) or count-until moment
-    (CountedUntil.until), a state's `decided_at`; and the first and last moment of the match.
+  - a fixed moment from `Match.observation_schedule()`.
+
+  Call `match.observation_schedule()` after `Referee.begin()` and before sending snapshots. It gives `times`, the
+  sorted list of unique fixed snapshot times in seconds, and `horizon`, the last of those times. Use the union of
+  these times and the rule-visible changes above, including times that fall between the engine's regular ticks.
+  Each item in `readings` gives the `reading` name (or `None` without an open dispute) and its `match_end` from
+  `Game.match_end`. The observation horizon may extend past the game clock. Robot control still follows the game's
+  phases and rules.
+
+  The schedule covers the readings worked by the match. It includes the clock and period boundaries, fixed state
+  decisions (`Observed.decided_at`), and assessments at the selected match level. For a `CheckedAt` award it includes
+  `at` and any `reached_by`. For `CountedUntil` it includes `until` and each credit period's grace deadline, using the
+  same grace calculation as event credit. It keeps all period boundaries and fixed decisions, including ones that
+  only matter for some event kinds or later facts. Event-kind filters on rules use those same boundaries. A typed
+  award assessment can appear even when `score` can pay it from the completed log alone.
 
   A snapshot gives only the bodies whose rule-visible facts changed (with their facts then); every other body is held
   as last given, its footprint perhaps stale but in the same zones. In a season with a Pause whose mover is a robot,
   a robot's movement is rule-visible, so it is given whenever it moves. Everything else is held (sparse snapshots),
   so the result is what a dense stream gives: the same log, score, credits and field events. Only timing that is the stream's own differs: a MATCH_START violation ends at the next
   snapshot, a DURATION or OCCURRENCES Limit on a state is found at the next snapshot after it is broken, and the tests
-  not decided count snapshots, not seconds. A dense fixed-rate stream is equally valid, only slower; it stays a
-  cross-check. `tests/game_model/referee_events.py` applies this rule to an engine's ticks. Within one match the
+  not decided count snapshots, not seconds. A dense stream with the same fixed instants serves as a cross-check.
+  `tests/game_model/referee_events.py` applies the event-reporting rule to an engine's ticks. Within one match the
   referee keeps piece-state counts (per robot, alliance and copy, with position, contact or support binding the piece
   to a copy as required by the condition) and each state's and rule's answers for a holder
   while no body they read is given or touched again (referee_running); `Referee(..., running=False)` works all of it

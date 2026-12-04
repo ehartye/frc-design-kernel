@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { loadGameModel, RefereeError } from "../referee.mjs";
-import { batch, buildWheel, committedStreams, firstDifference, matchLines, seasonFiles, steps, writeInvented } from "./kernel.mjs";
+import { batch, buildWheel, committedStreams, firstDifference, matchLines, observations, seasonFiles, steps, writeInvented } from "./kernel.mjs";
 
 let work, gm;
 
@@ -53,6 +53,27 @@ function invented(name) {
   const folder = join(work, "invented", name);
   return { snapshot: join(folder, "snapshot.json"), field: join(folder, "field"), matches: join(folder, "matches.jsonl") };
 }
+
+test("the wrapper gives CPython's observation schedule for a post-clock check", () => {
+  // Catches a missing, reconstructed or rounded wrapper schedule. Control: losing the off-grid snapshot loses
+  // the same five points through the wrapper and through the CPython CLI.
+  const s = invented("observations");
+  const ref = gm.referee(seasonFiles(s));
+  const match = ref.begin();
+  const schedule = match.observationSchedule();
+  assert.deepEqual(schedule, observations(s.snapshot, s.field));
+  const { snapshots } = JSON.parse(matchLines(s.matches)[0][1]);
+  const sent = snapshots.filter((snap) => schedule.times.includes(snap.t));
+  for (const snap of sent) match.step(snap);
+  const result = match.end();
+  const points = (result) => result.readings[0].score.alliances.BLUE.match_points.si;
+  assert.equal(points(result), 5);
+  const file = join(work, "scheduled.jsonl");
+  const control = snapshots.filter((snap) => snap.t !== schedule.horizon);
+  writeFileSync(file, [sent, control].map((snapshots) => JSON.stringify({ snapshots })).join("\n") + "\n", "utf8");
+  const got = assertSameBytes(ref, s.snapshot, file, s.field);
+  assert.deepEqual(got.lines.map((line) => points(JSON.parse(line))), [5, 0]);
+});
 
 test("invented matches: the wrapper's results and step replies are CPython's bytes", (t) => {
   // Catches the wrapper drifting from CPython: a different Python, a stale or copied game_model, a snapshot changed

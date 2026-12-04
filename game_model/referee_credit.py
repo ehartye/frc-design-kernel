@@ -2,13 +2,15 @@
 event achievement involves, whose copy, its conditions and its time), each credited to a period by its Award's
 crediting event; states found at their Award's check, or at any moment; and the match log `score` pays."""
 
-from .field import Period, Piece, Thing, Zone
+from fractions import Fraction
+
+from .field import CheckedAt, CountedUntil, Period, Piece, Thing, Zone
+from .quantities import Count, Instant
 from .referee_facts import FALSE, Facts, V, Who, all_of, allowed, any_of, unknown
 from .referee_index import Index
 from .referee_states import EPS, StateBook, Undecided, judged
 from .referee_world import Event, World, key_text
-from .quantities import Count
-from .scoring import Achievement, Copy, CountedUntil, InState, Measured, Observed, unwrap
+from .scoring import Achievement, Award, Copy, InState, Measured, Observed, unwrap
 from .vocab import Actor, Alliance, Belonging, Blank, Groups, MatchLevel, Nature, ThingKind
 from .vocab_select import CreditEvent
 
@@ -17,6 +19,14 @@ NA = Blank.NOT_APPLICABLE
 
 def _narrowest(periods: list) -> Period | None:
     return min(periods, key=lambda p: (p.end.si - p.start.si, p.start.si), default=None)
+
+
+def _event_grace(award: Award, number):
+    """The extra time after each credit period, measured from the last period's end.
+
+    Event matching uses the running float clock. Planning uses the typed fractions before converting to seconds.
+    """
+    return max(0, number(award.assessed.until.si) - max(number(p.end.si) for p in award.during))
 
 
 class Credits:
@@ -30,8 +40,25 @@ class Credits:
         self.pending: list | None = None
         self.paid: set = set()
 
-    def awards(self, ach: Achievement) -> list:
-        return [aw for aw in self.ix.awards.get(ach.id, []) if self.level in aw.levels]
+    def awards(self, achievement_id: str) -> list[Award]:
+        return [aw for aw in self.ix.awards.get(achievement_id, []) if self.level in aw.levels]
+
+    def observation_times(self) -> set[float]:
+        """Award boundaries and assessments for this match level, including grace after each credit period."""
+        times = set()
+        for achievement_id in self.ix.awards:
+            for award in self.awards(achievement_id):
+                assessed = award.assessed
+                times.update(float(t) for p in award.during for t in (p.start, p.end))
+                if isinstance(assessed, CheckedAt):
+                    times.add(float(assessed.at))
+                    if isinstance(assessed.reached_by, Instant):
+                        times.add(float(assessed.reached_by))
+                else:
+                    times.add(float(assessed.until))
+                    grace = _event_grace(award, Fraction)
+                    times.update(float(p.end.si + grace) for p in award.during)
+        return times
 
     def add(self, ach: Achievement, alliance: Alliance, robot: str | None, period: Period, v: V,
             copy: int | None = None, counted: int | None = None, copies: tuple = (), count: int = 1,
@@ -48,7 +75,7 @@ class Credits:
         that ended within its Award's grace (CountedUntil.until less the end of the Award's last period, after each
         of its periods), the latest; else none, so an event in no period an Award pays is not credited. An
         achievement no Award pays at this level is credited to its stated window or the phase holding its moment."""
-        awards = self.awards(ach)
+        awards = self.awards(ach.id)
         if not awards:
             return _narrowest([p for p in ach.test.when if float(p.start.si) <= t < float(p.end.si)]) or self.ix.phase_at(t)
         inside = _narrowest([p for aw in awards for p in aw.during if float(p.start.si) <= t < float(p.end.si)])
@@ -57,7 +84,7 @@ class Credits:
         late = []
         for aw in awards:
             if isinstance(aw.assessed, CountedUntil) and aw.during:
-                grace = max(0.0, float(aw.assessed.until.si) - max(float(p.end.si) for p in aw.during))
+                grace = _event_grace(aw, float)
                 late += [p for p in aw.during if float(p.end.si) <= t <= float(p.end.si) + grace + EPS]
         return max(late, key=lambda p: p.end.si) if late else None
 
@@ -146,7 +173,7 @@ class Credits:
         for state in self.ix.states:
             if state.actor not in (Actor.ROBOT, Actor.ALLIANCE):
                 continue
-            for aw in self.awards(state):
+            for aw in self.awards(state.id):
                 if hasattr(aw.assessed, "any_moment"):
                     self.pending += [(aw, state, who) for who in self.book.holders(state, world)]
 
