@@ -18,7 +18,7 @@ DESIGN_TYPES = {
 }
 DESIGN_FIELDS = {
     "$schema": "Optional JSON Schema location for editors and validators.",
-    "schema": "Identifies the design source format.",
+    "schema": "Identifies the format of the kernel design source.",
     "name": "The design's display name.",
     "units": "The source uses mm for length and kg for mass.",
     "parameters": "Named values that expressions can use in dimensions and placements.",
@@ -174,7 +174,8 @@ def design_reference(schema, example):
     }
     return {
         "contents": contents((
-            ("Design source", (("design-fields", "Top-level fields"),)),
+            ("Design source", (("design-phases", "Design phases"), ("design-versions", "Versions and drafts"),
+                               ("design-fields", "Top-level fields"))),
             ("Nested definitions", tuple((f"design-{name}", name) for name in DESIGN_TYPES)),
             ("Examples", (("bench", "Bench lifter source"),)),
         )),
