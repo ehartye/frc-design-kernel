@@ -31,7 +31,7 @@ export function buildWheel(dir) {
   return join(dir, name);
 }
 
-/** The invented seasons and their matches, written by CPython into `dir` (yard/ and disputed/). */
+/** The invented seasons and their matches, written by CPython into `dir`. */
 export function writeInvented(dir) {
   ok(python([HELPER, "invented", dir]), "the invented seasons");
 }
@@ -50,6 +50,11 @@ export function batch(season, file, field) {
 export function steps(season, file, field) {
   const which = typeof season === "string" ? season : `--season=${season.name}`;
   return lines(ok(python([HELPER, "steps", which, field ?? "-", file]), "the CPython stepwise run"));
+}
+
+/** CPython's observation schedule for a match before its first snapshot. */
+export function observations(season, field) {
+  return JSON.parse(ok(python([HELPER, "observations", season, field]), "the CPython observation schedule"));
 }
 
 /** Every stream committed under ROOT/NAME/referee/*.jsonl: [{season: NAME, file}]. */

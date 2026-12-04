@@ -7,7 +7,7 @@ from fractions import Fraction
 from . import plane
 from .ceilings import Cap
 from .field import Game, Period, Piece, Thing, Zone
-from .quantities import Count, Duration, Length, Quantity
+from .quantities import Count, Duration, Instant, Length, Quantity
 from .rules import Causes, Limit, Requirement
 from .scoring import Achievement, Award, CountAtLeast, InState, Measured, Observed, unwrap
 from .season import Season
@@ -136,6 +136,14 @@ class Index:
         for item in getattr(geometry, "items", ()):
             self.zone_items.setdefault(item.of, []).append(item)
         self._tables(season)
+
+    def observation_times(self) -> set[float]:
+        """Clock and period boundaries, and the instants when the rules fix a state."""
+        times = {self.start, self.match_end}
+        times.update(float(t) for p in self.periods for t in (p.start, p.end))
+        times.update(float(a.test.decided_at) for a in self.season.of_type(Achievement)
+                     if isinstance(a.test, Observed) and isinstance(a.test.decided_at, Instant))
+        return times
 
     def _tables(self, season: Season) -> None:
         """What every tick reads, worked out once: each period's span in seconds, each state's facts by name, the

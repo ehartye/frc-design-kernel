@@ -4,6 +4,7 @@
 //   const ref = gm.referee({ season: "NAME" });             // an installed season, its snapshot and field geometry
 //   const ref = gm.referee({ snapshot, field });            // or a season snapshot and its field files, as text
 //   const match = ref.begin({ level: "QUALIFICATION" });
+//   const fixed = match.observationSchedule();    // fixed snapshot times and horizon in seconds
 //   const reply = match.step(snapshot);   // that tick's state changes and violations; apply from the next tick
 //   const result = match.end();           // the match log, its score, credits, timeline, violations, undecided tests
 //
@@ -54,6 +55,10 @@ def referee(key, name, snapshot, field):
 
 def begin(key, ref, level, events):
     return _answer(lambda: _matches.__setitem__(key, _referees[ref].begin(level, tuple(json.loads(events)))))
+
+
+def observation_schedule(key):
+    return _answer(lambda: _matches[key].observation_schedule())
 
 
 def step(key, text):
@@ -115,7 +120,8 @@ class GameModel {
   constructor(py, space, timings) {
     this.#py = py;
     this.#space = space;
-    this.#calls = Object.fromEntries(["referee", "begin", "step", "end", "seasons"].map((f) => [f, space.get(f)]));
+    const names = ["referee", "begin", "observation_schedule", "step", "end", "seasons"];
+    this.#calls = Object.fromEntries(names.map((f) => [f, space.get(f)]));
     this.timings = timings;
     this.pyodide = py.version;
     this.python = py.runPython("import sys; sys.version.split()[0]");
@@ -187,6 +193,9 @@ class Match {
     this.#gm = gm;
     this.#key = key;
   }
+
+  /** The native fixed observation times, horizon and game-clock ends, in seconds. Call before the first snapshot. */
+  observationSchedule() { return JSON.parse(this.#gm.call("observation_schedule", this.#key)); }
 
   /** One snapshot (an object, or its JSON text), full first, then full or sparse: Python's JSON text of the reply. */
   stepText(snapshot) {

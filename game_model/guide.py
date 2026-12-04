@@ -347,7 +347,9 @@ USING IT FROM PYTHON
   from game_model.answers import answers; answers(season)    # the answers document, as a dict
   from game_model.geometry import season_geometry; season_geometry(season)   # its field geometry, or None
   from game_model.batch import score_logs; score_logs(season, logs)   # many logs, readings built once
-  from game_model.referee import Referee; m = Referee(season).begin(); m.step(snapshot); m.end()   # live
+  from game_model.referee import Referee; m = Referee(season).begin()   # live
+  m.observation_schedule()  # call before the first snapshot for fixed times, horizon and each reading's clock end
+  m.step(snapshot); m.end()
   season.of_type(gm.Award); season.get("award.x"); season.referrers("ach.y"); season.name
   from game_model.score import score; from game_model.comply import check_robot, cost
   Amounts: x.si is the exact value in the base unit; float(x); x.value_in("in").

@@ -3,6 +3,7 @@
 
     ref = Referee(season, geometry)            # holds the season, its geometry and its dispute readings
     match = ref.begin(level="QUALIFICATION")   # one match
+    fixed = match.observation_schedule()       # fixed snapshot times and horizon in seconds
     reply = match.step(snapshot)               # that tick's state changes and violations; apply from the next tick
     result = match.end()                       # the log, its score, credits, timeline, violations, undecided tests
     result = ref.run(snapshots)                # the same in one call; ref.run_matches(matches) for many
@@ -84,6 +85,19 @@ class Match:
                       for name, ix in referee.built()]
         self.disputed = [d.id for d in open_disputes(referee.season)]
         self.done = False
+
+    def observation_schedule(self) -> dict:
+        """Fixed snapshot `times` in seconds, sorted and unique across readings, and their last time, `horizon`.
+
+        Available before the first snapshot. `readings` gives each reading's `match_end` on the game clock.
+        Send rule-visible changes and field events as they occur too.
+        """
+        times, readings = set(), []
+        for name, core in self.cores:
+            times.update(core.ix.observation_times())
+            times.update(core.credits.observation_times())
+            readings.append({"reading": name, "match_end": core.ix.match_end})
+        return {"times": sorted(times), "horizon": max(times), "readings": readings}
 
     def step(self, snapshot: dict) -> dict:
         """Read one snapshot (full first, then full or sparse) and decide that tick: {"t", "readings": [{"reading",

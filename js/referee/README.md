@@ -10,6 +10,7 @@ import { loadGameModel } from "./referee.mjs";
 const gm = await loadGameModel({ wheel });          // Pyodide and the kernel's wheel: once per study
 const ref = gm.referee({ season: "NAME" });          // an installed season, with its field geometry
 const match = ref.begin({ level: "QUALIFICATION" });
+const fixed = match.observationSchedule();    // fixed snapshot times and horizon in seconds
 const reply = match.step(snapshot);   // this tick's state changes; apply them from the next tick
 const result = match.end();           // the match log, its score, credits, timeline, violations, undecided tests
 ```
@@ -18,6 +19,12 @@ const result = match.end();           // the match log, its score, credits, time
   Give its bytes, its URL or, in Node, its path. The wrapper never holds a copy of `game_model`.
 - **A season** is an installed one (`gm.seasons()` lists them), or `{ snapshot, field }`: a season snapshot's JSON text
   and its field files `{ extracted, authored }`.
+- **Observation schedule.** Before the first snapshot, call `match.observationSchedule()`. It returns the same
+  `{ times, horizon, readings }` as Python's `Match.observation_schedule()`. Send snapshots at the sorted, unique
+  `times` in seconds across the readings and when rule-visible facts change or field events happen. `horizon` is the
+  last fixed snapshot time. Each item in `readings` gives the reading's name and its `match_end` on the game clock.
+  An assessment can extend the observation horizon past `match_end`. The game's phases and rules still govern robot
+  control.
 - **Exact bytes:** `stepText` and `endText` return Python's own JSON text. `endText` is byte for byte the result that
   `python -m game_model referee ... --json` prints for the same match.
 - **Problems** raise `RefereeError`, with the Python exception's `type` and message.
