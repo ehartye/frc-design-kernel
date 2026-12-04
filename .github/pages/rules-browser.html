@@ -1,0 +1,44 @@
+<section class="intro rules-intro">
+  <div class="wrap">
+    <p class="kicker">Design kernel reference</p>
+    <h1>Rules browser</h1>
+    <p class="lead">Explore what the kernel reads from each season. Follow a section to its rule citations or inspect the native answers JSON.</p>
+  </div>
+</section>
+<div class="wrap section reference-layout">
+  <nav class="contents rules-contents" aria-label="Rules sections">
+    <label for="rules-year">Season</label>
+    <select id="rules-year">$season_options</select>
+    <div class="rules-sections">
+      <a href="?section=all" data-section="all">All rules</a>
+      $section_links
+    </div>
+  </nav>
+  <div class="reference-content rules-browser">
+    <div class="rules-toolbar">
+      <div>
+        <h2 id="rules-title" tabindex="-1">All rules</h2>
+        <p id="rules-edition"></p>
+      </div>
+      <nav class="rules-views" aria-label="Rules view">
+        <a href="?view=browse" data-view="browse">Browse</a>
+        <a href="?view=json" data-view="json">JSON</a>
+      </nav>
+    </div>
+    <p id="rules-links" class="files" hidden>
+      <a id="rules-answer-file">Open full answers JSON</a>
+      <a id="rules-snapshot">View native season snapshot <span aria-hidden="true">↗</span></a>
+    </p>
+    <div id="rules-filter" hidden>
+      <label for="rules-search">Filter this section</label>
+      <input id="rules-search" type="search" placeholder="Name or rule citation">
+    </div>
+    <p id="rules-status" role="status"></p>
+    <div id="rules-result"></div>
+    <noscript>
+      <p>Open the native answers JSON for a season.</p>
+      <div class="files">$downloads</div>
+    </noscript>
+  </div>
+</div>
+<script type="module" src="rules-browser.js"></script>
