@@ -96,6 +96,8 @@ tbody tr:nth-child(even) { background: #f0f6f6; }
 .python-fields thead th:nth-child(2) { width: 36%; }
 .python-fields thead th:nth-child(3) { width: 11%; }
 .sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 18px; }
+.phase-records h4 { margin: 0; }
+#design-versions h3 { margin-top: 24px; }
 pre { max-height: 30rem; overflow: auto; margin: 9px 0; padding: 14px 16px; background: #e9f3f6; color: var(--deep); border: 1px solid var(--edge); font-size: 14px; line-height: 1.5; }
 pre code { font-size: inherit; overflow-wrap: normal; }
 .example-panel { min-width: 0; margin: 13px 0 0; border: 1px solid var(--edge); background: #eef5f6; }

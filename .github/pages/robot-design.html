@@ -10,6 +10,55 @@
 <div class="wrap section reference-layout">
   <nav class="contents" aria-label="On this page">$contents</nav>
   <div class="reference-content">
+    <section id="design-phases">
+      <h2>Design phases and handoffs</h2>
+      <p>The kernel source describes geometry, groups and motion. Agent FRC’s project records carry the phase, version, status and link to the design that came before it.</p>
+      <table aria-label="Design phase records and handoffs">
+        <thead><tr><th scope="col">Phase</th><th scope="col">What the project writes</th><th scope="col">What the next phase receives</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Conceptual</th>
+            <td>One <code>agent-frc/concept-bot@1</code> document per candidate. It describes a body, drive, intake and scoring ports, with labeled assumptions and ranges.</td>
+            <td><code>concept-selection.json</code> identifies the chosen candidate and pins its study evidence. The team's selection gives preliminary design its accepted premises, such as a mass ceiling or a minimum cycle rate.</td></tr>
+          <tr><th scope="row">Preliminary</th>
+            <td>A kernel <code>design@1</code> blockout for the chosen architecture. It holds representative solids, mounts, poses and motion cases. The project’s <code>judgement.json</code> names the accepted premises and the cases to check.</td>
+            <td>Detailed design starts from an <code>effective</code> preliminary release. Its folder carries the design source, checked evidence and <code>HANDOFF.md</code> with datums, envelopes, allowances, reserves and open tests.</td></tr>
+          <tr><th scope="row">Detailed</th>
+            <td>Editable Fusion geometry for actual parts and joints. The layout check uses a kernel <code>design@1</code> source whose <code>part</code> entries refer to named solids from the registered STEP export.</td>
+            <td>The published <code>agent-frc/detailed-design@1</code> record names the exact preliminary release in <code>preliminary.release</code>. A passing mechanical-readiness review supports making that detailed issue <code>effective</code>.</td></tr>
+        </tbody>
+      </table>
+      <p>When preliminary measurements leave an accepted premise, the layout check reports <code>reopen</code>. When detailed geometry exceeds a reserved envelope or budget, return that interface to preliminary design.</p>
+      <p class="files"><a href="https://github.com/ehartye/agent-frc/blob/main/docs/design-phase-detail.md">Engineering detail by phase <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/ehartye/agent-frc/blob/main/docs/concept-study.md#hand-off-to-preliminary-design">Concept selection and accepted premises <span aria-hidden="true">↗</span></a></p>
+    </section>
+    <section id="design-versions">
+      <h2>Versions, drafts and status</h2>
+      <table aria-label="Design version identifiers">
+        <thead><tr><th scope="col">Identifier</th><th scope="col">Where it lives</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">File format</th><td><code>schema: "frc-design-kernel/design@1"</code></td><td>Identifies the structure of a kernel design source.</td></tr>
+          <tr><th scope="row">Design version</th><td><code>docs/preliminary-design/releases.json</code> and <code>docs/detailed-design/designs.json</code> in the project.</td><td><code>MAJOR.MINOR</code>. The major number identifies an architecture. Each phase counts its own accepted baselines with the minor number. Conceptual candidates use candidate and study IDs.</td></tr>
+          <tr><th scope="row">Draft and status</th><td><code>revision[ID].number</code> and <code>designStatus[ID]</code> in the phase index.</td><td>Publish another draft under the same <code>in-progress</code> ID. When it becomes <code>effective</code>, revisions to the same architecture use the next minor ID. A different architecture takes the next major ID. Replaced baselines are <code>superseded</code>, and a design pulled without replacement can be <code>withdrawn</code>.</td></tr>
+          <tr><th scope="row">Build provenance</th><td><code>design.sourceSha256</code> and <code>generator.commit</code> in the <a href="data/robot/lowered-manifest.json">kernel manifest</a>.</td><td>Identifies the input bytes and the kernel revision that produced the output.</td></tr>
+        </tbody>
+      </table>
+      <h3>Example lineage</h3>
+      <p>For a “Tilting carriage” architecture, preliminary <code>1.1</code> is effective. Detailed <code>1.0</code> is the first detailed version of that architecture and is on draft 3. The detailed index’s <code>preliminary</code> map links it to the exact preliminary release.</p>
+      <div class="sample-grid phase-records">
+        <div><h4><code>releases.json</code> excerpt</h4><pre tabindex="0"><code>{
+  "designStatus": {
+    "1.0": "superseded",
+    "1.1": "effective"
+  }
+}</code></pre></div>
+        <div><h4><code>designs.json</code> excerpt</h4><pre tabindex="0"><code>{
+  "preliminary": { "1.0": "1.1" },
+  "designStatus": { "1.0": "in-progress" },
+  "revision": { "1.0": { "number": 3 } }
+}</code></pre></div>
+      </div>
+      <p class="files"><a href="https://github.com/ehartye/agent-frc/blob/main/docs/design-publication.md#name-and-number-a-design">Agent FRC release naming and publication <span aria-hidden="true">↗</span></a></p>
+    </section>
     <section id="design-fields">
       <h2>Top-level fields</h2>
       <p>Lengths use millimetres, mass uses kilograms and angles use degrees. A solid belongs to one group. A group can follow another group through <code>carriedBy</code>. Poses and motions apply transforms to groups by name.</p>
