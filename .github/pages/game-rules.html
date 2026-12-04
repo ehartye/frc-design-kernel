@@ -1,48 +1,46 @@
 <section class="intro">
   <div class="wrap">
-    <p class="kicker">Design kernel</p>
+    <p class="kicker">Design kernel reference</p>
     <h1>Game rules model</h1>
-    <p class="lead">The referee reads observations against typed rules. In this invented match, a partner can light the target from a field switch. Try the same reported shot with the switch occupied or empty.</p>
+    <p class="lead">A season is a set of typed records. Its field geometry locates the game, and match snapshots report what happens on it.</p>
+    <p class="header-links"><a href="data/game/snapshot.json">Download example snapshot JSON</a>
+      <a href="https://github.com/ehartye/frc-design-kernel/blob/main/game_model/START.md">Read the game model guide <span aria-hidden="true">↗</span></a></p>
   </div>
 </section>
-<section id="bench" class="wrap section bench">
-  <div class="bench-grid">
-    <figure class="board">
-      <div class="board-top"><strong>Field observation</strong><span class="mono">PLAN · m</span></div>
-      <canvas id="game-field" width="780" height="420" role="img" aria-label="Plan of the invented field at the reported shot">The field diagram shows the robots, switch and reported target crossing.</canvas>
-      <figcaption>Orange outlines mark the switches. B1 is the partner and B2 takes the shot.</figcaption>
-    </figure>
-    <div class="inspector">
-      <h2>Change the switch state</h2>
-      <div class="segmented" role="group" aria-label="Switch state">
-        <button type="button" data-case="on" aria-pressed="true" disabled>Partner on switch</button>
-        <button type="button" data-case="off" aria-pressed="false" disabled>Switch empty</button>
+<div class="wrap section reference-layout">
+  <nav class="contents" aria-label="On this page">$contents</nav>
+  <div class="reference-content">
+    <section id="snapshot-format">
+      <h2>Season snapshot format</h2>
+      <table aria-label="Season snapshot fields">
+        <thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Description</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>format</code></th><td>$format</td><td>Identifies a serialized season.</td></tr>
+          <tr><th scope="row"><code>model_version</code></th><td>$model_version</td><td>The current kernel model version. The reader checks this value when loading the file.</td></tr>
+          <tr><th scope="row"><code>rows</code></th><td>Array of typed records</td><td>Each row has a <code>type</code> and an <code>id</code>. References identify another row by ID, for example <code>{"ref": "ach.lit-shot"}</code>.</td></tr>
+        </tbody>
+      </table>
+      <p>The tables below show the kernel’s Python types. The example links show their native JSON encoding. Run <code>python -m game_model explain NAME</code> for any type or field.</p>
+    </section>
+    $types
+    <section id="bench">
+      <h2>Rule and input examples</h2>
+      <p>The invented switch game includes an <a href="#Award"><code>Award</code></a> row for a shot at a lit target. A separate match <a href="#Snapshot"><code>Snapshot</code></a> reports the crossing as a <a href="#FieldEvent"><code>FieldEvent</code></a>.</p>
+      <div class="sample-grid">
+        <div><h3>Award row</h3>$award</div>
+        <div><h3>Snapshot excerpt</h3>$event</div>
       </div>
-      <div class="result" aria-live="polite">
-        <span class="mono">BLUE MATCH POINTS</span>
-        <output id="game-points">—</output>
-        <p id="game-explanation">Loading the referee results.</p>
-      </div>
-      <dl class="facts">
-        <dt>Target crossing</dt><dd id="game-time">—</dd>
-        <dt>Referee credits</dt><dd id="game-credits">—</dd>
-        <dt>Match clock</dt><dd id="game-clock">—</dd>
-      </dl>
-    </div>
+      <p class="files"><a href="data/game/snapshot.json">Full season snapshot JSON</a>
+        <a href="data/game/field/authored.json">Authored field JSON</a>
+        <a href="data/game/field/extracted.json">Extracted field JSON</a>
+        <a href="https://github.com/ehartye/frc-design-kernel/blob/main/tests/game_model/referee_yard.py">Complete fixture source <span aria-hidden="true">↗</span></a></p>
+      <details class="example-results">
+        <summary>Inspect referee inputs and results</summary>
+        <ul>
+          <li>Partner on switch · <a href="data/game/on-observations.json">Observations</a> · <a href="data/game/on-result.json">Result</a></li>
+          <li>Switch empty · <a href="data/game/off-observations.json">Observations</a> · <a href="data/game/off-result.json">Result</a></li>
+        </ul>
+      </details>
+    </section>
   </div>
-  <details class="record">
-    <summary>Inspect the native rule, observation and result</summary>
-    <div class="record-grid record-grid-three">
-      <div><h3>Typed rule</h3><pre id="game-rule" tabindex="0"></pre></div>
-      <div><h3>Reported facts</h3><pre id="game-observation" tabindex="0"></pre></div>
-      <div><h3>Referee answer</h3><pre id="game-verdict" tabindex="0"></pre></div>
-    </div>
-    <p class="files">
-      <a href="data/game/snapshot.json">Rules snapshot JSON</a>
-      <a href="data/game/field/authored.json">Field geometry JSON</a>
-      <a id="game-result-file" href="data/game/on-result.json">Full referee result JSON</a>
-      <a href="https://github.com/ehartye/frc-design-kernel/blob/main/tests/game_model/referee_yard.py">Invented fixture source <span aria-hidden="true">↗</span></a>
-    </p>
-  </details>
-  <p class="work-note">The kernel computed these two results at site build time. The comparison holds the shot fixed and changes the reported position of B1.</p>
-</section>
+</div>

@@ -1,47 +1,38 @@
 <section class="intro">
   <div class="wrap">
-    <p class="kicker">Design kernel</p>
+    <p class="kicker">Design kernel reference</p>
     <h1>Robot design model</h1>
-    <p class="lead">A blockout gives each solid a name, a place and a way to move. This invented bench lifter has a carriage that slides on two posts. Switch poses and see how the same solids change position.</p>
+    <p class="lead">The kernel builds solids and places them at named poses from a <code>frc-design-kernel/design@1</code> source file.</p>
+    <p class="header-links"><a href="data/robot/design.schema.json">Download JSON Schema</a>
+      <a href="https://github.com/ehartye/frc-design-kernel/blob/main/DESIGN.md#4-the-design-source">Read the design specification <span aria-hidden="true">↗</span></a></p>
   </div>
 </section>
-<section id="bench" class="wrap section bench">
-  <div class="bench-grid">
-    <figure class="board">
-      <div class="board-top"><strong>Bench lifter</strong><span class="mono">SOLID BOUNDS · mm</span></div>
-      <canvas id="robot-figure" width="780" height="420" role="img" aria-label="Isometric diagram of the invented bench lifter in its lowered pose">The drawing shows each solid's bounding box and the centre of mass.</canvas>
-      <figcaption>The drawing uses measured boxes around each solid. Orange marks the moving carriage.</figcaption>
-    </figure>
-    <div class="inspector">
-      <h2>Change the carriage pose</h2>
-      <div class="segmented" role="group" aria-label="Carriage pose">
-        <button type="button" data-case="lowered" aria-pressed="true" disabled>Lowered</button>
-        <button type="button" data-case="raised" aria-pressed="false" disabled>Raised</button>
-      </div>
-      <div class="result" aria-live="polite">
-        <span class="mono">CENTRE OF MASS HEIGHT</span>
-        <output id="robot-centre">—</output>
-        <p id="robot-explanation">Loading the posed measurements.</p>
-      </div>
-      <dl class="facts">
-        <dt>Counted mass</dt><dd id="robot-mass">—</dd>
-        <dt>Named solids</dt><dd id="robot-solids">—</dd>
-        <dt>Carriage plate bottom</dt><dd id="robot-carriage">—</dd>
-      </dl>
-    </div>
+<div class="wrap section reference-layout">
+  <nav class="contents" aria-label="On this page">$contents</nav>
+  <div class="reference-content">
+    <section id="design-fields">
+      <h2>Top-level fields</h2>
+      <p>Lengths use millimetres, mass uses kilograms and angles use degrees. A solid belongs to one group. A group can follow another group through <code>carriedBy</code>. Poses and motions apply transforms to groups by name.</p>
+      $fields
+    </section>
+    <section aria-labelledby="nested-definitions">
+      <h2 id="nested-definitions">Nested definitions</h2>
+      <p>These common definitions come from the published JSON Schema, along with the fields each one requires.</p>
+      <div class="reference-records">$definitions</div>
+    </section>
+    <section id="bench">
+      <h2>Example source</h2>
+      <p>This excerpt shows how the invented bench lifter’s carriage group holds a solid and how its raised pose moves that group.</p>
+      $example
+      <p class="files"><a href="data/robot/design.json">Full design source JSON</a>
+        <a href="https://github.com/ehartye/frc-design-kernel/tree/main/examples/lifter">Complete example source <span aria-hidden="true">↗</span></a></p>
+      <details class="example-results">
+        <summary>Inspect the kernel outputs for both poses</summary>
+        <ul>
+          <li>Lowered pose · <a href="data/robot/lowered-manifest.json">Placed solids</a> · <a href="data/robot/lowered-mass.json">Mass record</a></li>
+          <li>Raised pose · <a href="data/robot/raised-manifest.json">Placed solids</a> · <a href="data/robot/raised-mass.json">Mass record</a></li>
+        </ul>
+      </details>
+    </section>
   </div>
-  <details class="record">
-    <summary>Inspect the native source and measurement</summary>
-    <div class="record-grid">
-      <div><h3>Design source</h3><pre id="robot-source" tabindex="0"></pre></div>
-      <div><h3>Posed measurement</h3><pre id="robot-verdict" tabindex="0"></pre></div>
-    </div>
-    <p class="files">
-      <a href="data/robot/design.json">Design source JSON</a>
-      <a id="robot-manifest-file" href="data/robot/lowered-manifest.json">Posed manifest JSON</a>
-      <a id="robot-mass-file" href="data/robot/lowered-mass.json">Mass result JSON</a>
-      <a href="https://github.com/ehartye/frc-design-kernel/tree/main/examples/lifter">Complete example source <span aria-hidden="true">↗</span></a>
-    </p>
-  </details>
-  <p class="work-note">The kernel reports what it built and measured. The team decides which measurements its design must meet.</p>
-</section>
+</div>

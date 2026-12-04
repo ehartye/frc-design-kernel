@@ -1,0 +1,160 @@
+"""Render reference tables from the kernel's JSON Schema and Python type catalog."""
+
+import json
+from html import escape
+
+from game_model.explain import ALL_TYPES, field_docs, meaning
+
+DESIGN_TYPES = {
+    "group": "A set of solids that move together. A group can be carried by another group.",
+    "solid": "A named member of one group, defined by a shape or a referenced STEP solid.",
+    "mount": "Records where a member attaches to another solid.",
+    "contact": "Records intended contact between two solids over specified poses or motions.",
+    "joint": "Defines how a drive can move its group.",
+    "motion": "Specifies travel between poses, a direct movement, or an ordered series of motions.",
+    "shape": "A shape's kind selects the fields that describe its geometry.",
+}
+DESIGN_FIELDS = {
+    "$schema": "Optional JSON Schema location for editors and validators.",
+    "schema": "Identifies the design source format.",
+    "name": "The design's display name.",
+    "units": "The source uses mm for length and kg for mass.",
+    "parameters": "Named values that expressions can use in dimensions and placements.",
+    "groups": "Named groups whose members move together.",
+    "custom": "Declares a custom shape, why the design uses it, and its limits.",
+    "solids": "The robot's named geometry. Each solid belongs to a group.",
+    "fixtures": "Geometry outside the robot, such as a stand, field element, or game piece.",
+    "mounts": "Where a member attaches to another solid.",
+    "contacts": "Pairs of solids that are meant to touch.",
+    "poses": "Named configurations that place groups.",
+    "motions": "Named paths that move one or more groups.",
+    "trials": "Named physics trial cases.",
+    "pieces": "Game piece shapes and physical properties used in trials.",
+    "materials": "Contact properties used by physics trials.",
+    "motors": "Motor properties used in drive and voltage calculations.",
+    "battery": "The supply's open-circuit voltage and internal resistance.",
+    "drives": "Connects motors and transmissions to mechanical joints.",
+}
+GAME_TYPES = (
+    ("Rules and field", ("Game", "Document", "Source", "Period", "Thing", "Zone", "GeometryItem")),
+    ("Supply, scoring and limits", ("Piece", "Supply", "Achievement", "Award", "Limit", "Requirement")),
+    ("Match observations and credit", ("Snapshot", "RobotFacts", "PieceFacts", "FieldEvent", "StateFact", "Credit")),
+)
+
+
+def code(value):
+    return f"<code>{escape(value)}</code>"
+
+
+def json_block(value):
+    return f'<pre tabindex="0"><code>{escape(json.dumps(value, indent=2, ensure_ascii=False))}</code></pre>'
+
+
+def table(label, headings, rows):
+    head = "".join(f'<th scope="col">{escape(heading)}</th>' for heading in headings)
+    body = "".join(
+        f'<tr><th scope="row">{name}</th>' + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
+        for name, *cells in rows
+    )
+    return f'<table aria-label="{escape(label)}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def contents(groups):
+    lists = []
+    for title, entries in groups:
+        links = "".join(f'<li><a href="#{target}">{escape(label)}</a></li>' for target, label in entries)
+        lists.append(f'<div><h2>{escape(title)}</h2><ul>{links}</ul></div>')
+    return "".join(lists)
+
+
+def schema_type(node):
+    if "$ref" in node:
+        name = node["$ref"].rsplit("/", 1)[-1]
+        return f'<a href="#design-{name}">{code(name)}</a>' if name in DESIGN_TYPES else code(name)
+    if "const" in node:
+        return code(json.dumps(node["const"]))
+    if "enum" in node:
+        return ", ".join(code(json.dumps(value)) for value in node["enum"])
+    if "oneOf" in node or "anyOf" in node:
+        options = node.get("oneOf") or node["anyOf"]
+        return " or ".join(dict.fromkeys(schema_type(option) for option in options))
+    kind = node.get("type")
+    if kind == "array" and isinstance(node.get("items"), dict):
+        return f'array of {schema_type(node["items"])}'
+    if kind == "object" and isinstance(node.get("additionalProperties"), dict):
+        return f'object keyed by name, values {schema_type(node["additionalProperties"])}'
+    return code(kind) if kind else "See schema"
+
+
+def schema_fields(schema, label, descriptions=None):
+    required = set(schema.get("required", []))
+    rows = []
+    for name, field in schema["properties"].items():
+        requirement = ' <span class="required">Required</span>' if name in required else ""
+        description = field.get("description") or (descriptions or {}).get(name, "—")
+        rows.append((code(name), schema_type(field) + requirement, escape(description)))
+    return table(label, ("Field", "Schema type", "Description"), rows)
+
+
+def design_reference(schema, example):
+    definitions = schema["$defs"]
+    sections = []
+    for name, description in DESIGN_TYPES.items():
+        if name == "shape":
+            continue
+        definition = definitions[name]
+        sections.append(f'<section id="design-{name}"><h3>{code(name)}</h3><p>{escape(description)}</p>'
+                        f'{schema_fields(definition, name)}</section>')
+    shape_rows = []
+    for variant in definitions["shape"]["oneOf"]:
+        kind = variant["properties"]["kind"]["const"]
+        shape_rows.append((code(kind), ", ".join(code(key) for key in variant["required"] if key != "kind")))
+    variants = table("Shape variants", ("kind", "Required fields besides kind"), shape_rows)
+    sections.append(f'<section id="design-shape"><h3>Shape variants</h3><p>{escape(DESIGN_TYPES["shape"])}</p>'
+                    f'{variants}</section>')
+    sample = {
+        "schema": example["schema"],
+        "groups": {"carriage": example["groups"]["carriage"]},
+        "solids": [next(solid for solid in example["solids"] if solid["name"] == "carriage plate")],
+        "poses": {"raised": example["poses"]["raised"]},
+    }
+    return {
+        "contents": contents((
+            ("Design source", (("design-fields", "Top-level fields"),)),
+            ("Nested definitions", tuple((f"design-{name}", name) for name in DESIGN_TYPES)),
+            ("Examples", (("bench", "Bench lifter source"),)),
+        )),
+        "fields": schema_fields(schema, "Robot design source fields", DESIGN_FIELDS),
+        "definitions": "".join(sections),
+        "example": json_block(sample),
+    }
+
+
+def game_reference(snapshot, frames):
+    index = [("Game model", (("snapshot-format", "Snapshot format"),))]
+    sections = []
+    for number, (title, types) in enumerate(GAME_TYPES):
+        category = f"game-types-{number}"
+        index.append((title, tuple((name, name) for name in types)))
+        records = []
+        for name in types:
+            cls = ALL_TYPES[name]
+            rows = [
+                (code(field), code(typ), escape(unit) if unit != "no unit" else "—", escape(doc) or "—")
+                for field, typ, unit, doc in field_docs(cls)
+            ]
+            description = escape(" ".join(meaning(cls).split()))
+            records.append(f'<section id="{name}"><h3>{code(name)}</h3><p>{description}</p>'
+                           f'{table(name + " fields", ("Field", "Python type", "Unit", "Description"), rows)}</section>')
+        sections.append(f'<section class="type-family" id="{category}"><h2>{escape(title)}</h2>{"".join(records)}</section>')
+    index.append(("Examples", (("bench", "Rule and input examples"),)))
+    award = next(row for row in snapshot["rows"] if row["id"] == "award.lit-shot")
+    observation = next(frame for frame in frames if frame["events"])
+    return {
+        "contents": contents(index),
+        "format": code(snapshot["format"]),
+        "model_version": code(str(snapshot["model_version"])),
+        "types": "".join(sections),
+        "award": json_block(award),
+        "event": json_block({"t": observation["t"], "events": observation["events"]}),
+    }
