@@ -1,4 +1,4 @@
-"""Build the static design kernel showcase from invented kernel examples."""
+"""Build the static model reference and its invented kernel examples."""
 
 import argparse
 import json
@@ -18,14 +18,14 @@ from frc_design_kernel.measure.mass import roll_up
 from game_model.geometry import read_geometry
 from game_model.referee import Referee
 from game_model.snapshots import write_snapshot
+from reference import design_reference, game_reference
 from tests.game_model import referee_yard as yard
 
 PAGES = {
-    "index": ("Kernel data models", "Overview"),
+    "index": ("Data model reference", "Overview"),
     "game-rules": ("Game rules model", "Game rules"),
     "robot-design": ("Robot design model", "Robot design"),
 }
-ASSETS = ("site.css", "showcase.js", "diagrams.js")
 
 
 def write_json(path, body):
@@ -64,6 +64,7 @@ def write_robot(out):
     out.mkdir(parents=True)
     source = ROOT / "examples" / "lifter" / "design.json"
     copyfile(source, out / "design.json")
+    copyfile(ROOT / "frc_design_kernel" / "source" / "design.schema.json", out / "design.schema.json")
     assembly = build(load(source))
     for pose in ("lowered", "raised"):
         write_json(out / f"{pose}-manifest.json", manifest(assembly, pose))
@@ -78,13 +79,21 @@ def render_pages(out):
         f'Source revision <code>{escape(commit[:7])}</code></a>'
         if commit else "Built from the kernel source"
     )
+    def data(name):
+        return json.loads((out / "data" / name).read_text(encoding="utf-8"))
+
+    references = {
+        "index": {},
+        "game-rules": game_reference(data("game/snapshot.json"), data("game/on-observations.json")),
+        "robot-design": design_reference(data("robot/design.schema.json"), data("robot/design.json")),
+    }
     for page, (title, _) in PAGES.items():
         nav = []
         for target, (_, name) in PAGES.items():
             current = ' aria-current="page"' if target == page else ""
             nav.append(f'<a href="{target}.html"{current}>{escape(name)}</a>')
-        body = (HERE / f"{page}.html").read_text(encoding="utf-8")
-        html = frame.substitute(title=escape(title), page=page, navigation="".join(nav), body=body, revision=revision)
+        body = Template((HERE / f"{page}.html").read_text(encoding="utf-8")).substitute(references[page])
+        html = frame.substitute(title=escape(title), navigation="".join(nav), body=body, revision=revision)
         (out / f"{page}.html").write_text(html, encoding="utf-8")
 
 
@@ -95,12 +104,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         parser.error("--out must be empty")
-    for name in ASSETS:
-        copyfile(HERE / name, out / name)
+    copyfile(HERE / "site.css", out / "site.css")
     write_game(out / "data" / "game")
     write_robot(out / "data" / "robot")
     render_pages(out)
-    print(f"Built three showcase pages in {out}")
+    print(f"Built three model reference pages in {out}")
 
 
 if __name__ == "__main__":

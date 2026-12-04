@@ -1,40 +1,27 @@
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="kicker">Design kernel</p>
-      <h1>Game rules and<br><em>robot design.</em></h1>
-      <p class="lead">Explore the two data models behind Agent FRC. See how the kernel reads what happened on a field and measures a design from its source.</p>
-      <div class="actions">
-        <a class="button" href="game-rules.html">Explore game rules <span aria-hidden="true">→</span></a>
-        <a class="text-link" href="robot-design.html">Explore robot design <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-    <div class="hero-board" aria-label="Invented kernel examples">
-      <figure class="board-tile">
-        <div class="board-top"><b>Field observation</b><span class="mono">PLAN · m</span></div>
-        <canvas id="overview-field" width="540" height="250" role="img" aria-label="Plan of the invented field with a robot on the blue switch">The invented field has one switch per alliance.</canvas>
-      </figure>
-      <figure class="board-tile">
-        <div class="board-top"><b>Bench lifter</b><span class="mono">LOWERED · mm</span></div>
-        <canvas id="overview-lifter" width="540" height="250" role="img" aria-label="Isometric diagram of solid bounds for the invented bench lifter">The bench lifter has a moving carriage and a fixed base.</canvas>
-      </figure>
-    </div>
+<section class="intro">
+  <div class="wrap">
+    <p class="kicker">Design kernel</p>
+    <h1>Data model reference</h1>
+    <p class="lead">Find the fields, types and native JSON behind Agent FRC’s game rules and robot designs.</p>
   </div>
 </section>
-<section class="wrap section">
-  <h2>What goes in. What comes out.</h2>
+<section class="wrap section" aria-label="Model references">
   <div class="contract-list">
     <article class="contract">
-      <h3>Game rules</h3>
-      <dl><dt>Input</dt><dd>Typed rules, field geometry and match observations</dd>
-      <dt>Output</dt><dd>State changes, credits, violations and the match result</dd></dl>
-      <a href="game-rules.html#bench">Compare two referee results <span aria-hidden="true">→</span></a>
+      <p class="model-format"><code>game_model snapshot</code></p>
+      <h2>Game rules model</h2>
+      <p>Season rules, field geometry, match observations and referee results.</p>
+      <dl><dt>Season data</dt><dd><code>Game</code>, <code>Period</code>, <code>Supply</code>, <code>Award</code></dd>
+      <dt>Match input</dt><dd><code>Snapshot</code>, <code>RobotFacts</code>, <code>FieldEvent</code></dd></dl>
+      <a href="game-rules.html">Browse game rules types <span aria-hidden="true">→</span></a>
     </article>
     <article class="contract">
-      <h3>Robot design</h3>
-      <dl><dt>Input</dt><dd>Named solids, groups, dimensions and motions</dd>
-      <dt>Output</dt><dd>Placed geometry and measurements such as mass and clearance</dd></dl>
-      <a href="robot-design.html#bench">Compare two poses <span aria-hidden="true">→</span></a>
+      <p class="model-format"><code>frc-design-kernel/design@1</code></p>
+      <h2>Robot design model</h2>
+      <p>Named solids, groups, connections and motion in a versioned design source.</p>
+      <dl><dt>Structure</dt><dd><code>groups</code>, <code>solids</code>, <code>mounts</code></dd>
+      <dt>Movement</dt><dd><code>poses</code>, <code>motions</code>, <code>drives</code></dd></dl>
+      <a href="robot-design.html">Browse the robot design schema <span aria-hidden="true">→</span></a>
     </article>
   </div>
 </section>
