@@ -19,11 +19,13 @@ from game_model.geometry import read_geometry
 from game_model.referee import Referee
 from game_model.snapshots import write_snapshot
 from reference import design_reference, game_reference
+from rules_browser import write_browser
 from tests.game_model import referee_yard as yard
 
 PAGES = {
     "index": ("Data model reference", "Overview"),
     "game-rules": ("Game rules model", "Game rules"),
+    "rules-browser": ("Rules browser", "Rules browser"),
     "robot-design": ("Robot design model", "Robot design"),
 }
 
@@ -86,6 +88,7 @@ def render_pages(out):
         "index": {},
         "game-rules": game_reference(data("game/snapshot.json"), data("game/on-observations.json"),
                                      data("game/field/authored.json"), data("game/on-result.json")),
+        "rules-browser": write_browser(out, commit),
         "robot-design": design_reference(data("robot/design.schema.json"), data("robot/design.json")),
     }
     for page, (title, _) in PAGES.items():
@@ -106,10 +109,11 @@ def main():
     if any(out.iterdir()):
         parser.error("--out must be empty")
     copyfile(HERE / "site.css", out / "site.css")
+    copyfile(HERE / "rules-browser.js", out / "rules-browser.js")
     write_game(out / "data" / "game")
     write_robot(out / "data" / "robot")
     render_pages(out)
-    print(f"Built three model reference pages in {out}")
+    print(f"Built {len(PAGES)} model reference pages in {out}")
 
 
 if __name__ == "__main__":
