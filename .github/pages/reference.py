@@ -2,6 +2,8 @@
 
 import json
 from html import escape
+from io import StringIO
+from tokenize import OP, generate_tokens
 
 from game_model.explain import ALL_TYPES, field_docs, meaning
 
@@ -47,16 +49,58 @@ def code(value):
 
 
 def json_block(value):
-    return f'<pre tabindex="0"><code>{escape(json.dumps(value, indent=2, ensure_ascii=False))}</code></pre>'
+    return code_block(json.dumps(value, indent=2, ensure_ascii=False))
 
 
-def table(label, headings, rows):
+def code_block(text):
+    return f'<pre tabindex="0"><code>{escape(text)}</code></pre>'
+
+
+def example_panel(label, block, *, expanded=False):
+    opening = " open" if expanded else ""
+    return f'<details class="example-panel"{opening}><summary>{label}</summary>{block}</details>'
+
+
+def record_description(doc):
+    """Split a documented JSON object from the surrounding prose, including placeholder shapes."""
+    description = " ".join(doc.split())
+    before, marker, rest = description.partition(" JSON: ")
+    if not marker or not rest.startswith("{"):
+        return description, ""
+    depth, start = 0, 1
+    lines = ["{"]
+    for token in generate_tokens(StringIO(rest).readline):
+        if token.type != OP:
+            continue
+        word = token.string
+        end = token.end[1]
+        if word in ("{", "["):
+            depth += 1
+        elif word in ("}", "]"):
+            depth -= 1
+            if depth == 0:
+                last = rest[start:token.start[1]].strip()
+                if last:
+                    lines.append("  " + last)
+                lines.append("}")
+                after = rest[end:].lstrip(".; ")
+                if after.startswith("null "):
+                    after = "A " + after
+                return " ".join(part for part in (before, after) if part), "\n".join(lines)
+        elif word == "," and depth == 1:
+            lines.append("  " + rest[start:end].strip())
+            start = end
+    raise ValueError("A documented JSON shape has no closing brace")
+
+
+def table(label, headings, rows, css_class=""):
     head = "".join(f'<th scope="col">{escape(heading)}</th>' for heading in headings)
     body = "".join(
         f'<tr><th scope="row">{name}</th>' + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
         for name, *cells in rows
     )
-    return f'<table aria-label="{escape(label)}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+    classes = f' class="{escape(css_class)}"' if css_class else ""
+    return f'<table{classes} aria-label="{escape(label)}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 
 
 def contents(groups):
@@ -98,24 +142,34 @@ def schema_fields(schema, label, descriptions=None):
 
 def design_reference(schema, example):
     definitions = schema["$defs"]
+    carriage_plate = next(solid for solid in example["solids"] if solid["name"] == "carriage plate")
+    samples = {
+        "group": example["groups"]["carriage"],
+        "solid": carriage_plate,
+        "mount": example["mounts"][0],
+        "contact": example["contacts"][0],
+        "joint": example["drives"]["hoist"]["joint"],
+        "motion": example["motions"]["lift"],
+        "shape": carriage_plate["shape"],
+    }
     sections = []
     for name, description in DESIGN_TYPES.items():
         if name == "shape":
             continue
         definition = definitions[name]
         sections.append(f'<section id="design-{name}"><h3>{code(name)}</h3><p>{escape(description)}</p>'
-                        f'{schema_fields(definition, name)}</section>')
+                        f'{schema_fields(definition, name)}{example_panel("Example JSON", json_block(samples[name]))}</section>')
     shape_rows = []
     for variant in definitions["shape"]["oneOf"]:
         kind = variant["properties"]["kind"]["const"]
         shape_rows.append((code(kind), ", ".join(code(key) for key in variant["required"] if key != "kind")))
     variants = table("Shape variants", ("kind", "Required fields besides kind"), shape_rows)
     sections.append(f'<section id="design-shape"><h3>Shape variants</h3><p>{escape(DESIGN_TYPES["shape"])}</p>'
-                    f'{variants}</section>')
+                    f'{variants}{example_panel("Example JSON", json_block(samples["shape"]))}</section>')
     sample = {
         "schema": example["schema"],
         "groups": {"carriage": example["groups"]["carriage"]},
-        "solids": [next(solid for solid in example["solids"] if solid["name"] == "carriage plate")],
+        "solids": [carriage_plate],
         "poses": {"raised": example["poses"]["raised"]},
     }
     return {
@@ -130,8 +184,16 @@ def design_reference(schema, example):
     }
 
 
-def game_reference(snapshot, frames):
+def game_reference(snapshot, frames, field, result):
     index = [("Game model", (("snapshot-format", "Snapshot format"),))]
+    observed = next(frame for frame in frames if frame["events"])
+    examples = {}
+    for row in snapshot["rows"]:
+        examples.setdefault(row["type"], row)
+    examples.update({
+        "GeometryItem": field["items"][0],
+        "Credit": result["readings"][0]["credits"][0],
+    })
     sections = []
     for number, (title, types) in enumerate(GAME_TYPES):
         category = f"game-types-{number}"
@@ -140,21 +202,27 @@ def game_reference(snapshot, frames):
         for name in types:
             cls = ALL_TYPES[name]
             rows = [
-                (code(field), code(typ), escape(unit) if unit != "no unit" else "—", escape(doc) or "—")
+                (code(field), "<code>" + escape(typ).replace("[", "[<wbr>") + "</code>",
+                 escape(unit) if unit != "no unit" else "—", escape(doc) or "—")
                 for field, typ, unit, doc in field_docs(cls)
             ]
-            description = escape(" ".join(meaning(cls).split()))
-            records.append(f'<section id="{name}"><h3>{code(name)}</h3><p>{description}</p>'
-                           f'{table(name + " fields", ("Field", "Python type", "Unit", "Description"), rows)}</section>')
+            description, shape = record_description(meaning(cls))
+            panel = ""
+            if shape:
+                panel = example_panel("JSON shape", code_block(shape), expanded=True)
+            elif name in examples:
+                panel = example_panel("Example JSON", json_block(examples[name]))
+            records.append(f'<section id="{name}"><h3>{code(name)}</h3><p>{escape(description)}</p>'
+                           f'{table(name + " fields", ("Field", "Python type", "Unit", "Description"), rows, "python-fields")}'
+                           f'{panel}</section>')
         sections.append(f'<section class="type-family" id="{category}"><h2>{escape(title)}</h2>{"".join(records)}</section>')
     index.append(("Examples", (("bench", "Rule and input examples"),)))
     award = next(row for row in snapshot["rows"] if row["id"] == "award.lit-shot")
-    observation = next(frame for frame in frames if frame["events"])
     return {
         "contents": contents(index),
         "format": code(snapshot["format"]),
         "model_version": code(str(snapshot["model_version"])),
         "types": "".join(sections),
         "award": json_block(award),
-        "event": json_block({"t": observation["t"], "events": observation["events"]}),
+        "event": json_block({"t": observed["t"], "events": observed["events"]}),
     }
