@@ -6,6 +6,8 @@
 A small Python library for the first stage of robot design: the **blockout**. A blockout is the whole robot drawn as
 about 30 to 80 simple named solids, the ways its parts move, what they weigh, and a few physics trials.
 
+[Explore the game rules and robot design data models](https://ehartye.github.io/frc-design-kernel/).
+
 The library does four things and nothing else:
 
 | Layer | What it does | State |
