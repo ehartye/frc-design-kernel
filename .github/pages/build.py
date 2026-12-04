@@ -84,7 +84,8 @@ def render_pages(out):
 
     references = {
         "index": {},
-        "game-rules": game_reference(data("game/snapshot.json"), data("game/on-observations.json")),
+        "game-rules": game_reference(data("game/snapshot.json"), data("game/on-observations.json"),
+                                     data("game/field/authored.json"), data("game/on-result.json")),
         "robot-design": design_reference(data("robot/design.schema.json"), data("robot/design.json")),
     }
     for page, (title, _) in PAGES.items():

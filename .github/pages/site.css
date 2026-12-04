@@ -91,9 +91,17 @@ th, td { border-bottom: 1px solid var(--edge); text-align: left; vertical-align:
 thead th { background: var(--sky); color: var(--deep); }
 tbody th { color: var(--deep); width: 18%; }
 tbody tr:nth-child(even) { background: #f0f6f6; }
+.python-fields { table-layout: fixed; }
+.python-fields thead th:first-child { width: 18%; }
+.python-fields thead th:nth-child(2) { width: 36%; }
+.python-fields thead th:nth-child(3) { width: 11%; }
 .sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 18px; }
 pre { max-height: 30rem; overflow: auto; margin: 9px 0; padding: 14px 16px; background: #e9f3f6; color: var(--deep); border: 1px solid var(--edge); font-size: 14px; line-height: 1.5; }
 pre code { font-size: inherit; overflow-wrap: normal; }
+.example-panel { min-width: 0; margin: 13px 0 0; border: 1px solid var(--edge); background: #eef5f6; }
+.example-panel summary { cursor: pointer; padding: 8px 13px; color: var(--deep); font: 750 13px/1.4 var(--body); }
+.example-panel pre { margin: 0; border: 0; background: var(--deep); color: #f1f6ff; }
+.sample-grid pre { background: var(--deep); color: #f1f6ff; }
 .example-results { border-top: 1px solid var(--edge); margin-top: 20px; padding-top: 12px; font-size: 15px; }
 .example-results summary { cursor: pointer; font-weight: 750; }
 
@@ -109,4 +117,5 @@ pre code { font-size: inherit; overflow-wrap: normal; }
   .contract-list, .sample-grid { grid-template-columns: minmax(0, 1fr); }
   th, td { padding: 7px 5px; }
   table { font-size: 12px; }
+  .python-fields thead th:nth-child(2) { width: 39%; }
 }
