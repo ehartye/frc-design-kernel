@@ -31,12 +31,27 @@ const result = match.end();           // the match log, its score, credits, time
 - **In a browser,** serve the page from a web server; Pyodide does not load from `file://`. Map `pyodide` to the
   pinned `pyodide.mjs` with an import map, as `web/index.html` does.
 
+## Evaluator wheel for supplied rules
+
+Build from the repository root with Python 3.14.
+
+```sh
+python js/referee/build_evaluator.py --out DIR
+```
+
+The command writes `game_model_evaluator-<version>-py3-none-any.whl` in `DIR`. The wheel contains the kernel's
+`game_model` code, its meanings data and the MIT license. Supply your own rules snapshot and field files as text
+in `gm.referee({ snapshot, field: { extracted, authored } })`. Installed season lookup requires the ordinary kernel
+wheel. Use the evaluator wheel, wrapper and locked Pyodide version from the same checkout. Record its source
+revision with the distributed assets.
+
 ## Tests and measurements
 
 - `npm ci`, then `npm test` (KERNEL_PYTHON names a Python 3.14 with the repository's package installed). The test
   builds the wheel from the checkout and runs the same matches through the wrapper and through CPython, comparing
-  every reply and result byte for byte. It runs invented matches, and every stream committed under
-  `seasons/*/referee/*.jsonl`. CI runs it in the `tests-pyodide` job, apart from the Python suite.
+  every reply and result byte for byte. It runs invented matches and every stream committed under
+  `seasons/*/referee/*.jsonl`, then checks the evaluator wheel's contents and replies to invented matches.
+  CI runs it in the `tests-pyodide` job, apart from the Python suite.
 - `npm run budget -- --out DIR` measures the browser budget locally: a cold page load to a ready referee, and match
   times against CPython, in headless Chromium. DIR must be outside the checkout.
 - `npm run speed -- --out DIR [--runs 7] [--no-dense] [--field-lab-ms 2060]` measures the referee's speed end to end (criterion 8), from

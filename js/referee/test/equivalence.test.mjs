@@ -3,19 +3,19 @@
 // byte-identical outputs. Each test names the failure it catches and has a control.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { loadGameModel, RefereeError } from "../referee.mjs";
-import { batch, buildWheel, committedStreams, firstDifference, matchLines, observations, seasonFiles, steps, writeInvented } from "./kernel.mjs";
+import { batch, buildWheel, committedStreams, firstDifference, matchLines, observations, python, seasonFiles, steps, writeInvented } from "./kernel.mjs";
 
-let work, gm;
+let work, kernelWheel, gm;
 
 before(async () => {
   work = mkdtempSync(join(tmpdir(), "referee-js-"));
-  const wheel = buildWheel(join(work, "wheel"));
+  kernelWheel = buildWheel(join(work, "wheel"));
   writeInvented(join(work, "invented"));
-  gm = await loadGameModel({ wheel });
+  gm = await loadGameModel({ wheel: kernelWheel });
 });
 
 after(() => { gm?.close(); if (work) rmSync(work, { recursive: true, force: true }); });
@@ -53,6 +53,30 @@ function invented(name) {
   const folder = join(work, "invented", name);
   return { snapshot: join(folder, "snapshot.json"), field: join(folder, "field"), matches: join(folder, "matches.jsonl") };
 }
+
+test("the evaluator wheel has only evaluator code and gives CPython's replies", async () => {
+  // Catches a leaking or altered package and a wheel the ordinary wrapper cannot use with supplied inputs.
+  // Control: the archive check rejects the ordinary wheel, which carries installed game data.
+  const directory = join(work, "evaluator");
+  const built = python(["js/referee/build_evaluator.py", "--out", directory]);
+  assert.equal(built.status, 0, built.stderr);
+  const wheels = readdirSync(directory).filter((name) => name.endsWith(".whl"));
+  assert.equal(wheels.length, 1);
+  const wheel = join(directory, wheels[0]);
+  const inspected = python(["js/referee/test/check_evaluator_wheel.py", wheel, kernelWheel]);
+  assert.equal(inspected.status, 0, inspected.stderr);
+
+  const evaluator = await loadGameModel({ wheel });
+  try {
+    const s = invented("yard");
+    assertSameBytes(evaluator.referee(seasonFiles(s)), s.snapshot, s.matches, s.field);
+    assert.throws(() => evaluator.referee({ season: "missing" }), {
+      name: "RefereeError", type: "NotInstalled", message: /no season data is installed/,
+    });
+  } finally {
+    evaluator.close();
+  }
+});
 
 test("the wrapper gives CPython's observation schedule for a post-clock check", () => {
   // Catches a missing, reconstructed or rounded wrapper schedule. Control: losing the off-grid snapshot loses
