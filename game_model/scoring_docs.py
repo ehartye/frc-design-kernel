@@ -77,3 +77,42 @@ PAUSES_DOC = (
     "default): none."
 )
 """Observed.pauses."""
+
+DECIDED_AT_DOC = (
+    "For a state fixed at one moment ('a driver who started the match in the side station'): the moment, "
+    "in seconds on the match clock (0: the start), its conditions are tested, once, or, with none, its "
+    "judge decides ('declared bypassed before the match': 0; 'the alliance found to score more in the "
+    "opening': the opening's end); it then holds, or not, to the end of the match, so a rule using it "
+    "still binds after the one in it moves. Blank.NOT_APPLICABLE (the default): tested whenever used."
+)
+"""Observed.decided_at."""
+
+WHEN_DOC = (
+    "The only periods in which it can happen or hold, when its own definition names a time ('pressing the "
+    "call button in the first 30 s of Main'): an occurrence at another time is not this achievement for "
+    "anything that uses it (a threshold counting it, a Store, a condition). Write a WINDOW Period for an "
+    "unnamed stretch. Not the periods its points are credited to: that is Award.during. A state that still "
+    "counts after its time ('a partner pushed in the closing window', named by a state checked later) is "
+    "`ever_in` instead. A match log lists it under one of these (or a period inside one), or under a credit "
+    "period of its own Award that shares time with them; `score` refuses any other. Empty (the default): "
+    "any time."
+)
+"""Observed.when."""
+
+EVER_IN_DOC = (
+    "For a state that counts once it has held ('a partner pushed by an opponent during the closing window', "
+    "'a robot that has tipped over'): the periods in which its conditions are tested; from the first moment "
+    "they hold in one of them, the state holds to the end of the match for every row that names it, "
+    "whatever happens later (list every phase for 'at any time'). A match log lists it under the period it "
+    "began in. Empty (the default): it holds only while its conditions hold."
+)
+"""Observed.ever_in."""
+
+ENDED_BY_DOC = (
+    "What ends an occurrence of the state for good, each tested on Tested.ACTOR like `conditions`: while "
+    "any holds, it is not in the state, and an occurrence it stops is over, so a later one is new however "
+    "soon it begins (no Pause or TIME_BETWEEN Dimension joins across it). 'The count pauses once they are "
+    "apart, but ends for good if the holder is itself held': the pause is a Pause or a condition, 'itself "
+    "held' is here (InState of ThisState(OPPONENT)). Empty (the default): none."
+)
+"""Observed.ended_by."""

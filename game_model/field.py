@@ -117,8 +117,18 @@ class CheckedAt(Checked):
             "in the opening'): it earns once it holds at any moment of the award's credit periods up to `at`, and "
             "is not lost when it ends. False (the default): it must hold at `at`.", default=False)
 
+    rest_from: Instant | Blank = field(
+        doc="Earliest post-match time when a complete roster rest observation can perform this check. "
+            "Without one before at, check at at. Blank.NOT_APPLICABLE for a fixed check.",
+        default=Blank.NOT_APPLICABLE)
+
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
+        if isinstance(self.rest_from, Instant):
+            if not 0 <= self.rest_from.si < self.at.si:
+                raise FieldError("CheckedAt: rest_from must be nonnegative and before at")
+            if self.any_moment:
+                raise FieldError("CheckedAt: rest_from requires a check at one instant")
         if isinstance(self.reached_by, Instant) and self.reached_by > self.at:
             raise FieldError(f"CheckedAt: reached_by {self.reached_by!r} is after the check at {self.at!r}")
         if self.any_moment and isinstance(self.reached_by, Instant):

@@ -922,16 +922,6 @@ def holds(state, value=True, who=ACT) -> InState:
     return InState(robot=who, state=state, holds=value)
 
 
-# ---- 6.4.1 HUB status: which ALLIANCE's HUB is active in each ALLIANCE SHIFT depends on the AUTO result.
-# READING: "The ALLIANCE that scores the most FUEL during AUTO" (or, on a tie, the one the FMS selects) is declared
-# by the field once, when the FMS relays it "at the start of TELEOP" (23 s; FUEL scored in AUTO is assessed until
-# then): a declared alliance state, decided_at 23, no conditions, only one alliance holds it.
-# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
-# 6.4.1 says it in ordinary words ("The ALLIANCE that scores the most FUEL during AUTO").
-ACH_AUTO_LEADER = ach("ach.auto-fuel-leader", "ALLIANCE that scored more FUEL during AUTO, or selected by the FMS",
-                      (SEC["6.4.1"], TAB["Table 6-3"]), Actor.ALLIANCE,
-                      OBS(nature=STATE, judged_by=FMS, decided_at=Instant(23), one_alliance=True), term=Blank.NOT_STATED)
-
 # ---- 6.5.1 FUEL scored; 6.4.1 / Table 6-3 / Table 6-4: points only in an active HUB.
 # READING: the scoring event once per case of the AUTO result (`patterns active`): an ALLIANCE's HUB is active in
 # AUTO, the TRANSITION SHIFT and END GAME whatever the result; in SHIFTS 2 and 4 for the ALLIANCE that led AUTO; in
@@ -940,6 +930,18 @@ _FUEL_PASSAGE = PiecePassage(entry=own(T_HUB_OPENING), detector=own(T_HUB_SENSOR
 ACH_FUEL = ach("ach.fuel-scored", "FUEL scored in its HUB", (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-4"]),
                Actor.ALLIANCE, OBS(nature=EVENT, judged_by=FMS, involves=(FUEL,), passage=_FUEL_PASSAGE),
                term=Blank.NOT_STATED)
+
+# ---- 6.4.1 HUB status: which ALLIANCE's HUB is active in each ALLIANCE SHIFT depends on the AUTO result.
+# READING: "The ALLIANCE that scores the most FUEL during AUTO" (or, on a tie, the one the FMS selects) is declared
+# by the field once, when the FMS relays it "at the start of TELEOP" (23 s; FUEL scored in AUTO is assessed until
+# then). The native credited AUTO tally determines the state, using the field's choice on a tie.
+# READING (amended): term NOT_STATED: the scoring answers name this state (a state an award's achievement needs);
+# 6.4.1 says it in ordinary words ("The ALLIANCE that scores the most FUEL during AUTO").
+ACH_AUTO_LEADER = ach("ach.auto-fuel-leader", "ALLIANCE that scored more FUEL during AUTO, or selected by the FMS",
+                      (SEC["6.4.1"], TAB["Table 6-3"]), Actor.ALLIANCE,
+                      OBS(nature=STATE, judged_by=FMS, decided_at=W_TRANSITION.start, one_alliance=True,
+                          credit_lead=CreditLead(achievement=ACH_FUEL, period=P_AUTO)), term=Blank.NOT_STATED)
+
 ACH_FUEL_LED = ach("ach.fuel-scored-auto-leader", "FUEL scored in its HUB, ALLIANCE that led AUTO",
                    (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-3"], TAB["Table 6-4"]), Actor.ALLIANCE,
                    OBS(nature=EVENT, judged_by=FMS, involves=(FUEL,), passage=_FUEL_PASSAGE,
@@ -1027,7 +1029,7 @@ ACH_LEVEL3 = ach("ach.tower-level-3", "LEVEL 3", (SEC["6.5.2"], GLO["LEVEL"]), A
 # state found at its check). term: the row's own cell of Table 6-4 ("Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)").
 _TOWER_SRC = (TAB["Table 6-4"], SEC["6.5.2"], SEC["6.5"])
 AT_AUTO_TOWER = CheckedAt(at=Instant(20), reached_by=NA)
-AT_TELEOP_TOWER = CheckedAt(at=Instant(166), reached_by=NA)
+AT_TELEOP_TOWER = CheckedAt(at=Instant(166), reached_by=NA, rest_from=P_TELEOP.end)
 AW_L1_AUTO = award("award.tower-level-1-auto", "ROBOT at LEVEL 1 (AUTO)", _TOWER_SRC, ACH_LEVEL1, Points(15), (P_AUTO,),
                    AT_AUTO_TOWER, term="Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)", credit_event=CreditEvent.CHECKED)
 AW_L1_TELEOP = award("award.tower-level-1-teleop", "ROBOT at LEVEL 1 (TELEOP)", _TOWER_SRC, ACH_LEVEL1, Points(10),
@@ -1161,12 +1163,21 @@ G103_C = req("req.g103-c", "manipulating ARENA elements so they do not return to
 G103_D = req("req.g103-d", "damaging ARENA elements", (SRC["G103"],), T_TEAM_MEMBER, MUST_NOT, when=(ALWAYS,),
              demands=(Causes(change=ACH_ARENA_DAMAGED, within=(), prevents=False),), consequences=WARN_THEN_YELLOW)
 
-# G104: "tethering includes any wired or wireless connection used to electrically energize and/or control
-# elements on the ROBOT"; "while on the FIELD": a robot state, its place typed; the tether itself is judged.
+# G104: the connection and express permission are observations of officials.
+# The field position is computed from the robot's reported body.
+ACH_EXTERNAL_CONNECTION = ach("ach.robot-external-power-or-control",
+                              "external wired or wireless connection powers or controls robot elements",
+                              (SRC["G104"],), Actor.ROBOT, OBS(nature=STATE, judged_by=OFF))
+ACH_TETHER_PERMISSION = ach("ach.robot-tether-permitted", "express FTA or referee permission to tether",
+                            (SRC["G104"],), Actor.ROBOT, OBS(nature=STATE, judged_by=OFF))
 ACH_TETHERED = ach("ach.robot-tethered-on-field", "ROBOT tethered while on the FIELD", (SRC["G104"],), Actor.ROBOT,
-                   OBS(nature=STATE, judged_by=OFF, conditions=(in_zone(T_ROBOT, ZoneTest.PARTLY_IN, (Z_FIELD,)),)))
+                   OBS(nature=STATE, judged_by=OFF, conditions=(
+                       holds(ACH_EXTERNAL_CONNECTION), in_zone(T_ROBOT, ZoneTest.PARTLY_IN, (Z_FIELD,)))))
+ACH_UNPERMITTED_TETHER = ach("ach.robot-tethered-without-permission", "ROBOT tethered on the FIELD without permission",
+                             (SRC["G104"],), Actor.ROBOT, OBS(nature=STATE, judged_by=OFF, conditions=(
+                                 holds(ACH_TETHERED), holds(ACH_TETHER_PERMISSION, False))))
 G104 = req("req.g104", "Teams may not enable their ROBOTS on the FIELD", (SRC["G104"],), T_TEAM_MEMBER, MUST_NOT,
-           demands=(Causes(change=anyc(ACH_TETHERED), within=(), prevents=False),), when=(MATCH_START, AFTER),
+           demands=(Causes(change=anyc(ACH_UNPERMITTED_TETHER), within=(), prevents=False),), when=(MATCH_START, AFTER),
            allowance=(PERMITTED,), consequences=WARN_THEN_YELLOW)
 
 # ---- 7.2 Conduct (in scope: G202, G206, G209, G210, G211)
@@ -1730,7 +1741,7 @@ G423_B = limit("limit.g423-b", "reach into the CORRAL beyond the tape line", (SR
 G424 = req("req.g424", "Humans: use SCORING ELEMENTS as directed", (SRC["G424"],), T_DRIVE_TEAM, MUST_NOT,
            involves=(FUEL, T_FIELD_ELEMENTS), consequences=MAJOR_ONCE)
 G425 = req("req.g425", "SCORING ELEMENT delivery", (SRC["G425"],), T_DRIVERS_HP, ONLY, among=(FUEL,), involves=FUEL_ROUTES,
-           consequences=MAJOR_ONCE)
+           consequences=(tier(give(PEN_MAJOR, whom=Whom.VIOLATING_ALLIANCE)),))
 G426 = req("req.g426", "DRIVE COACHES, SCORING ELEMENTS are off limits", (SRC["G426"],), T_COACH, MUST_NOT,
            demands=(touches(T_COACH, (FUEL,)),), allowance=(SAFETY,), consequences=MINOR_ONCE)
 # READING (amended, E1): terms NOT_STATED for G427's three piece states (held by a HUMAN PLAYER, being moved or
@@ -1740,17 +1751,18 @@ G426 = req("req.g426", "DRIVE COACHES, SCORING ELEMENTS are off limits", (SRC["G
 # HUMAN PLAYERS holding up to 2 FUEL (counted per HUMAN PLAYER: the copy its contact names), or moving or entering
 # FUEL at once in good faith (judged).
 ACH_HP_HOLDING = ach("ach.fuel-held-by-human-player", "FUEL held by a HUMAN PLAYER", (SRC["G427"],), Actor.PIECE,
-                     OBS(nature=STATE, judged_by=OFF, involves=(FUEL,), conditions=(touches(FUEL, (own(T_HUMAN_PLAYER),)),)),
+                     OBS(nature=STATE, judged_by=OFF, involves=(FUEL,), person_custody=InPersonCustody(role=T_HUMAN_PLAYER, mode=Handling.HELD)),
                      term=Blank.NOT_STATED)
 ACH_FUEL_MOVING = ach("ach.fuel-being-entered", "FUEL a HUMAN PLAYER is immediately moving or entering onto the FIELD",
                       (SRC["G427"],), Actor.PIECE, OBS(nature=STATE, judged_by=OFF, involves=(FUEL,),
-                                                      conditions=(touches(FUEL, (own(T_HUMAN_PLAYER),)),)),
+                                                      person_custody=InPersonCustody(role=T_HUMAN_PLAYER, mode=Handling.IMMEDIATE_TRANSFER)),
                       term=Blank.NOT_STATED)
 ACH_OFF_FIELD = ach("ach.off-field-fuel-outside-storage", "off-FIELD FUEL not in the CHUTE or the CORRAL", (SRC["G427"],),
                     Actor.PIECE, OBS(nature=STATE, judged_by=OFF, involves=(FUEL,), conditions=(
                         in_zone(FUEL, ZoneTest.ENTIRELY_IN, (own(Z_ALLIANCE_AREA), own(Z_OUTPOST_AREA))),
                         in_zone(FUEL, ZoneTest.NOT_IN, (own(Z_CHUTE), own(Z_CORRAL))))), term=Blank.NOT_STATED)
-G427_COST = (tier(give(PEN_MINOR)), tier(give(PEN_MAJOR), if_any=(Trigger.CONTINUOUS,), combine=ADD))
+G427_COST = (tier(give(PEN_MINOR, whom=Whom.VIOLATING_ALLIANCE)),
+             tier(give(PEN_MAJOR, whom=Whom.VIOLATING_ALLIANCE), if_any=(Trigger.CONTINUOUS,), combine=ADD))
 G427 = limit("limit.g427", "The OUTPOST has a storage limit", (SRC["G427"],), ACH_OFF_FIELD, Measure.COUNT, most=Count(0),
              per=(Per.EACH_ALLIANCE,), excludes=(ACH_HP_HOLDING, ACH_FUEL_MOVING), when=(WHOLE_MATCH,), judged_by=OFF,
              consequences=G427_COST)

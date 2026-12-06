@@ -6,7 +6,7 @@ from fractions import Fraction
 
 from game_model import (CheckedAt, CountedUntil, Coverage, Dispute, Instant, MatchLevel, Period, PeriodKind,
                         Season, Source, SourceKind, Treatment)
-from game_model.referee import Referee
+from game_model.referee import Referee, RefereeInputError
 
 from . import referee_yard as yard
 from .test_referee import reading
@@ -89,3 +89,57 @@ class ObservationSchedule(unittest.TestCase):
         self.assertEqual([r["match_end"] for r in schedule["readings"]], [60.0, 60.0, 60.25, 60.25])
         first_reply = match.step(observation_snapshots([0.0])[0])
         self.assertEqual([r["reading"] for r in schedule["readings"]], [r["reading"] for r in first_reply["readings"]])
+
+
+class RestChecks(unittest.TestCase):
+    def setUp(self):
+        award = replace(LEDGE_AWARD, assessed=CheckedAt(at=Instant(Fraction("60.375")), reached_by=yard.NA,
+                                                       rest_from=yard.MAIN.end))
+        self.season = Season([r for r in yard.ROWS if r is not LEDGE_AWARD] + [award])
+        self.referee = Referee(self.season, yard.geometry())
+        self.opened = yard.full(0.0)
+        self.roster = list(self.opened["robots"])
+        self.supported = yard.robot("B1", touches=[{"other": "thing.ledge blue 1", "kind": "SUPPORT"}])
+        self.unsupported = yard.robot("B1")
+
+    def play(self, *frames):
+        stream = [self.opened, *frames]
+        run = self.referee.run(stream)
+        self.assertEqual(run, Referee(self.season, yard.geometry(), running=False).run(stream))
+        return run
+
+    def test_complete_rest_checks_updated_support_once(self):
+        """Catches judging before the same-tick update, or revising an award after its early check."""
+        for first, second, count in ((self.supported, self.unsupported, 5),
+                                     (self.unsupported, self.supported, 0)):
+            with self.subTest(points=count):
+                at_rest = {"t": 60.125, "robots": {"B1": first}, "resting_robots": self.roster}
+                result = self.play(at_rest, {"t": 60.375, "robots": {"B1": second}})
+                self.assertEqual(points(result), count)
+                self.assertEqual(reading(result)["rest_checks"],
+                                 [{"award": LEDGE_AWARD.id, "at": 60.125, "basis": "REST"}])
+                credits = [c for c in reading(result)["credits"] if c["achievement"] == yard.ON_LEDGE.id]
+                self.assertEqual([c["checks"] for c in credits], [["481/8"]] if count else [])
+
+    def test_partial_or_old_rest_cannot_replace_deadline(self):
+        """Catches held rest facts across ticks, partial roster acceptance, and checks beyond a truncated stream."""
+        too_early = {"t": 59.75, "resting_robots": self.roster}
+        partial = {"t": 60.125, "robots": {"B1": self.supported}, "resting_robots": self.roster[:-1]}
+        outcome = self.play(too_early, partial, {"t": 60.375})
+        self.assertEqual(points(outcome), 5)
+        self.assertEqual(reading(outcome)["rest_checks"],
+                         [{"award": LEDGE_AWARD.id, "at": 60.375, "basis": "DEADLINE"}])
+        truncated = self.play(too_early, partial)
+        self.assertEqual(points(truncated), 0)
+        self.assertTrue(any(row["test"] == LEDGE_AWARD.id for row in reading(truncated)["undecided"]))
+
+    def test_rest_roster_is_validated_before_advancing(self):
+        """Catches unknown or duplicate robot IDs being counted as a complete roster."""
+        match = self.referee.begin()
+        match.step(self.opened)
+        for bad in ([*self.roster[:-1], "not-registered"], [*self.roster[:-1], self.roster[0]], True):
+            with self.assertRaisesRegex(RefereeInputError, "snapshot.resting_robots"):
+                match.step({"t": 60.125, "resting_robots": bad})
+            self.assertEqual(match.world.t, 0.0)
+        self.assertIn({"award": LEDGE_AWARD.id, "from": 60., "deadline": 60.375},
+                      match.observation_schedule()["readings"][0]["rest_checks"])

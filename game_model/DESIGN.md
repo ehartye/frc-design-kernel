@@ -414,6 +414,43 @@ assert a state with no typed condition.
   only matter for some event kinds or later facts. Event-kind filters on rules use those same boundaries. A typed
   award assessment can appear even when `score` can pay it from the completed log alone.
 
+  An observed one-alliance state can use `CreditLead` to count accepted credits for its named achievement
+  and period. Credits at times before `decided_at` count even when they arrive in the same snapshot as the
+  decision. At equality the match uses the draw reported in `Snapshot.tie_breaks` by that instant. If the
+  draw is absent, the lead is unknown. The running match reports the decision and its counts in
+  `credit_leads`. A caller cannot assert the computed state directly.
+
+  `Match.active_credit_windows(state_id)` returns the active intervals of awards in the same scoring family,
+  including achievement time restrictions. The response includes the known alliance eligibility for a direct
+  lead condition. An interval excludes grace. Credit for a physical passage still depends on that passage's
+  detector time and the applicable award conditions.
+
+  A simulation reporting people gives `Snapshot.people` in the opening snapshot with a stable id, native role, and applicable
+  alliance and team slot. A piece reports its current `person_custody` instead of a robot `holder` during a person's
+  handling. Report the end of custody when the person releases it. A `FieldEvent.person` connects a later observed
+  passage to that registered participant and is preserved in the referee receipt.
+
+  `Observed.person_custody` can describe a piece held by a person or immediately transferred by that person. A
+  native measured COUNT per person evaluates each roster member separately, honors the authored piece-state
+  exclusions, and names the actual person in a violation. When the opening roster is absent, the count is undecided.
+  Assess the route separately from a crossing's provenance and a person's custody.
+
+  A completed `Snapshot.deliveries` observation links the registered participant, piece, and measured release
+  to ordered field crossings already reported on the same match stream. Supply a fresh position for the piece
+  at arrival. The referee tests the native allow-list against role, piece kind, ownership, release and crossing
+  windows, source and destination volumes, and the placed opening and its direction. It timestamps the verdict
+  at the final crossing and costs a determined violation once for the responsible alliance. A linked crossing
+  without a completed delivery remains unresolved. A waypoint that lacks supported opening geometry also remains
+  unresolved. A physical trial supplies the wider context, including piece clearance and observed contact.
+
+  A `CheckedAt.rest_from` time starts a post-match rest window. The schedule adds this fixed boundary and lists
+  each applicable window under its reading's `rest_checks`. Send the unique roster ids observed at rest as
+  `Snapshot.resting_robots` at their observation time. The first snapshot that reports the whole roster at rest
+  in the window checks the award after applying that snapshot's state changes. Incomplete observations leave the
+  award pending through the deadline. A stream that ends before either check leaves the award undecided. The
+  result's `rest_checks` records each completed check and its basis. Piece events and other awards still follow
+  their own observation times.
+
   A snapshot gives only the bodies whose rule-visible facts changed (with their facts then); every other body is held
   as last given, its footprint perhaps stale but in the same zones. In a season with a Pause whose mover is a robot,
   a robot's movement is rule-visible, so it is given whenever it moves. Everything else is held (sparse snapshots),

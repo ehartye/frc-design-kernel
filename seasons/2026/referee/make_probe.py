@@ -12,8 +12,8 @@ What an engine would report, and nothing more:
   TOWER BASE. Its band puts the BUMPERS above the LOW RUNG (LEVEL 2) or the MID RUNG (LEVEL 3) where the plan says.
 - FUEL: each reported passage has an entry through its alliance's HUB opening and a later detector event for that
   same piece. The fixture stipulates these witness events, including passages while the target is inactive.
-- Asserted state: the field system's AUTO leader (`ach.auto-fuel-leader`, no typed condition, decided once at 23 s):
-  at 23 s, RED leads and BLUE does not. The referee refuses it at any other moment.
+- Field-system tie break at 23 s: RED. The referee decides the leader from credited AUTO FUEL and uses this
+  input only if those counts tie.
 - Ticks: changes, the match end (163 s), and assessment (166 s).
 """
 
@@ -111,8 +111,7 @@ def stream() -> list:
         if robots:
             snap["robots"] = robots
         if t == 23.0:
-            snap["states"] = [{"state": LEAD, "holder": "RED", "holds": True},
-                              {"state": LEAD, "holder": "BLUE", "holds": False}]
+            snap["tie_breaks"] = {LEAD: "RED"}
     for entries in fuel.values():
         for alliance, piece, at in entries:
             passage(snaps, alliance, piece, round(at - 1.2, 6), at)

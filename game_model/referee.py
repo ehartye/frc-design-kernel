@@ -12,6 +12,7 @@ The engine never waits on the referee: each step answers that tick's changes, wh
 tick; the referee pays by its own states either way. With open disputes, every answer is given under each reading."""
 
 import json
+from math import isfinite
 
 from .batch import match_json, variants
 from .catalog import MODEL_VERSION
@@ -23,11 +24,12 @@ from .referee_credit import Credits
 from .referee_facts import Facts
 from .referee_index import Index
 from .referee_rules import Rules
+from .referee_routes import RouteChecks
 from .referee_states import StateBook, Undecided
 from .referee_world import RefereeInputError, World
 from .score import score
 from .season import Season
-from .vocab import MatchLevel
+from .vocab import Alliance, MatchLevel
 
 FORMAT = "game_model referee"
 SEASONS_OWN = object()
@@ -45,21 +47,30 @@ class _Core:
         self.facts = Facts(ix, world, self.book, running)
         self.credits = Credits(ix, level, self.facts, self.book, self.undecided)
         self.rules = Rules(ix, self.facts, self.book, self.undecided, events)
+        self.routes = RouteChecks(ix, events)
 
     def tick(self, world: World, first: bool) -> dict:
         t = world.t
         self.facts.new_tick(world.changed)
         self.credits.checks(t, inclusive=False)
         changes = self.book.tick(self.facts, world, t, first)
+        past_leads = len(self.credits.credit_leads)
         changes += self.credits.events(world, t)
         violations = self.rules.tick(world, t, first)
+        deliveries, route_violations = self.routes.observe(world, self.rules)
+        violations.extend(route_violations)
         self.credits.moments(world, t)
-        self.credits.checks(t, inclusive=True)
-        return {"changes": changes, "violations": violations}
+        self.credits.checks(t, inclusive=True, full_roster_at_rest=world.full_roster_at_rest)
+        result = {"changes": changes, "violations": violations}
+        if deliveries:
+            result["delivery_verdicts"] = deliveries
+        if len(self.credits.credit_leads) > past_leads:
+            result["credit_leads"] = self.credits.credit_leads[past_leads:]
+        return result
 
     def end(self, world: World, level: MatchLevel, events: tuple) -> dict:
         self.facts.new_tick()
-        self.credits.finish()
+        self.credits.finish(world.t)
         self.rules.finish(world.t)
         violations = self.rules.violations()
         log = self.credits.log_json(level, events, self.rules.penalties(world, violations), world)
@@ -67,8 +78,16 @@ class _Core:
             paid = match_json(self.ix.season, score(self.ix.season, log_from_json(log)))
         except (LogError, KeyError, ValueError, TypeError) as e:
             paid = {"error": f"log problem ({type(e).__name__}): {e}"}
-        return {"log": log, "score": paid, "credits": self.credits.credits(), "timeline": self.book.timeline,
-                "violations": violations, "undecided": self.undecided.entries(), "events": self.credits.seen}
+        result = {"log": log, "score": paid, "credits": self.credits.credits(), "timeline": self.book.timeline,
+                  "violations": violations, "undecided": self.undecided.entries(), "events": self.credits.seen}
+        self.routes.finish()
+        if self.routes.verdicts:
+            result["delivery_verdicts"] = list(self.routes.verdicts)
+        if self.credits.rest_checks:
+            result["rest_checks"] = list(self.credits.rest_checks.values())
+        if self.credits.credit_leads:
+            result["credit_leads"] = list(self.credits.credit_leads)
+        return result
 
 
 class Match:
@@ -96,8 +115,45 @@ class Match:
         for name, core in self.cores:
             times.update(core.ix.observation_times())
             times.update(core.credits.observation_times())
-            readings.append({"reading": name, "match_end": core.ix.match_end})
+            reading = {"reading": name, "match_end": core.ix.match_end}
+            rest_checks = core.credits.rest_schedule()
+            if rest_checks:
+                reading["rest_checks"] = rest_checks
+            leads = core.credits.lead_schedule()
+            if leads:
+                reading["credit_leads"] = leads
+            readings.append(reading)
         return {"times": sorted(times), "horizon": max(times), "readings": readings}
+
+    def active_credit_windows(self, state_id: str) -> dict:
+        """Declared active scoring windows in a credit-lead family's awards, without grace.
+
+        Eligible means the supported state conditions hold. Unknown eligibility stays null. To earn credit
+        each event still needs its actual passage and other applicable observations.
+        """
+        readings = [{"reading": name, "windows": core.credits.active_windows(state_id)}
+                    for name, core in self.cores if any(state.id == state_id for state in core.credits.lead_states)]
+        if not readings:
+            raise RefereeInputError(f"{state_id!r} is not a credit-lead state in this match")
+        return {"state": state_id, "readings": readings}
+
+    def forecast_event_credit(self, state_id: str, alliance: str, at: float) -> dict:
+        """Check timing and known lead conditions for a qualifying event at a proposed time.
+
+        Scoring grace and competition use the same clock as measured events. This read-only check
+        assumes the source event's physical evidence arrives. It neither observes an event nor pays points.
+        """
+        if type(at) not in (int, float) or not isfinite(at) or at < 0.:
+            raise RefereeInputError("forecast time must be a finite nonnegative number")
+        if self.world.t is not None and at < self.world.t:
+            raise RefereeInputError("forecast time precedes the current observation")
+        if alliance not in ("BLUE", "RED"):
+            raise RefereeInputError("forecast alliance must be BLUE or RED")
+        readings = [{"reading": name, **core.credits.forecast_event_credit(state_id, Alliance[alliance], at)}
+                    for name, core in self.cores if any(state.id == state_id for state in core.credits.lead_states)]
+        if not readings:
+            raise RefereeInputError(f"{state_id!r} is not a credit-lead state in this match")
+        return {"state": state_id, "alliance": alliance, "at": at, "readings": readings}
 
     def step(self, snapshot: dict) -> dict:
         """Read one snapshot (full first, then full or sparse) and decide that tick: {"t", "readings": [{"reading",

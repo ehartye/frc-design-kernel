@@ -44,8 +44,7 @@ FRAME = (
 def recipe(late_leader):
     snapshots = {t: {"t": t} for t in FIXED}
     snapshots[0]["robots"] = {rid(a, s): grounded(a, s) for a in SIDE for s in START_Y}
-    declared = "BLUE" if late_leader else "RED"
-    snapshots[23]["states"] = [{"state": LEAD, "holder": a, "holds": a == declared} for a in SIDE]
+    snapshots[23]["tie_breaks"] = {LEAD: "RED"}
     expected_events, credits = [], Counter()
     points = dict.fromkeys(SIDE, 0)
     for piece, alliance, at, on_tie, on_late in sorted(FRAME, key=lambda row: (row[2], row[0])):
@@ -83,19 +82,18 @@ def recipe(late_leader):
     }
 
 
-def verify_fms(referee, match, expected_auto, tie_draw):
-    """Obtain the declared AUTO leader from native credits through the cutoff plus the stated tie draw."""
-    prefix = [{key: value for key, value in snap.items() if key != "states"}
-              for snap in match["snapshots"] if snap["t"] <= 23]
-    reading = referee.run(prefix, match["level"], tuple(EVENTS))["readings"][0]
-    paid = {a: sum(c["count"] for c in reading["credits"]
-                   if (c["alliance"], c["period"], c["achievement"]) == (a, AUTO, FREE)) for a in SIDE}
-    assert paid == expected_auto, (paid, expected_auto)
-    leader = tie_draw if paid["RED"] == paid["BLUE"] else max(paid, key=paid.__getitem__)
-    declared = next(state["holder"] for snapshot in match["snapshots"] for state in snapshot.get("states", [])
-                    if state["state"] == LEAD and state["holds"])
-    assert leader == declared, (leader, declared)
-    print(f"AUTO FUEL {paid}; tie draw {tie_draw}; FMS declares {leader}")
+def verify_fms(referee, match, expected_auto, expected_leader):
+    """Check the live response from the native match at the AUTO cutoff."""
+    session = referee.begin(match["level"], tuple(EVENTS))
+    for frame in match["snapshots"]:
+        reply = session.step(frame)
+        if frame["t"] == 23:
+            (decision,) = reply["readings"][0]["credit_leads"]
+            assert decision["counts"] == expected_auto, decision
+            assert decision["alliance"] == expected_leader, decision
+            print(f"AUTO FUEL {decision['counts']}; FMS declares {decision['alliance']}")
+            return
+    raise AssertionError("Missing AUTO cutoff observation")
 
 
 def main():
@@ -114,7 +112,7 @@ def main():
             from game_model.referee import Referee
             from game_model.snapshots import read_snapshot
 
-            verify_fms(Referee(read_snapshot(args.verify)), match, {"RED": 2, "BLUE": 3 if late_leader else 2}, "RED")
+            verify_fms(Referee(read_snapshot(args.verify)), match, {"RED": 2, "BLUE": 3 if late_leader else 2}, "BLUE" if late_leader else "RED")
 
 
 if __name__ == "__main__":

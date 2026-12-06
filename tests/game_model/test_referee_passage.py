@@ -5,6 +5,7 @@ import unittest
 
 from game_model import Blank, Count, CountedUntil, InState, Instant, PiecePassage, Season, Tested, ThingKind
 from game_model.referee import Referee
+from game_model.scoring import CreditLead
 from tests.game_model import referee_yard as yard
 from tests.game_model.helpers import swap
 
@@ -96,6 +97,32 @@ class PassageTests(unittest.TestCase):
         self.assertTrue(any("entry" in row["missing"] for row in missing["undecided"]))
         wrong = self.run_case(*controls["wrong copy"])
         self.assertFalse(any(row["test"] in {EARLY.id, LATE.id} for row in wrong["undecided"]))
+
+    def test_forecast_matches_a_grace_award_and_its_active_competitor(self):
+        """The field decision determines whether the active passage displaces the grace award."""
+        lead = yard._alliance("ach.passage-opening-lead", decided_at=Instant(10), one_alliance=True,
+                              credit_lead=CreditLead(achievement=EARLY, period=yard.OPENING))
+        late = replace(LATE, test=replace(LATE.test, conditions=(InState(robot=Tested.ACTOR, state=lead, holds=True),)))
+        season = Season([*yard.ROWS, GOAL, MOUTH, COUNTER, LEFT, RIGHT, FIRST,
+                         replace(SECOND, achievement=late), lead])
+        referee = Referee(season, None)
+        for alliance, award, points in (("BLUE", FIRST, 2), ("RED", SECOND, 3)):
+            with self.subTest(alliance=alliance):
+                match = referee.begin()
+                match.step({**yard.full(0, pieces={"a": yard.orb()}), "tie_breaks": {lead.id: "RED"}})
+                entry = crossing(9, side=alliance.lower())
+                match.step(tick(9, entry))
+                before, = match.forecast_event_credit(lead.id, alliance, 10.5)["readings"]
+                self.assertIsNone(before["eligible"])
+                match.step(tick(10))
+                predicted, = match.forecast_event_credit(lead.id, alliance, 10.5)["readings"]
+                self.assertIs(predicted["eligible"], True)
+                self.assertEqual(predicted["awards"], [award.id])
+                match.step(tick(10.5, crossing(10.5, LEFT, side=alliance.lower(), entry=entry)))
+                match.step(tick(60))
+                outcome, = match.end()["readings"]
+                self.assertEqual(self.awarded(outcome), {(EARLY.id if alliance == "BLUE" else LATE.id): 1})
+                self.assertEqual(outcome["score"]["alliances"][alliance]["match_points"]["si"], points)
 
     def test_reverse_exit_or_removal_closes_the_observed_attempt(self):
         """Catches an old entry surviving a reported exit or a removed piece's reuse under the same id."""

@@ -2,11 +2,14 @@
 later snapshot applied over what is held (a sparse snapshot gives only the bodies whose values changed)."""
 
 from dataclasses import dataclass, field, fields
+from math import isfinite
 
 from .quantities import Count
-from .referee_types import (CrossingDirection, FieldEvent, PartPlace, PassageEntry, PieceFacts, RobotFacts, Snapshot,
-                            StateFact, Touch)
-from .vocab import Alliance, Belonging, Blank
+from .referee_types import (CrossingDirection, DeliveryCrossing, FieldEvent, PartPlace, PassageEntry, PersonFacts, PersonHandling,
+                            PieceDelivery,
+                            PieceFacts, RobotFacts, Snapshot, StateFact, Touch)
+from .scoring import CreditLead
+from .vocab import Alliance, Belonging, Blank, Handling, ThingKind
 from .vocab_select import PartRole
 
 NA = Blank.NOT_APPLICABLE
@@ -59,11 +62,19 @@ class Robot:
 
 
 @dataclass(slots=True)
+class PersonNow:
+    role: str
+    alliance: object
+    team_slot: int | None
+
+
+@dataclass(slots=True)
 class PieceNow:
     kind: str
     alliance: object
     at: tuple
     holder: str | None
+    person_custody: PersonHandling | None
     borne_by: str | None
     touches: tuple
 
@@ -77,6 +88,7 @@ class Event:
     piece: str | None
     piece_facts: PieceNow | None
     robot: str | None
+    person: str | None
     at: float
     direction: CrossingDirection | None
     entry: PassageEntry | None
@@ -172,7 +184,20 @@ def read_robot(raw: object, where: str) -> Robot:
                  touches=_touches(raw.get("touches", []), f"{where}.touches"))
 
 
-def read_piece(raw: object, where: str, rows: dict) -> PieceNow:
+def read_custody(raw: object, where: str, people: dict | None) -> PersonHandling | None:
+    if raw is None:
+        return None
+    _keys(raw, where, PersonHandling, ("person", "mode"))
+    person = _id(raw["person"], f"{where}.person")
+    if person is None or person not in (people or {}):
+        raise RefereeInputError(f"{where}.person: {person!r} is not a registered person")
+    mode = raw["mode"]
+    if not isinstance(mode, str) or mode not in Handling.__members__:
+        raise RefereeInputError(f"{where}.mode: use HELD or IMMEDIATE_TRANSFER")
+    return PersonHandling(person=person, mode=Handling[mode])
+
+
+def read_piece(raw: object, where: str, rows: dict, people: dict | None) -> PieceNow:
     _keys(raw, where, PieceFacts, ("kind", "at"))
     if type(rows.get(raw["kind"])).__name__ != "Piece":
         raise RefereeInputError(f"{where}.kind: {raw['kind']!r} is not a Piece of the season")
@@ -180,7 +205,11 @@ def read_piece(raw: object, where: str, rows: dict) -> PieceNow:
     at = _numbers(raw["at"], f"{where}.at", (3,))
     if at is None:
         raise RefereeInputError(f"{where}.at: give [x, y, z]")
-    return PieceNow(kind=raw["kind"], alliance=alliance, at=at, holder=_id(raw.get("holder"), f"{where}.holder"),
+    holder = _id(raw.get("holder"), f"{where}.holder")
+    custody = read_custody(raw.get("person_custody"), f"{where}.person_custody", people)
+    if holder is not None and custody is not None:
+        raise RefereeInputError(f"{where}: robot and person custody cannot both be reported")
+    return PieceNow(kind=raw["kind"], alliance=alliance, at=at, holder=holder, person_custody=custody,
                     borne_by=_id(raw.get("borne_by"), f"{where}.borne_by"),
                     touches=_touches(raw.get("touches", []), f"{where}.touches"))
 
@@ -193,9 +222,13 @@ class World:
     field_keys: dict = field(default_factory=dict)
     t: float | None = None
     robots: dict = field(default_factory=dict)
+    people: dict | None = None
     pieces: dict = field(default_factory=dict)
     settings: dict = field(default_factory=dict)
     events: list = field(default_factory=list)
+    deliveries: tuple = ()
+    full_roster_at_rest: bool = False
+    tie_breaks: dict = field(default_factory=dict)
     asserted: dict = field(default_factory=dict)
     previous_piece_calls: dict = field(default_factory=dict)
     """Calls replaced this tick, for events dated before a piece's replacement call."""
@@ -229,6 +262,7 @@ class World:
                 raise RefereeInputError(f"snapshot.robots.{k}: is not a robot of the first snapshot")
             if old is not None and (old.alliance, old.slot) != (r.alliance, r.slot):
                 raise RefereeInputError(f"snapshot.robots.{k}: its alliance and slot are fixed for the match")
+        people = self._people(raw, self.robots or new_robots)
         gone = []
         new_pieces = {}
         for k, v in pieces.items():
@@ -236,8 +270,17 @@ class World:
             if v is None:
                 gone.append(k)
             else:
-                new_pieces[k] = read_piece(v, f"snapshot.pieces.{k}", self.rows)
-        events = self._events(raw.get("events", []), t, new_pieces, new_robots)
+                new_pieces[k] = read_piece(v, f"snapshot.pieces.{k}", self.rows, people)
+        if people and new_pieces.keys() & people.keys():
+            raise RefereeInputError("snapshot.pieces: a piece id is already a registered person")
+        events = self._events(raw.get("events", []), t, new_pieces, new_robots, people)
+        deliveries = self._deliveries(raw.get("deliveries", []), t, new_pieces, people)
+        full_roster_at_rest = self._rest(raw.get("resting_robots", []), self.robots or new_robots)
+        ties = self._read_tie_breaks(raw.get("tie_breaks", {}), t)
+        for state in raw.get("states", ()) if isinstance(raw.get("states", []), list) else ():
+            row = self.rows.get(state.get("state")) if isinstance(state, dict) and isinstance(state.get("state"), str) else None
+            if isinstance(getattr(getattr(row, "test", None), "credit_lead", None), CreditLead):
+                raise RefereeInputError(f"snapshot.states: {row.id} is computed from credited events")
         self.moved = {k for k, r in new_robots.items() if k in self.robots
                       and _plan_of(self.robots[k]) != _plan_of(r)}
         self.changed = _changed(self.robots, new_robots, self.pieces, pieces, new_pieces)
@@ -245,6 +288,7 @@ class World:
             self.changed.add(SETTINGS)
         self.robots.update(new_robots)
         self._check_slots()
+        self.people = people
         for k in gone:
             self.pieces.pop(k, None)
         self.pieces.update(new_pieces)
@@ -255,10 +299,72 @@ class World:
             self.settings[k] = v
         self.t = t
         self.events = events
+        self.deliveries = deliveries
+        self.full_roster_at_rest = full_roster_at_rest
+        self.tie_breaks.update(ties)
         self.previous_piece_calls = {}
         self._states(raw.get("states", []), t)
         self._check_bodies(new_robots, new_pieces)
         self._edges = None
+
+    def _read_tie_breaks(self, raw: object, t: float) -> dict:
+        where = "snapshot.tie_breaks"
+        if not isinstance(raw, dict):
+            raise RefereeInputError(f"{where}: give an object keyed by credit-lead state id")
+        result = {}
+        for state, name in raw.items():
+            test = getattr(self.rows.get(state), "test", None)
+            if not isinstance(getattr(test, "credit_lead", None), CreditLead):
+                raise RefereeInputError(f"{where}.{state}: the season has no such credit-lead state")
+            if t > float(test.decided_at):
+                raise RefereeInputError(f"{where}.{state}: a tie break must arrive by the state's decision time")
+            if not isinstance(name, str) or name not in ("RED", "BLUE"):
+                raise RefereeInputError(f"{where}.{state}: choose RED or BLUE")
+            alliance = Alliance[name]
+            if state in self.tie_breaks and self.tie_breaks[state] is not alliance:
+                raise RefereeInputError(f"{where}.{state}: a different result was already supplied")
+            result[state] = alliance
+        return result
+
+    @staticmethod
+    def _rest(raw: object, roster: dict) -> bool:
+        where = "snapshot.resting_robots"
+        if not isinstance(raw, list):
+            raise RefereeInputError(f"{where}: give a list of observed roster ids")
+        names = {_body_id(name, where) for name in raw}
+        if len(names) != len(raw) or not names <= roster.keys():
+            raise RefereeInputError(f"{where}: every id must be a distinct robot of the match roster")
+        return bool(roster) and names == roster.keys()
+
+    def _people(self, snapshot: dict, robots: dict) -> dict | None:
+        if "people" not in snapshot:
+            return self.people
+        where = "snapshot.people"
+        if self.t is not None or not isinstance(snapshot["people"], dict):
+            raise RefereeInputError(f"{where}: give a roster object in the opening snapshot only")
+        teams = {(robot.alliance, robot.slot) for robot in robots.values()}
+        people = {}
+        for name, person in snapshot["people"].items():
+            at = f"{where}.{_body_id(name, where)}"
+            _keys(person, at, PersonFacts, ("role", "alliance"))
+            role_id = _id(person["role"], f"{at}.role")
+            role = self.rows.get(role_id)
+            if getattr(role, "kind", None) is not ThingKind.PERSON:
+                raise RefereeInputError(f"{at}.role: requires a native person role")
+            side = person["alliance"]
+            side = NA if side is None else _alliance(side, f"{at}.alliance")
+            if (side is NA) != (role.belongs is Belonging.SHARED):
+                raise RefereeInputError(f"{at}.alliance: does not agree with the native role's ownership")
+            team = person.get("team_slot")
+            if role.belongs is Belonging.EACH_TEAM:
+                if type(team) is not int or (side, team) not in teams:
+                    raise RefereeInputError(f"{at}.team_slot: requires a team of the named alliance")
+            elif team is not None:
+                raise RefereeInputError(f"{at}.team_slot: only per-team roles refer to a team")
+            if name in robots:
+                raise RefereeInputError(f"{at}: the id is already a robot")
+            people[name] = PersonNow(role_id, side, team)
+        return people
 
     def _check_slots(self) -> None:
         seen = {}
@@ -267,7 +373,7 @@ class World:
             if other != k:
                 raise RefereeInputError(f"snapshot.robots.{k}: {other} already has {r.alliance.name} slot {r.slot}")
 
-    def _events(self, raw: object, t: float, new_pieces: dict, new_robots: dict) -> list:
+    def _events(self, raw: object, t: float, new_pieces: dict, new_robots: dict, people: dict | None) -> list:
         if not isinstance(raw, list):
             raise RefereeInputError("snapshot.events: is not a list of field events")
         out = []
@@ -283,6 +389,9 @@ class World:
             robot = _id(e.get("robot"), f"{at}.robot")
             if robot is not None and robot not in self.robots and robot not in new_robots:
                 raise RefereeInputError(f"{at}.robot: {robot!r} is not a robot of the match")
+            person = _id(e.get("person"), f"{at}.person")
+            if person is not None and (person not in (people or {}) or robot is not None):
+                raise RefereeInputError(f"{at}.person: requires one registered person and no robot actor")
             when = _number(e["at"], f"{at}.at") if "at" in e else t
             if not 0 <= when <= t or (self.t is not None and when <= self.t):
                 raise RefereeInputError(f"{at}.at: event time {when} must be after the previous snapshot "
@@ -293,9 +402,44 @@ class World:
                 raise RefereeInputError(f"{at}.direction: use FORWARD, REVERSE or leave it out")
             entry = self._entry(e.get("entry"), f"{at}.entry")
             out.append(Event(key=e["key"], of=of, alliance=alliance, copy=copy, piece=piece, piece_facts=facts,
-                             robot=robot, at=when, direction=CrossingDirection[direction] if direction else None,
+                             robot=robot, person=person, at=when, direction=CrossingDirection[direction] if direction else None,
                              entry=entry))
         return out
+
+    def _deliveries(self, raw: object, t: float, new_pieces: dict, people: dict | None) -> tuple:
+        if not isinstance(raw, list):
+            raise RefereeInputError("snapshot.deliveries: give a list of completed deliveries")
+        out = []
+        for i, row in enumerate(raw):
+            at = f"snapshot.deliveries[{i}]"
+            _keys(row, at, PieceDelivery, ("piece", "person", "released_at", "released_from", "crossings"))
+            piece = _id(row["piece"], f"{at}.piece")
+            person = _id(row["person"], f"{at}.person")
+            if piece not in new_pieces or person not in (people or {}):
+                raise RefereeInputError(f"{at}: give a fresh piece position and a registered person")
+            if not all(map(isfinite, new_pieces[piece].at)):
+                raise RefereeInputError(f"{at}: give a finite position on arrival")
+            release = _number(row["released_at"], f"{at}.released_at")
+            origin = _numbers(row["released_from"], f"{at}.released_from", (3,))
+            crossings = row["crossings"]
+            if origin is None or not all(map(isfinite, origin)) or not 0 <= release < t:
+                raise RefereeInputError(f"{at}: give a finite release position and a release before arrival")
+            if not isinstance(crossings, list) or not crossings:
+                raise RefereeInputError(f"{at}.crossings: give the observed field crossings in order")
+            links = []
+            previous = release
+            for n, c in enumerate(crossings):
+                place = f"{at}.crossings[{n}]"
+                _keys(c, place, DeliveryCrossing, ("key", "at"))
+                parts = parse_key(c["key"], f"{place}.key", self.rows)
+                when = _number(c["at"], f"{place}.at")
+                if not previous < when <= t:
+                    raise RefereeInputError(f"{place}.at: each crossing follows the preceding observation")
+                previous = when
+                links.append(DeliveryCrossing(key=key_text(*parts), at=when))
+            out.append(PieceDelivery(piece=piece, person=person, released_at=release, released_from=origin,
+                                     crossings=tuple(links)))
+        return tuple(out)
 
     def _entry(self, value: object, where: str) -> PassageEntry | None:
         if value is None:

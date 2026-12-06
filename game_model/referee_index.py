@@ -163,7 +163,8 @@ class Index:
                 t = a.test
                 kinds = frozenset(k.id for k in t.involves
                                   if isinstance(k, Piece) or (isinstance(k, Thing) and k.kind is ThingKind.GROUPING))
-                history = bool(t.begun_by or t.ever_in or not isinstance(t.decided_at, Blank) or not t.conditions)
+                momentary = t.conditions or not isinstance(t.person_custody, Blank)
+                history = bool(t.begun_by or t.ever_in or not isinstance(t.decided_at, Blank) or not momentary)
                 self.piece_states[a.id] = (kinds, not t.defining, history)
         self.outline = {id(p): plane.ready(p.plan) for items in self.zone_items.values() for i in items
                         for p in i.pieces + tuple(q for c in i.configurations for q in c.pieces)}

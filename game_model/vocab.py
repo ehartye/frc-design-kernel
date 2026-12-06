@@ -428,6 +428,12 @@ class Support(Word):
                "is not hanging, so 'may not suspend from field elements' does not forbid standing on the carpet.")
 
 
+class Handling(Word):
+    """The current kind of physical custody a person has of a game piece."""
+    HELD = "The person retains physical custody of the piece without immediately transferring it."
+    IMMEDIATE_TRANSFER = "A rule-visible observation that the person is immediately moving or entering the piece."
+
+
 class Tested(Word):
     """Which robot (or person) a condition is about."""
     ACTOR = ("The robot, person or team equipment that must obey the rule; in a Limit's conditions, the robot "
