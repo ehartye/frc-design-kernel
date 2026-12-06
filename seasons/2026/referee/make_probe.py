@@ -51,8 +51,9 @@ def box(cx: float, cy: float, half: float = 0.45) -> list:
 def robot(alliance: str, slot: int, cx: float, cy: float, bottom: float, touches: list) -> dict:
     plan = box(cx, cy)
     return {"alliance": alliance, "slot": slot, "touches": touches,
-            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.7, 4)]},
-                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)]}}}
+            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.7, 4)], "upright_height_m": 0.7},
+                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)],
+                                  "upright_height_m": 0.07}}}
 
 
 def grounded(alliance: str, slot: int) -> dict:

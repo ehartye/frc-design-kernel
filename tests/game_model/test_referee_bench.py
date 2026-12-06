@@ -7,6 +7,8 @@ import json
 import unittest
 
 from tests.game_model import referee_bench as bench
+from tests.game_model import referee_yard as yard
+from tests.game_model.referee_events import Moments
 
 SECONDS = 3.0
 
@@ -60,6 +62,15 @@ class BenchmarkMatch(unittest.TestCase):
         ticks = list(bench.worlds(plan))
         thin = bench.sparse([w for n, w in enumerate(ticks) if w[3] or n in (0, len(ticks) - 1)])
         self.assertNotEqual(_seen(bench.one_match(ref, thin)), _seen(self.dense))  # control
+
+    def test_reports_upright_changes_with_an_unchanged_world_band(self):
+        """Catch a sparse stream that hides a height violation or missing evidence while the world band stays fixed."""
+        heights = (0.8, 1.3, 1.4, None, None, 1.0, 0.9)
+        ticks = [(11 + i, {"B1": yard.robot("B1", upright_height_m=height)}, {}, [])
+                 for i, height in enumerate(heights)]
+        emitted = [(t, robots["B1"]["parts"]["ROBOT"].get("upright_height_m"))
+                   for t, robots, _, _ in Moments(yard.season(), yard.geometry()).filter(ticks) if robots]
+        self.assertEqual(emitted, [(11, 0.8), (12, 1.3), (14, None), (16, 1.0)])
 
 
 if __name__ == "__main__":

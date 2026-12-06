@@ -140,11 +140,13 @@ class Rules:
         if measure in HEIGHTS:
             role = role_of(subject)
             part = robot.parts.get(role) if role else None
+            if measure is Measure.HEIGHT:
+                if part is None or part.upright_height_m is None:
+                    return None, unknown(f"the upright height of part {role or subject.id} of robot {who.name}")
+                return part.upright_height_m, V(True)
             if part is None or part.band is None:
                 return None, unknown(f"the height band of part {role or subject.id} of robot {who.name}")
             bottom, top = part.band
-            if measure is Measure.HEIGHT:
-                return top - bottom, V(True)
             if rule.reference is Datum.FIELD_CARPET:
                 return (top if measure is Measure.TOP_ABOVE else bottom), V(True)
             return None, unknown(f"the {measure.name} of {subject.id} from {getattr(rule.reference, 'name', rule.reference)}")

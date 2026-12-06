@@ -4,8 +4,10 @@ invented season and field (referee_yard.py). Each test names the failure it catc
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
+from game_model import Datum, Length, Measure, Season
 from game_model.cli import run
 from game_model.referee import Referee, RefereeInputError, begin
 from tests.game_model import referee_yard as yard
@@ -127,7 +129,7 @@ class ComputedViolations(unittest.TestCase):
     """Criterion 5: a phase-limited violation, with its cost."""
 
     def tall(self, start: float, stop: float) -> dict:
-        snaps = [yard.full(t / 2, {"B1": yard.robot("B1", band=(0.0, 1.3) if start <= t / 2 < stop else (0.0, 0.8))})
+        snaps = [yard.full(t / 2, {"B1": yard.robot("B1", upright_height_m=1.3 if start <= t / 2 < stop else 0.8)})
                  for t in range(0, 61)]
         return referee().run(snaps)
 
@@ -146,6 +148,52 @@ class ComputedViolations(unittest.TestCase):
         control = self.tall(2.0, 8.0)
         self.assertEqual(reading(control)["violations"], [])  # control
         self.assertEqual(reading(control)["score"]["alliances"]["RED"]["match_points"]["si"], 0)
+
+    def test_height_uses_the_upright_measurement_in_every_pose(self):
+        """Catch imposing a height foul on a tilted short robot or missing a tall robot tilted the other way."""
+        for band, upright_height, violates in (((0.2, 1.5), 0.8, False), ((0.3, 0.9), 1.3, True),
+                                                (None, 1.3, True), ((0.0, 1.3), 0.0, False)):
+            with self.subTest(band=band, upright_height=upright_height):
+                bot = yard.robot("B1", band=band)
+                bot["parts"]["ROBOT"]["upright_height_m"] = upright_height
+                result = reading(referee().run([yard.full(0), yard.full(12, {"B1": bot})]))
+                violations = [v for v in result["violations"] if v["rule"] == "limit.height" and v["robot"] == "B1"]
+                self.assertEqual([v["value"] for v in violations], [upright_height] if violates else [])
+                self.assertTrue(all(v["asserted"] is False for v in violations))
+                self.assertFalse(any(u["test"] == "limit.height" and u["holder"] == "B1"
+                                     for u in result["undecided"]))
+
+    def test_height_with_world_band_only_is_undecided(self):
+        """Catch converting missing upright evidence into either a foul or a quiet pass from the world band."""
+        for band in ((0.2, 1.5), (0.3, 0.9)):
+            with self.subTest(band=band):
+                bot = yard.robot("B1", band=band)
+                bot["parts"]["ROBOT"].pop("upright_height_m", None)
+                result = reading(referee().run([yard.full(0), yard.full(12, {"B1": bot})]))
+                self.assertFalse(any(v["rule"] == "limit.height" and v["robot"] == "B1"
+                                     for v in result["violations"]))
+                undecided = [u for u in result["undecided"] if u["test"] == "limit.height" and u["holder"] == "B1"]
+                self.assertEqual([(u["fact"], u["first"], u["last"]) for u in undecided], [("measure", 12, 12)])
+                self.assertIn("upright height", undecided[0]["missing"])
+
+    def test_height_uses_the_part_role_and_carpet_limits_use_the_world_band(self):
+        """Catch reading the whole robot for a part HEIGHT or using upright height for carpet-relative limits."""
+        constraints = [
+            replace(yard.TALL, id="limit.part-height", subject=yard.BUMPERS, most=Length(250, "mm")),
+            replace(yard.TALL, id="limit.carpet-top", subject=yard.BUMPERS, measure=Measure.TOP_ABOVE,
+                    reference=Datum.FIELD_CARPET),
+            replace(yard.TALL, id="limit.carpet-bottom", subject=yard.BUMPERS, measure=Measure.BOTTOM_ABOVE,
+                    reference=Datum.FIELD_CARPET),
+        ]
+        ref = Referee(Season([*yard.season(), *constraints]), yard.geometry())
+        bot = yard.robot("B1")
+        bot["parts"]["BUMPERS"] = {"band": [0.8, 1.2], "upright_height_m": 0.2}
+        result = reading(ref.run([yard.full(0), yard.full(12, {"B1": bot})]))
+        self.assertEqual({v["rule"]: v["value"] for v in result["violations"]}, {"limit.carpet-top": 1.2})
+        bot["parts"]["BUMPERS"] = {"band": [1.1, 1.2], "upright_height_m": 0.3}
+        control = reading(ref.run([yard.full(0), yard.full(12, {"B1": bot})]))
+        self.assertEqual({v["rule"]: v["value"] for v in control["violations"]},
+                         {"limit.part-height": 0.3, "limit.carpet-top": 1.2, "limit.carpet-bottom": 1.1})
 
 
 def moving_match() -> list:
@@ -268,6 +316,19 @@ class UndecidedTestsAreListed(unittest.TestCase):
 
 
 class SnapshotFormat(unittest.TestCase):
+    def test_invalid_upright_measurements_name_the_part_field(self):
+        """Catch invalid upright heights leaking into a comparison or a valid scalar being rejected."""
+        match = referee().begin()
+        for bad in (-0.1, float("inf"), float("nan"), True, "1.2", 10 ** 400):
+            with self.subTest(bad=bad), self.assertRaisesRegex(
+                RefereeInputError, r"parts\.ROBOT\.upright_height_m:.*(finite nonnegative|not a number)"
+            ):
+                bot = yard.robot("B1")
+                bot["parts"]["ROBOT"]["upright_height_m"] = bad
+                match.step(yard.full(0, {"B1": bot}))
+        bot["parts"]["ROBOT"]["upright_height_m"] = 1
+        match.step(yard.full(0, {"B1": bot}))
+
     def test_events_name_existing_owned_copies_and_stay_in_the_snapshot_interval(self):
         """Catches impossible field copies and events outside the tick; a valid retry must still count."""
         match = referee().begin()

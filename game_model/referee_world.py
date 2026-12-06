@@ -41,6 +41,7 @@ def parse_key(text: object, where: str, rows: dict) -> tuple:
 class Part:
     plan: tuple | None
     band: tuple | None
+    upright_height_m: float | None
 
 
 @dataclass(slots=True)
@@ -117,6 +118,18 @@ def _number(value: object, where: str) -> float:
     return float(value)
 
 
+def _upright_height(value: object, where: str) -> float | None:
+    if value is None:
+        return None
+    try:
+        height = _number(value, where)
+    except OverflowError:
+        height = float("inf")
+    if not isfinite(height) or height < 0:
+        raise RefereeInputError(f"{where}: must be a finite nonnegative height in metres")
+    return height
+
+
 def _numbers(value: object, where: str, sizes: tuple) -> tuple | None:
     if value is None or value == []:
         return None
@@ -178,8 +191,9 @@ def read_robot(raw: object, where: str) -> Robot:
         if role not in PartRole.__members__:
             raise RefereeInputError(f"{at}: {role!r} is not a part role (`explain PartRole`)")
         _keys(place, at, PartPlace, ())
-        parts[role] = Part(plan=_plan(place.get("plan"), f"{at}.plan"), band=_numbers(place.get("band"), f"{at}.band",
-                                                                                       (2,)))
+        parts[role] = Part(plan=_plan(place.get("plan"), f"{at}.plan"),
+                           band=_numbers(place.get("band"), f"{at}.band", (2,)),
+                           upright_height_m=_upright_height(place.get("upright_height_m"), f"{at}.upright_height_m"))
     return Robot(alliance=_alliance(raw["alliance"], f"{where}.alliance"), slot=slot, parts=parts,
                  touches=_touches(raw.get("touches", []), f"{where}.touches"))
 

@@ -361,19 +361,24 @@ assert a state with no typed condition.
 
 - **Snapshots** (`explain Snapshot`, referee_types.py): one per tick, a JSON object. Things are named by the season's
   ids, alliance and copy in the geometry's words (`thing.goal-mouth blue 1`), robots and pieces by the engine's ids.
-  Each field is in one tier: COMPUTED (time; a robot's alliance and slot; per part role a plan footprint and a height
-  band; a piece's kind, centre and holder) or ASSERTED (touches, each CONTACT or SUPPORT, with the touching parts and
-  where; the body bearing a piece; field events at a geometry key; settings of moving field things; and states with
-  no typed condition that the field system or the officials decide, by id, holder, time and a count of how many
-  times it holds (`explain StateFact`: the field's declared leader; an officials' call, the engine standing in for
-  the officials until a model of their calls exists; refused: a state inspectors judge, one with a typed condition, an assertion after
-  its snapshot, a one-alliance state held by both, a state decided at a moment asserted again otherwise). A state
-  asserted for some holder is not held by the holders it is not asserted for). The first
-  snapshot gives every robot and piece; a later one may give only the bodies whose values changed (sparse), and the
-  rest is held; a piece given as null leaves the field. A robot touches only what it lists, the carpet included.
+  COMPUTED fields cover time, the robot's alliance and slot, each part's plan footprint, world height band and
+  upright height, and a piece's kind, centre and holder. ASSERTED fields include CONTACT and SUPPORT with the
+  touching parts and location, the body bearing a piece, field events at a geometry key, settings of moving field
+  things and states with no typed condition. The field system or officials decide those states by id, holder,
+  time and count. See `explain StateFact`. These assertions can represent a field decision or an officials' call.
+  The referee refuses assertions for inspection or typed conditions, later than their snapshot, for both alliances
+  when the state has one holder, or at other times for a state decided at a fixed moment. An asserted state is held
+  by the holders named by its assertions. The first snapshot gives every robot and piece. A later snapshot may
+  give only the bodies whose values changed and carry forward the others. A piece given as null leaves the field.
+  A robot touches only what it lists, the carpet included.
   An unknown key, a misspelt field, a key naming no Thing or Zone, an event piece not on the field: refused, naming
   the place (`RefereeInputError`). A field event must name an actual copy and belong to the appropriate alliance.
   Its time must be after the previous snapshot and at or before the current snapshot.
+- **Robot height** uses `PartPlace.upright_height_m` for the role named by a `HEIGHT` limit. Measure along the
+  robot's upright axis with its current joint positions and extensions, as if resting normally on a flat floor.
+  Leaving this measurement out makes the height test undecided. Report the actual field footprint and height
+  band independently. The world band still supplies the carpet-relative `TOP_ABOVE` and `BOTTOM_ABOVE` limits
+  and zone tests.
 - **A piece passage** (`explain PiecePassage`) needs a forward entry and a later forward detector crossing of the
   same piece within one assembly copy. Report the entry as a `FieldEvent` with `direction: "FORWARD"`. On the
   detector event give the same direction and `entry: {"key": ..., "at": ...}`, with the actual entry geometry key
@@ -396,8 +401,8 @@ assert a state with no typed condition.
     centre crossing a zone a piece state tests or a touch names;
   - a touch or support starting or ending, a piece's holder or bearer changing, a piece leaving the field, an
     asserted state (a field-system state or an officials' call) changing;
-  - a part's height band crossing a height a Limit names (HEIGHT, TOP_ABOVE, BOTTOM_ABOVE) or the band of a zone a
-    test reads;
+  - a part's upright height crossing a `HEIGHT` limit or becoming known or unknown, or its world height band
+    crossing a `TOP_ABOVE` or `BOTTOM_ABOVE` limit or the band of a zone a test reads;
   - a fixed moment from `Match.observation_schedule()`.
 
   Call `match.observation_schedule()` after `Referee.begin()` and before sending snapshots. It gives `times`, the

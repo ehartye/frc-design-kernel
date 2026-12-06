@@ -4,11 +4,10 @@ rules from them. A snapshot names no rule or award, and an achievement only to a
 it uses no word from a season: things are named by the season's row ids, alliance and copy (the field geometry's
 keys), robots and pieces by the engine's own ids.
 
-Every snapshot fact is in one of two tiers, fixed by its field: COMPUTED from the engine's kinematics (time, a robot's
-alliance and slot, each part's footprint and height band, a piece's kind, place and holder) or ASSERTED as the engine's
-own claim (touches and support, the body bearing a piece, field events, settings of field things, states with no typed
-condition). The outputs say
-which credits rest on asserted facts."""
+COMPUTED facts come from the engine's kinematics. They include time, a robot's alliance and slot, each part's
+footprint, height band and upright height, and a piece's kind, place and holder.
+ASSERTED facts include touches and support, the body bearing a piece, field events, settings of field things and
+states with no typed condition. The outputs say which credits rest on asserted facts."""
 
 from dataclasses import field
 
@@ -49,6 +48,11 @@ class PartPlace(Checked):
     band: tuple[float, ...] = field(
         doc="[bottom, top]: the heights it fills above the carpet, in metres. Empty (left out): not reported; a test "
             "that needs its height is then listed as undecided.", default=())
+    upright_height_m: float | None = field(
+        doc="Height in metres along the robot's upright axis, from the lowest to highest point of this part. "
+            "Keep the current robot configuration and measure it as if the robot were resting normally on a flat "
+            "floor. Give a finite nonnegative number. Leave it out or give null when the measurement is unknown. "
+            "A HEIGHT limit without this observation is undecided.", default=None)
 
 
 @record

@@ -152,10 +152,12 @@ def _robot_facts(plan: Plan, i: int, name: str, alliance: str, slot: int, t: flo
         row, own = plan.touchable[int((t + 5 * i) // 20) % len(plan.touchable)]
         touches.append({"other": plan.key(row, alliance, not own), "kind": "SUPPORT" if i % 2 else "CONTACT",
                         "part": "ROBOT"})
-    band = [0.0, 1.3 if tall else 0.9]
+    upright = 1.3 if tall else 0.9
     return {"alliance": alliance, "slot": slot, "touches": touches,
-            "parts": {"ROBOT": {"plan": _square(cx, cy, ROBOT_SIDE), "band": band},
-                      "BUMPERS": {"plan": _square(cx, cy, BUMPER_SIDE), "band": [0.05, 0.2]}}}
+            "parts": {"ROBOT": {"plan": _square(cx, cy, ROBOT_SIDE), "band": [0.0, upright],
+                                "upright_height_m": upright},
+                      "BUMPERS": {"plan": _square(cx, cy, BUMPER_SIDE), "band": [0.05, 0.2],
+                                  "upright_height_m": 0.15}}}
 
 
 def _home(plan: Plan, k: int) -> list:
