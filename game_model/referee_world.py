@@ -220,6 +220,7 @@ class World:
     rows: dict
     robots_in_match: int
     field_keys: dict = field(default_factory=dict)
+    occupied_slot: tuple[Alliance, int] | None = None
     t: float | None = None
     robots: dict = field(default_factory=dict)
     people: dict | None = None
@@ -252,10 +253,18 @@ class World:
         for name, value in (("robots", robots), ("pieces", pieces), ("settings", raw.get("settings", {}))):
             if not isinstance(value, dict):
                 raise RefereeInputError(f"snapshot.{name}: is not a JSON object keyed by id")
-        if self.t is None and len(robots) != self.robots_in_match:
-            raise RefereeInputError(f"snapshot.robots: the first snapshot gives every robot ({self.robots_in_match} "
-                                    f"in a match), not {len(robots)}")
+        if self.t is None:
+            if self.occupied_slot is not None and len(robots) != 1:
+                raise RefereeInputError("snapshot.robots: the first rehearsal snapshot needs one robot")
+            if self.occupied_slot is None and len(robots) != self.robots_in_match:
+                raise RefereeInputError(f"snapshot.robots: the first snapshot gives every robot ({self.robots_in_match} "
+                                        f"in a match), not {len(robots)}")
         new_robots = {_body_id(k, "snapshot.robots"): read_robot(v, f"snapshot.robots.{k}") for k, v in robots.items()}
+        if self.t is None and self.occupied_slot is not None:
+            name, robot = next(iter(new_robots.items()))
+            alliance, slot = self.occupied_slot
+            if (robot.alliance, robot.slot) != (alliance, slot):
+                raise RefereeInputError(f"snapshot.robots.{name}: the rehearsal selects {alliance.name} slot {slot}")
         for k, r in new_robots.items():
             old = self.robots.get(k)
             if old is None and self.t is not None:

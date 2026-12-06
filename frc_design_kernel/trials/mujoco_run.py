@@ -155,6 +155,37 @@ def rough_touched(model, data, scene, pieces, found):
                     found.add(solid)
 
 
+def integrate(mujoco, model, data, commands=None):
+    """Advance an already observed scene under the forces its caller prepared.
+
+    An optional mapping commands bounded actuators by name in their own control units.
+    Controls omitted from the mapping keep their value. The scene owns its body names
+    and the observations that led to the commands.
+    """
+    updates = {}
+    for name, value in (commands or {}).items():
+        if not isinstance(name, str):
+            raise DesignError("", f"{name!r} is not a named actuator")
+        try:
+            index = model.actuator(name).id
+        except KeyError:
+            raise DesignError("", f"{name!r} is not a named actuator") from None
+        if not model.actuator_ctrllimited[index]:
+            raise DesignError("", f"{name!r} has no declared control range")
+        low, high = model.actuator_ctrlrange[index]
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise DesignError("", f"{name!r} control must be between {low} and {high}")
+        updates[index] = value
+    for index, value in updates.items():
+        data.ctrl[index] = value
+    flags = model.opt.disableflags
+    model.opt.disableflags = flags | int(mujoco.mjtDisableBit.mjDSBL_CONTACT)
+    try:
+        mujoco.mj_step(model, data)
+    finally:
+        model.opt.disableflags = flags
+
+
 class World:
     """Keep a MuJoCo trial alive between observations and commands.
 
@@ -181,7 +212,6 @@ class World:
                 raise DesignError("", f'speed limits name "{name}", which is not an imposed drive')
             if not math.isfinite(low) or not math.isfinite(high) or low > high:
                 raise DesignError("", f'speed limits for "{name}" must be finite and ordered')
-        self._no_contact = int(self.mujoco.mjtDisableBit.mjDSBL_CONTACT)
 
     def observe(self, happened):
         """The named signals and contact depths at this time. Re-reading a step leaves its contact memory alone."""
@@ -224,12 +254,7 @@ class World:
                     if holds(rule["when"], signals, happened, rest_since, t):
                         drive = {**drive, **rule["set"]}
             drive_math.step(drive, self.drive_state[name], self._loads[name], t, self.dt)
-        flags = self.model.opt.disableflags
-        self.model.opt.disableflags = flags | self._no_contact
-        try:
-            self.mujoco.mj_step(self.model, self.data)
-        finally:
-            self.model.opt.disableflags = flags
+        integrate(self.mujoco, self.model, self.data)
         self._observation = None
 
 

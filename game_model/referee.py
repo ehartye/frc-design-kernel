@@ -93,13 +93,24 @@ class _Core:
 class Match:
     """One match being refereed: `step` each snapshot in time order, then `end`."""
 
-    def __init__(self, referee: "Referee", level: MatchLevel | str, events: tuple) -> None:
+    def __init__(self, referee: "Referee", level: MatchLevel | str, events: tuple, *,
+                 occupied_slot: tuple[Alliance | str, int] | None = None) -> None:
         self.level = level if isinstance(level, MatchLevel) else _level(level)
         self.events = tuple(events)
         game = referee.season.of_type(Game)[0]
-        self.world = World(rows=referee.season.rows,
-                           robots_in_match=int(game.alliances.si) * int(game.robots_per_alliance.si),
-                           field_keys=referee.field_keys)
+        slots = int(game.robots_per_alliance.si)
+        full_count = int(game.alliances.si) * slots
+        if occupied_slot is not None:
+            alliance, slot = occupied_slot
+            if isinstance(alliance, str) and alliance in Alliance.__members__:
+                alliance = Alliance[alliance]
+            if not isinstance(alliance, Alliance):
+                raise RefereeInputError("rehearsal.alliance: use RED or BLUE")
+            if type(slot) is not int or not 1 <= slot <= slots or full_count < 2:
+                raise RefereeInputError("rehearsal.slot: select one native slot from a match with other robots")
+            occupied_slot = (alliance, slot)
+        self.world = World(rows=referee.season.rows, robots_in_match=full_count,
+                           field_keys=referee.field_keys, occupied_slot=occupied_slot)
         self.cores = [(name, _Core(ix, self.level, self.events, self.world, referee.running))
                       for name, ix in referee.built()]
         self.disputed = [d.id for d in open_disputes(referee.season)]
@@ -172,10 +183,15 @@ class Match:
         if self.world.t is None:
             raise RefereeInputError("the match has no snapshot")
         self.done = True
-        return {"format": FORMAT, "model_version": MODEL_VERSION, "level": self.level.name,
-                "events": list(self.events), "disputed": self.disputed,
-                "readings": [{"reading": name, **core.end(self.world, self.level, self.events)}
-                             for name, core in self.cores]}
+        result = {"format": FORMAT, "model_version": MODEL_VERSION, "level": self.level.name,
+                  "events": list(self.events), "disputed": self.disputed,
+                  "readings": [{"reading": name, **core.end(self.world, self.level, self.events)}
+                               for name, core in self.cores]}
+        if self.world.occupied_slot is not None:
+            alliance, slot = self.world.occupied_slot
+            result["rehearsal"] = {"alliance": alliance.name, "slot": slot, "robot": next(iter(self.world.robots)),
+                                   "full_match_robot_count": self.world.robots_in_match}
+        return result
 
 
 def _level(name: str) -> MatchLevel:
@@ -208,9 +224,22 @@ class Referee:
         """A new match; `events`: ids of the EventKind rows of the event it is played at (MatchLog.events)."""
         return Match(self, level, events)
 
+    def begin_rehearsal(self, alliance: Alliance | str, slot: int, level: MatchLevel | str = MatchLevel.QUALIFICATION,
+                        events: tuple = ()) -> Match:
+        """Judge one declared occupied slot with the season's rules and clock."""
+        return Match(self, level, events, occupied_slot=(alliance, slot))
+
     def run(self, snapshots, level: MatchLevel | str = MatchLevel.QUALIFICATION, events: tuple = ()) -> dict:
         """Referee one match from an iterable of snapshots: what `end` gives."""
-        match = self.begin(level, events)
+        return self._run(self.begin(level, events), snapshots)
+
+    def run_rehearsal(self, snapshots, alliance: Alliance | str, slot: int,
+                      level: MatchLevel | str = MatchLevel.QUALIFICATION, events: tuple = ()) -> dict:
+        """Replay a declared rehearsal through the same referee as live stepping."""
+        return self._run(self.begin_rehearsal(alliance, slot, level, events), snapshots)
+
+    @staticmethod
+    def _run(match: Match, snapshots) -> dict:
         for snap in snapshots:
             match.step(snap)
         return match.end()

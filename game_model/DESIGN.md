@@ -523,6 +523,10 @@ assert a state with no typed condition.
   returns that tick's state changes and violations, which the engine applies from its next tick; `end()` the result;
   `run(snapshots)` the one-call form; `run_matches` many. `referee SEASON MATCHES.jsonl [--json] [--field DIR]`: one
   match per line, `{"level", "events", "snapshots"}`, in one process; status 3 when any is an error line.
+  Python callers can use `begin_rehearsal(alliance, slot, level, events)` or `run_rehearsal(snapshots, alliance, slot, level, events)`.
+  Give one robot in the selected alliance slot in the opening snapshot. Its id, alliance and slot stay fixed.
+  The result's `rehearsal` entry names the slot, its observed robot id and the official roster size.
+  The other entry points still require the full match roster.
 
 ## Tools
 
