@@ -155,32 +155,95 @@ def rough_touched(model, data, scene, pieces, found):
                     found.add(solid)
 
 
+class World:
+    """Keep a MuJoCo trial alive between observations and commands.
+
+    Observe the current time, then advance by one step. A named speed command
+    applies to an imposed drive for that step only. The caller supplies limits
+    for drives it wants to command instead of using the trial's drive rules.
+    """
+
+    def __init__(self, scene, step=None, *, speed_limits=None):
+        self.scene = dict(scene)
+        self.dt = step or scene["stepS"]
+        self.mujoco = engine()
+        self.model, self.data, self.pieces, self.masses = start(self.mujoco, scene, self.dt)
+        self.law = mujoco_contact.Law(scene, self.masses)
+        self.drive_state = {name: drive_math.start(d) for name, d in scene["drives"].items()}
+        self.names = signal_names(scene)
+        self.blank = dict.fromkeys(self.names, 0.0)
+        self.touched_rough = set()
+        self._observation = None
+        self._loads = {}
+        self._speed_limits = dict(speed_limits or {})
+        for name, (low, high) in self._speed_limits.items():
+            if scene["drives"].get(name, {}).get("kind") != "imposed":
+                raise DesignError("", f'speed limits name "{name}", which is not an imposed drive')
+            if not math.isfinite(low) or not math.isfinite(high) or low > high:
+                raise DesignError("", f'speed limits for "{name}" must be finite and ordered')
+        self._no_contact = int(self.mujoco.mjtDisableBit.mjDSBL_CONTACT)
+
+    def observe(self, happened):
+        """The named signals and contact depths at this time. Re-reading a step leaves its contact memory alone."""
+        if self._observation is None:
+            scene, model, data, mujoco = self.scene, self.model, self.data, self.mujoco
+            t = float(data.time)
+            drive_bodies(model, data, scene, happened, t)
+            mujoco.mj_fwdPosition(model, data)     # where everything is, and what overlaps
+            mujoco.mj_fwdVelocity(model, data)     # how everything moves
+            pressed, self._loads = push(mujoco, model, data, scene, self.law, self.pieces, self.masses,
+                                        self.drive_state, happened, t, self.dt)
+            if scene.get("roughGeoms"):
+                rough_touched(model, data, scene, self.pieces, self.touched_rough)
+            signals, touching = read(model, data, scene, self.blank, self.drive_state, self.pieces, pressed)
+            signals.update(frames.read(scene["frames"], scene["normal"], [float(v) * 1e3 for v in data.qpos[-7:-4]], happened, t))
+            if scene.get("air"):
+                signals["air.dragN"], signals["air.liftN"] = scene.get("airNow", (0.0, 0.0))
+            self._observation = signals, touching
+        signals, touching = self._observation
+        return signals.copy(), touching.copy()
+
+    def advance(self, happened, rest_since=None, *, speeds=None):
+        """Apply bounded commands and integrate the previously observed step under the kernel's contact forces."""
+        if self._observation is None:
+            raise DesignError("", "observe the current MuJoCo step before advancing it")
+        speeds = speeds or {}
+        for name, speed in speeds.items():
+            if name not in self._speed_limits:
+                raise DesignError("", f'no speed command is declared for "{name}"')
+            low, high = self._speed_limits[name]
+            if type(speed) not in (int, float) or not low <= speed <= high:
+                raise DesignError("", f'speed for "{name}" must be between {low} and {high} m/s')
+        signals, _ = self._observation
+        t = signals["tS"]
+        for name, drive in self.scene["drives"].items():
+            if name in speeds:
+                drive = {**drive, "speedMps": speeds[name], "rampS": 0.0}
+            else:
+                for rule in drive.get("rules", ()):
+                    if holds(rule["when"], signals, happened, rest_since, t):
+                        drive = {**drive, **rule["set"]}
+            drive_math.step(drive, self.drive_state[name], self._loads[name], t, self.dt)
+        flags = self.model.opt.disableflags
+        self.model.opt.disableflags = flags | self._no_contact
+        try:
+            self.mujoco.mj_step(self.model, self.data)
+        finally:
+            self.model.opt.disableflags = flags
+        self._observation = None
+
+
 def run(scene, step=None, forces=(), tick=silent):
     """Run one MuJoCo scene. Returns the same summary a planar run gives, with two more signals (offPlaneMm and tiltDeg)
     and touchedRough: the solids whose hulled pieces a piece pressed into during the run. tick hears the number of steps
     done, every TICK_STEPS."""
-    mujoco = engine()
-    dt = step or scene["stepS"]
-    model, data, pieces, masses = start(mujoco, scene, dt)
-    law = mujoco_contact.Law(scene, masses)
-    drive_state = {name: drive_math.start(d) for name, d in scene["drives"].items()}
-    happened, events, rest_since, steps, outcome, touched_rough = {}, [], None, 0, "timeout", set()
-    names = signal_names(scene)
-    blank = dict.fromkeys(names, 0.0)
-    recorder = Recorder(scene, [n for n in names if not n.startswith("contact.") and n != "speedMps"])
-    no_contact = int(mujoco.mjtDisableBit.mjDSBL_CONTACT)
+    world = World(scene, step)
+    dt, model, data = world.dt, world.model, world.data
+    happened, events, rest_since, steps, outcome = {}, [], None, 0, "timeout"
+    recorder = Recorder(scene, [n for n in world.names if not n.startswith("contact.") and n != "speedMps"])
     while True:
-        t = float(data.time)
-        drive_bodies(model, data, scene, happened, t)
-        mujoco.mj_fwdPosition(model, data)      # where everything is now, and what overlaps
-        mujoco.mj_fwdVelocity(model, data)      # how everything moves now
-        pressed, loads = push(mujoco, model, data, scene, law, pieces, masses, drive_state, happened, t, dt)
-        if scene.get("roughGeoms"):
-            rough_touched(model, data, scene, pieces, touched_rough)
-        signals, touching = read(model, data, scene, blank, drive_state, pieces, pressed)
-        signals.update(frames.read(scene["frames"], scene["normal"], [float(v) * 1e3 for v in data.qpos[-7:-4]], happened, t))
-        if scene.get("air"):
-            signals["air.dragN"], signals["air.liftN"] = scene.get("airNow", (0.0, 0.0))
+        signals, touching = world.observe(happened)
+        t = signals["tS"]
         if steps == 0:
             recorder.sample(0.0, signals, 0, dt, force=True)
         else:
@@ -195,14 +258,7 @@ def run(scene, step=None, forces=(), tick=silent):
                 break
         if t >= scene["durationS"] - 0.5 * dt:
             break
-        for name, drive in scene["drives"].items():
-            for rule in drive.get("rules", ()):
-                if holds(rule["when"], signals, happened, rest_since, t):
-                    drive = {**drive, **rule["set"]}
-            drive_math.step(drive, drive_state[name], loads[name], t, dt)
-        model.opt.disableflags |= no_contact
-        mujoco.mj_step(model, data)             # move everything one step under those forces, with MuJoCo's own contact off
-        model.opt.disableflags &= ~no_contact
+        world.advance(happened, rest_since)
         steps += 1
         if not steps % TICK_STEPS:
             tick(steps)
@@ -210,8 +266,8 @@ def run(scene, step=None, forces=(), tick=silent):
     iu, iv = ("xyz".index(axis) for axis in scene["axes"])
     return {"outcome": outcome, "endS": float(data.time), "steps": steps, "stepS": dt, "events": events, "measures": recorder.finish(signals, happened),
             "end": {"piece": [float(data.qpos[-7 + iu]), float(data.qpos[-7 + iv]), float(data.qvel[-6 + iu]), float(data.qvel[-6 + iv]), signals["spinRadps"]],
-                    "drives": {n: s["u"] for n, s in drive_state.items()}, "hingesDeg": {name: signals[f"hinge.{name}.angleDeg"] for name in scene["hinges"]},
+                    "drives": {n: s["u"] for n, s in world.drive_state.items()}, "hingesDeg": {name: signals[f"hinge.{name}.angleDeg"] for name in scene["hinges"]},
                     "offPlaneMm": signals["offPlaneMm"], "tiltDeg": signals["tiltDeg"]},
             "trace": {"columns": recorder.columns, "rows": recorder.trace},
             "contacts": {name: [[r[0], r[1], round(r[2], 4)] for r in rows] for name, rows in recorder.rows.items()},
-            "touchedRough": sorted(touched_rough)}
+            "touchedRough": sorted(world.touched_rough)}
