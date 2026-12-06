@@ -1,7 +1,7 @@
 {
  "format": "game_model answers",
- "answers_version": 2,
- "model_version": 27,
+ "answers_version": 3,
+ "model_version": 28,
  "identity": {
   "season": null,
   "year": 2025,
@@ -2881,7 +2881,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL RP",
@@ -3036,7 +3037,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Coopertition Bonus",
@@ -3094,7 +3096,8 @@
       "page": 49,
       "lines": "1350-1350"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "scored in PROCESSOR",
@@ -3170,7 +3173,8 @@
       "page": 48,
       "lines": "1326-1326"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "scored in PROCESSOR",
@@ -3246,7 +3250,8 @@
       "page": 28,
       "lines": "813-813"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "BARGE RP",
@@ -3327,7 +3332,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Tie",
@@ -3368,7 +3374,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Win",
@@ -3405,7 +3412,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored in trough (L1)",
@@ -3477,7 +3485,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored in trough (L1)",
@@ -3549,7 +3558,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored on L2 BRANCH",
@@ -3621,7 +3631,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored on L2 BRANCH",
@@ -3693,7 +3704,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored on L3 BRANCH",
@@ -3765,7 +3777,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored on L3 BRANCH",
@@ -3837,7 +3850,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored on L4 BRANCH",
@@ -3909,7 +3923,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "CORAL scored on L4 BRANCH",
@@ -3981,7 +3996,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "scored in NET",
@@ -4073,7 +4089,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "scored in NET",
@@ -4165,7 +4182,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "LEAVE",
@@ -4224,7 +4242,8 @@
       "page": 48,
       "lines": "1332-1332"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "PARK in the BARGE ZONE",
@@ -4299,7 +4318,8 @@
       "page": 50,
       "lines": "1360-1381"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "off-the-ground via deep CAGE",
@@ -4371,7 +4391,8 @@
       "page": 49,
       "lines": "1338-1346"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "off-the-ground via shallow CAGE",
@@ -4443,7 +4464,8 @@
       "page": 49,
       "lines": "1338-1346"
      }
-    ]
+    ],
+    "passage": null
    }
   ]
  },

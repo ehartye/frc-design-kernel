@@ -258,7 +258,9 @@ never reads rows. Its form:
   kind and the states it needs (its InState conditions, each state by term with whether it must hold: what tells
   apart awards of one play, such as points only for the alliance that led), pieces and targets (what it involves, the zones, things and openings its conditions name, where a
   count is taken, and the places of a state it is built on, each with whose copy it is seen from the one that
-  scores (answer_places.py); never a state that must not hold or a thing it must touch none of), credit periods,
+  scores (answer_places.py); never a state that must not hold or a thing it must touch none of),
+  `passage` (the required `entry`, `detector` and `within` places by reference and kind, or null for a rule
+  without a required passage), credit periods,
   value, each_beyond, levels, credit event, threshold with its alternatives by event (a counted threshold with
   its own); no grace, check moment or ceiling: those are `score`'s); supply (pieces with shape, firmness and
   sizes, a group's sizes among each member's, and `mass`: the piece's MASS sizes (of it or a group it is in), the
@@ -287,7 +289,8 @@ two.
 - **Files**, in `seasons/NAME/field/`: `cad.json`, the map from the official CAD file to items (read only by the
   extraction in `frc_design_kernel`, which needs a CAD kernel); `extracted.json`, the extraction's output (schema
   `frc-design-kernel/field-geometry@1`, never edited by hand); and `authored.json` (schema
-  `game_model/field-authored@1`), what CAD cannot give. `geometry.read_geometry(folder)` reads the last two together
+  `game_model/field-authored@1`), geometry that needs authoring from drawings or CAD measurements.
+  `geometry.read_geometry(folder)` reads the last two together
   as one `FieldGeometry`; no merged file is written. A season's folder is `Season.field`: an installed season's in
   the data package (`*/field/*.json` ships), or `field` in the season's folder for a file (beside `snapshot.json`,
   and beside the `season/` folder of `season.py`). Neither file there: the season has no geometry yet. One alone,
@@ -371,6 +374,20 @@ assert a state with no typed condition.
   An unknown key, a misspelt field, a key naming no Thing or Zone, an event piece not on the field: refused, naming
   the place (`RefereeInputError`). A field event must name an actual copy and belong to the appropriate alliance.
   Its time must be after the previous snapshot and at or before the current snapshot.
+- **A piece passage** (`explain PiecePassage`) needs a forward entry and a later forward detector crossing of the
+  same piece within one assembly copy. Report the entry as a `FieldEvent` with `direction: "FORWARD"`. On the
+  detector event give the same direction and `entry: {"key": ..., "at": ...}`, with the actual entry geometry key
+  and time. The entry can be in an earlier snapshot. Report an exit through the entry as `direction: "REVERSE"`.
+  When an entry and a detector share a part hierarchy, the more specific declared place assigns the crossing's
+  role in that assembly. Only the most recent entry for that piece in an existing assembly copy is eligible. An
+  exit, removal or robot custody closes the physical attempt. A detector report can use that entry once for its achievement or
+  competing awards. Independent detectors may still report other achievements for the same passage. The same
+  piece can enter again at a new time. Leave direction or linkage absent when evidence is missing. The referee
+  lists the missing witness and leaves the score open.
+  The detector instant decides the rules and credit period. When authored awards compete for a passage,
+  one active-period award takes priority over grace. The latest ending grace takes priority among grace periods.
+  Equal priority or unresolved eligibility for a leading award leaves the result undecided. Other achievements are
+  evaluated as usual.
 - **When to send a snapshot** (Decision 8 of the referee spec: report by events). An engine steps at its own rate
   but sends a snapshot only at a moment something the rules can see changes:
   - a field event (a piece through an opening, a scoring), at its moment;

@@ -1803,7 +1803,8 @@ SENSOR_ARRAY = thing("thing.hub-sensor-array", "sensor array", (S6_4_1,), ThingK
                      part_of=(HUB,), term=Blank.NOT_STATED)
 SCORED_LOWER, SCORED_UPPER = SCORED = [
     state(f"ach.cargo-{k}-hub", f"ALLIANCE color CARGO scored in the {k.upper()} HUB", (T6_1, S6_4_1), Actor.ALLIANCE,
-          nature=Nature.EVENT, judged=Judge.FIELD_SYSTEM, involves=(own(CARGO), opening, SENSOR_ARRAY),
+          nature=Nature.EVENT, judged=Judge.FIELD_SYSTEM, involves=(own(CARGO),),
+          passage=PiecePassage(entry=opening, detector=SENSOR_ARRAY, within=HUB),
           term=f"each ALLIANCE color CARGO scored in the {k.upper()} HUB")
     for k, opening in (("lower", LOWER_HUB_OPENING), ("upper", UPPER_HUB_OPENING))]
 # READING: 6.4.1 a CARGO "is scored ... if it passes through the top horizontal opening ... and passes through the sensor
@@ -1818,11 +1819,11 @@ for _k, _ach, (_auto, _tele) in (("lower", SCORED_LOWER, (2, 1)), ("upper", SCOR
     CARGO_AWARDS[(_k, "auto")] = Award(id=f"award.cargo-{_k}-auto", label=f"CARGO in the {_k.upper()} HUB, AUTO",
                                        sources=(T6_1, S6_4), achievement=_ach, value=Points(_auto), during=(AUTO,),
                                        assessed=CountedUntil(until=Instant(20)), levels=BOTH, term=_term,
-                                       credit_event=CreditEvent.SENSED)
+                                       credit_event=CreditEvent.SENSED, competition="hub-cargo")
     CARGO_AWARDS[(_k, "teleop")] = Award(id=f"award.cargo-{_k}-teleop", label=f"CARGO in the {_k.upper()} HUB, TELEOP",
                                          sources=(T6_1, S6_4), achievement=_ach, value=Points(_tele),
                                          during=(TELEOP,), assessed=CountedUntil(until=Instant(160)), levels=BOTH,
-                                         term=_term, credit_event=CreditEvent.SENSED)
+                                         term=_term, credit_event=CreditEvent.SENSED, competition="hub-cargo")
 # READING: 6.4 A/B: CARGO scored up to 5 s after AUTO's 0 (until 20 s) and 10 s after TELEOP's (until 160 s) still
 # count: CountedUntil; the grace past TELEOP's start is settled by the log's credit (guide), not by the clock.
 QUINTET = Achievement(id="ach.quintet", label="QUINTET", sources=(T6_1, glossary("QUINTET")), actor=Actor.ALLIANCE,

@@ -9,6 +9,294 @@
  "boundary": [[-8.27049, -4.03454], [8.27049, -4.03454], [8.27049, 4.03454], [-8.27049, 4.03454]],
  "items": [
   {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "blue",
+   "copy": 1,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    3.192092107,
+    -0.3196001,
+    0.96152231
+   ],
+   "heading": -90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "blue",
+   "copy": 1,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    3.192092107,
+    -0.5243522,
+    0.96152231
+   ],
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "blue",
+   "copy": 2,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    3.227045884,
+    -0.2154001,
+    0.870464609
+   ],
+   "heading": 90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "blue",
+   "copy": 2,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    3.227045884,
+    -0.0439728,
+    0.870464609
+   ],
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "blue",
+   "copy": 3,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    3.227045884,
+    0.0521,
+    0.870464609
+   ],
+   "heading": 90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "blue",
+   "copy": 3,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    3.227045884,
+    0.2235273,
+    0.870464609
+   ],
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "blue",
+   "copy": 4,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    3.227045884,
+    0.3196001,
+    0.870464609
+   ],
+   "heading": 90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "blue",
+   "copy": 4,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    3.227045884,
+    0.5243522,
+    0.870464609
+   ],
+   "note": "GE-26300 Hub <2>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "red",
+   "copy": 1,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    -3.192092107,
+    0.3196001,
+    0.96152231
+   ],
+   "heading": 90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "red",
+   "copy": 1,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    -3.192092107,
+    0.5243522,
+    0.96152231
+   ],
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "red",
+   "copy": 2,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    -3.227045884,
+    0.2154001,
+    0.870464609
+   ],
+   "heading": -90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "red",
+   "copy": 2,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    -3.227045884,
+    0.0439728,
+    0.870464609
+   ],
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "red",
+   "copy": 3,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    -3.227045884,
+    -0.0521,
+    0.870464609
+   ],
+   "heading": -90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "red",
+   "copy": 3,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    -3.227045884,
+    -0.2235273,
+    0.870464609
+   ],
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
+   "of": "thing.hub-counter-emitter-face",
+   "alliance": "red",
+   "copy": 4,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "pose",
+   "at": [
+    -3.227045884,
+    -0.3196001,
+    0.870464609
+   ],
+   "heading": -90,
+   "pitch": 0,
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Counting Sensor. Outward cylindrical lens-mount axis in the welded STEP. Copy numbers pair the emitter and reflector, running from negative to positive field Y on Blue and in the opposite order on Red. Beam width, installed alignment and controller latency are unmeasured."
+  },
+  {
+   "of": "thing.hub-counter-reflector-strike",
+   "alliance": "red",
+   "copy": 4,
+   "source": {
+    "cited": [
+     "src.field-cad-hub-counter"
+    ]
+   },
+   "kind": "point",
+   "at": [
+    -3.227045884,
+    -0.5243522,
+    0.870464609
+   ],
+   "note": "GE-26300 Hub <1>/GE-26400 Fuel Counter/Sensor Reflector. First surface intersection along the paired outward axis. This position is not a physical count witness."
+  },
+  {
    "of": "zone.field-space",
    "alliance": "none",
    "copy": 1,

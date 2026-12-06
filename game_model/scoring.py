@@ -8,7 +8,8 @@ from .field import (INSTEAD_DOC, PART_KINDS, PLAYERS, CheckedAt, CountedUntil, E
 from .quantities import Count, Duration, Instant, OtherCredit, Points, Quantity, RankingPoints
 from .typecheck import FieldError, check_bounds, within
 from .measures import NEEDS_REFERENCE
-from .scoring_docs import CREDIT_EVENT_DOC, DURING_DOC, EACH_BEYOND_DOC
+from .scoring_docs import (BEGUN_BY_DOC, CONDITIONS_DOC, CREDIT_EVENT_DOC, DURING_DOC,
+                           EACH_BEYOND_DOC, INVOLVES_DOC, PAUSES_DOC)
 from .vocab_select import CreditEvent
 from .vocab import (Actor, Basis, Belonging, Blank, Edges, Groups, Judge, MatchLevel, Measure, Nature, Per,
                     Result, Side, Support, Tested, ThingKind, Unbounded, Whose, ZoneTest)
@@ -68,55 +69,43 @@ class Copy(Checked):
 
 
 @record
+class PiecePassage(Checked):
+    """Two forward crossings the same piece must make, in order, within one copy of a field assembly."""
+    entry: Thing | Zone | Copy = field(doc="The upstream place the piece enters. Use a Copy for a place with an owner.")
+    detector: Thing | Zone | Copy = field(doc="The downstream place. Its crossing is the event's time.")
+    within: Thing | Zone = field(doc="The assembly both places belong to, with the same copy numbers and owners.")
+
+    def __post_init__(self) -> None:
+        Checked.__post_init__(self)
+        places = [unwrap(place) for place in (self.entry, self.detector)]
+        if places[0] is places[1]:
+            raise FieldError("PiecePassage: entry and detector must name different places")
+        for ref, place in zip((self.entry, self.detector), places, strict=True):
+            if not isinstance(place, (Thing, Zone)) or place.belongs is not self.within.belongs:
+                raise FieldError("PiecePassage: each place must be a field place with the assembly's ownership")
+            if has_owner(place) != isinstance(ref, Copy) or getattr(ref, "side", None) is Side.SAME_COPY:
+                raise FieldError("PiecePassage: say whose owned place with Copy (OWN, OPPONENT or ANY)")
+            seen, parents = set(), list(place.part_of)
+            while parents and self.within.id not in seen:
+                part = parents.pop()
+                if isinstance(part, (Thing, Zone)) and part.id not in seen:
+                    seen.add(part.id)
+                    parents.extend(part.part_of)
+            if self.within.id not in seen:
+                raise FieldError(f"PiecePassage: {place.id} must be a part of {self.within.id}")
+
+
+@record
 class Observed(Checked):
     """The achievement is seen and recorded during play (or, for a part state, at inspection). A match log lists
     each time it happens."""
     BARE = {"involves": lambda x: is_kind(x) or isinstance(x, Thing)}
     nature: Nature = field(doc="A happening (each time counts) or a state (checked at one moment).")
     judged_by: Judge = field(doc="Who decides that it happened or holds.")
-    involves: tuple[Thing | Zone | Piece | Achievement | Copy, ...] = field(
-        doc="What it concerns that no condition holds: the pieces and places of an alliance's scoring event or "
-            "state ('a crate entering its bin': Copy(crate, ANY), Copy(bin, OWN)); piece states ('only crates that "
-            "never touched the floor'); what a robot's state relates to other than by place or contact ('pinning "
-            "an opponent': Copy(robot, OPPONENT), the robot it acts on, touched as Tested.OTHER_ROBOT; a crate "
-            "'the robot controls': the robot bare). A row named in `conditions` is not repeated here. Whose copies "
-            "is seen from the one in it; for a piece state, from the one a row using it is about. Bare only: a "
-            "piece state's kinds (a Piece or GROUPING) and, there, the robot that row is about; the element or "
-            "part an element or part state is about; a SHARED row. `score` does not read this list. Empty (the "
-            "default) is allowed, except for a piece, element or part state.", default=())
-    conditions: tuple[InState | InZone | Touches | Measured | AnyOf, ...] = field(
-        doc="What must hold (all of it) when it happens or is checked, each tested on Tested.ACTOR (the one in it): "
-            "a rule's four kinds of condition, and AnyOf for 'A, or B' (`explain AnyOf`). Its own or its alliance's states, InState: 'scored while its "
-            "alliance surges' (True), 'while not surging' (False); an element state through Copy ('while its bin "
-            "is full'); for a piece, another state of the same piece ('not already scored above': False). For a "
-            "robot's, person's, part's or piece's state, where it is and what it touches: 'out of its start zone' "
-            "InZone(ACTOR, robot, NOT_IN, Copy(start, OWN)); 'hanging from a perch set high' "
-            "Touches(things=(Copy(perch set high, OWN),)); 'touching nothing but its perch and pieces' "
-            "Touches(things=(), excludes=(those), touching=False). How much it has, Measured: 'controlling 2 or "
-            "more crates' (COUNT of the piece state 'controlled by the robot', per EACH_ROBOT, least 2). An "
-            "alliance's takes alliance and element states and counts per EACH_ALLIANCE. `score` refuses a log "
-            "listing it where a state it needs (True) is not listed; places, contact and amounts are the "
-            "officials' to see. Empty (the default): none.",
-        default=())
-    begun_by: tuple[InState | InZone | Touches | Measured, ...] = field(
-        doc="For a state that begins on one condition and then runs on others ('the pin count begins at a pin, by "
-            "contact, then runs while the two robots are within 2 m, touching or not'): what must also hold at the "
-            "moment an occurrence begins, each tested on Tested.ACTOR like `conditions`. Once begun, the occurrence "
-            "holds while `conditions` hold and no Pause of `pauses` is on, and is paused otherwise (a DURATION "
-            "counts only unpaused time); it ends when `ended_by` holds, when a Pause outlasts its ends_after (or "
-            "its on_any holds past ends_after_held), or "
-            "when a pause of its conditions outlasts the state's TIME_BETWEEN Dimension (with none, such a pause "
-            "never ends it), and the next occurrence needs these again. `timeline` follows one through a worked "
-            "case. Empty (the default): an occurrence begins whenever its conditions hold.",
-        default=())
-    pauses: tuple[Pause, ...] = field(
-        doc="For a state with `begun_by`: each way its count pauses that the sources state with its own end ('the "
-            "count pauses once they are 2 m apart until the pinning robot moves back within 2 m, and ends if that "
-            "lasts more than 3 s'; 'a re-pin within 3 s resumes the count'): what starts the pause, what resumes "
-            "the count, whose movement must, and how long the pause may last (`explain Pause`). A plain 'pauses "
-            "while ...' that resumes as soon as the words hold again is `conditions` held False. Empty (the "
-            "default): none.",
-        default=())
+    involves: tuple[Thing | Zone | Piece | Achievement | Copy, ...] = field(doc=INVOLVES_DOC, default=())
+    conditions: tuple[InState | InZone | Touches | Measured | AnyOf, ...] = field(doc=CONDITIONS_DOC, default=())
+    begun_by: tuple[InState | InZone | Touches | Measured, ...] = field(doc=BEGUN_BY_DOC, default=())
+    pauses: tuple[Pause, ...] = field(doc=PAUSES_DOC, default=())
     decided_at: Instant | Blank = field(
         doc="For a state fixed at one moment ('a driver who started the match in the side station'): the moment, "
             "in seconds on the match clock (0: the start), its conditions are tested, once, or, with none, its "
@@ -153,9 +142,15 @@ class Observed(Checked):
             "the field picks one ('the alliance that scored more in the opening, or the one the field picks on a "
             "tie'): `score` refuses a log that lists it for both. False (the default): each alliance may hold it.",
         default=False)
+    passage: PiecePassage | Blank = field(
+        doc="Required ordered crossings for a piece event. Name its kinds in involves and its places here. "
+            "Blank.NOT_APPLICABLE (the default): no ordered passage.", default=Blank.NOT_APPLICABLE)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
+        if isinstance(self.passage, PiecePassage) and (self.nature is not Nature.EVENT or not any(
+                is_kind(unwrap(item)) for item in self.involves)):
+            raise FieldError("Observed.passage: an EVENT naming at least one kind of piece in involves")
         if isinstance(self.decided_at, Instant):
             if self.nature is not Nature.STATE or self.when or self.decided_at.si < 0:
                 raise FieldError("Observed.decided_at: a STATE decided once at a moment on the match clock (0 or "
@@ -563,6 +558,10 @@ class Award(Named):
     levels: tuple[MatchLevel, ...] = field(doc="Kinds of match where this award applies. At least one.")
     each_beyond: Count | Blank = field(doc=EACH_BEYOND_DOC, default=Blank.NOT_APPLICABLE)
     credit_event: CreditEvent | Blank = field(doc=CREDIT_EVENT_DOC, default=Blank.NOT_ENTERED)
+    competition: str | Blank = field(
+        doc="Awards with the same name compete for one observed passage. An active period wins over grace; "
+            "among grace periods the latest to end wins. Equal priority is undecided. Blank.NOT_APPLICABLE "
+            "(the default): no competition.", default=Blank.NOT_APPLICABLE)
 
     def __post_init__(self) -> None:
         Fact.__post_init__(self)
@@ -572,6 +571,9 @@ class Award(Named):
             raise FieldError(f"Award {self.id!r}: a {self.achievement.actor.name} state earns nothing itself; pay the "
                              f"robot or alliance achievement that counts it (`patterns max.`: one per place)")
         test = self.achievement.test
+        if isinstance(self.competition, str) and (not self.competition.strip() or
+                not isinstance(test, Observed) or not isinstance(test.passage, PiecePassage)):
+            raise FieldError("Award.competition: use a nonempty group name on an observed passage")
         if isinstance(test, Observed):
             if not self.during:
                 raise FieldError(f"Award {self.id!r}: an observed achievement needs credit periods in `during`")

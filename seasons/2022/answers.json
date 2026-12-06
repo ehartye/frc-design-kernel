@@ -1,7 +1,7 @@
 {
  "format": "game_model answers",
- "answers_version": 2,
- "model_version": 27,
+ "answers_version": 3,
+ "model_version": 28,
  "identity": {
   "season": null,
   "year": 2022,
@@ -2491,7 +2491,8 @@
       "page": 44,
       "lines": "1156-1156"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "each ALLIANCE color CARGO scored in the LOWER HUB",
@@ -2598,7 +2599,51 @@
       "page": 43,
       "lines": "1122-1122"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "LOWER HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "not_stated": "the sources state none"
+      },
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "each ALLIANCE color CARGO scored in the LOWER HUB",
@@ -2697,7 +2742,51 @@
       "page": 43,
       "lines": "1122-1122"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "LOWER HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "not_stated": "the sources state none"
+      },
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "each ALLIANCE color CARGO scored in the UPPER HUB",
@@ -2796,7 +2885,51 @@
       "page": 43,
       "lines": "1122-1122"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "UPPER HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "not_stated": "the sources state none"
+      },
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "each ALLIANCE color CARGO scored in the UPPER HUB",
@@ -2895,7 +3028,51 @@
       "page": 43,
       "lines": "1122-1122"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "UPPER HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "not_stated": "the sources state none"
+      },
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "HANGAR BONUS",
@@ -2956,7 +3133,8 @@
       "page": 44,
       "lines": "1162-1162"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Tie",
@@ -2993,7 +3171,8 @@
       "page": 44,
       "lines": "1158-1158"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Win",
@@ -3030,7 +3209,8 @@
       "page": 44,
       "lines": "1159-1159"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "TAXI",
@@ -3125,7 +3305,8 @@
       "page": 44,
       "lines": "1149-1149"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "HIGH RUNG",
@@ -3202,7 +3383,8 @@
       "page": 43,
       "lines": "1124-1126"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "LOW RUNG",
@@ -3289,7 +3471,8 @@
       "page": 43,
       "lines": "1124-1126"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "MID RUNG",
@@ -3371,7 +3554,8 @@
       "page": 43,
       "lines": "1124-1126"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "TRAVERSAL RUNG",
@@ -3474,7 +3658,8 @@
       "page": 43,
       "lines": "1124-1128"
      }
-    ]
+    ],
+    "passage": null
    }
   ]
  },

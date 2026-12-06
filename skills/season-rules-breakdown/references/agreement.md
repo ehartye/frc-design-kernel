@@ -79,6 +79,9 @@ kind by event level as in `logs.json`.
 - Name a field element with `{"name": "ledge", "alliance": "BLUE", "copy": 1}`. Use this object for a field event's
   `key`, an element state's `holder`, or a field object in a touch's `other` or a piece's `borne_by`.
   Use `NONE` for a shared copy. Robot and piece references use the capture's body ids.
+- For a compound passage, report the piece and its crossing direction at each stage. Give the detector event
+  `entry: {"key": FIELD_COPY, "at": SECONDS}` naming the earlier observed entry and its exact time. In scoring
+  answers, `passage.entry` and `passage.detector` compare separately from the unordered `targets` list.
 - Give moving field settings as a list of `{"key": FIELD_COPY, "name": "open"}` objects.
 - Each `watch` entry is a state term or `{"state": TERM, "through": SECONDS}`. A cutoff limits which transitions
   count in the comparison. Credits still count across the full match.

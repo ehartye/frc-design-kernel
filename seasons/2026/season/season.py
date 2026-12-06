@@ -45,6 +45,13 @@ DRAWINGS = Document(id="doc.field-drawings", label="2026 Field Dimension Drawing
                     kind=DocKind.DRAWING, version="FE-2026 rev B", issued=date(2026, 2, 26),
                     location="https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/2026-field-dimension-dwgs.pdf",
                     sha256="3e2c1a0c35424a66821186584dda4f6709221ac8eb88036e09091452b8235f82")
+FIELD_STEP = Document(id="doc.field-cad", label="FE-2026 REBUILT Playing Field STEP", kind=DocKind.DRAWING,
+                      version="Onshape AP242 STEP export", issued=Blank.NOT_STATED,
+                      location="https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/FE-2026-rev-rebuilt-playing-field.step",
+                      sha256="2ad90e42f2c2db0fab5b22bb65aa0851089e414d568d4ebd127624fa230c7671")
+COUNTER_CAD = Source(id="src.field-cad-hub-counter", label="Counter sensor and reflector parts",
+                     key="GE-26400 Fuel Counter", kind=SourceKind.FIGURE, document=FIELD_STEP,
+                     page=Blank.NOT_APPLICABLE, quote="Counting Sensor; Sensor Reflector", coverage=Coverage.COVERED)
 # READING (amended): terms. A Thing, Zone or Piece carries the glossary term as printed (UPRIGHTS, BUMPER) when the row
 # is what the term names; a part or a space the manual names in ordinary words ("HUB top opening", "space above the
 # LOW RUNG") is NOT_STATED. The FIELD ("a carpeted area") and the ROBOT STARTING LINE (a line the BUMPERS must
@@ -502,6 +509,12 @@ T_HUB_OPENING_FRONT = thing("thing.hub-opening-front-edge", "front edge of the H
                             (T_HUB_OPENING, T_HUB), term=Blank.NOT_STATED)
 T_HUB_SENSORS = thing("thing.hub-sensor-array", "HUB sensor array", (SEC["6.5.1"],), FS, EA, 1, (T_HUB,),
                       term=Blank.NOT_STATED)
+# Nominal optical references are HUB features with channel numbers. Report a genuine count on the array's copy 1,
+# with the observed channel kept in the physical trace. A pose or reflector point is not a scoring detector.
+T_COUNTER_EMITTER = thing("thing.hub-counter-emitter-face", "counter emitter lens face", (COUNTER_CAD,),
+                          FT, EA, 4, (T_HUB,), term=Blank.NOT_STATED)
+T_COUNTER_REFLECTOR = thing("thing.hub-counter-reflector-strike", "counter reflector axis intersection",
+                            (COUNTER_CAD,), FT, EA, 4, (T_HUB,), term=Blank.NOT_STATED)
 T_HUB_EXIT = thing("thing.hub-exit", "HUB exit", (SEC["5.4"],), FS, EA, 4, (T_HUB,), term=Blank.NOT_STATED)
 T_HUB_NET = thing("thing.hub-net", "HUB net structure", (SEC["5.4"], DWG["4"]), FS, EA, 1, (T_HUB,),
                   term=Blank.NOT_STATED)
@@ -923,16 +936,19 @@ ACH_AUTO_LEADER = ach("ach.auto-fuel-leader", "ALLIANCE that scored more FUEL du
 # READING: the scoring event once per case of the AUTO result (`patterns active`): an ALLIANCE's HUB is active in
 # AUTO, the TRANSITION SHIFT and END GAME whatever the result; in SHIFTS 2 and 4 for the ALLIANCE that led AUTO; in
 # SHIFTS 1 and 3 for the other. FUEL scored in an inactive HUB earns nothing (no Award there).
-_fuel_inv = (FUEL, own(T_HUB_OPENING), own(T_HUB_SENSORS))
+_FUEL_PASSAGE = PiecePassage(entry=own(T_HUB_OPENING), detector=own(T_HUB_SENSORS), within=T_HUB)
 ACH_FUEL = ach("ach.fuel-scored", "FUEL scored in its HUB", (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-4"]),
-               Actor.ALLIANCE, OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv), term=Blank.NOT_STATED)
+               Actor.ALLIANCE, OBS(nature=EVENT, judged_by=FMS, involves=(FUEL,), passage=_FUEL_PASSAGE),
+               term=Blank.NOT_STATED)
 ACH_FUEL_LED = ach("ach.fuel-scored-auto-leader", "FUEL scored in its HUB, ALLIANCE that led AUTO",
                    (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-3"], TAB["Table 6-4"]), Actor.ALLIANCE,
-                   OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv, conditions=(holds(ACH_AUTO_LEADER, True),)),
+                   OBS(nature=EVENT, judged_by=FMS, involves=(FUEL,), passage=_FUEL_PASSAGE,
+                       conditions=(holds(ACH_AUTO_LEADER, True),)),
                    term=Blank.NOT_STATED)
 ACH_FUEL_TRAILED = ach("ach.fuel-scored-not-auto-leader", "FUEL scored in its HUB, ALLIANCE that did not lead AUTO",
                        (SEC["6.5.1"], SEC["6.4.1"], TAB["Table 6-3"], TAB["Table 6-4"]), Actor.ALLIANCE,
-                       OBS(nature=EVENT, judged_by=FMS, involves=_fuel_inv, conditions=(holds(ACH_AUTO_LEADER, False),)),
+                       OBS(nature=EVENT, judged_by=FMS, involves=(FUEL,), passage=_FUEL_PASSAGE,
+                           conditions=(holds(ACH_AUTO_LEADER, False),)),
                        term=Blank.NOT_STATED)
 
 
@@ -945,21 +961,24 @@ def award(ident, label, sources, achievement, value, during, assessed, levels=BO
 # (until 166); and "for 3 seconds after the HUB deactivates": one Award per case of the AUTO result, over that case's
 # active windows (`patterns active`); each counts until its last active window's end plus 3 s, and a match log credits
 # each FUEL to the window the sources credit it to (FUEL sensed within 3 s of a deactivation to the window that ended).
+# READING (amended): a HUB that remains active at adjacent windows has one award for the same FUEL. The active
+# window takes priority over the grace of the window that just ended. At exactly 23 s TELEOP's TRANSITION SHIFT is
+# active. A count before then can affect the AUTO leader, through the FMS observation at the start of TELEOP.
 # READING (amended): credit_event SENSED: 6.5.1 "A FUEL is scored in the HUB once it passes through the top
 # opening of the HUB and through the sensor array". term: the row's own cell of Table 6-4, shared by the four cases.
 _FUEL_SRC = (TAB["Table 6-4"], SEC["6.5"], SEC["6.4.1"], TAB["Table 6-3"], SEC["6.5.3"])
 AW_FUEL_AUTO = award("award.fuel-auto", "FUEL scored in an active HUB (AUTO)", _FUEL_SRC, ACH_FUEL, Points(1),
                      (P_AUTO,), CountedUntil(until=Instant(23)),
-                     term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
+                     term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED, competition="hub-fuel")
 AW_FUEL_BOTH = award("award.fuel-teleop-both-active", "FUEL scored in an active HUB (TRANSITION SHIFT, END GAME)", _FUEL_SRC,
                      ACH_FUEL, Points(1), (W_TRANSITION, W_ENDGAME), CountedUntil(until=Instant(166)),
-                     term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
+                     term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED, competition="hub-fuel")
 AW_FUEL_LED = award("award.fuel-teleop-auto-leader", "FUEL scored in an active HUB (SHIFTS 2 and 4)", _FUEL_SRC, ACH_FUEL_LED,
                     Points(1), (W_SHIFT2, W_SHIFT4), CountedUntil(until=Instant(136)),
-                    term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
+                    term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED, competition="hub-fuel")
 AW_FUEL_TRAILED = award("award.fuel-teleop-not-auto-leader", "FUEL scored in an active HUB (SHIFTS 1 and 3)", _FUEL_SRC,
                         ACH_FUEL_TRAILED, Points(1), (W_SHIFT1, W_SHIFT3), CountedUntil(until=Instant(111)),
-                        term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED)
+                        term="FUEL scored in an active HUB", credit_event=CreditEvent.SENSED, competition="hub-fuel")
 FUEL_AWARDS = (AW_FUEL_AUTO, AW_FUEL_BOTH, AW_FUEL_LED, AW_FUEL_TRAILED)
 
 # ---- 6.5.2 ROBOT Scoring Criteria: TOWER LEVELS

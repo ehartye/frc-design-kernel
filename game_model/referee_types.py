@@ -32,6 +32,12 @@ class Transition(Word):
     END = "The occurrence ended: it no longer holds; a later one is a new occurrence."
 
 
+class CrossingDirection(Word):
+    """Which way a piece crossed a field place, in the place's declared frame."""
+    FORWARD = "Through the place in its scoring direction."
+    REVERSE = "Through the place opposite its scoring direction."
+
+
 @record
 class PartPlace(Checked):
     """Where one part of a robot is (computed): its plan footprint and its height band. JSON: {"plan": [[x, y],
@@ -99,6 +105,13 @@ class PieceFacts(Checked):
 
 
 @record
+class PassageEntry(Checked):
+    """The earlier observed crossing that belongs to the same piece's detector crossing."""
+    key: str = field(doc="The earlier crossing's exact field key, in FieldEvent.key's form.")
+    at: float = field(doc="The earlier crossing's match-clock time, exactly as reported.")
+
+
+@record
 class FieldEvent(Checked):
     """Something that happened at a field thing at a moment (asserted): a piece passing through an opening, a button
     pressed. JSON: {"key": "thing.goal-mouth blue 1", "piece": "o7", "robot": "B2", "at": 18.25}."""
@@ -109,6 +122,11 @@ class FieldEvent(Checked):
                                    "button), or null: not said.", default=Blank.NOT_APPLICABLE)
     at: float = field(doc="When it happened, in seconds on the match clock; left out: the snapshot's time. It "
                           "decides the period it is credited to.")
+    direction: CrossingDirection | Blank = field(
+        doc="FORWARD or REVERSE for a piece passage. Omit when direction is unreported.", default=Blank.NOT_APPLICABLE)
+    entry: PassageEntry | Blank = field(
+        doc="The entry that the detector crossing reports this same piece came through. Omit for an entry crossing "
+            "or when no upstream observation is available.", default=Blank.NOT_APPLICABLE)
 
 
 @record
@@ -224,8 +242,11 @@ class EventSeen(Checked):
     piece: str | Blank = field(doc="The piece's id, or null.")
     robot: str | Blank = field(doc="The robot's id, or null.")
     credited: tuple[str, ...] = field(doc="Ids of the Achievements it was credited as; empty when none.")
+    direction: CrossingDirection | Blank = field(doc="The reported crossing direction, when given.",
+                                                  default=Blank.NOT_APPLICABLE)
+    entry: PassageEntry | Blank = field(doc="The entry link the observer gave, when given.", default=Blank.NOT_APPLICABLE)
 
 
-REFEREE_TYPES: tuple[type, ...] = (Snapshot, RobotFacts, PartPlace, PieceFacts, Touch, FieldEvent, StateFact,
+REFEREE_TYPES: tuple[type, ...] = (Snapshot, RobotFacts, PartPlace, PieceFacts, Touch, PassageEntry, FieldEvent, StateFact,
                                    StateChange, Credit, Violation, Undecided, EventSeen)
 """The referee's input (a snapshot and its parts) and outputs, for `explain`."""

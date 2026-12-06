@@ -70,6 +70,10 @@ test("the evaluator wheel has only evaluator code and gives CPython's replies", 
   try {
     const s = invented("yard");
     assertSameBytes(evaluator.referee(seasonFiles(s)), s.snapshot, s.matches, s.field);
+    const passage = invented("passage");
+    const checked = assertSameBytes(evaluator.referee(seasonFiles(passage)), passage.snapshot, passage.matches, passage.field);
+    // One complete crossing in the active window pays 3. Its detector-only control pays 0.
+    assert.deepEqual(checked.lines.map((line) => JSON.parse(line).readings[0].score.alliances.BLUE.match_points.si), [3, 0]);
     assert.throws(() => evaluator.referee({ season: "missing" }), {
       name: "RefereeError", type: "NotInstalled", message: /no season data is installed/,
     });

@@ -5,7 +5,7 @@ or a thing that must not be touched names nothing."""
 
 from .answer_values import ordered, ref
 from .field import FIELD_SIDE, Piece, Thing, Zone
-from .scoring import Achievement, AnyOf, Copy, InState, InZone, Measured, Observed, Touches, unwrap
+from .scoring import Achievement, AnyOf, Copy, InState, InZone, Measured, Observed, PiecePassage, Touches, unwrap
 from .vocab import Actor, Belonging, Nature, Per, Side, Tested, ThingKind
 
 FLIP = {Side.OWN: Side.OPPONENT, Side.OPPONENT: Side.OWN}
@@ -41,6 +41,8 @@ def named_in(a: Achievement, seen: frozenset = frozenset(), outer: Side | None =
     for x in a.test.involves:  # a bare element in its own state is the copy the state was reached through
         row, side = _split(x)
         out.append((row, outer, True) if side is None and element else (row, side, False))
+    if isinstance(a.test.passage, PiecePassage):
+        out.extend((*_split(place), False) for place in (a.test.passage.entry, a.test.passage.detector))
     paired = {id(unwrap(x)) for x in a.test.involves} if element else set()
     stack = list(a.test.conditions) + list(a.test.begun_by)
     while stack:

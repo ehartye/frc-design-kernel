@@ -1,6 +1,6 @@
 {
  "format": "game_model snapshot",
- "model_version": 27,
+ "model_version": 28,
  "rows": [
   {
    "type": "Document",
@@ -25896,7 +25896,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -25951,7 +25955,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26023,7 +26031,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26095,7 +26107,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26194,7 +26210,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26285,7 +26305,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26353,7 +26377,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26421,7 +26449,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26531,7 +26563,11 @@
      }
     ],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26684,7 +26720,11 @@
      }
     ],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26749,7 +26789,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -26892,7 +26936,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27035,7 +27083,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27178,7 +27230,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27250,7 +27306,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27545,7 +27605,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27624,7 +27688,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27703,7 +27771,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27758,7 +27830,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27813,7 +27889,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27868,7 +27948,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27932,7 +28016,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -27996,7 +28084,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28060,7 +28152,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28171,7 +28267,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28235,7 +28335,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28329,7 +28433,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28411,7 +28519,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28462,7 +28574,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28547,7 +28663,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28588,7 +28708,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28643,7 +28767,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28710,7 +28838,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28780,7 +28912,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28832,7 +28968,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28888,7 +29028,11 @@
     ],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -28955,7 +29099,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29404,7 +29552,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29460,7 +29612,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29508,7 +29664,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29553,7 +29713,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29598,7 +29762,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29667,7 +29835,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29719,7 +29891,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29760,7 +29936,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29805,7 +29985,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29850,7 +30034,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29922,7 +30110,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -29997,7 +30189,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30121,7 +30317,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30216,7 +30416,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30264,7 +30468,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30332,7 +30540,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30397,7 +30609,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30465,7 +30681,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30547,7 +30767,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30629,7 +30853,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30725,7 +30953,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30773,7 +31005,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30842,7 +31078,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30890,7 +31130,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -30935,7 +31179,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31007,7 +31255,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31052,7 +31304,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31093,7 +31349,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31137,7 +31397,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31189,7 +31453,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31230,7 +31498,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31428,7 +31700,11 @@
       "holds": true
      }
     ],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31469,7 +31745,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31541,7 +31821,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31619,7 +31903,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31691,7 +31979,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31763,7 +32055,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31877,7 +32173,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -31959,7 +32259,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32004,7 +32308,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32049,7 +32357,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32094,7 +32406,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32139,7 +32455,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32184,7 +32504,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32229,7 +32553,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32274,7 +32602,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32319,7 +32651,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32364,7 +32700,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32409,7 +32749,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32454,7 +32798,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32499,7 +32847,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32544,7 +32896,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32589,7 +32945,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32634,7 +32994,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32679,7 +33043,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32724,7 +33092,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32769,7 +33141,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32814,7 +33190,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32862,7 +33242,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32919,7 +33303,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -32964,7 +33352,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33009,7 +33401,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33054,7 +33450,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33099,7 +33499,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33144,7 +33548,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33189,7 +33597,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33234,7 +33646,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33279,7 +33695,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33324,7 +33744,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33369,7 +33793,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33414,7 +33842,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33459,7 +33891,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33504,7 +33940,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33549,7 +33989,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33594,7 +34038,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33639,7 +34087,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33684,7 +34136,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33729,7 +34185,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33774,7 +34234,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33819,7 +34283,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33864,7 +34332,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33909,7 +34381,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33954,7 +34430,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -33999,7 +34479,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34084,7 +34568,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34169,7 +34657,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34214,7 +34706,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34262,7 +34758,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34307,7 +34807,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34352,7 +34856,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34397,7 +34905,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34442,7 +34954,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34487,7 +35003,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34532,7 +35052,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34577,7 +35101,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34622,7 +35150,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34667,7 +35199,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34712,7 +35248,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34757,7 +35297,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34802,7 +35346,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34847,7 +35395,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34892,7 +35444,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34937,7 +35493,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -34982,7 +35542,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35027,7 +35591,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35072,7 +35640,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35117,7 +35689,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35165,7 +35741,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35213,7 +35793,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35261,7 +35845,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35330,7 +35918,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35375,7 +35967,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {
@@ -35440,6 +36036,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "REACHED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35499,6 +36099,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "SENSED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35558,6 +36162,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "SENSED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35617,6 +36225,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "SENSED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35676,6 +36288,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "SENSED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35735,6 +36351,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "SENSED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35799,6 +36419,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "CHECKED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35863,6 +36487,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "CHECKED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35927,6 +36555,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "CHECKED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -35998,6 +36630,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "CHECKED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -36062,6 +36698,10 @@
    "credit_event": {
     "word": "CreditEvent",
     "name": "ENTERED"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -36118,6 +36758,10 @@
    "credit_event": {
     "word": "Blank",
     "name": "NOT_APPLICABLE"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -36169,6 +36813,10 @@
     "name": "NOT_APPLICABLE"
    },
    "credit_event": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "competition": {
     "word": "Blank",
     "name": "NOT_APPLICABLE"
    }
@@ -36224,6 +36872,10 @@
    "credit_event": {
     "word": "Blank",
     "name": "NOT_APPLICABLE"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -36277,6 +36929,10 @@
    "credit_event": {
     "word": "Blank",
     "name": "NOT_APPLICABLE"
+   },
+   "competition": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
    }
   },
   {
@@ -36328,6 +36984,10 @@
     "name": "NOT_APPLICABLE"
    },
    "credit_event": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   },
+   "competition": {
     "word": "Blank",
     "name": "NOT_APPLICABLE"
    }
@@ -72458,7 +73118,11 @@
     "when": [],
     "ever_in": [],
     "ended_by": [],
-    "one_alliance": false
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    }
   },
   {

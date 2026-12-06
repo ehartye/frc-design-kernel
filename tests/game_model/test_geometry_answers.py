@@ -85,9 +85,9 @@ class GeometryAnswers(unittest.TestCase):
         self.assertIn("items", geometry_answer())  # control
 
     def test_the_document_version_names_the_new_form(self):
-        """Catches field.geometry added without raising the answers document's own version: the version is 2.
+        """Catches a document that uses the old form of the answers after adding a native field.
         Control: the document carries the version it states."""
-        self.assertEqual(ANSWERS_VERSION, 2)
+        self.assertEqual(ANSWERS_VERSION, 3)
         self.assertEqual(answers(example())["answers_version"], ANSWERS_VERSION)  # control
 
 

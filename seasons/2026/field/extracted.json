@@ -12,7 +12,8 @@
   "limits": [
    "Onshape export stamped 2026-01-07; it predates FE-2026 rev A (2026-01-12, AprilTag ID 9 coordinates corrected) and rev B (2026-02-26, open gates and reference dimensions added). ID 9 in this file agrees with the corrected rev B table within 1 mm.",
    "Welded field only. The AndyMark perimeter is 1.10 in shorter and 1.05 in narrower (FE-2026 sheets 3 and 5), and its AprilTag table differs from the welded one by up to 1.4 in (sheet 11, each in its own corner frame).",
-   "The CAD draws no DRIVER STATION shelf, E-Stop, A-Stop, outlet, Ethernet cable, hook-and-loop strip or shelf clips, and no HUB exits as parts."
+   "The CAD draws no DRIVER STATION shelf, E-Stop, A-Stop, outlet, Ethernet cable, hook-and-loop strip or shelf clips, and no HUB exits as parts.",
+   "Team Update 15 removed the two outer deflector assemblies from each HUB. The counter selectors omit them from the original STEP. FIRST Fuel Counter Update, 2026-03-02, https://www.firstinspires.org/community-blog/2026-fuel-counter-update"
   ]
  },
  "transform": {
@@ -4426,12 +4427,6 @@
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26404: Counter Middle Divider [1.480.409.19]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26404: Counter Middle Divider [1.480.409.267]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26404: Counter Middle Divider [1.480.409.74]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <1>/GE-26405-01: Ball Deflector",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <1>/PEM S-0420-3  ZI [1.480.409.264.2]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <1>/PEM S-0420-3  ZI [1.480.409.264.3]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <2>/GE-26405-01: Ball Deflector",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <2>/PEM S-0420-3  ZI [1.480.409.176.1]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <2>/PEM S-0420-3  ZI [1.480.409.176.2]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26406: Long Roller Shaft [1.480.409.167]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26406: Long Roller Shaft [1.480.409.196]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <2>/GE-26400: Fuel Counter <1>/GE-26406: Long Roller Shaft [1.480.409.215]",
@@ -4661,11 +4656,11 @@
    },
    "pieces": [
     {
-     "plan": [[2.95833, 0.3659], [2.95833, -0.3659], [3.09862, -0.53014], [3.15676, -0.56265], [3.54544, -0.58737], [3.56607, -0.58737], [3.5683, -0.58498], [3.5683, 0.58498], [3.56607, 0.58738], [3.54544, 0.58738], [3.09914, 0.53074]],
-     "band": [0.76216, 1.15049]
+     "plan": [[3.09723, 0.52865], [3.09723, -0.52936], [3.15676, -0.56265], [3.54544, -0.58737], [3.56607, -0.58737], [3.5683, -0.58498], [3.5683, 0.58498], [3.56607, 0.58738], [3.54544, 0.58738], [3.09934, 0.53077]],
+     "band": [0.77832, 1.15049]
     }
    ],
-   "note": "the CAD's Fuel Counter assembly (GE-26400) inside the HUB, below the funnel"
+   "note": "Fuel Counter assembly (GE-26400). This selection omits the two outer GE-26405 deflector assemblies removed by Team Update 15. See the field map's CAD limits for the FIRST source."
   },
   {
    "of": "thing.hub-sensor-array",
@@ -4820,12 +4815,6 @@
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26404: Counter Middle Divider [1.483.410.266]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26404: Counter Middle Divider [1.483.410.66]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26404: Counter Middle Divider [1.483.410.81]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <1>/GE-26405-01: Ball Deflector",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <1>/PEM S-0420-3  ZI [1.483.410.194.1]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <1>/PEM S-0420-3  ZI [1.483.410.194.2]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <2>/GE-26405-01: Ball Deflector",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <2>/PEM S-0420-3  ZI [1.483.410.222.2]",
-     "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26405: Ball Deflector with PEMs <2>/PEM S-0420-3  ZI [1.483.410.222.3]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26406: Long Roller Shaft [1.483.410.228]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26406: Long Roller Shaft [1.483.410.230]",
      "FE-2026: REBUILT\ufffd Playing Field/GE-26300: Hub <1>/GE-26400: Fuel Counter <1>/GE-26406: Long Roller Shaft [1.483.410.58]",
@@ -5055,11 +5044,11 @@
    },
    "pieces": [
     {
-     "plan": [[-3.5683, 0.58498], [-3.5683, -0.58498], [-3.56607, -0.58738], [-3.54544, -0.58738], [-3.09914, -0.53074], [-2.95833, -0.3659], [-2.95833, 0.3659], [-3.09862, 0.53014], [-3.15676, 0.56265], [-3.54544, 0.58737], [-3.56607, 0.58737]],
-     "band": [0.76216, 1.15049]
+     "plan": [[-3.5683, 0.58498], [-3.5683, -0.58498], [-3.56607, -0.58738], [-3.54544, -0.58738], [-3.09934, -0.53077], [-3.09723, -0.52865], [-3.09723, 0.52936], [-3.15676, 0.56265], [-3.54544, 0.58737], [-3.56607, 0.58737]],
+     "band": [0.77832, 1.15049]
     }
    ],
-   "note": "the CAD's Fuel Counter assembly (GE-26400) inside the HUB, below the funnel"
+   "note": "Fuel Counter assembly (GE-26400). This selection omits the two outer GE-26405 deflector assemblies removed by Team Update 15. See the field map's CAD limits for the FIRST source."
   },
   {
    "of": "thing.human-starting-line",
@@ -6434,5 +6423,5 @@
   "parts": [],
   "items": []
  },
- "unmappedParts": 1713
+ "unmappedParts": 1725
 }

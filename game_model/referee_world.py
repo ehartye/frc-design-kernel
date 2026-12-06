@@ -4,7 +4,8 @@ later snapshot applied over what is held (a sparse snapshot gives only the bodie
 from dataclasses import dataclass, field, fields
 
 from .quantities import Count
-from .referee_types import FieldEvent, PartPlace, PieceFacts, RobotFacts, Snapshot, StateFact, Touch
+from .referee_types import (CrossingDirection, FieldEvent, PartPlace, PassageEntry, PieceFacts, RobotFacts, Snapshot,
+                            StateFact, Touch)
 from .vocab import Alliance, Belonging, Blank
 from .vocab_select import PartRole
 
@@ -77,6 +78,8 @@ class Event:
     piece_facts: PieceNow | None
     robot: str | None
     at: float
+    direction: CrossingDirection | None
+    entry: PassageEntry | None
 
 
 def _names(record: type) -> set[str]:
@@ -284,22 +287,39 @@ class World:
             if not 0 <= when <= t or (self.t is not None and when <= self.t):
                 raise RefereeInputError(f"{at}.at: event time {when} must be after the previous snapshot "
                                         f"and at or before its snapshot ({t})")
+            direction = e.get("direction")
+            if direction is not None and (not isinstance(direction, str) or
+                                          direction not in CrossingDirection.__members__):
+                raise RefereeInputError(f"{at}.direction: use FORWARD, REVERSE or leave it out")
+            entry = self._entry(e.get("entry"), f"{at}.entry")
             out.append(Event(key=e["key"], of=of, alliance=alliance, copy=copy, piece=piece, piece_facts=facts,
-                             robot=robot, at=when))
+                             robot=robot, at=when, direction=CrossingDirection[direction] if direction else None,
+                             entry=entry))
         return out
+
+    def _entry(self, value: object, where: str) -> PassageEntry | None:
+        if value is None:
+            return None
+        _keys(value, where, PassageEntry, ("key", "at"))
+        of, alliance, copy = parse_key(value["key"], f"{where}.key", self.rows)
+        self._event_copy(of, alliance, copy, f"{where}.key")
+        return PassageEntry(key=key_text(of, alliance, copy), at=_number(value["at"], f"{where}.at"))
 
     def _event_copy(self, of: str, alliance: object, copy: int, where: str) -> None:
         row = self.rows[of]
         if (row.belongs is Belonging.SHARED and alliance is not NA) or (
                 row.belongs is Belonging.EACH_ALLIANCE and alliance is NA):
             raise RefereeInputError(f"{where}: {of} has no copy for that alliance key")
-        copies = self.field_keys.get(of)
-        if copies is not None:
-            exists = (alliance, copy) in copies
-        else:
-            exists = not isinstance(row.copies, Count) or copy <= row.copies.si
-        if not exists:
+        if self.copy_exists(of, alliance, copy) is False:
             raise RefereeInputError(f"{where}: {key_text(of, alliance, copy)!r} names no existing field copy")
+
+    def copy_exists(self, of: str, alliance: object, copy: int) -> bool | None:
+        """Whether the geometry or the season's count establishes this copy. None if neither does."""
+        placed = self.field_keys.get(of)
+        if placed is not None:
+            return (alliance, copy) in placed
+        count = self.rows[of].copies
+        return copy <= count.si if isinstance(count, Count) else None
 
     def _states(self, raw: object, t: float) -> None:
         """Hold each asserted state (`explain StateFact`): only a state with no typed condition that the field system
