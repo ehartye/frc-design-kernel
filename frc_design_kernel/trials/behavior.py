@@ -200,6 +200,7 @@ class BehaviorState:
     recovery_used: bool = False
     recovery_reason: str = ""
     cooldowns: tuple[tuple[str, float], ...] = ()
+    delivery_cooldowns: tuple[tuple[str, float], ...] = ()
     next_choice_s: float = 0.0
     last_s: float = 0.0
     last_m: float = 0.0
@@ -241,9 +242,11 @@ def _clear(state):
 def _abandon(config, state, obs, reason, alternatives=()):
     next_choice = obs.now_s + config.decision_interval_s
     parked = replace(_clear(state), next_choice_s=next_choice)
+    cooldown_until = obs.now_s + config.cooldown_s
     if state.pursuit:
-        parked = replace(parked, cooldowns=(*state.cooldowns,
-                         (state.pursuit.target_id, obs.now_s + config.cooldown_s)))
+        parked = replace(parked, cooldowns=(*state.cooldowns, (state.pursuit.target_id, cooldown_until)))
+    elif state.delivery_id is not None and reason != "delivery_changed":
+        parked = replace(parked, delivery_cooldowns=(*state.delivery_cooldowns, (state.delivery_id, cooldown_until)))
     _, decision = _emit(state, next_choice, "stop", reason, outcome="abandoned", alternatives=alternatives)
     return parked, decision
 
@@ -358,6 +361,10 @@ def _deliver(config, state, obs):
         return _emit(state, wake, "stop", "delivery_unknown", outcome="waiting")
     if state.delivery_id and delivery.target_id != state.delivery_id:
         return _abandon(config, state, obs, "delivery_changed")
+    cooldown_until = next((until for target_id, until in state.delivery_cooldowns
+                           if target_id == delivery.target_id), None)
+    if cooldown_until is not None:
+        return _emit(state, min(wake, cooldown_until), "stop", "delivery_cooldown", outcome="waiting")
     if delivery.route.status != "reachable":
         return _emit(state, wake, "stop", f"delivery_route_{delivery.route.status}", outcome="waiting")
     if delivery.service_s is None:
@@ -411,7 +418,8 @@ def decide(config: Behavior, state: BehaviorState, obs: Observation) -> tuple[Be
     if obs.now_s < state.last_s or obs.distance_m < state.last_m:
         raise ValueError("observation clock and odometer must be nondecreasing within a run")
     state = replace(state, last_s=obs.now_s, last_m=obs.distance_m,
-                    cooldowns=tuple(row for row in state.cooldowns if obs.now_s < row[1]))
+                    cooldowns=tuple(row for row in state.cooldowns if obs.now_s < row[1]),
+                    delivery_cooldowns=tuple(row for row in state.delivery_cooldowns if obs.now_s < row[1]))
     wake = obs.now_s + config.decision_interval_s
     if obs.enabled is False or obs.safe is False:
         reason = "disabled" if obs.enabled is False else "unsafe"

@@ -203,6 +203,35 @@ class BehaviorTests(unittest.TestCase):
         _, other = decide(config, b_state, observe(1.75))
         self.assertEqual(other.goal, "a")
 
+    def test_failed_delivery_cooldown_blocks_only_that_bot_and_target(self):
+        """Catch repeated feed failures bypassing cooldown, or a cooldown blocking unrelated actions."""
+        config = load(settings())
+        ready = Delivery("a", Route("reachable", 0, 0), True, 0.1)
+        state, first = decide(config, BehaviorState(), observe(held=("a",), delivery=ready))
+        self.assertEqual(first.action, "deliver")
+        state, recovering = decide(config, state, observe(1, held=("a",), delivery=ready))
+        self.assertEqual((recovering.action, recovering.reason), ("recover", "release_timeout"))
+        failed, stopped = decide(config, state, observe(2, held=("a",), delivery=ready))
+        self.assertEqual((stopped.action, stopped.outcome, stopped.reason),
+                         ("stop", "abandoned", "recovery_timeout"))
+
+        waiting, blocked = decide(config, failed, observe(2.5, held=("a",), delivery=ready))
+        self.assertEqual((blocked.action, blocked.reason), ("stop", "delivery_cooldown"))
+        waiting, last_wait = decide(config, waiting, observe(3.75, held=("a",), delivery=ready))
+        self.assertEqual((last_wait.action, last_wait.wake_s), ("stop", 4))
+        _, resumed = decide(config, waiting, observe(4, held=("a",), delivery=ready))
+        self.assertEqual((resumed.action, resumed.goal), ("deliver", "a"))
+
+        alternative = Delivery("goal.other", Route("reachable", 0, 0), True, 0.1)
+        _, switched = decide(config, failed, observe(2.5, held=("a",), delivery=alternative))
+        self.assertEqual((switched.action, switched.goal), ("deliver", "goal.other"))
+        _, other_bot = decide(config, BehaviorState(), observe(2.5, held=("a",), delivery=ready))
+        self.assertEqual(other_bot.action, "deliver")
+        _, disabled = decide(config, failed, observe(2.5, held=("a",), delivery=alternative, enabled=False))
+        self.assertEqual((disabled.action, disabled.reason), ("stop", "disabled"))
+        _, stock_with_same_id = decide(config, failed, observe(2.5, held=()))
+        self.assertEqual((stock_with_same_id.action, stock_with_same_id.goal), ("drive_to_stock", "a"))
+
     def test_recovery_clear_does_not_renew_pursuit_allowance(self):
         """Catch a retry that extends an old pursuit by comparing remaining travel to distance spent before the jam."""
         config = load(settings("area-weighted"))
