@@ -59,6 +59,16 @@ def _body_facts(names, facts: dict, case: str, where: str, piece: bool) -> dict:
     return facts
 
 
+def _field_event(names, event: dict, case: str) -> dict:
+    out = {**event, "key": _field_key(names, event["key"], case, "field event")}
+    entry = event.get("entry")
+    if entry is not None:
+        if not isinstance(entry, dict):
+            raise ValueError(f"{case}: the field event's entry needs a field copy and a crossing time")
+        out["entry"] = {**entry, "key": _field_key(names, entry.get("key"), case, "earlier passage entry")}
+    return out
+
+
 def _snapshot(names, snapshot: dict, case: str) -> dict:
     out = dict(snapshot)
     for kind in ("robots", "pieces"):
@@ -70,8 +80,7 @@ def _snapshot(names, snapshot: dict, case: str) -> dict:
                           "holder": _body(names, state["holder"], case, "asserted holder")}
                          for state in snapshot["states"]]
     if "events" in snapshot:
-        out["events"] = [{**event, "key": _field_key(names, event["key"], case, "field event")}
-                         for event in snapshot["events"]]
+        out["events"] = [_field_event(names, event, case) for event in snapshot["events"]]
     if "settings" in snapshot:
         out["settings"] = {_field_key(names, setting["key"], case, "field setting"): setting["name"]
                            for setting in snapshot["settings"]}

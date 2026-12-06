@@ -3,6 +3,13 @@
  "stream": "probe.jsonl",
  "level": "QUALIFICATION",
  "events": [],
+ "event_credits": [
+  {"piece": "cargo-red-3-1", "at": 3, "credited": ["ach.cargo-upper-hub"]},
+  {"piece": "cargo-blue-3-1", "at": 3, "credited": ["ach.cargo-upper-hub"]},
+  {"piece": "cargo-red-4-1", "at": 4, "credited": ["ach.cargo-lower-hub"]},
+  {"piece": "partial-entry", "at": 7, "credited": []},
+  {"piece": "partial-detector", "at": 7, "credited": []}
+ ],
  "worked": {
   "RED": [
    {"what": "AUTO TAXI", "sum": "3 x 2", "points": 6, "manual": [{"page": 44, "lines": "1149"}]},

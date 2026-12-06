@@ -41,6 +41,14 @@ class SeasonMatches(unittest.TestCase):
     def _matches(self, reading, expected):
         self.assertNotIn("error", reading["score"])
         self.assertEqual(reading["violations"], [])
+        event_credits = {(row["piece"], row["at"]): row["credited"] for row in reading["events"]}
+        for event in expected.get("event_credits", []):
+            self.assertEqual(event_credits.get((event["piece"], event["at"])), event["credited"], event)
+        if "credits" in expected:
+            names = {row["achievement"] for row in expected["credits"]}
+            fields = ("achievement", "alliance", "period", "count")
+            actual_credits = [tuple(row[k] for k in fields) for row in reading["credits"] if row["achievement"] in names]
+            self.assertCountEqual(actual_credits, [tuple(row[k] for k in fields) for row in expected["credits"]])
         actual = reading["score"]["alliances"]
         for key in ("match_points", "ranking_points", "result"):
             values = {side: row[key] if key == "result" else row[key]["si"] for side, row in actual.items()}

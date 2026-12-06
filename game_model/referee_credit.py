@@ -2,15 +2,17 @@
 event achievement involves, whose copy, its conditions and its time), each credited to a period by its Award's
 crediting event; states found at their Award's check, or at any moment; and the match log `score` pays."""
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 from .field import CheckedAt, CountedUntil, Period, Piece, Thing, Zone
 from .quantities import Count, Instant
 from .referee_facts import FALSE, Facts, V, Who, all_of, allowed, any_of, unknown
 from .referee_index import Index
+from .referee_passage import Passages
 from .referee_states import EPS, StateBook, Undecided, judged
 from .referee_world import Event, World, key_text
-from .scoring import Achievement, Award, Copy, InState, Measured, Observed, unwrap
+from .scoring import Achievement, Award, Copy, InState, Measured, Observed, PiecePassage, unwrap
 from .vocab import Actor, Alliance, Belonging, Blank, Groups, MatchLevel, Nature, ThingKind
 from .vocab_select import CreditEvent
 
@@ -29,6 +31,20 @@ def _event_grace(award: Award, number):
     return max(0, number(award.assessed.until.si) - max(number(p.end.si) for p in award.during))
 
 
+@dataclass(slots=True)
+class EventCredit:
+    achievement: Achievement
+    alliance: Alliance | None
+    robot: str | None
+    period: Period
+    value: V
+
+    def priority(self, at: float) -> tuple[bool, float]:
+        """An active period wins over grace. Of grace periods, the last to end wins."""
+        active = float(self.period.start) <= at < float(self.period.end)
+        return active, 0.0 if active else float(self.period.end)
+
+
 class Credits:
     """The occurrences credited so far, the field events seen, and the Award checks still to come."""
 
@@ -39,6 +55,7 @@ class Credits:
         self.seen: list = []
         self.pending: list | None = None
         self.paid: set = set()
+        self.passages = Passages(ix)
 
     def awards(self, achievement_id: str) -> list[Award]:
         return [aw for aw in self.ix.awards.get(achievement_id, []) if self.level in aw.levels]
@@ -92,51 +109,108 @@ class Credits:
         """Credit this tick's field events; the state changes they make (a state ended by a count of them)."""
         changes = []
         for e in sorted(world.events, key=lambda e: e.at):
+            self.passages.observe(e, world)
             credited, counts = [], []
-            for ach in self.ix.events:
-                found = self._event(ach, e, world)
-                if isinstance(found, V):
-                    if found.holds is None:
-                        self.undecided.add(ach.id, e.key, "involves", found, t)
-                    continue
-                for alliance, robot, fit in found:
-                    who = Who("robot", robot, alliance, robot) if ach.actor is Actor.ROBOT else Who(
-                        "alliance", alliance.name, alliance)
-                    v = all_of([self.facts.condition(c, who, e.at) for c in ach.test.conditions])
-                    period = self.event_period(ach, e.at)
-                    if v.holds is None:
-                        self.undecided.add(ach.id, who.name, "conditions", v, t)
-                    if v.holds is not True or period is None:
-                        continue
-                    self.add(ach, alliance, robot if ach.actor is Actor.ROBOT else None, period,
-                             V(True, True, (), fit.call or v.call), self._copy(ach, e))
-                    credited.append(ach.id)
-                    if ach.id in self.ix.ends_by_count:
-                        counts.append((ach, alliance.name, robot))
+            for c in self._event_credits(e, world, t):
+                ach, alliance, robot = c.achievement, c.alliance, c.robot
+                self.add(ach, alliance, robot if ach.actor is Actor.ROBOT else None, c.period, c.value,
+                         self._copy(ach, e))
+                credited.append(ach.id)
+                if ach.id in self.ix.ends_by_count:
+                    counts.append((ach, alliance.name, robot))
             for ach, alliance_name, robot in counts:
                 changes += self.book.counted(ach, alliance_name, robot, e.at)
-            self.seen.append({"at": round(e.at, 6), "key": e.key, "piece": e.piece, "robot": e.robot,
-                              "credited": credited})
+            seen = {"at": round(e.at, 6), "key": e.key, "piece": e.piece, "robot": e.robot, "credited": credited}
+            if e.direction is not None:
+                seen.update(at=e.at, direction=e.direction.name)
+            if e.entry is not None:
+                seen.update(at=e.at, entry={"key": e.entry.key, "at": e.entry.at})
+            self.seen.append(seen)
+        if self.passages.recent:
+            self.passages.settle(world)
         return changes
+
+    def _event_credits(self, e: Event, world: World, t: float) -> list[EventCredit]:
+        routine, competition, completed = [], {}, []
+        for ach in self.ix.events:
+            passage = ach.test.passage
+            entry = self.passages.earlier(passage, e, world) if isinstance(passage, PiecePassage) else None
+            if isinstance(entry, V):
+                if entry.holds is None:
+                    self.undecided.add(ach.id, e.key, "passage", entry, t)
+                continue
+            period = self.event_period(ach, e.at) if entry is not None else None
+            awards = [aw for aw in self.awards(ach.id) if period in aw.during] if period is not None else []
+            group = next((aw.competition for aw in awards if isinstance(aw.competition, str)), None)
+            if entry is not None:
+                scopes = self._passage_scopes(ach, awards)
+                if scopes <= entry.counted:
+                    continue
+                completed.append((entry, scopes))
+            found = self._event(ach, e, world, entry.event if entry is not None else None)
+            if isinstance(found, V):
+                if found.holds is None:
+                    self.undecided.add(ach.id, e.key, "involves", found, t)
+                    if group is not None:
+                        competition.setdefault(group, []).append(EventCredit(ach, None, None, period, found))
+                continue
+            if entry is None:
+                period = self.event_period(ach, e.at)
+            for alliance, robot, fit in found:
+                who = Who("robot", robot, alliance, robot) if ach.actor is Actor.ROBOT else Who(
+                    "alliance", alliance.name, alliance)
+                value = all_of([self.facts.condition(c, who, e.at) for c in ach.test.conditions])
+                if value.holds is None:
+                    self.undecided.add(ach.id, who.name, "conditions", value, t)
+                if value.holds is False or period is None:
+                    continue
+                value = V(value.holds, True, value.missing, fit.call or value.call)
+                if group is None:
+                    if value.holds is True:
+                        routine.append(EventCredit(ach, alliance, robot, period, value))
+                else:
+                    if len(awards) != 1:
+                        value = unknown("one award for this achievement and credit period")
+                        self.undecided.add(ach.id, e.key, "competition", value, t)
+                    competition.setdefault(group, []).append(EventCredit(ach, alliance, robot, period, value))
+        for entry, scopes in completed:
+            entry.counted.update(scopes)
+        for group, candidates in competition.items():
+            highest = max(c.priority(e.at) for c in candidates)
+            winners = [c for c in candidates if c.priority(e.at) == highest]
+            if len(winners) == 1:
+                if winners[0].value.holds is True:
+                    routine.extend(winners)
+            else:
+                for credit in winners:
+                    self.undecided.add(credit.achievement.id, e.key, "competition",
+                                       unknown(f"one highest-priority award in {group}"), t)
+        return routine
+
+    def _passage_scopes(self, ach: Achievement, available: list[Award]) -> set[tuple[str, str]]:
+        """A count consumes its competition group or independent achievement, even during an inactive period."""
+        independent = ("achievement", ach.id)
+        return {("competition", aw.competition) if isinstance(aw.competition, str) else independent
+                for aw in (available or self.awards(ach.id))} or {independent}
 
     def _copy(self, ach: Achievement, e: Event) -> int | None:
         whole = self.ix.copy_of.get(ach.id)
         return e.copy if whole is not None and whole in self.ix.wholes.get(e.of, ()) else None
 
-    def _event(self, ach: Achievement, e: Event, world: World):
+    def _event(self, ach: Achievement, e: Event, world: World, entry: Event | None):
         """The credited (alliance, robot, fit) before the conditions, or a false or undecided fit."""
         test = ach.test
         if test.when and not self.ix.in_times(test.when, e.at, False):
             return FALSE
         wholes = self.ix.wholes.get(e.of, frozenset())
         places = [x for x in test.involves if self.ix.is_place(unwrap(x))]
-        if not any(self.ix.places(unwrap(x)) & wholes for x in places):
+        if entry is None and not any(self.ix.places(unwrap(x)) & wholes for x in places):
             return FALSE
         robot = world.robots.get(e.robot) if e.robot else None
         if ach.actor is Actor.ROBOT and robot is None:
             return unknown(f"the robot that made {e.key} happen (FieldEvent.robot)")
         options = [robot.alliance] if ach.actor is Actor.ROBOT else [Alliance.BLUE, Alliance.RED]
-        answers = {a: self._fits(test, e, a) for a in options}
+        answers = {a: self._fits(test, e, a, entry) for a in options}
         fits = [a for a, v in answers.items() if v.holds is True]
         if len(fits) == 2:
             if robot is None:
@@ -146,9 +220,13 @@ class Credits:
             return any_of(list(answers.values()))
         return [(a, e.robot, answers[a]) for a in fits]
 
-    def _fits(self, test: Observed, e: Event, a: Alliance) -> V:
+    def _fits(self, test: Observed, e: Event, a: Alliance, entry: Event | None) -> V:
         """Whether the event fits the achievement's places, pieces and robots as alliance a's."""
         out = []
+        if entry is not None:
+            for place, crossing in ((test.passage.entry, entry), (test.passage.detector, e)):
+                side = place.side if isinstance(place, Copy) else None
+                out.append(V(crossing.alliance in allowed(side, a, unwrap(place).belongs)))
         for x in test.involves:
             row, side = unwrap(x), x.side if isinstance(x, Copy) else None
             if isinstance(row, Achievement) and row.actor is Actor.PIECE:

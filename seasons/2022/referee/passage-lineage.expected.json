@@ -1,0 +1,14 @@
+{
+ "about": "A fresh lower opening supersedes an upper entry that never earned a count. A later observed exit and new upper entry support a separate score. Manual §6.4.1 and Table 6-1.",
+ "stream": "passage-lineage.jsonl",
+ "level": "QUALIFICATION",
+ "events": [],
+ "event_credits": [
+  {"piece": "lineage-piece", "at": 5, "credited": ["ach.cargo-lower-hub"]},
+  {"piece": "lineage-piece", "at": 5.1, "credited": []},
+  {"piece": "lineage-piece", "at": 8, "credited": ["ach.cargo-upper-hub"]}
+ ],
+ "match_points": {"RED": 6, "BLUE": 0},
+ "ranking_points": {"RED": 2, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}

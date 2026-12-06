@@ -13,7 +13,7 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from game_model import Blank, InState, Instant, Observed, PartRole, Support, Thing, ThingKind, Touches
+from game_model import Blank, InState, Instant, Observed, PartRole, PiecePassage, Support, Thing, ThingKind, Touches
 from game_model.answers import answers
 from game_model.season import Season
 from game_model.serial import season_from_json, season_to_json
@@ -55,6 +55,45 @@ CLAIMS = {"about": "invented designs of the example's robot", "designs": [
                    "verdicts": [{"status": "FAIL", "margin": ["-2", "kg"]}]}]}]}
 OPENING, MAIN = {"start": 0, "end": 20}, {"start": 20, "end": 120}
 EVENTS = [{"level": "REGIONAL_OR_DISTRICT_EVENT"}]
+
+
+class PassageAgreement(unittest.TestCase):
+    def test_an_entry_link_uses_each_authors_field_key(self):
+        """Catches an authored stream's earlier field key being left untranslated after resolving the detector."""
+        from agreement_streams import _snapshot
+
+        entry = replace(yard.MOUTH, term="Entry mouth")
+        detector = replace(yard.TARGET_MOUTH, term="Counting beam")
+        season = Season([entry, detector])
+        raw = {"t": 12, "events": [{"key": {"name": detector.term, "alliance": "BLUE", "copy": 1}, "piece": "o",
+                                    "direction": "FORWARD",
+                                    "entry": {"key": {"name": entry.term, "alliance": "BLUE", "copy": 1}, "at": 11}}]}
+        for candidate in (season, other_author(season)):
+            translated = _snapshot(cs.Names(candidate), raw, "linked passage")["events"][0]
+            by_term = {row.term: row.id for row in candidate if getattr(row, "term", None)}
+            self.assertEqual(translated["key"], by_term[detector.term] + " blue 1")
+            self.assertEqual(translated["entry"], {"key": by_term[entry.term] + " blue 1", "at": 11})
+        self.assertIsInstance(raw["events"][0]["entry"]["key"], dict)
+
+    def test_reversing_a_passages_stages_changes_the_answers(self):
+        """Catches treating required crossings as an unordered collection or dropping a stage from answers."""
+        detector = replace(yard.TARGET_MOUTH, part_of=(yard.GOAL,), term="Counting beam")
+        entry = replace(yard.MOUTH, term="Entry mouth")
+        route = PiecePassage(entry=yard.own(entry), detector=yard.own(detector), within=yard.GOAL)
+        ach = replace(yard.ORB_IN, test=replace(yard.ORB_IN.test, involves=(yard.ORB,), passage=route))
+        award = yard._sensed("award.passage", ach, 1, yard.MAIN)
+
+        def shape(passage):
+            event = replace(ach, test=replace(ach.test, passage=passage))
+            original = Season([replace(award, achievement=event)])
+            return cs.bare(answers(original), top=True)
+
+        normal = shape(route)
+        self.assertEqual(cs.diff(normal, shape(route)), [])
+        reversed_route = replace(route, entry=route.detector, detector=route.entry)
+        changes = [path for path, _, _ in cs.diff(normal, shape(reversed_route))]
+        self.assertTrue(any(path.endswith(".passage.entry.term") for path in changes), changes)
+        self.assertTrue(any(path.endswith(".passage.detector.term") for path in changes), changes)
 
 
 def side(alliance: str, happened: list, penalties: list = ()) -> dict:

@@ -1,7 +1,7 @@
 {
  "format": "game_model answers",
- "answers_version": 2,
- "model_version": 27,
+ "answers_version": 3,
+ "model_version": 28,
  "identity": {
   "season": null,
   "year": 2026,
@@ -22,6 +22,21 @@
      {
       "page": 1,
       "lines": "title block (DWG NO. FE-2026, REV. B) and revision table (B, 2026-02-26) of the official PDF (its sha256 matches)"
+     }
+    ]
+   },
+   {
+    "kind": "DRAWING",
+    "edition": "Onshape AP242 STEP export",
+    "issued": {
+     "not_stated": "the document prints no issue date; its sha256 identifies the edition"
+    },
+    "location": "https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/FE-2026-rev-rebuilt-playing-field.step",
+    "sha256": "2ad90e42f2c2db0fab5b22bb65aa0851089e414d568d4ebd127624fa230c7671",
+    "manual": [
+     {
+      "source": "src.field-cad-hub-counter",
+      "printed": "Counting Sensor"
      }
     ]
    },
@@ -3257,7 +3272,8 @@
       "page": 162,
       "lines": "5322"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "SUPERCHARGED RP",
@@ -3328,7 +3344,8 @@
       "page": 48,
       "lines": "1417-1423"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "FUEL scored in an active HUB",
@@ -3439,7 +3456,58 @@
       "page": 47,
       "lines": "1403"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "FUEL scored in an active HUB",
@@ -3569,7 +3637,58 @@
       "page": 45,
       "lines": "1329"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "FUEL scored in an active HUB",
@@ -3715,7 +3834,58 @@
       "page": 45,
       "lines": "1325-1333"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "FUEL scored in an active HUB",
@@ -3865,7 +4035,58 @@
       "page": 45,
       "lines": "1325-1333"
      }
-    ]
+    ],
+    "passage": {
+     "entry": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FEATURE"
+     },
+     "detector": {
+      "term": {
+       "not_stated": "the manual prints no name for it"
+      },
+      "roles": [],
+      "part_of": [
+       {
+        "term": "HUB",
+        "roles": []
+       }
+      ],
+      "copies": {
+       "q": "Count",
+       "si": 1.0,
+       "num": 1,
+       "den": 1,
+       "base": "items",
+       "shown": "items"
+      },
+      "side": "OWN",
+      "kind": "FIXED_STRUCTURE"
+     },
+     "within": {
+      "term": "HUB",
+      "roles": [],
+      "kind": "FIXED_STRUCTURE"
+     }
+    }
    },
    {
     "term": "TRAVERSAL RP",
@@ -3923,7 +4144,8 @@
       "page": 48,
       "lines": "1417-1423"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Tie",
@@ -3956,7 +4178,8 @@
       "page": 47,
       "lines": "1412"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Win",
@@ -3989,7 +4212,8 @@
       "page": 47,
       "lines": "1411"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)",
@@ -4058,7 +4282,8 @@
       "page": 46,
       "lines": "1366-1384"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO)",
@@ -4131,7 +4356,8 @@
       "page": 46,
       "lines": "1366-1384"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Each ROBOT at LEVEL 2",
@@ -4224,7 +4450,8 @@
       "page": 46,
       "lines": "1366-1384"
      }
-    ]
+    ],
+    "passage": null
    },
    {
     "term": "Each ROBOT at LEVEL 3",
@@ -4317,7 +4544,8 @@
       "page": 46,
       "lines": "1366-1384"
      }
-    ]
+    ],
+    "passage": null
    }
   ]
  },

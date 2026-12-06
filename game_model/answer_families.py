@@ -10,7 +10,7 @@ from .needed import PIECE_NEEDS, NEEDS, answering, not_stated, piece_not_stated,
 from .pieces import Route, Supply
 from .quantities import Quantity
 from .rules import Limit, Requirement, Sanction
-from .scoring import Achievement, Award, CountAtLeast, InState, Observed, PointsAtLeast, unwrap
+from .scoring import Achievement, Award, CountAtLeast, InState, Observed, PiecePassage, PointsAtLeast, unwrap
 from .season import Season
 from .sizes import Dimension
 from .stores import Store
@@ -163,6 +163,18 @@ def _states(a: Achievement) -> list:
     return ordered(value(c) for c in conditions if isinstance(c, InState))
 
 
+def _passage(a: Achievement) -> dict | None:
+    route = a.test.passage if isinstance(a.test, Observed) else None
+    if not isinstance(route, PiecePassage):
+        return None
+    stages = {}
+    for stage, place in (("entry", route.entry), ("detector", route.detector), ("within", route.within)):
+        row = unwrap(place)
+        kind = row.kind if isinstance(row, Thing) else row.form
+        stages[stage] = {**ref(place), "kind": kind.name, "trace": trace(row)}
+    return stages
+
+
 def scoring(s: Season) -> dict:
     """What planning and display need of each award: its term, its achievement (term, who, what kind, the states
     it needs), pieces,
@@ -173,7 +185,7 @@ def scoring(s: Season) -> dict:
         a = aw.achievement
         out.append({"term": term(aw), "achievement": {"term": term(a), "actor": a.actor.name, "kind": _kind(a),
                                                           "states": _states(a)},
-                    "pieces": award_pieces(a), "targets": targets(a), "periods": times(aw.during),
+                    "pieces": award_pieces(a), "targets": targets(a), "passage": _passage(a), "periods": times(aw.during),
                     "value": value(aw.value), "each_beyond": value(aw.each_beyond), "levels": value(aw.levels),
                     "credit_event": value(aw.credit_event) if aw.during else None, "threshold": _threshold(a),
                     "result": a.test.name if isinstance(a.test, Result) else None, "trace": trace(aw, a)})

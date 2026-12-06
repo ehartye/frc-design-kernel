@@ -10,11 +10,11 @@ What an engine would report, and nothing more:
 - Start: every robot's BUMPERS overlap its ROBOT STARTING LINE, clear of the BUMP and TRENCH.
 - Climbs: a hanging robot lists only the RUNG it hangs from (SUPPORT), so it touches neither the carpet nor the
   TOWER BASE. Its band puts the BUMPERS above the LOW RUNG (LEVEL 2) or the MID RUNG (LEVEL 3) where the plan says.
-- FUEL: each scored FUEL is on the field for the tick of its field event at its alliance's HUB opening, then leaves
-  (null). Events carry their own moment; up to five share a tick.
+- FUEL: each reported passage has an entry through its alliance's HUB opening and a later detector event for that
+  same piece. The fixture stipulates these witness events, including passages while the target is inactive.
 - Asserted state: the field system's AUTO leader (`ach.auto-fuel-leader`, no typed condition, decided once at 23 s):
   at 23 s, RED leads and BLUE does not. The referee refuses it at any other moment.
-- Ticks: only those where something changes, plus the match end (163 s).
+- Ticks: changes, the match end (163 s), and assessment (166 s).
 """
 
 import json
@@ -80,12 +80,32 @@ def fuel_by_tick() -> dict:
     return ticks
 
 
+def frame(snapshots, t):
+    return snapshots.setdefault(t, {"t": t})
+
+
+def witness(snapshots, observation, alliance, z):
+    snap = frame(snapshots, observation["at"])
+    snap.setdefault("pieces", {})[observation["piece"]] = {
+        "kind": "piece.fuel", "alliance": None, "at": [SIDE[alliance] * HUB_X, 0.0, z],
+    }
+    snap.setdefault("events", []).append(observation)
+
+
+def passage(snapshots, alliance, piece, entry_at, detector_at=None):
+    entry = {"key": f"thing.hub-opening {alliance.lower()} 1", "at": entry_at}
+    witness(snapshots, {**entry, "piece": piece, "direction": "FORWARD"}, alliance, 1.8288)
+    if detector_at is not None:
+        detector = {"key": f"thing.hub-sensor-array {alliance.lower()} 1", "piece": piece,
+                    "at": detector_at, "direction": "FORWARD", "entry": entry}
+        witness(snapshots, detector, alliance, 0.9)
+
+
 def stream() -> list:
-    snaps = [{"t": 0.0, "robots": {rid(a, s): grounded(a, s) for a in SIDE for s in START_Y}}]
+    snaps = {0.0: {"t": 0.0, "robots": {rid(a, s): grounded(a, s) for a in SIDE for s in START_Y}}}
     fuel = fuel_by_tick()
-    live: list = []
-    for t in sorted(set(fuel) | set(CLIMBS) | set(DOWNS) | {23.0, 163.0}):
-        snap: dict = {"t": t}
+    for t in sorted(set(CLIMBS) | set(DOWNS) | {23.0, 163.0, 166.0}):
+        snap = frame(snaps, t)
         robots = {rid(a, s): hanging(a, s, level) for a, s, level in CLIMBS.get(t, [])}
         robots.update({rid(a, s): grounded(a, s) for a, s in DOWNS.get(t, [])})
         if robots:
@@ -93,18 +113,11 @@ def stream() -> list:
         if t == 23.0:
             snap["states"] = [{"state": LEAD, "holder": "RED", "holds": True},
                               {"state": LEAD, "holder": "BLUE", "holds": False}]
-        pieces: dict = {p: None for p in live}
-        live, events = [], []
-        for alliance, piece, at in fuel.get(t, []):
-            pieces[piece] = {"kind": "piece.fuel", "alliance": None, "at": [SIDE[alliance] * HUB_X, 0.0, 1.2]}
-            events.append({"key": f"thing.hub-opening {alliance.lower()} 1", "piece": piece, "at": at})
-            live.append(piece)
-        if pieces:
-            snap["pieces"] = pieces
-        if events:
-            snap["events"] = events
-        snaps.append(snap)
-    return snaps
+    for entries in fuel.values():
+        for alliance, piece, at in entries:
+            passage(snaps, alliance, piece, round(at - 1.2, 6), at)
+            frame(snaps, round(at + 0.001, 6)).setdefault("pieces", {})[piece] = None
+    return [snaps[t] for t in sorted(snaps)]
 
 
 def main(out: str) -> None:

@@ -51,6 +51,21 @@ def _disputed() -> Season:
     return Season(yard.ROWS + [other, dispute])
 
 
+def _passages(folder: Path) -> None:
+    from tests.game_model import test_referee_passage as fixture
+
+    s = Season([*fixture.yard.ROWS, fixture.FIRST, fixture.SECOND, fixture.LEFT])
+    _write_season(folder, s)
+    entry = fixture.crossing(9)
+    detector = fixture.crossing(10.5, fixture.LEFT, entry=entry)
+    start = fixture.yard.full(0, pieces={"a": fixture.yard.orb()})
+    tail = [fixture.tick(10.5, detector), fixture.tick(60)]
+    complete = [start, fixture.tick(9, entry), *tail]
+    incomplete = [start, *tail]
+    (folder / "matches.jsonl").write_text(
+        "\n".join(json.dumps({"snapshots": stream}) for stream in (complete, incomplete)) + "\n", encoding="utf-8")
+
+
 def invented(out: Path) -> None:
     """Invented seasons, each with snapshot.json, field/ and matches.jsonl."""
     from tests.game_model import referee_yard as yard
@@ -58,6 +73,7 @@ def invented(out: Path) -> None:
     from tests.game_model.test_referee_observations import LATER_TICK, OFF_GRID, observation_season, observation_snapshots
     _write_season(out / "yard", yard.season())
     _write_season(out / "disputed", _disputed())
+    _passages(out / "passage")
     tall = [yard.full(k / 2, {"B1": yard.robot("B1", band=(0.0, 1.3) if 15.0 <= k / 2 < 20.0 else (0.0, 0.8))})
             for k in range(0, 61)]
     bad = yard.full(0.0)

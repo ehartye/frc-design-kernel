@@ -18,7 +18,7 @@ from .season import Season
 from .vocab import Blank, PeriodKind
 from .vocab_docs import DocKind, Treatment
 
-ANSWERS_VERSION = 2
+ANSWERS_VERSION = 3
 """The answers document's own version: it changes when the document's form changes, apart from MODEL_VERSION."""
 FAMILIES = ("season", "clock", "limits", "scoring", "supply", "field")
 QUANTITIES = {t.__name__: t for t in QUANTITY_TYPES}

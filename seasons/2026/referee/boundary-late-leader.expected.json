@@ -1,0 +1,367 @@
+{
+ "about": "Hand-worked FUEL boundary controls for manual \u00a76.4.1 and \u00a76.5. FMS tie draw is RED. A score registered at 23 s belongs to the newly active TRANSITION SHIFT.",
+ "level": "QUALIFICATION",
+ "events": [
+  "event.regional-district",
+  "event.other"
+ ],
+ "event_credits": [
+  {
+   "piece": "blue-auto",
+   "at": 18.799,
+   "credited": []
+  },
+  {
+   "piece": "blue-auto",
+   "at": 19.999,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "red-auto",
+   "at": 18.799,
+   "credited": []
+  },
+  {
+   "piece": "red-auto",
+   "at": 19.999,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "blue-auto-tail",
+   "at": 18.8,
+   "credited": []
+  },
+  {
+   "piece": "blue-auto-tail",
+   "at": 20,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "red-auto-tail",
+   "at": 18.8,
+   "credited": []
+  },
+  {
+   "piece": "red-auto-tail",
+   "at": 20,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "late-leader",
+   "at": 21.7,
+   "credited": []
+  },
+  {
+   "piece": "late-leader",
+   "at": 22.9,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "at-teleop",
+   "at": 21.8,
+   "credited": []
+  },
+  {
+   "piece": "at-teleop",
+   "at": 23,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "after-teleop",
+   "at": 21.801,
+   "credited": []
+  },
+  {
+   "piece": "after-teleop",
+   "at": 23.001,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "before-shift",
+   "at": 31.799,
+   "credited": []
+  },
+  {
+   "piece": "before-shift",
+   "at": 32.999,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "blue-at-shift",
+   "at": 31.8,
+   "credited": []
+  },
+  {
+   "piece": "blue-at-shift",
+   "at": 33,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "red-grace-edge",
+   "at": 34.8,
+   "credited": []
+  },
+  {
+   "piece": "red-grace-edge",
+   "at": 36,
+   "credited": [
+    "ach.fuel-scored-not-auto-leader"
+   ]
+  },
+  {
+   "piece": "red-after-grace",
+   "at": 34.801,
+   "credited": []
+  },
+  {
+   "piece": "red-after-grace",
+   "at": 36.001,
+   "credited": [
+    "ach.fuel-scored-not-auto-leader"
+   ]
+  },
+  {
+   "piece": "blue-shift",
+   "at": 38.8,
+   "credited": []
+  },
+  {
+   "piece": "blue-shift",
+   "at": 40,
+   "credited": []
+  },
+  {
+   "piece": "red-shift",
+   "at": 38.8,
+   "credited": []
+  },
+  {
+   "piece": "red-shift",
+   "at": 40,
+   "credited": [
+    "ach.fuel-scored-not-auto-leader"
+   ]
+  },
+  {
+   "piece": "blue-next-shift",
+   "at": 56.8,
+   "credited": []
+  },
+  {
+   "piece": "blue-next-shift",
+   "at": 58,
+   "credited": [
+    "ach.fuel-scored-auto-leader"
+   ]
+  },
+  {
+   "piece": "blue-shift-grace",
+   "at": 59.8,
+   "credited": []
+  },
+  {
+   "piece": "blue-shift-grace",
+   "at": 61,
+   "credited": [
+    "ach.fuel-scored-auto-leader"
+   ]
+  },
+  {
+   "piece": "after-shift-grace",
+   "at": 59.801,
+   "credited": []
+  },
+  {
+   "piece": "after-shift-grace",
+   "at": 61.001,
+   "credited": [
+    "ach.fuel-scored-auto-leader"
+   ]
+  },
+  {
+   "piece": "blue-endgame",
+   "at": 131.8,
+   "credited": []
+  },
+  {
+   "piece": "blue-endgame",
+   "at": 133,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "red-endgame",
+   "at": 131.8,
+   "credited": []
+  },
+  {
+   "piece": "red-endgame",
+   "at": 133,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "before-clock-end",
+   "at": 161.799,
+   "credited": []
+  },
+  {
+   "piece": "before-clock-end",
+   "at": 162.999,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "at-clock-end",
+   "at": 161.8,
+   "credited": []
+  },
+  {
+   "piece": "at-clock-end",
+   "at": 163,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "at-horizon",
+   "at": 164.8,
+   "credited": []
+  },
+  {
+   "piece": "at-horizon",
+   "at": 166,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "after-horizon",
+   "at": 164.801,
+   "credited": []
+  },
+  {
+   "piece": "after-horizon",
+   "at": 166.001,
+   "credited": []
+  },
+  {
+   "piece": "geometry-reference-1",
+   "at": 141.5,
+   "credited": []
+  },
+  {
+   "piece": "geometry-reference-1",
+   "at": 142,
+   "credited": []
+  },
+  {
+   "piece": "geometry-reference-1",
+   "at": 142.1,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  },
+  {
+   "piece": "geometry-reference-4",
+   "at": 141.5,
+   "credited": []
+  },
+  {
+   "piece": "geometry-reference-4",
+   "at": 142,
+   "credited": []
+  },
+  {
+   "piece": "geometry-reference-4",
+   "at": 142.1,
+   "credited": [
+    "ach.fuel-scored"
+   ]
+  }
+ ],
+ "credits": [
+  {
+   "achievement": "ach.fuel-scored",
+   "alliance": "BLUE",
+   "period": "period.auto",
+   "count": 3
+  },
+  {
+   "achievement": "ach.fuel-scored",
+   "alliance": "RED",
+   "period": "period.auto",
+   "count": 2
+  },
+  {
+   "achievement": "ach.fuel-scored",
+   "alliance": "BLUE",
+   "period": "period.end-game",
+   "count": 6
+  },
+  {
+   "achievement": "ach.fuel-scored",
+   "alliance": "RED",
+   "period": "period.end-game",
+   "count": 1
+  },
+  {
+   "achievement": "ach.fuel-scored",
+   "alliance": "BLUE",
+   "period": "period.transition-shift",
+   "count": 3
+  },
+  {
+   "achievement": "ach.fuel-scored",
+   "alliance": "RED",
+   "period": "period.transition-shift",
+   "count": 1
+  },
+  {
+   "achievement": "ach.fuel-scored-auto-leader",
+   "alliance": "BLUE",
+   "period": "period.shift-2",
+   "count": 3
+  },
+  {
+   "achievement": "ach.fuel-scored-not-auto-leader",
+   "alliance": "RED",
+   "period": "period.shift-1",
+   "count": 3
+  }
+ ],
+ "match_points": {
+  "RED": 7,
+  "BLUE": 15
+ },
+ "ranking_points": {
+  "RED": 0,
+  "BLUE": 3
+ },
+ "result": {
+  "RED": "LOSS",
+  "BLUE": "WIN"
+ },
+ "stream": "boundary-late-leader.jsonl"
+}
