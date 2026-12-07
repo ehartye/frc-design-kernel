@@ -12,13 +12,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))  # use the kernel and invented fixture from this checkout
 
-from frc_design_kernel import build, generator, load
+from frc_design_kernel import build, generator, load, load_concept, lower_concept_to_design
 from frc_design_kernel.builder.manifest import manifest, tidy
 from frc_design_kernel.measure.mass import roll_up
 from game_model.geometry import read_geometry
 from game_model.referee import Referee
 from game_model.snapshots import write_snapshot
-from reference import design_reference, game_reference
+from reference import concept_reference, design_reference, game_reference
 from rules_browser import write_browser
 from tests.game_model import referee_yard as yard
 
@@ -26,6 +26,7 @@ PAGES = {
     "index": ("Data model reference", "Overview"),
     "game-rules": ("Game rules model", "Game rules"),
     "rules-browser": ("Rules browser", "Rules browser"),
+    "robot-concept": ("Robot concept model", "Robot concept"),
     "robot-design": ("Robot design model", "Robot design"),
 }
 
@@ -61,6 +62,16 @@ def write_game(out):
         write_json(out / f"{case}-result.json", referee.run(snapshots))
 
 
+def write_concept(out):
+    """Publish the concept schema, invented example concept and lowered design@1 starter."""
+    out.mkdir(parents=True)
+    source = ROOT / "examples" / "concept" / "turret-cycler.json"
+    copyfile(source, out / "turret-cycler.json")
+    copyfile(ROOT / "frc_design_kernel" / "source" / "concept.schema.json", out / "concept.schema.json")
+    concept = load_concept(source)
+    write_json(out / "turret-cycler-lowered.json", lower_concept_to_design(concept))
+
+
 def write_robot(out):
     """Build the invented lifter and expose each posed manifest and mass result."""
     out.mkdir(parents=True)
@@ -89,6 +100,7 @@ def render_pages(out):
         "game-rules": game_reference(data("game/snapshot.json"), data("game/on-observations.json"),
                                      data("game/field/authored.json"), data("game/on-result.json")),
         "rules-browser": write_browser(out, commit),
+        "robot-concept": concept_reference(data("concept/concept.schema.json"), data("concept/turret-cycler.json")),
         "robot-design": design_reference(data("robot/design.schema.json"), data("robot/design.json")),
     }
     for page, (title, _) in PAGES.items():
@@ -111,6 +123,7 @@ def main():
     copyfile(HERE / "site.css", out / "site.css")
     copyfile(HERE / "rules-browser.js", out / "rules-browser.js")
     write_game(out / "data" / "game")
+    write_concept(out / "data" / "concept")
     write_robot(out / "data" / "robot")
     render_pages(out)
     print(f"Built {len(PAGES)} model reference pages in {out}")

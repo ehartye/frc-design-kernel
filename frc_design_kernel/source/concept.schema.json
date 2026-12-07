@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ehartye/frc-design-kernel/concept.schema.json",
+  "title": "frc-design-kernel robot concept source",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "basis",
+    "body",
+    "drive",
+    "inputs",
+    "storage",
+    "outputs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "frc-design-kernel/concept@1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "fix": "Use lower-case letters, digits, hyphens and underscores, starting with a letter or digit"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why this concept exists and what role or hypothesis it represents."
+    },
+    "body": {
+      "$ref": "#/$defs/body"
+    },
+    "mass": {
+      "$ref": "#/$defs/quantity",
+      "description": "Estimated or budgeted robot mass (kg or lb), excluding bumpers and battery unless noted."
+    },
+    "drive": {
+      "$ref": "#/$defs/drive"
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/inputPort"
+      }
+    },
+    "storage": {
+      "$ref": "#/$defs/storage"
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/outputPort"
+      }
+    },
+    "endgame": {
+      "$ref": "#/$defs/endgame"
+    },
+    "concurrency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intakeWhileScoring": {
+          "type": "boolean"
+        }
+      }
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "quantity": {
+      "type": "object",
+      "required": [
+        "unit",
+        "label",
+        "basis"
+      ],
+      "additionalProperties": false,
+      "description": "One dimensioned concept quantity or range with its authored unit, epistemic label and basis.",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "m",
+            "mm",
+            "in",
+            "ft",
+            "kg",
+            "lb",
+            "m/s",
+            "ft/s",
+            "in/s",
+            "m/s2",
+            "in/s2",
+            "ft/s2",
+            "deg",
+            "deg/s",
+            "s",
+            "pieces",
+            "1"
+          ]
+        },
+        "label": {
+          "enum": [
+            "assumed",
+            "observed",
+            "required"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "face": {
+      "enum": [
+        "front",
+        "back",
+        "left",
+        "right"
+      ]
+    },
+    "frameProfile": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "rear-chamfer",
+            "rectangle"
+          ]
+        },
+        "shortSideFractions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "frameLength",
+        "frameWidth",
+        "bumper",
+        "stowedHeight",
+        "maxHeight",
+        "maxReach"
+      ],
+      "additionalProperties": false,
+      "description": "Robot plan-view frame, bumper thickness, vertical envelope and horizontal extension.",
+      "properties": {
+        "frameLength": {
+          "$ref": "#/$defs/quantity"
+        },
+        "frameWidth": {
+          "$ref": "#/$defs/quantity"
+        },
+        "bumper": {
+          "$ref": "#/$defs/quantity"
+        },
+        "stowedHeight": {
+          "$ref": "#/$defs/quantity"
+        },
+        "maxHeight": {
+          "$ref": "#/$defs/quantity"
+        },
+        "maxReach": {
+          "$ref": "#/$defs/quantity"
+        },
+        "groundClearance": {
+          "$ref": "#/$defs/quantity"
+        },
+        "frameProfile": {
+          "$ref": "#/$defs/frameProfile"
+        }
+      }
+    },
+    "drive": {
+      "type": "object",
+      "required": [
+        "type",
+        "topSpeed",
+        "accel",
+        "rotation"
+      ],
+      "additionalProperties": false,
+      "description": "Drivetrain architecture and mobility bounds.",
+      "properties": {
+        "type": {
+          "enum": [
+            "swerve",
+            "tank",
+            "other"
+          ]
+        },
+        "topSpeed": {
+          "$ref": "#/$defs/quantity"
+        },
+        "accel": {
+          "$ref": "#/$defs/quantity"
+        },
+        "rotation": {
+          "$ref": "#/$defs/quantity"
+        }
+      }
+    },
+    "inputPort": {
+      "type": "object",
+      "required": [
+        "id",
+        "face",
+        "width",
+        "extension",
+        "pieces",
+        "headingTolerance",
+        "acquireHeight",
+        "secondsPerPiece",
+        "requiresStop"
+      ],
+      "additionalProperties": false,
+      "description": "An intake port that acquires game pieces on a named robot face.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "face": {
+          "$ref": "#/$defs/face"
+        },
+        "width": {
+          "$ref": "#/$defs/quantity"
+        },
+        "extension": {
+          "$ref": "#/$defs/quantity"
+        },
+        "pieces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "headingTolerance": {
+          "$ref": "#/$defs/quantity"
+        },
+        "acquireHeight": {
+          "$ref": "#/$defs/quantity"
+        },
+        "secondsPerPiece": {
+          "$ref": "#/$defs/quantity"
+        },
+        "requiresStop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "capacity",
+        "transferTime"
+      ],
+      "additionalProperties": false,
+      "description": "Piece holding capacity and internal transfer latency.",
+      "properties": {
+        "capacity": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/quantity"
+          }
+        },
+        "transferTime": {
+          "$ref": "#/$defs/quantity"
+        }
+      }
+    },
+    "rangedOutput": {
+      "type": "object",
+      "required": [
+        "releaseHeight",
+        "launchSpeed",
+        "elevation",
+        "aimTolerance"
+      ],
+      "additionalProperties": false,
+      "description": "Ballistic launch parameters for a ranged output port.",
+      "properties": {
+        "releaseHeight": {
+          "$ref": "#/$defs/quantity"
+        },
+        "launchSpeed": {
+          "$ref": "#/$defs/quantity"
+        },
+        "elevation": {
+          "$ref": "#/$defs/quantity"
+        },
+        "elevationSlew": {
+          "$ref": "#/$defs/quantity"
+        },
+        "turret": {
+          "$ref": "#/$defs/quantity"
+        },
+        "turretSlew": {
+          "$ref": "#/$defs/quantity"
+        },
+        "aimTolerance": {
+          "$ref": "#/$defs/quantity"
+        },
+        "firesWhileMoving": {
+          "type": "object",
+          "required": [
+            "maxRobotSpeed",
+            "successFraction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "maxRobotSpeed": {
+              "$ref": "#/$defs/quantity"
+            },
+            "successFraction": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        }
+      }
+    },
+    "placeOutput": {
+      "type": "object",
+      "required": [
+        "standOff",
+        "headingTolerance",
+        "releaseHeight"
+      ],
+      "additionalProperties": false,
+      "description": "Direct-placement parameters for a placer output port.",
+      "properties": {
+        "standOff": {
+          "$ref": "#/$defs/quantity"
+        },
+        "headingTolerance": {
+          "$ref": "#/$defs/quantity"
+        },
+        "releaseHeight": {
+          "$ref": "#/$defs/quantity"
+        }
+      }
+    },
+    "outputPort": {
+      "type": "object",
+      "required": [
+        "id",
+        "face",
+        "kind",
+        "pieces",
+        "secondsPerPiece",
+        "requiresStop",
+        "successFraction"
+      ],
+      "additionalProperties": false,
+      "description": "A scoring or passing output port on a named robot face.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "face": {
+          "$ref": "#/$defs/face"
+        },
+        "kind": {
+          "enum": [
+            "ranged",
+            "place"
+          ]
+        },
+        "pieces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "secondsPerPiece": {
+          "$ref": "#/$defs/quantity"
+        },
+        "requiresStop": {
+          "type": "boolean"
+        },
+        "successFraction": {
+          "$ref": "#/$defs/quantity"
+        },
+        "ranged": {
+          "$ref": "#/$defs/rangedOutput"
+        },
+        "place": {
+          "$ref": "#/$defs/placeOutput"
+        }
+      }
+    },
+    "endgame": {
+      "type": "object",
+      "required": [
+        "climbTime"
+      ],
+      "additionalProperties": false,
+      "description": "Optional endgame climb or latch capability.",
+      "properties": {
+        "climbTime": {
+          "$ref": "#/$defs/quantity"
+        },
+        "reachHeight": {
+          "$ref": "#/$defs/quantity"
+        },
+        "targetKey": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

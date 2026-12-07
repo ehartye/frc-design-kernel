@@ -1,0 +1,35 @@
+<section class="intro">
+  <div class="wrap">
+    <p class="kicker">Design kernel reference</p>
+    <h1>Robot concept model</h1>
+    <p class="lead">A <code>frc-design-kernel/concept@1</code> file describes a candidate robot’s physical envelope, drive mobility, storage and ports with per-quantity units before CAD begins.</p>
+    <p class="header-links"><a href="data/concept/concept.schema.json">Download JSON Schema</a>
+      <a href="robot-design.html">Robot design model (<code>design@1</code>) →</a></p>
+  </div>
+</section>
+<div class="wrap section reference-layout">
+  <nav class="contents" aria-label="On this page">$contents</nav>
+  <div class="reference-content">
+    <section id="concept-units">
+      <h2>Mixed units and exact SI normalization</h2>
+      <p>Every dimensioned quantity in a concept file carries its own authored <code>unit</code> (Pattern 1, matching <code>game_model</code>): rules and field dimensions can be written in <code>in</code>, <code>ft</code>, <code>lb</code> or <code>ft/s</code> while mechanism dimensions use <code>mm</code>, <code>kg</code> or <code>m/s</code>.</p>
+      <p><code>load_concept()</code> validates every unit against its physical dimension and converts it immediately to exact SI (<code>m</code>, <code>kg</code>, <code>m/s</code>, <code>m/s2</code>, <code>deg</code>, <code>deg/s</code>, <code>s</code>, <code>pieces</code>, <code>1</code>) while preserving the authored unit for human-facing reports.</p>
+      <p>When a team selects a concept for Preliminary Design, <code>lower_concept_to_design()</code> lowers it into a runnable, zero-floating <code>frc-design-kernel/design@1</code> starter blockout in <code>mm</code> and <code>kg</code>, and the 3D <code>envelope</code> measurement job checks the blockout against the concept’s bounds.</p>
+    </section>
+    <section id="concept-fields">
+      <h2>Top-level fields</h2>
+      $fields
+    </section>
+    <section aria-labelledby="concept-definitions">
+      <h2 id="concept-definitions">Nested definitions</h2>
+      <p>These definitions come from <code>concept.schema.json</code>.</p>
+      <div class="reference-records">$definitions</div>
+    </section>
+    <section id="concept-example">
+      <h2>Example concept</h2>
+      <p>This invented teaching concept mixes imperial rules units (<code>in</code>, <code>lb</code>, <code>ft/s</code>) with metric mechanism units (<code>mm</code>, <code>m/s</code>).</p>
+      $example
+      <p class="files"><a href="data/concept/turret-cycler.json">Full concept JSON</a> · <a href="data/concept/turret-cycler-lowered.json">Lowered starter <code>design@1</code> JSON</a></p>
+    </section>
+  </div>
+</div>

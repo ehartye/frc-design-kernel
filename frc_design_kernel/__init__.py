@@ -7,10 +7,24 @@
 load needs only the standard library. build and export need the CAD kernel, which is imported when they are called.
 """
 from .errors import DesignError
+from .source.concept import Concept, load_concept
+from .source.concept_lower import lower_concept_to_design
 from .source.load import Design, load
 from .version import generator
 
-__all__ = ["Design", "DesignError", "build", "export", "generator", "load", "placements", "sampled"]
+__all__ = [
+    "Concept",
+    "Design",
+    "DesignError",
+    "build",
+    "export",
+    "generator",
+    "load",
+    "load_concept",
+    "lower_concept_to_design",
+    "placements",
+    "sampled",
+]
 
 
 def build(design):
