@@ -2,7 +2,14 @@
 
 import unittest
 
-from frc_design_kernel.trials.corridor_nav import BotEnvelope, CorridorGraph, NavEdge, NavNode
+from frc_design_kernel.trials.corridor_nav import (
+    BotEnvelope,
+    CeilingZone,
+    CorridorGraph,
+    NavEdge,
+    NavNode,
+    load_corridor_graph,
+)
 
 
 def _two_corridor_graph() -> CorridorGraph:
@@ -70,6 +77,44 @@ class CorridorNavigation(unittest.TestCase):
         self.assertEqual(route.status, "reachable")
         self.assertAlmostEqual(route.distance_m, 1.0)
         self.assertEqual(route.waypoints, ((0.5, 2.0),))
+
+    def test_tall_bot_skips_low_portal_anchor_and_ceiling_zone_stock(self):
+        """Catches tall robots anchoring to a low-ceiling portal or pursuing stock under a canopy."""
+        raw = {
+            "nodes": [
+                {"id": "home", "x_m": 5.5, "y_m": 1.0, "region": "home"},
+                {"id": "underpass_in", "x_m": 4.8, "y_m": 3.2, "region": "home", "max_height_m": 0.55},
+                {"id": "underpass_out", "x_m": 2.4, "y_m": 3.2, "region": "mid", "max_height_m": 0.55},
+                {"id": "overpass_in", "x_m": 4.8, "y_m": 1.5, "region": "home"},
+                {"id": "overpass_out", "x_m": 2.4, "y_m": 1.5, "region": "mid"},
+                {"id": "mid", "x_m": 0.5, "y_m": 1.5, "region": "mid"},
+            ],
+            "edges": [
+                {"from": "home", "to": "underpass_in"},
+                {"from": "home", "to": "overpass_in"},
+                {"from": "underpass_in", "to": "underpass_out", "max_height_m": 0.55, "tag": "underpass"},
+                {"from": "overpass_in", "to": "overpass_out", "grade_deg": 15.0, "speed_factor": 0.6, "tag": "overpass"},
+                {"from": "underpass_out", "to": "mid"},
+                {"from": "overpass_out", "to": "mid"},
+            ],
+            "ceiling_zones": [
+                {"id": "low_canopy_north", "x_min_m": 2.4, "x_max_m": 4.8, "y_min_m": 2.5, "y_max_m": 4.0, "max_height_m": 0.55},
+            ],
+        }
+        graph = load_corridor_graph(raw)
+        low_bot = BotEnvelope(width_m=0.75, upright_height_m=0.50, clearance_m=0.05, max_grade_deg=20.0, speed_mps=3.5)
+        tall_bot = BotEnvelope(width_m=0.75, upright_height_m=0.69, clearance_m=0.05, max_grade_deg=20.0, speed_mps=3.5)
+
+        anchor = graph.nearest_point((4.85, 3.1), env=tall_bot)
+        self.assertIsNotNone(anchor)
+        self.assertNotEqual(anchor.node_id, "underpass_in")
+
+        tall_under = graph.plan_route((5.5, 1.0), (3.8, 3.2), tall_bot)
+        self.assertEqual(tall_under.status, "blocked")
+        self.assertIn("ceiling_zone_blocked", tall_under.blocked_reasons)
+
+        low_under = graph.plan_route((5.5, 1.0), (3.8, 3.2), low_bot)
+        self.assertEqual(low_under.status, "reachable")
 
 
 if __name__ == "__main__":

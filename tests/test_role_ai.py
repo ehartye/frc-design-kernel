@@ -2,11 +2,11 @@
 
 import unittest
 
-from frc_design_kernel.trials.behavior import Route
 from frc_design_kernel.trials.role_ai import (
     DefendOpportunity,
     EndgameOpportunity,
     RoleState,
+    Route,
     ScoreOpportunity,
     StockOption,
     WorldObservation,
@@ -17,7 +17,7 @@ from frc_design_kernel.trials.role_ai import (
 
 def _policy(behaviors=None, *, retrieval="area-weighted", capabilities=("drive", "intake", "output", "climber")):
     base = {
-        "format": 2,
+        "format": 1,
         "label": "test-bot",
         "arbiter": {"decision_interval_s": 0.25, "commitment_s": 0.5, "confirm_s": 1.0, "recovery_s": 1.0, "cooldown_s": 2.0},
         "stock_selector": {

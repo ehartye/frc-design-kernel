@@ -12,9 +12,8 @@ from math import isfinite
 from types import MappingProxyType
 from typing import Any, Literal
 
-from .behavior import AreaPolicy, OutletRelease, Retrieval, Route
 
-
+type Retrieval = Literal["nearest", "area-weighted"]
 type ModuleName = Literal["collect_stock", "score_target", "ferry_stock", "defend_zone", "endgame_climb"]
 type RoleAction = Literal[
     "stop",
@@ -57,6 +56,40 @@ def _pos_int(value, path: str) -> int:
 
 
 @dataclass(frozen=True, slots=True)
+class AreaPolicy:
+    priority: float
+    max_route_m: float
+    max_pursuit_s: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class Route:
+    """The most recent feasible route estimate supplied to the bot."""
+
+    status: Literal["reachable", "blocked", "unknown"]
+    distance_m: float | None = None
+    travel_s: float | None = None
+
+    def __post_init__(self):
+        if self.status == "reachable":
+            _num(self.distance_m, "route.distance_m")
+            _num(self.travel_s, "route.travel_s")
+        elif self.status not in ("blocked", "unknown") or self.distance_m is not None or self.travel_s is not None:
+            raise ValueError("blocked or unknown routes have no distance or travel estimate")
+
+
+@dataclass(frozen=True, slots=True)
+class OutletRelease:
+    """A received observation of a particular piece physically leaving through the outlet."""
+
+    target_id: str
+    at_s: float
+
+    def __post_init__(self):
+        _num(self.at_s, "outlet_release.at_s")
+
+
+@dataclass(frozen=True, slots=True)
 class BehaviorSpec:
     """One configured behavior module attached to a robot's arbiter stack."""
 
@@ -86,11 +119,11 @@ def load_role_policy(
     native_areas: Collection[str],
     capabilities: Collection[str] = ("drive", "intake", "output", "climber"),
 ) -> RolePolicy:
-    """Validate a format-2 modular behavior assignment against native areas and bot capabilities."""
+    """Validate a modular behavior assignment against native areas and bot capabilities."""
     if not isinstance(value, Mapping):
         raise ValueError("role_policy must be an object")
-    if value.get("format") != 2:
-        raise ValueError("role_policy.format must be 2")
+    if value.get("format") != 1:
+        raise ValueError("role_policy.format must be 1")
     selector = value.get("stock_selector")
     if not isinstance(selector, Mapping):
         raise ValueError("role_policy.stock_selector must be an object")
