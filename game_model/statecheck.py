@@ -2,11 +2,12 @@
 written. They live here, beside the rows they check (scoring.py), and are added to scoring.STATE_RULES."""
 
 from .field import Thing, ThisState, Zone, kinds_of
+from .custody import InPersonCustody
 from .scoring import (STATE_RULES, Achievement, Copy, InState, InZone, Measured, Observed, Touches, acts_on,
                       has_owner, leaves, unwrap)
 from .base import Record
 from .typecheck import FIELD_RULES, FieldError, flat, hints
-from .vocab import Actor, Blank, Groups, Side, Tested, ThingKind
+from .vocab import Actor, Blank, Groups, Nature, Side, Tested, ThingKind
 
 def _whose_copy(obj: object) -> None:
     """In a field that accepts Copy, a row with a copy per owner must come wrapped in one (FIELD_RULES;
@@ -117,6 +118,10 @@ def check_conditions(ach: Achievement, test: Observed) -> None:
     kinds = kinds_of(ach)
     _check_places(ach, test, kinds)
     for c in test.defining:
+        if isinstance(c, InPersonCustody):
+            if ach.actor is not Actor.PIECE or test.nature is not Nature.STATE:
+                raise FieldError(f"Achievement {ach.id!r}: person custody needs an observed piece state")
+            continue
         where = f"Achievement {ach.id!r}, field {field_of(test, c)}"
         if isinstance(c, Measured):
             continue

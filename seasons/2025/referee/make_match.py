@@ -27,8 +27,9 @@ def robot(side, slot, x, y, cage=None):
             for dx, dy in ((-0.3, -0.3), (0.3, -0.3), (0.3, 0.3), (-0.3, 0.3))]
     support = f"thing.cage {side.lower()} {cage[0]}" if cage else CARPET
     return {"alliance": side, "slot": slot, "touches": [{"other": support, "kind": "SUPPORT", "part": "ROBOT"}],
-            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.7, 4)]},
-                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)]}}}
+            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.7, 4)], "upright_height_m": 0.7},
+                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)],
+                                  "upright_height_m": 0.07}}}
 
 
 def branches(schedule, field):

@@ -27,8 +27,9 @@ def robot(side, slot, x, y, deck=None):
             for dx, dy in ((-0.31, -0.31), (0.31, -0.31), (0.31, 0.31), (-0.31, 0.31))]
     support = f"thing.charge-station-top {side.lower()} 1" if deck else CARPET
     return {"alliance": side, "slot": slot, "touches": [{"other": support, "kind": "SUPPORT", "part": "ROBOT"}],
-            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.7, 4)]},
-                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)]}}}
+            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.7, 4)], "upright_height_m": 0.7},
+                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)],
+                                  "upright_height_m": 0.07}}}
 
 
 def piece(field, side, row, number, extra=False):

@@ -3,13 +3,14 @@
 from dataclasses import field
 
 from .base import Checked, Fact, Named, Record, record
+from .custody import InPersonCustody
 from .field import (INSTEAD_DOC, PART_KINDS, PLAYERS, CheckedAt, CountedUntil, EventKind, Period, Piece, Thing,
                     ThisState, Zone, is_kind, kinds_of, same_kind)
 from .quantities import Count, Duration, Instant, OtherCredit, Points, Quantity, RankingPoints
 from .typecheck import FieldError, check_bounds, within
 from .measures import NEEDS_REFERENCE
-from .scoring_docs import (BEGUN_BY_DOC, CONDITIONS_DOC, CREDIT_EVENT_DOC, DURING_DOC,
-                           EACH_BEYOND_DOC, INVOLVES_DOC, PAUSES_DOC)
+from .scoring_docs import (BEGUN_BY_DOC, CONDITIONS_DOC, CREDIT_EVENT_DOC, DECIDED_AT_DOC, DURING_DOC,
+                           EACH_BEYOND_DOC, ENDED_BY_DOC, EVER_IN_DOC, INVOLVES_DOC, PAUSES_DOC, WHEN_DOC)
 from .vocab_select import CreditEvent
 from .vocab import (Actor, Basis, Belonging, Blank, Edges, Groups, Judge, MatchLevel, Measure, Nature, Per,
                     Result, Side, Support, Tested, ThingKind, Unbounded, Whose, ZoneTest)
@@ -96,6 +97,20 @@ class PiecePassage(Checked):
 
 
 @record
+class CreditLead(Checked):
+    """Select an alliance using the number of credited occurrences in a completed period."""
+
+    achievement: Achievement = field(doc="The credited alliance event being counted.")
+    period: Period = field(doc="Count awards credited to this period.")
+
+    def __post_init__(self) -> None:
+        Checked.__post_init__(self)
+        test = self.achievement.test
+        if self.achievement.actor is not Actor.ALLIANCE or not isinstance(test, Observed) or test.nature is not Nature.EVENT:
+            raise FieldError("CreditLead.achievement: name an observed alliance event")
+
+
+@record
 class Observed(Checked):
     """The achievement is seen and recorded during play (or, for a part state, at inspection). A match log lists
     each time it happens."""
@@ -106,37 +121,10 @@ class Observed(Checked):
     conditions: tuple[InState | InZone | Touches | Measured | AnyOf, ...] = field(doc=CONDITIONS_DOC, default=())
     begun_by: tuple[InState | InZone | Touches | Measured, ...] = field(doc=BEGUN_BY_DOC, default=())
     pauses: tuple[Pause, ...] = field(doc=PAUSES_DOC, default=())
-    decided_at: Instant | Blank = field(
-        doc="For a state fixed at one moment ('a driver who started the match in the side station'): the moment, "
-            "in seconds on the match clock (0: the start), its conditions are tested, once, or, with none, its "
-            "judge decides ('declared bypassed before the match': 0; 'the alliance found to score more in the "
-            "opening': the opening's end); it then holds, or not, to the end of the match, so a rule using it "
-            "still binds after the one in it moves. Blank.NOT_APPLICABLE (the default): tested whenever used.",
-        default=Blank.NOT_APPLICABLE)
-    when: tuple[Period, ...] = field(
-        doc="The only periods in which it can happen or hold, when its own definition names a time ('pressing the "
-            "call button in the first 30 s of Main'): an occurrence at another time is not this achievement for "
-            "anything that uses it (a threshold counting it, a Store, a condition). Write a WINDOW Period for an "
-            "unnamed stretch. Not the periods its points are credited to: that is Award.during. A state that still "
-            "counts after its time ('a partner pushed in the closing window', named by a state checked later) is "
-            "`ever_in` instead. A match log lists it under one of these (or a period inside one), or under a credit "
-            "period of its own Award that shares time with them; `score` refuses any other. Empty (the default): "
-            "any time.",
-        default=())
-    ever_in: tuple[Period, ...] = field(
-        doc="For a state that counts once it has held ('a partner pushed by an opponent during the closing window', "
-            "'a robot that has tipped over'): the periods in which its conditions are tested; from the first moment "
-            "they hold in one of them, the state holds to the end of the match for every row that names it, "
-            "whatever happens later (list every phase for 'at any time'). A match log lists it under the period it "
-            "began in. Empty (the default): it holds only while its conditions hold.",
-        default=())
-    ended_by: tuple[InState | InZone | Touches | Measured, ...] = field(
-        doc="What ends an occurrence of the state for good, each tested on Tested.ACTOR like `conditions`: while "
-            "any holds, it is not in the state, and an occurrence it stops is over, so a later one is new however "
-            "soon it begins (no Pause or TIME_BETWEEN Dimension joins across it). 'The count pauses once they are "
-            "apart, but ends for good if the holder is itself held': the pause is a Pause or a condition, 'itself "
-            "held' is here (InState of ThisState(OPPONENT)). Empty (the default): none.",
-        default=())
+    decided_at: Instant | Blank = field(doc=DECIDED_AT_DOC, default=Blank.NOT_APPLICABLE)
+    when: tuple[Period, ...] = field(doc=WHEN_DOC, default=())
+    ever_in: tuple[Period, ...] = field(doc=EVER_IN_DOC, default=())
+    ended_by: tuple[InState | InZone | Touches | Measured, ...] = field(doc=ENDED_BY_DOC, default=())
     one_alliance: bool = field(
         doc="True for an alliance state that only one alliance can hold in a match, because it compares them or "
             "the field picks one ('the alliance that scored more in the opening, or the one the field picks on a "
@@ -145,6 +133,12 @@ class Observed(Checked):
     passage: PiecePassage | Blank = field(
         doc="Required ordered crossings for a piece event. Name its kinds in involves and its places here. "
             "Blank.NOT_APPLICABLE (the default): no ordered passage.", default=Blank.NOT_APPLICABLE)
+    person_custody: InPersonCustody | Blank = field(doc="Required person custody for this piece state.",
+                                                    default=Blank.NOT_APPLICABLE)
+    credit_lead: CreditLead | Blank = field(
+        doc="A once-decided alliance state using credited occurrences. A tied tally needs the field system's "
+            "tie-break observation. Blank.NOT_APPLICABLE (the default) for other observations.",
+        default=Blank.NOT_APPLICABLE)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -156,6 +150,12 @@ class Observed(Checked):
                 raise FieldError("Observed.decided_at: a STATE decided once at a moment on the match clock (0 or "
                                  "later), by its conditions or, with none, by its judge, then held to the end; it "
                                  "has no `when` (the rule using it says when it applies)")
+        if isinstance(self.credit_lead, CreditLead):
+            if (not self.one_alliance or self.judged_by is not Judge.FIELD_SYSTEM
+                    or not isinstance(self.decided_at, Instant) or self.defining or self.ever_in):
+                raise FieldError("Observed.credit_lead: use a one-alliance field state decided once with no other conditions")
+            if self.credit_lead.period.end > self.decided_at:
+                raise FieldError("Observed.credit_lead: decide after the credited period ends")
         if self.ever_in and (self.nature is not Nature.STATE or self.when or not self.conditions
                              or isinstance(self.decided_at, Instant) or self.ended_by or self.begun_by):
             raise FieldError("Observed.ever_in: a STATE with conditions, held from the first moment it holds in "
@@ -174,8 +174,9 @@ class Observed(Checked):
     @property
     def defining(self) -> tuple:
         """Every condition that defines it (begun_by, conditions with AnyOf opened, pauses, ended_by)."""
+        custody = (self.person_custody,) if isinstance(self.person_custody, InPersonCustody) else ()
         return leaves(self.begun_by + self.conditions + tuple(c for p in self.pauses for c in p.on_any + p.resumed_by)
-                      + self.ended_by)
+                      + self.ended_by + custody)
 
 
 STATE_RULES: list = []
@@ -582,6 +583,8 @@ class Award(Named):
                 raise FieldError(f"Award {self.id!r}: use CountedUntil for an EVENT and CheckedAt for a STATE")
         elif self.during or not isinstance(self.assessed, CheckedAt):
             raise FieldError(f"Award {self.id!r}: a threshold or result has empty `during` and is CheckedAt")
+        elif isinstance(self.assessed.rest_from, Instant):
+            raise FieldError(f"Award {self.id!r}: rest_from is for checking an observed state")
         if not self.during and isinstance(self.credit_event, CreditEvent):
             raise FieldError(f"Award {self.id!r}, field credit_event: a threshold or result is credited to no period; "
                              f"Blank.NOT_APPLICABLE")

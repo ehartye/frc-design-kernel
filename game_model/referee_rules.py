@@ -6,9 +6,10 @@ the moment it breaks to the moment it is met again, with what it costs (`cost`, 
 from fractions import Fraction
 
 from .comply import all_tiers, cost
-from .field import Period, at_events
+from .custody import InPersonCustody
+from .field import Period, Thing, at_events
 from .quantities import Count, Duration, Instant
-from .referee_facts import Facts, V, Who, all_of, negate, unknown
+from .referee_facts import Facts, V, Who, all_of, any_of, negate, unknown
 from .referee_index import Index, exact, judged_requirement, role_of
 from .referee_states import EPS, StateBook, Undecided
 from .referee_world import World
@@ -51,14 +52,14 @@ class Rules:
                 continue
             if isinstance(rule, Requirement) and self._judged(rule, t):
                 continue
-            for name, robot in sorted(world.robots.items()):
-                who = Who("robot", name, robot.alliance, name)
-                found, value, fact = self.facts.carried(("rule", rule.id, name), lambda: self._broken(rule, who))
-                key = (rule.id, name)
+            for who in self._actors(rule, world, t):
+                found, value, fact = self.facts.carried(("rule", rule.id, who.name), lambda: self._broken(rule, who))
+                key = (rule.id, who.name)
                 if found.holds is None:
-                    self.undecided.add(rule.id, name, fact, found, t)
+                    self.undecided.add(rule.id, who.name, fact, found, t)
                 elif found.holds and key not in self.open:
-                    self.open[key] = {"rule": rule.id, "robot": name, "alliance": robot.alliance.name,
+                    actor = {"robot": who.name} if who.kind == "robot" else {"robot": None, "person": who.name}
+                    self.open[key] = {"rule": rule.id, **actor, "alliance": who.alliance.name,
                                       "begin": round(t, 6), "end": None, "period": self._period(rule, t, first),
                                       "value": value, "asserted": found.asserted,
                                       "excusable": [getattr(a, "name", type(a).__name__) for a in rule.allowance]}
@@ -66,6 +67,20 @@ class Rules:
                 elif not found.holds and key in self.open:
                     self._close(key, t)
         return out
+
+    def _actors(self, rule: Limit | Requirement, world: World, t: float):
+        if isinstance(rule, Limit) and rule.measure is Measure.COUNT and len(rule.per) == 1:
+            role, = rule.per
+            if isinstance(role, Thing) and role.kind is ThingKind.PERSON:
+                if world.people is None:
+                    self.undecided.add(rule.id, role.id, "actor", unknown("the opening person roster"), t)
+                    return
+                for name, person in sorted(world.people.items()):
+                    if person.role == role.id:
+                        yield Who("person", name, person.alliance)
+                return
+        for name, robot in sorted(world.robots.items()):
+            yield Who("robot", name, robot.alliance, name)
 
     def _judged(self, rule: Requirement, t: float) -> bool:
         """A Requirement officials judge is neither decided nor listed; one whose actor a snapshot does not show
@@ -112,6 +127,8 @@ class Rules:
 
     def _value(self, rule: Limit, who: Who) -> tuple[float | None, V]:
         subject, measure = unwrap(rule.subject), rule.measure
+        if who.kind == "person":
+            return self._person_value(rule, who, subject)
         if rule.excludes:
             return None, unknown(f"the {measure.name} of {subject.id} leaving out "
                                  f"{', '.join(unwrap(x).id for x in rule.excludes)}")
@@ -123,11 +140,13 @@ class Rules:
         if measure in HEIGHTS:
             role = role_of(subject)
             part = robot.parts.get(role) if role else None
+            if measure is Measure.HEIGHT:
+                if part is None or part.upright_height_m is None:
+                    return None, unknown(f"the upright height of part {role or subject.id} of robot {who.name}")
+                return part.upright_height_m, V(True)
             if part is None or part.band is None:
                 return None, unknown(f"the height band of part {role or subject.id} of robot {who.name}")
             bottom, top = part.band
-            if measure is Measure.HEIGHT:
-                return top - bottom, V(True)
             if rule.reference is Datum.FIELD_CARPET:
                 return (top if measure is Measure.TOP_ABOVE else bottom), V(True)
             return None, unknown(f"the {measure.name} of {subject.id} from {getattr(rule.reference, 'name', rule.reference)}")
@@ -147,6 +166,26 @@ class Rules:
                 return float(tr.run.count) if tr.run.active else 0.0, V(True, tr.asserted)
             return float(sum(1 for b in tr.begins if self.ix.in_times(rule.when, b, False))), V(True, tr.asserted)
         return None, unknown(f"the {measure.name} of {subject.id}")
+
+    def _person_value(self, rule: Limit, who: Who, subject) -> tuple[float | None, V]:
+        person = self.facts.world.people[who.name]
+        test = getattr(subject, "test", None)
+        if (rule.basis is not Basis.MEASURED or not isinstance(subject, Achievement)
+                or subject.actor is not Actor.PIECE or not isinstance(test.person_custody, InPersonCustody)
+                or test.person_custody.role.id != person.role):
+            return None, unknown(f"the count of {subject.id} in {who.name}'s custody")
+        self.facts.volatile = True
+        n = 0
+        for name, piece in self.facts.world.pieces.items():
+            if piece.person_custody is None or piece.person_custody.person != who.name:
+                continue
+            held = self.facts.piece_state(subject, name, who.alliance, None)
+            excluded = any_of([self.facts.match(row, name, who) for row in rule.excludes])
+            result = all_of([held, negate(excluded)])
+            if result.holds is None:
+                return None, result
+            n += int(result.holds)
+        return float(n), V(True, True)
 
     def _close(self, key: tuple, t: float) -> None:
         v = self.open.pop(key)
@@ -170,6 +209,17 @@ class Rules:
                        kind=PeriodKind.WINDOW, start=Instant(moment), end=Instant(moment + Fraction(1, 10 ** 6)),
                        control=Blank.NOT_APPLICABLE),)
 
+    def route_violation(self, verdict: dict, world: World) -> dict:
+        rule = self._row(verdict["rule"])
+        time = verdict["at"]
+        person = verdict["person"]
+        row = {"rule": rule.id, "robot": None, "person": person, "alliance": world.people[person].alliance.name,
+               "begin": time, "end": time, "period": self._period(rule, time, time == self.ix.start),
+               "value": None, "asserted": True,
+               "excusable": [getattr(a, "name", type(a).__name__) for a in rule.allowance]}
+        self.closed.append(row)
+        return self._costed(dict(row), rule, 0.0)
+
     def _items(self, rule, v: dict) -> tuple[int, int]:
         if isinstance(rule, Limit) and rule.measure is Measure.COUNT and v["value"] is not None:
             items = int(v["value"])
@@ -186,7 +236,7 @@ class Rules:
     def violations(self) -> list[dict]:
         """Every violation of the match, with its cost over its length."""
         out = [self._costed(dict(v), self._row(v["rule"]), v["end"] - v["begin"]) for v in self.closed]
-        return sorted(out, key=lambda v: (v["begin"], v["rule"], v["robot"]))
+        return sorted(out, key=lambda v: (v["begin"], v["rule"], v.get("person") or v["robot"]))
 
     def penalties(self, world: World, found: list[dict]) -> list[dict]:
         """The penalties the violations' chosen tiers give, as a match log lists them (given to the violating
@@ -203,6 +253,8 @@ class Rules:
                     n = int((v["end"] - v["begin"]) // float(e.times.interval.si)) if isinstance(e.times, Every) \
                         else {Times.ONCE: 1, Times.PER_ITEM: items, Times.PER_ITEM_OVER_LIMIT: over}[e.times]
                     if n:
+                        if e.whom is Whom.VIOLATING_ROBOT and v["robot"] is None:
+                            continue
                         out.append({"alliance": v["alliance"], "penalty": e.penalty.id, "count": n,
                                     "robot": world.robots[v["robot"]].slot if e.whom is Whom.VIOLATING_ROBOT else None})
         return out

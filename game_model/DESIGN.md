@@ -361,19 +361,24 @@ assert a state with no typed condition.
 
 - **Snapshots** (`explain Snapshot`, referee_types.py): one per tick, a JSON object. Things are named by the season's
   ids, alliance and copy in the geometry's words (`thing.goal-mouth blue 1`), robots and pieces by the engine's ids.
-  Each field is in one tier: COMPUTED (time; a robot's alliance and slot; per part role a plan footprint and a height
-  band; a piece's kind, centre and holder) or ASSERTED (touches, each CONTACT or SUPPORT, with the touching parts and
-  where; the body bearing a piece; field events at a geometry key; settings of moving field things; and states with
-  no typed condition that the field system or the officials decide, by id, holder, time and a count of how many
-  times it holds (`explain StateFact`: the field's declared leader; an officials' call, the engine standing in for
-  the officials until a model of their calls exists; refused: a state inspectors judge, one with a typed condition, an assertion after
-  its snapshot, a one-alliance state held by both, a state decided at a moment asserted again otherwise). A state
-  asserted for some holder is not held by the holders it is not asserted for). The first
-  snapshot gives every robot and piece; a later one may give only the bodies whose values changed (sparse), and the
-  rest is held; a piece given as null leaves the field. A robot touches only what it lists, the carpet included.
+  COMPUTED fields cover time, the robot's alliance and slot, each part's plan footprint, world height band and
+  upright height, and a piece's kind, centre and holder. ASSERTED fields include CONTACT and SUPPORT with the
+  touching parts and location, the body bearing a piece, field events at a geometry key, settings of moving field
+  things and states with no typed condition. The field system or officials decide those states by id, holder,
+  time and count. See `explain StateFact`. These assertions can represent a field decision or an officials' call.
+  The referee refuses assertions for inspection or typed conditions, later than their snapshot, for both alliances
+  when the state has one holder, or at other times for a state decided at a fixed moment. An asserted state is held
+  by the holders named by its assertions. The first snapshot gives every robot and piece. A later snapshot may
+  give only the bodies whose values changed and carry forward the others. A piece given as null leaves the field.
+  A robot touches only what it lists, the carpet included.
   An unknown key, a misspelt field, a key naming no Thing or Zone, an event piece not on the field: refused, naming
   the place (`RefereeInputError`). A field event must name an actual copy and belong to the appropriate alliance.
   Its time must be after the previous snapshot and at or before the current snapshot.
+- **Robot height** uses `PartPlace.upright_height_m` for the role named by a `HEIGHT` limit. Measure along the
+  robot's upright axis with its current joint positions and extensions, as if resting normally on a flat floor.
+  Leaving this measurement out makes the height test undecided. Report the actual field footprint and height
+  band independently. The world band still supplies the carpet-relative `TOP_ABOVE` and `BOTTOM_ABOVE` limits
+  and zone tests.
 - **A piece passage** (`explain PiecePassage`) needs a forward entry and a later forward detector crossing of the
   same piece within one assembly copy. Report the entry as a `FieldEvent` with `direction: "FORWARD"`. On the
   detector event give the same direction and `entry: {"key": ..., "at": ...}`, with the actual entry geometry key
@@ -396,8 +401,8 @@ assert a state with no typed condition.
     centre crossing a zone a piece state tests or a touch names;
   - a touch or support starting or ending, a piece's holder or bearer changing, a piece leaving the field, an
     asserted state (a field-system state or an officials' call) changing;
-  - a part's height band crossing a height a Limit names (HEIGHT, TOP_ABOVE, BOTTOM_ABOVE) or the band of a zone a
-    test reads;
+  - a part's upright height crossing a `HEIGHT` limit or becoming known or unknown, or its world height band
+    crossing a `TOP_ABOVE` or `BOTTOM_ABOVE` limit or the band of a zone a test reads;
   - a fixed moment from `Match.observation_schedule()`.
 
   Call `match.observation_schedule()` after `Referee.begin()` and before sending snapshots. It gives `times`, the
@@ -413,6 +418,43 @@ assert a state with no typed condition.
   same grace calculation as event credit. It keeps all period boundaries and fixed decisions, including ones that
   only matter for some event kinds or later facts. Event-kind filters on rules use those same boundaries. A typed
   award assessment can appear even when `score` can pay it from the completed log alone.
+
+  An observed one-alliance state can use `CreditLead` to count accepted credits for its named achievement
+  and period. Credits at times before `decided_at` count even when they arrive in the same snapshot as the
+  decision. At equality the match uses the draw reported in `Snapshot.tie_breaks` by that instant. If the
+  draw is absent, the lead is unknown. The running match reports the decision and its counts in
+  `credit_leads`. A caller cannot assert the computed state directly.
+
+  `Match.active_credit_windows(state_id)` returns the active intervals of awards in the same scoring family,
+  including achievement time restrictions. The response includes the known alliance eligibility for a direct
+  lead condition. An interval excludes grace. Credit for a physical passage still depends on that passage's
+  detector time and the applicable award conditions.
+
+  A simulation reporting people gives `Snapshot.people` in the opening snapshot with a stable id, native role, and applicable
+  alliance and team slot. A piece reports its current `person_custody` instead of a robot `holder` during a person's
+  handling. Report the end of custody when the person releases it. A `FieldEvent.person` connects a later observed
+  passage to that registered participant and is preserved in the referee receipt.
+
+  `Observed.person_custody` can describe a piece held by a person or immediately transferred by that person. A
+  native measured COUNT per person evaluates each roster member separately, honors the authored piece-state
+  exclusions, and names the actual person in a violation. When the opening roster is absent, the count is undecided.
+  Assess the route separately from a crossing's provenance and a person's custody.
+
+  A completed `Snapshot.deliveries` observation links the registered participant, piece, and measured release
+  to ordered field crossings already reported on the same match stream. Supply a fresh position for the piece
+  at arrival. The referee tests the native allow-list against role, piece kind, ownership, release and crossing
+  windows, source and destination volumes, and the placed opening and its direction. It timestamps the verdict
+  at the final crossing and costs a determined violation once for the responsible alliance. A linked crossing
+  without a completed delivery remains unresolved. A waypoint that lacks supported opening geometry also remains
+  unresolved. A physical trial supplies the wider context, including piece clearance and observed contact.
+
+  A `CheckedAt.rest_from` time starts a post-match rest window. The schedule adds this fixed boundary and lists
+  each applicable window under its reading's `rest_checks`. Send the unique roster ids observed at rest as
+  `Snapshot.resting_robots` at their observation time. The first snapshot that reports the whole roster at rest
+  in the window checks the award after applying that snapshot's state changes. Incomplete observations leave the
+  award pending through the deadline. A stream that ends before either check leaves the award undecided. The
+  result's `rest_checks` records each completed check and its basis. Piece events and other awards still follow
+  their own observation times.
 
   A snapshot gives only the bodies whose rule-visible facts changed (with their facts then); every other body is held
   as last given, its footprint perhaps stale but in the same zones. In a season with a Pause whose mover is a robot,
@@ -486,6 +528,10 @@ assert a state with no typed condition.
   returns that tick's state changes and violations, which the engine applies from its next tick; `end()` the result;
   `run(snapshots)` the one-call form; `run_matches` many. `referee SEASON MATCHES.jsonl [--json] [--field DIR]`: one
   match per line, `{"level", "events", "snapshots"}`, in one process; status 3 when any is an error line.
+  Python callers can use `begin_rehearsal(alliance, slot, level, events)` or `run_rehearsal(snapshots, alliance, slot, level, events)`.
+  Give one robot in the selected alliance slot in the opening snapshot. Its id, alliance and slot stay fixed.
+  The result's `rehearsal` entry names the slot, its observed robot id and the official roster size.
+  The other entry points still require the full match roster.
 
 ## Tools
 

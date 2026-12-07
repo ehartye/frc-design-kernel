@@ -12,8 +12,8 @@ from .referee_index import Index
 from .referee_passage import Passages
 from .referee_states import EPS, StateBook, Undecided, judged
 from .referee_world import Event, World, key_text
-from .scoring import Achievement, Award, Copy, InState, Measured, Observed, PiecePassage, unwrap
-from .vocab import Actor, Alliance, Belonging, Blank, Groups, MatchLevel, Nature, ThingKind
+from .scoring import Achievement, Award, Copy, CreditLead, InState, Measured, Observed, PiecePassage, unwrap
+from .vocab import Actor, Alliance, Belonging, Blank, Groups, MatchLevel, Nature, Tested, ThingKind
 from .vocab_select import CreditEvent
 
 NA = Blank.NOT_APPLICABLE
@@ -29,6 +29,11 @@ def _event_grace(award: Award, number):
     Event matching uses the running float clock. Planning uses the typed fractions before converting to seconds.
     """
     return max(0, number(award.assessed.until.si) - max(number(p.end.si) for p in award.during))
+
+
+def _competition_winners(candidates: list, at: float) -> list:
+    highest = max(c.priority(at) for c in candidates)
+    return [c for c in candidates if c.priority(at) == highest]
 
 
 @dataclass(slots=True)
@@ -52,6 +57,9 @@ class Credits:
         self.ix, self.level, self.facts, self.book, self.undecided = ix, level, facts, book, undecided
         self.lines: dict = {}
         self.checked_at: dict = {}
+        self.rest_checks: dict = {}
+        self.lead_states = tuple(state for state in ix.states if isinstance(state.test.credit_lead, CreditLead))
+        self.credit_leads: list[dict] = []
         self.seen: list = []
         self.pending: list | None = None
         self.paid: set = set()
@@ -69,6 +77,8 @@ class Credits:
                 times.update(float(t) for p in award.during for t in (p.start, p.end))
                 if isinstance(assessed, CheckedAt):
                     times.add(float(assessed.at))
+                    if isinstance(assessed.rest_from, Instant):
+                        times.add(float(assessed.rest_from))
                     if isinstance(assessed.reached_by, Instant):
                         times.add(float(assessed.reached_by))
                 else:
@@ -76,6 +86,12 @@ class Credits:
                     grace = _event_grace(award, Fraction)
                     times.update(float(p.end.si + grace) for p in award.during)
         return times
+
+    def rest_schedule(self) -> list[dict]:
+        """Windows where an observed full roster can trigger an award check."""
+        return [{"award": aw.id, "from": float(aw.assessed.rest_from), "deadline": float(aw.assessed.at)}
+                for achievement_id in self.ix.awards for aw in self.awards(achievement_id)
+                if isinstance(aw.assessed, CheckedAt) and isinstance(aw.assessed.rest_from, Instant)]
 
     def add(self, ach: Achievement, alliance: Alliance, robot: str | None, period: Period, v: V,
             copy: int | None = None, counted: int | None = None, copies: tuple = (), count: int = 1,
@@ -105,10 +121,120 @@ class Credits:
                 late += [p for p in aw.during if float(p.end.si) <= t <= float(p.end.si) + grace + EPS]
         return max(late, key=lambda p: p.end.si) if late else None
 
+    def lead_schedule(self) -> list[dict]:
+        return [{"state": state.id, "at": float(state.test.decided_at),
+                 "achievement": state.test.credit_lead.achievement.id, "period": state.test.credit_lead.period.id}
+                for state in self.lead_states]
+
+    def active_windows(self, state_id: str) -> list[dict]:
+        """Active award periods for the lead's scoring family, apart from grace and physical eligibility."""
+        state = next(row for row in self.lead_states if row.id == state_id)
+        source = state.test.credit_lead.achievement
+        family = {a.competition for a in self.awards(source.id) if isinstance(a.competition, str)}
+        out = []
+        for ach_id in self.ix.awards:
+            for aw in self.awards(ach_id):
+                if aw.achievement is not source and aw.competition not in family:
+                    continue
+                test = aw.achievement.test
+                conditions = test.conditions
+                modeled = aw.achievement.actor is Actor.ALLIANCE and all(
+                    isinstance(c, InState) and c.row is state and c.robot is Tested.ACTOR for c in conditions)
+                for period in aw.during:
+                    first = max(period.start, state.test.decided_at) if modeled and conditions else period.start
+                    for within in test.when or (period,):
+                        start, end = max(first, within.start), min(period.end, within.end)
+                        if start >= end:
+                            continue
+                        for alliance in (Alliance.BLUE, Alliance.RED):
+                            who = Who("alliance", alliance.name, alliance)
+                            eligible = all_of([self.facts.condition(c, who, float(start)) for c in conditions]) if modeled else None
+                            out.append({"award": aw.id, "period": period.id, "alliance": alliance.name,
+                                        "start": float(start), "end": float(end),
+                                        "eligible": eligible.holds if eligible is not None else None})
+        return sorted(out, key=lambda row: (row["start"], row["end"], row["alliance"], row["award"]))
+
+    def forecast_event_credit(self, state_id: str, alliance: Alliance, at: float) -> dict:
+        """Read timing for a qualifying event of the lead's source, conditional on its physical facts."""
+        state = next(row for row in self.lead_states if row.id == state_id)
+        source = state.test.credit_lead.achievement
+        groups = {a.competition for a in self.awards(source.id) if isinstance(a.competition, str)}
+        lead = next((r["alliance"] for r in self.credit_leads
+                     if r["state"] == state_id and r["at"] <= at), None)
+        routine, competition = [], {}
+        uncertain = False
+        for ident in self.ix.events:
+            scoped = [aw for aw in self.awards(ident.id) if ident is source or aw.competition in groups]
+            if not scoped or (ident.test.when and not self.ix.in_times(ident.test.when, at, False)):
+                continue
+            period = self.event_period(ident, at)
+            awards = [aw for aw in self.awards(ident.id) if period in aw.during]
+            if not any(aw in scoped for aw in awards):
+                continue
+            test = ident.test
+            same_event = (ident.actor is Actor.ALLIANCE and test.involves == source.test.involves
+                          and test.passage == source.test.passage)
+            known = same_event and all(isinstance(c, InState) and c.state is state and c.robot is Tested.ACTOR
+                                       for c in test.conditions)
+            if known and test.conditions and lead is None:
+                known = False
+            eligible = all((lead == alliance.name) == c.holds for c in test.conditions) if known else None
+            if eligible is False:
+                continue
+            group = (next((aw.competition for aw in awards if isinstance(aw.competition, str)), None)
+                     if isinstance(test.passage, PiecePassage) else None)
+            if group is None:
+                if eligible is True:
+                    routine.extend(aw.id for aw in awards)
+                else:
+                    uncertain = True
+            else:
+                condition = V(eligible if len(awards) == 1 else None)
+                choice = EventCredit(ident, alliance, None, period, condition)
+                competition.setdefault(group, []).append((choice, awards[0]))
+        for options in competition.values():
+            winners = _competition_winners([c for c, _ in options], at)
+            if len(winners) == 1 and winners[0].value.holds is True:
+                routine.append(next(aw.id for c, aw in options if c is winners[0]))
+            else:
+                uncertain = True
+        return {"eligible": True if routine else None if uncertain else False, "awards": sorted(routine)}
+
+    def _decide_leads(self, world: World, through: float) -> list[dict]:
+        """Latch decisions before any event at or after their source clock boundary."""
+        changes = []
+        done = {row["state"] for row in self.credit_leads}
+        for state in self.lead_states:
+            at = float(state.test.decided_at)
+            if state.id in done or through < at:
+                continue
+            lead = state.test.credit_lead
+            counts = {"BLUE": 0, "RED": 0}
+            for (achievement, alliance, _, period, *_), count in self.lines.items():
+                if achievement == lead.achievement.id and period == lead.period.id:
+                    counts[alliance] += count
+            if counts["BLUE"] == counts["RED"]:
+                winner = world.tie_breaks.get(state.id)
+                basis = "TIE_BREAK" if winner is not None else "MISSING_TIE_BREAK"
+            else:
+                winner = Alliance[max(counts, key=counts.get)]
+                basis = "CREDIT"
+            self.credit_leads.append({"state": state.id, "at": at, "achievement": lead.achievement.id,
+                                      "period": lead.period.id, "counts": counts,
+                                      "alliance": winner.name if winner is not None else None, "basis": basis})
+            if winner is not None:
+                changes.extend(self.book.credit_leader(state, winner, at))
+            else:
+                self.undecided.add(state.id, "both alliances", "tie break",
+                                   unknown("the field-system tie-break result"), at)
+        return changes
+
     def events(self, world: World, t: float) -> list[dict]:
         """Credit this tick's field events; the state changes they make (a state ended by a count of them)."""
         changes = []
         for e in sorted(world.events, key=lambda e: e.at):
+            if len(self.credit_leads) < len(self.lead_states):
+                changes.extend(self._decide_leads(world, e.at))
             self.passages.observe(e, world)
             credited, counts = [], []
             for c in self._event_credits(e, world, t):
@@ -121,6 +247,8 @@ class Credits:
             for ach, alliance_name, robot in counts:
                 changes += self.book.counted(ach, alliance_name, robot, e.at)
             seen = {"at": round(e.at, 6), "key": e.key, "piece": e.piece, "robot": e.robot, "credited": credited}
+            if e.person is not None:
+                seen["person"] = e.person
             if e.direction is not None:
                 seen.update(at=e.at, direction=e.direction.name)
             if e.entry is not None:
@@ -128,6 +256,8 @@ class Credits:
             self.seen.append(seen)
         if self.passages.recent:
             self.passages.settle(world)
+        if len(self.credit_leads) < len(self.lead_states):
+            changes.extend(self._decide_leads(world, t))
         return changes
 
     def _event_credits(self, e: Event, world: World, t: float) -> list[EventCredit]:
@@ -176,8 +306,7 @@ class Credits:
         for entry, scopes in completed:
             entry.counted.update(scopes)
         for group, candidates in competition.items():
-            highest = max(c.priority(e.at) for c in candidates)
-            winners = [c for c in candidates if c.priority(e.at) == highest]
+            winners = _competition_winners(candidates, e.at)
             if len(winners) == 1:
                 if winners[0].value.holds is True:
                     routine.extend(winners)
@@ -266,25 +395,33 @@ class Credits:
                 if tr is not None and tr.value.holds is True and period is not None:
                     self._state_credit(state, who, period, tr.value, tr.lines)
 
-    def checks(self, t: float, inclusive: bool) -> None:
-        """Resolve the checks due before this tick (with the states as they were), or at it (inclusive)."""
+    def checks(self, t: float, inclusive: bool, full_roster_at_rest: bool = False) -> None:
+        """Check due states. A rest observation applies after this tick updates the state."""
         if self.pending is None:
             return
         keep = []
         for item in self.pending:
             aw, state, who = item
-            at = float(aw.assessed.at.si)
-            if not (at < t - EPS or (inclusive and at <= t + EPS)):
+            assessed = aw.assessed
+            deadline = float(assessed.at)
+            rest_configured = isinstance(assessed.rest_from, Instant)
+            early = (inclusive and full_roster_at_rest and rest_configured
+                     and float(assessed.rest_from) <= t < deadline - EPS)
+            if not (early or deadline < t - EPS or (inclusive and deadline <= t + EPS)):
                 keep.append(item)
-            elif not aw.assessed.any_moment:
+            elif not assessed.any_moment:
+                at = Fraction(str(t)) if early else assessed.at.si
+                if rest_configured:
+                    self.rest_checks.setdefault(aw.id, {"award": aw.id, "at": float(at),
+                                                        "basis": "REST" if early else "DEADLINE"})
                 self._check(aw, state, who, at)
         self.pending = keep
 
-    def _check(self, aw, state: Achievement, who: Who, at: float) -> None:
+    def _check(self, aw, state: Achievement, who: Who, at: Fraction) -> None:
         tr = self.book.tracks.get((state.id, who.name))
         v = tr.value if tr is not None else FALSE
         if v.holds is None and judged(state):
-            self.undecided.add(state.id, who.name, "definition", v, at)
+            self.undecided.add(state.id, who.name, "definition", v, float(at))
         if v.holds is not True or not tr.begins:
             return
         if aw.credit_event is not CreditEvent.REACHED:
@@ -304,16 +441,17 @@ class Credits:
         else:
             self._credit_at(aw, state, who, at, tr.begins[-1], v, tr.lines)
 
-    def _credit_at(self, aw, state, who, at, begun, v, lines, holder=None) -> None:
+    def _credit_at(self, aw, state, who, check_at: Fraction, begun, v, lines, holder=None) -> None:
         if isinstance(aw.assessed.reached_by, Blank) is False and begun > float(aw.assessed.reached_by.si) + EPS:
             return
         if aw.credit_event is CreditEvent.REACHED:
             period = _narrowest([p for p in aw.during if float(p.start.si) <= begun < float(p.end.si)])
         else:
+            at = float(check_at)
             period = _narrowest([p for p in aw.during if float(p.start.si) <= at <= float(p.end.si)]) or max(
                 aw.during, key=lambda p: p.end.si)
         if period is not None:
-            self._state_credit(state, who, period, v, lines, holder, check_at=aw.assessed.at.si)
+            self._state_credit(state, who, period, v, lines, holder, check_at=check_at)
 
     def _state_credit(self, state: Achievement, who: Who, period: Period, v: V, lines: list | None,
                       holder: tuple | None = None, *, check_at=None) -> None:
@@ -338,8 +476,19 @@ class Credits:
                      copies=tuple(line.get("copies", ())) if group is Groups.RUNS else (), count=line["count"],
                      holder=line.get("holder") if group in (Groups.RUNS, Groups.SETS) else None)
 
-    def finish(self) -> None:
-        """At the end of the stream: every check still to come is made on the states as last held."""
+    def finish(self, last: float) -> None:
+        """Complete fixed checks. A rest-window award needs its rest observation or deadline."""
+        if self.pending is not None:
+            remaining = []
+            for item in self.pending:
+                aw, _, who = item
+                assessed = aw.assessed
+                if isinstance(assessed.rest_from, Instant) and last < float(assessed.at) - EPS:
+                    self.undecided.add(aw.id, who.name, "assessment",
+                                       unknown("a full-roster rest observation or the award's deadline"), last)
+                else:
+                    remaining.append(item)
+            self.pending = remaining
         self.checks(float("inf"), True)
         self._needed()
 

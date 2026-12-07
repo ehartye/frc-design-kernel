@@ -25,8 +25,9 @@ def robot(side, slot, x, y, rung=None):
             for dx, dy in ((-0.33, -0.33), (0.33, -0.33), (0.33, 0.33), (-0.33, 0.33))]
     support = f"thing.{rung}-rung {side.lower()} 1" if rung else "thing.carpet none 1"
     return {"alliance": side, "slot": slot, "touches": [{"other": support, "kind": "SUPPORT", "part": "ROBOT"}],
-            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.8, 4)]},
-                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)]}}}
+            "parts": {"ROBOT": {"plan": plan, "band": [bottom, round(bottom + 0.8, 4)], "upright_height_m": 0.8},
+                      "BUMPERS": {"plan": plan, "band": [round(bottom + 0.07, 4), round(bottom + 0.14, 4)],
+                                  "upright_height_m": 0.07}}}
 
 
 def snapshots():

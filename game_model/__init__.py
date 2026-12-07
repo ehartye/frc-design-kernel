@@ -9,6 +9,7 @@ from datetime import date
 from fractions import Fraction
 
 from .base import Band, Document, Fact, Record, Source
+from .custody import InPersonCustody
 from .catalog import MODEL_VERSION, ROW_TYPES, VALUE_TYPES, WORD_TYPES
 from .field import EventKind, Game, Period, Piece, Thing, Zone
 from .pieces import Route, Supply
@@ -20,7 +21,7 @@ from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dis
                     InZone, Limit, Measured, Requirement, Sanction, Tier, Touches, Waive, rule_rows)
 from .ceilings import Cap, Penalty
 from .needed import NotStated
-from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, Observed, OtherThreshold,
+from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, CreditLead, Observed, OtherThreshold,
                       Pause, PiecePassage, PointsAtLeast, ThisState)
 from . import statecheck  # noqa: F401  (adds the checks on a state's own definition)
 from .season import Season, load_season_file

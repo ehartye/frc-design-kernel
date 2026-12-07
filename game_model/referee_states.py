@@ -9,7 +9,7 @@ from .field import ThisState
 from .referee_facts import FALSE, PAIRS, Facts, V, Who, all_of, unknown
 from .referee_index import Index, exact
 from .referee_world import World, key_text
-from .scoring import Achievement, Touches, acts_on
+from .scoring import Achievement, CreditLead, Touches, acts_on
 from .timeline import _end, _expired, _Run, _step
 from .quantities import Instant
 from .vocab import Actor, Alliance, Judge, Side, Tested
@@ -19,7 +19,7 @@ EPS = 1e-9
 
 def judged(state: Achievement) -> bool:
     """A state whose definition holds no typed condition: its judge decides it, the referee cannot."""
-    return not state.test.defining
+    return not isinstance(state.test.credit_lead, CreditLead) and not state.test.defining
 
 
 def names_itself(state: Achievement) -> bool:
@@ -85,6 +85,11 @@ class StateBook:
         also while an occurrence ended at this tick still ran, and within the state's GRACE after it ended."""
         key = row.id, holder
         tr = self.tracks.get(key)
+        if isinstance(row.test.credit_lead, CreditLead):
+            at = self.now if at is None else at
+            if tr is None or at < float(row.test.decided_at):
+                return unknown(f"{row.id}: the credit-lead state has no decision at this time")
+            return tr.value
         if tr is None:
             return FALSE
         if at is None:
@@ -164,6 +169,8 @@ class StateBook:
                             if any(e.at < t for e in world.events) else {})
         robots = sorted(world.robots.items(), key=lambda x: (x[1].alliance.name, x[1].slot))
         for state in self.ix.states:
+            if isinstance(state.test.credit_lead, CreditLead):
+                continue
             whos = self.holders(state, world, robots)
             if state.actor is Actor.ROBOT and acts_on(state, Side.ANY):
                 for who in whos:
@@ -190,6 +197,22 @@ class StateBook:
         self.prev_t = t
         self.timeline += changes
         return changes
+
+    def credit_leader(self, state: Achievement, winner: Alliance, at: float) -> list[dict]:
+        """Record the field-system state derived from this match's native credit."""
+        out = []
+        for who in self.holders(state, self.world):
+            tr = self._track(state, who)
+            if who.alliance is winner:
+                tr.value = V(True)
+                tr.status = "running"
+                tr.begins.append(at)
+                tr.active_from = at
+                out.append(self._change(state, who, "BEGIN", at))
+            else:
+                tr.value = FALSE
+        self.timeline.extend(out)
+        return out
 
     def _asserted(self, state: Achievement, who: Who, found: tuple | None) -> list[dict]:
         """A state with no typed condition: as the engine last asserted it (asserted), in the season's own time: not

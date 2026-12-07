@@ -199,14 +199,15 @@ HOME = {"B1": (-0.4, -3.6), "B2": (-0.4, 3.2), "R1": (-7.0, 1.0), "R2": (-7.0, -
 
 
 def robot(name: str, x: float | None = None, y: float | None = None, band: list | None = (0.0, 0.8),
-          touches: list = ()) -> dict:
-    """One robot's facts: a 0.8 m square footprint with its lower-left corner at (x, y), its height band (None: not
-    reported), and its touches."""
+          touches: list = (), upright_height_m: float | None = 0.8) -> dict:
+    """One robot's square footprint at (x, y), world height band, upright height and touches."""
     alliance, slot = ROBOTS[name]
     x0, y0 = HOME[name] if x is None else (x, y)
     part = {"plan": box(x0, x0 + 0.8, y0, y0 + 0.8)}
     if band is not None:
         part["band"] = list(band)
+    if upright_height_m is not None:
+        part["upright_height_m"] = upright_height_m
     return {"alliance": alliance, "slot": slot, "parts": {"ROBOT": part}, "touches": list(touches)}
 
 

@@ -159,6 +159,12 @@ frc_design_kernel/
     mujoco_parts.py  the piece, moved groups and flaps of that model
     mujoco_contact.py  the library's own contact law at the points MuJoCo finds
     mujoco_run.py    run that model and report it like a planar run (the only module that imports MuJoCo)
+    corridor_nav.py  envelope-aware corridor navigation and ceiling/portal screening over field graphs
+    traffic.py       season-neutral multi-agent traffic steering and anti-wedge escape
+    role_ai.py       composable modular role policies with conditional behavior predicates
+    concept_spec.py  SI-unit concept robot ports, ballistic lead solver and numeric time budgets
+    concept_kinematic.py  fast kinematic concept-match solver with native Referee replay parity
+    concept_mujoco.py  3D MuJoCo concept-match solver, parameterized ports and viewer mesh extraction
 ```
 
 **Import direction.** `motion`, `motor` and `workers` import nothing from the rest. `source` imports `motion` (to check
@@ -1711,6 +1717,10 @@ MuJoCo.
   the smooth law, as the trial's `planar` options say) and applies it to the piece, and back onto a flap or another
   piece. So a material's stiffness, bounce and friction mean the same thing in both engines. Each step is two
   passes: one with MuJoCo's contacts on, only to find the overlaps, and one with them off, to move everything.
+  Once the caller has found overlaps and prepared those forces, `mujoco_run.integrate` advances the attached model
+  and data one step without a trial's body naming rules. If given controls, it validates the whole batch against
+  the named actuators' declared ranges before changing any of them. It restores the model's collision settings
+  after the step. The caller owns observations and any limits on when a command may run.
 - **Why not MuJoCo's own contact forces.** They were tried first, with each material's spring and damper mapped
   onto MuJoCo's soft contact. One contact at a time agreed with planar within a few percent. A squeeze did not: a
   block pressed 1 mm into each of two surfaces of 200 N/mm should feel 200 N, and MuJoCo gave 4200 N. Across the

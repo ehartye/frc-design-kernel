@@ -4,6 +4,7 @@ counts and durations; AnyOf. Each answers True, False or undecided with the miss
 it read an asserted fact."""
 
 from . import plane
+from .custody import InPersonCustody
 from .field import Piece, Thing, Zone
 from .quantities import Count, Duration
 from .referee_answers import FALSE, TRUE, V, Who, all_of, allowed, any_of, negate, other, unknown  # noqa: F401
@@ -72,6 +73,8 @@ class Facts(CopyCounts, RunningCounts):
             return self.touches(c, who, excludes)
         if kind is InState:
             return self.in_state(c, who, grace_at)
+        if kind is InPersonCustody:
+            return self.in_person_custody(c, who)
         if isinstance(c, AnyOf):
             if who.copy is None or not self.binds(c, who.copy.places):
                 return any_of([self.condition(x, who, grace_at, excludes) for x in c.cases])
@@ -88,6 +91,17 @@ class Facts(CopyCounts, RunningCounts):
         if isinstance(c, Measured):
             return self.measured(c, who)
         return unknown(f"a {type(c).__name__} (an effect officials judge)")
+
+    def in_person_custody(self, c: InPersonCustody, who: Who) -> V:
+        if who.kind != "piece" or self.world.people is None:
+            return unknown("the match's registered people and observed piece custody")
+        self.read(who.name)
+        piece = self.world.pieces.get(who.name)
+        custody = piece.person_custody if piece is not None else None
+        if custody is None or custody.mode is not c.mode:
+            return V(False, True)
+        person = self.world.people[custody.person]
+        return V(person.role == c.role.id and person.alliance in (who.alliance, NA), True)
 
     # ---- places
 
@@ -399,7 +413,8 @@ class Facts(CopyCounts, RunningCounts):
             v = unknown(f"{state.id}: a piece state with a history (officials see it)")
         else:
             who = Who("piece", piece, view if view is not NA else facts.alliance, robot, copy=scope)
-            v = all_of([self.condition(c, who, at) for c in test.conditions]) if scope is None else self._copy_state(
+            checks = test.conditions if test.person_custody is NA else (*test.conditions, test.person_custody)
+            v = all_of([self.condition(c, who, at) for c in checks]) if scope is None else self._copy_state(
                 state, who, scope)
         entry = (v, frozenset(self.deps), self.volatile)
         self.memo[key] = entry
@@ -414,13 +429,15 @@ class Facts(CopyCounts, RunningCounts):
     def _copy_state(self, state: Achievement, who: Who, scope: CopyScope, locating_only: bool = False) -> V:
         """A positive per-copy proof needs every condition. Test the conditions that locate the piece first."""
         key = state.id, scope.places
+        test = state.test
+        checks = test.conditions if test.person_custody is NA else (*test.conditions, test.person_custody)
         conditions = self.copy_conditions.get(key)
         if conditions is None:
             bound, shared = [], []
-            for i, c in enumerate(state.test.conditions):
+            for i, c in enumerate(checks):
                 (bound if self.binds(c, scope.places) else shared).append((i, c))
             conditions = self.copy_conditions[key] = bound, shared
-        answers = [None] * len(state.test.conditions)
+        answers = [None] * len(checks)
         for i, c in conditions[0]:
             answer = self.condition(c, who)
             if answer.holds is False:

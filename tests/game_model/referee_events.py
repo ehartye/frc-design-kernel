@@ -1,8 +1,9 @@
 """When an engine sends a snapshot, reporting by events (Decision 8, game_model/DESIGN.md 'When to send a
 snapshot'): at a field event, a body crossing the edge of a zone some test reads (for a robot's part, the zones its
 part role is tested in; for a piece, those piece states test it in or a touch names), a touch, support, holder or
-bearer starting or ending, a part's height band crossing a limit's height or a zone's band, a period boundary, an
-Award's check or count-until moment, or a moment the season decides a state. Everything else is held (Decision 3).
+bearer starting or ending, a part's upright height crossing a limit, its world band crossing a limit or zone,
+a period boundary, an Award's check or count-until moment, or a moment the season decides a state.
+Everything else is held (Decision 3).
 
 `Moments(season, geometry).filter(ticks)` keeps, from whole ticks (t, robots, pieces, events) an engine steps at its
 own rate, the ticks at which any of those changed, plus the first and the last, and gives at each only the bodies
@@ -12,12 +13,13 @@ whose rule-visible facts changed since they were last given. A season with a Pau
 from game_model import plane
 from game_model.field import Period, Zone
 from game_model.quantities import Instant, Quantity
-from game_model.referee_index import role_of
+from game_model.referee_index import _bounds, role_of
+from game_model.referee_rules import breaks
 from game_model.rules import Limit, Requirement
 from game_model.scoring import Achievement, AnyOf, Award, CheckedAt, CountedUntil, InZone, Observed, Touches, unwrap
 from game_model.vocab import Actor, Measure, Tested
 
-HEIGHTS = (Measure.HEIGHT, Measure.TOP_ABOVE, Measure.BOTTOM_ABOVE)
+CARPET_HEIGHTS = (Measure.TOP_ABOVE, Measure.BOTTOM_ABOVE)
 
 
 def _box(plan) -> tuple:
@@ -71,7 +73,8 @@ class Moments:
                               for p in item.pieces]
         self.parts = {role: placed(ids) for role, ids in robots.items()}
         self.pieces = placed(pieces)
-        levels = {float(v.si) for x in season.of_type(Limit) if x.measure in HEIGHTS
+        self.upright_bounds = tuple(_bounds(x) for x in season.of_type(Limit) if x.measure is Measure.HEIGHT)
+        levels = {float(v.si) for x in season.of_type(Limit) if x.measure in CARPET_HEIGHTS
                   for v in (x.least, x.most) if isinstance(v, Quantity)}
         levels |= {h for zs in self.parts.values() for p, _ in zs for h in p.band}
         self.levels = sorted(levels)
@@ -88,11 +91,11 @@ class Moments:
                           if isinstance(a.test, Observed) for p in a.test.pauses)
 
     def _band(self, band: list | None) -> tuple:
-        """Which side of every level a band's bottom, top and height lie on."""
+        """Which side of every level the world band's bottom and top lie on."""
         if not band:
             return ()
         bottom, top = band
-        return tuple((bottom > x, top > x, top - bottom > x) for x in self.levels)
+        return tuple((bottom > x, top > x) for x in self.levels)
 
     def _robot(self, facts: dict) -> tuple:
         parts = []
@@ -102,7 +105,9 @@ class Moments:
             over = () if box is None else tuple(i for i, (p, b) in enumerate(zones)
                                                 if not _apart(box, b) and plane.overlaps(plan, p.plan))
             inside = tuple(i for i in over if plane.covered(plan, [zones[i][0].plan]))
-            parts.append((role, over, inside, self._band(place.get("band"))))
+            upright = place.get("upright_height_m")
+            heights = None if upright is None else tuple(breaks(bounds, upright) for bounds in self.upright_bounds)
+            parts.append((role, over, inside, self._band(place.get("band")), heights))
         touches = tuple(sorted(tuple(sorted(x.items())) for x in facts.get("touches", [])))
         plan = repr(facts["parts"].get("ROBOT", {}).get("plan")) if self.movers else None  # its movement is seen
         return facts["alliance"], facts["slot"], tuple(parts), touches, plan

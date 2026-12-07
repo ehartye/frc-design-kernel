@@ -14,10 +14,10 @@ from .quantities import Instant, Length
 from .rules import (Cancel, Causes, alternatives, CostOnRules, Deem, Dispute, Gap, InZone, Limit, Measured, Requirement, Touches,
                     Waive)
 from .ceilings import Cap, Penalty
-from .scoring import Achievement, Award, Copy, CountAtLeast, InState, Observed, acts_on, leaves
+from .scoring import Achievement, Award, Copy, CountAtLeast, CountedUntil, CreditLead, InState, Observed, acts_on, leaves
 from .season import Season
 from .sizes import Dimension, Location
-from .vocab import (Actor, Belonging, Blank, CapScope, Combine, Measure, Must, PenaltyEffect, PeriodKind, Side,
+from .vocab import (Actor, Belonging, Blank, CapScope, Combine, MatchLevel, Measure, Must, Nature, PenaltyEffect, PeriodKind, Side,
                     ThingKind, Unbounded, ZoneTest)
 from .vocab_docs import Coverage
 
@@ -130,7 +130,11 @@ def _phases(s: Season) -> list[Problem]:
 
 def _assessment(s: Season) -> list[Problem]:
     out = []
+    games = s.of_type(Game)
     for a in s.of_type(Award):
+        rest_from = getattr(a.assessed, "rest_from", None)
+        if isinstance(rest_from, Instant) and len(games) == 1 and rest_from < games[0].match_end:
+            out.append(Problem("assessment", a.id, "the full-roster rest window starts before the end of control"))
         moments = [getattr(a.assessed, n) for n in ("until", "at", "reached_by") if hasattr(a.assessed, n)]
         for moment in (m for m in moments if isinstance(m, Instant)):
             if moment.si < 0:
@@ -138,6 +142,31 @@ def _assessment(s: Season) -> list[Problem]:
             for p in a.during:
                 if moment < p.start:
                     out.append(Problem("assessment", a.id, f"assessed at {moment!r}, before {p.id} starts"))
+    return out + _credit_leads(s)
+
+
+def _credit_leads(s: Season) -> list[Problem]:
+    out = []
+    awards = s.of_type(Award)
+    for state in s.of_type(Achievement):
+        if not isinstance(state.test, Observed):
+            continue
+        if state.test.nature is Nature.STATE and any(
+            isinstance(c, InState) and isinstance(getattr(getattr(c.row, "test", None), "credit_lead", None), CreditLead)
+            for c in state.test.defining
+        ):
+            out.append(Problem("assessment", state.id, "credit-lead states are available in event and rule conditions"))
+        lead = state.test.credit_lead
+        if not isinstance(lead, CreditLead):
+            continue
+        source = [a for a in awards if a.achievement is lead.achievement and lead.period in a.during
+                  and isinstance(a.assessed, CountedUntil)]
+        available = {level for a in source for level in a.levels}
+        if available != set(MatchLevel):
+            out.append(Problem("assessment", state.id, "the counted event needs an award in its period at every match level"))
+        if any(lead.period.end.si + max(0, a.assessed.until.si - max(p.end.si for p in a.during)) > state.test.decided_at.si
+               for a in source):
+            out.append(Problem("assessment", state.id, "the counted event's period must finish its grace by the decision"))
     return out
 
 

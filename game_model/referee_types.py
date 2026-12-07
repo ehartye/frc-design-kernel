@@ -4,16 +4,15 @@ rules from them. A snapshot names no rule or award, and an achievement only to a
 it uses no word from a season: things are named by the season's row ids, alliance and copy (the field geometry's
 keys), robots and pieces by the engine's own ids.
 
-Every snapshot fact is in one of two tiers, fixed by its field: COMPUTED from the engine's kinematics (time, a robot's
-alliance and slot, each part's footprint and height band, a piece's kind, place and holder) or ASSERTED as the engine's
-own claim (touches and support, the body bearing a piece, field events, settings of field things, states with no typed
-condition). The outputs say
-which credits rest on asserted facts."""
+COMPUTED facts come from the engine's kinematics. They include time, a robot's alliance and slot, each part's
+footprint, height band and upright height, and a piece's kind, place and holder.
+ASSERTED facts include touches and support, the body bearing a piece, field events, settings of field things and
+states with no typed condition. The outputs say which credits rest on asserted facts."""
 
 from dataclasses import field
 
 from .base import Checked, record
-from .vocab import Alliance, Blank, Word
+from .vocab import Alliance, Blank, Handling, Word
 
 
 class ContactKind(Word):
@@ -49,6 +48,11 @@ class PartPlace(Checked):
     band: tuple[float, ...] = field(
         doc="[bottom, top]: the heights it fills above the carpet, in metres. Empty (left out): not reported; a test "
             "that needs its height is then listed as undecided.", default=())
+    upright_height_m: float | None = field(
+        doc="Height in metres along the robot's upright axis, from the lowest to highest point of this part. "
+            "Keep the current robot configuration and measure it as if the robot were resting normally on a flat "
+            "floor. Give a finite nonnegative number. Leave it out or give null when the measurement is unknown. "
+            "A HEIGHT limit without this observation is undecided.", default=None)
 
 
 @record
@@ -87,6 +91,22 @@ class RobotFacts(Checked):
 
 
 @record
+class PersonFacts(Checked):
+    """A registered person in the match, by the producer's stable id."""
+    role: str = field(doc="The native Thing of kind PERSON played by this participant.")
+    alliance: Alliance | Blank = field(doc="Their alliance or null for a shared role.")
+    team_slot: int | Blank = field(doc="The roster slot of their team for a per-team role, or null.",
+                                 default=Blank.NOT_APPLICABLE)
+
+
+@record
+class PersonHandling(Checked):
+    """A person's observed custody of a particular piece."""
+    person: str = field(doc="A registered person id in the match.")
+    mode: Handling = field(doc="The observed kind of handling.")
+
+
+@record
 class PieceFacts(Checked):
     """One game piece in a snapshot. JSON: {"kind": "piece.x", "alliance": null, "at": [x, y, z], "holder": "B1",
     "borne_by": "B1", "touches": [...]}; null in place of the object takes the piece off the field."""
@@ -97,6 +117,8 @@ class PieceFacts(Checked):
                                       "piece is tested as a point.")
     holder: str | Blank = field(doc="The id of the robot holding it in its mechanism, by the engine's kinematics "
                                     "(computed), or null: none.", default=Blank.NOT_APPLICABLE)
+    person_custody: PersonHandling | Blank = field(doc="A registered person has this piece in observed custody, or null.",
+                                                   default=Blank.NOT_APPLICABLE)
     borne_by: str | Blank = field(doc="The body bearing its weight (asserted): a robot's or piece's id or a field "
                                       "thing's key; the same as a SUPPORT touch of that body. null: not said.",
                                   default=Blank.NOT_APPLICABLE)
@@ -120,6 +142,8 @@ class FieldEvent(Checked):
     piece: str | Blank = field(doc="The id of the piece that passed, or null.", default=Blank.NOT_APPLICABLE)
     robot: str | Blank = field(doc="The id of the robot that made it happen (released the piece, pressed the "
                                    "button), or null: not said.", default=Blank.NOT_APPLICABLE)
+    person: str | Blank = field(doc="Id of the registered person who caused the event, or null.",
+                                    default=Blank.NOT_APPLICABLE)
     at: float = field(doc="When it happened, in seconds on the match clock; left out: the snapshot's time. It "
                           "decides the period it is credited to.")
     direction: CrossingDirection | Blank = field(
@@ -127,6 +151,35 @@ class FieldEvent(Checked):
     entry: PassageEntry | Blank = field(
         doc="The entry that the detector crossing reports this same piece came through. Omit for an entry crossing "
             "or when no upstream observation is available.", default=Blank.NOT_APPLICABLE)
+
+
+@record
+class DeliveryCrossing(Checked):
+    """ + '"""' + """Link a delivery to a previously observed field event of the same piece.""" + '"""' + """
+    key: str = field(doc="The observed crossing's field key.")
+    at: float = field(doc="The crossing's observed time, in seconds on the match clock.")
+
+
+@record
+class PieceDelivery(Checked):
+    """ + '"""' + """An observed piece delivery, reported when the piece reaches its destination.""" + '"""' + """
+    piece: str = field(doc="The piece's stable id.")
+    person: str = field(doc="The registered participant who released the piece.")
+    released_at: float = field(doc="When the participant released the piece, in seconds on the match clock.")
+    released_from: tuple[float, ...] = field(doc="The piece centre at release, in metres in the field frame.")
+    crossings: tuple[DeliveryCrossing, ...] = field(doc="Chronological field crossings of the same piece.")
+
+
+@record
+class DeliveryVerdict(Checked):
+    """ + '"""' + """A native allow-list decision for a delivery.""" + '"""' + """
+    rule: str = field(doc="The native requirement evaluated.")
+    person: str = field(doc="The registered participant responsible for the delivery.")
+    piece: str = field(doc="The piece's stable id.")
+    at: float = field(doc="The time of the final linked crossing, in seconds on the match clock.")
+    status: str = field(doc="ALLOWED, VIOLATION or UNRESOLVED.")
+    route: str | Blank = field(doc="The matched native route id, or null.")
+    reasons: tuple[str, ...] = field(doc="Failed or missing facts. Empty for a permitted delivery.")
 
 
 @record
@@ -162,13 +215,25 @@ class Snapshot(Checked):
     t: float = field(doc="Its time, in seconds on the match clock (computed); each later than the one before.")
     robots: tuple[RobotFacts, ...] = field(doc="Robots by the engine's id: a JSON object from id to RobotFacts.",
                                            default=())
+    people: tuple[PersonFacts, ...] = field(
+        doc="Optional opening roster as an object from ids to PersonFacts. An explicit empty roster says no people. "
+            "Only the opening snapshot gives it.", default=())
     pieces: tuple[PieceFacts, ...] = field(doc="Pieces by the engine's id: a JSON object from id to PieceFacts, or "
                                                "to null for a piece taken off the field.", default=())
     events: tuple[FieldEvent, ...] = field(doc="The field events since the snapshot before (asserted). Never held.",
                                            default=())
+    deliveries: tuple[PieceDelivery, ...] = field(doc="Completed deliveries, each with a fresh piece position at this tick.",
+                                                     default=())
     settings: tuple[str, ...] = field(
         doc="The setting of each moving field thing the engine controls, by its geometry key (asserted): a JSON object "
             "from key to the name of one of its geometry configurations ('open'). Held until changed.", default=())
+    tie_breaks: tuple[Alliance, ...] = field(
+        doc="Field-system tie-break results by credit-lead state id, a JSON object from id to BLUE or RED. "
+            "Report a result by the state's decision time. The referee uses it only if the native counts tie.",
+        default=())
+    resting_robots: tuple[str, ...] = field(
+        doc="Unique roster ids observed to be at rest at this tick. A season's early rest check requires every "
+            "robot. The observation is never held to the next tick.", default=())
     states: tuple[StateFact, ...] = field(doc="States the engine asserts at this tick (asserted), each held until "
                                               "asserted again.", default=())
 
@@ -221,6 +286,13 @@ class Violation(Checked):
 
 
 @record
+class PersonViolation(Violation):
+    """ + '"""' + """A rule violated by a registered person.""" + '"""' + """
+    robot: Blank = field(doc="Null for a violation by a person.")
+    person: str = field(doc="Id of the person who broke the rule.")
+
+
+@record
 class Undecided(Checked):
     """A typed test the referee could not decide from the snapshots, and the fact that was missing. It gives no
     credit and no violation."""
@@ -241,12 +313,15 @@ class EventSeen(Checked):
     key: str = field(doc="Where, as FieldEvent.key.")
     piece: str | Blank = field(doc="The piece's id, or null.")
     robot: str | Blank = field(doc="The robot's id, or null.")
+    person: str | Blank = field(doc="The observed registered person responsible for the event, if given.",
+                                    default=Blank.NOT_APPLICABLE)
     credited: tuple[str, ...] = field(doc="Ids of the Achievements it was credited as; empty when none.")
     direction: CrossingDirection | Blank = field(doc="The reported crossing direction, when given.",
                                                   default=Blank.NOT_APPLICABLE)
     entry: PassageEntry | Blank = field(doc="The entry link the observer gave, when given.", default=Blank.NOT_APPLICABLE)
 
 
-REFEREE_TYPES: tuple[type, ...] = (Snapshot, RobotFacts, PartPlace, PieceFacts, Touch, PassageEntry, FieldEvent, StateFact,
-                                   StateChange, Credit, Violation, Undecided, EventSeen)
+REFEREE_TYPES: tuple[type, ...] = (Snapshot, RobotFacts, PersonFacts, PartPlace, PieceFacts, PersonHandling, Touch, PassageEntry, FieldEvent, StateFact,
+                                   StateChange, Credit, Violation, PersonViolation, Undecided, EventSeen,
+                                   PieceDelivery, DeliveryCrossing, DeliveryVerdict)
 """The referee's input (a snapshot and its parts) and outputs, for `explain`."""

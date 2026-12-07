@@ -1,6 +1,6 @@
 {
  "format": "game_model snapshot",
- "model_version": 28,
+ "model_version": 33,
  "rows": [
   {
    "type": "Document",
@@ -31462,58 +31462,6 @@
   },
   {
    "type": "Achievement",
-   "id": "ach.auto-fuel-leader",
-   "label": "ALLIANCE that scored more FUEL during AUTO, or selected by the FMS",
-   "sources": [
-    {
-     "ref": "src.6.4.1"
-    },
-    {
-     "ref": "src.table-6-3"
-    }
-   ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
-   "actor": {
-    "word": "Actor",
-    "name": "ALLIANCE"
-   },
-   "test": {
-    "value": "Observed",
-    "nature": {
-     "word": "Nature",
-     "name": "STATE"
-    },
-    "judged_by": {
-     "word": "Judge",
-     "name": "FIELD_SYSTEM"
-    },
-    "involves": [],
-    "conditions": [],
-    "begun_by": [],
-    "pauses": [],
-    "decided_at": {
-     "q": "Instant",
-     "si": 23.0,
-     "num": 23,
-     "den": 1,
-     "base": "s",
-     "shown": "s"
-    },
-    "when": [],
-    "ever_in": [],
-    "ended_by": [],
-    "one_alliance": true,
-    "passage": {
-     "word": "Blank",
-     "name": "NOT_APPLICABLE"
-    }
-   }
-  },
-  {
-   "type": "Achievement",
    "id": "ach.fuel-scored",
    "label": "FUEL scored in its HUB",
    "sources": [
@@ -31585,6 +31533,79 @@
      },
      "within": {
       "ref": "thing.hub"
+     }
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
+   }
+  },
+  {
+   "type": "Achievement",
+   "id": "ach.auto-fuel-leader",
+   "label": "ALLIANCE that scored more FUEL during AUTO, or selected by the FMS",
+   "sources": [
+    {
+     "ref": "src.6.4.1"
+    },
+    {
+     "ref": "src.table-6-3"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "actor": {
+    "word": "Actor",
+    "name": "ALLIANCE"
+   },
+   "test": {
+    "value": "Observed",
+    "nature": {
+     "word": "Nature",
+     "name": "STATE"
+    },
+    "judged_by": {
+     "word": "Judge",
+     "name": "FIELD_SYSTEM"
+    },
+    "involves": [],
+    "conditions": [],
+    "begun_by": [],
+    "pauses": [],
+    "decided_at": {
+     "q": "Instant",
+     "si": 23.0,
+     "num": 23,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    },
+    "when": [],
+    "ever_in": [],
+    "ended_by": [],
+    "one_alliance": true,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "value": "CreditLead",
+     "achievement": {
+      "ref": "ach.fuel-scored"
+     },
+     "period": {
+      "ref": "period.auto"
      }
     }
    }
@@ -31678,6 +31699,14 @@
      "within": {
       "ref": "thing.hub"
      }
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -31770,6 +31799,14 @@
      "within": {
       "ref": "thing.hub"
      }
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -31927,6 +31964,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -32121,6 +32166,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -32306,6 +32359,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -32489,6 +32550,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -32791,6 +32860,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -32838,6 +32915,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -32916,6 +33001,120 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
+   }
+  },
+  {
+   "type": "Achievement",
+   "id": "ach.robot-external-power-or-control",
+   "label": "external wired or wireless connection powers or controls robot elements",
+   "sources": [
+    {
+     "ref": "src.g104"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_ENTERED"
+   },
+   "actor": {
+    "word": "Actor",
+    "name": "ROBOT"
+   },
+   "test": {
+    "value": "Observed",
+    "nature": {
+     "word": "Nature",
+     "name": "STATE"
+    },
+    "judged_by": {
+     "word": "Judge",
+     "name": "OFFICIALS"
+    },
+    "involves": [],
+    "conditions": [],
+    "begun_by": [],
+    "pauses": [],
+    "decided_at": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "when": [],
+    "ever_in": [],
+    "ended_by": [],
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
+   }
+  },
+  {
+   "type": "Achievement",
+   "id": "ach.robot-tether-permitted",
+   "label": "express FTA or referee permission to tether",
+   "sources": [
+    {
+     "ref": "src.g104"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_ENTERED"
+   },
+   "actor": {
+    "word": "Actor",
+    "name": "ROBOT"
+   },
+   "test": {
+    "value": "Observed",
+    "nature": {
+     "word": "Nature",
+     "name": "STATE"
+    },
+    "judged_by": {
+     "word": "Judge",
+     "name": "OFFICIALS"
+    },
+    "involves": [],
+    "conditions": [],
+    "begun_by": [],
+    "pauses": [],
+    "decided_at": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "when": [],
+    "ever_in": [],
+    "ended_by": [],
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -32949,6 +33148,17 @@
     "involves": [],
     "conditions": [
      {
+      "value": "InState",
+      "robot": {
+       "word": "Tested",
+       "name": "ACTOR"
+      },
+      "state": {
+       "ref": "ach.robot-external-power-or-control"
+      },
+      "holds": true
+     },
+     {
       "value": "InZone",
       "robot": {
        "word": "Tested",
@@ -32979,6 +33189,90 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
+   }
+  },
+  {
+   "type": "Achievement",
+   "id": "ach.robot-tethered-without-permission",
+   "label": "ROBOT tethered on the FIELD without permission",
+   "sources": [
+    {
+     "ref": "src.g104"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_ENTERED"
+   },
+   "actor": {
+    "word": "Actor",
+    "name": "ROBOT"
+   },
+   "test": {
+    "value": "Observed",
+    "nature": {
+     "word": "Nature",
+     "name": "STATE"
+    },
+    "judged_by": {
+     "word": "Judge",
+     "name": "OFFICIALS"
+    },
+    "involves": [],
+    "conditions": [
+     {
+      "value": "InState",
+      "robot": {
+       "word": "Tested",
+       "name": "ACTOR"
+      },
+      "state": {
+       "ref": "ach.robot-tethered-on-field"
+      },
+      "holds": true
+     },
+     {
+      "value": "InState",
+      "robot": {
+       "word": "Tested",
+       "name": "ACTOR"
+      },
+      "state": {
+       "ref": "ach.robot-tether-permitted"
+      },
+      "holds": false
+     }
+    ],
+    "begun_by": [],
+    "pauses": [],
+    "decided_at": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "when": [],
+    "ever_in": [],
+    "ended_by": [],
+    "one_alliance": false,
+    "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33052,6 +33346,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33134,6 +33436,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -33201,6 +33511,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33279,6 +33597,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -33353,6 +33679,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33431,6 +33765,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -33498,6 +33840,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33570,6 +33920,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33670,6 +34028,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -33717,6 +34083,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33793,6 +34167,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -33885,6 +34267,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -34004,6 +34394,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34074,6 +34472,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -34162,6 +34568,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34235,6 +34649,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34284,6 +34706,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34327,6 +34757,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -34378,6 +34816,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34424,6 +34870,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -34474,6 +34928,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34517,6 +34979,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -34575,6 +35045,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34618,6 +35096,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -34815,6 +35301,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -34889,6 +35383,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -34977,6 +35479,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35026,6 +35536,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35061,38 +35579,7 @@
       "ref": "piece.fuel"
      }
     ],
-    "conditions": [
-     {
-      "value": "Touches",
-      "robot": {
-       "word": "Tested",
-       "name": "ACTOR"
-      },
-      "part": {
-       "ref": "piece.fuel"
-      },
-      "things": [
-       {
-        "value": "Copy",
-        "of": {
-         "ref": "thing.human-player"
-        },
-        "side": {
-         "word": "Side",
-         "name": "OWN"
-        }
-       }
-      ],
-      "excludes": [],
-      "via": [],
-      "within": [],
-      "touching": true,
-      "support": {
-       "word": "Support",
-       "name": "CONTACT"
-      }
-     }
-    ],
+    "conditions": [],
     "begun_by": [],
     "pauses": [],
     "decided_at": {
@@ -35104,6 +35591,20 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "value": "InPersonCustody",
+     "role": {
+      "ref": "thing.human-player"
+     },
+     "mode": {
+      "word": "Handling",
+      "name": "HELD"
+     }
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35141,38 +35642,7 @@
       "ref": "piece.fuel"
      }
     ],
-    "conditions": [
-     {
-      "value": "Touches",
-      "robot": {
-       "word": "Tested",
-       "name": "ACTOR"
-      },
-      "part": {
-       "ref": "piece.fuel"
-      },
-      "things": [
-       {
-        "value": "Copy",
-        "of": {
-         "ref": "thing.human-player"
-        },
-        "side": {
-         "word": "Side",
-         "name": "OWN"
-        }
-       }
-      ],
-      "excludes": [],
-      "via": [],
-      "within": [],
-      "touching": true,
-      "support": {
-       "word": "Support",
-       "name": "CONTACT"
-      }
-     }
-    ],
+    "conditions": [],
     "begun_by": [],
     "pauses": [],
     "decided_at": {
@@ -35184,6 +35654,20 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "value": "InPersonCustody",
+     "role": {
+      "ref": "thing.human-player"
+     },
+     "mode": {
+      "word": "Handling",
+      "name": "IMMEDIATE_TRANSFER"
+     }
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35308,6 +35792,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35363,6 +35855,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35413,6 +35913,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35467,6 +35975,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35513,6 +36029,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35564,6 +36088,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35613,6 +36145,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35658,6 +36198,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35701,6 +36249,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35750,6 +36306,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35802,6 +36366,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35859,6 +36431,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -35906,6 +36486,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -35957,6 +36545,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36004,6 +36600,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36055,6 +36659,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36102,6 +36714,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36153,6 +36773,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36200,6 +36828,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36251,6 +36887,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36298,6 +36942,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36349,6 +37001,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36398,6 +37058,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36445,6 +37113,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36499,6 +37175,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36546,6 +37230,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36597,6 +37289,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36644,6 +37344,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36695,6 +37403,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36742,6 +37458,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36793,6 +37517,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36840,6 +37572,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36891,6 +37631,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -36938,6 +37686,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -36989,6 +37745,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37036,6 +37800,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37087,6 +37859,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37134,6 +37914,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37185,6 +37973,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37232,6 +38028,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37283,6 +38087,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37330,6 +38142,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37381,6 +38201,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37428,6 +38256,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37479,6 +38315,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37526,6 +38370,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37577,6 +38429,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37624,6 +38484,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37675,6 +38543,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37722,6 +38598,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37773,6 +38657,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37820,6 +38712,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37871,6 +38771,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -37918,6 +38826,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -37969,6 +38885,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -38016,6 +38940,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -38067,6 +38999,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -38114,6 +39054,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -38165,6 +39113,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -38212,6 +39168,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -38263,6 +39227,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -38310,6 +39282,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -38392,6 +39372,14 @@
     "passage": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
     }
    }
   },
@@ -38470,6 +39458,14 @@
     "ended_by": [],
     "one_alliance": false,
     "passage": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "person_custody": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    },
+    "credit_lead": {
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     }
@@ -38806,7 +39802,11 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    },
    "levels": [
     {
@@ -38877,7 +39877,15 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "q": "Instant",
+     "si": 163.0,
+     "num": 163,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    }
    },
    "levels": [
     {
@@ -38948,7 +39956,15 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "q": "Instant",
+     "si": 163.0,
+     "num": 163,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    }
    },
    "levels": [
     {
@@ -39019,7 +40035,15 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "q": "Instant",
+     "si": 163.0,
+     "num": 163,
+     "den": 1,
+     "base": "s",
+     "shown": "s"
+    }
    },
    "levels": [
     {
@@ -39083,7 +40107,11 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    },
    "levels": [
     {
@@ -39143,7 +40171,11 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    },
    "levels": [
     {
@@ -39203,7 +40235,11 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    },
    "levels": [
     {
@@ -39260,7 +40296,11 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    },
    "levels": [
     {
@@ -39317,7 +40357,11 @@
      "word": "Blank",
      "name": "NOT_APPLICABLE"
     },
-    "any_moment": false
+    "any_moment": false,
+    "rest_from": {
+     "word": "Blank",
+     "name": "NOT_APPLICABLE"
+    }
    },
    "levels": [
     {
@@ -42408,7 +43452,7 @@
        },
        "whom": {
         "word": "Whom",
-        "name": "VIOLATING_ROBOT"
+        "name": "VIOLATING_ALLIANCE"
        }
       }
      ],
@@ -42440,7 +43484,7 @@
        },
        "whom": {
         "word": "Whom",
-        "name": "VIOLATING_ROBOT"
+        "name": "VIOLATING_ALLIANCE"
        }
       }
      ],
@@ -42539,7 +43583,7 @@
        },
        "whom": {
         "word": "Whom",
-        "name": "VIOLATING_ROBOT"
+        "name": "VIOLATING_ALLIANCE"
        }
       }
      ],
@@ -42571,7 +43615,7 @@
        },
        "whom": {
         "word": "Whom",
-        "name": "VIOLATING_ROBOT"
+        "name": "VIOLATING_ALLIANCE"
        }
       }
      ],
@@ -58033,7 +59077,7 @@
      "change": {
       "value": "Copy",
       "of": {
-       "ref": "ach.robot-tethered-on-field"
+       "ref": "ach.robot-tethered-without-permission"
       },
       "side": {
        "word": "Side",
@@ -66035,7 +67079,7 @@
        },
        "whom": {
         "word": "Whom",
-        "name": "VIOLATING_ROBOT"
+        "name": "VIOLATING_ALLIANCE"
        }
       }
      ],
