@@ -8,7 +8,9 @@ from dataclasses import dataclass, field
 from math import atan2, cos, hypot, isfinite, pi, sin, sqrt, tan
 
 from .corridor_nav import BotEnvelope, CorridorGraph
-from .role_ai import RolePolicy
+from .custom_behavior import custom_behavior_report_rows
+from .driver_profile import PRESET_DRIVERS, DriverProfile
+from .role_types import RolePolicy
 from .traffic import AgentState, StaticObstacle, StuckState, steer_around_traffic
 
 GRAVITY = 9.81
@@ -237,6 +239,7 @@ class RobotEntry:
     policy: RolePolicy
     start_xy: tuple[float, float]
     start_yaw_rad: float
+    driver: DriverProfile = PRESET_DRIVERS["elite"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -370,10 +373,11 @@ def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:
     if latched or action in ("drive_to_endgame", "climb"):
         return "endgameS"
     return {
-        "drive_to_stock": "travelEmptyS", "collect": "acquireS",
+        "drive_to_stock": "travelEmptyS", "collect": "acquireS", "drive_to_point": "travelEmptyS",
         "drive_to_score": "travelLoadedS", "drive_to_ferry": "travelLoadedS",
         "stage_for_window": "windowWaitS", "deliver": "deliverS", "ferry_release": "deliverS",
         "defend_shadow": "defendS", "defend_back_off": "defendS",
+        "hold_corridor": "defendS", "intercept_peer": "defendS",
     }.get(action or "", "idleOrDisabledS")
 
 
@@ -384,14 +388,27 @@ class TimeBuckets:
         self.buckets = {rid: {b: 0.0 for b in TIME_BUCKETS} for rid in robot_ids}
         self.escapes = {rid: 0 for rid in robot_ids}
         self.timeouts = {rid: 0 for rid in robot_ids}
+        self.double_commits = {rid: 0 for rid in robot_ids}
+        self.hesitations = {rid: 0 for rid in robot_ids}
+        self.pin_resets = {rid: 0 for rid in robot_ids}
+        self.corridor_blocks = {rid: 0 for rid in robot_ids}
 
     def step(self, rid: str, dt: float, enabled: bool, latched: bool, action: str | None,
-             *, escaped: bool = False, confirm_timeout: bool = False) -> None:
+             *, escaped: bool = False, confirm_timeout: bool = False, double_commit: int = 0,
+             hesitation: int = 0, pin_reset: bool = False, corridor_block: bool = False) -> None:
         self.buckets[rid][_bucket_for(enabled, latched, action)] += dt
         if escaped:
             self.escapes[rid] += 1
         if confirm_timeout:
             self.timeouts[rid] += 1
+        if double_commit:
+            self.double_commits[rid] += int(double_commit)
+        if hesitation:
+            self.hesitations[rid] += int(hesitation)
+        if pin_reset:
+            self.pin_resets[rid] += 1
+        if corridor_block:
+            self.corridor_blocks[rid] += 1
 
     def summarize(self, rid: str, delivered_count: int) -> dict:
         raw = self.buckets[rid]
@@ -401,6 +418,10 @@ class TimeBuckets:
             **{b.removesuffix("S") + "Pct": round(100.0 * raw[b] / active_s, 1) for b in TIME_BUCKETS if b != "idleOrDisabledS"},
             "trafficEscapes": self.escapes[rid],
             "confirmTimeouts": self.timeouts[rid],
+            "doubleCommits": self.double_commits[rid],
+            "hesitations": self.hesitations[rid],
+            "pinResets": self.pin_resets[rid],
+            "corridorBlocks": self.corridor_blocks[rid],
             "avgSecPerDeliveredPiece": round(active_s / delivered_count, 2) if delivered_count > 0 else None,
         }
 
@@ -440,6 +461,8 @@ def summarize_match_outcome(
         "shotCounts": shot_counts,
         "ferryCounts": ferry_counts,
         "latchedAtS": {k: st["latched"][k] for k in rids},
+        "driverProfiles": {e.id: e.driver.id for e in scenario.robots},
+        "customBehaviors": custom_behavior_report_rows((e.id, e.policy) for e in scenario.robots),
         "timeBuckets": tracker.report({k: shot_counts[k] + ferry_counts[k] for k in rids}),
     }
 

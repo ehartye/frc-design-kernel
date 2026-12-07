@@ -31,5 +31,10 @@
       $example
       <p class="files"><a href="data/concept/turret-cycler.json">Full concept JSON</a> · <a href="data/concept/turret-cycler-lowered.json">Lowered starter <code>design@1</code> JSON</a></p>
     </section>
+    <section id="concept-simulation-ai">
+      <h2>Composable simulation AI, driver profiles and custom behaviors</h2>
+      <p>During Tier-1 kinematic and Tier-2 3D MuJoCo rehearsals, each <code>concept@1</code> robot pairs its physical envelope with a modular <code>role_policy</code> (<code>collect_stock</code>, <code>score_target</code>, <code>ferry_stock</code>, <code>defend_zone</code>, <code>corridor_warden</code>, <code>source_denier</code>, <code>pin_and_release</code>, <code>endgame_climb</code>) and an orthogonal <code>driver_profile</code> (<code>elite</code>, <code>veteran</code>, <code>rookie</code>, <code>erratic</code>, or a <code>format: 1</code> JSON override) that separates tactical role intent from human execution faults (<code>doubleCommits</code>, <code>hesitations</code>, <code>pinResets</code>, <code>corridorBlocks</code>).</p>
+      <p>When a season-bespoke tactic cannot be expressed with built-in modules, a project may register a narrow-door <code>custom_behaviors/&lt;name&gt;.py</code> module defining <code>decide(obs, params, memory)</code>. Imports are AST-checked to <code>math</code> and <code>frc_design_kernel</code>, every entry requires documented <code>reason</code> and <code>limits</code> (&ge; 20 characters), decisions are capability- and wall-time-checked, and match summaries record SHA-256 provenance rows.</p>
+    </section>
   </div>
 </div>

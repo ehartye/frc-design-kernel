@@ -14,13 +14,13 @@ from game_model.geometry_types import GeometryKind
 from game_model.referee import Referee
 from game_model.vocab import Alliance
 
+from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
 from .concept_spec import (
     GRAVITY,
     ConceptMatchScenario,
     ConceptRobotSpec,
     RobotEntry,
     TimeBuckets,
-    corridor_congestion,
     face_angle,
     face_normal,
     follow_corridor_waypoints,
@@ -28,16 +28,9 @@ from .concept_spec import (
     solve_ballistic_lead,
     summarize_match_outcome,
 )
+from .driver_profile import DriverRuntime
 from .mujoco_run import engine as mujoco_engine
-from .role_ai import (
-    EndgameOpportunity,
-    RoleState,
-    Route,
-    ScoreOpportunity,
-    StockOption,
-    WorldObservation,
-    step_role_ai,
-)
+from .role_types import RoleState
 from .traffic import AgentState, StuckState
 
 WHEEL_RADIUS = 0.0508
@@ -305,7 +298,7 @@ class ConceptPortDriver:
             data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = world_pt, base_vel, 0.0
             mj.mj_applyFT(model, data, reaction, zero_t, world_pt, self.root, data.qfrc_applied)
 
-    def try_shoot(self, mj, now: float, dt: float, model, data, enabled: bool, ready: bool, target_xyz, accuracy_scale: float = 1.0) -> None:
+    def try_shoot(self, mj, now: float, dt: float, model, data, enabled: bool, ready: bool, target_xyz, accuracy_scale: float = 1.0, aim_jitter_rad: float = 0.0) -> None:
         import numpy as np
 
         if not (enabled and ready) or not self.held or now - self.last_shot_s < self.spec.output.seconds_per_piece:
@@ -322,8 +315,8 @@ class ConceptPortDriver:
             return
         vel, fl_s = np.array(sol[0], dtype=float), sol[1]
         eff_acc = min(1.0, (self.spec.output.moving_success_fraction if (self.spec.output.fires_while_moving and hypot(float(c_vel[0]), float(c_vel[1])) > 0.25) else self.spec.output.success_fraction) * accuracy_scale)
-        if eff_acc < 0.995:
-            spread = max(0.0, 1.0 - eff_acc) * 0.16
+        if eff_acc < 0.995 or aim_jitter_rad > 0.0:
+            spread = max(0.0, 1.0 - eff_acc) * 0.16 + aim_jitter_rad
             ca, sa, ds = cos(self.rng.gauss(0.0, spread * 0.75)), sin(self.rng.gauss(0.0, spread * 0.75)), 1.0 + self.rng.gauss(0.0, spread * 0.45)
             vel = np.array([ds * (ca * vel[0] - sa * vel[1]), ds * (sa * vel[0] + ca * vel[1]), ds * vel[2]])
         self.held.pop(0)
@@ -405,33 +398,71 @@ def _build_3d_snapshot(scenario: ConceptMatchScenario, data, drivers: dict, stoc
     return snap
 
 
-def _decide_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, data, drv: ConceptPortDriver, env, stock_bodies, stock_bids,
-                     all_held: set[int], agents: dict, t: float, match_end: float, phase_ctrl: str, enabled: bool):
-    pos = (float(data.xpos[drv.root][0]), float(data.xpos[drv.root][1]))
-    pen = corridor_congestion(scenario.graph, [a for k, a in agents.items() if k != e.id])
-    s_opts, planned = [], {}
-    for s, bid in zip(scenario.stock, stock_bids):
-        if bid in all_held or float(data.xpos[bid][2]) > 0.30:
-            continue
-        px, py = float(data.xpos[bid][0]), float(data.xpos[bid][1])
-        pr = scenario.graph.plan_route(pos, (px, py), env, edge_penalties_s=pen)
-        s_opts.append(StockOption(s.piece_id, s.area, Route("reachable", pr.distance_m, pr.travel_s) if pr.status == "reachable" else Route("blocked"), hypot(px - pos[0], py - pos[1]) < 0.75))
-        planned[s.piece_id] = pr
-    score_opp, tgt = None, scenario.scoring_targets.get(e.alliance)
-    if tgt is not None:
-        prs = scenario.graph.plan_route(pos, tgt.shoot_xy, env, edge_penalties_s=pen)
-        score_opp = ScoreOpportunity(tgt.opening_key, Route("reachable", prs.distance_m, prs.travel_s) if prs.status == "reachable" else Route("blocked"),
-                                     hypot(pos[0] - tgt.shoot_xy[0], pos[1] - tgt.shoot_xy[1]) < 0.45, True, 0.0, e.spec.output.seconds_per_piece)
-        planned[tgt.opening_key] = prs
-    eg_opp, eg = None, scenario.endgame_targets.get(e.alliance)
-    if e.spec.endgame.enabled and eg is not None:
-        pre = scenario.graph.plan_route(pos, eg.approach_xy, env, edge_penalties_s=pen)
-        eg_opp = EndgameOpportunity(eg.key, Route("reachable", pre.distance_m, pre.travel_s) if pre.status == "reachable" else Route("blocked"),
-                                    hypot(pos[0] - eg.approach_xy[0], pos[1] - eg.approach_xy[1]) < 0.35, drv.latched_s is not None, e.spec.endgame.climb_s)
-        planned[eg.key] = pre
-    obs = WorldObservation(t, 0.0, phase_ctrl, enabled, True, max(0.0, match_end - t), tuple(stock_bodies[b] for b in drv.held),
-                           e.spec.capacity, False, tuple(s_opts[:8]), score_opp, None, None, eg_opp, len(s_opts), 0.0)
-    return obs, planned
+def _step_3d_robots(
+    mj, model, data, scenario: ConceptMatchScenario, ctx: dict, stock_bodies: dict, stock_bids: list,
+    t: float, sample_dt: float, auto_end: float, match_end: float, phase_ctrl: str, enabled: bool, window_fn,
+) -> None:
+    drivers = ctx["drivers"]
+    all_held = {b for d in drivers.values() for b in d.held}
+    all_held_idx = {i for i, b in enumerate(stock_bids) if b in all_held}
+    stock_xyz = [(float(data.xpos[b][0]), float(data.xpos[b][1]), float(data.xpos[b][2])) for b in stock_bids]
+    pos_map = {e.id: (float(data.xpos[drivers[e.id].root][0]), float(data.xpos[drivers[e.id].root][1])) for e in scenario.robots}
+    update_pin_timers(scenario.robots, pos_map, sample_dt, ctx["pin_timers"])
+    claimed = {"BLUE": set(), "RED": set()}
+    agents = {
+        e.id: AgentState(
+            e.id, pos_map[e.id][0], pos_map[e.id][1], float(data.qvel[drivers[e.id].root_dof]),
+            float(data.qvel[drivers[e.id].root_dof + 1]),
+            priority=(1 if ctx["ai_decs"][e.id] and ctx["ai_decs"][e.id].action == "hold_corridor" else 0),
+            corridor_yield=e.driver.corridor_yield,
+        )
+        for e in scenario.robots
+    }
+    held_counts = {e.id: len(drivers[e.id].held) for e in scenario.robots}
+    act_map = {e.id: (ctx["ai_decs"][e.id].action if ctx["ai_decs"][e.id] else "stop") for e in scenario.robots}
+    for e in scenario.robots:
+        drv, rot = drivers[e.id], data.xmat[drivers[e.id].root].reshape(3, 3)
+        yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
+        ctx["peak_pitch"][e.id] = max(ctx["peak_pitch"][e.id], degrees(atan2(sqrt(float(rot[2, 0]) ** 2 + float(rot[2, 1]) ** 2), max(1e-6, float(rot[2, 2])))))
+        dec, d_counts = ctx["ai_decs"][e.id], {"double_commit": 0, "hesitation": 0}
+        if dec is None or t + 1e-9 >= dec.wake_s or not enabled:
+            obs, _, planned, _ = build_tactical_observation(
+                e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
+                enabled=enabled, pos=pos_map[e.id], vel=(agents[e.id].vx_mps, agents[e.id].vy_mps), yaw=yaw,
+                odo=0.0, env=ctx["envelopes"][e.id], held_ids=tuple(stock_bodies[b] for b in drv.held),
+                latched=drv.latched_s is not None, stock_xyz=stock_xyz, all_held_idx=all_held_idx,
+                in_flight_idx=set(), claimed=claimed[e.alliance], agents_now=agents, held_counts=held_counts,
+                active_actions=act_map, pin_timers=ctx["pin_timers"], scores=ctx["scores"],
+                alliance_signals=ctx["signals"][e.alliance], window_fn=window_fn,
+            )
+            ctx["ai_states"][e.id], dec, ctx["paths"][e.id], d_counts = step_robot_decision(
+                e, scenario, ctx["ai_states"][e.id], obs, ctx["driver_rt"][e.id], claimed[e.alliance],
+                planned, ctx["envelopes"][e.id], agents, ctx["signals"][e.alliance],
+            )
+            ctx["ai_decs"][e.id] = dec
+        if dec.goal_id and dec.action in ("drive_to_stock", "collect"):
+            claimed[e.alliance].add(dec.goal_id)
+        vel_cmd, tgt_yaw, _, ctx["stucks"][e.id], esc = follow_corridor_waypoints(
+            agents[e.id], yaw, ctx["paths"][e.id], dec.target_yaw, e.spec.top_speed_mps,
+            [a for k, a in agents.items() if k != e.id], t, ctx["stucks"][e.id], scenario.static_obstacles, scenario.bounds_xy,
+        )
+        if not enabled or dec.action in ("stop", "deliver", "climb", "stage_for_window"):
+            vel_cmd, tgt_yaw = (0.0, 0.0), (dec.target_yaw if dec.target_yaw is not None else yaw)
+        swerve_drive(model, data, e.id, vel_cmd, max(-e.spec.rot_rad_s, min(e.spec.rot_rad_s, 3.0 * heading_error(tgt_yaw, yaw))))
+        drv.set_intake(data, dec.intake_deployed or (scenario.force_illegal_extension and t >= 0.8), enabled)
+        ctx["peak_ext"][e.id] = max(ctx["peak_ext"][e.id], float(data.qpos[drv.intake_ports[0][2]]))
+        if drv.has_climber:
+            ctx["peak_height"][e.id] = max(ctx["peak_height"][e.id], e.spec.stowed_height_m + max(0.0, float(data.qpos[drv.lift_jnt])))
+        drv.try_capture(t, sample_dt, model, data, enabled, dec.action in ("collect", "drive_to_stock"), all_held)
+        if e.alliance in scenario.scoring_targets:
+            drv.step_turret(data, enabled, scenario.scoring_targets[e.alliance].center_xyz[:2])
+            drv.try_shoot(mj, t, sample_dt, model, data, enabled, dec.action == "deliver", scenario.scoring_targets[e.alliance].center_xyz, scenario.accuracy_scale, e.driver.aim_jitter_rad)
+        drv.step_climber(t, model, data, enabled, dec.action == "climb")
+        ctx["tracker"].step(
+            e.id, sample_dt, enabled, drv.latched_s is not None, dec.action, escaped=esc,
+            double_commit=d_counts["double_commit"], hesitation=d_counts["hesitation"],
+            pin_reset=(dec.fault_tag == "pin-reset"), corridor_block=(dec.fault_tag == "corridor-deny"),
+        )
 
 
 def run_mujoco_concept_match(
@@ -448,10 +479,10 @@ def run_mujoco_concept_match(
     schedule = referee.observation_schedule()
     sched_times = set(schedule["times"])
     lead_states = sorted({lead["state"] for r in schedule["readings"] for lead in r.get("credit_leads", ())})
-    tie_rng = random.Random(scenario.field_seed)
-    tie_breaks = {s: tie_rng.choice(("BLUE", "RED")) for s in lead_states}
+    tie_breaks = {s: random.Random(scenario.field_seed).choice(("BLUE", "RED")) for s in lead_states}
     credit_state, active_windows = (lead_states[0] if lead_states else None), []
     phases = answers(season)["clock"]["phases"]
+    auto_end = next((p["end"]["si"] for p in phases if p["control"] == "AUTONOMOUS"), 0.0)
     match_end = float(phases[-1]["end"]["si"])
     duration_s = match_end if seconds is None else float(seconds)
 
@@ -461,13 +492,25 @@ def run_mujoco_concept_match(
     drivers = {e.id: ConceptPortDriver(e, model, stock_bodies, watchers.get(e.alliance), scenario.piece_radius_m, scenario.piece_mass_kg,
                                        scenario.field_seed, scenario.endgame_targets[e.alliance].ends_xyz if e.alliance in scenario.endgame_targets else None)
                for e in scenario.robots}
-    envelopes, ai_states, ai_decs = {e.id: e.spec.to_envelope() for e in scenario.robots}, {e.id: RoleState() for e in scenario.robots}, {e.id: None for e in scenario.robots}
-    paths, stucks = {e.id: [] for e in scenario.robots}, {e.id: StuckState() for e in scenario.robots}
-    peak_pitch, peak_height, peak_ext = {e.id: 0.0 for e in scenario.robots}, {e.id: e.spec.stowed_height_m for e in scenario.robots}, {e.id: 0.0 for e in scenario.robots}
-    tracker, native_frames, live_violations, visual_frames, ai_frames = TimeBuckets([e.id for e in scenario.robots]), [], [], [], []
+    ctx = {
+        "drivers": drivers, "envelopes": {e.id: e.spec.to_envelope() for e in scenario.robots},
+        "ai_states": {e.id: RoleState() for e in scenario.robots}, "ai_decs": {e.id: None for e in scenario.robots},
+        "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {}, "signals": {"BLUE": {}, "RED": {}},
+        "paths": {e.id: [] for e in scenario.robots}, "stucks": {e.id: StuckState() for e in scenario.robots},
+        "scores": {"BLUE": 0.0, "RED": 0.0}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
+        "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
+        "tracker": TimeBuckets([e.id for e in scenario.robots]),
+    }
+    native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
 
-    substeps, total_samples = max(1, round(sample_dt / step_dt)), round(duration_s / sample_dt)
-    pending_events: list[dict] = []
+    def window_fn(alliance: str, now: float):
+        if now < auto_end or not credit_state:
+            return True, 0.0
+        if referee.forecast_event_credit(credit_state, alliance, now + 2.2)["readings"][0]["eligible"] is True:
+            return True, 0.0
+        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w["start"] > now), None)
+
+    substeps, total_samples, pending_events = max(1, round(sample_dt / step_dt)), round(duration_s / sample_dt), []
     for idx in range(total_samples + 1):
         t = round(idx * sample_dt, 9)
         phase = next((p for p in phases if p["start"]["si"] <= t < p["end"]["si"]), phases[-1])
@@ -483,38 +526,27 @@ def run_mujoco_concept_match(
                 if credit_state and any(l["state"] == credit_state for l in rd.get("credit_leads", ())):
                     active_windows = referee.active_credit_windows(credit_state)["readings"][0]["windows"]
                 live_violations.extend({"t": round(t, 4), **v} for v in rd.get("violations", ()))
-        all_held = {b for d in drivers.values() for b in d.held}
-        agents = {e.id: AgentState(e.id, float(data.xpos[drivers[e.id].root][0]), float(data.xpos[drivers[e.id].root][1]),
-                                   float(data.qvel[drivers[e.id].root_dof]), float(data.qvel[drivers[e.id].root_dof + 1])) for e in scenario.robots}
-        for e in scenario.robots:
-            drv, rot = drivers[e.id], data.xmat[drivers[e.id].root].reshape(3, 3)
-            yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
-            peak_pitch[e.id] = max(peak_pitch[e.id], degrees(atan2(sqrt(float(rot[2, 0]) ** 2 + float(rot[2, 1]) ** 2), max(1e-6, float(rot[2, 2])))))
-            dec = ai_decs[e.id]
-            if dec is None or t + 1e-9 >= dec.wake_s or not enabled:
-                obs, planned = _decide_3d_robot(e, scenario, data, drv, envelopes[e.id], stock_bodies, stock_bids, all_held, agents, t, match_end, phase["control"], enabled)
-                ai_states[e.id], dec = step_role_ai(e.policy, ai_states[e.id], obs)
-                ai_decs[e.id] = dec
-                paths[e.id] = list(planned[dec.goal_id].waypoints) if (dec.goal_id and dec.goal_id in planned) else []
-            vel_cmd, tgt_yaw, _, stucks[e.id], esc = follow_corridor_waypoints(
-                agents[e.id], yaw, paths[e.id], None, e.spec.top_speed_mps, [a for k, a in agents.items() if k != e.id], t, stucks[e.id], scenario.static_obstacles, scenario.bounds_xy
-            )
-            if not enabled or dec.action in ("stop", "deliver", "climb", "stage_for_window"):
-                vel_cmd, tgt_yaw = (0.0, 0.0), yaw
-            swerve_drive(model, data, e.id, vel_cmd, max(-e.spec.rot_rad_s, min(e.spec.rot_rad_s, 3.0 * heading_error(tgt_yaw, yaw))))
-            drv.set_intake(data, dec.intake_deployed or (scenario.force_illegal_extension and t >= 0.8), enabled)
-            peak_ext[e.id] = max(peak_ext[e.id], float(data.qpos[drv.intake_ports[0][2]]))
-            if drv.has_climber:
-                peak_height[e.id] = max(peak_height[e.id], e.spec.stowed_height_m + max(0.0, float(data.qpos[drv.lift_jnt])))
-            drv.try_capture(t, sample_dt, model, data, enabled, dec.action in ("collect", "drive_to_stock"), all_held)
-            if e.alliance in scenario.scoring_targets:
-                drv.step_turret(data, enabled, scenario.scoring_targets[e.alliance].center_xyz[:2])
-                drv.try_shoot(mj, t, sample_dt, model, data, enabled, dec.action == "deliver", scenario.scoring_targets[e.alliance].center_xyz, scenario.accuracy_scale)
-            drv.step_climber(t, model, data, enabled, dec.action == "climb")
-            tracker.step(e.id, sample_dt, enabled, drv.latched_s is not None, dec.action, escaped=esc)
+        _step_3d_robots(mj, model, data, scenario, ctx, stock_bodies, stock_bids, t, sample_dt, auto_end, match_end, phase["control"], enabled, window_fn)
         if save_frames:
             visual_frames.append({"t": round(t, 4), "robotPoses": {e.id: [round(float(v), 4) for v in (*data.xpos[drivers[e.id].root], *data.xquat[drivers[e.id].root])] for e in scenario.robots}, "centersM": [[round(float(v), 4) for v in data.xpos[b]] for b in stock_bids]})
-            ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": ai_decs[e.id].action if ai_decs[e.id] else "stop", "goal": ai_decs[e.id].goal_id if ai_decs[e.id] else None, "heldCount": len(drivers[e.id].held), "capacity": e.spec.capacity, "latched": drivers[e.id].latched_s is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in paths[e.id]]} for e in scenario.robots}})
+            ai_frames.append({
+                "t": round(t, 4),
+                "robots": {
+                    e.id: {
+                        "action": ctx["ai_decs"][e.id].action if ctx["ai_decs"][e.id] else "stop",
+                        "module": ctx["ai_decs"][e.id].module if ctx["ai_decs"][e.id] else "",
+                        "goal": ctx["ai_decs"][e.id].goal_id if ctx["ai_decs"][e.id] else None,
+                        "reason": ctx["ai_decs"][e.id].reason if ctx["ai_decs"][e.id] else "",
+                        "driver": e.driver.id,
+                        "fault": ctx["ai_decs"][e.id].fault_tag if ctx["ai_decs"][e.id] else None,
+                        "heldCount": len(drivers[e.id].held),
+                        "capacity": e.spec.capacity,
+                        "latched": drivers[e.id].latched_s is not None,
+                        "pathXY": [[round(x, 3), round(y, 3)] for x, y in ctx["paths"][e.id]],
+                    }
+                    for e in scenario.robots
+                },
+            })
         if idx < total_samples:
             for sub in range(substeps):
                 data.qfrc_applied[:] = 0.0
@@ -531,12 +563,12 @@ def run_mujoco_concept_match(
                   if is_solo else Referee(season, field, running=False).run(native_frames, scenario.match_level, scenario.physical_events))
         if live_outcome != replay:
             raise AssertionError("MuJoCo live referee and independent replay disagreed")
-    stats = {"peak_pitch": peak_pitch, "peak_height": peak_height, "peak_ext": peak_ext,
+    stats = {"peak_pitch": ctx["peak_pitch"], "peak_height": ctx["peak_height"], "peak_ext": ctx["peak_ext"],
              "captured": {e.id: drivers[e.id].captured_log for e in scenario.robots}, "released": {e.id: drivers[e.id].released_log for e in scenario.robots},
              "latched": {e.id: drivers[e.id].latched_s for e in scenario.robots}}
     out = {"scenarioId": scenario.id, "title": scenario.title, "scope": scenario.scope, "stepS": sample_dt, "durationS": duration_s,
            "independentNativeReplay": verify_replay, "modelVersion": live_outcome["model_version"], "activeCreditWindows": active_windows,
-           "summary": summarize_match_outcome("physics3d", live_outcome, scenario, time.monotonic() - t0, stats, tracker),
+           "summary": summarize_match_outcome("physics3d", live_outcome, scenario, time.monotonic() - t0, stats, ctx["tracker"]),
            "liveViolations": live_violations, "nativeOutcome": live_outcome, "frames": visual_frames, "aiFrames": ai_frames}
     if save_frames:
         out["viewerMeshes"] = extract_viewer_meshes(model, data)

@@ -164,8 +164,13 @@ frc_design_kernel/
     mujoco_contact.py  the library's own contact law at the points MuJoCo finds
     mujoco_run.py    run that model and report it like a planar run (the only module that imports MuJoCo)
     corridor_nav.py  envelope-aware corridor navigation and ceiling/portal screening over field graphs
-    traffic.py       season-neutral multi-agent traffic steering and anti-wedge escape
-    role_ai.py       composable modular role policies with conditional behavior predicates
+    traffic.py       season-neutral multi-agent traffic steering, corridor yielding and anti-wedge escape
+    role_types.py    immutable data types for role policies, observations, peers, corridors and decisions
+    driver_profile.py orthogonal human-driver execution profiles (elite, veteran, rookie, erratic)
+    defense_ai.py    specialized defensive modules (defend_zone, corridor_warden, source_denier, pin_and_release)
+    custom_behavior.py narrow-door AST-checked custom_behaviors/<name>.py loader, stepper and provenance
+    role_ai.py       composable modular role policies with conditional behavior predicates and priority arbiter
+    ai_observation.py shared tactical observation builder, pin-clock tracker and driver-profile bridge
     concept_spec.py  SI-unit concept robot ports, ballistic lead solver and numeric time budgets
     concept_kinematic.py  fast kinematic concept-match solver with native Referee replay parity
     concept_mujoco.py  3D MuJoCo concept-match solver, parameterized ports and viewer mesh extraction

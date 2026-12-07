@@ -206,7 +206,7 @@ def concept_reference(schema, example):
         "contents": contents((
             ("Concept source", (("concept-units", "Units & normalization"), ("concept-fields", "Top-level fields"))),
             ("Nested definitions", tuple((f"concept-{name}", name) for name in CONCEPT_TYPES)),
-            ("Examples", (("concept-example", "Turret cycler concept"),)),
+            ("Examples", (("concept-example", "Turret cycler concept"), ("concept-simulation-ai", "Simulation AI & driver profiles"))),
         )),
         "fields": schema_fields(schema, "Robot concept source fields", CONCEPT_FIELDS, prefix="concept", known=CONCEPT_TYPES),
         "definitions": "".join(sections),

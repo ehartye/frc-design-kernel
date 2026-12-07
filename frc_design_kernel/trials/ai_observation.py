@@ -1,0 +1,300 @@
+"""Shared tactical observation builder, pin-clock tracker, and driver-profile bridge.
+
+Used by both ``concept_kinematic.py`` (Tier 1) and ``concept_mujoco.py`` (Tier 2)
+so specialized defense, custom behaviors, alliance signals and driver faults behave
+identically across both simulation tiers while keeping each solver concise.
+"""
+
+from collections.abc import Callable, Mapping, Sequence
+from math import hypot
+from types import MappingProxyType
+from typing import Any
+
+from .concept_spec import (
+    ConceptMatchScenario,
+    RobotEntry,
+    corridor_congestion,
+    solve_ballistic_lead,
+)
+from .corridor_nav import BotEnvelope, CorridorGraph, PlannedRoute
+from .driver_profile import DriverRuntime, apply_driver_execution, filter_observation_for_driver
+from .role_ai import step_role_ai
+from .role_types import (
+    CorridorOpportunity,
+    DefendOpportunity,
+    EndgameOpportunity,
+    PeerObservation,
+    RoleDecision,
+    RoleState,
+    Route,
+    ScoreOpportunity,
+    StockOption,
+    WorldObservation,
+)
+from .traffic import AgentState
+
+
+def plan_route(
+    graph: CorridorGraph,
+    start_xy: tuple[float, float],
+    goal_xy: tuple[float, float],
+    env: BotEnvelope,
+    edge_pen: dict[tuple[str, str], float],
+    in_band: bool,
+) -> tuple[Route, PlannedRoute]:
+    """Plan a corridor-graph route and wrap it into a tactical ``Route`` summary."""
+    pr = graph.plan_route(
+        (float(start_xy[0]), float(start_xy[1])),
+        (float(goal_xy[0]), float(goal_xy[1])),
+        env,
+        direct_same_region=not in_band,
+        edge_penalties_s=edge_pen,
+    )
+    return (Route("reachable", pr.distance_m, pr.travel_s) if pr.status == "reachable" else Route("blocked")), pr
+
+
+def update_pin_timers(
+    robots: Sequence[RobotEntry],
+    positions_xy: Mapping[str, tuple[float, float]],
+    dt: float,
+    pin_timers: dict[tuple[str, str], float],
+    *,
+    contact_radius_m: float = 1.20,
+    release_radius_m: float = 1.45,
+) -> None:
+    """Update per-pair opponent proximity pin timers in place."""
+    for a in robots:
+        ax, ay = positions_xy[a.id]
+        for b in robots:
+            if a.alliance == b.alliance:
+                continue
+            bx, by = positions_xy[b.id]
+            d = hypot(ax - bx, ay - by)
+            key = (a.id, b.id)
+            if d <= contact_radius_m:
+                pin_timers[key] = pin_timers.get(key, 0.0) + dt
+            elif d >= release_radius_m:
+                pin_timers[key] = 0.0
+
+
+def _in_legal_defend_zone(peer_xy: tuple[float, float], scenario: ConceptMatchScenario) -> bool:
+    x_lo, x_hi, _, _ = scenario.bounds_xy
+    return (x_lo + 1.1) <= peer_xy[0] <= (x_hi - 1.1)
+
+
+def _build_corridors(
+    entry: RobotEntry,
+    scenario: ConceptMatchScenario,
+    pos: tuple[float, float],
+    env: BotEnvelope,
+    edge_pen: dict[tuple[str, str], float],
+    pos_band: bool,
+    agents_now: Mapping[str, AgentState],
+    alliances: Mapping[str, str],
+) -> tuple[tuple[CorridorOpportunity, ...], dict[str, tuple[float, float]], dict[str, PlannedRoute]]:
+    seen: set[tuple[str, str]] = set()
+    items: list[CorridorOpportunity] = []
+    coords: dict[str, tuple[float, float]] = {}
+    planned: dict[str, PlannedRoute] = {}
+    for edge in scenario.graph.edges:
+        pair = (edge.from_id, edge.to_id)
+        rev = (edge.to_id, edge.from_id)
+        if pair in seen or (edge.bidirectional and rev in seen):
+            continue
+        seen.add(pair)
+        a, b = scenario.graph.points[edge.from_id], scenario.graph.points[edge.to_id]
+        mid = (0.5 * (a.x_m + b.x_m), 0.5 * (a.y_m + b.y_m))
+        cid = edge.tag or f"{edge.from_id}->{edge.to_id}"
+        r_c, pr_c = plan_route(scenario.graph, pos, mid, env, edge_pen, pos_band)
+        opp_t, ally_t = 0, 0
+        for aid, ag in agents_now.items():
+            if aid == entry.id:
+                continue
+            if hypot(ag.x_m - mid[0], ag.y_m - mid[1]) <= 1.8:
+                if alliances.get(aid) == entry.alliance:
+                    ally_t += 1
+                else:
+                    opp_t += 1
+        items.append(CorridorOpportunity(cid, edge.tag, mid, edge.max_width_m, edge.max_height_m, r_c, opp_t, ally_t))
+        coords[cid], planned[cid] = mid, pr_c
+    return tuple(items), coords, planned
+
+
+def _build_peers(
+    entry: RobotEntry,
+    scenario: ConceptMatchScenario,
+    pos: tuple[float, float],
+    env: BotEnvelope,
+    edge_pen: dict[tuple[str, str], float],
+    pos_band: bool,
+    agents_now: Mapping[str, AgentState],
+    held_counts: Mapping[str, int],
+    active_actions: Mapping[str, str],
+    pin_timers: Mapping[tuple[str, str], float],
+    t: float,
+    auto_end: float,
+) -> tuple[tuple[PeerObservation, ...], DefendOpportunity | None, dict[str, tuple[float, float]], dict[str, PlannedRoute]]:
+    peers: list[PeerObservation] = []
+    coords: dict[str, tuple[float, float]] = {}
+    planned: dict[str, PlannedRoute] = {}
+    nearest_opp: tuple[float, RobotEntry, Route] | None = None
+    for other in scenario.robots:
+        if other.id == entry.id:
+            continue
+        ag = agents_now[other.id]
+        oxy = (ag.x_m, ag.y_m)
+        r_p, pr_p = plan_route(scenario.graph, pos, oxy, env, edge_pen, pos_band)
+        legal = _in_legal_defend_zone(oxy, scenario)
+        pin_s = pin_timers.get((entry.id, other.id), 0.0)
+        peers.append(PeerObservation(
+            other.id, other.alliance, other.alliance == entry.alliance, oxy, (ag.vx_mps, ag.vy_mps),
+            held_counts.get(other.id, 0), active_actions.get(other.id, "stop"), r_p, legal, pin_s, 3.0,
+        ))
+        coords[other.id], planned[other.id] = oxy, pr_p
+        if other.alliance != entry.alliance:
+            d = hypot(oxy[0] - pos[0], oxy[1] - pos[1])
+            if nearest_opp is None or d < nearest_opp[0]:
+                nearest_opp = (d, other, r_p)
+    defend_opp = None
+    if t >= auto_end and nearest_opp is not None:
+        _, opp, r_d = nearest_opp
+        ag = agents_now[opp.id]
+        defend_opp = DefendOpportunity(opp.id, r_d, _in_legal_defend_zone((ag.x_m, ag.y_m), scenario), pin_timers.get((entry.id, opp.id), 0.0), 3.0)
+    return tuple(peers), defend_opp, coords, planned
+
+
+def build_tactical_observation(
+    entry: RobotEntry,
+    scenario: ConceptMatchScenario,
+    *,
+    t: float,
+    auto_end: float,
+    match_end: float,
+    phase_ctrl: str,
+    enabled: bool,
+    pos: tuple[float, float],
+    vel: tuple[float, float],
+    yaw: float,
+    odo: float,
+    env: BotEnvelope,
+    held_ids: tuple[str, ...],
+    latched: bool,
+    stock_xyz: Sequence[tuple[float, float, float]],
+    all_held_idx: set[int],
+    in_flight_idx: set[int],
+    claimed: set[str],
+    agents_now: Mapping[str, AgentState],
+    held_counts: Mapping[str, int],
+    active_actions: Mapping[str, str],
+    pin_timers: Mapping[tuple[str, str], float],
+    scores: Mapping[str, float],
+    alliance_signals: Mapping[str, Any],
+    window_fn: Callable[[str, float], tuple[bool, float | None]],
+) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool]:
+    """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
+    rid, spec, pol = entry.id, entry.spec, entry.policy
+    edge_pen = corridor_congestion(scenario.graph, [a for k, a in agents_now.items() if k != rid])
+    in_band_fn = scenario.passage_band_check or (lambda _p: False)
+    area_fn = scenario.area_classifier or (lambda _p, src: src)
+    pos_band = in_band_fn((pos[0], pos[1], 0.0))
+
+    cands, opp_tag = [], (" red " if entry.alliance == "BLUE" else " blue ")
+    for idx, seed in enumerate(scenario.stock):
+        if idx in all_held_idx or idx in in_flight_idx:
+            continue
+        p = stock_xyz[idx]
+        if p[2] > 0.30 or in_band_fn((p[0], p[1], p[2])):
+            continue
+        area = area_fn((p[0], p[1], p[2]), seed.area)
+        if pol.areas and (area not in pol.areas or opp_tag in area):
+            continue
+        cands.append((hypot(p[0] - pos[0], p[1] - pos[1]), seed.piece_id, area, (p[0], p[1])))
+    cands.sort(key=lambda r: r[0])
+
+    stock_opts, coords, planned = [], {}, {}
+    for _, pid, area, xy in cands[:12]:
+        r, pr = plan_route(scenario.graph, pos, xy, env, edge_pen, pos_band or in_band_fn((xy[0], xy[1], 0.0)))
+        at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + spec.intake.extension_m + 0.32)
+        stock_opts.append(StockOption(pid, area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5))
+        coords[pid], planned[pid] = xy, pr
+
+    tgt = scenario.scoring_targets.get(entry.alliance)
+    score_opp, w_open = None, True
+    if tgt is not None:
+        r_s, pr_s = plan_route(scenario.graph, pos, tgt.shoot_xy, env, edge_pen, pos_band)
+        w_open, w_next = window_fn(entry.alliance, t)
+        if spec.output.fires_while_moving:
+            muzzle = (pos[0], pos[1], max(0.34, spec.stowed_height_m + 0.05))
+            sol_ok = solve_ballistic_lead(muzzle, tgt.center_xyz, spec.output, vel) is not None
+            in_z = True if tgt.shoot_zone_min_x_m is None else (pos[0] >= tgt.shoot_zone_min_x_m if entry.alliance == "BLUE" else pos[0] <= -tgt.shoot_zone_min_x_m)
+            at_shoot = in_z and sol_ok and hypot(*vel) <= spec.output.moving_max_speed_mps + 0.35
+        else:
+            at_shoot = hypot(pos[0] - tgt.shoot_xy[0], pos[1] - tgt.shoot_xy[1]) < 0.42
+        score_opp = ScoreOpportunity(tgt.opening_key, r_s, at_shoot, w_open, w_next, spec.output.seconds_per_piece)
+        coords[tgt.opening_key], planned[tgt.opening_key] = tgt.shoot_xy, pr_s
+
+    ferry_opp = None
+    if tgt is not None and tgt.ferry_xy is not None:
+        r_f, pr_f = plan_route(scenario.graph, pos, tgt.ferry_xy, env, edge_pen, pos_band)
+        fid = f"ferry:{entry.alliance.lower()}"
+        ferry_opp = ScoreOpportunity(fid, r_f, hypot(pos[0] - tgt.ferry_xy[0], pos[1] - tgt.ferry_xy[1]) < 1.25, True, 0.0, spec.output.seconds_per_piece)
+        coords[fid], planned[fid] = tgt.ferry_xy, pr_f
+
+    alliances = {r.id: r.alliance for r in scenario.robots}
+    peers, defend_opp, p_coords, p_planned = _build_peers(
+        entry, scenario, pos, env, edge_pen, pos_band, agents_now, held_counts, active_actions, pin_timers, t, auto_end,
+    )
+    coords.update(p_coords)
+    planned.update(p_planned)
+
+    corridors, c_coords, c_planned = _build_corridors(entry, scenario, pos, env, edge_pen, pos_band, agents_now, alliances)
+    coords.update(c_coords)
+    planned.update(c_planned)
+
+    eg_opp, eg_tgt = None, scenario.endgame_targets.get(entry.alliance)
+    if spec.endgame.enabled and eg_tgt is not None:
+        r_e, pr_e = plan_route(scenario.graph, pos, eg_tgt.approach_xy, env, edge_pen, pos_band)
+        eg_opp = EndgameOpportunity(eg_tgt.key, r_e, hypot(pos[0] - eg_tgt.approach_xy[0], pos[1] - eg_tgt.approach_xy[1]) < 0.34, latched, spec.endgame.climb_s)
+        coords[eg_tgt.key], planned[eg_tgt.key] = eg_tgt.approach_xy, pr_e
+
+    opp_a = "RED" if entry.alliance == "BLUE" else "BLUE"
+    obs = WorldObservation(
+        t, odo, phase_ctrl, enabled, True, max(0.0, match_end - t), held_ids, spec.capacity, False,
+        tuple(stock_opts), score_opp, ferry_opp, defend_opp, eg_opp, (), len(cands),
+        scores.get(entry.alliance, 0.0) - scores.get(opp_a, 0.0),
+        self_id=rid, alliance=entry.alliance, pose_xy=pos, vel_xy=vel, yaw_rad=yaw,
+        peers=tuple(peers), corridors=corridors,
+        alliance_signals=MappingProxyType(dict(alliance_signals)), seed=scenario.field_seed,
+    )
+    return obs, coords, planned, w_open
+
+
+def step_robot_decision(
+    entry: RobotEntry,
+    scenario: ConceptMatchScenario,
+    state: RoleState,
+    obs: WorldObservation,
+    runtime: DriverRuntime,
+    partner_claimed: set[str],
+    planned: Mapping[str, PlannedRoute],
+    env: BotEnvelope,
+    agents_now: Mapping[str, AgentState],
+    alliance_signals: dict[str, Any],
+) -> tuple[RoleState, RoleDecision, list[tuple[float, float]], dict[str, int]]:
+    """Run driver filtering -> modular arbiter -> driver execution -> waypoint resolution."""
+    filtered_obs, _ = filter_observation_for_driver(obs, entry.driver, runtime)
+    nxt_state, raw_dec = step_role_ai(entry.policy, state, filtered_obs)
+    dec, counts = apply_driver_execution(obs, raw_dec, entry.driver, runtime, partner_claimed)
+    if dec.signal_out is not None:
+        alliance_signals[dec.signal_out[0]] = dec.signal_out[1]
+
+    if dec.target_xy is not None:
+        edge_pen = corridor_congestion(scenario.graph, [a for k, a in agents_now.items() if k != entry.id])
+        in_band_fn = scenario.passage_band_check or (lambda _p: False)
+        _, pr = plan_route(scenario.graph, obs.pose_xy, dec.target_xy, env, edge_pen, in_band_fn((obs.pose_xy[0], obs.pose_xy[1], 0.0)))
+        waypoints = list(pr.waypoints) if pr.status == "reachable" and pr.waypoints else [dec.target_xy]
+    elif dec.goal_id and dec.goal_id in planned:
+        waypoints = list(planned[dec.goal_id].waypoints)
+    else:
+        waypoints = []
+    return nxt_state, dec, waypoints, counts
