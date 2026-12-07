@@ -37,6 +37,32 @@ DESIGN_FIELDS = {
     "battery": "The supply's open-circuit voltage and internal resistance.",
     "drives": "Connects motors and transmissions to mechanical joints.",
 }
+CONCEPT_TYPES = {
+    "quantity": "One dimensioned concept quantity or range with its authored unit, epistemic label and basis.",
+    "body": "Robot plan-view frame, bumper thickness, vertical envelope and horizontal extension.",
+    "drive": "Drivetrain architecture and mobility bounds.",
+    "inputPort": "An intake port that acquires game pieces on a named robot face.",
+    "storage": "Piece holding capacity and internal transfer latency.",
+    "outputPort": "A scoring or passing output port on a named robot face.",
+    "rangedOutput": "Ballistic launch parameters for a ranged output port.",
+    "placeOutput": "Direct-placement parameters for a placer output port.",
+    "endgame": "Optional endgame climb or latch capability.",
+}
+CONCEPT_FIELDS = {
+    "$schema": "Optional JSON Schema location for editors and validators.",
+    "schema": "Identifies the format of the kernel robot concept source.",
+    "id": "Short lower-case slug identifying this candidate.",
+    "name": "Human-readable name for the candidate concept.",
+    "basis": "Why this concept exists and what match role or hypothesis it represents.",
+    "body": "Physical envelope: frame footprint, bumpers, stowed/max height and reach.",
+    "mass": "Estimated or budgeted robot mass range (kg or lb).",
+    "drive": "Drivetrain type and mobility bounds (speed, acceleration, yaw rate).",
+    "inputs": "Intake ports on named robot faces.",
+    "storage": "Piece holding capacity and internal transfer time.",
+    "outputs": "Scoring or passing output ports (ranged or direct placement).",
+    "endgame": "Optional climb or latch capability.",
+    "concurrency": "Whether intake and scoring can run simultaneously.",
+}
 GAME_TYPES = (
     ("Rules and field", ("Game", "Document", "Source", "Period", "Thing", "Zone", "GeometryItem")),
     ("Supply, scoring and limits", ("Piece", "Supply", "Achievement", "Award", "Limit", "Requirement")),
@@ -111,33 +137,81 @@ def contents(groups):
     return "".join(lists)
 
 
-def schema_type(node):
+def schema_type(node, *, prefix="design", known=None):
+    known = DESIGN_TYPES if known is None else known
     if "$ref" in node:
         name = node["$ref"].rsplit("/", 1)[-1]
-        return f'<a href="#design-{name}">{code(name)}</a>' if name in DESIGN_TYPES else code(name)
+        return f'<a href="#{prefix}-{name}">{code(name)}</a>' if name in known else code(name)
     if "const" in node:
         return code(json.dumps(node["const"]))
     if "enum" in node:
         return ", ".join(code(json.dumps(value)) for value in node["enum"])
     if "oneOf" in node or "anyOf" in node:
         options = node.get("oneOf") or node["anyOf"]
-        return " or ".join(dict.fromkeys(schema_type(option) for option in options))
+        return " or ".join(dict.fromkeys(schema_type(option, prefix=prefix, known=known) for option in options))
     kind = node.get("type")
     if kind == "array" and isinstance(node.get("items"), dict):
-        return f'array of {schema_type(node["items"])}'
+        return f'array of {schema_type(node["items"], prefix=prefix, known=known)}'
     if kind == "object" and isinstance(node.get("additionalProperties"), dict):
-        return f'object keyed by name, values {schema_type(node["additionalProperties"])}'
+        return f'object keyed by name, values {schema_type(node["additionalProperties"], prefix=prefix, known=known)}'
     return code(kind) if kind else "See schema"
 
 
-def schema_fields(schema, label, descriptions=None):
+def schema_fields(schema, label, descriptions=None, *, prefix="design", known=None):
     required = set(schema.get("required", []))
     rows = []
     for name, field in schema["properties"].items():
         requirement = ' <span class="required">Required</span>' if name in required else ""
         description = field.get("description") or (descriptions or {}).get(name, "—")
-        rows.append((code(name), schema_type(field) + requirement, escape(description)))
+        rows.append((code(name), schema_type(field, prefix=prefix, known=known) + requirement, escape(description)))
     return table(label, ("Field", "Schema type", "Description"), rows)
+
+
+def concept_reference(schema, example):
+    definitions = schema["$defs"]
+    samples = {
+        "quantity": example["body"]["frameLength"],
+        "body": example["body"],
+        "drive": example["drive"],
+        "inputPort": example["inputs"][0],
+        "storage": example["storage"],
+        "outputPort": example["outputs"][0],
+        "rangedOutput": example["outputs"][0]["ranged"],
+        "placeOutput": {
+            "standOff": {"min": 50, "max": 200, "unit": "mm", "label": "assumed", "basis": "Placer stand-off band."},
+            "headingTolerance": {"value": 10, "unit": "deg", "label": "assumed", "basis": "Placer heading tolerance."},
+            "releaseHeight": {"min": 250, "max": 1000, "unit": "mm", "label": "assumed", "basis": "Placer release band."},
+        },
+        "endgame": {
+            "climbTime": {"value": 4.0, "unit": "s", "label": "assumed", "basis": "Endgame climb duration."},
+        },
+    }
+    sections = []
+    for name, description in CONCEPT_TYPES.items():
+        definition = definitions[name]
+        sections.append(
+            f'<section id="concept-{name}"><h3>{code(name)}</h3><p>{escape(description)}</p>'
+            f'{schema_fields(definition, name, prefix="concept", known=CONCEPT_TYPES)}'
+            f'{example_panel("Example JSON", json_block(samples[name]))}</section>'
+        )
+    sample = {
+        "schema": example["schema"],
+        "id": example["id"],
+        "name": example["name"],
+        "body": {"frameLength": example["body"]["frameLength"], "stowedHeight": example["body"]["stowedHeight"]},
+        "mass": example["mass"],
+        "drive": example["drive"],
+    }
+    return {
+        "contents": contents((
+            ("Concept source", (("concept-units", "Units & normalization"), ("concept-fields", "Top-level fields"))),
+            ("Nested definitions", tuple((f"concept-{name}", name) for name in CONCEPT_TYPES)),
+            ("Examples", (("concept-example", "Turret cycler concept"),)),
+        )),
+        "fields": schema_fields(schema, "Robot concept source fields", CONCEPT_FIELDS, prefix="concept", known=CONCEPT_TYPES),
+        "definitions": "".join(sections),
+        "example": json_block(sample),
+    }
 
 
 def design_reference(schema, example):

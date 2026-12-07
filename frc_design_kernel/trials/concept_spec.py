@@ -442,3 +442,99 @@ def summarize_match_outcome(
         "latchedAtS": {k: st["latched"][k] for k in rids},
         "timeBuckets": tracker.report({k: shot_counts[k] + ferry_counts[k] for k in rids}),
     }
+
+
+def concept_to_robot_spec(concept) -> ConceptRobotSpec:
+    """Convert a validated frc-design-kernel/concept@1 Concept into a SI ConceptRobotSpec."""
+    si = concept.si
+    body = si["body"]
+    drive = si["drive"]
+    deg2rad = pi / 180.0
+    inputs = tuple(
+        IntakePortSpec(
+            id=inp["id"],
+            face=inp["face"],
+            width_m=inp["width"].value,
+            extension_m=inp["extension"].value,
+            heading_tol_rad=inp["headingTolerance"].value * deg2rad,
+            seconds_per_piece=inp["secondsPerPiece"].value,
+            requires_stop=inp["requiresStop"],
+            acquire_min_m=inp["acquireHeight"].low,
+            acquire_max_m=inp["acquireHeight"].high,
+        )
+        for inp in si["inputs"]
+    )
+    outputs = []
+    for out in si["outputs"]:
+        if out["kind"] == "ranged":
+            r = out["ranged"]
+            turret = r.get("turret")
+            fwm = r.get("firesWhileMoving")
+            outputs.append(OutputPortSpec(
+                id=out["id"],
+                face=out["face"],
+                kind="ranged",
+                seconds_per_piece=out["secondsPerPiece"].value,
+                requires_stop=out["requiresStop"],
+                success_fraction=out["successFraction"].value,
+                release_height_m=r["releaseHeight"].value,
+                launch_speed_min_mps=r["launchSpeed"].low,
+                launch_speed_max_mps=r["launchSpeed"].high,
+                elev_min_rad=r["elevation"].low * deg2rad,
+                elev_max_rad=r["elevation"].high * deg2rad,
+                elev_slew_rad_s=(r["elevationSlew"].value if "elevationSlew" in r else 90.0) * deg2rad,
+                aim_tol_rad=r["aimTolerance"].value * deg2rad,
+                has_turret=turret is not None,
+                turret_min_rad=turret.low * deg2rad if turret else 0.0,
+                turret_max_rad=turret.high * deg2rad if turret else 0.0,
+                turret_slew_rad_s=(r["turretSlew"].value if "turretSlew" in r else 360.0) * deg2rad,
+                fires_while_moving=fwm is not None,
+                moving_max_speed_mps=fwm["maxRobotSpeed"].value if fwm else 0.0,
+                moving_success_fraction=fwm["successFraction"].value if fwm else 0.0,
+            ))
+        else:
+            p = out["place"]
+            outputs.append(OutputPortSpec(
+                id=out["id"],
+                face=out["face"],
+                kind="place",
+                seconds_per_piece=out["secondsPerPiece"].value,
+                requires_stop=out["requiresStop"],
+                success_fraction=out["successFraction"].value,
+                stand_off_min_m=p["standOff"].low,
+                stand_off_max_m=p["standOff"].high,
+                place_heading_tol_rad=p["headingTolerance"].value * deg2rad,
+                place_height_min_m=p["releaseHeight"].low,
+                place_height_max_m=p["releaseHeight"].high,
+            ))
+    eg = si.get("endgame")
+    endgame = EndgamePortSpec(
+        enabled=eg is not None,
+        target_key=eg.get("targetKey") or "" if eg else "",
+        climb_s=eg["climbTime"].value if eg else 3.0,
+        reach_height_m=eg["reachHeight"].value if (eg and eg.get("reachHeight")) else 0.74,
+    )
+    cap_total = max(1, int(round(sum(q.value for q in si["storage"]["capacity"].values()))))
+    mass_kg = si["mass"].value if si["mass"] is not None else 45.0
+    gc_m = body["groundClearance"].value if "groundClearance" in body else 0.0508
+    return ConceptRobotSpec(
+        id=concept.id,
+        name=concept.name,
+        frame_x_m=body["frameLength"].value,
+        frame_y_m=body["frameWidth"].value,
+        bumper_m=body["bumper"].value,
+        stowed_height_m=body["stowedHeight"].value,
+        max_height_m=body["maxHeight"].value,
+        max_reach_m=body["maxReach"].value,
+        mass_kg=mass_kg,
+        top_speed_mps=drive["topSpeed"].value,
+        accel_mps2=drive["accel"].value,
+        rot_rad_s=drive["rotation"].value * deg2rad,
+        capacity=cap_total,
+        transfer_s=si["storage"]["transferTime"].value,
+        inputs=inputs,
+        outputs=tuple(outputs),
+        endgame=endgame,
+        intake_while_scoring=si["concurrency"]["intakeWhileScoring"],
+        ground_clearance_m=gc_m,
+    )

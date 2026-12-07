@@ -17,8 +17,8 @@
         <thead><tr><th scope="col">Phase</th><th scope="col">What the project writes</th><th scope="col">What the next phase receives</th></tr></thead>
         <tbody>
           <tr><th scope="row">Conceptual</th>
-            <td>One <code>agent-frc/concept-bot@1</code> document per candidate. It describes a body, drive, intake and scoring ports, with labeled assumptions and ranges.</td>
-            <td><code>concept-selection.json</code> identifies the chosen candidate and pins its study evidence. The team's selection gives preliminary design its accepted premises, such as a mass ceiling or a minimum cycle rate.</td></tr>
+            <td>One <a href="robot-concept.html"><code>frc-design-kernel/concept@1</code></a> document per candidate. It describes a body, drive, intake and scoring ports with per-quantity units and labeled assumptions.</td>
+            <td><code>concept-selection.json</code> identifies the chosen candidate and pins its study evidence. Promoting it lowers the concept via <code>lower_concept_to_design()</code> and passes its envelope, mass and capability premises to preliminary design.</td></tr>
           <tr><th scope="row">Preliminary</th>
             <td>A kernel <code>design@1</code> blockout for the chosen architecture. It holds representative solids, mounts, poses and motion cases. The project’s <code>judgement.json</code> names the accepted premises and the cases to check.</td>
             <td>Detailed design starts from an <code>effective</code> preliminary release. Its folder carries the design source, checked evidence and <code>HANDOFF.md</code> with datums, envelopes, allowances, reserves and open tests.</td></tr>

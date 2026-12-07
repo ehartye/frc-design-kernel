@@ -1,0 +1,66 @@
+{
+  "schema": "frc-design-kernel/concept@1",
+  "id": "turret-cycler",
+  "name": "Turret cycler",
+  "basis": "Invented teaching concept demonstrating mixed imperial and metric per-quantity units: a front intake feeds a turreted ranged scorer.",
+  "body": {
+    "frameLength": {"value": 28, "unit": "in", "label": "assumed", "basis": "Invented square frame length in rules units."},
+    "frameWidth": {"value": 28, "unit": "in", "label": "assumed", "basis": "Invented square frame width in rules units."},
+    "bumper": {"value": 3, "unit": "in", "label": "assumed", "basis": "Invented bumper depth: backing plus padding plus cover."},
+    "stowedHeight": {"value": 24, "unit": "in", "label": "assumed", "basis": "Invented stowed height with turret at rest."},
+    "maxHeight": {"value": 30, "unit": "in", "label": "required", "basis": "Invented vertical ceiling for raised hood."},
+    "maxReach": {"value": 6, "unit": "in", "label": "assumed", "basis": "Deployed intake extension beyond the frame perimeter."},
+    "frameProfile": {"kind": "rear-chamfer", "shortSideFractions": [0.1, 0.1]}
+  },
+  "mass": {"min": 95, "max": 115, "unit": "lb", "label": "assumed", "basis": "Invented mass range for a turreted cycler."},
+  "drive": {
+    "type": "swerve",
+    "topSpeed": {"value": 15, "unit": "ft/s", "label": "assumed", "basis": "Typical swerve cruise speed in ft/s."},
+    "accel": {"value": 6.5, "unit": "m/s2", "label": "assumed", "basis": "Traction-limited acceleration in SI."},
+    "rotation": {"value": 360, "unit": "deg/s", "label": "assumed", "basis": "Tuned yaw rate cap."}
+  },
+  "inputs": [
+    {
+      "id": "front-intake",
+      "face": "front",
+      "width": {"value": 500, "unit": "mm", "label": "assumed", "basis": "Roller width authored in metric manufacturing units."},
+      "extension": {"value": 150, "unit": "mm", "label": "assumed", "basis": "Deploy stroke authored in millimetres."},
+      "pieces": ["tile"],
+      "headingTolerance": {"value": 15, "unit": "deg", "label": "assumed", "basis": "Misalignment rollers still center."},
+      "acquireHeight": {"min": 0, "max": 100, "unit": "mm", "label": "assumed", "basis": "Floor pickup band."},
+      "secondsPerPiece": {"value": 0.5, "unit": "s", "label": "assumed", "basis": "Touch-to-held acquisition time."},
+      "requiresStop": false
+    }
+  ],
+  "storage": {
+    "capacity": {
+      "tile": {"value": 3, "unit": "pieces", "label": "assumed", "basis": "Three-piece internal indexer."}
+    },
+    "transferTime": {"value": 0.75, "unit": "s", "label": "assumed", "basis": "Intake-to-scorer transfer latency."}
+  },
+  "outputs": [
+    {
+      "id": "shooter",
+      "face": "front",
+      "kind": "ranged",
+      "pieces": ["tile"],
+      "secondsPerPiece": {"value": 0.4, "unit": "s", "label": "assumed", "basis": "Feed interval between shots."},
+      "requiresStop": false,
+      "successFraction": {"value": 0.85, "unit": "1", "label": "assumed", "basis": "Stationary shot accuracy."},
+      "ranged": {
+        "releaseHeight": {"value": 560, "unit": "mm", "label": "assumed", "basis": "Exit height of shooter wheels."},
+        "launchSpeed": {"min": 5.5, "max": 10.0, "unit": "m/s", "label": "assumed", "basis": "Flywheel exit speed band."},
+        "elevation": {"min": 20, "max": 60, "unit": "deg", "label": "assumed", "basis": "Adjustable hood travel."},
+        "elevationSlew": {"value": 90, "unit": "deg/s", "label": "assumed", "basis": "Hood actuator slew rate."},
+        "turret": {"min": -90, "max": 90, "unit": "deg", "label": "assumed", "basis": "Turret sweep either side of front."},
+        "turretSlew": {"value": 360, "unit": "deg/s", "label": "assumed", "basis": "Turret slew rate."},
+        "aimTolerance": {"value": 3, "unit": "deg", "label": "assumed", "basis": "Azimuth error that still scores."},
+        "firesWhileMoving": {
+          "maxRobotSpeed": {"value": 1.5, "unit": "m/s", "label": "assumed", "basis": "Speed cap for moving shots."},
+          "successFraction": {"value": 0.65, "unit": "1", "label": "assumed", "basis": "Moving shot accuracy."}
+        }
+      }
+    }
+  ],
+  "concurrency": {"intakeWhileScoring": true}
+}

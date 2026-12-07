@@ -9,7 +9,7 @@ import re
 
 from ..errors import DesignError
 from ..workers import silent
-from . import approach, attachment, clearance, compression, electrical, mass, scene as scenes, summary
+from . import approach, attachment, clearance, compression, electrical, envelope, mass, scene as scenes, summary
 from .search import DEFAULT_DEPTH
 
 REQUIRED = "required"
@@ -21,9 +21,10 @@ KINDS = {
     "withdrawal": {"absent": []},
     "attachment": {"touchGapMm": 0.0, "floorZMm": 0.0, "ignore": [], "base": None, "contacts": "declared", "absent": [], "pairs": True},
     "mass": {"absent": []},
+    "envelope": {"absent": []},
     "electrical": {"samples": electrical.DEFAULT_SAMPLES},
 }
-NAMES = ("clearance", "reach", "indentation", "withdrawal", "attachment", "mass", "electrical")
+NAMES = ("clearance", "reach", "indentation", "withdrawal", "attachment", "mass", "envelope", "electrical")
 ALONG = {"clearance", "reach", "indentation", "withdrawal", "electrical"}     # kinds asked along a motion; the rest at a pose
 NUMBERS = {"minGapMm", "nearMm", "withinMm", "maxDepthMm", "touchGapMm", "floorZMm"}
 ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,159}")
@@ -33,7 +34,7 @@ def fields_of(job):
     """The KINDS row for a job: a clearance with a pose is the pose form."""
     kind = job.get("kind")
     if kind not in NAMES:
-        raise DesignError("", f'there is no job kind "{kind}"', "Use clearance, reach, indentation, withdrawal, attachment, mass or electrical")
+        raise DesignError("", f'there is no job kind "{kind}"', "Use clearance, reach, indentation, withdrawal, attachment, mass, envelope or electrical")
     return KINDS["clearance at a pose" if kind == "clearance" and "pose" in job else kind]
 
 
@@ -135,6 +136,8 @@ def perform(assembly, job, focus=None, meter=silent):
         found = approach.withdrawn(assembly, job["motion"], job["absent"])
     elif kind == "electrical":
         found = electrical.measured(assembly, job["motion"], job["samples"])
+    elif kind == "envelope":
+        found = envelope.measure_envelope(assembly, job["pose"], job["absent"])
     else:
         found = mass.roll_up(assembly, job["pose"], job["absent"])
     meter(1, 1)

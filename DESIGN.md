@@ -82,8 +82,11 @@ frc_design_kernel/
     expressions.py   safe arithmetic for "=..." values
     schema.py        a small JSON Schema checker with plain messages
     design.schema.json
+    concept.schema.json
     subsystem.schema.json
     trial.schema.json
+    concept.py       read frc-design-kernel/concept@1 with per-quantity units normalized to SI
+    concept_lower.py deterministic concept@1 -> starter design@1 blockout
     expand.py        "each" rows and "=..." values turned into plain numbers
     checks.py        cross-references: names exist, no loops, no double mass
     motions.py       drives and motions: motor solids, joints, one cause per motion, no loop of chained starts
@@ -125,6 +128,7 @@ frc_design_kernel/
     attachment.py    what touches what, what is loose, measured mounts
     sets.py          connected sets
     mass.py          mass with its range, centre of mass, and the inertia of groups about any line
+    envelope.py      3D physical envelope (stowed/max height, frame/bumper footprint, max reach)
     electrical.py    a motion's load: torque, current and motor voltage per drive, and the bus voltage
     extremes.py      clearance at both ends of every mechanical adjustment
     screen.py        screen facts: is an interaction the same in every section?
