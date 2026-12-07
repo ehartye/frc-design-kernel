@@ -1,0 +1,444 @@
+"""Season-neutral SI-unit concept robot specs, scenario types, ballistics and time budgets.
+
+Pure standard library plus ``corridor_nav``, ``role_ai`` and ``traffic`` (no NumPy or MuJoCo).
+"""
+
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
+from math import atan2, cos, hypot, isfinite, pi, sin, sqrt, tan
+
+from .corridor_nav import BotEnvelope, CorridorGraph
+from .role_ai import RolePolicy
+from .traffic import AgentState, StaticObstacle, StuckState, steer_around_traffic
+
+GRAVITY = 9.81
+
+TIME_BUCKETS = (
+    "travelEmptyS",
+    "acquireS",
+    "travelLoadedS",
+    "windowWaitS",
+    "deliverS",
+    "defendS",
+    "endgameS",
+    "idleOrDisabledS",
+)
+
+
+def heading_error(a: float, b: float) -> float:
+    """Wrapped signed angle difference ``a - b`` in ``(-pi, pi]``."""
+    return atan2(sin(a - b), cos(a - b))
+
+
+def face_angle(face: str) -> float:
+    """Body-frame yaw angle (rad) of a cardinal robot face."""
+    angles = {"front": 0.0, "back": pi, "left": pi / 2.0, "right": -pi / 2.0}
+    if face not in angles:
+        raise ValueError(f"unsupported robot face: {face!r}")
+    return angles[face]
+
+
+def face_normal(face: str) -> tuple[float, float]:
+    """Unit planar outward normal ``(nx, ny)`` of a cardinal robot face."""
+    normals = {"front": (1.0, 0.0), "back": (-1.0, 0.0), "left": (0.0, 1.0), "right": (0.0, -1.0)}
+    if face not in normals:
+        raise ValueError(f"unsupported robot face: {face!r}")
+    return normals[face]
+
+
+def _check_pos(value: float, name: str) -> float:
+    if not isfinite(value) or value <= 0.0:
+        raise ValueError(f"{name} must be finite and positive")
+    return float(value)
+
+
+def _check_nonneg(value: float, name: str) -> float:
+    if not isfinite(value) or value < 0.0:
+        raise ValueError(f"{name} must be finite and nonnegative")
+    return float(value)
+
+
+@dataclass(frozen=True, slots=True)
+class IntakePortSpec:
+    """One robot intake port in SI units."""
+
+    id: str
+    face: str
+    width_m: float
+    extension_m: float
+    heading_tol_rad: float
+    seconds_per_piece: float
+    requires_stop: bool = False
+    acquire_min_m: float = 0.0
+    acquire_max_m: float = 0.25
+
+    def __post_init__(self):
+        face_normal(self.face)
+        _check_pos(self.width_m, "intake.width_m")
+        _check_nonneg(self.extension_m, "intake.extension_m")
+        _check_pos(self.seconds_per_piece, "intake.seconds_per_piece")
+
+
+@dataclass(frozen=True, slots=True)
+class OutputPortSpec:
+    """One robot scoring or passing output port in SI units."""
+
+    id: str
+    face: str
+    kind: str
+    seconds_per_piece: float
+    requires_stop: bool = True
+    success_fraction: float = 0.92
+    release_height_m: float = 0.50
+    launch_speed_min_mps: float = 5.5
+    launch_speed_max_mps: float = 9.0
+    elev_min_rad: float = 0.80
+    elev_max_rad: float = 1.20
+    elev_slew_rad_s: float = 1.57
+    aim_tol_rad: float = 0.10
+    has_turret: bool = False
+    turret_min_rad: float = 0.0
+    turret_max_rad: float = 0.0
+    turret_slew_rad_s: float = 6.283185
+    fires_while_moving: bool = False
+    moving_max_speed_mps: float = 0.0
+    moving_success_fraction: float = 0.70
+    stand_off_min_m: float = 0.05
+    stand_off_max_m: float = 0.25
+    place_heading_tol_rad: float = 0.20
+    place_height_min_m: float = 0.20
+    place_height_max_m: float = 1.00
+
+    def __post_init__(self):
+        face_normal(self.face)
+        if self.kind not in ("ranged", "place"):
+            raise ValueError(f"unsupported output kind: {self.kind!r}")
+        _check_pos(self.seconds_per_piece, "output.seconds_per_piece")
+
+
+@dataclass(frozen=True, slots=True)
+class EndgamePortSpec:
+    """Optional endgame climb/latch capability in SI units."""
+
+    enabled: bool = False
+    target_key: str = ""
+    climb_s: float = 3.0
+    reach_height_m: float = 0.74
+
+
+@dataclass(frozen=True, slots=True)
+class ConceptRobotSpec:
+    """SI-unit concept robot body, swerve mobility, storage and ports."""
+
+    id: str
+    name: str
+    frame_x_m: float
+    frame_y_m: float
+    bumper_m: float
+    stowed_height_m: float
+    max_height_m: float
+    max_reach_m: float
+    mass_kg: float
+    top_speed_mps: float
+    accel_mps2: float
+    rot_rad_s: float
+    capacity: int
+    transfer_s: float
+    inputs: tuple[IntakePortSpec, ...]
+    outputs: tuple[OutputPortSpec, ...]
+    endgame: EndgamePortSpec = EndgamePortSpec()
+    intake_while_scoring: bool = False
+    ground_clearance_m: float = 0.0508
+
+    def __post_init__(self):
+        if not self.inputs:
+            raise ValueError("ConceptRobotSpec requires at least one input port")
+        if not self.outputs:
+            raise ValueError("ConceptRobotSpec requires at least one output port")
+        _check_pos(self.frame_x_m, "frame_x_m")
+        _check_pos(self.frame_y_m, "frame_y_m")
+        _check_nonneg(self.bumper_m, "bumper_m")
+        _check_pos(self.stowed_height_m, "stowed_height_m")
+        _check_pos(self.mass_kg, "mass_kg")
+        _check_pos(self.top_speed_mps, "top_speed_mps")
+        _check_pos(self.accel_mps2, "accel_mps2")
+        if self.capacity < 1:
+            raise ValueError("capacity must be at least 1")
+
+    @property
+    def intake(self) -> IntakePortSpec:
+        return self.inputs[0]
+
+    @property
+    def output(self) -> OutputPortSpec:
+        return self.outputs[0]
+
+    @property
+    def bumper_x_m(self) -> float:
+        return self.frame_x_m + 2.0 * self.bumper_m
+
+    @property
+    def bumper_y_m(self) -> float:
+        return self.frame_y_m + 2.0 * self.bumper_m
+
+    def to_envelope(self, max_grade_deg: float = 20.0) -> BotEnvelope:
+        return BotEnvelope(
+            width_m=max(self.bumper_x_m, self.bumper_y_m),
+            upright_height_m=self.stowed_height_m,
+            clearance_m=self.ground_clearance_m,
+            max_grade_deg=max_grade_deg,
+            speed_mps=self.top_speed_mps,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class StockSeed:
+    """Initial placement and native area key of one field game piece."""
+
+    piece_id: str
+    kind: str
+    at_xyz: tuple[float, float, float]
+    area: str
+
+
+@dataclass(frozen=True, slots=True)
+class ScoringTargetSpec:
+    """Season-neutral scoring target geometry and passage keys for one alliance."""
+
+    alliance: str
+    opening_key: str
+    center_xyz: tuple[float, float, float]
+    shoot_xy: tuple[float, float]
+    sensor_key: str = ""
+    ferry_xy: tuple[float, float] | None = None
+    return_x_m: float = 0.0
+    shoot_zone_min_x_m: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class EndgameTargetSpec:
+    """Season-neutral endgame latch target geometry for one alliance."""
+
+    alliance: str
+    key: str
+    approach_xy: tuple[float, float]
+    target_xyz: tuple[float, float, float]
+    ends_xyz: tuple[tuple[float, float, float], tuple[float, float, float]] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RobotEntry:
+    """One robot participating in a concept match scenario."""
+
+    id: str
+    alliance: str
+    slot: int
+    spec: ConceptRobotSpec
+    policy: RolePolicy
+    start_xy: tuple[float, float]
+    start_yaw_rad: float
+
+
+@dataclass(frozen=True, slots=True)
+class ConceptMatchScenario:
+    """Complete season-neutral scenario for kinematic or 3D MuJoCo concept match trials."""
+
+    id: str
+    title: str
+    scope: str
+    robots: tuple[RobotEntry, ...]
+    stock: tuple[StockSeed, ...]
+    piece_radius_m: float
+    piece_mass_kg: float
+    graph: CorridorGraph
+    scoring_targets: dict[str, ScoringTargetSpec]
+    endgame_targets: dict[str, EndgameTargetSpec] = field(default_factory=dict)
+    static_obstacles: tuple[StaticObstacle, ...] = ()
+    bounds_xy: tuple[float, float, float, float] = (-8.0, 8.0, -3.8, 3.8)
+    match_level: str = "QUALIFICATION"
+    physical_events: tuple[str, ...] = ()
+    field_seed: int = 1
+    accuracy_scale: float = 1.0
+    force_illegal_extension: bool = False
+    area_classifier: Callable[[tuple[float, float, float], str], str] | None = None
+    surface_profile: Callable[[float, float], tuple[float, float]] | None = None
+    passage_band_check: Callable[[tuple[float, float, float]], bool] | None = None
+
+
+def solve_ballistic_lead(
+    muzzle_xyz: Sequence[float],
+    target_xyz: Sequence[float],
+    output: OutputPortSpec,
+    chassis_vel_xy: Sequence[float] | None = None,
+) -> tuple[tuple[float, float, float], float] | None:
+    """Solve 3D launch velocity ``(vx, vy, vz)`` (m/s) and flight time (s) with optional lead."""
+    dx = float(target_xyz[0]) - float(muzzle_xyz[0])
+    dy = float(target_xyz[1]) - float(muzzle_xyz[1])
+    dz = float(target_xyz[2]) - float(muzzle_xyz[2])
+    d = hypot(dx, dy)
+    if d < 0.25:
+        return None
+    ux, uy = dx / d, dy / d
+    vx_c = float(chassis_vel_xy[0]) if chassis_vel_xy is not None else 0.0
+    vy_c = float(chassis_vel_xy[1]) if chassis_vel_xy is not None else 0.0
+    for step in range(16):
+        frac = 0.75 * (1.0 - step / 15.0)
+        theta = output.elev_min_rad + frac * (output.elev_max_rad - output.elev_min_rad)
+        denom = d * tan(theta) - dz
+        if denom <= 0.08:
+            continue
+        c_th = cos(theta)
+        v2 = GRAVITY * d * d / (2.0 * c_th * c_th * denom)
+        if v2 <= 0.0:
+            continue
+        v = sqrt(v2)
+        vwx, vwy, vwz = ux * v * c_th, uy * v * c_th, v * sin(theta)
+        v_rel = sqrt((vwx - vx_c) ** 2 + (vwy - vy_c) ** 2 + vwz * vwz)
+        if output.launch_speed_min_mps <= v_rel <= output.launch_speed_max_mps:
+            return (vwx, vwy, vwz), d / max(v * c_th, 1e-6)
+    return None
+
+
+def sample_ballistic_arc(
+    muzzle_xyz: Sequence[float],
+    vel_xyz: Sequence[float],
+    flight_s: float,
+    n: int = 14,
+) -> list[list[float]]:
+    """Sample ``n + 1`` points along a ballistic parabola in metres."""
+    mx, my, mz = float(muzzle_xyz[0]), float(muzzle_xyz[1]), float(muzzle_xyz[2])
+    vx, vy, vz = float(vel_xyz[0]), float(vel_xyz[1]), float(vel_xyz[2])
+    return [
+        [round(mx + vx * (t := flight_s * k / max(n, 1)), 3),
+         round(my + vy * t, 3), round(mz + vz * t - 0.5 * GRAVITY * t * t, 3)]
+        for k in range(n + 1)
+    ]
+
+
+def corridor_congestion(
+    graph: CorridorGraph,
+    other_agents: Sequence[AgentState],
+    penalty_s: float = 1.35,
+) -> dict[tuple[str, str], float]:
+    """Return dynamic edge travel-time penalties for edges crowded by other robots."""
+    penalties: dict[tuple[str, str], float] = {}
+    if not other_agents:
+        return penalties
+    for edge in graph.edges:
+        a, b = graph.points[edge.from_id], graph.points[edge.to_id]
+        mx, my = 0.5 * (a.x_m + b.x_m), 0.5 * (a.y_m + b.y_m)
+        span = max(0.75, 0.5 * hypot(b.x_m - a.x_m, b.y_m - a.y_m) + 0.45)
+        count = sum(1 for ag in other_agents if hypot(ag.x_m - mx, ag.y_m - my) <= span)
+        if count > 0:
+            pen = count * penalty_s
+            penalties[(edge.from_id, edge.to_id)] = pen
+            if edge.bidirectional:
+                penalties[(edge.to_id, edge.from_id)] = pen
+    return penalties
+
+
+def follow_corridor_waypoints(
+    self_agent: AgentState,
+    current_yaw: float,
+    waypoints: Sequence[tuple[float, float]],
+    desired_yaw: float | None,
+    speed_limit: float,
+    neighbors: Sequence[AgentState],
+    now_s: float,
+    stuck: StuckState,
+    obstacles: Sequence[StaticObstacle] = (),
+    bounds_xy: tuple[float, float, float, float] = (-8.0, 8.0, -3.8, 3.8),
+) -> tuple[tuple[float, float], float, float, StuckState, bool]:
+    """Steer toward the active waypoint with multi-agent traffic and anti-wedge escape."""
+    if not waypoints:
+        return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False
+    tx, ty = waypoints[0]
+    dx, dy = tx - self_agent.x_m, ty - self_agent.y_m
+    dist = hypot(dx, dy)
+    if dist < 1e-4:
+        return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False
+    speed = min(speed_limit, max(0.35, dist * 2.4))
+    sv, next_stuck, escaped = steer_around_traffic(
+        self_agent, (dx / dist, dy / dist), speed, neighbors, obstacles, bounds_xy, now_s, stuck
+    )
+    return sv, (atan2(dy, dx) if desired_yaw is None else desired_yaw), dist, next_stuck, escaped
+
+
+def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:
+    if not enabled:
+        return "idleOrDisabledS"
+    if latched or action in ("drive_to_endgame", "climb"):
+        return "endgameS"
+    return {
+        "drive_to_stock": "travelEmptyS", "collect": "acquireS",
+        "drive_to_score": "travelLoadedS", "drive_to_ferry": "travelLoadedS",
+        "stage_for_window": "windowWaitS", "deliver": "deliverS", "ferry_release": "deliverS",
+        "defend_shadow": "defendS", "defend_back_off": "defendS",
+    }.get(action or "", "idleOrDisabledS")
+
+
+class TimeBuckets:
+    """Pure numeric per-robot tactical time-budget accumulator (no advice strings)."""
+
+    def __init__(self, robot_ids: Iterable[str]):
+        self.buckets = {rid: {b: 0.0 for b in TIME_BUCKETS} for rid in robot_ids}
+        self.escapes = {rid: 0 for rid in robot_ids}
+        self.timeouts = {rid: 0 for rid in robot_ids}
+
+    def step(self, rid: str, dt: float, enabled: bool, latched: bool, action: str | None,
+             *, escaped: bool = False, confirm_timeout: bool = False) -> None:
+        self.buckets[rid][_bucket_for(enabled, latched, action)] += dt
+        if escaped:
+            self.escapes[rid] += 1
+        if confirm_timeout:
+            self.timeouts[rid] += 1
+
+    def summarize(self, rid: str, delivered_count: int) -> dict:
+        raw = self.buckets[rid]
+        active_s = max(1e-6, sum(raw[b] for b in TIME_BUCKETS if b != "idleOrDisabledS"))
+        return {
+            **{b: round(raw[b], 1) for b in TIME_BUCKETS},
+            **{b.removesuffix("S") + "Pct": round(100.0 * raw[b] / active_s, 1) for b in TIME_BUCKETS if b != "idleOrDisabledS"},
+            "trafficEscapes": self.escapes[rid],
+            "confirmTimeouts": self.timeouts[rid],
+            "avgSecPerDeliveredPiece": round(active_s / delivered_count, 2) if delivered_count > 0 else None,
+        }
+
+    def report(self, delivered_counts: dict[str, int]) -> dict[str, dict]:
+        return {rid: self.summarize(rid, delivered_counts.get(rid, 0)) for rid in self.buckets}
+
+
+def summarize_match_outcome(
+    mode: str,
+    live_outcome: dict,
+    scenario: ConceptMatchScenario,
+    elapsed_s: float,
+    st: dict,
+    tracker: TimeBuckets,
+) -> dict:
+    """Build a season-neutral numeric summary from a completed Referee outcome."""
+    reading0 = live_outcome["readings"][0]
+    credit_counts: dict[str, int] = {}
+    for row in reading0["credits"]:
+        credit_counts[row["achievement"]] = credit_counts.get(row["achievement"], 0) + int(row["count"])
+    alliances = reading0["score"]["alliances"]
+    all_viols = [v for r in live_outcome["readings"] for a in r["log"]["alliances"] for v in a["penalties"]]
+    rids = [e.id for e in scenario.robots]
+    shot_counts = {k: sum(1 for e in st["released"][k] if e["kind"] in ("shot", "place")) for k in rids}
+    ferry_counts = {k: sum(1 for e in st["released"][k] if e["kind"] == "ferry") for k in rids}
+    return {
+        "mode": mode,
+        "elapsedSolverS": round(elapsed_s, 3),
+        "blueMatchPoints": alliances["BLUE"]["match_points"]["si"] if "BLUE" in alliances else 0,
+        "redMatchPoints": alliances["RED"]["match_points"]["si"] if "RED" in alliances else 0,
+        "creditCounts": credit_counts,
+        "violationCount": len(all_viols),
+        "peakPitchDeg": {k: round(st["peak_pitch"][k], 2) for k in rids},
+        "peakUprightHeightM": {k: round(st["peak_height"][k], 4) for k in rids},
+        "peakExtensionM": {k: round(st["peak_ext"][k], 4) for k in rids},
+        "capturedCounts": {k: len(st["captured"][k]) for k in rids},
+        "shotCounts": shot_counts,
+        "ferryCounts": ferry_counts,
+        "latchedAtS": {k: st["latched"][k] for k in rids},
+        "timeBuckets": tracker.report({k: shot_counts[k] + ferry_counts[k] for k in rids}),
+    }
