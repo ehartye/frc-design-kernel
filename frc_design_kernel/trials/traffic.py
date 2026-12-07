@@ -22,6 +22,7 @@ class AgentState:
     vy_mps: float = 0.0
     radius_m: float = 0.48
     priority: int = 0
+    corridor_yield: float = 1.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,13 +139,14 @@ def steer_around_traffic(
 
     steer_x, steer_y = 0.0, 0.0
     speed_scale = 1.0
+    yield_scale = 0.35 + 0.65 * max(0.0, min(1.0, self_agent.corridor_yield))
     for nb in neighbors:
         if nb.agent_id == self_agent.agent_id:
             continue
         rx, ry = nb.x_m - self_agent.x_m, nb.y_m - self_agent.y_m
         d = hypot(rx, ry)
         min_sep = self_agent.radius_m + nb.radius_m + 0.14
-        sense_r = min_sep + 0.75
+        sense_r = min_sep + 0.75 * yield_scale
         if d >= sense_r or d < 1e-6:
             continue
         ux, uy = rx / d, ry / d
@@ -152,10 +154,13 @@ def steer_around_traffic(
         if fwd < -0.25 and d > min_sep:
             continue
         if in_narrow_corridor and d < min_sep + 0.25 and fwd > 0.25:
-            if (nb.priority, nb.agent_id) > (self_agent.priority, self_agent.agent_id) or fwd > 0.55:
+            must_yield = (
+                (nb.priority, nb.agent_id) > (self_agent.priority, self_agent.agent_id) or fwd > 0.55
+            ) if self_agent.corridor_yield >= 0.4 else (nb.priority > self_agent.priority + 1)
+            if must_yield:
                 speed_scale = min(speed_scale, max(0.0, (d - min_sep) / 0.35))
         tx, ty = _choose_tangent(self_agent, nb, (dx, dy), ux, uy, bounds_xy)
-        w_tan = ((sense_r - d) / (sense_r - min_sep + 0.20)) * (1.65 if fwd > 0.10 else 0.75)
+        w_tan = ((sense_r - d) / (sense_r - min_sep + 0.20)) * (1.65 if fwd > 0.10 else 0.75) * yield_scale
         w_rad = max(0.0, (min_sep + 0.15 - d) / 0.45) * 1.90
         steer_x += w_tan * tx - w_rad * ux
         steer_y += w_tan * ty - w_rad * uy

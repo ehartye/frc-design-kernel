@@ -10,30 +10,21 @@ import time
 from game_model.answers import answers
 from game_model.referee import Referee
 
+from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
 from .concept_spec import (
     GRAVITY,
     ConceptMatchScenario,
     ConceptRobotSpec,
     RobotEntry,
     TimeBuckets,
-    corridor_congestion,
     face_angle,
     follow_corridor_waypoints,
     heading_error,
     solve_ballistic_lead,
     summarize_match_outcome,
 )
-from .corridor_nav import CorridorGraph
-from .role_ai import (
-    DefendOpportunity,
-    EndgameOpportunity,
-    RoleState,
-    Route,
-    ScoreOpportunity,
-    StockOption,
-    WorldObservation,
-    step_role_ai,
-)
+from .driver_profile import DriverRuntime
+from .role_types import RoleState
 from .traffic import AgentState, StuckState
 
 
@@ -98,88 +89,6 @@ def _advance_flights(
     return events
 
 
-def _plan_route(graph: CorridorGraph, start_xy, goal_xy, env, edge_pen, in_band: bool):
-    pr = graph.plan_route((float(start_xy[0]), float(start_xy[1])), (float(goal_xy[0]), float(goal_xy[1])),
-                          env, direct_same_region=not in_band, edge_penalties_s=edge_pen)
-    return (Route("reachable", pr.distance_m, pr.travel_s) if pr.status == "reachable" else Route("blocked")), pr
-
-
-def _build_observation(
-    entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, t: float, auto_end: float, match_end: float,
-    phase_ctrl: str, enabled: bool, all_held: set[int], claimed: set[str], agents_now: dict[str, AgentState], window_fn
-) -> tuple[WorldObservation, dict, dict, bool]:
-    rid, spec, pol, pos, env = entry.id, entry.spec, entry.policy, st["pos"][entry.id], st["envelopes"][entry.id]
-    edge_pen = corridor_congestion(scenario.graph, [a for k, a in agents_now.items() if k != rid])
-    in_band_fn = scenario.passage_band_check or (lambda _p: False)
-    area_fn = scenario.area_classifier or (lambda _p, src: src)
-    pos_band = in_band_fn((pos[0], pos[1], 0.0))
-
-    cands, opp_tag = [], (" red " if entry.alliance == "BLUE" else " blue ")
-    for idx, seed in enumerate(scenario.stock):
-        if idx in all_held or idx in st["in_flight"]:
-            continue
-        p = st["stock_pos"][idx]
-        if p[2] > 0.28 or in_band_fn((p[0], p[1], p[2])):
-            continue
-        area = area_fn((p[0], p[1], p[2]), seed.area)
-        if pol.areas and (area not in pol.areas or opp_tag in area):
-            continue
-        cands.append((hypot(p[0] - pos[0], p[1] - pos[1]), seed.piece_id, area, (p[0], p[1])))
-    cands.sort(key=lambda r: r[0])
-
-    stock_opts, coords, planned = [], {}, {}
-    for _, pid, area, xy in cands[:12]:
-        r, pr = _plan_route(scenario.graph, pos, xy, env, edge_pen, pos_band or in_band_fn((xy[0], xy[1], 0.0)))
-        at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + spec.intake.extension_m + 0.30)
-        stock_opts.append(StockOption(pid, area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5))
-        coords[pid], planned[pid] = xy, pr
-
-    tgt = scenario.scoring_targets.get(entry.alliance)
-    score_opp, w_open = None, True
-    if tgt is not None:
-        r_s, pr_s = _plan_route(scenario.graph, pos, tgt.shoot_xy, env, edge_pen, pos_band)
-        w_open, w_next = window_fn(entry.alliance, t)
-        if spec.output.fires_while_moving:
-            muzzle = (pos[0], pos[1], max(0.34, spec.stowed_height_m + 0.05))
-            sol_ok = solve_ballistic_lead(muzzle, tgt.center_xyz, spec.output, st["vel"][rid]) is not None
-            in_z = True if tgt.shoot_zone_min_x_m is None else (pos[0] >= tgt.shoot_zone_min_x_m if entry.alliance == "BLUE" else pos[0] <= -tgt.shoot_zone_min_x_m)
-            at_shoot = in_z and sol_ok and hypot(*st["vel"][rid]) <= spec.output.moving_max_speed_mps + 0.35
-        else:
-            at_shoot = hypot(pos[0] - tgt.shoot_xy[0], pos[1] - tgt.shoot_xy[1]) < 0.34
-        score_opp = ScoreOpportunity(tgt.opening_key, r_s, at_shoot, w_open, w_next, spec.output.seconds_per_piece)
-        coords[tgt.opening_key], planned[tgt.opening_key] = tgt.shoot_xy, pr_s
-
-    ferry_opp = None
-    if tgt is not None and tgt.ferry_xy is not None and any(b.module == "ferry_stock" for b in pol.behaviors):
-        r_f, pr_f = _plan_route(scenario.graph, pos, tgt.ferry_xy, env, edge_pen, pos_band)
-        fid = f"ferry:{entry.alliance.lower()}"
-        ferry_opp = ScoreOpportunity(fid, r_f, hypot(pos[0] - tgt.ferry_xy[0], pos[1] - tgt.ferry_xy[1]) < 1.25, True, 0.0, spec.output.seconds_per_piece)
-        coords[fid], planned[fid] = tgt.ferry_xy, pr_f
-
-    defend_opp = None
-    if t >= auto_end and any(b.module == "defend_zone" for b in pol.behaviors):
-        opps = sorted((hypot(st["pos"][o.id][0] - pos[0], st["pos"][o.id][1] - pos[1]), o) for o in scenario.robots if o.alliance != entry.alliance)
-        if opps:
-            opp = opps[0][1]
-            r_d, pr_d = _plan_route(scenario.graph, pos, st["pos"][opp.id], env, edge_pen, pos_band)
-            defend_opp = DefendOpportunity(opp.id, r_d, opps[0][0] < 3.5, 0.0, 3.0)
-            coords[opp.id], planned[opp.id] = st["pos"][opp.id], pr_d
-
-    eg_opp, eg_tgt = None, scenario.endgame_targets.get(entry.alliance)
-    if spec.endgame.enabled and eg_tgt is not None:
-        r_e, pr_e = _plan_route(scenario.graph, pos, eg_tgt.approach_xy, env, edge_pen, pos_band)
-        eg_opp = EndgameOpportunity(eg_tgt.key, r_e, hypot(pos[0] - eg_tgt.approach_xy[0], pos[1] - eg_tgt.approach_xy[1]) < 0.28, st["latched"][rid] is not None, spec.endgame.climb_s)
-        coords[eg_tgt.key], planned[eg_tgt.key] = eg_tgt.approach_xy, pr_e
-
-    opp_a = "RED" if entry.alliance == "BLUE" else "BLUE"
-    obs = WorldObservation(
-        t, st["odo"][rid], phase_ctrl, enabled, True, max(0.0, match_end - t),
-        tuple(scenario.stock[i].piece_id for i in st["held"][rid]), spec.capacity, False,
-        tuple(stock_opts), score_opp, ferry_opp, defend_opp, eg_opp, len(cands), st["scores"][entry.alliance] - st["scores"][opp_a],
-    )
-    return obs, coords, planned, w_open
-
-
 def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec, agents_now: dict[str, AgentState], t: float, enabled: bool):
     rid, spec, pos, yaw = entry.id, entry.spec, st["pos"][entry.id], st["yaw"][entry.id]
     tgt = scenario.scoring_targets.get(entry.alliance)
@@ -187,17 +96,19 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         st["paths"][rid].pop(0)
     if not enabled or dec.action in ("stop", "stage_for_window", "climb", "ferry_release") or (dec.action == "deliver" and not spec.output.fires_while_moving):
         st["stuck"][rid] = StuckState(pos[0], pos[1], t)
-        tgt_yaw = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(spec.output.face), 0.0) if (
-            dec.action in ("deliver", "stage_for_window") and tgt is not None and not spec.output.has_turret
-        ) else yaw
+        tgt_yaw = dec.target_yaw if dec.target_yaw is not None else (
+            heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(spec.output.face), 0.0)
+            if (dec.action in ("deliver", "stage_for_window") and tgt is not None and not spec.output.has_turret)
+            else yaw
+        )
         return (0.0, 0.0), tgt_yaw, False
-    des_yaw, coords = None, st["ctx"].get(rid, {}).get("coords", {})
-    if dec.action in ("drive_to_stock", "collect") and dec.goal_id in coords:
+    des_yaw, coords = dec.target_yaw, st["ctx"].get(rid, {}).get("coords", {})
+    if des_yaw is None and dec.action in ("drive_to_stock", "collect") and dec.goal_id in coords:
         gx, gy = coords[dec.goal_id]
         want_a = atan2(gy - pos[1], gx - pos[0])
         best_f = min(spec.inputs, key=lambda ip: abs(heading_error(want_a - face_angle(ip.face), yaw)))
         des_yaw = heading_error(want_a - face_angle(best_f.face), 0.0)
-    elif dec.action in ("drive_to_score", "deliver") and tgt is not None:
+    elif des_yaw is None and dec.action in ("drive_to_score", "deliver") and tgt is not None:
         hy = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(spec.output.face), 0.0)
         if not (spec.output.has_turret and abs(heading_error(hy, yaw)) <= spec.output.turret_max_rad - 0.05):
             des_yaw = hy
@@ -240,6 +151,8 @@ def _step_ports(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec
                 st["held_since"].pop(idx, None)
                 st["in_flight"].add(idx)
                 acc = spec.output.moving_success_fraction if (spec.output.fires_while_moving and hypot(*st["vel"][rid]) > 0.25) else spec.output.success_fraction
+                if entry.driver.aim_jitter_rad > 0.0:
+                    acc *= max(0.45, 1.0 - 2.0 * entry.driver.aim_jitter_rad)
                 st["flights"].append({
                     "kind": "shot", "idx": idx, "robot": rid, "alliance": entry.alliance, "opening_key": tgt.opening_key,
                     "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "muzzle": muzzle, "vel": vel, "t0": t,
@@ -303,6 +216,8 @@ def _init_state(scenario: ConceptMatchScenario) -> dict:
         "lift_ext": {e.id: 0.0 for e in scenario.robots}, "captured": {e.id: [] for e in scenario.robots},
         "released": {e.id: [] for e in scenario.robots}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
         "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
+        "driver_rt": {e.id: DriverRuntime() for e in scenario.robots},
+        "pin_timers": {}, "signals": {"BLUE": {}, "RED": {}},
         "rng": random.Random(scenario.field_seed),
     }
 
@@ -366,15 +281,35 @@ def run_kinematic_concept_match(
         phase = next((p for p in phases if p["start"]["si"] <= t < p["end"]["si"]), phases[-1])
         enabled = phase["control"] != "NO_CONTROL" and t < match_end
         events = _advance_flights(st["flights"], st["stock_pos"], ordered_ids, st["in_flight"], st["scores"], st["rng"], t, scenario.piece_radius_m)
+        update_pin_timers(scenario.robots, st["pos"], dt, st["pin_timers"])
         all_held, claimed = {idx for lst in st["held"].values() for idx in lst}, {"BLUE": set(), "RED": set()}
-        agents = {e.id: AgentState(e.id, st["pos"][e.id][0], st["pos"][e.id][1], st["vel"][e.id][0], st["vel"][e.id][1]) for e in scenario.robots}
+        agents = {
+            e.id: AgentState(
+                e.id, st["pos"][e.id][0], st["pos"][e.id][1], st["vel"][e.id][0], st["vel"][e.id][1],
+                priority=(1 if st["ai_dec"][e.id] and st["ai_dec"][e.id].action == "hold_corridor" else 0),
+                corridor_yield=e.driver.corridor_yield,
+            )
+            for e in scenario.robots
+        }
+        held_counts = {e.id: len(st["held"][e.id]) for e in scenario.robots}
+        act_map = {e.id: (st["ai_dec"][e.id].action if st["ai_dec"][e.id] else "stop") for e in scenario.robots}
         for e in scenario.robots:
-            dec = st["ai_dec"][e.id]
+            dec, d_counts = st["ai_dec"][e.id], {"double_commit": 0, "hesitation": 0}
             if dec is None or t + 1e-9 >= dec.wake_s or not enabled or st["replan"][e.id]:
-                obs, coords, planned, w_open = _build_observation(e, scenario, st, t, auto_end, match_end, phase["control"], enabled, all_held, claimed[e.alliance], agents, window_fn)
-                st["ai_state"][e.id], dec = step_role_ai(e.policy, st["ai_state"][e.id], obs)
+                obs, coords, planned, w_open = build_tactical_observation(
+                    e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase["control"],
+                    enabled=enabled, pos=st["pos"][e.id], vel=st["vel"][e.id], yaw=st["yaw"][e.id], odo=st["odo"][e.id],
+                    env=st["envelopes"][e.id], held_ids=tuple(scenario.stock[i].piece_id for i in st["held"][e.id]),
+                    latched=st["latched"][e.id] is not None, stock_xyz=st["stock_pos"], all_held_idx=all_held,
+                    in_flight_idx=st["in_flight"], claimed=claimed[e.alliance], agents_now=agents,
+                    held_counts=held_counts, active_actions=act_map, pin_timers=st["pin_timers"],
+                    scores=st["scores"], alliance_signals=st["signals"][e.alliance], window_fn=window_fn,
+                )
+                st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
+                    e, scenario, st["ai_state"][e.id], obs, st["driver_rt"][e.id], claimed[e.alliance],
+                    planned, st["envelopes"][e.id], agents, st["signals"][e.alliance],
+                )
                 st["ai_dec"][e.id], st["ctx"][e.id] = dec, {"coords": coords, "planned": planned, "window_open": w_open}
-                st["paths"][e.id] = list(planned[dec.goal_id].waypoints) if (dec.goal_id and dec.goal_id in planned) else []
                 st["replan"][e.id] = False
             if dec.goal_id and dec.action in ("drive_to_stock", "collect"):
                 claimed[e.alliance].add(dec.goal_id)
@@ -382,7 +317,12 @@ def run_kinematic_concept_match(
             _step_ports(e, scenario, st, dec, all_held, t, enabled)
             if step < steps:
                 _integrate_pose(e, scenario, st, vel_cmd, tgt_yaw, dt, enabled)
-            tracker.step(e.id, dt, enabled, st["latched"][e.id] is not None, dec.action, escaped=esc, confirm_timeout=(dec.reason == "confirm_timeout"))
+            tracker.step(
+                e.id, dt, enabled, st["latched"][e.id] is not None, dec.action,
+                escaped=esc, confirm_timeout=(dec.reason == "confirm_timeout"),
+                double_commit=d_counts["double_commit"], hesitation=d_counts["hesitation"],
+                pin_reset=(dec.fault_tag == "pin-reset"), corridor_block=(dec.fault_tag == "corridor-deny"),
+            )
         if step in (0, steps) or t in sched_times or events:
             snap = _build_snapshot(scenario, st, t, events, tie_breaks, not native_frames)
             reply = referee.step(snap)
@@ -393,7 +333,24 @@ def run_kinematic_concept_match(
                 live_violations.extend({"t": round(t, 4), **v} for v in rd.get("violations", ()))
         if save_frames:
             visual_frames.append({"t": round(t, 4), "robotPoses": {e.id: [st["pos"][e.id][0], st["pos"][e.id][1], e.spec.ground_clearance_m, cos(st["yaw"][e.id] * 0.5), 0.0, 0.0, sin(st["yaw"][e.id] * 0.5)] for e in scenario.robots}, "centersM": [[round(c, 4) for c in p] for p in st["stock_pos"]]})
-            ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": st["ai_dec"][e.id].action, "heldCount": len(st["held"][e.id]), "latched": st["latched"][e.id] is not None} for e in scenario.robots}})
+            ai_frames.append({
+                "t": round(t, 4),
+                "robots": {
+                    e.id: {
+                        "action": st["ai_dec"][e.id].action,
+                        "module": st["ai_dec"][e.id].module,
+                        "goal": st["ai_dec"][e.id].goal_id,
+                        "reason": st["ai_dec"][e.id].reason,
+                        "driver": e.driver.id,
+                        "fault": st["ai_dec"][e.id].fault_tag,
+                        "heldCount": len(st["held"][e.id]),
+                        "capacity": e.spec.capacity,
+                        "latched": st["latched"][e.id] is not None,
+                        "pathXY": [[round(x, 3), round(y, 3)] for x, y in st["paths"][e.id]],
+                    }
+                    for e in scenario.robots
+                },
+            })
 
     live_outcome = referee.end()
     if verify_replay:
