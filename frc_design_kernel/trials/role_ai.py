@@ -90,12 +90,27 @@ class OutletRelease:
 
 
 @dataclass(frozen=True, slots=True)
+class BehaviorCondition:
+    """Optional phase, clock, stock or score-margin gate for a behavior module."""
+
+    phases: tuple[str, ...] = ()
+    min_remaining_s: float | None = None
+    max_remaining_s: float | None = None
+    min_field_stock: int | None = None
+    max_field_stock: int | None = None
+    min_score_margin: float | None = None
+    max_score_margin: float | None = None
+    window_open: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class BehaviorSpec:
     """One configured behavior module attached to a robot's arbiter stack."""
 
     module: ModuleName
     priority: float
     params: Mapping[str, Any]
+    when: BehaviorCondition = BehaviorCondition()
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +126,62 @@ class RolePolicy:
     confirm_s: float
     recovery_s: float
     cooldown_s: float
+
+
+def _parse_condition(raw: Any, path: str) -> BehaviorCondition:
+    if raw is None:
+        return BehaviorCondition()
+    if not isinstance(raw, Mapping):
+        raise ValueError(f"{path} must be an object")
+    phases = tuple(str(p) for p in raw.get("phases", ()))
+    def _opt_float(key: str) -> float | None:
+        val = raw.get(key)
+        if val is None:
+            return None
+        if not isinstance(val, (int, float)) or isinstance(val, bool) or not isfinite(val):
+            raise ValueError(f"{path}.{key} must be a finite number")
+        return float(val)
+    def _opt_int(key: str) -> int | None:
+        val = raw.get(key)
+        if val is None:
+            return None
+        if type(val) is not int or val < 0:
+            raise ValueError(f"{path}.{key} must be a nonnegative integer")
+        return val
+    w_open = raw.get("window_open")
+    if w_open is not None and not isinstance(w_open, bool):
+        raise ValueError(f"{path}.window_open must be a boolean")
+    return BehaviorCondition(
+        phases=phases,
+        min_remaining_s=_opt_float("min_remaining_s"),
+        max_remaining_s=_opt_float("max_remaining_s"),
+        min_field_stock=_opt_int("min_field_stock"),
+        max_field_stock=_opt_int("max_field_stock"),
+        min_score_margin=_opt_float("min_score_margin"),
+        max_score_margin=_opt_float("max_score_margin"),
+        window_open=w_open,
+    )
+
+
+def _condition_met(cond: BehaviorCondition, obs: "WorldObservation") -> bool:
+    if cond.phases and obs.phase not in cond.phases:
+        return False
+    if cond.min_remaining_s is not None and obs.remaining_s < cond.min_remaining_s:
+        return False
+    if cond.max_remaining_s is not None and obs.remaining_s > cond.max_remaining_s:
+        return False
+    if cond.min_field_stock is not None and obs.field_stock_count < cond.min_field_stock:
+        return False
+    if cond.max_field_stock is not None and obs.field_stock_count > cond.max_field_stock:
+        return False
+    if cond.min_score_margin is not None and obs.score_margin < cond.min_score_margin:
+        return False
+    if cond.max_score_margin is not None and obs.score_margin > cond.max_score_margin:
+        return False
+    if cond.window_open is not None and obs.score_target is not None:
+        if obs.score_target.window_open != cond.window_open:
+            return False
+    return True
 
 
 def load_role_policy(
@@ -163,7 +234,8 @@ def load_role_policy(
         params = item.get("params") or {}
         if not isinstance(params, Mapping):
             raise ValueError(f"behaviors[{idx}].params must be an object")
-        specs.append(BehaviorSpec(mod, prio, MappingProxyType(dict(params))))
+        when = _parse_condition(item.get("when"), f"behaviors[{idx}].when")
+        specs.append(BehaviorSpec(mod, prio, MappingProxyType(dict(params)), when))
     arb = value.get("arbiter") or {}
     if not isinstance(arb, Mapping):
         raise ValueError("role_policy.arbiter must be an object")
@@ -237,6 +309,8 @@ class WorldObservation:
     defend_target: DefendOpportunity | None = None
     endgame_target: EndgameOpportunity | None = None
     releases: tuple[OutletRelease, ...] = ()
+    field_stock_count: int = 0
+    score_margin: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -450,11 +524,13 @@ def step_role_ai(policy: RolePolicy, state: RoleState, obs: WorldObservation) ->
     ordered = sorted(enumerate(policy.behaviors), key=lambda pair: (-pair[1].priority, pair[0]))
     # Honor active module commitment unless a strictly higher-priority module is ready to preempt
     if state.active_module and obs.now_s < state.commit_until_s:
-        active_spec = next((b for _, b in ordered if b.module == state.active_module), None)
+        active_spec = next((b for _, b in ordered if b.module == state.active_module and _condition_met(b.when, obs)), None)
         if active_spec is not None:
             for _, spec in ordered:
                 if spec.priority <= active_spec.priority:
                     break
+                if not _condition_met(spec.when, obs):
+                    continue
                 res = _TICKERS[spec.module](spec, policy, state, obs)
                 if res is not None:
                     return res
@@ -463,6 +539,8 @@ def step_role_ai(policy: RolePolicy, state: RoleState, obs: WorldObservation) ->
                 return res
 
     for _, spec in ordered:
+        if not _condition_met(spec.when, obs):
+            continue
         res = _TICKERS[spec.module](spec, policy, state, obs)
         if res is not None:
             return res

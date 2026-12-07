@@ -151,6 +151,40 @@ class ModularRoleAI(unittest.TestCase):
         self.assertEqual(dec_mid.module, "endgame_climb")
         self.assertEqual(dec_mid.action, "climb")
 
+    def test_conditional_when_predicates_switch_tactics_by_phase_stock_and_margin(self):
+        """Catches ignoring phase, field-stock or score-margin predicates on behavior modules."""
+        policy = _policy([
+            {"module": "defend_zone", "priority": 5.0, "when": {"phases": ["DRIVER_OPERATED"], "max_field_stock": 15, "min_score_margin": 10.0}},
+            {"module": "score_target", "priority": 4.0, "params": {"min_batch": 1}, "when": {"phases": ["AUTONOMOUS"]}},
+            {"module": "collect_stock", "priority": 2.0, "params": {"fill_target": 4}},
+        ], capabilities=("drive", "intake", "output"))
+        score = ScoreOpportunity("goal.1", Route("reachable", 2.0, 1.0), ready=True, window_open=True, next_window_in_s=0.0, service_s=0.4)
+        defend = DefendOpportunity("opp.1", Route("reachable", 1.5, 0.7), True, 0.0, 3.0)
+
+        obs_auto = WorldObservation(
+            now_s=5.0, distance_m=1.0, phase="AUTONOMOUS", enabled=True, safe=True, remaining_s=150.0,
+            held=("p1",), capacity=4, jammed=False, stock=(_stock("p2"),), score_target=score, defend_target=defend,
+            field_stock_count=10, score_margin=20.0,
+        )
+        _, dec_auto = step_role_ai(policy, RoleState(), obs_auto)
+        self.assertEqual(dec_auto.module, "score_target")
+
+        obs_tele_rich = WorldObservation(
+            now_s=60.0, distance_m=10.0, phase="DRIVER_OPERATED", enabled=True, safe=True, remaining_s=90.0,
+            held=("p1",), capacity=4, jammed=False, stock=(_stock("p2"),), score_target=score, defend_target=defend,
+            field_stock_count=80, score_margin=20.0,
+        )
+        _, dec_rich = step_role_ai(policy, RoleState(), obs_tele_rich)
+        self.assertEqual(dec_rich.module, "collect_stock")
+
+        obs_tele_def = WorldObservation(
+            now_s=110.0, distance_m=20.0, phase="DRIVER_OPERATED", enabled=True, safe=True, remaining_s=40.0,
+            held=("p1",), capacity=4, jammed=False, stock=(_stock("p2"),), score_target=score, defend_target=defend,
+            field_stock_count=10, score_margin=15.0,
+        )
+        _, dec_def = step_role_ai(policy, RoleState(), obs_tele_def)
+        self.assertEqual(dec_def.module, "defend_zone")
+
 
 if __name__ == "__main__":
     unittest.main()
