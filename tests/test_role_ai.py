@@ -141,6 +141,16 @@ class ModularRoleAI(unittest.TestCase):
         self.assertEqual(dec.module, "endgame_climb")
         self.assertEqual(dec.action, "drive_to_endgame")
 
+        # Once actively climbing at the fixture, do not abort mid-climb when remaining_s < climb_s
+        eg_mid = EndgameOpportunity("ledge.1", Route("reachable", 0.0, 0.0), ready=True, latched=False, climb_s=3.5)
+        obs_mid = WorldObservation(
+            now_s=160.5, distance_m=53.0, phase="TELEOP", enabled=True, safe=True, remaining_s=2.5,
+            held=("p1",), capacity=6, jammed=False, stock=(), endgame_target=eg_mid,
+        )
+        _, dec_mid = step_role_ai(policy, RoleState(active_module="endgame_climb", commit_until_s=161.0), obs_mid)
+        self.assertEqual(dec_mid.module, "endgame_climb")
+        self.assertEqual(dec_mid.action, "climb")
+
 
 if __name__ == "__main__":
     unittest.main()

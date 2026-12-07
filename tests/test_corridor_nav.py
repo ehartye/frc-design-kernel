@@ -116,6 +116,15 @@ class CorridorNavigation(unittest.TestCase):
         low_under = graph.plan_route((5.5, 1.0), (3.8, 3.2), low_bot)
         self.assertEqual(low_under.status, "reachable")
 
+    def test_edge_congestion_penalty_reroutes_to_open_parallel_corridor(self):
+        """Catches ignoring dynamic traffic penalties when a parallel corridor is open."""
+        graph = _two_corridor_graph()
+        low_bot = BotEnvelope(width_m=0.75, upright_height_m=0.50, clearance_m=0.05, max_grade_deg=20.0, speed_mps=3.5)
+        rerouted = graph.plan_route((5.0, 2.8), (0.0, 2.0), low_bot, edge_penalties_s={("low_a", "low_b"): 8.0})
+        self.assertEqual(rerouted.status, "reachable")
+        self.assertIn("overpass", rerouted.edge_tags)
+        self.assertNotIn("underpass", rerouted.edge_tags)
+
 
 if __name__ == "__main__":
     unittest.main()

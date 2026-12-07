@@ -249,6 +249,7 @@ class CorridorGraph:
         margin_m: float = 0.02,
         direct_same_region: bool = True,
         same_region_max_anchor_m: float = 1.6,
+        edge_penalties_s: Mapping[tuple[str, str], float] | None = None,
     ) -> PlannedRoute:
         """Plan the fastest feasible path between two planar coordinates."""
         ok_goal, why_goal = point_allowed_in_zones(goal_xy, self.ceiling_zones, env, margin_m=margin_m)
@@ -293,7 +294,11 @@ class CorridorGraph:
                 if not ok:
                     reasons.add(why)
                     continue
-                step_s = seg_m / (env.speed_mps * edge.speed_factor)
+                extra_s = float(edge_penalties_s.get((cur, nxt), 0.0)) if edge_penalties_s else 0.0
+                if extra_s >= 1e6:
+                    reasons.add("traffic_blocked")
+                    continue
+                step_s = seg_m / (env.speed_mps * edge.speed_factor) + extra_s
                 cand_s = cost_s + step_s
                 if cand_s + 1e-12 < best_time.get(nxt, float("inf")):
                     best_time[nxt] = cand_s

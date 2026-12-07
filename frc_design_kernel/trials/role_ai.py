@@ -311,13 +311,17 @@ def _tick_endgame(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs:
     if eg is None or eg.route.status != "reachable":
         return None
     start_s = float(spec.params.get("start_remaining_s", 16.0))
+    already_climbing = state.active_module == "endgame_climb"
     if not eg.latched:
-        if obs.remaining_s > start_s or eg.route.travel_s + eg.climb_s > obs.remaining_s:
-            return None
-        exp_eg = float(spec.params.get("expected_points", 10.0))
-        exp_cyc = float(spec.params.get("cycle_points", 3.0))
-        rem_cycles = max(0.0, (obs.remaining_s - eg.climb_s) / max(8.0, eg.climb_s))
-        if exp_eg < rem_cycles * exp_cyc:
+        if not already_climbing:
+            if obs.remaining_s > start_s or eg.route.travel_s + eg.climb_s > obs.remaining_s:
+                return None
+            exp_eg = float(spec.params.get("expected_points", 10.0))
+            exp_cyc = float(spec.params.get("cycle_points", 3.0))
+            rem_cycles = max(0.0, (obs.remaining_s - eg.climb_s) / max(8.0, eg.climb_s))
+            if exp_eg < rem_cycles * exp_cyc:
+                return None
+        elif not eg.ready and eg.route.travel_s > obs.remaining_s:
             return None
     wake = obs.now_s + policy.decision_interval_s
     nxt = replace(_clear(state), active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s)
