@@ -165,10 +165,16 @@ def _parse_stock_selector(
             raise ValueError(f"stock_selector.areas.{area_id} is not a native area")
         if not isinstance(raw, Mapping):
             raise ValueError(f"stock_selector.areas.{area_id} must be an object")
-        max_s = _num(raw["max_pursuit_s"], f"areas.{area_id}.max_pursuit_s") if raw.get("max_pursuit_s") is not None else None
+        raw_s = raw.get("max_route_s") if raw.get("max_route_s") is not None else raw.get("max_pursuit_s")
+        max_s = _num(raw_s, f"areas.{area_id}.max_route_s") if raw_s is not None else None
+        raw_m = raw.get("max_route_m")
+        if raw_m is None and max_s is not None:
+            max_m = float("inf")
+        else:
+            max_m = _num(raw_m, f"areas.{area_id}.max_route_m")
         areas[area_id] = AreaPolicy(
             _num(raw["priority"], f"areas.{area_id}.priority"),
-            _num(raw["max_route_m"], f"areas.{area_id}.max_route_m"),
+            max_m,
             max_s,
         )
     return retrieval, MappingProxyType(areas)
@@ -457,4 +463,9 @@ def step_role_ai(policy: RolePolicy, state: RoleState, obs: WorldObservation) ->
         res = _run_module(spec, policy, state, obs)
         if res is not None:
             return res
-    return _clear(state), RoleDecision(None, "stop", "waiting", "no_eligible_behavior", wake, False)
+    fault = None
+    if policy.areas and obs.stock:
+        eligible, evaluated = _evaluate_stock(policy, state, obs)
+        if not eligible and any(why in ("route_budget", "pursuit_time") for _, why in evaluated):
+            fault = "route-limit"
+    return _clear(state), RoleDecision(None, "stop", "waiting", "no_eligible_behavior", wake, False, fault_tag=fault)

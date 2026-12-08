@@ -171,6 +171,91 @@ def edge_allowed(edge: NavEdge, env: BotEnvelope, margin_m: float = 0.02) -> tup
     return True, "ok"
 
 
+def _segment_hits_box(
+    a_xy: tuple[float, float], b_xy: tuple[float, float], x_min: float, x_max: float, y_min: float, y_max: float
+) -> bool:
+    ax, ay = a_xy
+    dx, dy = b_xy[0] - ax, b_xy[1] - ay
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, ax - x_min), (dx, x_max - ax), (-dy, ay - y_min), (dy, y_max - ay)):
+        if abs(p) < 1e-12:
+            if q < 0.0:
+                return False
+        else:
+            r = q / p
+            if p < 0.0:
+                if r > t1:
+                    return False
+                t0 = max(t0, r)
+            else:
+                if r < t0:
+                    return False
+                t1 = min(t1, r)
+    return t0 <= t1
+
+
+def _zone_blocks_env(zone: CeilingZone, env: BotEnvelope, margin_m: float) -> str | None:
+    if env.upright_height_m + margin_m > zone.max_height_m:
+        return "ceiling_zone_blocked"
+    if zone.max_width_m is not None and env.width_m + margin_m > zone.max_width_m:
+        return "width_zone_blocked"
+    return None
+
+
+def segment_crosses_blocked_zone(
+    a_xy: tuple[float, float],
+    b_xy: tuple[float, float],
+    zones: Collection[CeilingZone],
+    env: BotEnvelope,
+    margin_m: float = 0.02,
+) -> tuple[bool, str]:
+    """Return ``(True, reason)`` if segment ``a_xy -> b_xy`` enters a ceiling zone that blocks ``env``."""
+    _check_nonneg(margin_m, "margin_m")
+    ax, ay = a_xy
+    bx, by = b_xy
+    for zone in zones:
+        why = _zone_blocks_env(zone, env, margin_m)
+        if why is None:
+            continue
+        if not _segment_hits_box(a_xy, b_xy, zone.x_min_m, zone.x_max_m, zone.y_min_m, zone.y_max_m):
+            continue
+        a_inside = zone.x_min_m <= ax <= zone.x_max_m and zone.y_min_m <= ay <= zone.y_max_m
+        b_inside = zone.x_min_m <= bx <= zone.x_max_m and zone.y_min_m <= by <= zone.y_max_m
+        if a_inside and not b_inside:
+            continue
+        return True, why
+    return False, "ok"
+
+
+def escape_ceiling_zones(
+    xy: tuple[float, float],
+    zones: Collection[CeilingZone],
+    env: BotEnvelope,
+    margin_m: float = 0.02,
+    pad_m: float = 0.22,
+    bounds_xy: tuple[float, float, float, float] | None = None,
+) -> tuple[float, float] | None:
+    """If ``xy`` sits inside a blocked ceiling zone, return the nearest exterior exit point."""
+    x, y = xy
+    for zone in zones:
+        if _zone_blocks_env(zone, env, margin_m) is None:
+            continue
+        if zone.x_min_m <= x <= zone.x_max_m and zone.y_min_m <= y <= zone.y_max_m:
+            options = [
+                (abs(x - zone.x_min_m), (zone.x_min_m - pad_m, y)),
+                (abs(zone.x_max_m - x), (zone.x_max_m + pad_m, y)),
+                (abs(y - zone.y_min_m), (x, zone.y_min_m - pad_m)),
+                (abs(zone.y_max_m - y), (x, zone.y_max_m + pad_m)),
+            ]
+            if bounds_xy is not None:
+                bx0, bx1, by0, by1 = bounds_xy
+                in_b = [o for o in options if bx0 <= o[1][0] <= bx1 and by0 <= o[1][1] <= by1]
+                if in_b:
+                    options = in_b
+            return min(options, key=lambda o: o[0])[1]
+    return None
+
+
 class CorridorGraph:
     """Static passage graph supporting envelope-filtered Dijkstra routing."""
 
@@ -215,6 +300,13 @@ class CorridorGraph:
         ]
         if not candidates:
             return None
+        if env is not None and self.ceiling_zones:
+            clear = [
+                pt for pt in candidates
+                if not segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), self.ceiling_zones, env, margin_m=margin_m)[0]
+            ]
+            if clear:
+                candidates = clear
         return min(candidates, key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
 
     def _can_shortcut(
@@ -233,10 +325,8 @@ class CorridorGraph:
             return False
         if start_link > max_anchor_m or goal_link > max_anchor_m:
             return False
-        mid = ((start_xy[0] + goal_xy[0]) * 0.5, (start_xy[1] + goal_xy[1]) * 0.5)
-        for sample in (start_xy, mid, goal_xy):
-            if not point_allowed_in_zones(sample, self.ceiling_zones, env, margin_m=margin_m)[0]:
-                return False
+        if segment_crosses_blocked_zone(start_xy, goal_xy, self.ceiling_zones, env, margin_m=margin_m)[0]:
+            return False
         return True
 
     def plan_route(
@@ -294,6 +384,14 @@ class CorridorGraph:
                 if not ok:
                     reasons.add(why)
                     continue
+                if self.ceiling_zones:
+                    cur_pt, nxt_pt = self.points[cur], self.points[nxt]
+                    hit_z, why_z = segment_crosses_blocked_zone(
+                        (cur_pt.x_m, cur_pt.y_m), (nxt_pt.x_m, nxt_pt.y_m), self.ceiling_zones, env, margin_m=margin_m
+                    )
+                    if hit_z:
+                        reasons.add(why_z)
+                        continue
                 extra_s = float(edge_penalties_s.get((cur, nxt), 0.0)) if edge_penalties_s else 0.0
                 if extra_s >= 1e6:
                     reasons.add("traffic_blocked")
@@ -331,6 +429,10 @@ class CorridorGraph:
             sx, sy = x1 - x0, y1 - y0
             rx, ry = start_xy[0] - x0, start_xy[1] - y0
             if sx * sx + sy * sy > 1e-6 and sx * rx + sy * ry > 0.0:
+                if self.ceiling_zones and segment_crosses_blocked_zone(
+                    start_xy, (x1, y1), self.ceiling_zones, env, margin_m=margin_m
+                )[0]:
+                    break
                 waypoints = waypoints[1:]
             else:
                 break
@@ -339,6 +441,80 @@ class CorridorGraph:
         total_m = best_dist[goal_pt.node_id] + goal_link
         total_s = best_time[goal_pt.node_id] + goal_link / env.speed_mps
         return PlannedRoute("reachable", total_m, total_s, tuple(waypoints), tuple(tags))
+
+    def diagnose_refusals(self, env: BotEnvelope, margin_m: float = 0.02) -> list[dict]:
+        """List every corridor edge and ceiling zone refused for ``env`` at ``margin_m``."""
+        out: list[dict] = []
+        seen_edges: set[tuple[str, str]] = set()
+        for edge in self.edges:
+            key = tuple(sorted((edge.from_id, edge.to_id))) if edge.bidirectional else (edge.from_id, edge.to_id)
+            if key in seen_edges:
+                continue
+            seen_edges.add(key)
+            ok, why = edge_allowed(edge, env, margin_m=margin_m)
+            if not ok:
+                dim_val = env.upright_height_m if why == "height_blocked" else (
+                    env.width_m if why == "width_blocked" else (env.clearance_m if why == "clearance_blocked" else env.max_grade_deg)
+                )
+                lim_val = edge.max_height_m if why == "height_blocked" else (
+                    edge.max_width_m if why == "width_blocked" else (edge.min_clearance_m if why == "clearance_blocked" else edge.grade_deg)
+                )
+                out.append({
+                    "kind": "edge", "id": f"{edge.from_id}->{edge.to_id}", "tag": edge.tag, "reason": why,
+                    "robotM": round(float(dim_val), 4), "marginM": round(float(margin_m), 4), "limitM": round(float(lim_val), 4),
+                })
+        for zone in self.ceiling_zones:
+            why = _zone_blocks_env(zone, env, margin_m)
+            if why is not None:
+                dim_val = env.upright_height_m if why == "ceiling_zone_blocked" else env.width_m
+                lim_val = zone.max_height_m if why == "ceiling_zone_blocked" else zone.max_width_m
+                out.append({
+                    "kind": "ceiling_zone", "id": zone.zone_id, "tag": zone.zone_id, "reason": why,
+                    "robotM": round(float(dim_val), 4), "marginM": round(float(margin_m), 4), "limitM": round(float(lim_val), 4),
+                })
+        return out
+
+    def classify_pose_tags(self, xy: tuple[float, float], radius_m: float = 0.55) -> tuple[str, ...]:
+        """Return active edge tags and ceiling-zone ids occupied by ``xy``."""
+        x, y = xy
+        found: list[str] = []
+        for zone in self.ceiling_zones:
+            if zone.x_min_m <= x <= zone.x_max_m and zone.y_min_m <= y <= zone.y_max_m:
+                if zone.zone_id not in found:
+                    found.append(zone.zone_id)
+        for edge in self.edges:
+            if not edge.tag or edge.tag in found:
+                continue
+            a, b = self.points[edge.from_id], self.points[edge.to_id]
+            dx, dy = b.x_m - a.x_m, b.y_m - a.y_m
+            seg_sq = dx * dx + dy * dy
+            frac = 0.0 if seg_sq <= 1e-9 else max(0.0, min(1.0, ((x - a.x_m) * dx + (y - a.y_m) * dy) / seg_sq))
+            if hypot(x - (a.x_m + frac * dx), y - (a.y_m + frac * dy)) <= radius_m:
+                found.append(edge.tag)
+        return tuple(found)
+
+    def speed_factor_at(
+        self,
+        xy: tuple[float, float],
+        env: BotEnvelope | None = None,
+        margin_m: float = 0.02,
+        tol_m: float = 0.55,
+    ) -> float:
+        """Return the active corridor speed factor at ``xy`` (minimum across nearby allowed edges)."""
+        px, py = xy
+        factor = 1.0
+        for edge in self.edges:
+            if edge.speed_factor >= 0.999:
+                continue
+            if env is not None and not edge_allowed(edge, env, margin_m=margin_m)[0]:
+                continue
+            a, b = self.points[edge.from_id], self.points[edge.to_id]
+            dx, dy = b.x_m - a.x_m, b.y_m - a.y_m
+            seg_sq = dx * dx + dy * dy
+            frac = 0.0 if seg_sq <= 1e-9 else max(0.0, min(1.0, ((px - a.x_m) * dx + (py - a.y_m) * dy) / seg_sq))
+            if hypot(px - (a.x_m + frac * dx), py - (a.y_m + frac * dy)) <= tol_m:
+                factor = min(factor, float(edge.speed_factor))
+        return factor
 
 
 def load_corridor_graph(value: Mapping) -> CorridorGraph:
