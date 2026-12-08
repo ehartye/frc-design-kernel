@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from math import hypot, isfinite
 from typing import Literal
 
-from .corridor_cache import CompiledEnvelope, compile_envelope, solve_single_source
+from .corridor_cache import CompiledEnvelope, compile_envelope, seg_crosses_solid_polygons, solve_single_source
 
 
 def _check_nonneg(value: float, name: str) -> float:
@@ -266,10 +266,12 @@ class CorridorGraph:
         edges: Collection[NavEdge],
         *,
         ceiling_zones: Collection[CeilingZone] = (),
+        solid_polygons: Collection = (),
     ):
         self.points = dict(points)
         self.edges = tuple(edges)
         self.ceiling_zones = tuple(ceiling_zones)
+        self.solid_polygons = tuple(solid_polygons)
         for edge in self.edges:
             if edge.from_id not in self.points or edge.to_id not in self.points:
                 raise ValueError(f"edge references unknown point: {edge.from_id} -> {edge.to_id}")
@@ -322,14 +324,17 @@ class CorridorGraph:
         ]
         if not candidates:
             return None
-        if env is not None and blocking:
-            clear = [
-                pt for pt in candidates
-                if not segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]
-            ]
-            if clear:
-                candidates = clear
-        return min(candidates, key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
+        candidates.sort(key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
+        if env is not None and (blocking or self.solid_polygons):
+            for pt in candidates:
+                if blocking and segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]:
+                    continue
+                if self.solid_polygons and seg_crosses_solid_polygons(
+                    xy, (pt.x_m, pt.y_m), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m, 0.25 * env.width_m,
+                ):
+                    continue
+                return pt
+        return candidates[0]
 
     def _can_shortcut(
         self,
@@ -348,6 +353,10 @@ class CorridorGraph:
         if start_link > max_anchor_m or goal_link > max_anchor_m:
             return False
         if segment_crosses_blocked_zone(start_xy, goal_xy, self.ceiling_zones, env, margin_m=margin_m)[0]:
+            return False
+        if self.solid_polygons and seg_crosses_solid_polygons(
+            start_xy, goal_xy, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m, 0.35 * env.width_m,
+        ):
             return False
         return True
 

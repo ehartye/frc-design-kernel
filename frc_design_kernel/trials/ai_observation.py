@@ -11,6 +11,7 @@ from types import MappingProxyType
 from typing import Any
 
 from .concept_field import launch_zone_allows
+from .concept_season_env import compute_muzzle_xyz
 from .concept_spec import (
     ConceptMatchScenario,
     EndgameTargetSpec,
@@ -200,23 +201,33 @@ def _compatible_output(entry: RobotEntry, tgt: ScoringTargetSpec, held_kind: str
 def _find_solvable_pose(
     entry: RobotEntry,
     scenario: ConceptMatchScenario,
+    pos: tuple[float, float],
+    env: BotEnvelope,
+    edge_pen: dict[tuple[str, str], float],
+    pos_band: bool,
     tgt: ScoringTargetSpec,
     out: OutputPortSpec,
-    partner_xys: Sequence[tuple[float, float]],
+    other_xys: Sequence[tuple[float, float]],
     launch_guards: Mapping,
-) -> tuple[tuple[float, float], bool]:
+) -> tuple[tuple[float, float], bool, RouteSummary | None, PlannedRoute | None]:
     poses = list(tgt.resolved_poses)
-    if out.kind == "place":
-        unblocked = [p for p in poses if all(hypot(p[0] - px, p[1] - py) > 0.45 for px, py in partner_xys)]
-        return (unblocked[0] if unblocked else poses[0]), True
-    solvable = []
+    ordered: list[tuple[float, tuple[float, float], RouteSummary, PlannedRoute]] = []
     for p in poses:
-        muzzle = (p[0], p[1], out.release_height_m)
-        if solve_ballistic_lead(muzzle, tgt.center_xyz, out) is not None:
-            solvable.append(p)
-    if solvable:
-        unblocked = [p for p in solvable if all(hypot(p[0] - px, p[1] - py) > 0.45 for px, py in partner_xys)]
-        return (unblocked[0] if unblocked else solvable[0]), True
+        if out.kind == "ranged":
+            muzzle = compute_muzzle_xyz(p, 0.0, entry.spec, out, tgt.center_xyz[:2])
+            if solve_ballistic_lead(muzzle, tgt.center_xyz, out) is None:
+                continue
+        r_s, pr_s = plan_route(scenario.graph, pos, p, env, edge_pen, pos_band, scenario.clearance_margin_m)
+        if r_s.status != "reachable":
+            continue
+        crowded = any(hypot(p[0] - px, p[1] - py) < 0.68 for px, py in other_xys)
+        ordered.append((100.0 if crowded else 0.0 + (r_s.travel_s or 0.0), p, r_s, pr_s))
+    if ordered:
+        ordered.sort(key=lambda row: row[0])
+        _, best_p, r_s, pr_s = ordered[0]
+        return best_p, True, r_s, pr_s
+    if out.kind == "place":
+        return poses[0], False, None, None
     # Search radial fallback poses along the target-to-shoot line inside bounds and launch zones.
     tx, ty = tgt.center_xyz[0], tgt.center_xyz[1]
     bx0, bx1, by0, by1 = scenario.bounds_xy
@@ -229,9 +240,13 @@ def _find_solvable_pose(
             continue
         if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
             continue
-        if solve_ballistic_lead((cand[0], cand[1], out.release_height_m), tgt.center_xyz, out) is not None:
-            return cand, True
-    return poses[0], False
+        if solve_ballistic_lead(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt.center_xyz, out) is None:
+            continue
+        r_s, pr_s = plan_route(scenario.graph, pos, cand, env, edge_pen, pos_band, scenario.clearance_margin_m)
+        if r_s.status == "reachable":
+            return cand, True, r_s, pr_s
+    r_fb, pr_fb = plan_route(scenario.graph, pos, poses[0], env, edge_pen, pos_band, scenario.clearance_margin_m)
+    return poses[0], False, (r_fb if r_fb.status == "reachable" else None), (pr_fb if r_fb.status == "reachable" else None)
 
 
 def _select_scoring_target(
@@ -260,29 +275,38 @@ def _select_scoring_target(
         out = _compatible_output(entry, tgt, held_kinds[0] if held_kinds else None)
         if out is None:
             continue
-        pose_xy, _ = _find_solvable_pose(entry, scenario, tgt, out, partner_xys, launch_guards)
-        r_s, pr_s = plan_route(scenario.graph, pos, pose_xy, env, edge_pen, pos_band, scenario.clearance_margin_m)
-        if r_s.status != "reachable":
+        pose_xy, ok_pose, r_s, pr_s = _find_solvable_pose(
+            entry, scenario, pos, env, edge_pen, pos_band, tgt, out, partner_xys, launch_guards
+        )
+        if r_s is None or r_s.status != "reachable":
             continue
-        key = (-tgt.priority, r_s.travel_s or 999.0, tgt.resolved_id)
+        key = (-tgt.priority, 0 if ok_pose else 1, r_s.travel_s or 999.0, tgt.resolved_id)
         if best is None or key < best[0]:
-            best = (key, tgt, out, pose_xy, r_s, pr_s)
+            best = (key, tgt, out, pose_xy, ok_pose, r_s, pr_s)
     if best is None:
         return None, None, None, None, None
-    _, tgt, out, pose_xy, r_s, pr_s = best
+    _, tgt, out, pose_xy, ok_pose, r_s, pr_s = best
     if out.kind == "place":
         at_shoot = hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < max(0.42, out.stand_off_max_m + 0.25)
     elif out.fires_while_moving:
-        muzzle = (pos[0], pos[1], out.release_height_m)
+        muzzle = compute_muzzle_xyz(pos, yaw, entry.spec, out, tgt.center_xyz[:2])
         sol_ok = solve_ballistic_lead(muzzle, tgt.center_xyz, out, vel) is not None
-        in_x = True if tgt.shoot_zone_min_x_m is None else (
+        horiz_d = hypot(tgt.center_xyz[0] - pos[0], tgt.center_xyz[1] - pos[1])
+        in_x = (horiz_d <= 6.8) if tgt.shoot_zone_min_x_m is None else (
             pos[0] >= tgt.shoot_zone_min_x_m if entry.alliance == "BLUE" else pos[0] <= -tgt.shoot_zone_min_x_m
         )
         in_guard = launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(pos, yaw, entry))
         at_shoot = in_x and in_guard and sol_ok and hypot(*vel) <= out.moving_max_speed_mps + 0.35
     else:
-        at_shoot = hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < 0.42
-    opp = ScoreOpportunity(tgt.resolved_id, r_s, at_shoot, w_open, w_next, out.seconds_per_piece)
+        muzzle_here = compute_muzzle_xyz(pos, yaw, entry.spec, out, tgt.center_xyz[:2])
+        at_shoot = (
+            hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < 0.42
+            and (not ok_pose or solve_ballistic_lead(muzzle_here, tgt.center_xyz, out) is not None)
+        )
+    svc_s = out.seconds_per_piece
+    if out.kind == "place" and out.lift_rate_mps:
+        svc_s += max(0.0, tgt.center_xyz[2] - entry.spec.stowed_height_m) / out.lift_rate_mps
+    opp = ScoreOpportunity(tgt.resolved_id, r_s, at_shoot, w_open, w_next, svc_s)
     return opp, tgt, out, pose_xy, pr_s
 
 
@@ -393,10 +417,11 @@ def build_tactical_observation(
         coords[pid], planned[pid] = xy, pr
 
     partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
+    other_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid]
     w_open, w_next = window_fn(entry.alliance, t)
     score_opp, sel_tgt, sel_out, sel_pose, pr_s = _select_scoring_target(
         entry, scenario, pos, vel, yaw, env, edge_pen, pos_band, held_kinds,
-        occupied_targets or {}, partner_xys, launch_guards or {}, w_open, w_next,
+        occupied_targets or {}, other_xys, launch_guards or {}, w_open, w_next,
     )
     if score_opp is not None and sel_pose is not None and pr_s is not None:
         coords[score_opp.target_id], planned[score_opp.target_id] = sel_pose, pr_s

@@ -375,6 +375,9 @@
         },
         "releaseHeight": {
           "$ref": "#/$defs/quantity"
+        },
+        "liftRate": {
+          "$ref": "#/$defs/quantity"
         }
       }
     },

@@ -127,6 +127,9 @@ def extract_polygon_obstacles(field) -> tuple[PolygonObstacle, ...]:
     """Extract every solid ``thing.*`` piece from ``field`` preserving its exact plan polygon."""
     if field is None:
         return ()
+    from .concept_season_env import is_traversable_ramp_piece
+
+    boundary = _normalize_ccw(getattr(field, "boundary", ()))
     out: list[PolygonObstacle] = []
     for item in getattr(field, "items", ()):
         if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing."):
@@ -141,6 +144,8 @@ def extract_polygon_obstacles(field) -> tuple[PolygonObstacle, ...]:
                 continue
             plan = _normalize_ccw(piece.plan)
             if len(plan) < 3:
+                continue
+            if is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
                 continue
             xs, ys = [p[0] for p in plan], [p[1] for p in plan]
             if (max(xs) - min(xs)) > 12.0 and (max(ys) - min(ys)) > 5.0:
@@ -458,16 +463,25 @@ def _pack_zone_stock(
 
 def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None) -> dict:
     """Derive staged stock, staffed human-player feeds and preload cap from native ``Supply``/``Route`` rows."""
+    from .concept_season_env import build_parent_grouped_stock, build_staffed_station_specs
+
     boundary = _normalize_ccw(getattr(field, "boundary", ())) if field is not None else ()
+    polygons = extract_polygon_obstacles(field) if field is not None else ()
     person_places = _person_fed_places(season)
     items_by_of: dict[str, list] = {}
     for it in getattr(field, "items", ()):
         items_by_of.setdefault(it.of, []).append(it)
     child_points: dict[str, list] = {}
+    child_shapes: dict[str, list] = {}
     for row in season.of_type(Thing):
         for parent in getattr(row, "part_of", ()):
-            if row.id in items_by_of and any(it.kind == GeometryKind.POINT for it in items_by_of[row.id]):
-                child_points.setdefault(parent.id, []).extend(it for it in items_by_of[row.id] if it.kind == GeometryKind.POINT)
+            if row.id in items_by_of:
+                pts_it = [it for it in items_by_of[row.id] if it.kind == GeometryKind.POINT]
+                if pts_it:
+                    child_points.setdefault(parent.id, []).extend(pts_it)
+                sh_it = [it for it in items_by_of[row.id] if it.kind == GeometryKind.SHAPE]
+                if sh_it:
+                    child_shapes.setdefault(parent.id, []).extend(sh_it)
 
     supplies = list(season.of_type(Supply))
     default_parents = {
@@ -498,6 +512,10 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
         matched = child_points.get(at.id) or items_by_of.get(at.id) or []
         if not matched and isinstance(at, Zone):
             matched = [it for k, lst in items_by_of.items() if k.startswith(f"{at.id}-") for it in lst if it.kind == GeometryKind.SHAPE]
+        if not matched and at.id in child_shapes:
+            count_per = int(sup.least.si or sup.most.si) if hasattr(sup.least, "si") else 6
+            stock.extend(build_parent_grouped_stock(sup.id, pid, count_per, child_shapes[at.id], field, _enclosing_zone_key))
+            continue
         if not matched:
             continue
 
@@ -506,30 +524,10 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
             len(boundary) >= 3 and all((c := _item_centroid(it)) is not None and not point_in_polygon(c, boundary) for it in matched)
         )
         if is_staffed:
-            by_al: dict[str, list] = {}
-            for it in matched:
-                al = it.alliance.name if isinstance(it.alliance, Alliance) else "BLUE"
-                by_al.setdefault(al, []).append(it)
-            for al, group in sorted(by_al.items()):
-                c = _item_centroid(group[0])
-                if c is None:
-                    continue
-                dx, dy = -c[0], -c[1]
-                d = hypot(dx, dy) or 1.0
-                drop_xy = c
-                if len(boundary) >= 3 and not point_in_polygon(c, boundary):
-                    qx, qy, _ = _closest_point_on_edges(c, boundary)
-                    drop_xy = (qx + (dx / d) * 0.55, qy + (dy / d) * 0.55)
-                staffed.append(StaffedSupplySpec(
-                    supply_id=f"{sup.id.split('.', 1)[-1]}-{al.lower()}",
-                    alliance=al,
-                    kind=pid,
-                    count=max(1, min(60, count_per)),
-                    drop_xyz=(round(drop_xy[0], 3), round(drop_xy[1], 3), 0.12),
-                    area=_enclosing_zone_key(field, drop_xy),
-                    interval_s=2.5,
-                    max_uncollected=3,
-                ))
+            staffed.extend(build_staffed_station_specs(
+                sup.id, pid, count_per, matched, field, boundary, polygons,
+                _item_centroid, _enclosing_zone_key, push_out_of_polygons_and_boundary,
+            ))
             continue
 
         if len(matched) >= count_per or (sup.whose is Belonging.EACH_ALLIANCE and len(matched) >= 2 * count_per):

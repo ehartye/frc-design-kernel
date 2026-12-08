@@ -4,6 +4,7 @@ Lazily imports MuJoCo via ``.mujoco_run.engine()`` and NumPy only inside runtime
 functions so the base package remains usable without the ``[mujoco]`` extra.
 """
 
+from dataclasses import replace
 from math import atan2, cos, degrees, hypot, pi, sin, sqrt
 import random
 import time
@@ -16,6 +17,7 @@ from game_model.vocab import Alliance
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
 from .concept_field import floor_support_key, initial_fms_assertions, resolve_piece_specs
+from .concept_season_env import derive_field_bounds_xy
 from .concept_geometry import add_field_and_stock_xml, build_world_viewer_meshes
 from .concept_spec import (
     GRAVITY,
@@ -471,6 +473,8 @@ def run_mujoco_concept_match(
     sample_dt: float = 0.10, *, save_frames: bool = True, verify_replay: bool = True,
 ) -> dict:
     """Run a Tier-2 Native 3D MuJoCo concept match verified against native ``game_model.Referee``."""
+    if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
+        scenario = replace(scenario, bounds_xy=derive_field_bounds_xy(field, scenario.bounds_xy))
     mj, t0, is_solo = mujoco_engine(), time.monotonic(), len(scenario.robots) == 1
     model = mj.MjModel.from_xml_string(build_concept_match_xml(field, scenario, step_dt, season=season))
     data = mj.MjData(model)
@@ -495,7 +499,7 @@ def run_mujoco_concept_match(
         for al in ("BLUE", "RED") if (tgts := scenario.alliance_scoring_targets(al)) and tgts[0].opening_key
     }
     floor_key = floor_support_key(season, field)
-    init_states = initial_fms_assertions(season)
+    init_states = initial_fms_assertions(season, field)
     drivers = {
         e.id: ConceptPortDriver(
             e, model, stock_bodies, watchers.get(e.alliance), scenario.piece_radius_m, scenario.piece_mass_kg,

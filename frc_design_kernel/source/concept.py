@@ -223,11 +223,14 @@ def _normalize_output(raw_out: dict, idx: int) -> dict:
         if "place" not in raw_out:
             raise DesignError(where, 'kind is "place" but "place" block is missing', 'Add "place": { ... }')
         p = raw_out["place"]
-        out["place"] = {
+        place_si = {
             "standOff": normalize_quantity(p["standOff"], "length", f"{where}.place.standOff", nonneg=True),
             "headingTolerance": normalize_quantity(p["headingTolerance"], "angle", f"{where}.place.headingTolerance", nonneg=True),
             "releaseHeight": normalize_quantity(p["releaseHeight"], "length", f"{where}.place.releaseHeight", nonneg=True),
         }
+        if "liftRate" in p:
+            place_si["liftRate"] = normalize_quantity(p["liftRate"], "speed", f"{where}.place.liftRate", positive=True)
+        out["place"] = place_si
     return out
 
 
