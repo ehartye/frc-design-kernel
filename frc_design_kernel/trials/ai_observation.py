@@ -18,6 +18,7 @@ from .concept_spec import (
     RobotEntry,
     ScoringTargetSpec,
     corridor_congestion,
+    piece_matches,
     solve_ballistic_lead,
 )
 from .corridor_nav import (
@@ -182,11 +183,15 @@ def _bumper_parts_at(pos: tuple[float, float], yaw: float, entry: RobotEntry) ->
     return {"ROBOT": {"plan": plan}, "BUMPERS": {"plan": plan}}
 
 
-def _compatible_output(entry: RobotEntry, tgt: ScoringTargetSpec) -> OutputPortSpec | None:
+def _compatible_output(entry: RobotEntry, tgt: ScoringTargetSpec, held_kind: str | None = None) -> OutputPortSpec | None:
     for out in entry.spec.outputs:
         if out.kind != tgt.mode:
             continue
         if out.kind == "place" and not (out.place_height_min_m - 0.03 <= tgt.center_xyz[2] <= out.place_height_max_m + 0.03):
+            continue
+        if tgt.piece_kinds and out.pieces and not any(piece_matches(out.pieces, pk) for pk in tgt.piece_kinds):
+            continue
+        if held_kind is not None and not piece_matches(out.pieces, held_kind):
             continue
         return out
     return None
@@ -250,9 +255,9 @@ def _select_scoring_target(
     for tgt in targets:
         if tgt.max_pieces is not None and occupied_targets.get(tgt.resolved_id, 0) >= tgt.max_pieces:
             continue
-        if held_kinds and tgt.piece_kinds and held_kinds[0] not in tgt.piece_kinds:
+        if held_kinds and tgt.piece_kinds and not any(piece_matches((pk,), held_kinds[0]) for pk in tgt.piece_kinds):
             continue
-        out = _compatible_output(entry, tgt)
+        out = _compatible_output(entry, tgt, held_kinds[0] if held_kinds else None)
         if out is None:
             continue
         pose_xy, _ = _find_solvable_pose(entry, scenario, tgt, out, partner_xys, launch_guards)
@@ -354,33 +359,40 @@ def build_tactical_observation(
         pk for tgt in scenario.alliance_scoring_targets(entry.alliance)
         if _compatible_output(entry, tgt) is not None for pk in tgt.piece_kinds
     }
+    ferry_tgt = next((t_i for t_i in scenario.alliance_scoring_targets(entry.alliance) if t_i.ferry_xy is not None), None)
 
     seeds = scenario.stock if stock_seeds is None else stock_seeds
+    held_kind_map = {s.piece_id: s.kind for s in seeds}
+    held_kinds = tuple(held_kind_map[h] for h in held_ids if h in held_kind_map)
     cands, opp_tag = [], (" red " if entry.alliance == "BLUE" else " blue ")
     for idx, seed in enumerate(seeds):
         if idx in all_held_idx or idx in in_flight_idx or idx in gone:
             continue
-        if allowed_kinds and seed.kind not in allowed_kinds:
+        if allowed_kinds and ferry_tgt is None and not any(piece_matches((ak,), seed.kind) for ak in allowed_kinds):
+            continue
+        if not spec.can_hold_piece(seed.kind, held_kinds):
             continue
         p = stock_xyz[idx]
-        if p[2] > 0.30 or in_band_fn((p[0], p[1], p[2])):
+        if in_band_fn((p[0], p[1], p[2])):
+            continue
+        inp = spec.matching_input(seed.kind, p[2])
+        if inp is None:
             continue
         area = area_fn((p[0], p[1], p[2]), seed.area)
         if pol.areas and (area not in pol.areas or opp_tag in area):
             continue
-        cands.append((hypot(p[0] - pos[0], p[1] - pos[1]), seed.piece_id, area, (p[0], p[1])))
+        cands.append((hypot(p[0] - pos[0], p[1] - pos[1]), seed.piece_id, area, (p[0], p[1]), inp))
     cands.sort(key=lambda r: r[0])
 
     stock_opts, coords, planned = [], {}, {}
-    for _, pid, area, xy in cands[:12]:
+    for _, pid, area, xy, inp in cands[:12]:
         r, pr = plan_route(scenario.graph, pos, xy, env, edge_pen, pos_band or in_band_fn((xy[0], xy[1], 0.0)), scenario.clearance_margin_m)
-        at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + spec.intake.extension_m + 0.32)
-        stock_opts.append(StockOption(pid, area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5))
+        eff_in_s = scenario.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if scenario.rate_limits else inp.seconds_per_piece
+        at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + inp.extension_m + 0.32)
+        stock_opts.append(StockOption(pid, area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5, service_s=eff_in_s))
         coords[pid], planned[pid] = xy, pr
 
     partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
-    held_kind_map = {s.piece_id: s.kind for s in seeds}
-    held_kinds = tuple(held_kind_map[h] for h in held_ids if h in held_kind_map)
     w_open, w_next = window_fn(entry.alliance, t)
     score_opp, sel_tgt, sel_out, sel_pose, pr_s = _select_scoring_target(
         entry, scenario, pos, vel, yaw, env, edge_pen, pos_band, held_kinds,
@@ -390,7 +402,6 @@ def build_tactical_observation(
         coords[score_opp.target_id], planned[score_opp.target_id] = sel_pose, pr_s
 
     ferry_opp = None
-    ferry_tgt = next((t_i for t_i in scenario.alliance_scoring_targets(entry.alliance) if t_i.ferry_xy is not None), None)
     if ferry_tgt is not None and ferry_tgt.ferry_xy is not None:
         r_f, pr_f = plan_route(scenario.graph, pos, ferry_tgt.ferry_xy, env, edge_pen, pos_band, scenario.clearance_margin_m)
         fid = f"ferry:{entry.alliance.lower()}"

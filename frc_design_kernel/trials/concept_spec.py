@@ -49,6 +49,19 @@ def _check_nonneg(value: float, name: str) -> float:
     return float(value)
 
 
+def normalize_piece_token(name: str) -> str:
+    """Normalize a piece kind or shorthand token (e.g. ``'piece.coral'`` -> ``'coral'``)."""
+    return str(name).strip().lower().removeprefix("piece.")
+
+
+def piece_matches(port_pieces: Sequence[str], piece_kind: str) -> bool:
+    """Return True when ``port_pieces`` is empty (unrestricted) or matches ``piece_kind``."""
+    if not port_pieces:
+        return True
+    tok = normalize_piece_token(piece_kind)
+    return any(normalize_piece_token(p) == tok for p in port_pieces)
+
+
 @dataclass(frozen=True, slots=True)
 class IntakePortSpec:
     """One robot intake port in SI units."""
@@ -62,6 +75,7 @@ class IntakePortSpec:
     requires_stop: bool = False
     acquire_min_m: float = 0.0
     acquire_max_m: float = 0.25
+    pieces: tuple[str, ...] = ()
 
     def __post_init__(self):
         face_normal(self.face)
@@ -99,6 +113,7 @@ class OutputPortSpec:
     place_heading_tol_rad: float = 0.20
     place_height_min_m: float = 0.20
     place_height_max_m: float = 1.00
+    pieces: tuple[str, ...] = ()
 
     def __post_init__(self):
         face_normal(self.face)
@@ -140,6 +155,7 @@ class ConceptRobotSpec:
     endgame: EndgamePortSpec = EndgamePortSpec()
     intake_while_scoring: bool = False
     ground_clearance_m: float = 0.0508
+    capacity_by_piece: tuple[tuple[str, int], ...] = ()
 
     def __post_init__(self):
         if not self.inputs:
@@ -180,6 +196,38 @@ class ConceptRobotSpec:
             max_grade_deg=max_grade_deg,
             speed_mps=self.top_speed_mps,
         )
+
+    def matching_input(self, piece_kind: str, z_m: float | None = None, z_tol_m: float = 0.06) -> IntakePortSpec | None:
+        """Return the first input port accepting ``piece_kind`` (and ``z_m`` when given)."""
+        for inp in self.inputs:
+            if not piece_matches(inp.pieces, piece_kind):
+                continue
+            if z_m is not None:
+                lo = max(0.0, inp.acquire_min_m - z_tol_m)
+                hi = inp.acquire_max_m + z_tol_m
+                if not (lo <= z_m <= hi):
+                    continue
+            return inp
+        return None
+
+    def can_hold_piece(self, piece_kind: str, held_kinds: Sequence[str]) -> bool:
+        """Return True when total capacity, input ports, and per-kind capacity allow another ``piece_kind``."""
+        if len(held_kinds) >= self.capacity:
+            return False
+        if self.matching_input(piece_kind, None) is None:
+            return False
+        if self.capacity_by_piece:
+            cap_map = {normalize_piece_token(k): c for k, c in self.capacity_by_piece}
+            tok = normalize_piece_token(piece_kind)
+            if tok not in cap_map:
+                return False
+            if sum(1 for hk in held_kinds if normalize_piece_token(hk) == tok) >= cap_map[tok]:
+                return False
+        return True
+
+    def can_output_piece(self, piece_kind: str) -> bool:
+        """Return True when at least one output port can score or release ``piece_kind``."""
+        return any(piece_matches(out.pieces, piece_kind) for out in self.outputs)
 
 
 @dataclass(frozen=True, slots=True)
@@ -420,6 +468,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
             requires_stop=inp["requiresStop"],
             acquire_min_m=inp["acquireHeight"].low,
             acquire_max_m=inp["acquireHeight"].high,
+            pieces=tuple(inp.get("pieces") or ()),
         )
         for inp in si["inputs"]
     )
@@ -450,6 +499,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
                 fires_while_moving=fwm is not None,
                 moving_max_speed_mps=fwm["maxRobotSpeed"].value if fwm else 0.0,
                 moving_success_fraction=fwm["successFraction"].value if fwm else 0.0,
+                pieces=tuple(out.get("pieces") or ()),
             ))
         else:
             p = out["place"]
@@ -465,6 +515,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
                 place_heading_tol_rad=p["headingTolerance"].value * deg2rad,
                 place_height_min_m=p["releaseHeight"].low,
                 place_height_max_m=p["releaseHeight"].high,
+                pieces=tuple(out.get("pieces") or ()),
             ))
     eg = si.get("endgame")
     endgame = EndgamePortSpec(
@@ -472,6 +523,10 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
         target_key=eg.get("targetKey") or "" if eg else "",
         climb_s=eg["climbTime"].value if eg else 3.0,
         reach_height_m=eg["reachHeight"].value if (eg and eg.get("reachHeight")) else 0.74,
+    )
+    cap_by_piece = tuple(
+        (normalize_piece_token(k), max(0, int(round(q.value))))
+        for k, q in si["storage"]["capacity"].items()
     )
     cap_total = max(1, int(round(sum(q.value for q in si["storage"]["capacity"].values()))))
     mass_kg = si["mass"].value if si["mass"] is not None else 45.0
@@ -496,4 +551,5 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
         endgame=endgame,
         intake_while_scoring=si["concurrency"]["intakeWhileScoring"],
         ground_clearance_m=gc_m,
+        capacity_by_piece=cap_by_piece,
     )

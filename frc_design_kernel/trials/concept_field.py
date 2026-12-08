@@ -485,3 +485,76 @@ class PlacementLedger:
             self.alliance_counts[key] = self.alliance_counts.get(key, 0) + 1
             assertions.append({"state": st_id, "holder": alliance.upper(), "holds": True, "count": self.alliance_counts[key]})
         return assertions
+
+
+def _zone_poly_area(poly: Sequence[tuple[float, float]]) -> float:
+    s = 0.0
+    n = len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]
+        x1, y1 = poly[(i + 1) % n]
+        s += x0 * y1 - x1 * y0
+    return 0.5 * abs(s)
+
+
+def _pt_in_poly(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
+    x, y = xy
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]
+        x1, y1 = poly[(i + 1) % n]
+        if ((y0 > y) != (y1 > y)) and (x < (x1 - x0) * (y - y0) / (y1 - y0 + 1e-18) + x0):
+            inside = not inside
+    return inside
+
+
+def build_field_area_classifier(field, candidate_areas: Sequence[str] | set[str] | None = None):
+    """Build a dynamic ``(xyz, src_area) -> native_area_key`` classifier from field ``zone.*`` solids."""
+    if field is None:
+        return None
+    zones_by_key: dict[str, tuple[float, list[tuple[tuple[tuple[float, float], ...], float, float]]]] = {}
+    for item in getattr(field, "items", ()):
+        if item.kind != GeometryKind.SHAPE or not item.of.startswith("zone."):
+            continue
+        side = item.alliance.name.lower() if isinstance(item.alliance, Alliance) else "none"
+        key = f"{item.of} {side} {item.copy}"
+        polys: list[tuple[tuple[tuple[float, float], ...], float, float]] = []
+        area_m2 = 0.0
+        for piece in item.pieces:
+            pts = tuple((float(p[0]), float(p[1])) for p in piece.plan)
+            if len(pts) < 3:
+                continue
+            area_m2 += _zone_poly_area(pts)
+            polys.append((pts, float(piece.band[0]), float(piece.band[1])))
+        if polys:
+            prev = zones_by_key.get(key)
+            if prev is None:
+                zones_by_key[key] = (area_m2, polys)
+            else:
+                zones_by_key[key] = (prev[0] + area_m2, prev[1] + polys)
+    if not zones_by_key:
+        return None
+
+    preferred = set(candidate_areas) if candidate_areas else set()
+    candidates = [
+        (0 if key in preferred else 1, 1 if ("-staging" in key or "-line" in key) else 0, area_m2, key, polys)
+        for key, (area_m2, polys) in zones_by_key.items()
+        if area_m2 >= 1.0 or key in preferred
+    ]
+    candidates.sort(key=lambda row: (row[0], row[1], row[2], row[3]))
+
+    def _classify(xyz: tuple[float, float, float], src_area: str) -> str:
+        x, y, z = float(xyz[0]), float(xyz[1]), float(xyz[2])
+        src_entry = zones_by_key.get(src_area)
+        if src_entry is not None:
+            for poly, z0, z1 in src_entry[1]:
+                if z0 - 0.25 <= z <= z1 + 0.50 and _pt_in_poly((x, y), poly):
+                    return src_area
+        for _, _, _, key, polys in candidates:
+            for poly, z0, z1 in polys:
+                if z0 - 0.25 <= z <= z1 + 0.50 and _pt_in_poly((x, y), poly):
+                    return key
+        return src_area
+
+    return _classify

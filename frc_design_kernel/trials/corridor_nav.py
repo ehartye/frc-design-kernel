@@ -8,9 +8,10 @@ feasible corridors automatically without hardcoding paths per robot variant.
 
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-import heapq
 from math import hypot, isfinite
 from typing import Literal
+
+from .corridor_cache import CompiledEnvelope, compile_envelope, solve_single_source
 
 
 def _check_nonneg(value: float, name: str) -> float:
@@ -280,6 +281,20 @@ class CorridorGraph:
             if edge.bidirectional:
                 adj[edge.to_id].append((edge.from_id, edge, dist))
         self._adj = adj
+        self._env_cache: dict[tuple[BotEnvelope, float], CompiledEnvelope] = {}
+        self._sssp_cache: dict[tuple, tuple[dict[str, float], dict[str, float], dict[str, tuple[str, str]], frozenset[str]]] = {}
+
+    def _compiled(self, env: BotEnvelope, margin_m: float) -> CompiledEnvelope:
+        key = (env, float(margin_m))
+        cached = self._env_cache.get(key)
+        if cached is None:
+            cached = compile_envelope(
+                self.points, self._adj, self.ceiling_zones, env, margin_m,
+                node_allowed_fn=node_allowed, edge_allowed_fn=edge_allowed,
+                zone_blocks_fn=_zone_blocks_env, seg_crosses_fn=segment_crosses_blocked_zone,
+            )
+            self._env_cache[key] = cached
+        return cached
 
     def nearest_point(
         self,
@@ -292,18 +307,25 @@ class CorridorGraph:
     ) -> NavNode | None:
         """Return the closest unblocked, envelope-feasible graph point."""
         blocked_set = set(blocked)
+        if env is not None:
+            _check_nonneg(margin_m, "margin_m")
+            compiled = self._compiled(env, margin_m)
+            base_pts = compiled.allowed_node_list
+            blocking = tuple(z for z, _ in compiled.blocking_zones)
+        else:
+            base_pts = tuple(self.points.values())
+            blocking = ()
         candidates = [
-            pt for key, pt in self.points.items()
-            if key not in blocked_set
+            pt for pt in base_pts
+            if pt.node_id not in blocked_set
             and (region is None or pt.region == region)
-            and (env is None or node_allowed(pt, env, margin_m=margin_m)[0])
         ]
         if not candidates:
             return None
-        if env is not None and self.ceiling_zones:
+        if env is not None and blocking:
             clear = [
                 pt for pt in candidates
-                if not segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), self.ceiling_zones, env, margin_m=margin_m)[0]
+                if not segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]
             ]
             if clear:
                 candidates = clear
@@ -342,11 +364,15 @@ class CorridorGraph:
         edge_penalties_s: Mapping[tuple[str, str], float] | None = None,
     ) -> PlannedRoute:
         """Plan the fastest feasible path between two planar coordinates."""
-        ok_goal, why_goal = point_allowed_in_zones(goal_xy, self.ceiling_zones, env, margin_m=margin_m)
-        if not ok_goal:
-            return PlannedRoute("blocked", None, None, (), (), (why_goal,))
+        _check_nonneg(margin_m, "margin_m")
+        compiled = self._compiled(env, margin_m)
+        blocking = tuple(z for z, _ in compiled.blocking_zones)
+        if blocking:
+            ok_goal, why_goal = point_allowed_in_zones(goal_xy, blocking, env, margin_m=margin_m)
+            if not ok_goal:
+                return PlannedRoute("blocked", None, None, (), (), (why_goal,))
 
-        blocked_set = set(blocked_points)
+        blocked_set = frozenset(blocked_points)
         start_pt = self.nearest_point(start_xy, blocked=blocked_set, env=env, margin_m=margin_m)
         goal_pt = self.nearest_point(goal_xy, blocked=blocked_set, env=env, margin_m=margin_m)
         if start_pt is None or goal_pt is None:
@@ -360,49 +386,15 @@ class CorridorGraph:
             dist = hypot(goal_xy[0] - start_xy[0], goal_xy[1] - start_xy[1])
             return PlannedRoute("reachable", dist, dist / env.speed_mps, (goal_xy,), ())
 
-        best_time: dict[str, float] = {start_pt.node_id: start_link / env.speed_mps}
-        best_dist: dict[str, float] = {start_pt.node_id: start_link}
-        parent: dict[str, tuple[str, str]] = {}
-        reasons: set[str] = set()
-        heap: list[tuple[float, str]] = [(best_time[start_pt.node_id], start_pt.node_id)]
-
-        while heap:
-            cost_s, cur = heapq.heappop(heap)
-            if cost_s > best_time.get(cur, float("inf")) + 1e-12:
-                continue
-            if cur == goal_pt.node_id:
-                break
-            for nxt, edge, seg_m in self._adj[cur]:
-                if nxt in blocked_set:
-                    reasons.add("point_blocked")
-                    continue
-                ok_n, why_n = node_allowed(self.points[nxt], env, margin_m=margin_m)
-                if not ok_n:
-                    reasons.add(why_n)
-                    continue
-                ok, why = edge_allowed(edge, env, margin_m=margin_m)
-                if not ok:
-                    reasons.add(why)
-                    continue
-                if self.ceiling_zones:
-                    cur_pt, nxt_pt = self.points[cur], self.points[nxt]
-                    hit_z, why_z = segment_crosses_blocked_zone(
-                        (cur_pt.x_m, cur_pt.y_m), (nxt_pt.x_m, nxt_pt.y_m), self.ceiling_zones, env, margin_m=margin_m
-                    )
-                    if hit_z:
-                        reasons.add(why_z)
-                        continue
-                extra_s = float(edge_penalties_s.get((cur, nxt), 0.0)) if edge_penalties_s else 0.0
-                if extra_s >= 1e6:
-                    reasons.add("traffic_blocked")
-                    continue
-                step_s = seg_m / (env.speed_mps * edge.speed_factor) + extra_s
-                cand_s = cost_s + step_s
-                if cand_s + 1e-12 < best_time.get(nxt, float("inf")):
-                    best_time[nxt] = cand_s
-                    best_dist[nxt] = best_dist[cur] + seg_m
-                    parent[nxt] = (cur, edge.tag)
-                    heapq.heappush(heap, (cand_s, nxt))
+        pen_key = tuple(sorted(edge_penalties_s.items())) if edge_penalties_s else ()
+        sssp_key = (env, float(margin_m), blocked_set, pen_key, start_pt.node_id)
+        cached = self._sssp_cache.get(sssp_key)
+        if cached is None:
+            if len(self._sssp_cache) >= 256:
+                self._sssp_cache.clear()
+            cached = solve_single_source(compiled, start_pt.node_id, blocked_set, edge_penalties_s)
+            self._sssp_cache[sssp_key] = cached
+        best_time, best_dist, parent, reasons = cached
 
         if goal_pt.node_id not in best_time:
             return PlannedRoute("blocked", None, None, (), (), tuple(sorted(reasons or {"disconnected"})))
@@ -429,8 +421,8 @@ class CorridorGraph:
             sx, sy = x1 - x0, y1 - y0
             rx, ry = start_xy[0] - x0, start_xy[1] - y0
             if sx * sx + sy * sy > 1e-6 and sx * rx + sy * ry > 0.0:
-                if self.ceiling_zones and segment_crosses_blocked_zone(
-                    start_xy, (x1, y1), self.ceiling_zones, env, margin_m=margin_m
+                if blocking and segment_crosses_blocked_zone(
+                    start_xy, (x1, y1), blocking, env, margin_m=margin_m
                 )[0]:
                     break
                 waypoints = waypoints[1:]
@@ -438,8 +430,8 @@ class CorridorGraph:
                 break
         if not waypoints or hypot(waypoints[-1][0] - goal_xy[0], waypoints[-1][1] - goal_xy[1]) > 0.03:
             waypoints.append(goal_xy)
-        total_m = best_dist[goal_pt.node_id] + goal_link
-        total_s = best_time[goal_pt.node_id] + goal_link / env.speed_mps
+        total_m = start_link + best_dist[goal_pt.node_id] + goal_link
+        total_s = start_link / env.speed_mps + best_time[goal_pt.node_id] + goal_link / env.speed_mps
         return PlannedRoute("reachable", total_m, total_s, tuple(waypoints), tuple(tags))
 
     def diagnose_refusals(self, env: BotEnvelope, margin_m: float = 0.02) -> list[dict]:
