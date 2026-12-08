@@ -383,7 +383,8 @@ def _tick_collect(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs:
         state = replace(state, pursuit_id=active.target_id, pursuit_area=active.area_id, confirm_until_s=None)
     nxt = replace(state, active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s)
     if active.at_intake:
-        due = nxt.confirm_until_s or (obs.now_s + policy.confirm_s)
+        eff_confirm_s = max(policy.confirm_s, active.service_s + max(0.6, 2.0 * policy.decision_interval_s))
+        due = nxt.confirm_until_s or (obs.now_s + eff_confirm_s)
         nxt = replace(nxt, confirm_until_s=due)
         if obs.now_s >= due:
             cooled = (*nxt.cooldowns, (active.target_id, obs.now_s + policy.cooldown_s))

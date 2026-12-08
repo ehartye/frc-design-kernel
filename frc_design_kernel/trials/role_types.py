@@ -183,6 +183,7 @@ class StockOption:
     at_intake: bool
     claimed_by_partner: bool = False
     score_reserve_s: float = 0.0
+    service_s: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)

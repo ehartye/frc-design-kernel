@@ -3,6 +3,7 @@
 Pure standard library plus ``game_model`` and sibling ``trials/`` modules (no NumPy or MuJoCo).
 """
 
+from dataclasses import replace
 from math import atan2, cos, hypot, sin
 import random
 import time
@@ -11,12 +12,14 @@ from game_model.answers import answers
 from game_model.referee import Referee
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
-from .concept_field import (FmsStoreTracker, PlacementLedger, extract_launch_zone_guards, extract_static_obstacles,
-                            floor_support_key, footprint_overlaps_obstacles, initial_fms_assertions, launch_zone_allows, resolve_piece_specs)
+from .concept_field import (FmsStoreTracker, PlacementLedger, build_field_area_classifier, extract_launch_zone_guards,
+                            extract_static_obstacles, floor_support_key, footprint_overlaps_obstacles,
+                            initial_fms_assertions, resolve_piece_specs)
 from .concept_geometry import (build_world_viewer_meshes, extract_polygon_obstacles, polygon_footprint_overlaps,
                                push_out_of_polygons_and_boundary)
-from .concept_spec import (GRAVITY, ConceptMatchScenario, ConceptRobotSpec, RobotEntry, StockSeed, TimeBuckets,
-                           face_angle, follow_corridor_waypoints, heading_error, solve_ballistic_lead, summarize_match_outcome)
+from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
+from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
+                           face_angle, follow_corridor_waypoints, heading_error, summarize_match_outcome)
 from .corridor_nav import escape_ceiling_zones
 from .driver_profile import DriverRuntime
 from .rest_observer import RosterRestObserver
@@ -26,102 +29,6 @@ from .traffic import AgentState, StuckState
 
 def _clamp(v: float, lo: float, hi: float) -> float:
     return lo if v < lo else (hi if v > hi else v)
-
-
-def _robot_snapshot_parts(
-    pos_xy: tuple[float, float], yaw: float, z_off: float, spec: ConceptRobotSpec, intake_ext: float, lift_ext: float
-) -> tuple[dict, dict]:
-    hx, hy = spec.frame_x_m / 2.0 + spec.bumper_m, spec.frame_y_m / 2.0 + spec.bumper_m
-    ex, c, s = max(0.0, intake_ext), cos(yaw), sin(yaw)
-    px, py = pos_xy
-
-    def _xf(corners):
-        return [[px + c * cx - s * cy, py + s * cx + c * cy] for cx, cy in corners]
-
-    uh = spec.stowed_height_m + max(0.0, lift_ext)
-    rp = {"plan": _xf(((-hx, -hy), (hx + ex, -hy), (hx + ex, hy), (-hx, hy))), "band": [z_off, z_off + uh], "upright_height_m": uh}
-    bp = {"plan": _xf(((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))), "band": [z_off + 0.056, z_off + 0.156], "upright_height_m": 0.10}
-    return rp, bp
-
-
-def _finish_piece(fl: dict, idx: int, st: dict, radius: float) -> None:
-    after = fl.get("after_score", "return")
-    if after == "leave":
-        st["inactive_stock"].add(idx)
-        st["cleared_pieces"].add(st["all_stock"][idx].piece_id)
-    elif after.startswith("supply:"):
-        sup_id = after.split(":", 1)[1]
-        st["inactive_stock"].add(idx)
-        st["cleared_pieces"].add(st["all_stock"][idx].piece_id)
-        if sup_id in st["supply_queues"]:
-            st["supply_queues"][sup_id].append(idx)
-    else:
-        y_lo, y_hi = fl.get("return_y_band", (-1.1, 1.1))
-        st["stock_pos"][idx] = [fl["return_x"] + st["rng"].uniform(-0.3, 0.3), st["rng"].uniform(y_lo, y_hi), radius]
-    st["in_flight"].discard(idx)
-
-
-def _advance_flights(st: dict, t: float) -> list[dict]:
-    events, remaining = [], []
-    for fl in st["flights"]:
-        idx = fl["idx"]
-        seed = st["all_stock"][idx]
-        radius = st["piece_specs"][seed.kind].radius_m if seed.kind in st["piece_specs"] else st["default_radius"]
-        if fl["kind"] == "shot":
-            if fl["hit"] and not fl["entered"] and t >= fl["t_entry"] - 1e-9:
-                fl["entered"], fl["entry_at"] = True, round(min(t, max(fl["t_entry"], st["last_snap_t"] + 1e-4)), 4)
-                events.append({"key": fl["opening_key"], "at": fl["entry_at"], "piece": seed.piece_id, "robot": fl["robot"], "direction": "FORWARD", "alliance": fl["alliance"]})
-                if not fl["sensor_key"]:
-                    st["scores"][fl["alliance"]] += 1.0
-                    _finish_piece(fl, idx, st, radius)
-                    continue
-            elif fl["hit"] and fl["entered"] and t >= fl["t_beam"] - 1e-9:
-                st["scores"][fl["alliance"]] += 1.0
-                beam_at = round(min(t, max(fl["t_beam"], fl["entry_at"] + 1e-4, st["last_snap_t"] + 1e-4)), 4)
-                events.append({"key": fl["sensor_key"], "at": beam_at, "piece": seed.piece_id, "robot": fl["robot"],
-                               "direction": "FORWARD", "entry": {"key": fl["opening_key"], "at": fl["entry_at"]}, "alliance": fl["alliance"]})
-                _finish_piece(fl, idx, st, radius)
-                continue
-            elif not fl["hit"] and t >= fl["t_entry"]:
-                y_lo, y_hi = fl.get("return_y_band", (-1.1, 1.1))
-                st["stock_pos"][idx] = [fl["return_x"] + st["rng"].uniform(-0.3, 0.3), st["rng"].uniform(y_lo, y_hi), radius]
-                st["in_flight"].discard(idx)
-                continue
-        elif t >= fl["t_land"]:
-            lx, ly = fl["land_xy"]
-            st["stock_pos"][idx] = [lx + st["rng"].uniform(-0.25, 0.25), ly + st["rng"].uniform(-0.25, 0.25), radius]
-            st["in_flight"].discard(idx)
-            continue
-        tau = max(0.0, t - fl["t0"])
-        mx, my, mz = fl["muzzle"]
-        vx, vy, vz = fl["vel"]
-        st["stock_pos"][idx] = [mx + vx * tau, my + vy * tau, max(radius, mz + vz * tau - 0.5 * GRAVITY * tau * tau)]
-        remaining.append(fl)
-    st["flights"][:] = remaining
-    return events
-
-
-def _step_staffed_supplies(scenario: ConceptMatchScenario, st: dict, t: float, enabled: bool) -> None:
-    if not enabled or not scenario.staffed_supplies:
-        return
-    all_held = {idx for lst in st["held"].values() for idx in lst}
-    for sup in scenario.staffed_supplies:
-        q = st["supply_queues"].get(sup.supply_id)
-        if not q or t + 1e-9 < st["supply_next"][sup.supply_id]:
-            continue
-        dx, dy, dz = sup.drop_xyz
-        waiting = sum(
-            1 for idx, seed in enumerate(st["all_stock"])
-            if idx not in st["inactive_stock"] and idx not in all_held and idx not in st["in_flight"]
-            and seed.kind == sup.kind and hypot(st["stock_pos"][idx][0] - dx, st["stock_pos"][idx][1] - dy) <= 0.85
-        )
-        if waiting >= sup.max_uncollected:
-            continue
-        idx = q.pop(0)
-        st["inactive_stock"].discard(idx)
-        st["cleared_pieces"].discard(st["all_stock"][idx].piece_id)
-        st["stock_pos"][idx] = [dx + st["rng"].uniform(-0.12, 0.12), dy + st["rng"].uniform(-0.12, 0.12), dz]
-        st["supply_next"][sup.supply_id] = t + sup.interval_s
 
 
 def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec, agents_now: dict[str, AgentState], t: float, enabled: bool):
@@ -156,152 +63,6 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     )
     st["replan"][rid] |= esc
     return vel_cmd, tgt_yaw, esc
-
-
-def _step_intake(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec, all_held: set[int], t: float, dt: float, enabled: bool, in_band: bool) -> None:
-    rid, spec, pos = entry.id, entry.spec, st["pos"][entry.id]
-    if not (enabled and dec.action in ("collect", "drive_to_stock") and not in_band and len(st["held"][rid]) < spec.capacity):
-        st["intake_dwell"][rid] = 0.0
-        return
-    eff_in_s = scenario.rate_limits.effective_intake_s(spec.intake.seconds_per_piece)[0] if scenario.rate_limits else spec.intake.seconds_per_piece
-    reach = spec.frame_x_m / 2.0 + spec.intake.extension_m + 0.36
-    nearby = [
-        (hypot(st["stock_pos"][idx][0] - pos[0], st["stock_pos"][idx][1] - pos[1]), idx)
-        for idx in range(len(st["all_stock"]))
-        if idx not in all_held and idx not in st["in_flight"] and idx not in st["inactive_stock"] and st["stock_pos"][idx][2] <= 0.30
-    ]
-    nearby = sorted(pair for pair in nearby if pair[0] <= reach)
-    if not nearby:
-        st["intake_dwell"][rid] = 0.0
-        return
-    st["intake_dwell"][rid] += dt
-    for _, idx in nearby:
-        if len(st["held"][rid]) >= spec.capacity or st["intake_dwell"][rid] + 1e-9 < eff_in_s:
-            break
-        st["intake_dwell"][rid] -= eff_in_s
-        st["held"][rid].append(idx)
-        all_held.add(idx)
-        st["held_since"][idx] = t
-        st["captured"][rid].append({"t": round(t, 4), "robot": rid, "piece": st["all_stock"][idx].piece_id})
-
-
-def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec, t: float, dt: float, enabled: bool) -> dict[str, bool]:
-    flags = {"no_solution": False, "launch_zone_refusal": False}
-    rid, spec, pos, yaw = entry.id, entry.spec, st["pos"][entry.id], st["yaw"][entry.id]
-    meta = st["meta"].get(rid, {})
-    tgt = meta.get("score_target")
-    out_p = meta.get("output_port") or spec.output
-    if not (enabled and dec.action in ("deliver", "ferry_release") and st["held"][rid]):
-        st["deliver_dwell"][rid] = 0.0
-        if dec.action != "climb" and st["latched"][rid] is None:
-            st["lift_ext"][rid] = 0.0
-        return flags
-    eff_out_s = scenario.rate_limits.effective_fire_s(out_p.seconds_per_piece)[0] if scenario.rate_limits else out_p.seconds_per_piece
-    st["deliver_dwell"][rid] += dt
-    shot_i = 0
-    while st["held"][rid] and st["deliver_dwell"][rid] + 1e-9 >= eff_out_s:
-        idx = st["held"][rid][0]
-        if t - st["held_since"][idx] < spec.transfer_s:
-            break
-        t_rel = max(st["last_snap_t"] + 1e-4, t - dt + min(dt, (shot_i + 1) * eff_out_s)) if eff_out_s < dt else t
-        if dec.action == "ferry_release":
-            ferry_tgt = next((x for x in scenario.alliance_scoring_targets(entry.alliance) if x.ferry_xy is not None), None)
-            if ferry_tgt is None or ferry_tgt.ferry_xy is None:
-                break
-            st["deliver_dwell"][rid] -= eff_out_s
-            st["held"][rid].pop(0)
-            st["held_since"].pop(idx, None)
-            st["in_flight"].add(idx)
-            fx, fy = ferry_tgt.ferry_xy
-            st["flights"].append({"kind": "ferry", "idx": idx, "robot": rid, "muzzle": (pos[0], pos[1], out_p.release_height_m),
-                                  "vel": ((fx - pos[0]) / 0.6, (fy - pos[1]) / 0.6, 2.9), "t0": t_rel, "t_land": t_rel + 0.6, "land_xy": (fx, fy)})
-            st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": st["all_stock"][idx].piece_id, "kind": "ferry"})
-            shot_i += 1
-            continue
-        if tgt is None:
-            break
-        if out_p.kind == "place":
-            if not (out_p.place_height_min_m - 0.03 <= tgt.center_xyz[2] <= out_p.place_height_max_m + 0.03):
-                flags["no_solution"] = True
-                break
-            st["lift_ext"][rid] = min(max(0.0, spec.max_height_m - spec.stowed_height_m), max(0.0, tgt.center_xyz[2] - spec.stowed_height_m))
-            st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
-            st["deliver_dwell"][rid] -= eff_out_s
-            st["held"][rid].pop(0)
-            st["held_since"].pop(idx, None)
-            pid = st["all_stock"][idx].piece_id
-            hit = st["rng"].random() <= min(1.0, out_p.success_fraction * scenario.accuracy_scale)
-            if hit:
-                st["scores"][entry.alliance] += 1.0
-                if tgt.resolved_after_score == "rest":
-                    st["stock_pos"][idx] = [float(tgt.center_xyz[0]), float(tgt.center_xyz[1]), float(tgt.center_xyz[2])]
-                    st["inactive_stock"].add(idx)
-                    st["pending_states"].extend(st["placements"].record_placement(tgt.resolved_id, entry.alliance, pid, tgt.support_key))
-                else:
-                    if tgt.opening_key:
-                        st["pending_events"].append({"key": tgt.opening_key, "at": round(t_rel, 4), "piece": pid, "robot": rid, "direction": "FORWARD", "alliance": entry.alliance})
-                    _finish_piece({"after_score": tgt.resolved_after_score, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m}, idx, st, st["default_radius"])
-            else:
-                st["stock_pos"][idx] = [pos[0], pos[1], st["default_radius"]]
-            st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": pid, "kind": "place", "target": tgt.resolved_id})
-            st["replan"][rid] = True
-            shot_i += 1
-            continue
-        rp, bp = _robot_snapshot_parts(pos, yaw, 0.0, spec, st["intake_ext"][rid], st["lift_ext"][rid])
-        if not launch_zone_allows(st["launch_guards"], entry.alliance, tgt.opening_key, {"ROBOT": rp, "BUMPERS": bp}):
-            flags["launch_zone_refusal"] = True
-            st["replan"][rid] = True
-            break
-        muzzle = (pos[0], pos[1], out_p.release_height_m)
-        sol = solve_ballistic_lead(muzzle, tgt.center_xyz, out_p, st["vel"][rid] if out_p.fires_while_moving else None)
-        if sol is None:
-            flags["no_solution"] = True
-            st["replan"][rid] = True
-            break
-        vel, fl_s = sol
-        st["deliver_dwell"][rid] -= eff_out_s
-        st["held"][rid].pop(0)
-        st["held_since"].pop(idx, None)
-        st["in_flight"].add(idx)
-        speed = hypot(*st["vel"][rid])
-        moving = out_p.fires_while_moving and speed > 0.25
-        acc = out_p.moving_success_fraction if moving else out_p.success_fraction
-        if moving:
-            horiz_d = hypot(tgt.center_xyz[0] - pos[0], tgt.center_xyz[1] - pos[1])
-            acc *= 1.0 / (1.0 + (max(0.0, horiz_d - 4.5) / 5.5) ** 2)
-        if entry.driver.aim_jitter_rad > 0.0:
-            acc *= max(0.45, 1.0 - 2.0 * entry.driver.aim_jitter_rad)
-        st["flights"].append({
-            "kind": "shot", "idx": idx, "robot": rid, "alliance": entry.alliance, "opening_key": tgt.opening_key,
-            "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
-            "after_score": tgt.resolved_after_score, "muzzle": muzzle, "vel": vel, "t0": t_rel,
-            "t_entry": t_rel + fl_s, "t_beam": t_rel + fl_s + 0.15,
-            "hit": st["rng"].random() <= min(1.0, acc * scenario.accuracy_scale), "entered": False, "entry_at": None,
-        })
-        st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": st["all_stock"][idx].piece_id, "kind": "shot", "target": tgt.resolved_id})
-        shot_i += 1
-    return flags
-
-
-def _step_ports(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec, all_held: set[int], t: float, dt: float, enabled: bool) -> dict[str, bool]:
-    rid, spec, pos = entry.id, entry.spec, st["pos"][entry.id]
-    in_band = (scenario.passage_band_check or (lambda _p: False))((pos[0], pos[1], 0.0))
-    dep_in = (dec.intake_deployed and not in_band) or (scenario.force_illegal_extension and t >= 0.8)
-    st["intake_ext"][rid] = spec.intake.extension_m if (dep_in and enabled) else 0.0
-    st["peak_ext"][rid] = max(st["peak_ext"][rid], st["intake_ext"][rid])
-    _step_intake(entry, scenario, st, dec, all_held, t, dt, enabled, in_band)
-    flags = _step_deliver(entry, scenario, st, dec, t, dt, enabled)
-    if spec.endgame.enabled and enabled and dec.action == "climb" and st["latched"][rid] is None:
-        st["climb_start"][rid] = t if st["climb_start"][rid] is None else st["climb_start"][rid]
-        goal_lift = max(0.0, min(spec.max_height_m - spec.stowed_height_m, spec.endgame.reach_height_m - spec.stowed_height_m))
-        st["lift_ext"][rid] = min(goal_lift, (t - st["climb_start"][rid]) * 0.25)
-        st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
-        if t - st["climb_start"][rid] >= min(2.0, spec.endgame.climb_s):
-            eg = st["meta"].get(rid, {}).get("endgame_target")
-            st["latched"][rid], st["lift_ext"][rid] = t, 0.0
-            if eg is not None:
-                st["latched_key"][rid] = eg.key
-    return flags
 
 
 def _integrate_pose(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, vel_cmd, tgt_yaw: float, dt: float, enabled: bool) -> None:
@@ -397,6 +158,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "obstacles": obstacles, "launch_guards": extract_launch_zone_guards(season, field),
         "fms_tracker": FmsStoreTracker(season), "placements": placements,
         "pending_events": [], "pending_states": [], "last_snap_t": -1.0,
+        "piece_visibility_dirty": False,
         "tag_frames": {e.id: {} for e in scenario.robots},
     }
 
@@ -512,6 +274,11 @@ def run_kinematic_concept_match(
     *, save_frames: bool = True, verify_replay: bool = True,
 ) -> dict:
     """Run a fast Tier-1 kinematic concept match verified against native ``game_model.Referee``."""
+    if scenario.area_classifier is None and field is not None:
+        known_areas = {a for r in scenario.robots for a in r.policy.areas} | {s.area for s in scenario.stock if s.area}
+        classifier = build_field_area_classifier(field, candidate_areas=known_areas or None)
+        if classifier is not None:
+            scenario = replace(scenario, area_classifier=classifier)
     t0, is_solo = time.monotonic(), len(scenario.robots) == 1
     referee = (Referee(season, field).begin_rehearsal(scenario.robots[0].alliance, scenario.robots[0].slot, scenario.match_level, scenario.physical_events)
                if is_solo else Referee(season, field).begin(scenario.match_level, scenario.physical_events))
@@ -540,6 +307,7 @@ def run_kinematic_concept_match(
 
     def push_snap(t_now: float, events: list[dict], states: list[dict], first: bool, resting: list[str] | None = None) -> None:
         nonlocal active_windows
+        st["piece_visibility_dirty"] = False
         snap = _build_snapshot(scenario, st, t_now, events, states, tie_breaks, first)
         if resting:
             snap["resting_robots"] = resting
@@ -568,7 +336,7 @@ def run_kinematic_concept_match(
         st["pending_states"] = []
         events.extend(fms_ev)
         resting = rest_obs.observe_kinematic(t, dt, scenario, st) if step > 0 else None
-        if step > 0 and (step == steps or t in sched_times or events or states_now or st["cleared_pieces"] or resting):
+        if step > 0 and (step == steps or t in sched_times or events or states_now or st["cleared_pieces"] or st["piece_visibility_dirty"] or resting):
             push_snap(t, events, states_now, False, resting)
         if save_frames:
             visual_frames.append({"t": round(t, 4), "robotPoses": {e.id: [st["pos"][e.id][0], st["pos"][e.id][1], e.spec.ground_clearance_m, cos(st["yaw"][e.id] * 0.5), 0.0, 0.0, sin(st["yaw"][e.id] * 0.5)] for e in scenario.robots}, "centersM": [[round(c, 4) for c in p] for p in st["stock_pos"]]})
