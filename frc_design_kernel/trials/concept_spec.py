@@ -5,6 +5,7 @@ Pure standard library plus ``corridor_nav``, ``role_ai`` and ``traffic`` (no Num
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 from math import atan2, cos, hypot, isfinite, pi, sin, sqrt, tan
 
 from .concept_metrics import TIME_BUCKETS, RateLimits, StaffedSupplySpec, TimeBuckets, summarize_match_outcome
@@ -49,17 +50,29 @@ def _check_nonneg(value: float, name: str) -> float:
     return float(value)
 
 
+@lru_cache(maxsize=256)
 def normalize_piece_token(name: str) -> str:
     """Normalize a piece kind or shorthand token (e.g. ``'piece.coral'`` -> ``'coral'``)."""
     return str(name).strip().lower().removeprefix("piece.")
+
+
+@lru_cache(maxsize=512)
+def _tuple_piece_matches(port_pieces: tuple[str, ...], piece_kind: str) -> bool:
+    tok = normalize_piece_token(piece_kind)
+    return any(normalize_piece_token(p) == tok for p in port_pieces)
+
+
+@lru_cache(maxsize=256)
+def _normalized_cap_map(cap_pairs: tuple[tuple[str, int], ...]) -> dict[str, int]:
+    return {normalize_piece_token(k): c for k, c in cap_pairs}
 
 
 def piece_matches(port_pieces: Sequence[str], piece_kind: str) -> bool:
     """Return True when ``port_pieces`` is empty (unrestricted) or matches ``piece_kind``."""
     if not port_pieces:
         return True
-    tok = normalize_piece_token(piece_kind)
-    return any(normalize_piece_token(p) == tok for p in port_pieces)
+    pts = port_pieces if isinstance(port_pieces, tuple) else tuple(port_pieces)
+    return _tuple_piece_matches(pts, piece_kind)
 
 
 @dataclass(frozen=True, slots=True)
@@ -218,7 +231,7 @@ class ConceptRobotSpec:
         if self.matching_input(piece_kind, None) is None:
             return False
         if self.capacity_by_piece:
-            cap_map = {normalize_piece_token(k): c for k, c in self.capacity_by_piece}
+            cap_map = _normalized_cap_map(self.capacity_by_piece)
             tok = normalize_piece_token(piece_kind)
             if tok not in cap_map:
                 return False

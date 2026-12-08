@@ -115,17 +115,26 @@ def _step_intake(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         st["intake_dwell"][rid] = 0.0
         return
     held_kinds = [st["all_stock"][i].kind for i in st["held"][rid]]
+    px, py = pos[0], pos[1]
+    max_r = spec.frame_x_m / 2.0 + max((ip.extension_m for ip in spec.inputs), default=0.0) + 0.36
+    can_hold_by_kind: dict[str, bool] = {}
     nearby = []
     for idx, seed in enumerate(st["all_stock"]):
         if idx in all_held or idx in st["in_flight"] or idx in st["inactive_stock"]:
             continue
-        if not spec.can_hold_piece(seed.kind, held_kinds):
-            continue
         p = st["stock_pos"][idx]
+        if abs(p[0] - px) > max_r or abs(p[1] - py) > max_r:
+            continue
+        ok = can_hold_by_kind.get(seed.kind)
+        if ok is None:
+            ok = spec.can_hold_piece(seed.kind, held_kinds)
+            can_hold_by_kind[seed.kind] = ok
+        if not ok:
+            continue
         inp = spec.matching_input(seed.kind, p[2])
         if inp is None:
             continue
-        dist = hypot(p[0] - pos[0], p[1] - pos[1])
+        dist = hypot(p[0] - px, p[1] - py)
         if dist <= spec.frame_x_m / 2.0 + inp.extension_m + 0.36:
             nearby.append((dist, idx, inp))
     nearby.sort(key=lambda row: row[0])

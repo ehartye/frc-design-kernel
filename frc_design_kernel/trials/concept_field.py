@@ -532,17 +532,28 @@ def build_field_area_classifier(field, candidate_areas: Sequence[str] | set[str]
     ]
     candidates.sort(key=lambda row: (row[0], row[1], row[2], row[3]))
 
+    cache: dict[tuple[int, int, int, str], str] = {}
+
     def _classify(xyz: tuple[float, float, float], src_area: str) -> str:
         x, y, z = float(xyz[0]), float(xyz[1]), float(xyz[2])
+        ck = (round(x * 50.0), round(y * 50.0), round(z * 20.0), src_area)
+        hit = cache.get(ck)
+        if hit is not None:
+            return hit
+        if len(cache) > 8192:
+            cache.clear()
         src_entry = zones_by_key.get(src_area)
         if src_entry is not None:
             for poly, z0, z1 in src_entry[1]:
                 if z0 - 0.25 <= z <= z1 + 0.50 and _pt_in_poly((x, y), poly):
+                    cache[ck] = src_area
                     return src_area
         for _, _, _, key, polys in candidates:
             for poly, z0, z1 in polys:
                 if z0 - 0.25 <= z <= z1 + 0.50 and _pt_in_poly((x, y), poly):
+                    cache[ck] = key
                     return key
+        cache[ck] = src_area
         return src_area
 
     return _classify
