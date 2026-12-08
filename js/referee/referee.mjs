@@ -98,13 +98,28 @@ async function bytesOf(source) {
 }
 
 /** Pyodide with the kernel's wheel installed and the referee imported; `timings` holds the cold start's parts. */
-export async function loadGameModel({ wheel, pyodide = "pyodide", indexURL } = {}) {
+export async function loadGameModel({ wheel, seasonPacks, pyodide = "pyodide", indexURL } = {}) {
   if (!wheel) throw new Error("loadGameModel: give `wheel`, the kernel's wheel (bytes, a URL or a file path)");
   const t0 = now();
   const [{ loadPyodide }, bytes] = await Promise.all([import(pyodide), bytesOf(wheel)]);
   const py = await loadPyodide(indexURL ? { indexURL } : {});
   const t1 = now();
   py.unpackArchive(bytes, "wheel", { extractDir: py.runPython("import sysconfig; sysconfig.get_path('purelib')") });
+  if (seasonPacks && typeof seasonPacks === "object") {
+    const root = "/tmp/game_model_season_packs";
+    for (const [name, pack] of Object.entries(seasonPacks)) {
+      const folder = `${root}/${name}`;
+      py.FS.mkdirTree(folder);
+      py.FS.writeFile(`${folder}/snapshot.json`, typeof pack.snapshot === "string" ? pack.snapshot : JSON.stringify(pack.snapshot));
+      if (pack.field) {
+        py.FS.mkdirTree(`${folder}/field`);
+        for (const [fname, text] of [["extracted", pack.field.extracted], ["authored", pack.field.authored]]) {
+          if (text !== undefined) py.FS.writeFile(`${folder}/field/${fname}.json`, typeof text === "string" ? text : JSON.stringify(text));
+        }
+      }
+    }
+    py.runPython(`import os; os.environ["FRC_SEASON_PACKS"] = ${JSON.stringify(root)}`);
+  }
   py.runPython("import importlib; importlib.invalidate_caches()");
   const t2 = now();
   const space = py.globals.get("dict")();

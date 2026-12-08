@@ -189,7 +189,10 @@ test("committed season streams: the wrapper gives CPython's bytes on each", (t) 
   if (!streams.length) return t.skip("no stream is committed under seasons/*/referee/ yet");
   const refs = new Map();
   for (const s of streams) {
-    if (!refs.has(s.season)) refs.set(s.season, gm.referee({ season: s.season }));
+    if (!refs.has(s.season)) {
+      const folder = join(new URL("../../../seasons", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), s.season);
+      refs.set(s.season, gm.referee(seasonFiles({ snapshot: join(folder, "snapshot.json"), field: join(folder, "field") })));
+    }
     assertSameBytes(refs.get(s.season), { name: s.season }, s.file);
   }
 });

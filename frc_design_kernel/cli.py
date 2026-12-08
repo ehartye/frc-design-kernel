@@ -258,6 +258,92 @@ def field_geometry(args):
           f'{count(record["unmappedParts"], "part")} named by no item. Wrote {out}.')
 
 
+def season_pack_cmd(args):
+    from game_model.installed import names as installed_names
+    from . import season_packs as sp
+    if args.pack_cmd == "build":
+        res = sp.build_packs_from_dir(Path(args.seasons_dir), Path(args.out), args.season or None)
+    elif args.pack_cmd == "install":
+        res = sp.install_pack(Path(args.source), Path(args.into) if args.into else None, args.sha256)
+    elif args.pack_cmd == "verify":
+        res = {"packs": sp.verify_installed_packs(Path(args.into) if args.into else None, args.season or None)}
+    else:
+        res = {"seasons": installed_names(), "installDir": str(sp.default_install_dir())}
+    if args.json:
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.pack_cmd == "build":
+        print(f"Built {count(len(res['packs']), 'season pack')} in {args.out}.")
+    elif args.pack_cmd == "install":
+        print(f"Installed season pack {res['season']} to {res['directory']}.")
+    elif args.pack_cmd == "verify":
+        print(f"Verified {count(len(res['packs']), 'installed season pack')}.")
+    else:
+        print("\n".join(res["seasons"]) if res["seasons"] else "No season packs installed.")
+
+
+def field_assets_cmd(args):
+    from .measure import field_assets as assets
+    res = assets.hydrate_field_assets(
+        map_path=Path(args.map) if args.map else None,
+        season_name=args.season,
+        out_dir=Path(args.out),
+        cache_dir=Path(args.cache_dir) if args.cache_dir else None,
+        cad_file=Path(args.cad_file) if args.cad_file else None,
+        fmt=args.format,
+        linear_mm=args.linear_mm,
+        angular_rad=args.angular_rad,
+        item_patterns=args.item or None,
+        extract_geometry_out=Path(args.extract_geometry) if args.extract_geometry else None,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        src = "cache" if res["cacheHit"] else "download"
+        print(f"Hydrated {count(len(res['items']), 'field mesh item')} from {src} into {args.out}.")
+
+
+def _add_pack_and_asset_commands(commands):
+    packs = commands.add_parser("season-pack", help="build, install, verify or list decoupled season packs")
+    psub = packs.add_subparsers(dest="pack_cmd", required=True)
+    pb = psub.add_parser("build", help="build deterministic .pack.zip archives from season folders")
+    pb.add_argument("--seasons-dir", required=True, help="directory containing <season>/snapshot.json folders")
+    pb.add_argument("--season", action="append", default=[], help="season name to pack (default: all)")
+    pb.add_argument("--out", required=True, help="output directory for .pack.zip files and index.json")
+    pb.add_argument("--json", action="store_true", help="print JSON output")
+    pb.set_defaults(run=season_pack_cmd)
+    pi = psub.add_parser("install", help="verify and install a .pack.zip archive or season folder")
+    pi.add_argument("source", help="path to a .pack.zip archive or season pack directory")
+    pi.add_argument("--into", help="install root directory (default: <sys.prefix>/share/game_model/seasons)")
+    pi.add_argument("--sha256", help="expected SHA-256 digest of the .pack.zip archive")
+    pi.add_argument("--json", action="store_true", help="print JSON output")
+    pi.set_defaults(run=season_pack_cmd)
+    pv = psub.add_parser("verify", help="verify installed season packs against digests and model versions")
+    pv.add_argument("--into", help="install root directory")
+    pv.add_argument("--season", action="append", default=[], help="season name to verify (default: all)")
+    pv.add_argument("--json", action="store_true", help="print JSON output")
+    pv.set_defaults(run=season_pack_cmd)
+    pl = psub.add_parser("list", help="list installed season packs")
+    pl.add_argument("--json", action="store_true", help="print JSON output")
+    pl.set_defaults(run=season_pack_cmd)
+
+    assets = commands.add_parser("field-assets", help="hydrate local 3D visual field meshes from publisher STEP CAD")
+    asub = assets.add_subparsers(dest="asset_cmd", required=True)
+    ah = asub.add_parser("hydrate", help="download/verify STEP CAD and emit local 3D visual meshes (.glb/.obj)")
+    src_grp = ah.add_mutually_exclusive_group(required=True)
+    src_grp.add_argument("--season", help="installed season name whose field/cad.json to hydrate")
+    src_grp.add_argument("--map", help="path to a season field cad.json map")
+    ah.add_argument("--out", required=True, help="output directory for meshes and manifest.json")
+    ah.add_argument("--cache-dir", help="private STEP cache directory (default: ~/.agent-frc/field-cache)")
+    ah.add_argument("--cad-file", help="optional local STEP or ZIP file instead of downloading cad.url")
+    ah.add_argument("--format", choices=("glb", "obj", "both"), default="glb", help="visual mesh format (default: glb)")
+    ah.add_argument("--linear-mm", type=above_zero, default=2.5, help="mesh linear deflection in mm (default: 2.5)")
+    ah.add_argument("--angular-rad", type=above_zero, default=0.35, help="mesh angular deflection in rad (default: 0.35)")
+    ah.add_argument("--item", action="append", default=[], help="optional item glob filter (repeatable)")
+    ah.add_argument("--extract-geometry", help="optional path to also emit extracted.json")
+    ah.add_argument("--json", action="store_true", help="print JSON manifest")
+    ah.set_defaults(run=field_assets_cmd)
+
+
 def above_zero(text):
     """A finite number greater than 0, for the meshing flags; anything else is a usage error."""
     try:
@@ -336,6 +422,7 @@ def main(argv=None):
     fields.add_argument("--out", help="the JSON file to write the record to")
     fields.add_argument("--list-parts", action="store_true", help="list every part of the CAD file with a rough box, to write a map from")
     fields.set_defaults(run=field_geometry)
+    _add_pack_and_asset_commands(commands)
     args = parser.parse_args(argv)
     if args.command == "try" and not (args.out or args.estimate):
         parser.error("try needs --out DIR, or --estimate")

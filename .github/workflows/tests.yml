@@ -32,6 +32,12 @@ jobs:
           python -m frc_design_kernel screen "$GITHUB_WORKSPACE/examples/lifter/design.json" --out out
           python -m game_model example > example_season.py
           python -m game_model check example_season.py
+          test -z "$(python -m game_model seasons)"
+          python -m frc_design_kernel season-pack build --seasons-dir "$GITHUB_WORKSPACE/seasons" --out packs
+          for pack in packs/*.pack.zip; do
+            python -m frc_design_kernel season-pack install "$pack"
+          done
+          python -m frc_design_kernel season-pack verify
           python -m game_model seasons
           for season in $(python -m game_model seasons); do
             python -m game_model check --season "$season"

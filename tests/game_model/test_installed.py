@@ -134,19 +134,30 @@ class ReleasesGone(unittest.TestCase):
 
 
 class Packaging(unittest.TestCase):
-    def test_seasons_ship_as_package_data(self):
-        """Catches season data left out of the installed package: pyproject maps the data package to seasons/ and
-        ships each snapshot and field geometry; and every code package is still listed. Control: a season's own
-        source (season.py) and its manual are not shipped."""
+    def test_core_package_excludes_bundled_seasons(self):
+        """Catches bundled season data creeping back into the core wheel: pyproject lists every code package
+        in frc_design_kernel and game_model, and excludes game_model_seasons (seasons install as decoupled packs)."""
         tool = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]
-        self.assertEqual(tool["package-dir"][installed.SEASON_DATA], "seasons")
-        data = tool["package-data"][installed.SEASON_DATA]
-        self.assertIn("*/snapshot.json", data)
-        self.assertIn("*/field/*.json", data)  # both field files (extracted.json, authored.json)
-        self.assertFalse(any("season.py" in x or "manual" in x for x in data))
+        self.assertNotIn(installed.SEASON_DATA, tool["packages"])
+        self.assertNotIn(installed.SEASON_DATA, tool.get("package-dir", {}))
+        self.assertNotIn(installed.SEASON_DATA, tool.get("package-data", {}))
         code = sorted(".".join(p.parent.relative_to(ROOT).parts) for top in ("frc_design_kernel", "game_model")
                       for p in (ROOT / top).rglob("__init__.py"))
-        self.assertEqual(sorted(set(tool["packages"]) - {installed.SEASON_DATA}), code)
+        self.assertEqual(sorted(tool["packages"]), code)
+
+    def test_season_packs_env_discovers_decoupled_packs(self):
+        """Catches FRC_SEASON_PACKS failing to expose an unpacked season folder without bundling it in site-packages."""
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            pack = Path(d) / "custom-season"
+            pack.mkdir()
+            (pack / "snapshot.json").write_bytes(snapshot_text(example()).encode("utf-8"))
+            with mock.patch.dict(os.environ, {installed.PACKS_ENV: d}):
+                self.assertIn("custom-season", installed.names())
+                loaded = installed.load_installed("custom-season")
+                self.assertEqual(loaded.name, "custom-season")
+            with mock.patch.dict(os.environ, {installed.PACKS_ENV: ""}):
+                self.assertNotIn("custom-season", installed.names())  # control
 
     def test_license_is_an_spdx_string(self):
         """Catches the deprecated TOML-table license (a later setuptools stops building it): the project's

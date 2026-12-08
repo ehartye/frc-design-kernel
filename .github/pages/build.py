@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 from html import escape
 from pathlib import Path
@@ -11,6 +12,7 @@ from string import Template
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))  # use the kernel and invented fixture from this checkout
+os.environ.setdefault("FRC_SEASON_PACKS", str(ROOT / "seasons"))
 
 from frc_design_kernel import build, generator, load, load_concept, lower_concept_to_design
 from frc_design_kernel.builder.manifest import manifest, tidy
