@@ -206,8 +206,28 @@ def build_staffed_station_specs(
                 continue
             dx, dy = -c[0], -c[1]
             d = hypot(dx, dy) or 1.0
-            drop_xy = (c[0] + (dx / d) * 0.55, c[1] + (dy / d) * 0.55)
-            drop_xy, _ = push_out_fn(drop_xy, 0.54, 0.05, 0.75, polygons, boundary)
+            drop_xy = (c[0] + (dx / d) * 0.38, c[1] + (dy / d) * 0.38)
+            drop_xy, _ = push_out_fn(drop_xy, 0.24, 0.05, 0.45, polygons, boundary)
+            area = enclosing_zone_fn(field, drop_xy)
+            own_tag = f" {al.lower()} "
+            opp_tag = " red " if al == "BLUE" else " blue "
+            if opp_tag in f" {area} ":
+                resolved_area = ""
+                for frac in (0.15, 0.30, 0.45, 0.60, 0.75):
+                    cand_xy = (drop_xy[0] + (c[0] - drop_xy[0]) * frac, drop_xy[1] + (c[1] - drop_xy[1]) * frac)
+                    cand_area = enclosing_zone_fn(field, cand_xy)
+                    if own_tag in f" {cand_area} ":
+                        resolved_area = cand_area
+                        break
+                if not resolved_area:
+                    for ox, oy in ((0.0, 0.35), (0.0, -0.35), (0.35, 0.0), (-0.35, 0.0)):
+                        cand_area = enclosing_zone_fn(field, (drop_xy[0] + ox, drop_xy[1] + oy))
+                        if own_tag in f" {cand_area} ":
+                            resolved_area = cand_area
+                            break
+                if not resolved_area:
+                    resolved_area = "zone.field none 1"
+                area = resolved_area
             sid = f"{base}-{al.lower()}" if len(group) == 1 else f"{base}-{al.lower()}-{st_idx + 1}"
             out.append(StaffedSupplySpec(
                 supply_id=sid,
@@ -215,7 +235,7 @@ def build_staffed_station_specs(
                 kind=pid,
                 count=per_station,
                 drop_xyz=(round(drop_xy[0], 3), round(drop_xy[1], 3), 0.12),
-                area=enclosing_zone_fn(field, drop_xy),
+                area=area,
                 interval_s=2.5,
                 max_uncollected=3,
             ))

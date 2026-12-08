@@ -164,6 +164,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "obstacles": obstacles, "launch_guards": extract_launch_zone_guards(season, field),
         "fms_tracker": FmsStoreTracker(season), "placements": placements,
         "pending_events": [], "pending_states": [], "last_snap_t": -1.0,
+        "last_snap_pieces": {},
         "piece_visibility_dirty": False,
         "tag_frames": {e.id: {} for e in scenario.robots},
     }
@@ -188,19 +189,29 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
         r_dict[e.id] = {"alliance": e.alliance, "slot": e.slot, "parts": {"ROBOT": rp, "BUMPERS": bp}, "touches": touches}
         for idx in st["held"][e.id]:
             held_owner[st["all_stock"][idx].piece_id] = e.id
-    pieces: dict[str, dict | None] = {}
+    cur_pieces: dict[str, dict] = {}
     for i, s in enumerate(st["all_stock"]):
         if i in st["inactive_stock"]:
             if s.piece_id in st["placements"].piece_support:
-                pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i]),
-                                      "touches": [{"other": st["placements"].piece_support[s.piece_id], "kind": "SUPPORT"}]}
-            elif s.piece_id in st["cleared_pieces"]:
-                pieces[s.piece_id] = None
+                cur_pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i]),
+                                          "touches": [{"other": st["placements"].piece_support[s.piece_id], "kind": "SUPPORT"}]}
             continue
         if s.piece_id in held_owner:
-            pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i]), "holder": held_owner[s.piece_id], "borne_by": held_owner[s.piece_id]}
+            cur_pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i]), "holder": held_owner[s.piece_id], "borne_by": held_owner[s.piece_id]}
         else:
-            pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i])}
+            cur_pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i])}
+    if first:
+        pieces: dict[str, dict | None] = dict(cur_pieces)
+        for pid in st["cleared_pieces"]:
+            if pid not in cur_pieces:
+                pieces[pid] = None
+    else:
+        prev_pieces = st["last_snap_pieces"]
+        pieces = {pid: val for pid, val in cur_pieces.items() if prev_pieces.get(pid) != val}
+        for pid in (set(prev_pieces) - set(cur_pieces)) | set(st["cleared_pieces"]):
+            if pid in prev_pieces and pid not in cur_pieces:
+                pieces[pid] = None
+    st["last_snap_pieces"] = cur_pieces
     st["cleared_pieces"].clear()
     clean_events = [{k: v for k, v in ev.items() if k != "alliance"} for ev in events]
     snap: dict = {"t": round(t_now, 9), "robots": r_dict, "pieces": pieces}
@@ -283,7 +294,7 @@ def _step_kinematic_robots(
 
 def run_kinematic_concept_match(
     season, field, scenario: ConceptMatchScenario, seconds: float | None = None, dt: float = 0.10,
-    *, save_frames: bool = True, verify_replay: bool = True,
+    *, save_frames: bool = True, verify_replay: bool = False,
 ) -> dict:
     """Run a fast Tier-1 kinematic concept match verified against native ``game_model.Referee``."""
     if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):

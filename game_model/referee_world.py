@@ -306,7 +306,7 @@ class World:
                 raise RefereeInputError(f"snapshot.states: {row.id} is computed from credited events")
         self.moved = {k for k, r in new_robots.items() if k in self.robots
                       and _plan_of(self.robots[k]) != _plan_of(r)}
-        self.changed = _changed(self.robots, new_robots, self.pieces, pieces, new_pieces)
+        self.changed = _changed(self.robots, new_robots, self.pieces, pieces, new_pieces, deliveries)
         if raw.get("settings"):
             self.changed.add(SETTINGS)
         self.robots.update(new_robots)
@@ -564,10 +564,21 @@ class World:
         return self._edges.get(body, [])
 
 
-def _changed(robots: dict, new_robots: dict, pieces: dict, given: dict, new_pieces: dict) -> set:
-    """The bodies given, and the bodies on the far side of their touches and bearings, before and after."""
-    out = set(new_robots) | set(given)
-    for body in [robots.get(k) for k in new_robots] + list(new_robots.values()) + [pieces.get(k) for k in given] +             list(new_pieces.values()):
+def _changed(robots: dict, new_robots: dict, pieces: dict, given: dict, new_pieces: dict, deliveries: tuple = ()) -> set:
+    """The bodies whose facts changed, and the bodies on the far side of their touches and bearings, before and after."""
+    changed_robots = {k for k, r in new_robots.items() if robots.get(k) != r}
+    changed_pieces = {
+        k for k, raw_v in given.items()
+        if (pieces.get(k) is not None if raw_v is None else pieces.get(k) != new_pieces[k])
+    } | {d.piece for d in deliveries}
+    out = changed_robots | changed_pieces
+    bodies = (
+        [robots.get(k) for k in changed_robots]
+        + [new_robots[k] for k in changed_robots]
+        + [pieces.get(k) for k in changed_pieces]
+        + [new_pieces[k] for k in changed_pieces if k in new_pieces]
+    )
+    for body in bodies:
         if body is not None:
             out.update(e.other for e in body.touches)
             if isinstance(body, PieceNow) and body.borne_by is not None:

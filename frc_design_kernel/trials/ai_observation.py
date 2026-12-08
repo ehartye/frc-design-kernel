@@ -30,7 +30,7 @@ from .corridor_nav import (
     segment_crosses_blocked_zone,
 )
 from .driver_profile import DriverRuntime, apply_driver_execution, filter_observation_for_driver
-from .role_ai import step_role_ai
+from .role_ai import match_policy_area, step_role_ai
 from .role_types import (
     CorridorOpportunity,
     DefendOpportunity,
@@ -147,6 +147,7 @@ def _build_peers(
     pin_timers: Mapping[tuple[str, str], float],
     t: float,
     auto_end: float,
+    plan_routes: bool = True,
 ) -> tuple[tuple[PeerObservation, ...], DefendOpportunity | None, dict[str, tuple[float, float]], dict[str, PlannedRoute]]:
     peers: list[PeerObservation] = []
     coords: dict[str, tuple[float, float]] = {}
@@ -157,14 +158,19 @@ def _build_peers(
             continue
         ag = agents_now[other.id]
         oxy = (ag.x_m, ag.y_m)
-        r_p, pr_p = plan_route(scenario.graph, pos, oxy, env, edge_pen, pos_band, scenario.clearance_margin_m)
+        if plan_routes:
+            r_p, pr_p = plan_route(scenario.graph, pos, oxy, env, edge_pen, pos_band, scenario.clearance_margin_m)
+            coords[other.id], planned[other.id] = oxy, pr_p
+        else:
+            d_peer = hypot(oxy[0] - pos[0], oxy[1] - pos[1])
+            r_p = Route("reachable", d_peer, d_peer / max(0.5, env.speed_mps))
+            coords[other.id] = oxy
         legal = _in_legal_defend_zone(oxy, scenario)
         pin_s = pin_timers.get((entry.id, other.id), 0.0)
         peers.append(PeerObservation(
             other.id, other.alliance, other.alliance == entry.alliance, oxy, (ag.vx_mps, ag.vy_mps),
             held_counts.get(other.id, 0), active_actions.get(other.id, "stop"), r_p, legal, pin_s, 3.0,
         ))
-        coords[other.id], planned[other.id] = oxy, pr_p
         if other.alliance != entry.alliance:
             d = hypot(oxy[0] - pos[0], oxy[1] - pos[1])
             if nearest_opp is None or d < nearest_opp[0]:
@@ -403,7 +409,7 @@ def build_tactical_observation(
         if inp is None:
             continue
         area = area_fn((p[0], p[1], p[2]), seed.area)
-        if pol.areas and (area not in pol.areas or opp_tag in area):
+        if pol.areas and match_policy_area(area, pol.areas, opp_tag) is None:
             continue
         cands.append((hypot(p[0] - pos[0], p[1] - pos[1]), seed.piece_id, area, (p[0], p[1]), inp))
     cands.sort(key=lambda r: r[0])
@@ -433,16 +439,25 @@ def build_tactical_observation(
         ferry_opp = ScoreOpportunity(fid, r_f, hypot(pos[0] - ferry_tgt.ferry_xy[0], pos[1] - ferry_tgt.ferry_xy[1]) < 1.25, True, 0.0, spec.output.seconds_per_piece)
         coords[fid], planned[fid] = ferry_tgt.ferry_xy, pr_f
 
+    mod_names = {b.module for b in pol.behaviors}
+    has_custom = any(m.startswith("custom:") for m in mod_names)
+    needs_corridors = ("corridor_warden" in mod_names) or has_custom
+    needs_peer_routes = bool(mod_names & {"defend_zone", "source_denier", "pin_and_release", "corridor_warden"}) or has_custom
+
     alliances = {r.id: r.alliance for r in scenario.robots}
     peers, defend_opp, p_coords, p_planned = _build_peers(
         entry, scenario, pos, env, edge_pen, pos_band, agents_now, held_counts, active_actions, pin_timers, t, auto_end,
+        plan_routes=needs_peer_routes,
     )
     coords.update(p_coords)
     planned.update(p_planned)
 
-    corridors, c_coords, c_planned = _build_corridors(entry, scenario, pos, env, edge_pen, pos_band, agents_now, alliances)
-    coords.update(c_coords)
-    planned.update(c_planned)
+    if needs_corridors:
+        corridors, c_coords, c_planned = _build_corridors(entry, scenario, pos, env, edge_pen, pos_band, agents_now, alliances)
+        coords.update(c_coords)
+        planned.update(c_planned)
+    else:
+        corridors = ()
 
     eg_opp, sel_eg, eg_pose, pr_e = _select_endgame_target(entry, scenario, pos, env, edge_pen, pos_band, latched, partner_xys)
     if eg_opp is not None and eg_pose is not None and pr_e is not None:

@@ -285,6 +285,7 @@ class CorridorGraph:
         self._adj = adj
         self._env_cache: dict[tuple[BotEnvelope, float], CompiledEnvelope] = {}
         self._sssp_cache: dict[tuple, tuple[dict[str, float], dict[str, float], dict[str, tuple[str, str]], frozenset[str]]] = {}
+        self._anchor_cache: dict[tuple, NavNode | None] = {}
 
     def _compiled(self, env: BotEnvelope, margin_m: float) -> CompiledEnvelope:
         key = (env, float(margin_m))
@@ -308,9 +309,13 @@ class CorridorGraph:
         margin_m: float = 0.02,
     ) -> NavNode | None:
         """Return the closest unblocked, envelope-feasible graph point."""
-        blocked_set = set(blocked)
+        blocked_set = frozenset(blocked)
         if env is not None:
             _check_nonneg(margin_m, "margin_m")
+        cache_key = (round(float(xy[0]), 3), round(float(xy[1]), 3), region, blocked_set, env, float(margin_m), len(self.solid_polygons))
+        if cache_key in self._anchor_cache:
+            return self._anchor_cache[cache_key]
+        if env is not None:
             compiled = self._compiled(env, margin_m)
             base_pts = compiled.allowed_node_list
             blocking = tuple(z for z, _ in compiled.blocking_zones)
@@ -322,19 +327,24 @@ class CorridorGraph:
             if pt.node_id not in blocked_set
             and (region is None or pt.region == region)
         ]
-        if not candidates:
-            return None
-        candidates.sort(key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
-        if env is not None and (blocking or self.solid_polygons):
-            for pt in candidates:
-                if blocking and segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]:
-                    continue
-                if self.solid_polygons and seg_crosses_solid_polygons(
-                    xy, (pt.x_m, pt.y_m), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m, 0.25 * env.width_m,
-                ):
-                    continue
-                return pt
-        return candidates[0]
+        result: NavNode | None = None
+        if candidates:
+            candidates.sort(key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
+            result = candidates[0]
+            if env is not None and (blocking or self.solid_polygons):
+                for pt in candidates:
+                    if blocking and segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]:
+                        continue
+                    if self.solid_polygons and seg_crosses_solid_polygons(
+                        xy, (pt.x_m, pt.y_m), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m, 0.25 * env.width_m,
+                    ):
+                        continue
+                    result = pt
+                    break
+        if len(self._anchor_cache) >= 4096:
+            self._anchor_cache.clear()
+        self._anchor_cache[cache_key] = result
+        return result
 
     def _can_shortcut(
         self,

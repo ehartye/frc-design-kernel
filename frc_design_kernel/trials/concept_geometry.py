@@ -358,19 +358,63 @@ def _item_centroid(item) -> tuple[float, float] | None:
     return None
 
 
-def _enclosing_zone_key(field, xy: tuple[float, float]) -> str:
-    best_key, best_area = "", float("inf")
+def _overlapping_rule_zone_ids(field) -> set[str]:
+    """Identify alliance-tagged zones whose BLUE and RED copies share identical XY footprints (e.g. whole-field rule volumes)."""
+    by_of_side: dict[tuple[str, str], list[tuple[float, float]]] = {}
     for item in getattr(field, "items", ()):
-        if item.kind != GeometryKind.SHAPE or not item.of.startswith("zone."):
+        if item.kind != GeometryKind.SHAPE or not item.of.startswith("zone.") or not isinstance(item.alliance, Alliance):
+            continue
+        c = _item_centroid(item)
+        if c is not None:
+            by_of_side.setdefault((item.of, item.alliance.name), []).append(c)
+    skip: set[str] = set()
+    zone_ids = {of for of, _ in by_of_side}
+    for of in zone_ids:
+        blues = by_of_side.get((of, "BLUE"))
+        reds = by_of_side.get((of, "RED"))
+        if blues and reds:
+            bx = sum(p[0] for p in blues) / len(blues)
+            by = sum(p[1] for p in blues) / len(blues)
+            rx = sum(p[0] for p in reds) / len(reds)
+            ry = sum(p[1] for p in reds) / len(reds)
+            if hypot(bx - rx, by - ry) < 0.05:
+                skip.add(of)
+    return skip
+
+
+def _enclosing_zone_key(field, xy: tuple[float, float]) -> str:
+    skip_zones = _overlapping_rule_zone_ids(field)
+    best_key, best_rank = "", (float("inf"), 2)
+    for item in getattr(field, "items", ()):
+        if item.kind != GeometryKind.SHAPE or not item.of.startswith("zone.") or item.of in skip_zones:
             continue
         for piece in item.pieces:
+            if getattr(piece, "band", None) and float(piece.band[0]) > 0.10:
+                continue
             plan = _normalize_ccw(piece.plan)
             if len(plan) >= 3 and point_in_polygon(xy, plan):
                 area = abs(_poly_area2(plan))
-                if area < best_area:
-                    side = item.alliance.name.lower() if isinstance(item.alliance, Alliance) else "none"
-                    best_key, best_area = f"{item.of} {side} {item.copy}", area
+                side = item.alliance.name.lower() if isinstance(item.alliance, Alliance) else "none"
+                rank = (round(area, 3), 0 if side == "none" else 1)
+                if rank < best_rank:
+                    best_key, best_rank = f"{item.of} {side} {item.copy}", rank
     return best_key
+
+
+def _robot_route_pieces(season) -> set[str]:
+    pieces: set[str] = set()
+    for rt in season.of_type(Route):
+        mover = rt.moved_by
+        is_robot = mover.kind is ThingKind.ROBOT or (
+            mover.kind is ThingKind.GROUPING and any(getattr(m, "kind", None) is ThingKind.ROBOT for m in getattr(mover, "members", ()))
+        )
+        if not is_robot:
+            continue
+        for p in rt.pieces:
+            pid = _resolve_piece_id(unwrap(p))
+            if pid:
+                pieces.add(pid)
+    return pieces
 
 
 def _person_fed_places(season) -> set[str]:
@@ -484,6 +528,7 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
                     child_shapes.setdefault(parent.id, []).extend(sh_it)
 
     supplies = list(season.of_type(Supply))
+    robot_pieces = _robot_route_pieces(season)
     default_parents = {
         p.id for s in supplies if s.chosen is Choice.DEFAULT
         for p in getattr(unwrap(s.at), "part_of", ())
@@ -496,7 +541,7 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
 
     for sup in supplies:
         pid = _resolve_piece_id(sup.piece)
-        if not pid:
+        if not pid or (robot_pieces and pid not in robot_pieces):
             continue
         at = unwrap(sup.at)
         if getattr(at, "kind", None) is ThingKind.FIELD:

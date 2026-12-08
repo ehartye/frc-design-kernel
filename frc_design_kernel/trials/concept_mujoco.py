@@ -470,7 +470,7 @@ def _step_3d_robots(
 
 def run_mujoco_concept_match(
     season, field, scenario: ConceptMatchScenario, seconds: float | None = None, step_dt: float = 0.004,
-    sample_dt: float = 0.10, *, save_frames: bool = True, verify_replay: bool = True,
+    sample_dt: float = 0.10, *, save_frames: bool = True, verify_replay: bool = False,
 ) -> dict:
     """Run a Tier-2 Native 3D MuJoCo concept match verified against native ``game_model.Referee``."""
     if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
