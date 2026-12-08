@@ -38,8 +38,13 @@ def seg_crosses_solid_polygons(
     """Return True when segment ``a -> b`` intersects any solid polygon whose height overlaps ``[z_low, z_high]``."""
     if not polygons:
         return False
-    mx, my = 0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])
-    dx, dy = b[0] - a[0], b[1] - a[1]
+    ax, ay, bx, by = a[0], a[1], b[0], b[1]
+    sx0 = (ax if ax < bx else bx) - inflate_m
+    sx1 = (bx if ax < bx else ax) + inflate_m
+    sy0 = (ay if ay < by else by) - inflate_m
+    sy1 = (by if ay < by else ay) + inflate_m
+    mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
+    dx, dy = bx - ax, by - ay
     l2 = dx * dx + dy * dy
     for obs in polygons:
         if obs.z0 >= z_high - 0.01 or obs.z1 <= z_low + 0.01:
@@ -48,6 +53,19 @@ def seg_crosses_solid_polygons(
         n = len(poly)
         if n < 3:
             continue
+        ox0 = ox1 = poly[0][0]
+        oy0 = oy1 = poly[0][1]
+        for px, py in poly[1:]:
+            if px < ox0:
+                ox0 = px
+            elif px > ox1:
+                ox1 = px
+            if py < oy0:
+                oy0 = py
+            elif py > oy1:
+                oy1 = py
+        if ox1 < sx0 or ox0 > sx1 or oy1 < sy0 or oy0 > sy1:
+            continue
         if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
             return True
         for i in range(n):
@@ -55,8 +73,8 @@ def seg_crosses_solid_polygons(
             if _segs_hit(a, b, c, d):
                 return True
             if inflate_m > 1e-6:
-                t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / l2))
-                if hypot(c[0] - (a[0] + t * dx), c[1] - (a[1] + t * dy)) < inflate_m:
+                t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((c[0] - ax) * dx + (c[1] - ay) * dy) / l2))
+                if hypot(c[0] - (ax + t * dx), c[1] - (ay + t * dy)) < inflate_m:
                     return True
     return False
 

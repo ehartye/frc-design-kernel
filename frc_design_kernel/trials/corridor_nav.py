@@ -324,17 +324,17 @@ class CorridorGraph:
         ]
         if not candidates:
             return None
+        candidates.sort(key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
         if env is not None and (blocking or self.solid_polygons):
-            clear = [
-                pt for pt in candidates
-                if (not blocking or not segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0])
-                and (not self.solid_polygons or not seg_crosses_solid_polygons(
+            for pt in candidates:
+                if blocking and segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]:
+                    continue
+                if self.solid_polygons and seg_crosses_solid_polygons(
                     xy, (pt.x_m, pt.y_m), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m, 0.25 * env.width_m,
-                ))
-            ]
-            if clear:
-                candidates = clear
-        return min(candidates, key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
+                ):
+                    continue
+                return pt
+        return candidates[0]
 
     def _can_shortcut(
         self,
