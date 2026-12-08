@@ -395,7 +395,68 @@ def _resolve_piece_id(piece_row) -> str | None:
     return None
 
 
-def extract_season_supplies(season, field, *, max_zone_pieces: int = 48) -> dict:
+def _pack_zone_stock(
+    matched: Sequence,
+    sup,
+    pid: str,
+    count_per: int,
+    max_zone_pieces: int | None,
+    field,
+    stock: list[StockSeed],
+    warnings: list[dict],
+) -> None:
+    """Pack staged supply pieces inside matched zone polygon(s), stacking layers when needed."""
+    shapes = []
+    for it in matched:
+        if it.kind == GeometryKind.SHAPE and it.pieces:
+            plan = _normalize_ccw(it.pieces[0].plan)
+            if len(plan) >= 3:
+                shapes.append((it, plan, max(1e-6, abs(_poly_area2(plan)))))
+    if not shapes:
+        return
+    by_side: dict[str, list] = {}
+    for entry in shapes:
+        side_tag = entry[0].alliance.name.lower() if isinstance(entry[0].alliance, Alliance) else "shared"
+        by_side.setdefault(side_tag, []).append(entry)
+    for side_tag, group in sorted(by_side.items()):
+        target_total = max(1, count_per)
+        if max_zone_pieces is not None and max_zone_pieces < target_total:
+            target_total = max(1, int(max_zone_pieces))
+            warnings.append({
+                "supply": sup.id,
+                "zone": unwrap(sup.at).id,
+                "side": side_tag,
+                "nativeCount": count_per,
+                "placedCount": target_total,
+            })
+        area_sum = sum(area for _, _, area in group)
+        allocs = [max(1, round(target_total * area / area_sum)) for _, _, area in group]
+        diff = target_total - sum(allocs)
+        idx_max = max(range(len(allocs)), key=lambda i: group[i][2])
+        allocs[idx_max] = max(1, allocs[idx_max] + diff)
+        placed_side = 0
+        for (it, plan, _), n_want in zip(group, allocs):
+            xs, ys = [p[0] for p in plan], [p[1] for p in plan]
+            span_x, span_y = max(0.1, max(xs) - min(xs)), max(0.1, max(ys) - min(ys))
+            cols = max(1, int(ceil(sqrt(n_want * max(0.3, span_x / span_y)))))
+            rows = max(1, int(ceil(n_want / cols)))
+            pts = [
+                (min(xs) + (c + 0.5) / cols * span_x, min(ys) + (r + 0.5) / rows * span_y)
+                for r in range(rows) for c in range(cols)
+                if point_in_polygon((min(xs) + (c + 0.5) / cols * span_x, min(ys) + (r + 0.5) / rows * span_y), plan)
+            ]
+            if not pts:
+                cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+                pts = [(cx, cy)]
+            for k in range(n_want):
+                px, py = pts[k % len(pts)]
+                layer = k // len(pts)
+                placed_side += 1
+                z = round(0.08 + 0.16 * layer, 3)
+                stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{side_tag}-{placed_side}", pid, (round(px, 4), round(py, 4), z), _enclosing_zone_key(field, (px, py))))
+
+
+def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None) -> dict:
     """Derive staged stock, staffed human-player feeds and preload cap from native ``Supply``/``Route`` rows."""
     boundary = _normalize_ccw(getattr(field, "boundary", ())) if field is not None else ()
     person_places = _person_fed_places(season)
@@ -415,6 +476,7 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int = 48) -> dict
     }
     stock: list[StockSeed] = []
     staffed: list[StaffedSupplySpec] = []
+    warnings: list[dict] = []
     preload: tuple[str, int] | None = None
     occupied_xy: dict[tuple[int, int], int] = {}
 
@@ -481,23 +543,5 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int = 48) -> dict
                 z = 0.08 + 0.18 * stack_n
                 stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{idx + 1}", pid, (round(c[0], 4), round(c[1], 4), round(z, 3)), _enclosing_zone_key(field, c)))
         else:
-            for it in matched:
-                if it.kind != GeometryKind.SHAPE or not it.pieces:
-                    continue
-                plan = _normalize_ccw(it.pieces[0].plan)
-                xs, ys = [p[0] for p in plan], [p[1] for p in plan]
-                n_want = max(1, min(max_zone_pieces, count_per))
-                cols = max(1, int(ceil(sqrt(n_want * max(0.3, (max(xs) - min(xs)) / max(0.1, max(ys) - min(ys)))))))
-                rows = max(1, int(ceil(n_want / cols)))
-                placed = 0
-                for r in range(rows):
-                    for col in range(cols):
-                        if placed >= n_want:
-                            break
-                        px = min(xs) + (col + 0.5) / cols * (max(xs) - min(xs))
-                        py = min(ys) + (r + 0.5) / rows * (max(ys) - min(ys))
-                        if point_in_polygon((px, py), plan):
-                            placed += 1
-                            side_tag = it.alliance.name.lower() if isinstance(it.alliance, Alliance) else "shared"
-                            stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{side_tag}-{placed}", pid, (round(px, 4), round(py, 4), 0.08), _enclosing_zone_key(field, (px, py))))
-    return {"stock": tuple(stock), "staffed_supplies": tuple(staffed), "preload": preload}
+            _pack_zone_stock(matched, sup, pid, count_per, max_zone_pieces, field, stock, warnings)
+    return {"stock": tuple(stock), "staffed_supplies": tuple(staffed), "preload": preload, "stock_warnings": tuple(warnings)}

@@ -2,10 +2,12 @@
 
 from dataclasses import dataclass, field
 
+from .geometry import season_geometry
+from .quantities import Count
 from .referee_answers import FALSE, V, unknown
 from .referee_index import Index
 from .referee_types import CrossingDirection
-from .referee_world import Event, World, key_text
+from .referee_world import Event, World, key_text, parse_key
 from .scoring import PiecePassage, unwrap
 
 
@@ -98,3 +100,63 @@ class Passages:
                 old = entry.event.piece_facts
                 if facts is None or facts.holder is not None or (facts.kind, facts.alliance) != (old.kind, old.alliance):
                     entry.open = False
+
+    def stage_roles(self, of: str) -> list[dict]:
+        """Resolve every applicable ENTRY or DETECTOR stage for thing/zone id `of` with detector precedence."""
+        ancestry = self.wholes.get(of, frozenset())
+        by_assembly: dict[str, set[str]] = {}
+        for place in ancestry & self.detectors.keys():
+            for assembly in self.detectors[place]:
+                if self._has_stage(of, place, assembly, self.entries):
+                    by_assembly.setdefault(assembly, set()).add("DETECTOR")
+        for place in ancestry & self.entries.keys():
+            for assembly in self.entries[place]:
+                if self._has_stage(of, place, assembly, self.detectors):
+                    by_assembly.setdefault(assembly, set()).add("ENTRY")
+        out: list[dict] = []
+        for assembly in sorted(by_assembly):
+            roles = by_assembly[assembly]
+            role = "DETECTOR" if "DETECTOR" in roles else "ENTRY"
+            out.append({"role": role, "assembly": assembly})
+        return out
+
+
+_DEFAULT_GEOMETRY = object()
+
+
+def _copy_exists(season, field_keys: dict, of: str, alliance: object, copy: int) -> bool | None:
+    placed = field_keys.get(of)
+    if placed is not None:
+        return (alliance, copy) in placed
+    row = season.rows.get(of)
+    count = getattr(row, "copies", None)
+    return copy <= count.si if isinstance(count, Count) else None
+
+
+def passage_stage_roles(season, ref_or_key: str, geometry: object = _DEFAULT_GEOMETRY) -> dict:
+    """Resolve a native geometry id or full key to its referee passage role(s) and common assembly identity."""
+    resolved = season_geometry(season) if geometry is _DEFAULT_GEOMETRY else geometry
+    field_keys: dict = {}
+    for item in getattr(resolved, "items", ()):
+        field_keys.setdefault(item.of, set()).add((item.alliance, item.copy))
+    if " " in ref_or_key:
+        of, alliance, copy = parse_key(ref_or_key, "ref_or_key", season.rows)
+        key_str = key_text(of, alliance, copy)
+        copy_exists = _copy_exists(season, field_keys, of, alliance, copy)
+    else:
+        if ref_or_key not in season.rows:
+            raise ValueError(f"ref_or_key: {ref_or_key!r} is not a row of this season")
+        of, alliance, copy, key_str, copy_exists = ref_or_key, None, None, None, None
+    passages = Passages(Index(season, resolved))
+    stages = []
+    for row in passages.stage_roles(of):
+        asm = row["assembly"]
+        asm_key = key_text(asm, alliance, copy) if key_str is not None else None
+        asm_exists = _copy_exists(season, field_keys, asm, alliance, copy) if key_str is not None else None
+        stages.append({
+            "role": row["role"],
+            "assembly": asm,
+            "assembly_key": asm_key,
+            "assembly_copy_exists": asm_exists,
+        })
+    return {"of": of, "key": key_str, "copy_exists": copy_exists, "stages": stages}

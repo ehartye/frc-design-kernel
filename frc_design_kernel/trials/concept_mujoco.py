@@ -32,6 +32,7 @@ from .concept_spec import (
 )
 from .driver_profile import DriverRuntime
 from .mujoco_run import engine as mujoco_engine
+from .rest_observer import RosterRestObserver
 from .role_types import RoleState
 from .traffic import AgentState, StuckState
 
@@ -484,7 +485,8 @@ def run_mujoco_concept_match(
     phases = answers(season)["clock"]["phases"]
     auto_end = next((p["end"]["si"] for p in phases if p["control"] == "AUTONOMOUS"), 0.0)
     match_end = float(phases[-1]["end"]["si"])
-    duration_s = match_end if seconds is None else float(seconds)
+    duration_s = max(match_end, float(schedule["horizon"])) if seconds is None else float(seconds)
+    rest_obs = RosterRestObserver(season, schedule, is_solo)
 
     stock_bodies = {model.body(f"piece_{s.piece_id}").id: s.piece_id for s in scenario.stock}
     stock_bids = [model.body(f"piece_{s.piece_id}").id for s in scenario.stock]
@@ -525,8 +527,11 @@ def run_mujoco_concept_match(
         t = round(idx * sample_dt, 9)
         phase = next((p for p in phases if p["start"]["si"] <= t < p["end"]["si"]), phases[-1])
         enabled = phase["control"] != "NO_CONTROL" and t < match_end
-        if idx in (0, total_samples) or t in sched_times or pending_events:
+        resting = rest_obs.observe_3d(t, sample_dt, scenario, data, drivers) if idx > 0 else None
+        if idx in (0, total_samples) or t in sched_times or pending_events or resting:
             snap = _build_3d_snapshot(scenario, data, drivers, stock_bodies, stock_bids, t, pending_events, floor_key)
+            if resting:
+                snap["resting_robots"] = resting
             if not native_frames and init_states:
                 snap["states"] = init_states
             if not native_frames and tie_breaks:
@@ -569,6 +574,7 @@ def run_mujoco_concept_match(
            "pieceShapes": {k: {"shape": v.shape, "radiusM": round(v.radius_m, 4), "heightM": round(v.height_m, 4)} for k, v in p_specs.items()},
            "stockKinds": [s.kind for s in scenario.stock],
            "summary": summarize_match_outcome("physics3d", live_outcome, scenario, time.monotonic() - t0, stats, ctx["tracker"]),
+           "restObservation": rest_obs.summary(),
            "liveViolations": live_violations, "nativeOutcome": live_outcome, "frames": visual_frames, "aiFrames": ai_frames}
     if save_frames:
         out["viewerMeshes"] = build_world_viewer_meshes(field) + [m for m in extract_viewer_meshes(model, data) if m.get("body") != "world"]

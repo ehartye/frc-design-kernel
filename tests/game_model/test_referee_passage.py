@@ -4,7 +4,7 @@ from dataclasses import replace
 import unittest
 
 from game_model import Blank, Count, CountedUntil, InState, Instant, PiecePassage, Season, Tested, ThingKind
-from game_model.referee import Referee
+from game_model.referee import Referee, passage_stage_roles
 from game_model.scoring import CreditLead
 from tests.game_model import referee_yard as yard
 from tests.game_model.helpers import swap
@@ -258,3 +258,36 @@ class PassageTests(unittest.TestCase):
                                tick(13, yard.orb_event(13, field_key(COUNTER), piece="b")),
                                extra=(alternate, award))
         self.assertEqual(self.points(result), 10)
+
+    def test_passage_stage_roles_gives_nested_detector_precedence_and_preserves_open_copies(self):
+        """Catches ancestry helpers misclassifying a nested detector as an entry or inventing missing copies."""
+        nested = replace(yard._thing("thing.nested-sensor", ThingKind.FEATURE, (MOUTH,)), copies=Count(2))
+        nested_passage = PiecePassage(entry=yard.own(MOUTH), detector=yard.own(nested), within=GOAL)
+        nested_ach = replace(LATE, id="ach.nested-passage",
+                             test=replace(LATE.test, involves=(yard.ORB,), passage=nested_passage))
+        nested_award = replace(SECOND, id="award.nested-passage", achievement=nested_ach)
+        season = Season([*yard.ROWS, GOAL, MOUTH, COUNTER, LEFT, RIGHT, nested, FIRST, nested_award])
+
+        # Nested detector inside ancestor entry must resolve as DETECTOR, matching referee precedence.
+        det = passage_stage_roles(season, f"{nested.id} blue 1", geometry=None)
+        self.assertEqual(det["stages"], [{
+            "role": "DETECTOR", "assembly": GOAL.id,
+            "assembly_key": f"{GOAL.id} blue 1", "assembly_copy_exists": True,
+        }])
+
+        # Entry itself resolves as ENTRY.
+        ent = passage_stage_roles(season, f"{MOUTH.id} blue 1", geometry=None)
+        self.assertEqual(ent["stages"], [{
+            "role": "ENTRY", "assembly": GOAL.id,
+            "assembly_key": f"{GOAL.id} blue 1", "assembly_copy_exists": True,
+        }])
+
+        # Non-passage thing returns no stages.
+        other = passage_stage_roles(season, yard.LEDGE.id, geometry=None)
+        self.assertEqual(other["stages"], [])
+
+        # Unspecified assembly copy count keeps assembly_copy_exists as None (open evidence).
+        open_goal = replace(GOAL, copies=Blank.NOT_STATED)
+        open_season = swap(season, GOAL.id, copies=Blank.NOT_STATED)
+        open_res = passage_stage_roles(open_season, f"{MOUTH.id} blue 1", geometry=None)
+        self.assertIsNone(open_res["stages"][0]["assembly_copy_exists"])

@@ -15,7 +15,7 @@ from game_model.field import Piece, Thing, Zone
 from game_model.geometry_types import GeometryKind
 from game_model.referee_index import Index, role_of
 from game_model.rules import Causes, Requirement
-from game_model.scoring import Achievement, Copy, InState, InZone, Observed, unwrap
+from game_model.scoring import Achievement, Copy, CreditLead, InState, InZone, Observed, unwrap
 from game_model.sizes import Dimension
 from game_model.stores import Store
 from game_model.vocab import Actor, Alliance, Belonging, Blank, Judge, Measure, Must, Nature, Side, ThingKind, ZoneTest
@@ -323,6 +323,8 @@ def initial_fms_assertions(season) -> list[dict]:
         if ach.id not in negated or not isinstance(ach.test, Observed):
             continue
         if ach.test.nature is not Nature.STATE or ach.test.defining:
+            continue
+        if isinstance(ach.test.credit_lead, CreditLead):
             continue
         if ach.test.judged_by is not Judge.FIELD_SYSTEM:
             continue

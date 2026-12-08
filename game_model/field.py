@@ -82,7 +82,10 @@ class EventKind(Fact):
 def at_events(row_events: tuple, match_events: tuple) -> bool:
     """Whether a row with these `events` holds at a match played at events of these kinds. Empty row events: at
     every event."""
-    return not row_events or any(e in match_events for e in row_events)
+    if not row_events:
+        return True
+    wanted = {e.id if isinstance(e, EventKind) else e for e in match_events}
+    return any((e.id if isinstance(e, EventKind) else e) in wanted for e in row_events)
 
 
 EVENTS_DOC = ("Kinds of event where this holds, when the sources state it only for some ('at championship events "
