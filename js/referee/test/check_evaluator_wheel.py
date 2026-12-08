@@ -22,7 +22,8 @@ def check(evaluator, kernel):
     kernel_dist, kernel_files = entries(kernel)
     code = {f for f in kernel_files if f.startswith("game_model/")}
     assert code and "game_model/meanings.json" in code
-    assert any(f.startswith("game_model_seasons/") for f in kernel_files), "ordinary wheel lacks installed data"
+    assert any(f.startswith("frc_design_kernel/") for f in kernel_files), "ordinary wheel lacks frc_design_kernel"
+    assert not any(f.startswith("game_model_seasons/") for f in kernel_files), "ordinary wheel must not bundle seasons"
     dist, public_files = entries(evaluator)
     assert public_files == code, "the evaluator payload must contain only the kernel's game_model files"
     assert all(evaluator.read(f) == kernel.read(f) for f in code), "changed game_model file"

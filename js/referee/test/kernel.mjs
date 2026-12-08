@@ -12,7 +12,8 @@ const HELPER = join("js", "referee", "test", "cpython.py");
 
 export function python(args) {
   const r = spawnSync(PYTHON, args, {
-    cwd: REPO, encoding: "utf8", maxBuffer: 1 << 30, env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+    cwd: REPO, encoding: "utf8", maxBuffer: 1 << 30,
+    env: { ...process.env, PYTHONIOENCODING: "utf-8", FRC_SEASON_PACKS: join(REPO, "seasons") },
   });
   if (r.error) throw r.error;
   return r;

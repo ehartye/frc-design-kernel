@@ -68,6 +68,8 @@ def load(path: str) -> Season:
             raise Stop(f"--season: {e}") from None
     p = EXAMPLE if path == "example" else Path(path)
     try:
+        if p.is_dir() and (p / "snapshot.json").is_file():
+            return read_snapshot(p / "snapshot.json")
         if p.suffix == ".json":
             return read_snapshot(p)
         return load_season_file(p)

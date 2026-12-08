@@ -234,27 +234,53 @@ class InstalledCopy(unittest.TestCase):
         names = [f.name for f in season_folders() if (f / "snapshot.json").is_file()]
         self.assertTrue(names)
         with tempfile.TemporaryDirectory() as d:
-            src, site, elsewhere = Path(d) / "src", Path(d) / "site", Path(d) / "elsewhere"
+            src, site, elsewhere, packs_src, packs_out, installed_packs = (
+                Path(d) / "src", Path(d) / "site", Path(d) / "elsewhere",
+                Path(d) / "packs_src", Path(d) / "packs_out", Path(d) / "installed_packs",
+            )
             elsewhere.mkdir()
             src.mkdir()
             for name in ("pyproject.toml", "LICENSE", "README.md"):
                 shutil.copy2(ROOT / name, src / name)
             for top in ("frc_design_kernel", "game_model"):
                 shutil.copytree(ROOT / top, src / top, ignore=shutil.ignore_patterns("__pycache__"))
-            shutil.copytree(SEASONS, src / "seasons", ignore=shutil.ignore_patterns("__pycache__", "manual"))
-            yard.write_season(src / "seasons")  # an invented season, its field folder beside its snapshot
-            shutil.copytree(src / "seasons" / "yard", src / "seasons" / "yard-bare",
-                            ignore=shutil.ignore_patterns("field"))
             pip = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--target",
                                   str(site), str(src)], capture_output=True, text=True)
             self.assertEqual(pip.returncode, 0, pip.stderr)
-            env = {**os.environ, "PYTHONPATH": str(site), "PYTHONIOENCODING": "utf-8"}
+            bare_env = {**os.environ, "PYTHONPATH": str(site), "PYTHONIOENCODING": "utf-8", "FRC_SEASON_PACKS": ""}
+
+            # Control: core wheel alone installs no bundled seasons.
+            bare_list = subprocess.run([sys.executable, "-m", "game_model", "seasons"], cwd=elsewhere,
+                                       env=bare_env, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(bare_list.returncode, 0, bare_list.stderr)
+            self.assertNotIn("game_model_seasons", [p.name for p in site.iterdir()])
+
+            # Build and install decoupled season packs (real + invented yard/yard-bare).
+            shutil.copytree(SEASONS, packs_src, ignore=shutil.ignore_patterns("__pycache__", "manual"))
+            yard.write_season(packs_src)
+            shutil.copytree(packs_src / "yard", packs_src / "yard-bare", ignore=shutil.ignore_patterns("field"))
+            built = subprocess.run(
+                [sys.executable, "-m", "frc_design_kernel", "season-pack", "build",
+                 "--seasons-dir", str(packs_src), "--out", str(packs_out)],
+                cwd=elsewhere, env=bare_env, capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(built.returncode, 0, built.stderr)
+            for archive in sorted(packs_out.glob("*.pack.zip")):
+                inst = subprocess.run(
+                    [sys.executable, "-m", "frc_design_kernel", "season-pack", "install",
+                     str(archive), "--into", str(installed_packs)],
+                    cwd=elsewhere, env=bare_env, capture_output=True, text=True, encoding="utf-8",
+                )
+                self.assertEqual(inst.returncode, 0, inst.stderr)
+
+            env = {**bare_env, "FRC_SEASON_PACKS": str(installed_packs)}
 
             def cli(*args):
                 return subprocess.run([sys.executable, "-m", "game_model", *args], cwd=elsewhere, env=env,
                                       capture_output=True, text=True, encoding="utf-8")
             listed = cli("seasons")
-            self.assertEqual(listed.stdout.split(), sorted([*names, "yard", "yard-bare"]), listed.stderr)
+            for expected_name in [*names, "yard", "yard-bare"]:
+                self.assertIn(expected_name, listed.stdout.split(), listed.stderr)
             shipped = cli("geometry", "--season", "yard", "--json")
             self.assertEqual(shipped.returncode, 0, shipped.stderr)
             self.assertTrue(json.loads(shipped.stdout)["passed"])

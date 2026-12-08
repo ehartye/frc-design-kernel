@@ -15,7 +15,15 @@ before(async () => {
   work = mkdtempSync(join(tmpdir(), "referee-js-"));
   kernelWheel = buildWheel(join(work, "wheel"));
   writeInvented(join(work, "invented"));
-  gm = await loadGameModel({ wheel: kernelWheel });
+  const streams = committedStreams();
+  const seasonsDir = new URL("../../../seasons", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  const seasonPacks = Object.fromEntries(
+    [...new Set(streams.map((s) => s.season))].map((name) => [
+      name,
+      seasonFiles({ snapshot: join(seasonsDir, name, "snapshot.json"), field: join(seasonsDir, name, "field") }),
+    ]),
+  );
+  gm = await loadGameModel({ wheel: kernelWheel, seasonPacks });
 });
 
 after(() => { gm?.close(); if (work) rmSync(work, { recursive: true, force: true }); });
