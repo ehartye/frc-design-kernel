@@ -6,6 +6,7 @@ Extracted from ``concept_kinematic.py`` to keep both modules concise and acyclic
 from math import cos, hypot, sin
 
 from .concept_field import launch_zone_allows
+from .concept_season_env import compute_muzzle_xyz
 from .concept_spec import GRAVITY, ConceptMatchScenario, ConceptRobotSpec, RobotEntry, solve_ballistic_lead
 
 
@@ -20,6 +21,8 @@ def _robot_snapshot_parts(
         return [[px + c * cx - s * cy, py + s * cx + c * cy] for cx, cy in corners]
 
     uh = spec.stowed_height_m + max(0.0, lift_ext)
+    if z_off > 0.15 and spec.max_height_m > 0.35:
+        uh = min(uh, max(0.25, spec.max_height_m - z_off - 0.005))
     rp = {"plan": _xf(((-hx, -hy), (hx + ex, -hy), (hx + ex, hy), (-hx, hy))), "band": [z_off, z_off + uh], "upright_height_m": uh}
     bp = {"plan": _xf(((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))), "band": [z_off + 0.056, z_off + 0.156], "upright_height_m": 0.10}
     return rp, bp
@@ -185,9 +188,13 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             if not (out_p.place_height_min_m - 0.03 <= tgt.center_xyz[2] <= out_p.place_height_max_m + 0.03):
                 flags["no_solution"] = True
                 break
+            lift_s = (max(0.0, tgt.center_xyz[2] - spec.stowed_height_m) / out_p.lift_rate_mps) if out_p.lift_rate_mps else 0.0
+            req_place_s = eff_out_s + lift_s
+            if st["deliver_dwell"][rid] + 1e-9 < req_place_s:
+                break
             st["lift_ext"][rid] = min(max(0.0, spec.max_height_m - spec.stowed_height_m), max(0.0, tgt.center_xyz[2] - spec.stowed_height_m))
             st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
-            st["deliver_dwell"][rid] -= eff_out_s
+            st["deliver_dwell"][rid] -= req_place_s
             st["held"][rid].pop(0)
             st["held_since"].pop(idx, None)
             pid = st["all_stock"][idx].piece_id
@@ -213,7 +220,7 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             flags["launch_zone_refusal"] = True
             st["replan"][rid] = True
             break
-        muzzle = (pos[0], pos[1], out_p.release_height_m)
+        muzzle = compute_muzzle_xyz(pos, yaw, spec, out_p, tgt.center_xyz[:2])
         sol = solve_ballistic_lead(muzzle, tgt.center_xyz, out_p, st["vel"][rid] if out_p.fires_while_moving else None)
         if sol is None:
             flags["no_solution"] = True
@@ -229,7 +236,7 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
         acc = out_p.moving_success_fraction if moving else out_p.success_fraction
         if moving:
             horiz_d = hypot(tgt.center_xyz[0] - pos[0], tgt.center_xyz[1] - pos[1])
-            acc *= 1.0 / (1.0 + (max(0.0, horiz_d - 4.5) / 5.5) ** 2)
+            acc *= 1.0 / (1.0 + (max(0.0, horiz_d - 5.5) / 6.0) ** 2)
         if entry.driver.aim_jitter_rad > 0.0:
             acc *= max(0.45, 1.0 - 2.0 * entry.driver.aim_jitter_rad)
         st["flights"].append({
@@ -257,9 +264,10 @@ def _step_ports(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec
         goal_lift = max(0.0, min(spec.max_height_m - spec.stowed_height_m, spec.endgame.reach_height_m - spec.stowed_height_m))
         st["lift_ext"][rid] = min(goal_lift, (t - st["climb_start"][rid]) * 0.25)
         st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
-        if t - st["climb_start"][rid] >= min(2.0, spec.endgame.climb_s):
+        if t - st["climb_start"][rid] >= max(0.1, spec.endgame.climb_s):
             eg = st["meta"].get(rid, {}).get("endgame_target")
             st["latched"][rid], st["lift_ext"][rid] = t, 0.0
+            st["piece_visibility_dirty"] = True
             if eg is not None:
                 st["latched_key"][rid] = eg.key
     return flags

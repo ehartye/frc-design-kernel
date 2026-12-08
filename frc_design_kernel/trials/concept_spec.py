@@ -114,6 +114,7 @@ class OutputPortSpec:
     place_height_min_m: float = 0.20
     place_height_max_m: float = 1.00
     pieces: tuple[str, ...] = ()
+    lift_rate_mps: float | None = None
 
     def __post_init__(self):
         face_normal(self.face)
@@ -516,6 +517,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
                 place_height_min_m=p["releaseHeight"].low,
                 place_height_max_m=p["releaseHeight"].high,
                 pieces=tuple(out.get("pieces") or ()),
+                lift_rate_mps=p["liftRate"].value if "liftRate" in p else None,
             ))
     eg = si.get("endgame")
     endgame = EndgamePortSpec(

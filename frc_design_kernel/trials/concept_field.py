@@ -146,6 +146,9 @@ def extract_static_obstacles(
     """Build local circular keepout pillars from low solid field structures in ``field``."""
     if field is None:
         return ()
+    from .concept_season_env import is_traversable_ramp_piece
+
+    boundary = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
     out: list[StaticObstacle] = []
     for item in getattr(field, "items", ()):
         if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing."):
@@ -155,6 +158,9 @@ def extract_static_obstacles(
         for piece in item.pieces:
             z0, z1 = float(piece.band[0]), float(piece.band[1])
             if z0 > max_bottom_m or z1 <= 0.05:
+                continue
+            plan_xy = tuple((float(pt[0]), float(pt[1])) for pt in piece.plan)
+            if is_traversable_ramp_piece(item.of, plan_xy, z0, z1, boundary):
                 continue
             xs = [pt[0] for pt in piece.plan]
             ys = [pt[1] for pt in piece.plan]
@@ -309,29 +315,11 @@ def launch_zone_allows(
     return True
 
 
-def initial_fms_assertions(season) -> list[dict]:
-    """Initialize judged field-system alliance states referenced negatively by paid events."""
-    negated: set[str] = set()
-    for ach in season.of_type(Achievement):
-        if not isinstance(ach.test, Observed):
-            continue
-        for cond in ach.test.conditions:
-            if isinstance(cond, InState) and not cond.holds and cond.row is not None:
-                negated.add(cond.row.id)
-    out: list[dict] = []
-    for ach in season.of_type(Achievement):
-        if ach.id not in negated or not isinstance(ach.test, Observed):
-            continue
-        if ach.test.nature is not Nature.STATE or ach.test.defining:
-            continue
-        if isinstance(ach.test.credit_lead, CreditLead):
-            continue
-        if ach.test.judged_by is not Judge.FIELD_SYSTEM:
-            continue
-        if ach.actor is Actor.ALLIANCE:
-            for side in ("BLUE", "RED"):
-                out.append({"state": ach.id, "holder": side, "holds": False})
-    return out
+def initial_fms_assertions(season, field=None) -> list[dict]:
+    """Initialize non-defining FMS/officials alliance and element states needed at t=0."""
+    from .concept_season_env import initial_element_and_fms_assertions
+
+    return initial_element_and_fms_assertions(season, field)
 
 
 class FmsStoreTracker:

@@ -6,7 +6,59 @@ Pure standard library with zero imports from ``corridor_nav`` so the module grap
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import heapq
+from math import hypot
 from typing import Any
+
+
+def _pt_in_poly(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
+    x, y, inside, n = xy[0], xy[1], False, len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]
+        x1, y1 = poly[(i + 1) % n]
+        if ((y0 > y) != (y1 > y)) and (x < (x1 - x0) * (y - y0) / (y1 - y0 + 1e-18) + x0):
+            inside = not inside
+    return inside
+
+
+def _segs_hit(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float], d: tuple[float, float]) -> bool:
+    def _ccw(p, q, r):
+        return (r[1] - p[1]) * (q[0] - p[0]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    return ((_ccw(a, b, c) > 1e-9) != (_ccw(a, b, d) > 1e-9)) and ((_ccw(c, d, a) > 1e-9) != (_ccw(c, d, b) > 1e-9))
+
+
+def seg_crosses_solid_polygons(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    polygons: Sequence[Any],
+    z_low: float,
+    z_high: float,
+    inflate_m: float = 0.0,
+) -> bool:
+    """Return True when segment ``a -> b`` intersects any solid polygon whose height overlaps ``[z_low, z_high]``."""
+    if not polygons:
+        return False
+    mx, my = 0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    l2 = dx * dx + dy * dy
+    for obs in polygons:
+        if obs.z0 >= z_high - 0.01 or obs.z1 <= z_low + 0.01:
+            continue
+        poly = obs.plan
+        n = len(poly)
+        if n < 3:
+            continue
+        if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
+            return True
+        for i in range(n):
+            c, d = poly[i], poly[(i + 1) % n]
+            if _segs_hit(a, b, c, d):
+                return True
+            if inflate_m > 1e-6:
+                t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / l2))
+                if hypot(c[0] - (a[0] + t * dx), c[1] - (a[1] + t * dy)) < inflate_m:
+                    return True
+    return False
 
 
 @dataclass(frozen=True, slots=True)
