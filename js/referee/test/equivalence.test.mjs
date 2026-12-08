@@ -15,7 +15,15 @@ before(async () => {
   work = mkdtempSync(join(tmpdir(), "referee-js-"));
   kernelWheel = buildWheel(join(work, "wheel"));
   writeInvented(join(work, "invented"));
-  gm = await loadGameModel({ wheel: kernelWheel });
+  const streams = committedStreams();
+  const seasonsDir = new URL("../../../seasons", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  const seasonPacks = Object.fromEntries(
+    [...new Set(streams.map((s) => s.season))].map((name) => [
+      name,
+      seasonFiles({ snapshot: join(seasonsDir, name, "snapshot.json"), field: join(seasonsDir, name, "field") }),
+    ]),
+  );
+  gm = await loadGameModel({ wheel: kernelWheel, seasonPacks });
 });
 
 after(() => { gm?.close(); if (work) rmSync(work, { recursive: true, force: true }); });
@@ -189,10 +197,7 @@ test("committed season streams: the wrapper gives CPython's bytes on each", (t) 
   if (!streams.length) return t.skip("no stream is committed under seasons/*/referee/ yet");
   const refs = new Map();
   for (const s of streams) {
-    if (!refs.has(s.season)) {
-      const folder = join(new URL("../../../seasons", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), s.season);
-      refs.set(s.season, gm.referee(seasonFiles({ snapshot: join(folder, "snapshot.json"), field: join(folder, "field") })));
-    }
+    if (!refs.has(s.season)) refs.set(s.season, gm.referee({ season: s.season }));
     assertSameBytes(refs.get(s.season), { name: s.season }, s.file);
   }
 });
