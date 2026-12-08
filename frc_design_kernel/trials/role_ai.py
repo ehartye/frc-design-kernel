@@ -72,8 +72,21 @@ __all__ = [
     "StockOption",
     "WorldObservation",
     "load_role_policy",
+    "match_policy_area",
     "step_role_ai",
 ]
+
+
+def match_policy_area(area_id: str, areas_map: Mapping[str, AreaPolicy], opp_tag: str = "") -> AreaPolicy | None:
+    """Match an exact copy-qualified area key or its bare zone prefix, rejecting opponent-owned zones."""
+    if not area_id:
+        return None
+    if opp_tag and opp_tag in f" {area_id} ":
+        return None
+    if area_id in areas_map:
+        return areas_map[area_id]
+    base = area_id.split(" ", 1)[0]
+    return areas_map.get(base)
 
 MODULE_CAPABILITIES: Mapping[str, frozenset[str]] = MappingProxyType({
     "collect_stock": frozenset({"drive", "intake"}),
@@ -160,8 +173,10 @@ def _parse_stock_selector(
     if not isinstance(raw_areas, Mapping) or not raw_areas:
         raise ValueError("stock_selector.areas must name at least one native area")
     areas: dict[str, AreaPolicy] = {}
+    native_set = set(native_areas)
+    native_bases = {a.split(" ", 1)[0] for a in native_set}
     for area_id, raw in raw_areas.items():
-        if area_id not in native_areas:
+        if area_id not in native_set and area_id not in native_bases:
             raise ValueError(f"stock_selector.areas.{area_id} is not a native area")
         if not isinstance(raw, Mapping):
             raise ValueError(f"stock_selector.areas.{area_id} must be an object")
@@ -257,9 +272,9 @@ def _evaluate_stock(policy: RolePolicy, state: RoleState, obs: WorldObservation)
     cooling = {tid for tid, until in state.cooldowns if obs.now_s < until}
     evaluated, eligible = [], []
     for item in obs.stock:
-        if item.area_id not in policy.areas:
+        limits = match_policy_area(item.area_id, policy.areas)
+        if limits is None:
             continue
-        limits = policy.areas[item.area_id]
         if item.target_id in cooling:
             evaluated.append((item.target_id, "cooldown"))
         elif item.claimed_by_partner:
