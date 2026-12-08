@@ -19,6 +19,7 @@ from .concept_spec import (GRAVITY, ConceptMatchScenario, ConceptRobotSpec, Robo
                            face_angle, follow_corridor_waypoints, heading_error, solve_ballistic_lead, summarize_match_outcome)
 from .corridor_nav import escape_ceiling_zones
 from .driver_profile import DriverRuntime
+from .rest_observer import RosterRestObserver
 from .role_types import RoleState
 from .traffic import AgentState, StuckState
 
@@ -519,7 +520,8 @@ def run_kinematic_concept_match(
     phases = answers(season)["clock"]["phases"]
     auto_end = next((p["end"]["si"] for p in phases if p["control"] == "AUTONOMOUS"), 0.0)
     match_end = float(phases[-1]["end"]["si"])
-    duration_s = match_end if seconds is None else float(seconds)
+    duration_s = max(match_end, float(schedule["horizon"])) if seconds is None else float(seconds)
+    rest_obs = RosterRestObserver(season, schedule, is_solo)
 
     st = _init_state(season, field, scenario)
     lead_states = sorted({lead["state"] for r in schedule["readings"] for lead in r.get("credit_leads", ())})
@@ -536,9 +538,11 @@ def run_kinematic_concept_match(
             return True, 0.0
         return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w["start"] > now), None)
 
-    def push_snap(t_now: float, events: list[dict], states: list[dict], first: bool) -> None:
+    def push_snap(t_now: float, events: list[dict], states: list[dict], first: bool, resting: list[str] | None = None) -> None:
         nonlocal active_windows
         snap = _build_snapshot(scenario, st, t_now, events, states, tie_breaks, first)
+        if resting:
+            snap["resting_robots"] = resting
         reply = referee.step(snap)
         native_frames.append(snap)
         for rd in reply["readings"]:
@@ -563,8 +567,9 @@ def run_kinematic_concept_match(
         states_now = st["pending_states"] + fms_st
         st["pending_states"] = []
         events.extend(fms_ev)
-        if step > 0 and (step == steps or t in sched_times or events or states_now or st["cleared_pieces"]):
-            push_snap(t, events, states_now, False)
+        resting = rest_obs.observe_kinematic(t, dt, scenario, st) if step > 0 else None
+        if step > 0 and (step == steps or t in sched_times or events or states_now or st["cleared_pieces"] or resting):
+            push_snap(t, events, states_now, False, resting)
         if save_frames:
             visual_frames.append({"t": round(t, 4), "robotPoses": {e.id: [st["pos"][e.id][0], st["pos"][e.id][1], e.spec.ground_clearance_m, cos(st["yaw"][e.id] * 0.5), 0.0, 0.0, sin(st["yaw"][e.id] * 0.5)] for e in scenario.robots}, "centersM": [[round(c, 4) for c in p] for p in st["stock_pos"]]})
             ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": st["ai_dec"][e.id].action, "module": st["ai_dec"][e.id].module, "goal": st["ai_dec"][e.id].goal_id, "reason": st["ai_dec"][e.id].reason, "driver": e.driver.id, "fault": st["ai_dec"][e.id].fault_tag, "heldCount": len(st["held"][e.id]), "capacity": e.spec.capacity, "latched": st["latched"][e.id] is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in st["paths"][e.id]]} for e in scenario.robots}})
@@ -582,6 +587,7 @@ def run_kinematic_concept_match(
         "pieceShapes": {k: {"shape": v.shape, "radiusM": round(v.radius_m, 4), "heightM": round(v.height_m, 4)} for k, v in st["piece_specs"].items()},
         "stockKinds": [s.kind for s in st["all_stock"]],
         "summary": summarize_match_outcome("kinematic", live_outcome, scenario, time.monotonic() - t0, st, tracker),
+        "restObservation": rest_obs.summary(),
         "liveViolations": live_violations, "nativeOutcome": live_outcome, "frames": visual_frames, "aiFrames": ai_frames,
     }
     if save_frames:

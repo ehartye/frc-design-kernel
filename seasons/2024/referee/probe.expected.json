@@ -17,6 +17,15 @@
    {"what": "Eleven NOTES and five STAGE points are below the thresholds. Loss.", "ranking_points": 0, "manual": [{"page": 49, "lines": "1272-1277"}]}
   ]
  },
+ "event_credits": [
+  {"piece": "note-39-2", "at": 38.9, "credited": ["ach.amp-note", "ach.amp-note-banked"]},
+  {"piece": "note-39-1", "at": 39.0, "credited": ["ach.amp-note"]}
+ ],
+ "credits": [
+  {"achievement": "ach.amp-note-banked", "alliance": "RED", "period": "period.auto", "count": 1},
+  {"achievement": "ach.amp-note-banked", "alliance": "RED", "period": "period.teleop", "count": 2},
+  {"achievement": "ach.amp-note-banked", "alliance": "BLUE", "period": "period.teleop", "count": 3}
+ ],
  "match_points": {"RED": 71, "BLUE": 32},
  "ranking_points": {"RED": 4, "BLUE": 0},
  "other_credit": {"RED": 1, "BLUE": 1},

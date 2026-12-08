@@ -16,13 +16,14 @@ from math import isfinite
 
 from .batch import match_json, variants
 from .catalog import MODEL_VERSION
-from .field import Game
+from .field import EventKind, Game
 from .geometry import season_geometry
 from .matchlog import LogError, log_from_json
 from .readings import open_disputes
 from .referee_credit import Credits
 from .referee_facts import Facts
 from .referee_index import Index
+from .referee_passage import passage_stage_roles
 from .referee_rules import Rules
 from .referee_routes import RouteChecks
 from .referee_states import StateBook, Undecided
@@ -35,7 +36,7 @@ FORMAT = "game_model referee"
 SEASONS_OWN = object()
 """The geometry default: the season's own field geometry (`season_geometry`), None when it has none."""
 
-__all__ = ["FORMAT", "Match", "Referee", "RefereeInputError", "begin", "referee_match", "referee_matches"]
+__all__ = ["FORMAT", "Match", "Referee", "RefereeInputError", "begin", "passage_stage_roles", "referee_match", "referee_matches"]
 
 
 class _Core:
@@ -96,7 +97,7 @@ class Match:
     def __init__(self, referee: "Referee", level: MatchLevel | str, events: tuple, *,
                  occupied_slot: tuple[Alliance | str, int] | None = None) -> None:
         self.level = level if isinstance(level, MatchLevel) else _level(level)
-        self.events = tuple(events)
+        self.events = _events(referee.season, events)
         game = referee.season.of_type(Game)[0]
         slots = int(game.robots_per_alliance.si)
         full_count = int(game.alliances.si) * slots
@@ -198,6 +199,17 @@ def _level(name: str) -> MatchLevel:
     if name not in MatchLevel.__members__:
         raise RefereeInputError(f"level: {name!r} is not a match level ({', '.join(MatchLevel.__members__)})")
     return MatchLevel[name]
+
+
+def _events(season: Season, events: tuple) -> tuple[str, ...]:
+    out = []
+    for raw in events:
+        eid = raw.id if isinstance(raw, EventKind) else raw
+        row = season.rows.get(eid) if isinstance(eid, str) else None
+        if not isinstance(row, EventKind):
+            raise RefereeInputError(f"events: {raw!r} is not an EventKind of this season")
+        out.append(row.id)
+    return tuple(out)
 
 
 class Referee:

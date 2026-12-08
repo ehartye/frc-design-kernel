@@ -11,6 +11,7 @@ from .referee_facts import FALSE, Facts, V, Who, all_of, allowed, any_of, unknow
 from .referee_index import Index
 from .referee_passage import Passages
 from .referee_states import EPS, StateBook, Undecided, judged
+from .referee_stores import StoreBook
 from .referee_world import Event, World, key_text
 from .scoring import Achievement, Award, Copy, CreditLead, InState, Measured, Observed, PiecePassage, unwrap
 from .vocab import Actor, Alliance, Belonging, Blank, Groups, MatchLevel, Nature, Tested, ThingKind
@@ -64,6 +65,7 @@ class Credits:
         self.pending: list | None = None
         self.paid: set = set()
         self.passages = Passages(ix)
+        self.stores = StoreBook(ix)
 
     def awards(self, achievement_id: str) -> list[Award]:
         return [aw for aw in self.ix.awards.get(achievement_id, []) if self.level in aw.levels]
@@ -232,13 +234,16 @@ class Credits:
     def events(self, world: World, t: float) -> list[dict]:
         """Credit this tick's field events; the state changes they make (a state ended by a count of them)."""
         changes = []
-        for e in sorted(world.events, key=lambda e: e.at):
+        for _, e in sorted(enumerate(world.events), key=lambda pair: (pair[1].at, pair[0])):
             if len(self.credit_leads) < len(self.lead_states):
                 changes.extend(self._decide_leads(world, e.at))
             self.passages.observe(e, world)
             credited, counts = [], []
             for c in self._event_credits(e, world, t):
                 ach, alliance, robot = c.achievement, c.alliance, c.robot
+                if not self.stores.can_credit(ach.id, alliance.name, robot):
+                    continue
+                self.stores.record_credit(ach.id, alliance.name, robot)
                 self.add(ach, alliance, robot if ach.actor is Actor.ROBOT else None, c.period, c.value,
                          self._copy(ach, e))
                 credited.append(ach.id)
