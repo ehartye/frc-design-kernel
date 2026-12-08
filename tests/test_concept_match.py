@@ -162,7 +162,7 @@ class ConceptMatchTests(unittest.TestCase):
 
     def test_kinematic_solo_match_scores_and_replays(self):
         """Catches live/replay referee divergence or broken kinematic scoring loop."""
-        res = run_kinematic_concept_match(yard.season(), yard.geometry(), _make_scenario(), seconds=15.0, dt=0.10)
+        res = run_kinematic_concept_match(yard.season(), yard.geometry(), _make_scenario(), seconds=15.0, dt=0.10, verify_replay=True)
         self.assertTrue(res["independentNativeReplay"])
         self.assertEqual(res["summary"]["mode"], "kinematic")
         self.assertEqual(res["summary"]["violationCount"], 0)
@@ -182,7 +182,7 @@ class ConceptMatchTests(unittest.TestCase):
         scenario = _make_scenario()
         xml = build_concept_match_xml(field, scenario)
         self.assertIn("B1_chassis", xml)
-        res = run_mujoco_concept_match(yard.season(), field, scenario, seconds=6.0, step_dt=0.004, sample_dt=0.10)
+        res = run_mujoco_concept_match(yard.season(), field, scenario, seconds=6.0, step_dt=0.004, sample_dt=0.10, verify_replay=True)
         self.assertTrue(res["independentNativeReplay"])
         self.assertEqual(res["summary"]["mode"], "physics3d")
         self.assertEqual(res["summary"]["violationCount"], 0)

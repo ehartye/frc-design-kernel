@@ -91,6 +91,15 @@ def update_pin_timers(
                 pin_timers[key] = 0.0
 
 
+def _policy_routing_needs(pol) -> tuple[bool, bool]:
+    mod_names = {b.module for b in pol.behaviors}
+    has_custom = any(m.startswith("custom:") for m in mod_names)
+    return (
+        ("corridor_warden" in mod_names) or has_custom,
+        bool(mod_names & {"defend_zone", "source_denier", "pin_and_release", "corridor_warden"}) or has_custom,
+    )
+
+
 def _in_legal_defend_zone(peer_xy: tuple[float, float], scenario: ConceptMatchScenario) -> bool:
     x_lo, x_hi, _, _ = scenario.bounds_xy
     return (x_lo + 1.1) <= peer_xy[0] <= (x_hi - 1.1)
@@ -439,25 +448,14 @@ def build_tactical_observation(
         ferry_opp = ScoreOpportunity(fid, r_f, hypot(pos[0] - ferry_tgt.ferry_xy[0], pos[1] - ferry_tgt.ferry_xy[1]) < 1.25, True, 0.0, spec.output.seconds_per_piece)
         coords[fid], planned[fid] = ferry_tgt.ferry_xy, pr_f
 
-    mod_names = {b.module for b in pol.behaviors}
-    has_custom = any(m.startswith("custom:") for m in mod_names)
-    needs_corridors = ("corridor_warden" in mod_names) or has_custom
-    needs_peer_routes = bool(mod_names & {"defend_zone", "source_denier", "pin_and_release", "corridor_warden"}) or has_custom
-
+    needs_corridors, needs_peer_routes = _policy_routing_needs(pol)
     alliances = {r.id: r.alliance for r in scenario.robots}
     peers, defend_opp, p_coords, p_planned = _build_peers(
-        entry, scenario, pos, env, edge_pen, pos_band, agents_now, held_counts, active_actions, pin_timers, t, auto_end,
-        plan_routes=needs_peer_routes,
+        entry, scenario, pos, env, edge_pen, pos_band, agents_now, held_counts, active_actions, pin_timers, t, auto_end, plan_routes=needs_peer_routes,
     )
-    coords.update(p_coords)
-    planned.update(p_planned)
-
-    if needs_corridors:
-        corridors, c_coords, c_planned = _build_corridors(entry, scenario, pos, env, edge_pen, pos_band, agents_now, alliances)
-        coords.update(c_coords)
-        planned.update(c_planned)
-    else:
-        corridors = ()
+    coords.update(p_coords); planned.update(p_planned)
+    corridors, c_coords, c_planned = _build_corridors(entry, scenario, pos, env, edge_pen, pos_band, agents_now, alliances) if needs_corridors else ((), {}, {})
+    coords.update(c_coords); planned.update(c_planned)
 
     eg_opp, sel_eg, eg_pose, pr_e = _select_endgame_target(entry, scenario, pos, env, edge_pen, pos_band, latched, partner_xys)
     if eg_opp is not None and eg_pose is not None and pr_e is not None:

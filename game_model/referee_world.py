@@ -566,19 +566,10 @@ class World:
 
 def _changed(robots: dict, new_robots: dict, pieces: dict, given: dict, new_pieces: dict, deliveries: tuple = ()) -> set:
     """The bodies whose facts changed, and the bodies on the far side of their touches and bearings, before and after."""
-    changed_robots = {k for k, r in new_robots.items() if robots.get(k) != r}
-    changed_pieces = {
-        k for k, raw_v in given.items()
-        if (pieces.get(k) is not None if raw_v is None else pieces.get(k) != new_pieces[k])
-    } | {d.piece for d in deliveries}
-    out = changed_robots | changed_pieces
-    bodies = (
-        [robots.get(k) for k in changed_robots]
-        + [new_robots[k] for k in changed_robots]
-        + [pieces.get(k) for k in changed_pieces]
-        + [new_pieces[k] for k in changed_pieces if k in new_pieces]
-    )
-    for body in bodies:
+    cr = {k for k, r in new_robots.items() if robots.get(k) != r}
+    cp = {k for k, v in given.items() if (pieces.get(k) is not None if v is None else pieces.get(k) != new_pieces[k])} | {d.piece for d in deliveries}
+    out = cr | cp
+    for body in ([robots.get(k) for k in cr] + [new_robots[k] for k in cr] + [pieces.get(k) for k in cp] + [new_pieces[k] for k in cp if k in new_pieces]):
         if body is not None:
             out.update(e.other for e in body.touches)
             if isinstance(body, PieceNow) and body.borne_by is not None:
