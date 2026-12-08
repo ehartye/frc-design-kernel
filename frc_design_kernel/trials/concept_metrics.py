@@ -1,0 +1,187 @@
+"""Numeric time-budget tracker, rate limits, staffed supplies and match-outcome summarizer.
+
+Separated from ``concept_spec.py`` to keep every module well below the 600-line ceiling while
+re-exporting all symbols from ``concept_spec.py`` for callers.
+"""
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from .custom_behavior import custom_behavior_report_rows
+
+TIME_BUCKETS = (
+    "travelEmptyS",
+    "acquireS",
+    "travelLoadedS",
+    "windowWaitS",
+    "deliverS",
+    "defendS",
+    "endgameS",
+    "idleOrDisabledS",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class RateLimits:
+    """Optional match- or study-wide cap on firing and intake rates (pieces/s)."""
+
+    fire_per_s: float | None = None
+    intake_per_s: float | None = None
+    basis: str = ""
+
+    def effective_fire_s(self, port_s: float) -> tuple[float, bool]:
+        if self.fire_per_s is None or self.fire_per_s <= 0.0:
+            return float(port_s), False
+        floor_s = 1.0 / float(self.fire_per_s)
+        return (floor_s, True) if floor_s > port_s + 1e-9 else (float(port_s), False)
+
+    def effective_intake_s(self, port_s: float) -> tuple[float, bool]:
+        if self.intake_per_s is None or self.intake_per_s <= 0.0:
+            return float(port_s), False
+        floor_s = 1.0 / float(self.intake_per_s)
+        return (floor_s, True) if floor_s > port_s + 1e-9 else (float(port_s), False)
+
+    def to_dict(self) -> dict:
+        return {
+            "firePerS": self.fire_per_s,
+            "intakePerS": self.intake_per_s,
+            **({"basis": self.basis} if self.basis else {}),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class StaffedSupplySpec:
+    """Off-field reserve supply released periodically onto a field drop point."""
+
+    supply_id: str
+    alliance: str
+    kind: str
+    count: int
+    drop_xyz: tuple[float, float, float]
+    area: str
+    interval_s: float = 2.0
+    max_uncollected: int = 3
+
+
+def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:
+    if not enabled:
+        return "idleOrDisabledS"
+    if latched or action in ("drive_to_endgame", "climb"):
+        return "endgameS"
+    return {
+        "drive_to_stock": "travelEmptyS", "collect": "acquireS", "drive_to_point": "travelEmptyS",
+        "drive_to_score": "travelLoadedS", "drive_to_ferry": "travelLoadedS",
+        "stage_for_window": "windowWaitS", "deliver": "deliverS", "ferry_release": "deliverS",
+        "defend_shadow": "defendS", "defend_back_off": "defendS",
+        "hold_corridor": "defendS", "intercept_peer": "defendS",
+    }.get(action or "", "idleOrDisabledS")
+
+
+class TimeBuckets:
+    """Pure numeric per-robot tactical time-budget accumulator (no advice strings)."""
+
+    def __init__(self, robot_ids: Iterable[str]):
+        rids = list(robot_ids)
+        self.buckets = {rid: {b: 0.0 for b in TIME_BUCKETS} for rid in rids}
+        self.counts = {
+            rid: {
+                "trafficEscapes": 0, "confirmTimeouts": 0, "doubleCommits": 0,
+                "hesitations": 0, "pinResets": 0, "corridorBlocks": 0,
+                "noSolutions": 0, "launchZoneRefusals": 0,
+                "obstacleOverlapFrames": 0, "ceilingEscapes": 0, "routeLimitBlocks": 0,
+            }
+            for rid in rids
+        }
+
+    def step(
+        self, rid: str, dt: float, enabled: bool, latched: bool, action: str | None,
+        *, escaped: bool = False, confirm_timeout: bool = False, double_commit: int = 0,
+        hesitation: int = 0, pin_reset: bool = False, corridor_block: bool = False,
+        no_solution: bool = False, launch_zone_refusal: bool = False,
+        obstacle_overlap: bool = False, ceiling_escape: bool = False, route_limit_block: bool = False,
+    ) -> None:
+        self.buckets[rid][_bucket_for(enabled, latched, action)] += dt
+        c = self.counts[rid]
+        c["trafficEscapes"] += int(bool(escaped))
+        c["confirmTimeouts"] += int(bool(confirm_timeout))
+        c["doubleCommits"] += int(double_commit)
+        c["hesitations"] += int(hesitation)
+        c["pinResets"] += int(bool(pin_reset))
+        c["corridorBlocks"] += int(bool(corridor_block))
+        c["noSolutions"] += int(bool(no_solution))
+        c["launchZoneRefusals"] += int(bool(launch_zone_refusal))
+        c["obstacleOverlapFrames"] += int(bool(obstacle_overlap))
+        c["ceilingEscapes"] += int(bool(ceiling_escape))
+        c["routeLimitBlocks"] += int(bool(route_limit_block))
+
+    def summarize(self, rid: str, delivered_count: int) -> dict:
+        raw = self.buckets[rid]
+        active_s = max(1e-6, sum(raw[b] for b in TIME_BUCKETS if b != "idleOrDisabledS"))
+        return {
+            **{b: round(raw[b], 1) for b in TIME_BUCKETS},
+            **{b.removesuffix("S") + "Pct": round(100.0 * raw[b] / active_s, 1) for b in TIME_BUCKETS if b != "idleOrDisabledS"},
+            **self.counts[rid],
+            "avgSecPerDeliveredPiece": round(active_s / delivered_count, 2) if delivered_count > 0 else None,
+        }
+
+    def report(self, delivered_counts: dict[str, int]) -> dict[str, dict]:
+        return {rid: self.summarize(rid, delivered_counts.get(rid, 0)) for rid in self.buckets}
+
+
+def summarize_match_outcome(
+    mode: str,
+    live_outcome: dict,
+    scenario,
+    elapsed_s: float,
+    st: dict,
+    tracker: TimeBuckets,
+) -> dict:
+    """Build a season-neutral numeric summary from a completed Referee outcome."""
+    reading0 = live_outcome["readings"][0]
+    credit_counts: dict[str, int] = {}
+    for row in reading0["credits"]:
+        credit_counts[row["achievement"]] = credit_counts.get(row["achievement"], 0) + int(row["count"])
+    alliances = reading0["score"]["alliances"]
+    all_viols = [v for r in live_outcome["readings"] for a in r["log"]["alliances"] for v in a["penalties"]]
+    rids = [e.id for e in scenario.robots]
+    shot_counts = {k: sum(1 for e in st["released"][k] if e["kind"] in ("shot", "place")) for k in rids}
+    placed_counts = {k: sum(1 for e in st["released"][k] if e["kind"] == "place") for k in rids}
+    ferry_counts = {k: sum(1 for e in st["released"][k] if e["kind"] == "ferry") for k in rids}
+    refused = {
+        e.id: scenario.graph.diagnose_refusals(e.spec.to_envelope(), margin_m=scenario.clearance_margin_m)
+        for e in scenario.robots
+    }
+    rate_limited: dict[str, list[str]] = {}
+    if scenario.rate_limits is not None:
+        for e in scenario.robots:
+            flags = []
+            if any(scenario.rate_limits.effective_fire_s(o.seconds_per_piece)[1] for o in e.spec.outputs):
+                flags.append("fire")
+            if any(scenario.rate_limits.effective_intake_s(i.seconds_per_piece)[1] for i in e.spec.inputs):
+                flags.append("intake")
+            if flags:
+                rate_limited[e.id] = flags
+    return {
+        "mode": mode,
+        "elapsedSolverS": round(elapsed_s, 3),
+        "blueMatchPoints": alliances["BLUE"]["match_points"]["si"] if "BLUE" in alliances else 0,
+        "redMatchPoints": alliances["RED"]["match_points"]["si"] if "RED" in alliances else 0,
+        "creditCounts": credit_counts,
+        "violationCount": len(all_viols),
+        "peakPitchDeg": {k: round(st["peak_pitch"][k], 2) for k in rids},
+        "peakUprightHeightM": {k: round(st["peak_height"][k], 4) for k in rids},
+        "peakExtensionM": {k: round(st["peak_ext"][k], 4) for k in rids},
+        "capturedCounts": {k: len(st["captured"][k]) for k in rids},
+        "shotCounts": shot_counts,
+        "placedCounts": placed_counts,
+        "ferryCounts": ferry_counts,
+        "latchedAtS": {k: st["latched"][k] for k in rids},
+        "driverProfiles": {e.id: e.driver.id for e in scenario.robots},
+        "customBehaviors": custom_behavior_report_rows((e.id, e.policy) for e in scenario.robots),
+        "clearanceMarginM": scenario.clearance_margin_m,
+        "refusedCorridors": refused,
+        "corridorTagFrames": st.get("tag_frames", {k: {} for k in rids}),
+        "rateLimitsInEffect": scenario.rate_limits.to_dict() if scenario.rate_limits is not None else None,
+        "rateLimitedRobots": rate_limited,
+        "timeBuckets": tracker.report({k: shot_counts[k] + ferry_counts[k] for k in rids}),
+    }

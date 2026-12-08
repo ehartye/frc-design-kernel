@@ -3,28 +3,17 @@
 Pure standard library plus ``corridor_nav``, ``role_ai`` and ``traffic`` (no NumPy or MuJoCo).
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from math import atan2, cos, hypot, isfinite, pi, sin, sqrt, tan
 
+from .concept_metrics import TIME_BUCKETS, RateLimits, StaffedSupplySpec, TimeBuckets, summarize_match_outcome
 from .corridor_nav import BotEnvelope, CorridorGraph
-from .custom_behavior import custom_behavior_report_rows
 from .driver_profile import PRESET_DRIVERS, DriverProfile
 from .role_types import RolePolicy
 from .traffic import AgentState, StaticObstacle, StuckState, steer_around_traffic
 
 GRAVITY = 9.81
-
-TIME_BUCKETS = (
-    "travelEmptyS",
-    "acquireS",
-    "travelLoadedS",
-    "windowWaitS",
-    "deliverS",
-    "defendS",
-    "endgameS",
-    "idleOrDisabledS",
-)
 
 
 def heading_error(a: float, b: float) -> float:
@@ -205,7 +194,7 @@ class StockSeed:
 
 @dataclass(frozen=True, slots=True)
 class ScoringTargetSpec:
-    """Season-neutral scoring target geometry and passage keys for one alliance."""
+    """Season-neutral scoring target geometry and passage/support keys for one alliance."""
 
     alliance: str
     opening_key: str
@@ -215,6 +204,30 @@ class ScoringTargetSpec:
     ferry_xy: tuple[float, float] | None = None
     return_x_m: float = 0.0
     shoot_zone_min_x_m: float | None = None
+    mode: str = "ranged"
+    support_key: str = ""
+    zone_key: str = ""
+    piece_kinds: tuple[str, ...] = ()
+    shoot_poses_xy: tuple[tuple[float, float], ...] = ()
+    after_score: str = ""
+    return_y_band_m: tuple[float, float] = (-1.1, 1.1)
+    max_pieces: int | None = None
+    priority: float = 1.0
+    target_id: str = ""
+
+    @property
+    def resolved_id(self) -> str:
+        return self.target_id or self.opening_key or self.support_key or f"{self.alliance.lower()}-target"
+
+    @property
+    def resolved_poses(self) -> tuple[tuple[float, float], ...]:
+        return self.shoot_poses_xy if self.shoot_poses_xy else (self.shoot_xy,)
+
+    @property
+    def resolved_after_score(self) -> str:
+        if self.after_score:
+            return self.after_score
+        return "rest" if self.mode == "place" else "return"
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,6 +239,11 @@ class EndgameTargetSpec:
     approach_xy: tuple[float, float]
     target_xyz: tuple[float, float, float]
     ends_xyz: tuple[tuple[float, float, float], tuple[float, float, float]] | None = None
+    approach_poses_xy: tuple[tuple[float, float], ...] = ()
+
+    @property
+    def resolved_poses(self) -> tuple[tuple[float, float], ...]:
+        return self.approach_poses_xy if self.approach_poses_xy else (self.approach_xy,)
 
 
 @dataclass(frozen=True, slots=True)
@@ -240,6 +258,7 @@ class RobotEntry:
     start_xy: tuple[float, float]
     start_yaw_rad: float
     driver: DriverProfile = PRESET_DRIVERS["elite"]
+    preload_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -254,8 +273,8 @@ class ConceptMatchScenario:
     piece_radius_m: float
     piece_mass_kg: float
     graph: CorridorGraph
-    scoring_targets: dict[str, ScoringTargetSpec]
-    endgame_targets: dict[str, EndgameTargetSpec] = field(default_factory=dict)
+    scoring_targets: Mapping[str, ScoringTargetSpec | Sequence[ScoringTargetSpec]]
+    endgame_targets: Mapping[str, EndgameTargetSpec | Sequence[EndgameTargetSpec]] = field(default_factory=dict)
     static_obstacles: tuple[StaticObstacle, ...] = ()
     bounds_xy: tuple[float, float, float, float] = (-8.0, 8.0, -3.8, 3.8)
     match_level: str = "QUALIFICATION"
@@ -266,6 +285,23 @@ class ConceptMatchScenario:
     area_classifier: Callable[[tuple[float, float, float], str], str] | None = None
     surface_profile: Callable[[float, float], tuple[float, float]] | None = None
     passage_band_check: Callable[[tuple[float, float, float]], bool] | None = None
+    piece_specs: Mapping[str, tuple[float, float]] = field(default_factory=dict)
+    staffed_supplies: tuple[StaffedSupplySpec, ...] = ()
+    clearance_margin_m: float = 0.02
+    rate_limits: RateLimits | None = None
+    use_field_obstacles: bool = True
+
+    def alliance_scoring_targets(self, alliance: str) -> tuple[ScoringTargetSpec, ...]:
+        raw = self.scoring_targets.get(alliance.upper())
+        if raw is None:
+            return ()
+        return (raw,) if isinstance(raw, ScoringTargetSpec) else tuple(raw)
+
+    def alliance_endgame_targets(self, alliance: str) -> tuple[EndgameTargetSpec, ...]:
+        raw = self.endgame_targets.get(alliance.upper())
+        if raw is None:
+            return ()
+        return (raw,) if isinstance(raw, EndgameTargetSpec) else tuple(raw)
 
 
 def solve_ballistic_lead(
@@ -365,106 +401,6 @@ def follow_corridor_waypoints(
         self_agent, (dx / dist, dy / dist), speed, neighbors, obstacles, bounds_xy, now_s, stuck
     )
     return sv, (atan2(dy, dx) if desired_yaw is None else desired_yaw), dist, next_stuck, escaped
-
-
-def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:
-    if not enabled:
-        return "idleOrDisabledS"
-    if latched or action in ("drive_to_endgame", "climb"):
-        return "endgameS"
-    return {
-        "drive_to_stock": "travelEmptyS", "collect": "acquireS", "drive_to_point": "travelEmptyS",
-        "drive_to_score": "travelLoadedS", "drive_to_ferry": "travelLoadedS",
-        "stage_for_window": "windowWaitS", "deliver": "deliverS", "ferry_release": "deliverS",
-        "defend_shadow": "defendS", "defend_back_off": "defendS",
-        "hold_corridor": "defendS", "intercept_peer": "defendS",
-    }.get(action or "", "idleOrDisabledS")
-
-
-class TimeBuckets:
-    """Pure numeric per-robot tactical time-budget accumulator (no advice strings)."""
-
-    def __init__(self, robot_ids: Iterable[str]):
-        self.buckets = {rid: {b: 0.0 for b in TIME_BUCKETS} for rid in robot_ids}
-        self.escapes = {rid: 0 for rid in robot_ids}
-        self.timeouts = {rid: 0 for rid in robot_ids}
-        self.double_commits = {rid: 0 for rid in robot_ids}
-        self.hesitations = {rid: 0 for rid in robot_ids}
-        self.pin_resets = {rid: 0 for rid in robot_ids}
-        self.corridor_blocks = {rid: 0 for rid in robot_ids}
-
-    def step(self, rid: str, dt: float, enabled: bool, latched: bool, action: str | None,
-             *, escaped: bool = False, confirm_timeout: bool = False, double_commit: int = 0,
-             hesitation: int = 0, pin_reset: bool = False, corridor_block: bool = False) -> None:
-        self.buckets[rid][_bucket_for(enabled, latched, action)] += dt
-        if escaped:
-            self.escapes[rid] += 1
-        if confirm_timeout:
-            self.timeouts[rid] += 1
-        if double_commit:
-            self.double_commits[rid] += int(double_commit)
-        if hesitation:
-            self.hesitations[rid] += int(hesitation)
-        if pin_reset:
-            self.pin_resets[rid] += 1
-        if corridor_block:
-            self.corridor_blocks[rid] += 1
-
-    def summarize(self, rid: str, delivered_count: int) -> dict:
-        raw = self.buckets[rid]
-        active_s = max(1e-6, sum(raw[b] for b in TIME_BUCKETS if b != "idleOrDisabledS"))
-        return {
-            **{b: round(raw[b], 1) for b in TIME_BUCKETS},
-            **{b.removesuffix("S") + "Pct": round(100.0 * raw[b] / active_s, 1) for b in TIME_BUCKETS if b != "idleOrDisabledS"},
-            "trafficEscapes": self.escapes[rid],
-            "confirmTimeouts": self.timeouts[rid],
-            "doubleCommits": self.double_commits[rid],
-            "hesitations": self.hesitations[rid],
-            "pinResets": self.pin_resets[rid],
-            "corridorBlocks": self.corridor_blocks[rid],
-            "avgSecPerDeliveredPiece": round(active_s / delivered_count, 2) if delivered_count > 0 else None,
-        }
-
-    def report(self, delivered_counts: dict[str, int]) -> dict[str, dict]:
-        return {rid: self.summarize(rid, delivered_counts.get(rid, 0)) for rid in self.buckets}
-
-
-def summarize_match_outcome(
-    mode: str,
-    live_outcome: dict,
-    scenario: ConceptMatchScenario,
-    elapsed_s: float,
-    st: dict,
-    tracker: TimeBuckets,
-) -> dict:
-    """Build a season-neutral numeric summary from a completed Referee outcome."""
-    reading0 = live_outcome["readings"][0]
-    credit_counts: dict[str, int] = {}
-    for row in reading0["credits"]:
-        credit_counts[row["achievement"]] = credit_counts.get(row["achievement"], 0) + int(row["count"])
-    alliances = reading0["score"]["alliances"]
-    all_viols = [v for r in live_outcome["readings"] for a in r["log"]["alliances"] for v in a["penalties"]]
-    rids = [e.id for e in scenario.robots]
-    shot_counts = {k: sum(1 for e in st["released"][k] if e["kind"] in ("shot", "place")) for k in rids}
-    ferry_counts = {k: sum(1 for e in st["released"][k] if e["kind"] == "ferry") for k in rids}
-    return {
-        "mode": mode,
-        "elapsedSolverS": round(elapsed_s, 3),
-        "blueMatchPoints": alliances["BLUE"]["match_points"]["si"] if "BLUE" in alliances else 0,
-        "redMatchPoints": alliances["RED"]["match_points"]["si"] if "RED" in alliances else 0,
-        "creditCounts": credit_counts,
-        "violationCount": len(all_viols),
-        "peakPitchDeg": {k: round(st["peak_pitch"][k], 2) for k in rids},
-        "peakUprightHeightM": {k: round(st["peak_height"][k], 4) for k in rids},
-        "peakExtensionM": {k: round(st["peak_ext"][k], 4) for k in rids},
-        "capturedCounts": {k: len(st["captured"][k]) for k in rids},
-        "shotCounts": shot_counts,
-        "ferryCounts": ferry_counts,
-        "latchedAtS": {k: st["latched"][k] for k in rids},
-        "driverProfiles": {e.id: e.driver.id for e in scenario.robots},
-        "customBehaviors": custom_behavior_report_rows((e.id, e.policy) for e in scenario.robots),
-        "timeBuckets": tracker.report({k: shot_counts[k] + ferry_counts[k] for k in rids}),
-    }
 
 
 def concept_to_robot_spec(concept) -> ConceptRobotSpec:

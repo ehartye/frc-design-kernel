@@ -8,6 +8,7 @@ from frc_design_kernel.trials.corridor_nav import (
     CorridorGraph,
     NavEdge,
     NavNode,
+    escape_ceiling_zones,
     load_corridor_graph,
 )
 
@@ -124,6 +125,64 @@ class CorridorNavigation(unittest.TestCase):
         self.assertEqual(rerouted.status, "reachable")
         self.assertIn("overpass", rerouted.edge_tags)
         self.assertNotIn("underpass", rerouted.edge_tags)
+
+    def test_same_region_segment_does_not_cut_through_blocked_ceiling_zone(self):
+        """Catches tall robots cutting diagonally across a low-ceiling zone in the same region."""
+        graph = CorridorGraph(
+            points={
+                "north": NavNode("north", 1.0, 3.0, region="open"),
+                "east": NavNode("east", 3.5, 1.5, region="open"),
+                "south": NavNode("south", 1.0, 0.0, region="open"),
+            },
+            edges=(
+                NavEdge("north", "east"),
+                NavEdge("east", "south"),
+            ),
+            ceiling_zones=(
+                CeilingZone("low_bar", 0.5, 1.8, 1.0, 2.0, max_height_m=0.55),
+            ),
+        )
+        tall_bot = BotEnvelope(width_m=0.75, upright_height_m=0.70, clearance_m=0.05, max_grade_deg=20.0, speed_mps=3.0)
+        low_bot = BotEnvelope(width_m=0.75, upright_height_m=0.45, clearance_m=0.05, max_grade_deg=20.0, speed_mps=3.0)
+
+        tall_route = graph.plan_route((1.0, 2.8), (1.0, 0.2), tall_bot)
+        self.assertEqual(tall_route.status, "reachable")
+        self.assertGreater(len(tall_route.waypoints), 1)
+        self.assertTrue(any(wp[0] > 2.5 for wp in tall_route.waypoints))
+
+        low_route = graph.plan_route((1.0, 2.8), (1.0, 0.2), low_bot)
+        self.assertEqual(low_route.status, "reachable")
+        self.assertEqual(low_route.waypoints, ((1.0, 0.2),))
+
+    def test_escape_ceiling_zones_and_explicit_clearance_margin_diagnostics(self):
+        """Catches silent clearance-margin refusals and missing escape from inside a blocked ceiling zone."""
+        graph = CorridorGraph(
+            points={
+                "a": NavNode("a", 0.0, 0.0, region="home"),
+                "b": NavNode("b", 2.0, 0.0, region="mid"),
+            },
+            edges=(NavEdge("a", "b", max_height_m=0.60, tag="low_lane"),),
+            ceiling_zones=(CeilingZone("low_bar", 0.5, 1.5, -0.5, 0.5, max_height_m=0.60),),
+        )
+        borderline = BotEnvelope(width_m=0.75, upright_height_m=0.58, clearance_m=0.05, max_grade_deg=20.0, speed_mps=3.0)
+
+        # With default 0.03 m margin: 0.58 + 0.03 = 0.61 > 0.60 -> refused with explicit diagnosis
+        refusals_default = graph.diagnose_refusals(borderline, margin_m=0.03)
+        self.assertTrue(any(r["tag"] == "low_lane" and r["reason"] == "height_blocked" for r in refusals_default))
+        self.assertEqual(graph.plan_route((0.0, 0.0), (2.0, 0.0), borderline, margin_m=0.03).status, "blocked")
+
+        # With explicit 0.01 m margin: 0.58 + 0.01 = 0.59 <= 0.60 -> reachable, no refusal
+        refusals_tight = graph.diagnose_refusals(borderline, margin_m=0.01)
+        self.assertEqual(refusals_tight, [])
+        self.assertEqual(graph.plan_route((0.0, 0.0), (2.0, 0.0), borderline, margin_m=0.01).status, "reachable")
+
+        # Pose classification tags active corridor
+        self.assertIn("low_lane", graph.classify_pose_tags((1.0, 0.0)))
+
+        # Escape target from inside a blocked ceiling zone exits the zone
+        escape_pt = escape_ceiling_zones((1.0, 0.1), graph.ceiling_zones, borderline, margin_m=0.03)
+        self.assertIsNotNone(escape_pt)
+        self.assertIsNone(escape_ceiling_zones(escape_pt, graph.ceiling_zones, borderline, margin_m=0.03))
 
 
 if __name__ == "__main__":
