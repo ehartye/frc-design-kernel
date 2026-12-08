@@ -245,7 +245,8 @@ def _find_solvable_pose(
         r_s, pr_s = plan_route(scenario.graph, pos, cand, env, edge_pen, pos_band, scenario.clearance_margin_m)
         if r_s.status == "reachable":
             return cand, True, r_s, pr_s
-    return poses[0], False, None, None
+    r_fb, pr_fb = plan_route(scenario.graph, pos, poses[0], env, edge_pen, pos_band, scenario.clearance_margin_m)
+    return poses[0], False, (r_fb if r_fb.status == "reachable" else None), (pr_fb if r_fb.status == "reachable" else None)
 
 
 def _select_scoring_target(
@@ -277,14 +278,14 @@ def _select_scoring_target(
         pose_xy, ok_pose, r_s, pr_s = _find_solvable_pose(
             entry, scenario, pos, env, edge_pen, pos_band, tgt, out, partner_xys, launch_guards
         )
-        if not ok_pose or r_s is None or r_s.status != "reachable":
+        if r_s is None or r_s.status != "reachable":
             continue
-        key = (-tgt.priority, r_s.travel_s or 999.0, tgt.resolved_id)
+        key = (-tgt.priority, 0 if ok_pose else 1, r_s.travel_s or 999.0, tgt.resolved_id)
         if best is None or key < best[0]:
-            best = (key, tgt, out, pose_xy, r_s, pr_s)
+            best = (key, tgt, out, pose_xy, ok_pose, r_s, pr_s)
     if best is None:
         return None, None, None, None, None
-    _, tgt, out, pose_xy, r_s, pr_s = best
+    _, tgt, out, pose_xy, ok_pose, r_s, pr_s = best
     if out.kind == "place":
         at_shoot = hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < max(0.42, out.stand_off_max_m + 0.25)
     elif out.fires_while_moving:
@@ -300,7 +301,7 @@ def _select_scoring_target(
         muzzle_here = compute_muzzle_xyz(pos, yaw, entry.spec, out, tgt.center_xyz[:2])
         at_shoot = (
             hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < 0.42
-            and solve_ballistic_lead(muzzle_here, tgt.center_xyz, out) is not None
+            and (not ok_pose or solve_ballistic_lead(muzzle_here, tgt.center_xyz, out) is not None)
         )
     svc_s = out.seconds_per_piece
     if out.kind == "place" and out.lift_rate_mps:

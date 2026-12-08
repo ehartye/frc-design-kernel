@@ -8,7 +8,7 @@ from math import atan2, ceil, cos, hypot, pi, sin
 
 from game_model.field import Thing
 from game_model.geometry_types import GeometryKind
-from game_model.scoring import Achievement, Award, InState, Observed, unwrap
+from game_model.scoring import Achievement, Award, CreditLead, InState, Observed, unwrap
 from game_model.vocab import Actor, Alliance, Belonging, Judge, Nature
 
 from .concept_metrics import StaffedSupplySpec
@@ -366,6 +366,8 @@ def initial_element_and_fms_assertions(season, field=None) -> list[dict]:
         if ach is None or not isinstance(ach.test, Observed):
             continue
         if ach.test.nature is not Nature.STATE or ach.test.defining:
+            continue
+        if isinstance(ach.test.credit_lead, CreditLead):
             continue
         if ach.test.judged_by not in (Judge.FIELD_SYSTEM, Judge.OFFICIALS):
             continue
