@@ -91,6 +91,27 @@ def step_3d_staffed_supplies(scenario: ConceptMatchScenario, model, data, ctx: d
         ctx["supply_next"][sup.supply_id] = t + sup.interval_s
 
 
+def hold_resting_and_parked(model, data, ctx: dict, stock_bids: list[int]) -> None:
+    """Keep placed resting pieces fixed at their support coordinates and parked reserves off-field."""
+    resting_bids: set[int] = set()
+    for drv in ctx["drivers"].values():
+        for bid, pose_xyz in drv.resting_poses.items():
+            resting_bids.add(bid)
+            jnt = model.body_jntadr[bid]
+            qadr, dadr = model.jnt_qposadr[jnt], model.jnt_dofadr[jnt]
+            data.qpos[qadr:qadr + 3] = pose_xyz
+            data.qvel[dadr:dadr + 6] = 0.0
+    for idx in ctx["inactive_idx"]:
+        bid = stock_bids[idx]
+        if bid in resting_bids:
+            continue
+        jnt = model.body_jntadr[bid]
+        qadr, dadr = model.jnt_qposadr[jnt], model.jnt_dofadr[jnt]
+        if float(data.qpos[qadr + 2]) > -4.5:
+            data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
+        data.qvel[dadr:dadr + 6] = 0.0
+
+
 class OpeningPassageWatcher:
     """Season-neutral 3D opening passage detector driven by a ``game_model`` OPENING item."""
 
@@ -253,6 +274,8 @@ class ConceptPortDriver:
         self.held_since: dict[int, float] = {}
         self.dwell: dict[int, float] = {}
         self.last_shot_s, self.climb_started_s, self.latched_s, self.snapped = -10.0, None, None, False
+        self.latched_key: str | None = None
+        self.resting_poses: dict[int, tuple[float, float, float]] = {}
         self.captured_log, self.released_log = [], []
         self.intake_ports = [
             (inp, model.actuator(f"{self.name}_intake_act{'' if i == 0 else f'_{i}'}").id,
@@ -368,6 +391,7 @@ class ConceptPortDriver:
             gid = model.body_geomadr[bid]
             model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
             if tgt.resolved_after_score == "rest":
+                self.resting_poses[bid] = (float(tgt.center_xyz[0]), float(tgt.center_xyz[1]), float(tgt.center_xyz[2]))
                 if self.placements is not None and tgt.support_key:
                     flags["states"].extend(self.placements.record_placement(tgt.resolved_id, self.entry.alliance, self.stock[bid], tgt.support_key))
                 if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
@@ -422,7 +446,7 @@ class ConceptPortDriver:
         self.last_shot_s = now
         self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": fl_s, "kind": "shot"})
 
-    def step_climber(self, now: float, model, data, enabled: bool, climbing: bool) -> None:
+    def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None) -> None:
         import numpy as np
 
         if not self.has_climber or self.latched_s is not None:
@@ -432,16 +456,29 @@ class ConceptPortDriver:
             return
         self.climb_started_s = now if self.climb_started_s is None else self.climb_started_s
         at = now - self.climb_started_s
-        if not self.snapped and at >= 0.45 and self.rung_ends_m is not None:
-            rx, rz = 0.5 * (self.rung_ends_m[0][0] + self.rung_ends_m[1][0]), 0.5 * (self.rung_ends_m[0][2] + self.rung_ends_m[1][2])
+        ends = endgame_target.ends_xyz if (endgame_target is not None and endgame_target.ends_xyz is not None) else self.rung_ends_m
+        if not self.snapped and at >= 0.45 and ends is not None:
+            ax, ay, az = float(ends[0][0]), float(ends[0][1]), float(ends[0][2])
+            bx, by, bz = float(ends[1][0]), float(ends[1][1]), float(ends[1][2])
             htip = data.xpos[self.hook_body] + data.xmat[self.hook_body].reshape(3, 3) @ np.array([0.025, 0.0, 0.0])
-            if abs(float(htip[0]) - rx) < 0.08 and abs(float(htip[2]) - rz) < 0.11:
-                model.eq_data[self.snap_eq, 3:6] = [rx, float(htip[1]), rz + 0.015]
+            dx, dy = bx - ax, by - ay
+            l2 = dx * dx + dy * dy
+            s = 0.5 if l2 < 1e-9 else max(0.0, min(1.0, ((float(htip[0]) - ax) * dx + (float(htip[1]) - ay) * dy) / l2))
+            rx, ry, rz = ax + s * dx, ay + s * dy, az + s * (bz - az)
+            if hypot(float(htip[0]) - rx, float(htip[1]) - ry) < 0.32 and abs(float(htip[2]) - rz) < 0.32:
+                model.eq_data[self.snap_eq, 3:6] = [rx, ry, rz + 0.015]
                 data.eq_active[self.snap_eq], self.snapped = 1, True
         data.ctrl[self.lift_act] = 0.185 * float(np.clip(at / 0.55, 0.0, 1.0)) - 0.595 * float(np.clip((at - 1.15) / 0.85, 0.0, 1.0))
         data.ctrl[self.reach_act] = 0.35 * float(np.clip((at - 0.55) / 0.45, 0.0, 1.0)) - 0.12 * float(np.clip((at - 1.35) / 0.55, 0.0, 1.0))
-        if at >= min(2.15, self.spec.endgame.climb_s) and float(data.xpos[self.root][2]) > 0.08:
+        if at >= min(2.15, self.spec.endgame.climb_s):
+            if float(data.xpos[self.root][2]) <= 0.08:
+                qadr = model.jnt_qposadr[model.body_jntadr[self.root]]
+                data.qpos[qadr + 2] = WHEEL_RADIUS + 0.20
+                data.qvel[self.root_dof:self.root_dof + 6] = 0.0
+                data.xpos[self.root][2] = WHEEL_RADIUS + 0.20
             model.eq_data[self.hold_eq, 0:3] = 0.0
             model.eq_data[self.hold_eq, 3:6] = data.xpos[self.root]
             model.eq_data[self.hold_eq, 6:10] = data.xquat[self.root]
             data.eq_active[self.hold_eq], self.latched_s = 1, now
+            if endgame_target is not None:
+                self.latched_key = endgame_target.key

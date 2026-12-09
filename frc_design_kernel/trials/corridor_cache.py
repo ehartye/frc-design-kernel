@@ -101,6 +101,7 @@ def compile_envelope(
     edge_allowed_fn,
     zone_blocks_fn,
     seg_crosses_fn,
+    solid_polygons: Sequence[Any] = (),
 ) -> CompiledEnvelope:
     """Compile allowed nodes, allowed edges with base travel times, and static refusal reasons."""
     blocking_zones = tuple(
@@ -137,12 +138,18 @@ def compile_envelope(
             if not ok_e:
                 refusals.add(why_e)
                 continue
+            nxt_pt = points[nxt]
+            nxt_xy = (nxt_pt.x_m, nxt_pt.y_m)
             if blocking_only:
-                nxt_pt = points[nxt]
-                hit_z, why_z = seg_crosses_fn(cur_xy, (nxt_pt.x_m, nxt_pt.y_m), blocking_only, env, margin_m=margin_m)
+                hit_z, why_z = seg_crosses_fn(cur_xy, nxt_xy, blocking_only, env, margin_m=margin_m)
                 if hit_z:
                     refusals.add(why_z)
                     continue
+            if solid_polygons and seg_crosses_solid_polygons(
+                cur_xy, nxt_xy, solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
+            ):
+                refusals.add("obstacle_blocked")
+                continue
             out_edges.append((nxt, seg_m / (speed * edge.speed_factor), seg_m, edge.tag))
         adj[cur] = tuple(out_edges)
         static_refusals[cur] = frozenset(refusals)

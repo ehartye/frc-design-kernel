@@ -298,11 +298,16 @@ def _step_ports(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec
     if spec.endgame.enabled and enabled and dec.action == "climb" and st["latched"][rid] is None:
         st["climb_start"][rid] = t if st["climb_start"][rid] is None else st["climb_start"][rid]
         goal_lift = max(0.0, min(spec.max_height_m - spec.stowed_height_m, spec.endgame.reach_height_m - spec.stowed_height_m))
-        st["lift_ext"][rid] = min(goal_lift, (t - st["climb_start"][rid]) * 0.25)
+        climb_dur = max(0.1, spec.endgame.climb_s)
+        frac = min(1.0, max(0.0, (t - st["climb_start"][rid]) / climb_dur))
+        st["lift_ext"][rid] = goal_lift * min(1.0, frac * 1.35)
+        st.setdefault("z_off", {})[rid] = 0.20 * max(0.0, (frac - 0.35) / 0.65)
         st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
-        if t - st["climb_start"][rid] >= max(0.1, spec.endgame.climb_s):
+        if t - st["climb_start"][rid] >= climb_dur:
             eg = st["meta"].get(rid, {}).get("endgame_target")
-            st["latched"][rid], st["lift_ext"][rid] = t, 0.0
+            st["latched"][rid] = t
+            st["lift_ext"][rid] = goal_lift
+            st["z_off"][rid] = 0.20
             st["piece_visibility_dirty"] = True
             if eg is not None:
                 st["latched_key"][rid] = eg.key
