@@ -310,4 +310,6 @@ def append_hollow_opening_rim_xml(
             pos=f"{mx:.6g} {my:.6g} {mz:.6g}",
             euler=f"0 0 {ang:.4f}",
             size=f"{0.5 * seg:.6g} {ht:.6g} {hz:.6g}",
+            contype="7",
+            conaffinity="7",
         )

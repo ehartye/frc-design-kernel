@@ -38,6 +38,8 @@ def _active_sample(sample: Mapping, rid: str, alliance: str) -> bool:
     if mod in DEFENSE_MODULES:
         return False
     act = sample.get("actions", {}).get(rid, "")
+    if act == "stop":
+        return False
     w_open = sample.get("window_open", {}).get(alliance, True)
     if act == "stage_for_window" and not w_open:
         return False

@@ -283,6 +283,109 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         self.assertAlmostEqual(float(data.xpos[b0][2]), 1.4, delta=0.01)
         self.assertGreater(float(data.xpos[b1][2]), -5.5)
 
+    def test_stall_watchdog_breaks_back_and_forth_oscillation(self):
+        pol = load_role_policy({
+            "format": 1,
+            "id": "osc-test",
+            "stock_selector": {"module": "nearest", "areas": {"zone.mid": {"priority": 1, "max_route_m": 20.0}}},
+            "behaviors": [{"module": "collect_stock"}, {"module": "score_target"}],
+        }, native_areas={"zone.mid"})
+        st = RoleState(
+            active_module="collect_stock",
+            pursuit_id="p-blocked",
+            pursuit_area="zone.mid none 1",
+            goal_anchor_id="p-blocked",
+            goal_anchor_xy=(0.0, 0.0),
+            goal_anchor_s=4.0,
+            goal_start_xy=(0.0, 0.0),
+            goal_started_s=0.0,
+        )
+        stock = (
+            StockOption("p-blocked", "zone.mid none 1", Route("reachable", 0.9, 0.4), False),
+            StockOption("p-alt", "zone.mid none 1", Route("reachable", 1.8, 0.8), False),
+        )
+        obs = WorldObservation(5.0, 6.0, "DRIVER_OPERATED", True, True, 90.0, (), 1, False, stock, None, pose_xy=(0.55, 0.0))
+        st2, dec2 = step_role_ai(pol, st, obs)
+        self.assertIn("p-blocked", {k for k, _ in st2.cooldowns})
+        self.assertEqual(dec2.goal_id, "p-alt")
+
+    def test_match_qc_ignores_deliberate_stop_supply_wait(self):
+        bot = _demo_bot()
+        pol = load_role_policy({
+            "format": 1,
+            "id": "stop-wait",
+            "stock_selector": {"module": "nearest", "areas": {"zone.home": {"priority": 1, "max_route_m": 20.0}}},
+            "behaviors": [{"module": "collect_stock"}, {"module": "score_target"}],
+        }, native_areas={"zone.home"})
+
+        class _Scen:
+            def __init__(self, robots):
+                self.robots = robots
+
+        scen = _Scen((RobotEntry("B1", "BLUE", 1, bot, pol, (5.0, 0.0), 0.0),))
+        seeds = (StockSeed("h-0", "piece.a", (5.0, 0.0, 0.08), "zone.home blue 1"),)
+        samples = [
+            {
+                "t": round(k * 0.5, 2),
+                "enabled": True,
+                "window_open": {"BLUE": True, "RED": True},
+                "pos": {"B1": (5.0, 0.0)},
+                "actions": {"B1": "stop"},
+                "modules": {"B1": ""},
+                "latched": {"B1": False},
+            }
+            for k in range(40)
+        ]
+        qc = evaluate_match_qc(
+            scen,
+            {"shotCounts": {"B1": 2}, "placedCounts": {"B1": 0}},
+            samples,
+            seeds,
+            captured_log={"B1": [{"t": 2.0, "piece": "h-0"}]},
+            released_log={"B1": [{"t": 4.0, "piece": "h-0"}]},
+            duration_s=60.0,
+        )
+        self.assertTrue(qc["passed"], qc["failures"])
+
+    @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
+    def test_mujoco_ranged_shot_clears_low_hopper_and_reaches_target_height(self):
+        import mujoco as mj
+        from xml.etree.ElementTree import Element, SubElement, tostring
+        from frc_design_kernel.trials.concept_mujoco import add_concept_bot_xml
+        from frc_design_kernel.trials.concept_mujoco_ports import ConceptPortDriver
+        from frc_design_kernel.trials.concept_spec import ScoringTargetSpec
+
+        bot = _demo_bot(stowed_h=0.50)
+        pol = load_role_policy({"format": 1, "id": "s", "behaviors": [{"module": "score_target"}]}, native_areas=set())
+        entry = RobotEntry("B1", "BLUE", 1, bot, pol, (5.0, 0.0), 3.14159)
+        xml = Element("mujoco", model="shot_clear")
+        SubElement(xml, "compiler", angle="degree")
+        SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
+        world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+        SubElement(world, "geom", name="carpet", type="plane", size="10 10 0.1", contype="7", conaffinity="7")
+        sb = SubElement(world, "body", name="piece_p0", pos="0 0 -5")
+        SubElement(sb, "freejoint", name="piece_p0_free")
+        SubElement(sb, "geom", name="piece_p0_geom", type="sphere", size="0.075", mass="0.22")
+        add_concept_bot_xml(world, motors, xml, entry)
+        model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+        data = mj.MjData(model)
+        mj.mj_forward(model, data)
+        bid = model.body("piece_p0").id
+        drv = ConceptPortDriver(entry, model, {bid: "p0"}, None, 0.075, 0.22, seed=1)
+        drv.held.append(bid)
+        drv.held_since[bid] = -5.0
+        tgt = ScoringTargetSpec(alliance="BLUE", opening_key="thing.hub blue 1", sensor_key=None, center_xyz=(3.6, 0.0, 1.83), shoot_xy=(5.0, 0.0), target_id="hub-blue", mode="ranged")
+        flags = drv.try_deliver(mj, 1.0, 0.004, model, data, True, True, tgt, bot.output)
+        self.assertEqual(len(drv.released_log), 1, flags)
+        peak_z = 0.0
+        min_x = 99.0
+        for _ in range(120):
+            mj.mj_step(model, data)
+            peak_z = max(peak_z, float(data.xpos[bid][2]))
+            min_x = min(min_x, float(data.xpos[bid][0]))
+        self.assertGreater(peak_z, 1.65, f"ball should clear hopper and reach target arc height, got {peak_z}")
+        self.assertLess(min_x, 4.1, f"ball should travel forward toward target x=3.6, got min_x={min_x}")
+
 
 if __name__ == "__main__":
     unittest.main()

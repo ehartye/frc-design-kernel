@@ -83,7 +83,7 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
                    limited="true", range=_vec((0.0, max(0.01, inp.extension_m))), damping="22", armature="0.02")
         SubElement(ib, "geom", name=f"{name}_intake_box{suf}", type="box", pos="0 0 0",
                    size=_vec((0.0375 if abs(nx) > 0.5 else in_w / 2.0, in_w / 2.0 if abs(nx) > 0.5 else 0.0375, 0.055)),
-                   mass="0.55", contype="2", conaffinity="1")
+                   mass="0.55", contype="3", conaffinity="3")
         SubElement(motors, "position", name=f"{name}_intake_act{suf}", joint=f"{name}_intake_ext{suf}",
                    kp="500", kv="28", ctrllimited="true", ctrlrange=_vec((0.0, max(0.01, inp.extension_m))), forcelimited="true", forcerange="-220 220")
     onx, ony = face_normal(spec.output.face)
@@ -92,20 +92,20 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         tb = SubElement(unit, "body", name=f"{name}_turret", pos=_vec((0.0, 0.0, shoot_z)))
         SubElement(tb, "joint", name=f"{name}_turret_yaw", type="hinge", axis="0 0 1", limited="true",
                    range=_vec((spec.output.turret_min_rad, spec.output.turret_max_rad)), damping="1.4", armature="0.02")
-        SubElement(tb, "geom", name=f"{name}_shooter", type="box", pos=_vec((onx * 0.08, ony * 0.08, 0.0)), size="0.11 0.10 0.052", mass="0.65")
+        SubElement(tb, "geom", name=f"{name}_shooter", type="box", pos=_vec((onx * 0.08, ony * 0.08, 0.0)), size="0.11 0.10 0.052", mass="0.65", contype="0", conaffinity="0")
         SubElement(motors, "position", name=f"{name}_turret_act", joint=f"{name}_turret_yaw", kp="48", kv="2.8",
                    ctrllimited="true", ctrlrange=_vec((spec.output.turret_min_rad, spec.output.turret_max_rad)), forcelimited="true", forcerange="-35 35")
     else:
         SubElement(unit, "geom", name=f"{name}_shooter", type="box",
-                   pos=_vec((onx * (fx / 2.0 - 0.09), ony * (fy / 2.0 - 0.09), shoot_z)), size="0.08 0.11 0.055", mass="0.45")
+                   pos=_vec((onx * (fx / 2.0 - 0.09), ony * (fy / 2.0 - 0.09), shoot_z)), size="0.08 0.11 0.055", mass="0.45", contype="0", conaffinity="0")
     if spec.endgame.enabled:
         mast = SubElement(unit, "body", name=f"{name}_mast", pos="0.18 0.0 0.50")
         SubElement(mast, "joint", name=f"{name}_lift", type="slide", axis="0 0 1", range="-0.43 0.192", damping="80", armature="0.10", limited="true")
         SubElement(mast, "inertial", pos="0 0 0", mass="1.8", diaginertia="0.012 0.015 0.018")
         hook = SubElement(mast, "body", name=f"{name}_hook", pos="0 0 0")
         SubElement(hook, "joint", name=f"{name}_reach", type="slide", axis="1 0 0", range="0 0.39", damping="28", armature="0.035", limited="true")
-        SubElement(hook, "geom", type="box", name=f"{name}_hookpad", pos="0.010 0 0.012", size="0.068 0.14 0.008", mass="0.30")
-        SubElement(hook, "geom", type="box", name=f"{name}_hooklip", pos="0.069 0 -0.010", size="0.009 0.14 0.020", mass="0.12")
+        SubElement(hook, "geom", type="box", name=f"{name}_hookpad", pos="0.010 0 0.012", size="0.068 0.14 0.008", mass="0.30", contype="0", conaffinity="0")
+        SubElement(hook, "geom", type="box", name=f"{name}_hooklip", pos="0.069 0 -0.010", size="0.009 0.14 0.020", mass="0.12", contype="0", conaffinity="0")
         SubElement(motors, "position", name=f"{name}_lift_act", joint=f"{name}_lift", kp="18000", kv="160", ctrllimited="true", ctrlrange="-0.43 0.192", forcelimited="true", forcerange="-4200 4200")
         SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange="0 0.39", forcelimited="true", forcerange="-2400 2400")
     wx, wy = max(0.16, fx / 2.0 - 0.075), max(0.16, fy / 2.0 - 0.075)
@@ -116,7 +116,7 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         SubElement(st_b, "inertial", pos="0 0 0", mass="0.65", diaginertia="0.0005 0.0005 0.0005")
         wh_b = SubElement(st_b, "body", name=f"{p}tire")
         SubElement(wh_b, "joint", name=f"{p}spin", axis="0 1 0", damping="0.025", armature="0.008")
-        SubElement(wh_b, "geom", name=f"{p}tire", type="cylinder", euler="90 0 0", size=f"{WHEEL_RADIUS} 0.025", mass="1.1")
+        SubElement(wh_b, "geom", name=f"{p}tire", type="cylinder", euler="90 0 0", size=f"{WHEEL_RADIUS} 0.025", mass="1.1", contype="4", conaffinity="4")
         SubElement(motors, "position", name=f"{p}angle", joint=f"{p}azimuth", kp="11", kv="0.5", forcelimited="true", forcerange="-3.5 3.5", ctrllimited="true", ctrlrange="-12.57 12.57")
         SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-5.5 5.5", ctrllimited="true")
 
@@ -127,15 +127,15 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
     fx, fy, bm = spec.frame_x_m, spec.frame_y_m, spec.bumper_m
     unit = SubElement(world, "body", name=name, pos=_vec((entry.start_xy[0], entry.start_xy[1], WHEEL_RADIUS + 0.0005)), euler=_vec((0.0, 0.0, degrees(entry.start_yaw_rad))))
     SubElement(unit, "freejoint", name=f"{name}_free")
-    SubElement(unit, "geom", name=f"{name}_chassis", type="box", pos="0 0 .120", size=_vec((fx / 2.0, fy / 2.0, 0.058)), mass=f"{max(12.0, spec.mass_kg - 10.5):.3f}")
+    SubElement(unit, "geom", name=f"{name}_chassis", type="box", pos="0 0 .120", size=_vec((fx / 2.0, fy / 2.0, 0.058)), mass=f"{max(12.0, spec.mass_kg - 10.5):.3f}", contype="2", conaffinity="2")
     for idx, sign in enumerate((-1.0, 1.0)):
-        SubElement(unit, "geom", name=f"{name}_bumper{idx}", type="box", pos=_vec((sign * (fx / 2.0 + bm / 2.0), 0.0, 0.055)), size=_vec((bm / 2.0, fy / 2.0 + bm, 0.050)), mass="0.65")
-        SubElement(unit, "geom", name=f"{name}_side{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 + bm / 2.0), 0.055)), size=_vec((fx / 2.0, bm / 2.0, 0.050)), mass="0.65")
+        SubElement(unit, "geom", name=f"{name}_bumper{idx}", type="box", pos=_vec((sign * (fx / 2.0 + bm / 2.0), 0.0, 0.055)), size=_vec((bm / 2.0, fy / 2.0 + bm, 0.050)), mass="0.65", contype="3", conaffinity="3")
+        SubElement(unit, "geom", name=f"{name}_side{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 + bm / 2.0), 0.055)), size=_vec((fx / 2.0, bm / 2.0, 0.050)), mass="0.65", contype="3", conaffinity="3")
     top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
     wall_h = max(0.06, top_local - 0.18)
     for idx, sign in enumerate((-1.0, 1.0)):
-        SubElement(unit, "geom", name=f"{name}_hopper_y{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 - 0.018), 0.18 + wall_h / 2.0)), size=_vec((fx / 2.0 - 0.01, 0.018, wall_h / 2.0)), mass="0.25")
-        SubElement(unit, "geom", name=f"{name}_hopper_x{idx}", type="box", pos=_vec((sign * (fx / 2.0 - 0.018), 0.0, 0.18 + wall_h / 2.0)), size=_vec((0.018, fy / 2.0 - 0.036, wall_h / 2.0)), mass="0.25")
+        SubElement(unit, "geom", name=f"{name}_hopper_y{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 - 0.018), 0.18 + wall_h / 2.0)), size=_vec((fx / 2.0 - 0.01, 0.018, wall_h / 2.0)), mass="0.25", contype="0", conaffinity="0")
+        SubElement(unit, "geom", name=f"{name}_hopper_x{idx}", type="box", pos=_vec((sign * (fx / 2.0 - 0.018), 0.0, 0.18 + wall_h / 2.0)), size=_vec((0.018, fy / 2.0 - 0.036, wall_h / 2.0)), mass="0.25", contype="0", conaffinity="0")
     _append_ports_and_swerve(unit, motors, entry, top_local)
     contact_el = xml.find("contact") or SubElement(xml, "contact")
     for i in range(4):
