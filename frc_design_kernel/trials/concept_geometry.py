@@ -296,7 +296,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
         bxs, bys = [p[0] for p in boundary], [p[1] for p in boundary]
         cx, cy = 0.5 * (min(bxs) + max(bxs)), 0.5 * (min(bys) + max(bys))
         hx, hy = max(6.0, 0.5 * (max(bxs) - min(bxs)) + 1.5), max(4.0, 0.5 * (max(bys) - min(bys)) + 1.5)
-        SubElement(world, "geom", name="carpet", type="plane", pos=_vec((cx, cy, 0.0)), size=_vec((hx, hy, 0.1)), friction="0.85 0.010 0.014")
+        SubElement(world, "geom", name="carpet", type="plane", pos=_vec((cx, cy, 0.0)), size=_vec((hx, hy, 0.1)), friction="0.85 0.010 0.014", contype="7", conaffinity="7")
         n = len(boundary)
         for i in range(n):
             ax, ay = boundary[i]
@@ -307,9 +307,9 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
             ang = degrees(atan2(by - ay, bx - ax))
             nx, ny = (by - ay) / seg, -(bx - ax) / seg
             mx, my = 0.5 * (ax + bx) + nx * 0.03, 0.5 * (ay + by) + ny * 0.03
-            SubElement(world, "geom", name=f"perim_{i}", type="box", pos=_vec((mx, my, 0.60)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.60)))
+            SubElement(world, "geom", name=f"perim_{i}", type="box", pos=_vec((mx, my, 0.60)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.60)), contype="7", conaffinity="7")
     else:
-        SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.85 0.010 0.014")
+        SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.85 0.010 0.014", contype="7", conaffinity="7")
 
     asset = xml.find("asset") or SubElement(xml, "asset")
     top_openings = collect_top_openings(field)
@@ -336,19 +336,20 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                 elif is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
                     m_name = f"ramp_{idx}_{p_idx}"
                     SubElement(asset, "mesh", name=m_name, vertex=build_ramp_mjcf_vertices(plan, z0, z1))
-                    SubElement(world, "geom", name=f"field_{idx}_{p_idx}", type="mesh", mesh=m_name, friction="0.95 0.005 0.001")
+                    SubElement(world, "geom", name=f"field_{idx}_{p_idx}", type="mesh", mesh=m_name, friction="0.95 0.005 0.001", contype="7", conaffinity="7")
                 elif _is_axis_aligned_rect(plan):
                     SubElement(
                         world, "geom", name=f"field_{idx}_{p_idx}", type="box",
                         pos=_vec((0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), 0.5 * (z0 + z1))),
                         size=_vec((max(0.015, 0.5 * (max(xs) - min(xs))), max(0.015, 0.5 * (max(ys) - min(ys))), max(0.015, 0.5 * (z1 - z0)))),
+                        contype="7", conaffinity="7",
                     )
                 else:
                     for t_idx, (a, b, c) in enumerate(ear_clip_triangulate(plan)):
                         m_name = f"fm_{idx}_{p_idx}_{t_idx}"
                         verts = f"{a[0]:.5f} {a[1]:.5f} {z0:.5f} {b[0]:.5f} {b[1]:.5f} {z0:.5f} {c[0]:.5f} {c[1]:.5f} {z0:.5f} {a[0]:.5f} {a[1]:.5f} {z1:.5f} {b[0]:.5f} {b[1]:.5f} {z1:.5f} {c[0]:.5f} {c[1]:.5f} {z1:.5f}"
                         SubElement(asset, "mesh", name=m_name, vertex=verts)
-                        SubElement(world, "geom", name=f"field_{idx}_{p_idx}_{t_idx}", type="mesh", mesh=m_name)
+                        SubElement(world, "geom", name=f"field_{idx}_{p_idx}_{t_idx}", type="mesh", mesh=m_name, contype="7", conaffinity="7")
 
     for seed in (scenario.stock if all_stock is None else all_stock):
         pdim = piece_specs.get(seed.kind)

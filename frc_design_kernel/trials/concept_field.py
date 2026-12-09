@@ -63,23 +63,23 @@ def resolve_piece_specs(
     ans = answers(season)
     raw_pieces = (ans.get("supply") or {}).get("pieces") or ()
     group_mass: dict[str, float] = {}
-    parsed: list[tuple[str, float | None, float | None]] = []
+    parsed: list[tuple[str, list[float], list[float], list[float], float | None]] = []
     for row in raw_pieces:
         pid = ((row.get("trace") or {}).get("rows") or [None])[0]
         if not pid:
             continue
-        extents, heights = [], []
+        diameters, lengths, heights = [], [], []
         for s_row in row.get("sizes") or ():
             meas = s_row.get("measure")
             val = _band_si(s_row.get("value"))
             if val is None:
                 continue
-            if meas in ("DIAMETER", "WIDTH", "LENGTH"):
-                extents.append(val)
+            if meas in ("DIAMETER", "WIDTH"):
+                diameters.append(val)
+            elif meas == "LENGTH":
+                lengths.append(val)
             elif meas in ("HEIGHT", "THICKNESS"):
                 heights.append(val)
-        radius = 0.5 * max(extents) if extents else None
-        height = max(heights) if heights else None
         mass_raw = row.get("mass")
         mass = None
         if isinstance(mass_raw, list):
@@ -87,21 +87,28 @@ def resolve_piece_specs(
             masses = [m for m in masses if m is not None]
             if masses:
                 mass = masses[0]
-        parsed.append((pid, radius, mass, height))
+        parsed.append((pid, diameters, lengths, heights, mass))
     for grp in season.of_type(Thing):
         if grp.kind is ThingKind.GROUPING and grp.members:
             member_ids = {m.id for m in grp.members if isinstance(m, Piece)}
-            found_m = next((m for pid, _, m, _ in parsed if pid in member_ids and m is not None), None)
+            found_m = next((m for pid, _, _, _, m in parsed if pid in member_ids and m is not None), None)
             if found_m is not None:
                 for mid in member_ids:
                     group_mass.setdefault(mid, found_m)
-    for pid, radius, mass, height in parsed:
+    for pid, diameters, lengths, heights, mass in parsed:
+        row_obj = season.rows.get(pid)
+        shape_name = row_obj.shape.name.lower() if isinstance(row_obj, Piece) and getattr(row_obj, "shape", None) is not None else "ball"
+        if shape_name in ("cylinder", "tube", "cone") and diameters:
+            radius = 0.5 * max(diameters)
+            height = max(heights) if heights else (max(lengths) if lengths else 2.0 * radius)
+        else:
+            extents = diameters + lengths
+            radius = 0.5 * max(extents) if extents else None
+            height = max(heights) if heights else None
         r_m = radius if radius is not None else float(default_radius_m)
         m_kg = mass if mass is not None else group_mass.get(pid, float(default_mass_kg))
         if overrides and pid in overrides:
             r_m, m_kg = float(overrides[pid][0]), float(overrides[pid][1])
-        row_obj = season.rows.get(pid)
-        shape_name = row_obj.shape.name.lower() if isinstance(row_obj, Piece) and getattr(row_obj, "shape", None) is not None else "ball"
         h_m = height if height is not None else (0.05 if shape_name == "ring" else 2.0 * r_m)
         out[pid] = PieceDimensions(pid, r_m, m_kg, shape=shape_name, height_m=h_m)
     if overrides:

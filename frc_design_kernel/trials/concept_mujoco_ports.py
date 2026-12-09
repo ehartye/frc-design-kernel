@@ -420,7 +420,7 @@ class ConceptPortDriver:
             return
         bid = self.held[0]
         ang = face_angle(out.face) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
-        muzzle = origin + rot @ np.array([cos(ang) * 0.24, sin(ang) * 0.24, max(0.24, out.release_height_m - WHEEL_RADIUS)])
+        muzzle = origin + rot @ np.array([cos(ang) * 0.24, sin(ang) * 0.24, max(0.26, out.release_height_m - WHEEL_RADIUS)])
         c_vel = data.qvel[self.root_dof:self.root_dof + 2]
         sol = solve_ballistic_lead(muzzle, tgt.center_xyz, out, c_vel if out.fires_while_moving else None)
         if sol is None:

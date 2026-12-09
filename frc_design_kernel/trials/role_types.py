@@ -303,6 +303,8 @@ class RoleState:
     goal_anchor_id: str | None = None
     goal_anchor_xy: tuple[float, float] = (0.0, 0.0)
     goal_anchor_s: float = 0.0
+    goal_start_xy: tuple[float, float] = (0.0, 0.0)
+    goal_started_s: float = 0.0
     stall_count: int = 0
 
 

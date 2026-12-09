@@ -475,14 +475,16 @@ def _apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserv
     if state.active_module == "collect_stock" and state.confirm_until_s is not None and obs.now_s < state.confirm_until_s:
         return state
     moved = hypot(obs.pose_xy[0] - state.goal_anchor_xy[0], obs.pose_xy[1] - state.goal_anchor_xy[1])
-    if moved >= 0.35:
+    net_moved = hypot(obs.pose_xy[0] - state.goal_start_xy[0], obs.pose_xy[1] - state.goal_start_xy[1])
+    oscillating = (obs.now_s - state.goal_started_s) >= max(4.5, policy.confirm_s * 3.0) and net_moved < 1.50
+    if not oscillating and moved >= 0.35:
         return replace(
             state,
             goal_anchor_xy=obs.pose_xy,
             goal_anchor_s=obs.now_s,
             stall_count=(0 if moved >= 0.75 else state.stall_count),
         )
-    if obs.now_s - state.goal_anchor_s < max(1.8, policy.confirm_s * 1.4):
+    if not oscillating and obs.now_s - state.goal_anchor_s < max(1.8, policy.confirm_s * 1.4):
         return state
     if (
         state.active_module == "score_target"
@@ -490,7 +492,7 @@ def _apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserv
         and not obs.score_target.window_open
         and obs.score_target.ready
     ):
-        return replace(state, goal_anchor_s=obs.now_s)
+        return replace(state, goal_anchor_s=obs.now_s, goal_started_s=obs.now_s, goal_start_xy=obs.pose_xy)
     gid = state.goal_anchor_id
     cd_dur = max(3.5, policy.cooldown_s * 2.0)
     new_cools: list[tuple[str, float]] = [(gid, obs.now_s + cd_dur)]
@@ -508,6 +510,8 @@ def _apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserv
         goal_anchor_id=None,
         goal_anchor_xy=obs.pose_xy,
         goal_anchor_s=obs.now_s,
+        goal_start_xy=obs.pose_xy,
+        goal_started_s=obs.now_s,
         stall_count=state.stall_count + 1,
     )
 
@@ -515,10 +519,25 @@ def _apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserv
 def _track_decision_anchor(state: RoleState, dec: RoleDecision, obs: WorldObservation) -> RoleState:
     if dec.action in ("drive_to_stock", "collect", "drive_to_score", "drive_to_ferry", "drive_to_endgame") and dec.goal_id:
         if dec.goal_id != state.goal_anchor_id:
-            return replace(state, goal_anchor_id=dec.goal_id, goal_anchor_xy=obs.pose_xy, goal_anchor_s=obs.now_s)
+            return replace(
+                state,
+                goal_anchor_id=dec.goal_id,
+                goal_anchor_xy=obs.pose_xy,
+                goal_anchor_s=obs.now_s,
+                goal_start_xy=obs.pose_xy,
+                goal_started_s=obs.now_s,
+            )
         return state
     if dec.action in ("deliver", "ferry_release") or dec.outcome == "latched":
-        return replace(state, goal_anchor_id=None, goal_anchor_xy=obs.pose_xy, goal_anchor_s=obs.now_s, stall_count=0)
+        return replace(
+            state,
+            goal_anchor_id=None,
+            goal_anchor_xy=obs.pose_xy,
+            goal_anchor_s=obs.now_s,
+            goal_start_xy=obs.pose_xy,
+            goal_started_s=obs.now_s,
+            stall_count=0,
+        )
     return state
 
 
