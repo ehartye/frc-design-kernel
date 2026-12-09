@@ -88,7 +88,7 @@ class TimeBuckets:
                 "trafficEscapes": 0, "confirmTimeouts": 0, "doubleCommits": 0,
                 "hesitations": 0, "pinResets": 0, "corridorBlocks": 0,
                 "noSolutions": 0, "launchZoneRefusals": 0,
-                "obstacleOverlapFrames": 0, "ceilingEscapes": 0, "routeLimitBlocks": 0,
+                "obstacleOverlapFrames": 0, "robotOverlapFrames": 0, "ceilingEscapes": 0, "routeLimitBlocks": 0,
             }
             for rid in rids
         }
@@ -98,7 +98,7 @@ class TimeBuckets:
         *, escaped: bool = False, confirm_timeout: bool = False, double_commit: int = 0,
         hesitation: int = 0, pin_reset: bool = False, corridor_block: bool = False,
         no_solution: bool = False, launch_zone_refusal: bool = False,
-        obstacle_overlap: bool = False, ceiling_escape: bool = False, route_limit_block: bool = False,
+        obstacle_overlap: bool = False, robot_overlap: bool = False, ceiling_escape: bool = False, route_limit_block: bool = False,
     ) -> None:
         self.buckets[rid][_bucket_for(enabled, latched, action)] += dt
         c = self.counts[rid]
@@ -111,6 +111,7 @@ class TimeBuckets:
         c["noSolutions"] += int(bool(no_solution))
         c["launchZoneRefusals"] += int(bool(launch_zone_refusal))
         c["obstacleOverlapFrames"] += int(bool(obstacle_overlap))
+        c["robotOverlapFrames"] += int(bool(robot_overlap))
         c["ceilingEscapes"] += int(bool(ceiling_escape))
         c["routeLimitBlocks"] += int(bool(route_limit_block))
 

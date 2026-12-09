@@ -164,6 +164,10 @@ def steer_around_traffic(
         w_rad = max(0.0, (min_sep + 0.15 - d) / 0.45) * 1.90
         steer_x += w_tan * tx - w_rad * ux
         steer_y += w_tan * ty - w_rad * uy
+        closing = (self_agent.vx_mps - nb.vx_mps) * ux + (self_agent.vy_mps - nb.vy_mps) * uy
+        if d < min_sep + 0.35 and (fwd > 0.35 or closing > 0.35):
+            gap = max(0.0, d - (self_agent.radius_m + nb.radius_m))
+            speed_scale = min(speed_scale, max(0.18, gap / 0.45))
 
     for obs in obstacles:
         rx, ry = obs.x_m - self_agent.x_m, obs.y_m - self_agent.y_m

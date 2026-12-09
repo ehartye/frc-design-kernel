@@ -227,6 +227,7 @@ def _find_solvable_pose(
 ) -> tuple[tuple[float, float], bool, RouteSummary | None, PlannedRoute | None]:
     poses = list(tgt.resolved_poses)
     ordered: list[tuple[float, tuple[float, float], RouteSummary, PlannedRoute]] = []
+    min_clear = max(0.75, hypot(entry.spec.bumper_x_m, entry.spec.bumper_y_m) * 0.85)
     for p in poses:
         if out.kind == "ranged":
             muzzle = compute_muzzle_xyz(p, 0.0, entry.spec, out, tgt.center_xyz[:2])
@@ -235,11 +236,40 @@ def _find_solvable_pose(
         r_s, pr_s = plan_route(scenario.graph, pos, p, env, edge_pen, pos_band, scenario.clearance_margin_m)
         if r_s.status != "reachable":
             continue
-        crowded = any(hypot(p[0] - px, p[1] - py) < 0.68 for px, py in other_xys)
-        ordered.append((100.0 if crowded else 0.0 + (r_s.travel_s or 0.0), p, r_s, pr_s))
+        crowded = any(hypot(p[0] - px, p[1] - py) < min_clear for px, py in other_xys)
+        ordered.append(((100.0 if crowded else 0.0) + (r_s.travel_s or 0.0), crowded, p, r_s, pr_s))
     if ordered:
         ordered.sort(key=lambda row: row[0])
-        _, best_p, r_s, pr_s = ordered[0]
+        _, is_crowded, best_p, r_s, pr_s = ordered[0]
+        if not is_crowded:
+            return best_p, True, r_s, pr_s
+        bx0, bx1, by0, by1 = scenario.bounds_xy
+        tx, ty = tgt.center_xyz[0], tgt.center_xyz[1]
+        dx, dy = best_p[0] - tx, best_p[1] - ty
+        dn = hypot(dx, dy)
+        ux, uy = (dx / dn, dy / dn) if dn > 1e-4 else ((-1.0 if entry.alliance == "BLUE" else 1.0), 0.0)
+        if out.kind == "ranged":
+            lx, ly = -uy, ux
+            for off in (0.95, -0.95, 1.45, -1.45):
+                cand = (best_p[0] + lx * off, best_p[1] + ly * off)
+                if not (bx0 + 0.5 <= cand[0] <= bx1 - 0.5 and by0 + 0.5 <= cand[1] <= by1 - 0.5):
+                    continue
+                if any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys):
+                    continue
+                if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
+                    continue
+                if solve_ballistic_lead(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt.center_xyz, out) is None:
+                    continue
+                r_c, pr_c = plan_route(scenario.graph, pos, cand, env, edge_pen, pos_band, scenario.clearance_margin_m)
+                if r_c.status == "reachable":
+                    return cand, True, r_c, pr_c
+        else:
+            cand = (best_p[0] + ux * 0.95, best_p[1] + uy * 0.95)
+            if bx0 + 0.5 <= cand[0] <= bx1 - 0.5 and by0 + 0.5 <= cand[1] <= by1 - 0.5:
+                if not any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys):
+                    r_c, pr_c = plan_route(scenario.graph, pos, cand, env, edge_pen, pos_band, scenario.clearance_margin_m)
+                    if r_c.status == "reachable":
+                        return cand, True, r_c, pr_c
         return best_p, True, r_s, pr_s
     if out.kind == "place":
         return poses[0], False, None, None
