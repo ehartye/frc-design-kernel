@@ -141,6 +141,7 @@ class OpeningPassageWatcher:
         self.boundary = boundary
         self.rng = random.Random(seed + sum(ord(c) for c in opening_key) * 17)
         self._lane_cursor = 0
+        self.pending_sensors: dict[int, tuple[float, str, str, dict]] = {}
         self.pending_recirc: dict[int, float] = {}
         parts = opening_key.split()
         al_enum = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
@@ -224,13 +225,19 @@ class OpeningPassageWatcher:
                         st["entry"] = {"key": self.opening_key, "at": round(t, 4)}
                         events.append({**st["entry"], "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD"})
                         if self.sensor_key:
-                            events.append({"key": self.sensor_key, "at": round(t, 4), "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD", "entry": dict(st["entry"])})
+                            self.pending_sensors[bid] = (t + 0.12, st["piece"], st["robot"], dict(st["entry"]))
                         self.pending_recirc[bid] = t + 0.35
                         done.append(bid)
             if bid not in done and pos[2] < 0.14 and hypot(pos[0] - self.center[0], pos[1] - self.center[1]) > 1.8:
                 done.append(bid)
         for bid in done:
             self.tracked.pop(bid, None)
+        if self.pending_sensors:
+            due_s = [bid for bid, row in self.pending_sensors.items() if t >= row[0] - 1e-9]
+            for bid in due_s:
+                _, pid, rid, ent = self.pending_sensors.pop(bid)
+                det_t = round(max(t, float(ent["at"]) + 0.02), 4)
+                events.append({"key": self.sensor_key, "at": det_t, "piece": pid, "robot": rid, "direction": "FORWARD", "entry": ent})
         if model is not None and ctx is not None and self.pending_recirc:
             ready = [bid for bid, t_ej in self.pending_recirc.items() if t >= t_ej - 1e-9]
             for bid in ready:
@@ -420,7 +427,7 @@ class ConceptPortDriver:
             return
         bid = self.held[0]
         ang = face_angle(out.face) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
-        muzzle = origin + rot @ np.array([cos(ang) * 0.24, sin(ang) * 0.24, max(0.26, out.release_height_m - WHEEL_RADIUS)])
+        muzzle = origin + rot @ np.array([cos(ang) * 0.24, sin(ang) * 0.24, max(0.27, out.release_height_m - WHEEL_RADIUS)])
         c_vel = data.qvel[self.root_dof:self.root_dof + 2]
         sol = solve_ballistic_lead(muzzle, tgt.center_xyz, out, c_vel if out.fires_while_moving else None)
         if sol is None:

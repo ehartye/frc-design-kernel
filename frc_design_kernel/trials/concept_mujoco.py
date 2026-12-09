@@ -127,10 +127,13 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
     fx, fy, bm = spec.frame_x_m, spec.frame_y_m, spec.bumper_m
     unit = SubElement(world, "body", name=name, pos=_vec((entry.start_xy[0], entry.start_xy[1], WHEEL_RADIUS + 0.0005)), euler=_vec((0.0, 0.0, degrees(entry.start_yaw_rad))))
     SubElement(unit, "freejoint", name=f"{name}_free")
-    SubElement(unit, "geom", name=f"{name}_chassis", type="box", pos="0 0 .120", size=_vec((fx / 2.0, fy / 2.0, 0.058)), mass=f"{max(12.0, spec.mass_kg - 10.5):.3f}", contype="2", conaffinity="2")
+    clr_local = max(0.008, min(0.10, getattr(spec, "ground_clearance_m", 0.085) - WHEEL_RADIUS))
+    bmp_z = clr_local + 0.050
+    chas_z = max(0.120, clr_local + 0.058)
+    SubElement(unit, "geom", name=f"{name}_chassis", type="box", pos=_vec((0.0, 0.0, chas_z)), size=_vec((fx / 2.0, fy / 2.0, 0.058)), mass=f"{max(12.0, spec.mass_kg - 10.5):.3f}", contype="2", conaffinity="2")
     for idx, sign in enumerate((-1.0, 1.0)):
-        SubElement(unit, "geom", name=f"{name}_bumper{idx}", type="box", pos=_vec((sign * (fx / 2.0 + bm / 2.0), 0.0, 0.055)), size=_vec((bm / 2.0, fy / 2.0 + bm, 0.050)), mass="0.65", contype="3", conaffinity="3")
-        SubElement(unit, "geom", name=f"{name}_side{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 + bm / 2.0), 0.055)), size=_vec((fx / 2.0, bm / 2.0, 0.050)), mass="0.65", contype="3", conaffinity="3")
+        SubElement(unit, "geom", name=f"{name}_bumper{idx}", type="box", pos=_vec((sign * (fx / 2.0 + bm / 2.0), 0.0, bmp_z)), size=_vec((bm / 2.0, fy / 2.0 + bm, 0.050)), mass="0.65", contype="3", conaffinity="3")
+        SubElement(unit, "geom", name=f"{name}_side{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 + bm / 2.0), bmp_z)), size=_vec((fx / 2.0, bm / 2.0, 0.050)), mass="0.65", contype="3", conaffinity="3")
     top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
     wall_h = max(0.06, top_local - 0.18)
     for idx, sign in enumerate((-1.0, 1.0)):
