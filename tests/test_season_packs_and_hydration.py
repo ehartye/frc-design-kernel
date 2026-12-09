@@ -2,18 +2,21 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 from pathlib import Path
 import struct
 import tempfile
+import time
 import unittest
+from contextlib import redirect_stdout
 from unittest import mock
 from zipfile import ZipFile
 
-from frc_design_kernel import season_packs as sp
+from frc_design_kernel import cli, season_packs as sp
 from frc_design_kernel.errors import DesignError
-from frc_design_kernel.measure import field_assets, field_geometry
+from frc_design_kernel.measure import field_assets, field_geometry, mesh_export
 from game_model import installed
 from game_model.catalog import MODEL_VERSION
 from tests import field_yard
@@ -155,6 +158,276 @@ class FieldAssetsHydrateTest(unittest.TestCase):
                     cache_dir=tmp / "cache_bad",
                     cad_file=step_path,
                 )
+
+    def test_mesh_export_extras_reader_and_obj_redistributable_controls(self):
+        """Catches missing GLB asset.extras, broken header reader on corrupt files, or missing OBJ non-redistributable tag."""
+        sample_nodes = [{
+            "name": "box_one",
+            "vertices_m": [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+            "triangles": [[0, 1, 2]],
+        }]
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            glb_path = tmp / "tagged.glb"
+            mesh_export.write_glb(
+                sample_nodes,
+                glb_path,
+                extras={"redistributable": False, "cadSha256": "a" * 64, "linearMm": 12.0},
+            )
+            extras = mesh_export.read_glb_asset_extras(glb_path)
+            self.assertIsNotNone(extras)
+            self.assertEqual(extras["axes"], "game_model field frame (Z up, metres)")
+            self.assertIs(extras["redistributable"], False)
+            self.assertEqual(extras["cadSha256"], "a" * 64)
+            self.assertEqual(extras["linearMm"], 12.0)
+
+            # Failing controls for read_glb_asset_extras: missing, truncated, bad magic, bad version, bad chunk type, bad JSON.
+            self.assertIsNone(mesh_export.read_glb_asset_extras(tmp / "missing.glb"))
+            truncated = tmp / "truncated.glb"
+            truncated.write_bytes(b"glTF")
+            self.assertIsNone(mesh_export.read_glb_asset_extras(truncated))
+
+            bad_magic = tmp / "bad-magic.glb"
+            bad_magic.write_bytes(struct.pack("<IIIII", 0x12345678, 2, 24, 4, mesh_export.CHUNK_JSON) + b"{}  ")
+            self.assertIsNone(mesh_export.read_glb_asset_extras(bad_magic))
+
+            bad_ver = tmp / "bad-ver.glb"
+            bad_ver.write_bytes(struct.pack("<IIIII", mesh_export.GLB_MAGIC, 1, 24, 4, mesh_export.CHUNK_JSON) + b"{}  ")
+            self.assertIsNone(mesh_export.read_glb_asset_extras(bad_ver))
+
+            bad_chunk = tmp / "bad-chunk.glb"
+            bad_chunk.write_bytes(struct.pack("<IIIII", mesh_export.GLB_MAGIC, 2, 24, 4, mesh_export.CHUNK_BIN) + b"{}  ")
+            self.assertIsNone(mesh_export.read_glb_asset_extras(bad_chunk))
+
+            bad_json = tmp / "bad-json.glb"
+            bad_json.write_bytes(struct.pack("<IIIII", mesh_export.GLB_MAGIC, 2, 24, 4, mesh_export.CHUNK_JSON) + b"{bad")
+            self.assertIsNone(mesh_export.read_glb_asset_extras(bad_json))
+
+            truncated_bin = tmp / "truncated-bin.glb"
+            truncated_bin.write_bytes(glb_path.read_bytes()[:-4])
+            self.assertIsNone(mesh_export.read_glb_asset_extras(truncated_bin))
+
+            # OBJ redistributable header vs default failing control.
+            obj_default = tmp / "default.obj"
+            mesh_export.write_obj(sample_nodes, obj_default)
+            self.assertNotIn("# redistributable: false", obj_default.read_text(encoding="utf-8"))
+
+            obj_non_redist = tmp / "non-redist.obj"
+            mesh_export.write_obj(sample_nodes, obj_non_redist, redistributable=False)
+            self.assertIn("# redistributable: false", obj_non_redist.read_text(encoding="utf-8"))
+
+    def test_hydrate_combined_only_and_non_redistributable_tags(self):
+        """Catches per-item files written under combined_only=True or missing non-redistributable tags in GLB/OBJ outputs."""
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            step_path = tmp / "yard.step"
+            field_yard.write_yard(step_path)
+            sha = field_geometry.digest(step_path)
+            map_path = tmp / "cad.json"
+            map_path.write_text(json.dumps(field_yard.yard_map(sha), indent=2), encoding="utf-8")
+            map_sha = field_geometry.digest(map_path).lower()
+
+            cache_dir = tmp / "cache"
+            out_combined = tmp / "out_combined"
+            manifest = field_assets.hydrate_field_assets(
+                map_path=map_path,
+                out_dir=out_combined,
+                cache_dir=cache_dir,
+                cad_file=step_path,
+                fmt="both",
+                linear_mm=8.0,
+                angular_rad=0.6,
+                combined_only=True,
+            )
+            self.assertGreater(len(manifest["items"]), 0)
+            self.assertTrue(all(rec["files"] == {} for rec in manifest["items"]))
+            self.assertEqual(manifest["combined"], {"glb": "field-meshes.glb", "obj": "field-meshes.obj"})
+            meshes_dir = out_combined / "meshes"
+            self.assertEqual(list(meshes_dir.glob("*")) if meshes_dir.exists() else [], [])
+
+            extras = mesh_export.read_glb_asset_extras(out_combined / "field-meshes.glb")
+            self.assertIsNotNone(extras)
+            self.assertIs(extras["redistributable"], False)
+            self.assertEqual(extras["cadSha256"], sha.lower())
+            self.assertEqual(extras["mapSha256"], map_sha)
+            self.assertAlmostEqual(extras["linearMm"], 8.0)
+            self.assertAlmostEqual(extras["angularRad"], 0.6)
+            self.assertIn("# redistributable: false", (out_combined / "field-meshes.obj").read_text(encoding="utf-8"))
+
+            # Control: combined_only=False writes per-item meshes/*.glb with non-redistributable extras.
+            out_full = tmp / "out_full"
+            full_manifest = field_assets.hydrate_field_assets(
+                map_path=map_path,
+                out_dir=out_full,
+                cache_dir=cache_dir,
+                cad_file=step_path,
+                fmt="glb",
+                combined_only=False,
+            )
+            per_item_glbs = list((out_full / "meshes").glob("*.glb"))
+            self.assertGreater(len(per_item_glbs), 0)
+            self.assertTrue(all("glb" in rec["files"] for rec in full_manifest["items"]))
+            item_extras = mesh_export.read_glb_asset_extras(per_item_glbs[0])
+            self.assertIsNotNone(item_extras)
+            self.assertIs(item_extras["redistributable"], False)
+
+    def test_ensure_cached_viewer_glb_hit_invalidation_and_tiny_solid_filter(self):
+        """Catches broken viewer-field.glb caching, slow cache hits, stale cache on map/param change, or broken min_solid_mm filtering."""
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            step_path = tmp / "yard.step"
+            field_yard.write_yard(step_path)
+            sha = field_geometry.digest(step_path).lower()
+            map_path = tmp / "cad.json"
+            map_text = json.dumps(field_yard.yard_map(sha), indent=2)
+            map_path.write_text(map_text, encoding="utf-8")
+            map_sha = field_geometry.digest(map_path).lower()
+            cache_dir = tmp / "cache"
+
+            # 1. First run: cache miss, writes <cache>/<sha>/viewer-field.glb with full extras.
+            res1 = field_assets.ensure_cached_viewer_glb(
+                map_path=map_path,
+                cache_dir=cache_dir,
+                cad_file=step_path,
+            )
+            viewer_glb = Path(res1["glbPath"])
+            self.assertEqual(viewer_glb, (cache_dir / sha / "viewer-field.glb").resolve())
+            self.assertTrue(viewer_glb.is_file())
+            self.assertFalse(res1["glbCacheHit"])
+            self.assertIs(res1["redistributable"], False)
+            self.assertEqual(res1["cadSha256"], sha)
+            self.assertEqual(res1["mapSha256"], map_sha)
+            self.assertGreater(res1["itemCount"], 0)
+            extras = mesh_export.read_glb_asset_extras(viewer_glb)
+            self.assertIsNotNone(extras)
+            self.assertIs(extras["redistributable"], False)
+            self.assertEqual(extras["cadSha256"], sha)
+            self.assertEqual(extras["mapSha256"], map_sha)
+            self.assertAlmostEqual(extras["linearMm"], 12.0)
+            self.assertAlmostEqual(extras["angularRad"], 0.65)
+            self.assertAlmostEqual(extras["minSolidMm"], 15.0)
+            mtime1 = viewer_glb.stat().st_mtime_ns
+
+            # 2. Identical second run: fast cache hit (< 0.1 s), does not rewrite file or invoke downloader.
+            def must_not_download(_url: str, _dst: Path) -> None:
+                raise AssertionError("downloader must not be called on viewer GLB cache hit")
+
+            t0 = time.perf_counter()
+            res2 = field_assets.ensure_cached_viewer_glb(
+                map_path=map_path,
+                cache_dir=cache_dir,
+                downloader=must_not_download,
+            )
+            elapsed = time.perf_counter() - t0
+            self.assertTrue(res2["glbCacheHit"])
+            self.assertTrue(res2["cacheHit"])
+            self.assertIs(res2["redistributable"], False)
+            self.assertEqual(res2["itemCount"], res1["itemCount"])
+            self.assertEqual(extras["itemCount"], res1["itemCount"])
+            self.assertLess(elapsed, 0.1)
+            self.assertEqual(viewer_glb.stat().st_mtime_ns, mtime1)
+
+            # 3. Failing control: changing mapSha256 invalidates cache and re-tessellates.
+            map_path.write_text(map_text + "\n", encoding="utf-8")
+            new_map_sha = field_geometry.digest(map_path).lower()
+            self.assertNotEqual(new_map_sha, map_sha)
+            res3 = field_assets.ensure_cached_viewer_glb(
+                map_path=map_path,
+                cache_dir=cache_dir,
+                cad_file=step_path,
+            )
+            self.assertFalse(res3["glbCacheHit"])
+            self.assertEqual(res3["mapSha256"], new_map_sha)
+            self.assertEqual(mesh_export.read_glb_asset_extras(viewer_glb)["mapSha256"], new_map_sha)
+
+            # 4. Failing control: changing linear_mm invalidates cache and re-tessellates.
+            res4 = field_assets.ensure_cached_viewer_glb(
+                map_path=map_path,
+                cache_dir=cache_dir,
+                cad_file=step_path,
+                linear_mm=20.0,
+            )
+            self.assertFalse(res4["glbCacheHit"])
+            self.assertAlmostEqual(mesh_export.read_glb_asset_extras(viewer_glb)["linearMm"], 20.0)
+
+            # 5. Failing control: huge min_solid_mm skips all solids, proving tiny-solid filter is active.
+            res5 = field_assets.ensure_cached_viewer_glb(
+                map_path=map_path,
+                cache_dir=cache_dir,
+                cad_file=step_path,
+                min_solid_mm=1e9,
+            )
+            self.assertFalse(res5["glbCacheHit"])
+            self.assertEqual(res5["itemCount"], 0)
+
+            # 6. Failing control: force=True re-tessellates even when cache matches.
+            res6 = field_assets.ensure_cached_viewer_glb(
+                map_path=map_path,
+                cache_dir=cache_dir,
+                cad_file=step_path,
+                min_solid_mm=1e9,
+                force=True,
+            )
+            self.assertFalse(res6["glbCacheHit"])
+
+    def test_cli_field_assets_viewer_cache_and_combined_only(self):
+        """Catches broken CLI argument wiring for field-assets viewer-cache and hydrate --combined-only."""
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            step_path = tmp / "yard.step"
+            field_yard.write_yard(step_path)
+            sha = field_geometry.digest(step_path).lower()
+            map_path = tmp / "cad.json"
+            map_path.write_text(json.dumps(field_yard.yard_map(sha), indent=2), encoding="utf-8")
+            cache_dir = tmp / "cache"
+
+            # First viewer-cache CLI run -> miss.
+            buf1 = io.StringIO()
+            with redirect_stdout(buf1):
+                rc1 = cli.main([
+                    "field-assets", "viewer-cache",
+                    "--map", str(map_path),
+                    "--cache-dir", str(cache_dir),
+                    "--cad-file", str(step_path),
+                    "--json",
+                ])
+            self.assertEqual(rc1, 0)
+            payload1 = json.loads(buf1.getvalue())
+            self.assertFalse(payload1["glbCacheHit"])
+            self.assertTrue(Path(payload1["glbPath"]).is_file())
+
+            # Second viewer-cache CLI run -> hit.
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                rc2 = cli.main([
+                    "field-assets", "viewer-cache",
+                    "--map", str(map_path),
+                    "--cache-dir", str(cache_dir),
+                    "--json",
+                ])
+            self.assertEqual(rc2, 0)
+            payload2 = json.loads(buf2.getvalue())
+            self.assertTrue(payload2["glbCacheHit"])
+
+            # hydrate --combined-only CLI run.
+            out_dir = tmp / "out_cli"
+            buf3 = io.StringIO()
+            with redirect_stdout(buf3):
+                rc3 = cli.main([
+                    "field-assets", "hydrate",
+                    "--map", str(map_path),
+                    "--out", str(out_dir),
+                    "--cache-dir", str(cache_dir),
+                    "--cad-file", str(step_path),
+                    "--combined-only",
+                    "--json",
+                ])
+            self.assertEqual(rc3, 0)
+            payload3 = json.loads(buf3.getvalue())
+            self.assertEqual(payload3["combined"], {"glb": "field-meshes.glb"})
+            self.assertTrue(all(rec["files"] == {} for rec in payload3["items"]))
+            meshes_dir = out_dir / "meshes"
+            self.assertEqual(list(meshes_dir.glob("*")) if meshes_dir.exists() else [], [])
 
 
 if __name__ == "__main__":
