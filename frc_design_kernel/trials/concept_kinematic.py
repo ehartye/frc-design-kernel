@@ -12,6 +12,7 @@ from game_model.answers import answers
 from game_model.referee import Referee
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
+from .ai_targets import desired_port_yaw
 from .concept_collision import prepare_polygon_obstacles, ramp_pose_3d, resolve_kinematic_collisions
 from .concept_field import (FmsStoreTracker, PlacementLedger, build_field_area_classifier, extract_launch_zone_guards,
                             extract_static_obstacles, floor_support_key, initial_fms_assertions, resolve_piece_specs)
@@ -19,9 +20,10 @@ from .concept_geometry import build_world_viewer_meshes, extract_polygon_obstacl
 from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
 from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps, ramp_surface_at
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
-                           face_angle, follow_corridor_waypoints, heading_error, summarize_match_outcome)
+                           follow_corridor_waypoints, heading_error, summarize_match_outcome)
 from .corridor_nav import escape_ceiling_zones
 from .driver_profile import DriverRuntime
+from .match_qc import evaluate_match_qc
 from .rest_observer import RosterRestObserver
 from .role_types import RoleState
 from .traffic import AgentState, StuckState
@@ -36,26 +38,15 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     meta = st["meta"].get(rid, {})
     tgt = meta.get("score_target") or (scenario.alliance_scoring_targets(entry.alliance)[0] if scenario.alliance_scoring_targets(entry.alliance) else None)
     out_p = meta.get("output_port") or spec.output
+    eg_yaw = meta.get("endgame_yaw")
+    coords = st["ctx"].get(rid, {}).get("coords", {})
+    des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw)
     while len(st["paths"][rid]) > 1 and hypot(st["paths"][rid][0][0] - pos[0], st["paths"][rid][0][1] - pos[1]) < 0.32:
         st["paths"][rid].pop(0)
     if not enabled or dec.action in ("stop", "stage_for_window", "climb", "ferry_release") or (dec.action == "deliver" and not out_p.fires_while_moving):
         st["stuck"][rid] = StuckState(pos[0], pos[1], t)
-        tgt_yaw = dec.target_yaw if dec.target_yaw is not None else (
-            heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(out_p.face), 0.0)
-            if (dec.action in ("deliver", "stage_for_window") and tgt is not None and not out_p.has_turret)
-            else yaw
-        )
+        tgt_yaw = des_yaw if des_yaw is not None else yaw
         return (0.0, 0.0), tgt_yaw, False
-    des_yaw, coords = dec.target_yaw, st["ctx"].get(rid, {}).get("coords", {})
-    if des_yaw is None and dec.action in ("drive_to_stock", "collect") and dec.goal_id in coords:
-        gx, gy = coords[dec.goal_id]
-        want_a = atan2(gy - pos[1], gx - pos[0])
-        best_f = min(spec.inputs, key=lambda ip: abs(heading_error(want_a - face_angle(ip.face), yaw)))
-        des_yaw = heading_error(want_a - face_angle(best_f.face), 0.0)
-    elif des_yaw is None and dec.action in ("drive_to_score", "deliver") and tgt is not None:
-        hy = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(out_p.face), 0.0)
-        if not (out_p.has_turret and abs(heading_error(hy, yaw)) <= out_p.turret_max_rad - 0.05):
-            des_yaw = hy
     cap_v = min(spec.top_speed_mps, max(0.6, out_p.moving_max_speed_mps * 0.85)) if (dec.action == "deliver" and out_p.fires_while_moving) else spec.top_speed_mps
     vel_cmd, tgt_yaw, _, st["stuck"][rid], esc = follow_corridor_waypoints(
         agents_now[rid], yaw, st["paths"][rid], des_yaw, cap_v, [a for k, a in agents_now.items() if k != rid],
@@ -137,7 +128,8 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "intake_dwell": {e.id: 0.0 for e in scenario.robots}, "deliver_dwell": {e.id: 0.0 for e in scenario.robots},
         "climb_start": {e.id: None for e in scenario.robots}, "latched": {e.id: None for e in scenario.robots},
         "latched_key": {e.id: None for e in scenario.robots}, "intake_ext": {e.id: 0.0 for e in scenario.robots},
-        "lift_ext": {e.id: 0.0 for e in scenario.robots}, "captured": {e.id: [] for e in scenario.robots},
+        "lift_ext": {e.id: 0.0 for e in scenario.robots}, "z_off": {e.id: 0.0 for e in scenario.robots},
+        "captured": {e.id: [] for e in scenario.robots},
         "released": {e.id: [] for e in scenario.robots}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
         "polygons": polygons, "prepared_obs": prepare_polygon_obstacles(polygons), "ramps": ramps, "boundary_xy": boundary_xy,
         "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
@@ -151,6 +143,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "last_snap_pieces": {},
         "piece_visibility_dirty": False,
         "tag_frames": {e.id: {} for e in scenario.robots},
+        "qc_samples": [], "last_qc_t": -1.0,
     }
 
 
@@ -163,6 +156,7 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
                 wheelbase_m=max(0.32, e.spec.frame_x_m - 0.14), track_m=max(0.32, e.spec.frame_y_m - 0.14),
             )[0] if st.get("ramps") else 0.0
         )
+        z_off = max(z_off, float(st.get("z_off", {}).get(e.id, 0.0)))
         if st["latched"][e.id] is not None:
             z_off = max(z_off, 0.20)
         rp, bp = _robot_snapshot_parts(st["pos"][e.id], st["yaw"][e.id], z_off, e.spec, st["intake_ext"][e.id], st["lift_ext"][e.id])
@@ -236,6 +230,12 @@ def _step_kinematic_robots(
     for e in scenario.robots:
         dec, d_counts = st["ai_dec"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or st["replan"][e.id]:
+            cool_keys = {k for k, u in st["ai_state"][e.id].cooldowns if t < u}
+            p_goals = {
+                st["ai_dec"][r.id].goal_id
+                for r in scenario.robots
+                if r.id != e.id and r.alliance == e.alliance and st["ai_dec"][r.id] and st["ai_dec"][r.id].goal_id
+            }
             obs, coords, planned, w_open, meta = build_tactical_observation(
                 e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
                 enabled=enabled, pos=st["pos"][e.id], vel=st["vel"][e.id], yaw=st["yaw"][e.id], odo=st["odo"][e.id],
@@ -245,7 +245,7 @@ def _step_kinematic_robots(
                 held_counts=held_counts, active_actions=act_map, pin_timers=st["pin_timers"],
                 scores=st["scores"], alliance_signals=st["signals"][e.alliance], window_fn=window_fn,
                 occupied_targets=st["placements"].occupied, inactive_idx=st["inactive_stock"], launch_guards=st["launch_guards"],
-                stock_seeds=st["all_stock"],
+                stock_seeds=st["all_stock"], cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=st["prepared_obs"],
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
@@ -283,6 +283,17 @@ def _step_kinematic_robots(
             ceiling_escape=(dec.fault_tag == "ceiling-escape"),
             route_limit_block=(dec.fault_tag == "route-limit"),
         )
+    if t - st["last_qc_t"] >= 0.25 - 1e-9:
+        st["last_qc_t"] = t
+        st["qc_samples"].append({
+            "t": round(t, 3),
+            "enabled": enabled,
+            "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
+            "pos": dict(st["pos"]),
+            "actions": {r.id: (st["ai_dec"][r.id].action if st["ai_dec"][r.id] else "stop") for r in scenario.robots},
+            "modules": {r.id: (st["ai_dec"][r.id].module if st["ai_dec"][r.id] else "") for r in scenario.robots},
+            "latched": {r.id: (st["latched"][r.id] is not None) for r in scenario.robots},
+        })
 
 
 def run_kinematic_concept_match(
@@ -293,7 +304,10 @@ def run_kinematic_concept_match(
     if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
         scenario = replace(scenario, bounds_xy=derive_field_bounds_xy(field, scenario.bounds_xy))
     if scenario.area_classifier is None and field is not None:
-        known_areas = {a for r in scenario.robots for a in r.policy.areas} | {s.area for s in scenario.stock if s.area}
+        known_areas = (
+            {a for r in scenario.robots for a in r.policy.areas}
+            | {s.area for s in scenario.stock if s.area and "staging" not in s.area.split(" ", 1)[0].lower()}
+        )
         classifier = build_field_area_classifier(field, candidate_areas=known_areas or None)
         if classifier is not None:
             scenario = replace(scenario, area_classifier=classifier)
@@ -363,9 +377,10 @@ def run_kinematic_concept_match(
                     st["pos"][e.id], st["yaw"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m,
                     wheelbase_m=max(0.32, e.spec.frame_x_m - 0.14), track_m=max(0.32, e.spec.frame_y_m - 0.14),
                 )
-                r_poses[e.id] = [st["pos"][e.id][0], st["pos"][e.id][1], round(e.spec.ground_clearance_m + rz, 4), rq[0], rq[1], rq[2], rq[3]]
+                z_winch = float(st.get("z_off", {}).get(e.id, 0.0))
+                r_poses[e.id] = [st["pos"][e.id][0], st["pos"][e.id][1], round(e.spec.ground_clearance_m + max(rz, z_winch), 4), rq[0], rq[1], rq[2], rq[3]]
             visual_frames.append({"t": round(t, 4), "robotPoses": r_poses, "centersM": [[round(c, 4) for c in p] for p in st["stock_pos"]]})
-            ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": st["ai_dec"][e.id].action, "module": st["ai_dec"][e.id].module, "goal": st["ai_dec"][e.id].goal_id, "reason": st["ai_dec"][e.id].reason, "driver": e.driver.id, "fault": st["ai_dec"][e.id].fault_tag, "heldCount": len(st["held"][e.id]), "capacity": e.spec.capacity, "latched": st["latched"][e.id] is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in st["paths"][e.id]]} for e in scenario.robots}})
+            ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": st["ai_dec"][e.id].action, "module": st["ai_dec"][e.id].module, "goal": st["ai_dec"][e.id].goal_id, "reason": st["ai_dec"][e.id].reason, "driver": e.driver.id, "fault": st["ai_dec"][e.id].fault_tag, "heldCount": len(st["held"][e.id]), "capacity": e.spec.capacity, "latched": st["latched"][e.id] is not None, "liftExtM": round(st["lift_ext"][e.id], 4), "pathXY": [[round(x, 3), round(y, 3)] for x, y in st["paths"][e.id]]} for e in scenario.robots}})
 
     live_outcome = referee.end()
     if verify_replay:
@@ -373,13 +388,18 @@ def run_kinematic_concept_match(
                   if is_solo else Referee(season, field, running=False).run(native_frames, scenario.match_level, scenario.physical_events))
         if live_outcome != replay:
             raise AssertionError("Kinematic live referee and independent replay disagreed")
+    summary = summarize_match_outcome("kinematic", live_outcome, scenario, time.monotonic() - t0, st, tracker)
+    summary["matchQc"] = evaluate_match_qc(
+        scenario, summary, st["qc_samples"], st["all_stock"],
+        captured_log=st["captured"], released_log=st["released"], duration_s=duration_s,
+    )
     out = {
         "scenarioId": scenario.id, "title": scenario.title, "scope": scenario.scope, "stepS": dt, "durationS": duration_s,
         "independentNativeReplay": verify_replay, "modelVersion": live_outcome["model_version"], "activeCreditWindows": active_windows,
         "fieldBoundary": [[round(x, 4), round(y, 4)] for x, y in st["boundary_xy"]],
         "pieceShapes": {k: {"shape": v.shape, "radiusM": round(v.radius_m, 4), "heightM": round(v.height_m, 4)} for k, v in st["piece_specs"].items()},
         "stockKinds": [s.kind for s in st["all_stock"]],
-        "summary": summarize_match_outcome("kinematic", live_outcome, scenario, time.monotonic() - t0, st, tracker),
+        "summary": summary,
         "restObservation": rest_obs.summary(),
         "liveViolations": live_violations, "nativeOutcome": live_outcome, "frames": visual_frames, "aiFrames": ai_frames,
     }

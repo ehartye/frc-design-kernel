@@ -300,6 +300,10 @@ class RoleState:
     pin_started_s: float | None = None
     pin_backoff_until_s: float = 0.0
     custom_memory: Mapping[str, Any] = MappingProxyType({})
+    goal_anchor_id: str | None = None
+    goal_anchor_xy: tuple[float, float] = (0.0, 0.0)
+    goal_anchor_s: float = 0.0
+    stall_count: int = 0
 
 
 @dataclass(frozen=True, slots=True)

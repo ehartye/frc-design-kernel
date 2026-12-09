@@ -542,7 +542,9 @@ def build_field_area_classifier(field, candidate_areas: Sequence[str] | set[str]
             return hit
         if len(cache) > 8192:
             cache.clear()
-        src_entry = zones_by_key.get(src_area)
+        src_base = src_area.split(" ", 1)[0].lower() if src_area else ""
+        unpref_staging = src_area not in preferred and "staging" in src_base and "-" in src_base
+        src_entry = None if unpref_staging else zones_by_key.get(src_area)
         if src_entry is not None:
             for poly, z0, z1 in src_entry[1]:
                 if z0 - 0.25 <= z <= z1 + 0.50 and _pt_in_poly((x, y), poly):

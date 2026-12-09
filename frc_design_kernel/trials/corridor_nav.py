@@ -288,13 +288,14 @@ class CorridorGraph:
         self._anchor_cache: dict[tuple, NavNode | None] = {}
 
     def _compiled(self, env: BotEnvelope, margin_m: float) -> CompiledEnvelope:
-        key = (env, float(margin_m))
+        key = (env, float(margin_m), len(self.solid_polygons))
         cached = self._env_cache.get(key)
         if cached is None:
             cached = compile_envelope(
                 self.points, self._adj, self.ceiling_zones, env, margin_m,
                 node_allowed_fn=node_allowed, edge_allowed_fn=edge_allowed,
                 zone_blocks_fn=_zone_blocks_env, seg_crosses_fn=segment_crosses_blocked_zone,
+                solid_polygons=self.solid_polygons,
             )
             self._env_cache[key] = cached
         return cached
@@ -406,7 +407,7 @@ class CorridorGraph:
             return PlannedRoute("reachable", dist, dist / env.speed_mps, (goal_xy,), ())
 
         pen_key = tuple(sorted(edge_penalties_s.items())) if edge_penalties_s else ()
-        sssp_key = (env, float(margin_m), blocked_set, pen_key, start_pt.node_id)
+        sssp_key = (env, float(margin_m), blocked_set, pen_key, start_pt.node_id, len(self.solid_polygons))
         cached = self._sssp_cache.get(sssp_key)
         if cached is None:
             if len(self._sssp_cache) >= 256:
@@ -443,6 +444,10 @@ class CorridorGraph:
                 if blocking and segment_crosses_blocked_zone(
                     start_xy, (x1, y1), blocking, env, margin_m=margin_m
                 )[0]:
+                    break
+                if self.solid_polygons and seg_crosses_solid_polygons(
+                    start_xy, (x1, y1), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
+                ):
                     break
                 waypoints = waypoints[1:]
             else:

@@ -215,8 +215,9 @@ def _push_robot_from_obstacles(
     static_obstacles: Sequence,
 ) -> None:
     pos, yaw = st["pos"][rid], st["yaw"][rid]
-    z_low = spec.ground_clearance_m
-    z_high = spec.stowed_height_m + st["lift_ext"][rid]
+    z_base = float(st.get("z_off", {}).get(rid, 0.0))
+    z_low = z_base + spec.ground_clearance_m
+    z_high = z_base + spec.stowed_height_m + st["lift_ext"][rid]
     rad = hypot(hx, hy)
     if prepared_obs:
         px, py = pos
@@ -313,7 +314,8 @@ def resolve_kinematic_collisions(
         for e in robots:
             rid = e.id
             hx, hy = dims[rid]
-            if obb_overlaps_obstacles(st["pos"][rid], st["yaw"][rid], hx, hy, e.spec.ground_clearance_m, e.spec.stowed_height_m + st["lift_ext"][rid], prepared_obs, tol_m):
+            z_base = float(st.get("z_off", {}).get(rid, 0.0))
+            if obb_overlaps_obstacles(st["pos"][rid], st["yaw"][rid], hx, hy, z_base + e.spec.ground_clearance_m, z_base + e.spec.stowed_height_m + st["lift_ext"][rid], prepared_obs, tol_m):
                 st["pos"][rid] = prev_pos[rid]
                 st["yaw"][rid] = prev_yaw[rid]
                 st["vel"][rid] = (0.0, 0.0)
@@ -339,7 +341,8 @@ def resolve_kinematic_collisions(
     for e in robots:
         rid = e.id
         hx, hy = dims[rid]
-        if obb_overlaps_obstacles(st["pos"][rid], st["yaw"][rid], hx, hy, e.spec.ground_clearance_m, e.spec.stowed_height_m + st["lift_ext"][rid], prepared_obs, tol_m):
+        z_base = float(st.get("z_off", {}).get(rid, 0.0))
+        if obb_overlaps_obstacles(st["pos"][rid], st["yaw"][rid], hx, hy, z_base + e.spec.ground_clearance_m, z_base + e.spec.stowed_height_m + st["lift_ext"][rid], prepared_obs, tol_m):
             obs_ov.add(rid)
     return robot_ov, obs_ov
 

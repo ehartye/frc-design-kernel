@@ -224,6 +224,8 @@ def pack_zone_stock(
         idx_max = max(range(len(allocs)), key=lambda i: group[i][2])
         allocs[idx_max] = max(1, allocs[idx_max] + diff)
         placed_side = 0
+        at_row = unwrap(sup.at)
+        parent_zone_id = at_row.id if isinstance(at_row, Zone) else ""
         for (_, plan, _), n_want in zip(group, allocs):
             xs, ys = [p[0] for p in plan], [p[1] for p in plan]
             divider_w = _find_divider_width(season, sup, max(0.1, max(xs) - min(xs)), max(0.1, max(ys) - min(ys)))
@@ -233,11 +235,19 @@ def pack_zone_stock(
                 layer = k // len(pts)
                 placed_side += 1
                 z = round(max(0.075, piece_radius_m) + max(0.155, 2.0 * piece_radius_m) * layer, 3)
+                enc_area = enclosing_zone_fn(field, (px, py))
+                if parent_zone_id:
+                    enc_parts = enc_area.split(" ") if enc_area else []
+                    if enc_parts and enc_parts[0].startswith(f"{parent_zone_id}-") and "staging" in enc_parts[0].lower():
+                        enc_parts[0] = parent_zone_id
+                        enc_area = " ".join(enc_parts)
+                    elif not enc_area:
+                        enc_area = f"{parent_zone_id} {'none' if side_tag == 'shared' else side_tag} 1"
                 stock.append(StockSeed(
                     f"st-{sup.id.split('.', 1)[-1]}-{side_tag}-{placed_side}",
                     pid,
                     (round(px, 4), round(py, 4), z),
-                    enclosing_zone_fn(field, (px, py)),
+                    enc_area,
                 ))
 
 
