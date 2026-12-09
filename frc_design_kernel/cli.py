@@ -283,6 +283,23 @@ def season_pack_cmd(args):
 
 def field_assets_cmd(args):
     from .measure import field_assets as assets
+    if args.asset_cmd == "viewer-cache":
+        res = assets.ensure_cached_viewer_glb(
+            map_path=Path(args.map) if args.map else None,
+            season_name=args.season,
+            cache_dir=Path(args.cache_dir) if args.cache_dir else None,
+            cad_file=Path(args.cad_file) if args.cad_file else None,
+            linear_mm=args.linear_mm,
+            angular_rad=args.angular_rad,
+            min_solid_mm=args.min_solid_mm,
+            force=args.force,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            src = "glb cache" if res["glbCacheHit"] else ("step cache" if res["cacheHit"] else "download")
+            print(f"Cached viewer field GLB from {src} at {res['glbPath']}.")
+        return
     res = assets.hydrate_field_assets(
         map_path=Path(args.map) if args.map else None,
         season_name=args.season,
@@ -294,6 +311,7 @@ def field_assets_cmd(args):
         angular_rad=args.angular_rad,
         item_patterns=args.item or None,
         extract_geometry_out=Path(args.extract_geometry) if args.extract_geometry else None,
+        combined_only=args.combined_only,
     )
     if args.json:
         print(json.dumps(res, indent=2))
@@ -340,8 +358,22 @@ def _add_pack_and_asset_commands(commands):
     ah.add_argument("--angular-rad", type=above_zero, default=0.35, help="mesh angular deflection in rad (default: 0.35)")
     ah.add_argument("--item", action="append", default=[], help="optional item glob filter (repeatable)")
     ah.add_argument("--extract-geometry", help="optional path to also emit extracted.json")
+    ah.add_argument("--combined-only", action="store_true", help="skip per-item mesh files and emit only the combined mesh")
     ah.add_argument("--json", action="store_true", help="print JSON manifest")
     ah.set_defaults(run=field_assets_cmd)
+
+    av = asub.add_parser("viewer-cache", help="ensure a cached viewer-decimated combined .glb in the private field cache")
+    vsrc = av.add_mutually_exclusive_group(required=True)
+    vsrc.add_argument("--season", help="installed season name whose field/cad.json to hydrate")
+    vsrc.add_argument("--map", help="path to a season field cad.json map")
+    av.add_argument("--cache-dir", help="private STEP and viewer GLB cache directory (default: ~/.agent-frc/field-cache)")
+    av.add_argument("--cad-file", help="optional local STEP or ZIP file instead of downloading cad.url")
+    av.add_argument("--linear-mm", type=above_zero, default=12.0, help="mesh linear deflection in mm (default: 12.0)")
+    av.add_argument("--angular-rad", type=above_zero, default=0.65, help="mesh angular deflection in rad (default: 0.65)")
+    av.add_argument("--min-solid-mm", type=non_negative, default=15.0, help="skip solids smaller than this box size in mm (default: 15.0)")
+    av.add_argument("--force", action="store_true", help="rebuild the cached viewer GLB even when the header matches")
+    av.add_argument("--json", action="store_true", help="print JSON result")
+    av.set_defaults(run=field_assets_cmd)
 
 
 def above_zero(text):
@@ -352,6 +384,17 @@ def above_zero(text):
         value = math.nan
     if not (math.isfinite(value) and value > 0):
         raise argparse.ArgumentTypeError(f"must be a finite number greater than 0, not {text}")
+    return value
+
+
+def non_negative(text):
+    """A finite number >= 0, for size-filter flags; anything else is a usage error."""
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    if not (math.isfinite(value) and value >= 0):
+        raise argparse.ArgumentTypeError(f"must be a finite number >= 0, not {text}")
     return value
 
 

@@ -21,9 +21,9 @@ from zipfile import ZipFile, is_zipfile
 from game_model.installed import load_installed
 
 from ..errors import DesignError
-from ..kernel import mesh
+from ..kernel import footprint, mesh
 from . import field_geometry, field_map
-from .mesh_export import write_glb, write_obj
+from .mesh_export import read_glb_asset_extras, write_glb, write_obj
 
 VISUAL_SCHEMA = "frc-design-kernel/field-visual-assets@1"
 CACHE_ENV = "FRC_FIELD_CACHE"
@@ -57,7 +57,7 @@ def resolve_map_path(map_path: Path | None, season_name: str | None) -> Path:
 
 def _default_download(url: str, dst: Path) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "frc-design-kernel/0.1"})
-    with urllib.request.urlopen(req, timeout=300) as resp, dst.open("wb") as out:
+    with urllib.request.urlopen(req, timeout=30) as resp, dst.open("wb") as out:
         shutil.copyfileobj(resp, out, length=1 << 20)
 
 
@@ -140,15 +140,77 @@ def _solids_for_config(how: dict[str, Any], parts: dict[str, Any], where: str) -
     return [solid for name in chosen_names for solid in parts[name].solids()]
 
 
-def _tessellate_solids_m(solids: list[Any], linear_mm: float, angular_rad: float) -> tuple[list[list[float]], list[list[int]]]:
+def _is_tiny_solid(solid: Any, min_solid_mm: float) -> bool:
+    if min_solid_mm <= 0:
+        return False
+    box = footprint.rough_box([solid])
+    return max(box[3] - box[0], box[4] - box[1], box[5] - box[2]) < min_solid_mm
+
+
+def _tessellate_solids_m(
+    solids: list[Any],
+    linear_mm: float,
+    angular_rad: float,
+    min_solid_mm: float = 0.0,
+) -> tuple[list[list[float]], list[list[int]]]:
     verts_m: list[list[float]] = []
     tris: list[list[int]] = []
     for solid in solids:
+        if _is_tiny_solid(solid, min_solid_mm):
+            continue
         tri_data = mesh.triangles(solid, deflection_mm=linear_mm, angle_rad=angular_rad)
         base = len(verts_m)
         verts_m.extend([[round(c / 1000.0, 6) for c in v] for v in tri_data["vertices"]])
         tris.extend([[a + base, b + base, c + base] for a, b, c in tri_data["triangles"]])
     return verts_m, tris
+
+
+def _collect_shape_nodes(
+    parsed: dict[str, Any],
+    parts: dict[str, Any],
+    linear_mm: float,
+    angular_rad: float,
+    *,
+    item_patterns: list[str] | None = None,
+    min_solid_mm: float = 0.0,
+) -> list[tuple[dict[str, Any], str, dict[str, Any]]]:
+    collected: list[tuple[dict[str, Any], str, dict[str, Any]]] = []
+    for item in parsed["items"]:
+        if item["kind"] != "shape" or not _matches_filter(item, item_patterns):
+            continue
+        for cfg_name, how in item["configurations"].items():
+            where = item["where"] + (f" configuration {cfg_name}" if cfg_name else "")
+            solids = _solids_for_config(how, parts, where)
+            verts_m, tris = _tessellate_solids_m(solids, linear_mm, angular_rad, min_solid_mm=min_solid_mm)
+            if not verts_m or not tris:
+                continue
+            node_name = f"{item['of']}_{item['alliance']}_{item['copy']}" + (f"_{cfg_name}" if cfg_name else "")
+            collected.append((item, cfg_name, {"name": node_name, "vertices_m": verts_m, "triangles": tris}))
+    return collected
+
+
+def _viewer_cache_matches(
+    extras: dict[str, Any] | None,
+    expected_sha: str,
+    map_sha: str,
+    linear_mm: float,
+    angular_rad: float,
+    min_solid_mm: float,
+) -> bool:
+    if not isinstance(extras, dict):
+        return False
+    if extras.get("cadSha256") != expected_sha or extras.get("mapSha256") != map_sha:
+        return False
+    if extras.get("redistributable") is not False:
+        return False
+    try:
+        return (
+            abs(float(extras.get("linearMm", -1)) - float(linear_mm)) < 1e-6
+            and abs(float(extras.get("angularRad", -1)) - float(angular_rad)) < 1e-6
+            and abs(float(extras.get("minSolidMm", -1)) - float(min_solid_mm)) < 1e-6
+        )
+    except (TypeError, ValueError):
+        return False
 
 
 def hydrate_field_assets(
@@ -163,6 +225,7 @@ def hydrate_field_assets(
     angular_rad: float = 0.35,
     item_patterns: list[str] | None = None,
     extract_geometry_out: Path | None = None,
+    combined_only: bool = False,
     downloader: Callable[[str, Path], None] | None = None,
 ) -> dict[str, Any]:
     """Download/verify the season's STEP CAD locally and emit decimated 3D visual meshes + manifest."""
@@ -170,6 +233,8 @@ def hydrate_field_assets(
         raise DesignError("--format", f"unsupported format {fmt!r}", "Choose glb, obj, or both")
     resolved_map = resolve_map_path(map_path, season_name)
     parsed = field_map.read(resolved_map)
+    expected_sha = str(parsed["cad"]["sha256"]).lower()
+    map_sha = field_geometry.digest(resolved_map).lower()
     step_path, cache_hit = ensure_cached_step(
         parsed["cad"],
         cache_dir or default_cache_dir(),
@@ -179,53 +244,57 @@ def hydrate_field_assets(
     parts = field_geometry.read_parts(step_path, parsed["matrix"])
 
     out_root = Path(out_dir).resolve()
+    out_root.mkdir(parents=True, exist_ok=True)
     meshes_dir = out_root / "meshes"
-    meshes_dir.mkdir(parents=True, exist_ok=True)
+    if not combined_only:
+        meshes_dir.mkdir(parents=True, exist_ok=True)
+
+    glb_extras = {
+        "redistributable": False,
+        "cadSha256": expected_sha,
+        "mapSha256": map_sha,
+        "linearMm": linear_mm,
+        "angularRad": angular_rad,
+    }
     all_nodes: list[dict[str, Any]] = []
     item_records: list[dict[str, Any]] = []
 
-    for item in parsed["items"]:
-        if item["kind"] != "shape" or not _matches_filter(item, item_patterns):
-            continue
-        for cfg_name, how in item["configurations"].items():
-            where = item["where"] + (f" configuration {cfg_name}" if cfg_name else "")
-            solids = _solids_for_config(how, parts, where)
-            verts_m, tris = _tessellate_solids_m(solids, linear_mm, angular_rad)
-            if not verts_m or not tris:
-                continue
-            node_name = f"{item['of']}_{item['alliance']}_{item['copy']}" + (f"_{cfg_name}" if cfg_name else "")
+    for item, cfg_name, node in _collect_shape_nodes(parsed, parts, linear_mm, angular_rad, item_patterns=item_patterns):
+        verts_m = node["vertices_m"]
+        tris = node["triangles"]
+        node_name = node["name"]
+        all_nodes.append(node)
+        files_written: dict[str, str] = {}
+        if not combined_only:
             slug = _slug(node_name)
-            node = {"name": node_name, "vertices_m": verts_m, "triangles": tris}
-            all_nodes.append(node)
-            files_written: dict[str, str] = {}
             if fmt in ("glb", "both"):
-                write_glb([node], meshes_dir / f"{slug}.glb")
+                write_glb([node], meshes_dir / f"{slug}.glb", extras=glb_extras)
                 files_written["glb"] = f"meshes/{slug}.glb"
             if fmt in ("obj", "both"):
-                write_obj([node], meshes_dir / f"{slug}.obj")
+                write_obj([node], meshes_dir / f"{slug}.obj", redistributable=False)
                 files_written["obj"] = f"meshes/{slug}.obj"
-            bounds = [
-                [min(v[k] for v in verts_m) for k in range(3)],
-                [max(v[k] for v in verts_m) for k in range(3)],
-            ]
-            item_records.append({
-                "of": item["of"],
-                "alliance": item["alliance"],
-                "copy": item["copy"],
-                "configuration": cfg_name,
-                "name": node_name,
-                "files": files_written,
-                "vertexCount": len(verts_m),
-                "triangleCount": len(tris),
-                "boundsM": bounds,
-            })
+        bounds = [
+            [min(v[k] for v in verts_m) for k in range(3)],
+            [max(v[k] for v in verts_m) for k in range(3)],
+        ]
+        item_records.append({
+            "of": item["of"],
+            "alliance": item["alliance"],
+            "copy": item["copy"],
+            "configuration": cfg_name,
+            "name": node_name,
+            "files": files_written,
+            "vertexCount": len(verts_m),
+            "triangleCount": len(tris),
+            "boundsM": bounds,
+        })
 
     combined: dict[str, str] = {}
     if all_nodes and fmt in ("glb", "both"):
-        write_glb(all_nodes, out_root / "field-meshes.glb")
+        write_glb(all_nodes, out_root / "field-meshes.glb", extras=glb_extras)
         combined["glb"] = "field-meshes.glb"
     if all_nodes and fmt in ("obj", "both"):
-        write_obj(all_nodes, out_root / "field-meshes.obj")
+        write_obj(all_nodes, out_root / "field-meshes.obj", redistributable=False)
         combined["obj"] = "field-meshes.obj"
 
     extracted_out_str: str | None = None
@@ -240,8 +309,8 @@ def hydrate_field_assets(
         "schema": VISUAL_SCHEMA,
         "redistributable": False,
         "notice": NOTICE,
-        "cadSha256": str(parsed["cad"]["sha256"]).lower(),
-        "mapSha256": field_geometry.digest(resolved_map),
+        "cadSha256": expected_sha,
+        "mapSha256": map_sha,
         "cacheHit": cache_hit,
         "format": fmt,
         "linearMm": linear_mm,
@@ -252,3 +321,87 @@ def hydrate_field_assets(
     }
     (out_root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return manifest
+
+
+def ensure_cached_viewer_glb(
+    *,
+    map_path: Path | None = None,
+    season_name: str | None = None,
+    cache_dir: Path | None = None,
+    cad_file: Path | None = None,
+    linear_mm: float = 12.0,
+    angular_rad: float = 0.65,
+    min_solid_mm: float = 15.0,
+    force: bool = False,
+    downloader: Callable[[str, Path], None] | None = None,
+) -> dict[str, Any]:
+    """Ensure a cached, viewer-decimated combined `.glb` exists in the private local field cache."""
+    resolved_map = resolve_map_path(map_path, season_name)
+    parsed = field_map.read(resolved_map)
+    expected_sha = str(parsed["cad"]["sha256"]).lower()
+    map_sha = field_geometry.digest(resolved_map).lower()
+    cache_root = Path(cache_dir or default_cache_dir()).resolve()
+    viewer_glb = cache_root / expected_sha / "viewer-field.glb"
+
+    if not force and viewer_glb.is_file():
+        extras = read_glb_asset_extras(viewer_glb)
+        if _viewer_cache_matches(extras, expected_sha, map_sha, linear_mm, angular_rad, min_solid_mm):
+            return {
+                "schema": VISUAL_SCHEMA,
+                "redistributable": False,
+                "cadSha256": expected_sha,
+                "mapSha256": map_sha,
+                "glbPath": str(viewer_glb),
+                "cacheHit": True,
+                "glbCacheHit": True,
+                "itemCount": extras.get("itemCount"),
+                "linearMm": float(linear_mm),
+                "angularRad": float(angular_rad),
+                "minSolidMm": float(min_solid_mm),
+            }
+
+    step_path, step_hit = ensure_cached_step(
+        parsed["cad"],
+        cache_root,
+        cad_file_override=cad_file,
+        downloader=downloader,
+    )
+    parts = field_geometry.read_parts(step_path, parsed["matrix"])
+    all_nodes = [
+        node for _, _, node in _collect_shape_nodes(
+            parsed, parts, float(linear_mm), float(angular_rad), min_solid_mm=float(min_solid_mm),
+        )
+    ]
+    glb_extras = {
+        "redistributable": False,
+        "cadSha256": expected_sha,
+        "mapSha256": map_sha,
+        "itemCount": len(all_nodes),
+        "linearMm": float(linear_mm),
+        "angularRad": float(angular_rad),
+        "minSolidMm": float(min_solid_mm),
+    }
+    viewer_glb.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_raw = tempfile.mkstemp(prefix=".viewer-field-", suffix=".glb", dir=viewer_glb.parent)
+    os.close(fd)
+    tmp_path = Path(tmp_raw)
+    try:
+        write_glb(all_nodes, tmp_path, extras=glb_extras)
+        os.replace(tmp_path, viewer_glb)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+    return {
+        "schema": VISUAL_SCHEMA,
+        "redistributable": False,
+        "cadSha256": expected_sha,
+        "mapSha256": map_sha,
+        "glbPath": str(viewer_glb),
+        "cacheHit": step_hit,
+        "glbCacheHit": False,
+        "itemCount": len(all_nodes),
+        "linearMm": float(linear_mm),
+        "angularRad": float(angular_rad),
+        "minSolidMm": float(min_solid_mm),
+    }

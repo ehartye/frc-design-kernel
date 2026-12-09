@@ -22,11 +22,13 @@ def _pad4(data: bytes, pad_byte: bytes) -> bytes:
     return data if rem == 0 else data + pad_byte * (4 - rem)
 
 
-def write_obj(nodes: list[dict[str, Any]], out_path: Path) -> Path:
+def write_obj(nodes: list[dict[str, Any]], out_path: Path, *, redistributable: bool = True) -> Path:
     """Write named mesh nodes (vertices in SI metres, 0-based triangle indices) to a Wavefront `.obj` file."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     lines = ["# Hydrated field visual mesh (game_model field frame, Z up, metres)"]
+    if not redistributable:
+        lines.append("# redistributable: false")
     offset = 1
     for node in nodes:
         verts = node["vertices_m"]
@@ -43,7 +45,7 @@ def write_obj(nodes: list[dict[str, Any]], out_path: Path) -> Path:
     return out_path
 
 
-def write_glb(nodes: list[dict[str, Any]], out_path: Path) -> Path:
+def write_glb(nodes: list[dict[str, Any]], out_path: Path, *, extras: dict[str, Any] | None = None) -> Path:
     """Write named mesh nodes (vertices in SI metres, 0-based triangle indices) to a binary glTF 2.0 `.glb`."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -113,11 +115,14 @@ def write_glb(nodes: list[dict[str, Any]], out_path: Path) -> Path:
         gltf_nodes.append({"name": node["name"], "mesh": mesh_idx})
 
     bin_body = _pad4(b"".join(bin_chunks), b"\x00")
+    asset_extras: dict[str, Any] = {"axes": "game_model field frame (Z up, metres)"}
+    if extras:
+        asset_extras.update(extras)
     doc = {
         "asset": {
             "version": "2.0",
             "generator": "frc-design-kernel",
-            "extras": {"axes": "game_model field frame (Z up, metres)"},
+            "extras": asset_extras,
         },
         "scene": 0,
         "scenes": [{"name": "field", "nodes": list(range(len(gltf_nodes)))}],
@@ -134,3 +139,35 @@ def write_glb(nodes: list[dict[str, Any]], out_path: Path) -> Path:
     bin_chunk = struct.pack("<II", len(bin_body), CHUNK_BIN) + bin_body
     out_path.write_bytes(header + json_chunk + bin_chunk)
     return out_path
+
+
+def read_glb_asset_extras(glb_path: Path) -> dict[str, Any] | None:
+    """Read only the glTF 2.0 JSON header chunk and return `asset.extras`, or `None` if missing or invalid."""
+    path = Path(glb_path)
+    try:
+        file_size = path.stat().st_size
+        with path.open("rb") as stream:
+            head = stream.read(20)
+            if len(head) < 20:
+                return None
+            magic, version, total_len, json_len, chunk_type = struct.unpack("<IIIII", head)
+            if magic != GLB_MAGIC or version != GLB_VERSION or chunk_type != CHUNK_JSON:
+                return None
+            if json_len <= 0 or 20 + json_len > total_len or file_size < total_len:
+                return None
+            json_raw = stream.read(json_len)
+            if len(json_raw) != json_len:
+                return None
+    except OSError:
+        return None
+    try:
+        doc = json.loads(json_raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(doc, dict):
+        return None
+    asset = doc.get("asset")
+    if not isinstance(asset, dict):
+        return None
+    extras = asset.get("extras")
+    return extras if isinstance(extras, dict) else None
