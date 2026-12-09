@@ -386,6 +386,47 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         self.assertGreater(peak_z, 1.65, f"ball should clear hopper and reach target arc height, got {peak_z}")
         self.assertLess(min_x, 4.1, f"ball should travel forward toward target x=3.6, got min_x={min_x}")
 
+    def test_hollow_opening_rim_clip_plan_leaves_front_edges_open(self):
+        from xml.etree.ElementTree import Element
+        from frc_design_kernel.trials.concept_staging import append_hollow_opening_rim_xml
+
+        outline = [(4.26, 0.0, 1.83), (3.95, 0.53, 1.83), (3.34, 0.53, 1.83), (3.03, 0.0, 1.83), (3.34, -0.53, 1.83), (3.95, -0.53, 1.83)]
+        backboard_plan = [(2.77, -0.74), (3.66, -0.74), (3.66, 0.74), (2.77, 0.74)]
+        world = Element("worldbody")
+        append_hollow_opening_rim_xml(world, 1, 0, outline, 1.26, 3.06, clip_plan=backboard_plan)
+        geoms = list(world.findall("geom"))
+        self.assertEqual(len(geoms), 4, "only the 4 back/side edges inside clip_plan should become backboard walls")
+        for g in geoms:
+            x = float(g.attrib["pos"].split()[0])
+            self.assertLess(x, 3.8, f"front edge wall should be omitted, got x={x}")
+
+    @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
+    def test_opening_passage_watcher_emits_sensor_strictly_after_entry(self):
+        import numpy as np
+        from frc_design_kernel.trials.concept_mujoco_ports import OpeningPassageWatcher
+
+        class _Geo:
+            outline = [(4.26, 0.0, 1.83), (3.95, 0.53, 1.83), (3.34, 0.53, 1.83), (3.03, 0.0, 1.83), (3.34, -0.53, 1.83), (3.95, -0.53, 1.83)]
+            through = (0.0, 0.0, -1.0)
+
+        class _Field:
+            def item(self, *_args):
+                return _Geo()
+
+        class _Data:
+            def __init__(self, xyz):
+                self.xpos = {1: np.array(xyz, dtype=float)}
+
+        w = OpeningPassageWatcher(_Field(), "thing.goal-opening blue 1", "thing.goal-sensor blue 1", 0.075)
+        w.register(1, "p0", "B1", np.array([3.64, 0.0, 2.05], dtype=float))
+        ev1 = w.step(5.0, _Data([3.64, 0.0, 1.75]))
+        self.assertEqual(len(ev1), 1)
+        self.assertEqual(ev1[0]["key"], "thing.goal-opening blue 1")
+        ev2 = w.step(5.14, _Data([3.64, 0.0, 1.20]))
+        self.assertEqual(len(ev2), 1)
+        self.assertEqual(ev2[0]["key"], "thing.goal-sensor blue 1")
+        self.assertGreater(ev2[0]["at"], ev2[0]["entry"]["at"])
+
 
 if __name__ == "__main__":
     unittest.main()

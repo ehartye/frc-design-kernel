@@ -328,11 +328,15 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                 if (max(xs) - min(xs)) > 12.0 and (max(ys) - min(ys)) > 5.0:
                     continue
                 matched_opening = next(
-                    (outline for oc, outline in top_openings if point_in_polygon((oc[0], oc[1]), plan) and z1 >= oc[2] - 0.15 and z0 <= oc[2] + 0.05),
+                    ((oc, outline) for oc, outline in top_openings if point_in_polygon((oc[0], oc[1]), plan) and z1 >= oc[2] - 0.15 and z0 <= oc[2] + 0.05),
                     None,
                 )
                 if matched_opening is not None:
-                    append_hollow_opening_rim_xml(world, idx, p_idx, matched_opening, z0, z1, wall_thick=0.055)
+                    oc_pt, outline = matched_opening
+                    append_hollow_opening_rim_xml(
+                        world, idx, p_idx, outline, z0, z1, wall_thick=0.055,
+                        clip_plan=(plan if z1 > oc_pt[2] + 0.15 else None),
+                    )
                 elif is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
                     m_name = f"ramp_{idx}_{p_idx}"
                     SubElement(asset, "mesh", name=m_name, vertex=build_ramp_mjcf_vertices(plan, z0, z1))

@@ -279,6 +279,7 @@ def append_hollow_opening_rim_xml(
     z0: float,
     z1: float,
     wall_thick: float = 0.055,
+    clip_plan: Sequence[Sequence[float]] | None = None,
 ) -> None:
     """Emit thin vertical perimeter wall boxes around a top opening instead of capping it solid."""
     pts = [(float(p[0]), float(p[1])) for p in outline]
@@ -290,6 +291,7 @@ def append_hollow_opening_rim_xml(
     mz = 0.5 * (z0 + z1)
     hz = max(0.015, 0.5 * (z1 - z0))
     ht = max(0.01, 0.5 * wall_thick)
+    clip_pts = [(float(p[0]), float(p[1])) for p in clip_plan] if clip_plan and len(clip_plan) >= 3 else None
     for e_idx in range(n):
         ax, ay = pts[e_idx]
         bx, by = pts[(e_idx + 1) % n]
@@ -298,6 +300,8 @@ def append_hollow_opening_rim_xml(
             continue
         nx, ny = (by - ay) / seg, -(bx - ax) / seg
         emx, emy = 0.5 * (ax + bx), 0.5 * (ay + by)
+        if clip_pts is not None and not _point_in_poly((emx, emy), clip_pts):
+            continue
         if (emx - ocx) * nx + (emy - ocy) * ny < 0.0:
             nx, ny = -nx, -ny
         mx, my = emx + nx * ht, emy + ny * ht
