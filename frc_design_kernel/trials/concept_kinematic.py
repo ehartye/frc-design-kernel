@@ -12,11 +12,10 @@ from game_model.answers import answers
 from game_model.referee import Referee
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
+from .concept_collision import prepare_polygon_obstacles, ramp_pose_3d, resolve_kinematic_collisions
 from .concept_field import (FmsStoreTracker, PlacementLedger, build_field_area_classifier, extract_launch_zone_guards,
-                            extract_static_obstacles, floor_support_key, footprint_overlaps_obstacles,
-                            initial_fms_assertions, resolve_piece_specs)
-from .concept_geometry import (build_world_viewer_meshes, extract_polygon_obstacles, polygon_footprint_overlaps,
-                               push_out_of_polygons_and_boundary)
+                            extract_static_obstacles, floor_support_key, initial_fms_assertions, resolve_piece_specs)
+from .concept_geometry import build_world_viewer_meshes, extract_polygon_obstacles
 from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
 from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps, ramp_surface_at
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
@@ -77,21 +76,6 @@ def _integrate_pose(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict,
     st["vel"][rid] = (nvx, nvy)
     x_lo, x_hi, y_lo, y_hi = scenario.bounds_xy
     nx, ny = _clamp(pos[0] + nvx * dt, x_lo, x_hi), _clamp(pos[1] + nvy * dt, y_lo, y_hi)
-    # Push out of true polygon obstacles & field boundary so no robot overlaps any field solid.
-    r_rad = 0.5 * max(spec.bumper_x_m, spec.bumper_y_m)
-    if st["polygons"] or st["boundary_xy"]:
-        (nx, ny), _ = push_out_of_polygons_and_boundary(
-            (nx, ny), r_rad, spec.ground_clearance_m, spec.stowed_height_m + st["lift_ext"][rid],
-            st["polygons"], st["boundary_xy"],
-        )
-    else:
-        for obs in st["obstacles"]:
-            dx, dy = nx - obs.x_m, ny - obs.y_m
-            d = hypot(dx, dy)
-            min_d = r_rad + obs.radius_m
-            if 1e-6 < d < min_d:
-                nx = _clamp(obs.x_m + dx * (min_d / d), x_lo, x_hi)
-                ny = _clamp(obs.y_m + dy * (min_d / d), y_lo, y_hi)
     st["odo"][rid] += hypot(nx - pos[0], ny - pos[1])
     st["pos"][rid] = (nx, ny)
     st["yaw"][rid] = heading_error(yaw + _clamp(heading_error(tgt_yaw, yaw), -spec.rot_rad_s * dt, spec.rot_rad_s * dt), 0.0)
@@ -155,7 +139,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "latched_key": {e.id: None for e in scenario.robots}, "intake_ext": {e.id: 0.0 for e in scenario.robots},
         "lift_ext": {e.id: 0.0 for e in scenario.robots}, "captured": {e.id: [] for e in scenario.robots},
         "released": {e.id: [] for e in scenario.robots}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
-        "polygons": polygons, "ramps": ramps, "boundary_xy": boundary_xy,
+        "polygons": polygons, "prepared_obs": prepare_polygon_obstacles(polygons), "ramps": ramps, "boundary_xy": boundary_xy,
         "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
         "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {},
         "signals": {"BLUE": {}, "RED": {}}, "rng": random.Random(scenario.field_seed),
@@ -174,7 +158,7 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
     r_dict, held_owner = {}, {}
     for e in scenario.robots:
         z_off = scenario.surface_profile(*st["pos"][e.id])[0] if scenario.surface_profile else (
-            ramp_surface_at(st["pos"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m)[0] if st.get("ramps") else 0.0
+            ramp_pose_3d(st["pos"][e.id], st["yaw"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m)[0] if st.get("ramps") else 0.0
         )
         if st["latched"][e.id] is not None:
             z_off = max(z_off, 0.20)
@@ -235,6 +219,7 @@ def _step_kinematic_robots(
     agents = {
         e.id: AgentState(
             e.id, st["pos"][e.id][0], st["pos"][e.id][1], st["vel"][e.id][0], st["vel"][e.id][1],
+            radius_m=0.5 * hypot(e.spec.bumper_x_m, e.spec.bumper_y_m),
             priority=(1 if st["ai_dec"][e.id] and st["ai_dec"][e.id].action == "hold_corridor" else 0),
             corridor_yield=e.driver.corridor_yield,
         )
@@ -242,6 +227,9 @@ def _step_kinematic_robots(
     }
     held_counts = {e.id: len(st["held"][e.id]) for e in scenario.robots}
     act_map = {e.id: (st["ai_dec"][e.id].action if st["ai_dec"][e.id] else "stop") for e in scenario.robots}
+    step_meta: list[tuple[RobotEntry, object, dict, bool, dict]] = []
+    prev_pos = dict(st["pos"])
+    prev_yaw = dict(st["yaw"])
     for e in scenario.robots:
         dec, d_counts = st["ai_dec"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or st["replan"][e.id]:
@@ -274,20 +262,22 @@ def _step_kinematic_robots(
         p_flags = _step_ports(e, scenario, st, dec, all_held, t, dt, enabled)
         if step < steps:
             _integrate_pose(e, scenario, st, vel_cmd, tgt_yaw, dt, enabled)
+        step_meta.append((e, dec, d_counts, esc, p_flags))
+    robot_ov, obs_ov = resolve_kinematic_collisions(
+        scenario.robots, st, scenario.bounds_xy, st["prepared_obs"], st["boundary_xy"], st["obstacles"],
+        prev_pos=prev_pos, prev_yaw=prev_yaw,
+    )
+    for e, dec, d_counts, esc, p_flags in step_meta:
         for tag in scenario.graph.classify_pose_tags(st["pos"][e.id]):
             st["tag_frames"][e.id][tag] = st["tag_frames"][e.id].get(tag, 0) + 1
-        r_rad = 0.5 * max(e.spec.bumper_x_m, e.spec.bumper_y_m)
-        ov_obs = (
-            polygon_footprint_overlaps(st["pos"][e.id], r_rad, e.spec.ground_clearance_m, e.spec.stowed_height_m + st["lift_ext"][e.id], st["polygons"])
-            if st["polygons"] else footprint_overlaps_obstacles(st["pos"][e.id], r_rad, st["obstacles"])
-        )
         tracker.step(
             e.id, dt, enabled, st["latched"][e.id] is not None, dec.action,
             escaped=esc, confirm_timeout=(dec.reason == "confirm_timeout"),
             double_commit=d_counts["double_commit"], hesitation=d_counts["hesitation"],
             pin_reset=(dec.fault_tag == "pin-reset"), corridor_block=(dec.fault_tag == "corridor-deny"),
             no_solution=p_flags["no_solution"], launch_zone_refusal=p_flags["launch_zone_refusal"],
-            obstacle_overlap=ov_obs, ceiling_escape=(dec.fault_tag == "ceiling-escape"),
+            obstacle_overlap=(e.id in obs_ov), robot_overlap=(e.id in robot_ov),
+            ceiling_escape=(dec.fault_tag == "ceiling-escape"),
             route_limit_block=(dec.fault_tag == "route-limit"),
         )
 
@@ -364,7 +354,11 @@ def run_kinematic_concept_match(
         if step > 0 and (step == steps or t in sched_times or events or states_now or st["cleared_pieces"] or st["piece_visibility_dirty"] or resting):
             push_snap(t, events, states_now, False, resting)
         if save_frames:
-            visual_frames.append({"t": round(t, 4), "robotPoses": {e.id: [st["pos"][e.id][0], st["pos"][e.id][1], e.spec.ground_clearance_m, cos(st["yaw"][e.id] * 0.5), 0.0, 0.0, sin(st["yaw"][e.id] * 0.5)] for e in scenario.robots}, "centersM": [[round(c, 4) for c in p] for p in st["stock_pos"]]})
+            r_poses = {}
+            for e in scenario.robots:
+                rz, rq = ramp_pose_3d(st["pos"][e.id], st["yaw"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m)
+                r_poses[e.id] = [st["pos"][e.id][0], st["pos"][e.id][1], round(e.spec.ground_clearance_m + rz, 4), rq[0], rq[1], rq[2], rq[3]]
+            visual_frames.append({"t": round(t, 4), "robotPoses": r_poses, "centersM": [[round(c, 4) for c in p] for p in st["stock_pos"]]})
             ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": st["ai_dec"][e.id].action, "module": st["ai_dec"][e.id].module, "goal": st["ai_dec"][e.id].goal_id, "reason": st["ai_dec"][e.id].reason, "driver": e.driver.id, "fault": st["ai_dec"][e.id].fault_tag, "heldCount": len(st["held"][e.id]), "capacity": e.spec.capacity, "latched": st["latched"][e.id] is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in st["paths"][e.id]]} for e in scenario.robots}})
 
     live_outcome = referee.end()

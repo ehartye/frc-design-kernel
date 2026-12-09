@@ -131,6 +131,21 @@ def ramp_surface_at(
     return (0.0, 0.0, 1.0)
 
 
+def build_ramp_mjcf_vertices(plan: Sequence[tuple[float, float]], z0: float, z1: float) -> str:
+    """Return a 6-vertex double-sloped convex prism vertex string for a MuJoCo ramp mesh."""
+    xs = [float(p[0]) for p in plan]
+    ys = [float(p[1]) for p in plan]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    base = ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0))
+    if (x1 - x0) <= (y1 - y0):
+        cx = 0.5 * (x0 + x1)
+        ridge = ((cx, y0, z1), (cx, y1, z1))
+    else:
+        cy = 0.5 * (y0 + y1)
+        ridge = ((x0, cy, z1), (x1, cy, z1))
+    return " ".join(f"{v[0]:.5f} {v[1]:.5f} {v[2]:.5f}" for v in (*base, *ridge))
+
+
 def segment_crosses_polygons(
     a: tuple[float, float],
     b: tuple[float, float],

@@ -1,0 +1,371 @@
+"""Tier 2 MuJoCo port drivers, opening passage watchers, and staffed-supply helpers.
+
+Extracted from ``concept_mujoco.py`` to keep both modules concise and acyclic.
+Lazily imports NumPy only inside runtime methods.
+"""
+
+from __future__ import annotations
+
+from math import atan2, cos, hypot, sin
+import random
+
+from game_model.vocab import Alliance
+
+from .concept_field import PlacementLedger, launch_zone_allows
+from .concept_spec import (
+    GRAVITY,
+    ConceptMatchScenario,
+    ConceptRobotSpec,
+    OutputPortSpec,
+    RobotEntry,
+    ScoringTargetSpec,
+    StockSeed,
+    face_angle,
+    face_normal,
+    heading_error,
+    solve_ballistic_lead,
+)
+
+WHEEL_RADIUS = 0.0508
+
+
+def _hopper_slots(spec: ConceptRobotSpec) -> list[tuple[float, float, float]]:
+    slots, ux, uy = [], max(0.16, spec.frame_x_m - 0.22), max(0.16, spec.frame_y_m - 0.22)
+    cx, cy, layer = max(1, int(ux / 0.145)), max(1, int(uy / 0.145)), 0
+    while len(slots) < spec.capacity:
+        z = 0.21 + layer * 0.135
+        xs = [(-0.5 * ux + 0.07) + i * (ux - 0.14) / (cx - 1) for i in range(cx)] if cx > 1 else [0.0]
+        ys = [(-0.5 * uy + 0.07) + j * (uy - 0.14) / (cy - 1) for j in range(cy)] if cy > 1 else [0.0]
+        for x in xs:
+            for y in ys:
+                slots.append((x, y, z))
+                if len(slots) >= spec.capacity:
+                    return slots
+        layer += 1
+    return slots
+
+
+def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed], set[int], dict[str, list[int]]]:
+    """Merge initial stock and staffed-supply reserve pieces for MJCF model creation."""
+    all_stock = list(scenario.stock)
+    inactive_idx: set[int] = set()
+    supply_queues: dict[str, list[int]] = {}
+    for sup in scenario.staffed_supplies:
+        q: list[int] = []
+        for k in range(max(0, sup.count)):
+            idx = len(all_stock)
+            all_stock.append(StockSeed(f"{sup.supply_id}-{k + 1}", sup.kind, (0.0, 0.0, -5.0 - 0.15 * k), sup.area))
+            inactive_idx.add(idx)
+            q.append(idx)
+        supply_queues[sup.supply_id] = q
+    return all_stock, inactive_idx, supply_queues
+
+
+def step_3d_staffed_supplies(scenario: ConceptMatchScenario, model, data, ctx: dict, stock_bids: list[int], t: float, enabled: bool) -> None:
+    """Release queued staffed-supply pieces onto their drop points in MuJoCo."""
+    if not enabled or not scenario.staffed_supplies:
+        return
+    all_held = {b for d in ctx["drivers"].values() for b in d.held}
+    for sup in scenario.staffed_supplies:
+        q = ctx["supply_queues"].get(sup.supply_id)
+        if not q or t + 1e-9 < ctx["supply_next"][sup.supply_id]:
+            continue
+        dx, dy, dz = sup.drop_xyz
+        waiting = sum(
+            1 for idx, seed in enumerate(ctx["all_stock"])
+            if idx not in ctx["inactive_idx"] and stock_bids[idx] not in all_held
+            and seed.kind == sup.kind and hypot(float(data.xpos[stock_bids[idx]][0]) - dx, float(data.xpos[stock_bids[idx]][1]) - dy) <= 0.85
+        )
+        if waiting >= sup.max_uncollected:
+            continue
+        idx = q.pop(0)
+        bid = stock_bids[idx]
+        ctx["inactive_idx"].discard(idx)
+        gid = model.body_geomadr[bid]
+        model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
+        qadr = model.jnt_qposadr[model.body_jntadr[bid]]
+        dadr = model.jnt_dofadr[model.body_jntadr[bid]]
+        data.qpos[qadr:qadr + 3] = [dx + ctx["rng"].uniform(-0.10, 0.10), dy + ctx["rng"].uniform(-0.10, 0.10), dz]
+        data.qvel[dadr:dadr + 6] = 0.0
+        ctx["supply_next"][sup.supply_id] = t + sup.interval_s
+
+
+class OpeningPassageWatcher:
+    """Season-neutral 3D opening passage detector driven by a ``game_model`` OPENING item."""
+
+    def __init__(self, field, opening_key: str, sensor_key: str, piece_radius_m: float):
+        import numpy as np
+
+        self.opening_key, self.sensor_key, self.radius = opening_key, sensor_key, piece_radius_m
+        parts = opening_key.split()
+        alliance = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
+        geo = field.item(parts[0], alliance, int(parts[2]) if len(parts) > 2 else 1)
+        self.outline = np.array(geo.outline, dtype=float)
+        self.center = np.mean(self.outline, axis=0)
+        raw_n = np.array(geo.through, dtype=float)
+        n_norm = float(np.linalg.norm(raw_n))
+        self.normal = raw_n / max(n_norm, 1e-9)
+        self.height = float(self.center[2])
+        self.edges = np.roll(self.outline, -1, axis=0) - self.outline
+        self.edge_len = np.maximum(np.linalg.norm(self.edges, axis=1), 1e-9)
+        self.tracked: dict[int, dict] = {}
+
+    def register(self, body_id: int, piece_id: str, robot_id: str, pos) -> None:
+        self.tracked[body_id] = {"piece": piece_id, "robot": robot_id, "prev": pos.copy(), "entry": None}
+
+    def step(self, t: float, data) -> list[dict]:
+        import numpy as np
+
+        events, done = [], []
+        for bid, st in self.tracked.items():
+            pos, prior = data.xpos[bid].copy(), st["prev"]
+            st["prev"] = pos
+            if st["entry"] is None:
+                d_prev = float(np.dot(prior - self.center, self.normal))
+                d_curr = float(np.dot(pos - self.center, self.normal))
+                crossed = (d_prev < 0.0 <= d_curr) or (abs(self.normal[2]) > 0.5 and prior[2] > self.height >= pos[2])
+                if crossed:
+                    denom = (d_prev - d_curr) if (d_prev < 0.0 <= d_curr) else (prior[2] - pos[2])
+                    frac = (d_prev if (d_prev < 0.0 <= d_curr) else (prior[2] - self.height)) / max(abs(denom), 1e-9)
+                    on_p = prior + max(0.0, min(1.0, frac)) * (pos - prior)
+                    signed = (np.cross(self.edges, on_p - self.outline) @ self.normal) / self.edge_len
+                    if max(float(signed.min()), -float(signed.max())) >= -self.radius - 0.05:
+                        st["entry"] = {"key": self.opening_key, "at": round(t, 4)}
+                        events.append({**st["entry"], "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD"})
+                        if self.sensor_key:
+                            events.append({"key": self.sensor_key, "at": round(t, 4), "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD", "entry": dict(st["entry"])})
+                        done.append(bid)
+            if bid not in done and pos[2] < 0.14 and hypot(pos[0] - self.center[0], pos[1] - self.center[1]) > 1.8:
+                done.append(bid)
+        for bid in done:
+            self.tracked.pop(bid, None)
+        return events
+
+
+class ConceptPortDriver:
+    """Newton-3rd-law intake, hopper weight reaction, shooter/placer, and climber driver."""
+
+    def __init__(
+        self,
+        entry: RobotEntry,
+        model,
+        stock_bodies: dict[int, str],
+        watchers: dict[str, OpeningPassageWatcher] | OpeningPassageWatcher | None,
+        piece_radius_m: float,
+        piece_mass_kg: float,
+        seed: int = 1,
+        rung_ends_m=None,
+        *,
+        stock_seeds: dict[int, StockSeed] | None = None,
+        placements: PlacementLedger | None = None,
+        launch_guards: dict | None = None,
+    ):
+        self.entry, self.name, self.spec = entry, entry.id, entry.spec
+        self.root = model.body(self.name).id
+        self.root_dof = model.jnt_dofadr[model.body_jntadr[self.root]]
+        self.stock = stock_bodies
+        self.stock_seeds = stock_seeds or {}
+        if isinstance(watchers, OpeningPassageWatcher):
+            self.watchers = {watchers.opening_key: watchers}
+        else:
+            self.watchers = dict(watchers or {})
+        self.placements = placements
+        self.launch_guards = launch_guards or {}
+        self.radius, self.piece_mass, self.rung_ends_m = piece_radius_m, piece_mass_kg, rung_ends_m
+        self.rng, self.slots = random.Random(seed + sum(ord(c) for c in self.name) * 31), _hopper_slots(self.spec)
+        self.held: list[int] = []
+        self.held_since: dict[int, float] = {}
+        self.dwell: dict[int, float] = {}
+        self.last_shot_s, self.climb_started_s, self.latched_s, self.snapped = -10.0, None, None, False
+        self.captured_log, self.released_log = [], []
+        self.intake_ports = [
+            (inp, model.actuator(f"{self.name}_intake_act{'' if i == 0 else f'_{i}'}").id,
+             model.joint(f"{self.name}_intake_ext{'' if i == 0 else f'_{i}'}").qposadr[0])
+            for i, inp in enumerate(self.spec.inputs)
+        ]
+        self.has_turret, self.has_climber = self.spec.output.has_turret, self.spec.endgame.enabled
+        if self.has_turret:
+            self.turret_act = model.actuator(f"{self.name}_turret_act").id
+            self.turret_jnt = model.joint(f"{self.name}_turret_yaw").qposadr[0]
+        if self.has_climber:
+            self.lift_act, self.reach_act = model.actuator(f"{self.name}_lift_act").id, model.actuator(f"{self.name}_reach_act").id
+            self.lift_jnt, self.hook_body = model.joint(f"{self.name}_lift").qposadr[0], model.body(f"{self.name}_hook").id
+            self.snap_eq, self.hold_eq = model.equality(f"{self.name}_rung_snap").id, model.equality(f"{self.name}_rung_hold").id
+
+    def apply_preloads(self, model, by_pid: dict[str, int], inactive_idx: set[int], bid_to_idx: dict[int, int]) -> None:
+        for pid in self.entry.preload_ids[:self.spec.capacity]:
+            bid = by_pid.get(pid)
+            if bid is None or bid in self.held:
+                continue
+            self.held.append(bid)
+            self.held_since[bid] = -10.0
+            if bid in bid_to_idx:
+                inactive_idx.discard(bid_to_idx[bid])
+            gid = model.body_geomadr[bid]
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+
+    def set_intake(self, data, deployed: bool, enabled: bool) -> None:
+        for idx, (inp, act_id, _) in enumerate(self.intake_ports):
+            data.ctrl[act_id] = inp.extension_m if (deployed and enabled and idx == 0) else 0.0
+
+    def step_turret(self, data, enabled: bool, target_xy) -> None:
+        if not self.has_turret or not enabled:
+            return
+        origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
+        yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
+        rel = heading_error(atan2(float(target_xy[1]) - float(origin[1]), float(target_xy[0]) - float(origin[0])), yaw + face_angle(self.spec.output.face))
+        data.ctrl[self.turret_act] = max(self.spec.output.turret_min_rad, min(self.spec.output.turret_max_rad, rel))
+
+    def try_capture(self, now: float, dt: float, model, data, enabled: bool, active: bool, excluded: set[int], inactive_bids: set[int] | None = None) -> None:
+        if not (enabled and active) or len(self.held) >= self.spec.capacity:
+            self.dwell.clear()
+            return
+        origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
+        held_kinds = [self.stock_seeds[b].kind for b in self.held if b in self.stock_seeds]
+        skip = inactive_bids or set()
+        for bid, pid in self.stock.items():
+            if bid in excluded or bid in self.held or bid in skip:
+                continue
+            p = data.xpos[bid]
+            seed = self.stock_seeds.get(bid)
+            if seed is not None:
+                if not self.spec.can_hold_piece(seed.kind, held_kinds):
+                    continue
+                inp = self.spec.matching_input(seed.kind, float(p[2]))
+                if inp is None:
+                    continue
+            else:
+                if float(p[2]) > 0.30:
+                    continue
+                inp = self.spec.intake
+            nx, ny = face_normal(inp.face)
+            mouth = origin + rot @ [nx * (self.spec.frame_x_m / 2.0 + inp.extension_m), ny * (self.spec.frame_y_m / 2.0 + inp.extension_m), self.radius]
+            if hypot(float(p[0]) - float(mouth[0]), float(p[1]) - float(mouth[1])) > 0.38:
+                self.dwell.pop(bid, None)
+                continue
+            self.dwell[bid] = self.dwell.get(bid, 0.0) + dt
+            if self.dwell[bid] >= max(0.06, 0.45 * inp.seconds_per_piece):
+                self.held.append(bid)
+                if seed is not None:
+                    held_kinds.append(seed.kind)
+                self.held_since[bid] = now
+                self.dwell.pop(bid, None)
+                gid = model.body_geomadr[bid]
+                model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+                self.captured_log.append({"t": round(now, 4), "robot": self.name, "piece": pid})
+                if len(self.held) >= self.spec.capacity:
+                    break
+
+    def hold_in_hopper(self, mj, model, data) -> None:
+        import numpy as np
+
+        origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
+        base_vel, reaction, zero_t = data.qvel[self.root_dof:self.root_dof + 3], np.array([0.0, 0.0, -self.piece_mass * GRAVITY]), np.zeros(3)
+        for idx, bid in enumerate(self.held):
+            world_pt = origin + rot @ np.array(self.slots[min(idx, len(self.slots) - 1)])
+            qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
+            data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = world_pt, base_vel, 0.0
+            mj.mj_applyFT(model, data, reaction, zero_t, world_pt, self.root, data.qfrc_applied)
+
+    def try_deliver(
+        self, mj, now: float, dt: float, model, data, enabled: bool, ready: bool,
+        tgt: ScoringTargetSpec | None, out_p: OutputPortSpec | None,
+        accuracy_scale: float = 1.0, aim_jitter_rad: float = 0.0,
+        inactive_idx: set[int] | None = None, bid_to_idx: dict[int, int] | None = None,
+    ) -> dict[str, bool]:
+        flags = {"no_solution": False, "launch_zone_refusal": False, "placed": False, "states": [], "events": []}
+        out = out_p or self.spec.output
+        if not (enabled and ready and tgt is not None) or not self.held or now - self.last_shot_s < out.seconds_per_piece:
+            return flags
+        bid = self.held[0]
+        if now - self.held_since[bid] < self.spec.transfer_s:
+            return flags
+        if out.kind == "place":
+            if not (out.place_height_min_m - 0.03 <= tgt.center_xyz[2] <= out.place_height_max_m + 0.03):
+                flags["no_solution"] = True
+                return flags
+            self.held.pop(0)
+            self.held_since.pop(bid, None)
+            qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
+            data.qpos[qadr:qadr + 3] = list(tgt.center_xyz)
+            data.qvel[dadr:dadr + 6] = 0.0
+            gid = model.body_geomadr[bid]
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+            if tgt.resolved_after_score == "rest":
+                if self.placements is not None and tgt.support_key:
+                    flags["states"].extend(self.placements.record_placement(tgt.resolved_id, self.entry.alliance, self.stock[bid], tgt.support_key))
+                if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
+                    inactive_idx.add(bid_to_idx[bid])
+            elif tgt.opening_key:
+                flags["events"].append({"key": tgt.opening_key, "at": round(now, 4), "piece": self.stock[bid], "robot": self.name, "direction": "FORWARD"})
+                if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
+                    inactive_idx.add(bid_to_idx[bid])
+            self.last_shot_s = now
+            self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "kind": "place", "target": tgt.resolved_id})
+            flags["placed"] = True
+            return flags
+        self._try_shoot_target(mj, now, dt, model, data, tgt, out, accuracy_scale, aim_jitter_rad, flags)
+        return flags
+
+    def _try_shoot_target(self, mj, now: float, dt: float, model, data, tgt: ScoringTargetSpec, out: OutputPortSpec, accuracy_scale: float, aim_jitter_rad: float, flags: dict[str, bool]) -> None:
+        import numpy as np
+
+        origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
+        yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
+        hx, hy = self.spec.frame_x_m / 2.0 + self.spec.bumper_m, self.spec.frame_y_m / 2.0 + self.spec.bumper_m
+        c, s = cos(yaw), sin(yaw)
+        plan = [[float(origin[0]) + c * cx - s * cy, float(origin[1]) + s * cx + c * cy] for cx, cy in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))]
+        if not launch_zone_allows(self.launch_guards, self.entry.alliance, tgt.opening_key, {"ROBOT": {"plan": plan}, "BUMPERS": {"plan": plan}}):
+            flags["launch_zone_refusal"] = True
+            return
+        bid = self.held[0]
+        ang = face_angle(out.face) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
+        muzzle = origin + rot @ np.array([cos(ang) * 0.24, sin(ang) * 0.24, max(0.24, out.release_height_m - WHEEL_RADIUS)])
+        c_vel = data.qvel[self.root_dof:self.root_dof + 2]
+        sol = solve_ballistic_lead(muzzle, tgt.center_xyz, out, c_vel if out.fires_while_moving else None)
+        if sol is None:
+            flags["no_solution"] = True
+            return
+        vel, fl_s = np.array(sol[0], dtype=float), sol[1]
+        eff_acc = min(1.0, (out.moving_success_fraction if (out.fires_while_moving and hypot(float(c_vel[0]), float(c_vel[1])) > 0.25) else out.success_fraction) * accuracy_scale)
+        if eff_acc < 0.995 or aim_jitter_rad > 0.0:
+            spread = max(0.0, 1.0 - eff_acc) * 0.16 + aim_jitter_rad
+            ca, sa, ds = cos(self.rng.gauss(0.0, spread * 0.75)), sin(self.rng.gauss(0.0, spread * 0.75)), 1.0 + self.rng.gauss(0.0, spread * 0.45)
+            vel = np.array([ds * (ca * vel[0] - sa * vel[1]), ds * (sa * vel[0] + ca * vel[1]), ds * vel[2]])
+        self.held.pop(0)
+        self.held_since.pop(bid, None)
+        gid = model.body_geomadr[bid]
+        model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
+        qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
+        data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = muzzle, vel, 0.0
+        recoil = -self.piece_mass * vel / max(dt, 1e-4)
+        mj.mj_applyFT(model, data, recoil * min(1.0, 120.0 / max(float(np.linalg.norm(recoil)), 1e-9)), np.zeros(3), muzzle, self.root, data.qfrc_applied)
+        watcher = self.watchers.get(tgt.opening_key)
+        if watcher is not None:
+            watcher.register(bid, self.stock[bid], self.name, muzzle)
+        self.last_shot_s = now
+        self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": fl_s, "kind": "shot"})
+
+    def step_climber(self, now: float, model, data, enabled: bool, climbing: bool) -> None:
+        import numpy as np
+
+        if not self.has_climber or self.latched_s is not None:
+            return
+        if not enabled or not climbing:
+            data.ctrl[self.lift_act] = data.ctrl[self.reach_act] = 0.0
+            return
+        self.climb_started_s = now if self.climb_started_s is None else self.climb_started_s
+        at = now - self.climb_started_s
+        if not self.snapped and at >= 0.45 and self.rung_ends_m is not None:
+            rx, rz = 0.5 * (self.rung_ends_m[0][0] + self.rung_ends_m[1][0]), 0.5 * (self.rung_ends_m[0][2] + self.rung_ends_m[1][2])
+            htip = data.xpos[self.hook_body] + data.xmat[self.hook_body].reshape(3, 3) @ np.array([0.025, 0.0, 0.0])
+            if abs(float(htip[0]) - rx) < 0.08 and abs(float(htip[2]) - rz) < 0.11:
+                model.eq_data[self.snap_eq, 3:6] = [rx, float(htip[1]), rz + 0.015]
+                data.eq_active[self.snap_eq], self.snapped = 1, True
+        data.ctrl[self.lift_act] = 0.185 * float(np.clip(at / 0.55, 0.0, 1.0)) - 0.595 * float(np.clip((at - 1.15) / 0.85, 0.0, 1.0))
+        data.ctrl[self.reach_act] = 0.35 * float(np.clip((at - 0.55) / 0.45, 0.0, 1.0)) - 0.12 * float(np.clip((at - 1.35) / 0.55, 0.0, 1.0))
+        if at >= min(2.15, self.spec.endgame.climb_s) and float(data.xpos[self.root][2]) > 0.08:
+            model.eq_data[self.hold_eq, 0:3] = 0.0
+            model.eq_data[self.hold_eq, 3:6] = data.xpos[self.root]
+            model.eq_data[self.hold_eq, 6:10] = data.xquat[self.root]
+            data.eq_active[self.hold_eq], self.latched_s = 1, now

@@ -275,15 +275,13 @@ def build_world_viewer_meshes(field, robots=()) -> list[dict]:
 
 
 def _is_axis_aligned_rect(plan: Sequence[tuple[float, float]]) -> bool:
-    if len(plan) != 4:
-        return False
-    xs = sorted({round(p[0], 4) for p in plan})
-    ys = sorted({round(p[1], 4) for p in plan})
-    return len(xs) == 2 and len(ys) == 2
+    return len(plan) == 4 and len({round(p[0], 4) for p in plan}) == 2 and len({round(p[1], 4) for p in plan}) == 2
 
 
-def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece_specs: dict) -> None:
-    """Append true polygon field fixtures, perimeter walls, and typed piece geoms to MJCF XML."""
+def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece_specs: dict, all_stock=None) -> None:
+    """Append true polygon field fixtures, sloped ramps, perimeter walls, and typed piece geoms to MJCF XML."""
+    from .concept_season_env import build_ramp_mjcf_vertices, is_traversable_ramp_piece
+
     def _vec(vals) -> str:
         return " ".join(f"{float(v):.6g}" for v in vals)
 
@@ -308,31 +306,38 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
         SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.95 0.005 0.001")
 
     asset = xml.find("asset") or SubElement(xml, "asset")
-    for idx, item in enumerate(getattr(field, "items", ())):
-        if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing.") or item.of.endswith("carpet"):
-            continue
-        for p_idx, piece in enumerate(item.pieces):
-            z0, z1 = float(piece.band[0]), float(piece.band[1])
-            if z1 <= 0.015 or (z1 - z0) <= 0.005:
+    if getattr(scenario, "use_field_obstacles", True):
+        for idx, item in enumerate(getattr(field, "items", ())):
+            if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing.") or item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of:
                 continue
-            plan = _normalize_ccw(piece.plan)
-            if len(plan) < 3:
-                continue
-            if _is_axis_aligned_rect(plan):
+            for p_idx, piece in enumerate(item.pieces):
+                z0, z1 = float(piece.band[0]), float(piece.band[1])
+                if z1 <= 0.015 or (z1 - z0) <= 0.005:
+                    continue
+                plan = _normalize_ccw(piece.plan)
+                if len(plan) < 3:
+                    continue
                 xs, ys = [pt[0] for pt in plan], [pt[1] for pt in plan]
-                SubElement(
-                    world, "geom", name=f"field_{idx}_{p_idx}", type="box",
-                    pos=_vec((0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), 0.5 * (z0 + z1))),
-                    size=_vec((max(0.015, 0.5 * (max(xs) - min(xs))), max(0.015, 0.5 * (max(ys) - min(ys))), max(0.015, 0.5 * (z1 - z0)))),
-                )
-            else:
-                for t_idx, (a, b, c) in enumerate(ear_clip_triangulate(plan)):
-                    m_name = f"fm_{idx}_{p_idx}_{t_idx}"
-                    verts = f"{a[0]:.5f} {a[1]:.5f} {z0:.5f} {b[0]:.5f} {b[1]:.5f} {z0:.5f} {c[0]:.5f} {c[1]:.5f} {z0:.5f} {a[0]:.5f} {a[1]:.5f} {z1:.5f} {b[0]:.5f} {b[1]:.5f} {z1:.5f} {c[0]:.5f} {c[1]:.5f} {z1:.5f}"
-                    SubElement(asset, "mesh", name=m_name, vertex=verts)
-                    SubElement(world, "geom", name=f"field_{idx}_{p_idx}_{t_idx}", type="mesh", mesh=m_name)
+                if (max(xs) - min(xs)) > 12.0 and (max(ys) - min(ys)) > 5.0:
+                    continue
+                if is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
+                    m_name = f"ramp_{idx}_{p_idx}"
+                    SubElement(asset, "mesh", name=m_name, vertex=build_ramp_mjcf_vertices(plan, z0, z1))
+                    SubElement(world, "geom", name=f"field_{idx}_{p_idx}", type="mesh", mesh=m_name, friction="0.95 0.005 0.001")
+                elif _is_axis_aligned_rect(plan):
+                    SubElement(
+                        world, "geom", name=f"field_{idx}_{p_idx}", type="box",
+                        pos=_vec((0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), 0.5 * (z0 + z1))),
+                        size=_vec((max(0.015, 0.5 * (max(xs) - min(xs))), max(0.015, 0.5 * (max(ys) - min(ys))), max(0.015, 0.5 * (z1 - z0)))),
+                    )
+                else:
+                    for t_idx, (a, b, c) in enumerate(ear_clip_triangulate(plan)):
+                        m_name = f"fm_{idx}_{p_idx}_{t_idx}"
+                        verts = f"{a[0]:.5f} {a[1]:.5f} {z0:.5f} {b[0]:.5f} {b[1]:.5f} {z0:.5f} {c[0]:.5f} {c[1]:.5f} {z0:.5f} {a[0]:.5f} {a[1]:.5f} {z1:.5f} {b[0]:.5f} {b[1]:.5f} {z1:.5f} {c[0]:.5f} {c[1]:.5f} {z1:.5f}"
+                        SubElement(asset, "mesh", name=m_name, vertex=verts)
+                        SubElement(world, "geom", name=f"field_{idx}_{p_idx}_{t_idx}", type="mesh", mesh=m_name)
 
-    for seed in scenario.stock:
+    for seed in (scenario.stock if all_stock is None else all_stock):
         pdim = piece_specs.get(seed.kind)
         rad = pdim.radius_m if pdim is not None else scenario.piece_radius_m
         mass = pdim.mass_kg if pdim is not None else scenario.piece_mass_kg
