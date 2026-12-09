@@ -285,8 +285,12 @@ def resolve_endgame_dock_pose(
         l2 = dx * dx + dy * dy
         s = 0.5 if l2 < 1e-9 else max(0.18, min(0.82, ((pose_xy[0] - ax) * dx + (pose_xy[1] - ay) * dy) / l2))
         anchor_xy = (ax + s * dx, ay + s * dy)
-    else:
+    elif isinstance(eg.target_xyz, (list, tuple)) and len(eg.target_xyz) >= 2 and isinstance(eg.target_xyz[0], (int, float)):
         anchor_xy = (float(eg.target_xyz[0]), float(eg.target_xyz[1]))
+    elif isinstance(eg.target_xyz, (list, tuple)) and eg.target_xyz and isinstance(eg.target_xyz[0], (list, tuple)) and len(eg.target_xyz[0]) >= 2:
+        anchor_xy = (float(eg.target_xyz[0][0]), float(eg.target_xyz[0][1]))
+    else:
+        anchor_xy = (float(pose_xy[0]), float(pose_xy[1]))
     vx, vy = float(pose_xy[0]) - anchor_xy[0], float(pose_xy[1]) - anchor_xy[1]
     vn = hypot(vx, vy)
     ux, uy = (vx / vn, vy / vn) if vn > 1e-3 else ((-1.0, 0.0) if eg.alliance.upper() == "BLUE" else (1.0, 0.0))

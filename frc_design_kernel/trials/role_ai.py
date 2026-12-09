@@ -472,6 +472,8 @@ def _run_module(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
 def _apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObservation) -> RoleState:
     if state.active_module not in ("collect_stock", "score_target", "ferry_stock", "endgame_climb") or not state.goal_anchor_id:
         return state
+    if state.active_module == "collect_stock" and state.confirm_until_s is not None and obs.now_s < state.confirm_until_s:
+        return state
     moved = hypot(obs.pose_xy[0] - state.goal_anchor_xy[0], obs.pose_xy[1] - state.goal_anchor_xy[1])
     if moved >= 0.35:
         return replace(
