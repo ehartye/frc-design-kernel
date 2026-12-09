@@ -12,6 +12,7 @@ import random
 from game_model.vocab import Alliance
 
 from .concept_field import PlacementLedger, launch_zone_allows
+from .concept_geometry import push_out_of_polygons_and_boundary
 from .concept_spec import (
     GRAVITY,
     ConceptMatchScenario,
@@ -93,13 +94,36 @@ def step_3d_staffed_supplies(scenario: ConceptMatchScenario, model, data, ctx: d
 class OpeningPassageWatcher:
     """Season-neutral 3D opening passage detector driven by a ``game_model`` OPENING item."""
 
-    def __init__(self, field, opening_key: str, sensor_key: str, piece_radius_m: float):
+    def __init__(
+        self,
+        field,
+        opening_key: str,
+        sensor_key: str,
+        piece_radius_m: float,
+        *,
+        after_score: str = "return",
+        return_x_m: float = 0.0,
+        return_y_band_m: tuple[float, float] = (-1.1, 1.1),
+        alliance: str = "BLUE",
+        seed: int = 1,
+        polygons=(),
+        boundary=(),
+    ):
         import numpy as np
 
         self.opening_key, self.sensor_key, self.radius = opening_key, sensor_key, piece_radius_m
+        self.after_score = after_score
+        self.return_x_m = float(return_x_m)
+        self.return_y_band_m = (float(return_y_band_m[0]), float(return_y_band_m[1]))
+        self.alliance = alliance
+        self.polygons = polygons
+        self.boundary = boundary
+        self.rng = random.Random(seed + sum(ord(c) for c in opening_key) * 17)
+        self._lane_cursor = 0
+        self.pending_recirc: dict[int, float] = {}
         parts = opening_key.split()
-        alliance = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
-        geo = field.item(parts[0], alliance, int(parts[2]) if len(parts) > 2 else 1)
+        al_enum = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
+        geo = field.item(parts[0], al_enum, int(parts[2]) if len(parts) > 2 else 1)
         self.outline = np.array(geo.outline, dtype=float)
         self.center = np.mean(self.outline, axis=0)
         raw_n = np.array(geo.through, dtype=float)
@@ -113,7 +137,53 @@ class OpeningPassageWatcher:
     def register(self, body_id: int, piece_id: str, robot_id: str, pos) -> None:
         self.tracked[body_id] = {"piece": piece_id, "robot": robot_id, "prev": pos.copy(), "entry": None}
 
-    def step(self, t: float, data) -> list[dict]:
+    def _recirculate_piece(self, bid: int, model, data, ctx: dict) -> None:
+        bid_to_idx = ctx.get("bid_to_idx", {})
+        gid = model.body_geomadr[bid]
+        jnt = model.body_jntadr[bid]
+        qadr = model.jnt_qposadr[jnt]
+        dadr = model.jnt_dofadr[jnt]
+        if self.after_score == "leave":
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+            data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
+            data.qvel[dadr:dadr + 6] = 0.0
+            if bid in bid_to_idx:
+                ctx["inactive_idx"].add(bid_to_idx[bid])
+            return
+        if self.after_score.startswith("supply:"):
+            sup_id = self.after_score.split(":", 1)[1]
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+            data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
+            data.qvel[dadr:dadr + 6] = 0.0
+            if bid in bid_to_idx:
+                idx = bid_to_idx[bid]
+                ctx["inactive_idx"].add(idx)
+                if sup_id in ctx.get("supply_queues", {}):
+                    ctx["supply_queues"][sup_id].append(idx)
+            return
+        cx, cy = float(self.center[0]), float(self.center[1])
+        sign_x = 1.0 if cx >= 0.0 else -1.0
+        x_exit = self.return_x_m if abs(self.return_x_m) > 0.1 else (cx - sign_x * 0.9)
+        lanes = (-0.45, -0.15, 0.15, 0.45)
+        lane_y = lanes[self._lane_cursor % len(lanes)]
+        self._lane_cursor += 1
+        y_lo, y_hi = self.return_y_band_m
+        y_exit = max(y_lo, min(y_hi, cy + lane_y))
+        if self.polygons or self.boundary:
+            (x_exit, y_exit), _ = push_out_of_polygons_and_boundary(
+                (x_exit, y_exit), self.radius + 0.02, 0.0, 2.0 * self.radius + 0.05, self.polygons, self.boundary,
+            )
+        z_exit = self.radius + 0.008
+        model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
+        data.qpos[qadr:qadr + 3] = [x_exit, y_exit, z_exit]
+        data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
+        vx = (-1.0 if cx >= 0.0 else 1.0) * self.rng.uniform(2.2, 3.3)
+        lane_sign = -1.0 if lane_y < 0.0 else 1.0
+        vy = lane_sign * self.rng.uniform(0.5, 1.3)
+        r = max(0.02, self.radius)
+        data.qvel[dadr:dadr + 6] = [vx, vy, 0.0, -vy / r, vx / r, 0.0]
+
+    def step(self, t: float, data, model=None, ctx: dict | None = None) -> list[dict]:
         import numpy as np
 
         events, done = [], []
@@ -134,11 +204,17 @@ class OpeningPassageWatcher:
                         events.append({**st["entry"], "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD"})
                         if self.sensor_key:
                             events.append({"key": self.sensor_key, "at": round(t, 4), "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD", "entry": dict(st["entry"])})
+                        self.pending_recirc[bid] = t + 0.35
                         done.append(bid)
             if bid not in done and pos[2] < 0.14 and hypot(pos[0] - self.center[0], pos[1] - self.center[1]) > 1.8:
                 done.append(bid)
         for bid in done:
             self.tracked.pop(bid, None)
+        if model is not None and ctx is not None and self.pending_recirc:
+            ready = [bid for bid, t_ej in self.pending_recirc.items() if t >= t_ej - 1e-9]
+            for bid in ready:
+                self.pending_recirc.pop(bid, None)
+                self._recirculate_piece(bid, model, data, ctx)
         return events
 
 

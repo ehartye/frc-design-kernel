@@ -343,11 +343,17 @@ def _init_3d_context(season, field, scenario: ConceptMatchScenario, model, all_s
     for i in inactive_idx:
         gid = model.body_geomadr[stock_bids[i]]
         model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+    boundary_xy = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ())) if field is not None else ()
     watchers: dict[str, OpeningPassageWatcher] = {}
     for al in ("BLUE", "RED"):
         for tgt in scenario.alliance_scoring_targets(al):
             if tgt.opening_key and tgt.opening_key not in watchers:
-                watchers[tgt.opening_key] = OpeningPassageWatcher(field, tgt.opening_key, tgt.sensor_key, scenario.piece_radius_m)
+                watchers[tgt.opening_key] = OpeningPassageWatcher(
+                    field, tgt.opening_key, tgt.sensor_key, scenario.piece_radius_m,
+                    after_score=tgt.resolved_after_score, return_x_m=tgt.return_x_m,
+                    return_y_band_m=tgt.return_y_band_m, alliance=al, seed=scenario.field_seed,
+                    polygons=polygons, boundary=boundary_xy,
+                )
     drivers = {
         e.id: ConceptPortDriver(
             e, model, stock_bodies, watchers, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.field_seed,
@@ -451,7 +457,7 @@ def run_mujoco_concept_match(
                 mj.mj_step(model, data)
                 t_sub = round(t + (sub + 1) * step_dt, 6)
                 for w in watchers.values():
-                    pending_events.extend(w.step(t_sub, data))
+                    pending_events.extend(w.step(t_sub, data, model=model, ctx=ctx))
 
     live_outcome = referee.end()
     if verify_replay:

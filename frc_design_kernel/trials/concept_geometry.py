@@ -6,7 +6,7 @@ definitions from ``game_model`` without hardcoding any season or game names.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import atan2, ceil, degrees, hypot, sqrt
+from math import atan2, degrees, hypot, sqrt
 from xml.etree.ElementTree import Element, SubElement
 
 from game_model.field import Piece, Thing, Zone
@@ -17,6 +17,12 @@ from game_model.vocab import Alliance, Belonging, Choice, ThingKind
 
 from .concept_metrics import StaffedSupplySpec
 from .concept_spec import StockSeed
+from .concept_staging import (
+    append_hollow_opening_rim_xml,
+    collect_top_openings,
+    find_staging_subzone_items,
+    pack_zone_stock,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -290,7 +296,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
         bxs, bys = [p[0] for p in boundary], [p[1] for p in boundary]
         cx, cy = 0.5 * (min(bxs) + max(bxs)), 0.5 * (min(bys) + max(bys))
         hx, hy = max(6.0, 0.5 * (max(bxs) - min(bxs)) + 1.5), max(4.0, 0.5 * (max(bys) - min(bys)) + 1.5)
-        SubElement(world, "geom", name="carpet", type="plane", pos=_vec((cx, cy, 0.0)), size=_vec((hx, hy, 0.1)), friction="0.95 0.005 0.001")
+        SubElement(world, "geom", name="carpet", type="plane", pos=_vec((cx, cy, 0.0)), size=_vec((hx, hy, 0.1)), friction="0.85 0.010 0.014")
         n = len(boundary)
         for i in range(n):
             ax, ay = boundary[i]
@@ -303,9 +309,10 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
             mx, my = 0.5 * (ax + bx) + nx * 0.03, 0.5 * (ay + by) + ny * 0.03
             SubElement(world, "geom", name=f"perim_{i}", type="box", pos=_vec((mx, my, 0.60)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.60)))
     else:
-        SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.95 0.005 0.001")
+        SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.85 0.010 0.014")
 
     asset = xml.find("asset") or SubElement(xml, "asset")
+    top_openings = collect_top_openings(field)
     if getattr(scenario, "use_field_obstacles", True):
         for idx, item in enumerate(getattr(field, "items", ())):
             if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing.") or item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of:
@@ -320,7 +327,13 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                 xs, ys = [pt[0] for pt in plan], [pt[1] for pt in plan]
                 if (max(xs) - min(xs)) > 12.0 and (max(ys) - min(ys)) > 5.0:
                     continue
-                if is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
+                matched_opening = next(
+                    (outline for oc, outline in top_openings if point_in_polygon((oc[0], oc[1]), plan) and z1 >= oc[2] - 0.15 and z0 <= oc[2] + 0.05),
+                    None,
+                )
+                if matched_opening is not None:
+                    append_hollow_opening_rim_xml(world, idx, p_idx, matched_opening, z0, z1, wall_thick=0.055)
+                elif is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
                     m_name = f"ramp_{idx}_{p_idx}"
                     SubElement(asset, "mesh", name=m_name, vertex=build_ramp_mjcf_vertices(plan, z0, z1))
                     SubElement(world, "geom", name=f"field_{idx}_{p_idx}", type="mesh", mesh=m_name, friction="0.95 0.005 0.001")
@@ -350,7 +363,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
         elif shape in ("ring", "cylinder", "cone"):
             SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="cylinder", size=_vec((rad, max(0.015, 0.5 * height))), mass=f"{mass:.6g}")
         else:
-            SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="sphere", size=f"{rad:.6g}", mass=f"{mass:.6g}")
+            SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="sphere", size=f"{rad:.6g}", mass=f"{mass:.6g}", friction="0.80 0.010 0.014", condim="6")
 
 
 def _item_centroid(item) -> tuple[float, float] | None:
@@ -449,67 +462,6 @@ def _resolve_piece_id(piece_row) -> str | None:
     return None
 
 
-def _pack_zone_stock(
-    matched: Sequence,
-    sup,
-    pid: str,
-    count_per: int,
-    max_zone_pieces: int | None,
-    field,
-    stock: list[StockSeed],
-    warnings: list[dict],
-) -> None:
-    """Pack staged supply pieces inside matched zone polygon(s), stacking layers when needed."""
-    shapes = []
-    for it in matched:
-        if it.kind == GeometryKind.SHAPE and it.pieces:
-            plan = _normalize_ccw(it.pieces[0].plan)
-            if len(plan) >= 3:
-                shapes.append((it, plan, max(1e-6, abs(_poly_area2(plan)))))
-    if not shapes:
-        return
-    by_side: dict[str, list] = {}
-    for entry in shapes:
-        side_tag = entry[0].alliance.name.lower() if isinstance(entry[0].alliance, Alliance) else "shared"
-        by_side.setdefault(side_tag, []).append(entry)
-    for side_tag, group in sorted(by_side.items()):
-        target_total = max(1, count_per)
-        if max_zone_pieces is not None and max_zone_pieces < target_total:
-            target_total = max(1, int(max_zone_pieces))
-            warnings.append({
-                "supply": sup.id,
-                "zone": unwrap(sup.at).id,
-                "side": side_tag,
-                "nativeCount": count_per,
-                "placedCount": target_total,
-            })
-        area_sum = sum(area for _, _, area in group)
-        allocs = [max(1, round(target_total * area / area_sum)) for _, _, area in group]
-        diff = target_total - sum(allocs)
-        idx_max = max(range(len(allocs)), key=lambda i: group[i][2])
-        allocs[idx_max] = max(1, allocs[idx_max] + diff)
-        placed_side = 0
-        for (it, plan, _), n_want in zip(group, allocs):
-            xs, ys = [p[0] for p in plan], [p[1] for p in plan]
-            span_x, span_y = max(0.1, max(xs) - min(xs)), max(0.1, max(ys) - min(ys))
-            cols = max(1, int(ceil(sqrt(n_want * max(0.3, span_x / span_y)))))
-            rows = max(1, int(ceil(n_want / cols)))
-            pts = [
-                (min(xs) + (c + 0.5) / cols * span_x, min(ys) + (r + 0.5) / rows * span_y)
-                for r in range(rows) for c in range(cols)
-                if point_in_polygon((min(xs) + (c + 0.5) / cols * span_x, min(ys) + (r + 0.5) / rows * span_y), plan)
-            ]
-            if not pts:
-                cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
-                pts = [(cx, cy)]
-            for k in range(n_want):
-                px, py = pts[k % len(pts)]
-                layer = k // len(pts)
-                placed_side += 1
-                z = round(0.08 + 0.16 * layer, 3)
-                stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{side_tag}-{placed_side}", pid, (round(px, 4), round(py, 4), z), _enclosing_zone_key(field, (px, py))))
-
-
 def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None) -> dict:
     """Derive staged stock, staffed human-player feeds and preload cap from native ``Supply``/``Route`` rows."""
     from .concept_season_env import build_parent_grouped_stock, build_staffed_station_specs
@@ -559,7 +511,7 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
         if isinstance(sup.piece, Thing) and sup.piece.kind is ThingKind.GROUPING and at.id in default_parents:
             continue
 
-        matched = child_points.get(at.id) or items_by_of.get(at.id) or []
+        matched = child_points.get(at.id) or (find_staging_subzone_items(at, sup, items_by_of) if isinstance(at, Zone) else []) or items_by_of.get(at.id) or []
         if not matched and isinstance(at, Zone):
             matched = [it for k, lst in items_by_of.items() if k.startswith(f"{at.id}-") for it in lst if it.kind == GeometryKind.SHAPE]
         if not matched and at.id in child_shapes:
@@ -591,5 +543,5 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
                 z = 0.08 + 0.18 * stack_n
                 stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{idx + 1}", pid, (round(c[0], 4), round(c[1], 4), round(z, 3)), _enclosing_zone_key(field, c)))
         else:
-            _pack_zone_stock(matched, sup, pid, count_per, max_zone_pieces, field, stock, warnings)
+            pack_zone_stock(season, matched, sup, pid, count_per, max_zone_pieces, field, stock, warnings, _enclosing_zone_key)
     return {"stock": tuple(stock), "staffed_supplies": tuple(staffed), "preload": preload, "stock_warnings": tuple(warnings)}

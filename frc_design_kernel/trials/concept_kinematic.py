@@ -158,7 +158,10 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
     r_dict, held_owner = {}, {}
     for e in scenario.robots:
         z_off = scenario.surface_profile(*st["pos"][e.id])[0] if scenario.surface_profile else (
-            ramp_pose_3d(st["pos"][e.id], st["yaw"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m)[0] if st.get("ramps") else 0.0
+            ramp_pose_3d(
+                st["pos"][e.id], st["yaw"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m,
+                wheelbase_m=max(0.32, e.spec.frame_x_m - 0.14), track_m=max(0.32, e.spec.frame_y_m - 0.14),
+            )[0] if st.get("ramps") else 0.0
         )
         if st["latched"][e.id] is not None:
             z_off = max(z_off, 0.20)
@@ -356,7 +359,10 @@ def run_kinematic_concept_match(
         if save_frames:
             r_poses = {}
             for e in scenario.robots:
-                rz, rq = ramp_pose_3d(st["pos"][e.id], st["yaw"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m)
+                rz, rq = ramp_pose_3d(
+                    st["pos"][e.id], st["yaw"][e.id], st.get("ramps", ()), e.spec.ground_clearance_m,
+                    wheelbase_m=max(0.32, e.spec.frame_x_m - 0.14), track_m=max(0.32, e.spec.frame_y_m - 0.14),
+                )
                 r_poses[e.id] = [st["pos"][e.id][0], st["pos"][e.id][1], round(e.spec.ground_clearance_m + rz, 4), rq[0], rq[1], rq[2], rq[3]]
             visual_frames.append({"t": round(t, 4), "robotPoses": r_poses, "centersM": [[round(c, 4) for c in p] for p in st["stock_pos"]]})
             ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": st["ai_dec"][e.id].action, "module": st["ai_dec"][e.id].module, "goal": st["ai_dec"][e.id].goal_id, "reason": st["ai_dec"][e.id].reason, "driver": e.driver.id, "fault": st["ai_dec"][e.id].fault_tag, "heldCount": len(st["held"][e.id]), "capacity": e.spec.capacity, "latched": st["latched"][e.id] is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in st["paths"][e.id]]} for e in scenario.robots}})

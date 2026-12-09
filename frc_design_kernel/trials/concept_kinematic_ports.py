@@ -28,21 +28,34 @@ def _robot_snapshot_parts(
     return rp, bp
 
 
-def _finish_piece(fl: dict, idx: int, st: dict, radius: float) -> None:
+def _finish_piece(fl: dict, idx: int, st: dict, radius: float, t_now: float, out_flights: list[dict] | None = None) -> None:
     after = fl.get("after_score", "return")
     if after == "leave":
         st["inactive_stock"].add(idx)
         st["cleared_pieces"].add(st["all_stock"][idx].piece_id)
+        st["in_flight"].discard(idx)
     elif after.startswith("supply:"):
         sup_id = after.split(":", 1)[1]
         st["inactive_stock"].add(idx)
         st["cleared_pieces"].add(st["all_stock"][idx].piece_id)
         if sup_id in st["supply_queues"]:
             st["supply_queues"][sup_id].append(idx)
+        st["in_flight"].discard(idx)
     else:
         y_lo, y_hi = fl.get("return_y_band", (-1.1, 1.1))
-        st["stock_pos"][idx] = [fl["return_x"] + st["rng"].uniform(-0.3, 0.3), st["rng"].uniform(y_lo, y_hi), radius]
-    st["in_flight"].discard(idx)
+        ret_x = float(fl["return_x"])
+        ex = ret_x + st["rng"].uniform(-0.3, 0.3)
+        ey = st["rng"].uniform(y_lo, y_hi)
+        cur = st["stock_pos"][idx]
+        sx = float(cur[0]) if abs(float(cur[0]) - ex) >= 0.25 else (ret_x + (0.65 if ret_x >= 0.0 else -0.65))
+        sy = max(y_lo, min(y_hi, float(cur[1]) * 0.35))
+        st["stock_pos"][idx] = [sx, sy, radius]
+        st["in_flight"].add(idx)
+        roll_fl = {
+            "kind": "rollout", "idx": idx, "start_xy": (sx, sy), "land_xy": (ex, ey),
+            "t0": t_now, "t_land": t_now + 0.85,
+        }
+        (out_flights if out_flights is not None else st["flights"]).append(roll_fl)
 
 
 def _advance_flights(st: dict, t: float) -> list[dict]:
@@ -51,20 +64,34 @@ def _advance_flights(st: dict, t: float) -> list[dict]:
         idx = fl["idx"]
         seed = st["all_stock"][idx]
         radius = st["piece_specs"][seed.kind].radius_m if seed.kind in st["piece_specs"] else st["default_radius"]
+        if fl["kind"] == "rollout":
+            if t >= fl["t_land"] - 1e-9:
+                lx, ly = fl["land_xy"]
+                st["stock_pos"][idx] = [lx, ly, radius]
+                st["in_flight"].discard(idx)
+                continue
+            dur = max(1e-6, fl["t_land"] - fl["t0"])
+            u = max(0.0, min(1.0, (t - fl["t0"]) / dur))
+            s = u * (2.0 - u)
+            sx, sy = fl["start_xy"]
+            lx, ly = fl["land_xy"]
+            st["stock_pos"][idx] = [sx + (lx - sx) * s, sy + (ly - sy) * s, radius]
+            remaining.append(fl)
+            continue
         if fl["kind"] == "shot":
             if fl["hit"] and not fl["entered"] and t >= fl["t_entry"] - 1e-9:
                 fl["entered"], fl["entry_at"] = True, round(min(t, max(fl["t_entry"], st["last_snap_t"] + 1e-4)), 4)
                 events.append({"key": fl["opening_key"], "at": fl["entry_at"], "piece": seed.piece_id, "robot": fl["robot"], "direction": "FORWARD", "alliance": fl["alliance"]})
                 if not fl["sensor_key"]:
                     st["scores"][fl["alliance"]] += 1.0
-                    _finish_piece(fl, idx, st, radius)
+                    _finish_piece(fl, idx, st, radius, t, remaining)
                     continue
             elif fl["hit"] and fl["entered"] and t >= fl["t_beam"] - 1e-9:
                 st["scores"][fl["alliance"]] += 1.0
                 beam_at = round(min(t, max(fl["t_beam"], fl["entry_at"] + 1e-4, st["last_snap_t"] + 1e-4)), 4)
                 events.append({"key": fl["sensor_key"], "at": beam_at, "piece": seed.piece_id, "robot": fl["robot"],
                                "direction": "FORWARD", "entry": {"key": fl["opening_key"], "at": fl["entry_at"]}, "alliance": fl["alliance"]})
-                _finish_piece(fl, idx, st, radius)
+                _finish_piece(fl, idx, st, radius, t, remaining)
                 continue
             elif not fl["hit"] and t >= fl["t_entry"]:
                 y_lo, y_hi = fl.get("return_y_band", (-1.1, 1.1))
@@ -217,7 +244,7 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
                 else:
                     if tgt.opening_key:
                         st["pending_events"].append({"key": tgt.opening_key, "at": round(t_rel, 4), "piece": pid, "robot": rid, "direction": "FORWARD", "alliance": entry.alliance})
-                    _finish_piece({"after_score": tgt.resolved_after_score, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m}, idx, st, st["default_radius"])
+                    _finish_piece({"after_score": tgt.resolved_after_score, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m}, idx, st, st["default_radius"], t_rel)
             else:
                 st["stock_pos"][idx] = [pos[0], pos[1], st["default_radius"]]
             st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": pid, "kind": "place", "target": tgt.resolved_id})

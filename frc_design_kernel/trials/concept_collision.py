@@ -355,14 +355,8 @@ def _quat_mul(a: tuple[float, float, float, float], b: tuple[float, float, float
     )
 
 
-def ramp_pose_3d(
-    xy: tuple[float, float],
-    yaw: float,
-    ramps: Sequence,
-    clearance_m: float = 0.05,
-) -> tuple[float, tuple[float, float, float, float]]:
-    """Return ``(z_offset_m, (qw, qx, qy, qz))`` for a robot on a double-sloped ramp."""
-    q_yaw = (cos(yaw * 0.5), 0.0, 0.0, sin(yaw * 0.5))
+def _max_ramp_z_at(xy: tuple[float, float], ramps: Sequence, clearance_m: float) -> float:
+    best_z = 0.0
     for ramp in ramps:
         if clearance_m < ramp.min_clearance_m or not point_in_polygon(xy, ramp.plan):
             continue
@@ -371,16 +365,41 @@ def ramp_pose_3d(
         sx, sy = max(xs) - min(xs), max(ys) - min(ys)
         if sx <= sy and sx > 1e-4:
             cx, half = 0.5 * (min(xs) + max(xs)), 0.5 * sx
-            u = xy[0] - cx
-            z_off = max(0.0, ramp.height_m * (1.0 - abs(u) / half))
-            ang = atan2(ramp.height_m, half) * (-1.0 if u < 0.0 else 1.0)
-            q_slope = (cos(ang * 0.5), 0.0, sin(ang * 0.5), 0.0)
-            return z_off, _quat_mul(q_slope, q_yaw)
-        if sy > 1e-4:
+            z_r = max(0.0, ramp.height_m * (1.0 - abs(xy[0] - cx) / half))
+        elif sy > 1e-4:
             cy, half = 0.5 * (min(ys) + max(ys)), 0.5 * sy
-            u = xy[1] - cy
-            z_off = max(0.0, ramp.height_m * (1.0 - abs(u) / half))
-            ang = atan2(ramp.height_m, half) * (1.0 if u < 0.0 else -1.0)
-            q_slope = (cos(ang * 0.5), sin(ang * 0.5), 0.0, 0.0)
-            return z_off, _quat_mul(q_slope, q_yaw)
-    return 0.0, q_yaw
+            z_r = max(0.0, ramp.height_m * (1.0 - abs(xy[1] - cy) / half))
+        else:
+            z_r = 0.0
+        if z_r > best_z:
+            best_z = z_r
+    return best_z
+
+
+def ramp_pose_3d(
+    xy: tuple[float, float],
+    yaw: float,
+    ramps: Sequence,
+    clearance_m: float = 0.05,
+    wheelbase_m: float = 0.56,
+    track_m: float = 0.56,
+) -> tuple[float, tuple[float, float, float, float]]:
+    """Return ``(z_offset_m, (qw, qx, qy, qz))`` for a two-axle robot riding overlapping ramps."""
+    q_yaw = (cos(yaw * 0.5), 0.0, 0.0, sin(yaw * 0.5))
+    if not ramps:
+        return 0.0, q_yaw
+    c, s = cos(yaw), sin(yaw)
+    hw, ht = 0.5 * max(0.1, wheelbase_m), 0.5 * max(0.1, track_m)
+    z_c = _max_ramp_z_at(xy, ramps, clearance_m)
+    z_f = _max_ramp_z_at((xy[0] + c * hw, xy[1] + s * hw), ramps, clearance_m)
+    z_r = _max_ramp_z_at((xy[0] - c * hw, xy[1] - s * hw), ramps, clearance_m)
+    z_l = _max_ramp_z_at((xy[0] - s * ht, xy[1] + c * ht), ramps, clearance_m)
+    z_ri = _max_ramp_z_at((xy[0] + s * ht, xy[1] - c * ht), ramps, clearance_m)
+    z_off = max(z_c, 0.5 * (z_f + z_r), 0.5 * (z_l + z_ri))
+    if z_off <= 1e-6:
+        return 0.0, q_yaw
+    pitch = -atan2(z_f - z_r, 2.0 * hw)
+    roll = atan2(z_l - z_ri, 2.0 * ht)
+    q_pitch = (cos(pitch * 0.5), 0.0, sin(pitch * 0.5), 0.0)
+    q_roll = (cos(roll * 0.5), sin(roll * 0.5), 0.0, 0.0)
+    return z_off, _quat_mul(q_yaw, _quat_mul(q_pitch, q_roll))
