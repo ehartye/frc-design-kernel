@@ -112,11 +112,15 @@ def _advance_flights(st: dict, t: float) -> list[dict]:
     return events
 
 
-def _step_staffed_supplies(scenario: ConceptMatchScenario, st: dict, t: float, enabled: bool) -> None:
+def _step_staffed_supplies(
+    scenario: ConceptMatchScenario, st: dict, t: float, enabled: bool, phase_ctrl: str = "DRIVER_OPERATED",
+) -> None:
     if not enabled or not scenario.staffed_supplies:
         return
     all_held = {idx for lst in st["held"].values() for idx in lst}
     for sup in scenario.staffed_supplies:
+        if sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
+            continue
         q = st["supply_queues"].get(sup.supply_id)
         if not q or t + 1e-9 < st["supply_next"][sup.supply_id]:
             continue
@@ -131,7 +135,16 @@ def _step_staffed_supplies(scenario: ConceptMatchScenario, st: dict, t: float, e
         idx = q.pop(0)
         st["inactive_stock"].discard(idx)
         st["cleared_pieces"].discard(st["all_stock"][idx].piece_id)
-        st["stock_pos"][idx] = [dx + st["rng"].uniform(-0.12, 0.12), dy + st["rng"].uniform(-0.12, 0.12), dz]
+        if sup.chute_top_xyz is not None:
+            st["in_flight"].add(idx)
+            st["stock_pos"][idx] = list(sup.chute_top_xyz)
+            st["flights"].append({
+                "kind": "rollout", "idx": idx, "start_xy": (sup.chute_top_xyz[0], sup.chute_top_xyz[1]),
+                "land_xy": (dx + st["rng"].uniform(-0.12, 0.12), dy + st["rng"].uniform(-0.12, 0.12)),
+                "t0": t, "t_land": t + 0.75,
+            })
+        else:
+            st["stock_pos"][idx] = [dx + st["rng"].uniform(-0.12, 0.12), dy + st["rng"].uniform(-0.12, 0.12), dz]
         st["supply_next"][sup.supply_id] = t + sup.interval_s
         st["piece_visibility_dirty"] = True
 

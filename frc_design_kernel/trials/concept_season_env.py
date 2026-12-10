@@ -205,8 +205,11 @@ def build_staffed_station_specs(
     centroid_fn,
     enclosing_zone_fn,
     push_out_fn,
+    season=None,
 ) -> list[StaffedSupplySpec]:
     """Emit one staffed supply drop per matching station copy, pushed clear of boundary and obstacles."""
+    from .concept_stations import find_chute_and_auto_lock
+
     by_al: dict[str, list] = {}
     for it in matched:
         al = it.alliance.name if isinstance(it.alliance, Alliance) else "BLUE"
@@ -215,6 +218,8 @@ def build_staffed_station_specs(
     base = sup_id.split(".", 1)[-1]
     for al, group in sorted(by_al.items()):
         per_station = max(1, min(60, ceil(count_per / max(1, len(group)))))
+        al_enum = Alliance[al] if al in Alliance.__members__ else None
+        st_humans = 2 if len(group) == 1 else 1
         for st_idx, it in enumerate(group):
             c = centroid_fn(it)
             if c is None:
@@ -243,6 +248,7 @@ def build_staffed_station_specs(
                 if not resolved_area:
                     resolved_area = "zone.field none 1"
                 area = resolved_area
+            rack_xyz, chute_top, chute_dir, blocked_auto = find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn)
             sid = f"{base}-{al.lower()}" if len(group) == 1 else f"{base}-{al.lower()}-{st_idx + 1}"
             out.append(StaffedSupplySpec(
                 supply_id=sid,
@@ -251,8 +257,13 @@ def build_staffed_station_specs(
                 count=per_station,
                 drop_xyz=(round(drop_xy[0], 3), round(drop_xy[1], 3), 0.12),
                 area=area,
-                interval_s=2.5,
+                interval_s=(1.65 if st_humans >= 2 else 2.10),
                 max_uncollected=3,
+                rack_xyz=rack_xyz,
+                chute_top_xyz=chute_top,
+                chute_dir_xyz=chute_dir,
+                blocked_in_auto=blocked_auto,
+                station_humans=st_humans,
             ))
     return out
 
@@ -467,7 +478,24 @@ def _dist_pt_seg_3d(
     return sqrt((p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2 + (p[2] - (a[2] + t * dz)) ** 2)
 
 
-def _hydrate_one_target_opening(field, tgt, piece_radius_m: float):
+def _off_field_exit_openings(season) -> set[str]:
+    if season is None or not hasattr(season, "of_type"):
+        return set()
+    from game_model.pieces import Route
+    off_structs: set[str] = set()
+    for rt in season.of_type(Route):
+        to_id = unwrap(rt.to_place).id
+        if any(tok in to_id for tok in ("outside-field", "alliance-area", "processor-area")):
+            for thr in rt.through:
+                off_structs.add(unwrap(thr).id)
+    out = set(off_structs)
+    for th in season.of_type(Thing):
+        if any(unwrap(p).id in off_structs for p in getattr(th, "part_of", ())):
+            out.add(th.id)
+    return out
+
+
+def _hydrate_one_target_opening(field, tgt, piece_radius_m: float, off_field_ids: set[str]):
     if not tgt.opening_key or tgt.opening_normal is not None:
         return tgt, False
     parts = tgt.opening_key.split()
@@ -492,6 +520,7 @@ def _hydrate_one_target_opening(field, tgt, piece_radius_m: float):
     cx = sum(p[0] for p in pts3) / n_pts
     cy = sum(p[1] for p in pts3) / n_pts
     cz = sum(p[2] for p in pts3) / n_pts
+    after_sc = tgt.after_score or ("leave" if (tgt.mode == "ranged" and parts[0] in off_field_ids) else "")
     if n_vec[2] < -0.5:
         r_in = min(_dist_pt_seg(cx, cy, pts3[i][0], pts3[i][1], pts3[(i + 1) % n_pts][0], pts3[(i + 1) % n_pts][1]) for i in range(n_pts))
         r_out = max(hypot(p[0] - cx, p[1] - cy) for p in pts3)
@@ -501,27 +530,36 @@ def _hydrate_one_target_opening(field, tgt, piece_radius_m: float):
             opening_radius_m=round(r_in, 4),
             rim_outer_radius_m=round(r_out + 0.055, 4),
             rim_clearance_m=round(piece_radius_m + 0.085, 4),
+            after_score=after_sc,
         ), True
-    r_in = min(_dist_pt_seg_3d((cx, cy, cz), pts3[i], pts3[(i + 1) % n_pts]) for i in range(n_pts))
-    return replace(tgt, opening_normal=n_vec, opening_radius_m=round(r_in, 4)), True
+    r_in = max(0.18, min(_dist_pt_seg_3d((cx, cy, cz), pts3[i], pts3[(i + 1) % n_pts]) for i in range(n_pts)))
+    hn = hypot(n_vec[0], n_vec[1]) or 1.0
+    ux, uy = n_vec[0] / hn, n_vec[1] / hn
+    projs = [(p[0] - cx) * ux + (p[1] - cy) * uy for p in pts3]
+    half_depth = 0.5 * (max(projs) - min(projs))
+    return replace(
+        tgt, opening_normal=n_vec, opening_radius_m=round(r_in, 4),
+        rim_outer_radius_m=round(half_depth, 4), after_score=after_sc,
+    ), True
 
 
-def hydrate_scoring_target_openings(field, scenario):
+def hydrate_scoring_target_openings(field, scenario, season=None):
     """Hydrate native ``game_model`` opening normals and rim/aperture radii onto scenario targets."""
     if field is None or not scenario.scoring_targets:
         return scenario
+    off_ids = _off_field_exit_openings(season)
     changed = False
     new_map = {}
     for al, raw in scenario.scoring_targets.items():
         if isinstance(raw, (list, tuple)):
             lst = []
             for tgt in raw:
-                nt, ch = _hydrate_one_target_opening(field, tgt, scenario.piece_radius_m)
+                nt, ch = _hydrate_one_target_opening(field, tgt, scenario.piece_radius_m, off_ids)
                 lst.append(nt)
                 changed |= ch
             new_map[al] = tuple(lst)
         else:
-            nt, ch = _hydrate_one_target_opening(field, raw, scenario.piece_radius_m)
+            nt, ch = _hydrate_one_target_opening(field, raw, scenario.piece_radius_m, off_ids)
             new_map[al] = nt
             changed |= ch
     return replace(scenario, scoring_targets=new_map) if changed else scenario

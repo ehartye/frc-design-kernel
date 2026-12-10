@@ -305,7 +305,7 @@ def run_kinematic_concept_match(
     if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
         scenario = replace(scenario, bounds_xy=derive_field_bounds_xy(field, scenario.bounds_xy))
     if field is not None:
-        scenario = hydrate_scoring_target_openings(field, scenario)
+        scenario = hydrate_scoring_target_openings(field, scenario, season=season)
     if scenario.area_classifier is None and field is not None:
         known_areas = (
             {a for r in scenario.robots for a in r.policy.areas}
@@ -362,7 +362,7 @@ def run_kinematic_concept_match(
             push_snap(t, [], init_states, True)
         events = _advance_flights(st, t) + st["pending_events"]
         st["pending_events"] = []
-        _step_staffed_supplies(scenario, st, t, enabled)
+        _step_staffed_supplies(scenario, st, t, enabled, phase_ctrl=phase["control"])
         _step_kinematic_robots(scenario, st, tracker, t, dt, step, steps, auto_end, match_end, phase["control"], enabled, window_fn)
         events.extend(st["pending_events"])
         st["pending_events"] = []

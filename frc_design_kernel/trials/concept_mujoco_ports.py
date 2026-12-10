@@ -48,6 +48,8 @@ def _hopper_slots(spec: ConceptRobotSpec) -> list[tuple[float, float, float]]:
 
 def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed], set[int], dict[str, list[int]]]:
     """Merge initial stock and staffed-supply reserve pieces for MJCF model creation."""
+    from .concept_stations import compute_rack_slot_xyz
+
     all_stock = list(scenario.stock)
     inactive_idx: set[int] = set()
     supply_queues: dict[str, list[int]] = {}
@@ -55,44 +57,30 @@ def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed]
         q: list[int] = []
         for k in range(max(0, sup.count)):
             idx = len(all_stock)
-            all_stock.append(StockSeed(f"{sup.supply_id}-{k + 1}", sup.kind, (0.0, 0.0, -5.0 - 0.15 * k), sup.area))
+            at_xyz = (
+                compute_rack_slot_xyz(sup, k, scenario.piece_radius_m, 2.0 * scenario.piece_radius_m)
+                if sup.rack_xyz is not None
+                else (0.0, 0.0, -5.0 - 0.15 * k)
+            )
+            all_stock.append(StockSeed(f"{sup.supply_id}-{k + 1}", sup.kind, at_xyz, sup.area))
             inactive_idx.add(idx)
             q.append(idx)
         supply_queues[sup.supply_id] = q
     return all_stock, inactive_idx, supply_queues
 
 
-def step_3d_staffed_supplies(scenario: ConceptMatchScenario, model, data, ctx: dict, stock_bids: list[int], t: float, enabled: bool) -> None:
-    """Release queued staffed-supply pieces onto their drop points in MuJoCo."""
-    if not enabled or not scenario.staffed_supplies:
-        return
-    all_held = {b for d in ctx["drivers"].values() for b in d.held}
-    for sup in scenario.staffed_supplies:
-        q = ctx["supply_queues"].get(sup.supply_id)
-        if not q or t + 1e-9 < ctx["supply_next"][sup.supply_id]:
-            continue
-        dx, dy, dz = sup.drop_xyz
-        waiting = sum(
-            1 for idx, seed in enumerate(ctx["all_stock"])
-            if idx not in ctx["inactive_idx"] and stock_bids[idx] not in all_held
-            and seed.kind == sup.kind and hypot(float(data.xpos[stock_bids[idx]][0]) - dx, float(data.xpos[stock_bids[idx]][1]) - dy) <= 0.85
-        )
-        if waiting >= sup.max_uncollected:
-            continue
-        idx = q.pop(0)
-        bid = stock_bids[idx]
-        ctx["inactive_idx"].discard(idx)
-        gid = model.body_geomadr[bid]
-        model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
-        qadr = model.jnt_qposadr[model.body_jntadr[bid]]
-        dadr = model.jnt_dofadr[model.body_jntadr[bid]]
-        data.qpos[qadr:qadr + 3] = [dx + ctx["rng"].uniform(-0.10, 0.10), dy + ctx["rng"].uniform(-0.10, 0.10), dz]
-        data.qvel[dadr:dadr + 6] = 0.0
-        ctx["supply_next"][sup.supply_id] = t + sup.interval_s
+def step_3d_staffed_supplies(
+    scenario: ConceptMatchScenario, model, data, ctx: dict, stock_bids: list[int], t: float, enabled: bool,
+    phase_ctrl: str = "DRIVER_OPERATED",
+) -> None:
+    """Release queued staffed-supply pieces via real-time human carries and sloped chutes in MuJoCo."""
+    from .concept_stations import step_3d_human_transport
+
+    step_3d_human_transport(scenario, model, data, ctx, stock_bids, t, enabled, phase_ctrl)
 
 
 def hold_resting_and_parked(model, data, ctx: dict, stock_bids: list[int]) -> None:
-    """Keep placed resting pieces fixed at their support coordinates and parked reserves off-field."""
+    """Keep placed resting pieces fixed at their support coordinates and parked reserves at rack/tray or off-field."""
     resting_bids: set[int] = set()
     for drv in ctx["drivers"].values():
         for bid, pose_xyz in drv.resting_poses.items():
@@ -101,13 +89,18 @@ def hold_resting_and_parked(model, data, ctx: dict, stock_bids: list[int]) -> No
             qadr, dadr = model.jnt_qposadr[jnt], model.jnt_dofadr[jnt]
             data.qpos[qadr:qadr + 3] = pose_xyz
             data.qvel[dadr:dadr + 6] = 0.0
+    rack_poses = ctx.get("rack_poses", {})
     for idx in ctx["inactive_idx"]:
         bid = stock_bids[idx]
         if bid in resting_bids:
             continue
         jnt = model.body_jntadr[bid]
         qadr, dadr = model.jnt_qposadr[jnt], model.jnt_dofadr[jnt]
-        if float(data.qpos[qadr + 2]) > -4.5:
+        rp = rack_poses.get(idx)
+        if rp is not None:
+            data.qpos[qadr:qadr + 3] = rp
+            data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
+        elif float(data.qpos[qadr + 2]) > -4.5:
             data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
         data.qvel[dadr:dadr + 6] = 0.0
 
@@ -160,7 +153,7 @@ class OpeningPassageWatcher:
     def register(self, body_id: int, piece_id: str, robot_id: str, pos) -> None:
         self.tracked[body_id] = {"piece": piece_id, "robot": robot_id, "prev": pos.copy(), "entry": None}
 
-    def _recirculate_piece(self, bid: int, model, data, ctx: dict) -> None:
+    def _recirculate_piece(self, bid: int, model, data, ctx: dict, t_now: float = 0.0) -> None:
         bid_to_idx = ctx.get("bid_to_idx", {})
         gid = model.body_geomadr[bid]
         jnt = model.body_jntadr[bid]
@@ -168,21 +161,43 @@ class OpeningPassageWatcher:
         dadr = model.jnt_dofadr[jnt]
         if self.after_score == "leave":
             model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
-            data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
-            data.qvel[dadr:dadr + 6] = 0.0
-            if bid in bid_to_idx:
-                ctx["inactive_idx"].add(bid_to_idx[bid])
-            return
-        if self.after_score.startswith("supply:"):
-            sup_id = self.after_score.split(":", 1)[1]
-            model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
-            data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
             data.qvel[dadr:dadr + 6] = 0.0
             if bid in bid_to_idx:
                 idx = bid_to_idx[bid]
                 ctx["inactive_idx"].add(idx)
+                if abs(float(self.normal[2])) <= 0.5:
+                    pos_now = (round(float(data.xpos[bid][0]), 4), round(float(data.xpos[bid][1]), 4), round(max(0.15, float(data.xpos[bid][2])), 4))
+                    rack_poses = ctx.setdefault("rack_poses", {})
+                    rack_poses[idx] = pos_now
+                    hist = ctx.setdefault("tray_history", {}).setdefault(self.opening_key, [])
+                    hist.append(idx)
+                    while len(hist) > 6:
+                        old_idx = hist.pop(0)
+                        rack_poses.pop(old_idx, None)
+                    return
+            data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
+            return
+        if self.after_score.startswith("supply:"):
+            sup_id = self.after_score.split(":", 1)[1]
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+            data.qvel[dadr:dadr + 6] = 0.0
+            if bid in bid_to_idx:
+                idx = bid_to_idx[bid]
+                ctx["inactive_idx"].add(idx)
+                sup_spec = ctx.get("supply_map", {}).get(sup_id)
+                if sup_spec is not None and (sup_spec.rack_xyz or sup_spec.chute_top_xyz):
+                    p0 = (float(data.xpos[bid][0]), float(data.xpos[bid][1]), max(0.25, float(data.xpos[bid][2])))
+                    p1 = sup_spec.rack_xyz or sup_spec.chute_top_xyz
+                    dist = sqrt((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2 + (p1[2] - p0[2]) ** 2)
+                    walk_s = max(0.8, dist / 1.35)
+                    ctx.setdefault("rack_poses", {})[idx] = p0
+                    ctx.setdefault("human_walks", []).append({
+                        "idx": idx, "sup_id": sup_id, "p0": p0, "p1": p1, "t0": t_now, "t1": t_now + walk_s,
+                    })
+                    return
                 if sup_id in ctx.get("supply_queues", {}):
                     ctx["supply_queues"][sup_id].append(idx)
+            data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
             return
         cx, cy = float(self.center[0]), float(self.center[1])
         sign_x = 1.0 if cx >= 0.0 else -1.0
@@ -227,8 +242,9 @@ class OpeningPassageWatcher:
                         self.entered_counts[st["robot"]] = self.entered_counts.get(st["robot"], 0) + 1
                         events.append({**st["entry"], "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD"})
                         if self.sensor_key:
-                            self.pending_sensors[bid] = (t + 0.12, st["piece"], st["robot"], dict(st["entry"]))
-                        self.pending_recirc[bid] = t + 0.35
+                            self.pending_sensors[bid] = (t + (0.32 if abs(float(self.normal[2])) <= 0.5 else 0.12), st["piece"], st["robot"], dict(st["entry"]))
+                        recirc_delay = 1.15 if (abs(float(self.normal[2])) <= 0.5 and self.after_score == "leave") else (0.80 if abs(float(self.normal[2])) <= 0.5 else 0.35)
+                        self.pending_recirc[bid] = t + recirc_delay
                         done.append(bid)
             if bid not in done and pos[2] < 0.14 and hypot(pos[0] - self.center[0], pos[1] - self.center[1]) > 1.8:
                 done.append(bid)
@@ -244,7 +260,7 @@ class OpeningPassageWatcher:
             ready = [bid for bid, t_ej in self.pending_recirc.items() if t >= t_ej - 1e-9]
             for bid in ready:
                 self.pending_recirc.pop(bid, None)
-                self._recirculate_piece(bid, model, data, ctx)
+                self._recirculate_piece(bid, model, data, ctx, t_now=t)
         return events
 
 

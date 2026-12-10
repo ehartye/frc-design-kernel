@@ -61,6 +61,11 @@ class StaffedSupplySpec:
     area: str
     interval_s: float = 2.0
     max_uncollected: int = 3
+    rack_xyz: tuple[float, float, float] | None = None
+    chute_top_xyz: tuple[float, float, float] | None = None
+    chute_dir_xyz: tuple[float, float, float] = (0.0, 0.0, -1.0)
+    blocked_in_auto: bool = False
+    station_humans: int = 1
 
 
 def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:
