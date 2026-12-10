@@ -7,7 +7,7 @@ native ``game_model`` ``OPENING``, ``SHAPE``, ``Route``, ``Limit``, and ``ThingK
 from __future__ import annotations
 
 from collections.abc import Sequence
-from math import atan2, degrees, hypot, sqrt
+from math import atan2, cos, degrees, hypot, sin, sqrt
 from xml.etree.ElementTree import Element, SubElement
 
 from game_model.field import Piece, Thing
@@ -451,24 +451,38 @@ def _append_chute_ramp(world: Element, tag: str, sup: StaffedSupplySpec) -> None
     horiz_dist = max(0.32, min(1.05, hypot(sup.drop_xyz[0] - top[0], sup.drop_xyz[1] - top[1]) * 0.72))
     z_drop = max(0.35, min(top[2] - 0.22, top[2] + (dz / hn) * horiz_dist))
     ramp_len = hypot(horiz_dist, top[2] - z_drop)
+    is_steep = (abs(float(dz)) / hn) > 1.90
     pitch_rad = atan2(top[2] - z_drop, horiz_dist)
-    mx = top[0] + ux * (0.5 * horiz_dist)
-    my = top[1] + uy * (0.5 * horiz_dist)
-    mz = 0.5 * (top[2] + z_drop) - 0.035
     axes = _slope_xyaxes(ux, uy, tx, ty, pitch_rad)
     half_w = max(0.42, 0.5 * float(getattr(sup, "chute_width_m", 0.84) or 0.84))
+    if is_steep:
+        cp, sp = cos(pitch_rad), sin(pitch_rad)
+        normal_off = 0.095
+        mx = top[0] + ux * (0.5 * horiz_dist) - ux * sp * normal_off
+        my = top[1] + uy * (0.5 * horiz_dist) - uy * sp * normal_off
+        mz = 0.5 * (top[2] + z_drop) - cp * normal_off
+        half_len = 0.5 * ramp_len
+        rail_dx, rail_dy, rail_dz = ux * sp * 0.12, uy * sp * 0.12, cp * 0.12
+    else:
+        mx = top[0] + ux * (0.5 * horiz_dist)
+        my = top[1] + uy * (0.5 * horiz_dist)
+        mz = 0.5 * (top[2] + z_drop) - 0.035
+        half_len = 0.5 * ramp_len + 0.05
+        rail_dx, rail_dy, rail_dz = 0.0, 0.0, 0.14
     SubElement(
         world, "geom", name=f"chute_{tag}_floor", type="box",
         pos=_vec((mx, my, mz)), xyaxes=axes,
-        size=_vec((0.5 * ramp_len + 0.05, half_w, 0.02)),
+        size=_vec((half_len, half_w, 0.02)),
         friction="0.14 0.002 0.001", contype="1", conaffinity="1",
     )
     for s_idx, sign in enumerate((-1.0, 1.0)):
         SubElement(
             world, "geom", name=f"chute_{tag}_rail_{s_idx}", type="box",
-            pos=_vec((mx + tx * sign * (half_w + 0.02), my + ty * sign * (half_w + 0.02), mz + 0.14)),
+            pos=_vec((mx + tx * sign * (half_w + 0.02) + rail_dx,
+                      my + ty * sign * (half_w + 0.02) + rail_dy,
+                      mz + rail_dz)),
             xyaxes=axes,
-            size=_vec((0.5 * ramp_len + 0.05, 0.02, 0.14)),
+            size=_vec((half_len, 0.02, 0.14)),
             contype="1", conaffinity="1",
         )
 
@@ -514,7 +528,7 @@ def build_station_and_chute_mjcf(world: Element, field, scenario) -> tuple[set[t
             cx = 0.5 * (sup.chute_top_xyz[0] + sup.drop_xyz[0])
             cy = 0.5 * (sup.chute_top_xyz[1] + sup.drop_xyz[1])
             half_w = max(0.42, 0.5 * float(getattr(sup, "chute_width_m", 0.84) or 0.84))
-            tunnel_boxes.append((cx, cy, 0.45, sup.chute_top_xyz[2] + 0.45, max(1.35, half_w + 0.78)))
+            tunnel_boxes.append((cx, cy, 0.22, sup.chute_top_xyz[2] + 0.45, max(1.35, half_w + 0.78)))
 
     if tunnel_boxes:
         for idx, item in enumerate(getattr(field, "items", ())):

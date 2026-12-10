@@ -395,8 +395,12 @@ def step_3d_human_transport(
                 dx, dy, dz = c["dir_xyz"]
                 lat = ctx["rng"].uniform(-0.025, 0.025)
                 hn = hypot(dx, dy) or 1.0
-                tx, ty = -dy / hn, dx / hn
-                data.qpos[qadr:qadr + 3] = [p1[0] + tx * lat, p1[1] + ty * lat, p1[2]]
+                ux, uy = dx / hn, dy / hn
+                tx, ty = -uy, ux
+                if (abs(float(dz)) / hn) > 1.90:
+                    data.qpos[qadr:qadr + 3] = [p1[0] + ux * 0.10 + tx * lat, p1[1] + uy * 0.10 + ty * lat, p1[2] + 0.12]
+                else:
+                    data.qpos[qadr:qadr + 3] = [p1[0] + tx * lat, p1[1] + ty * lat, p1[2]]
                 data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
                 data.qvel[dadr:dadr + 3] = [1.20 * dx, 1.20 * dy, 1.20 * dz]
                 data.qvel[dadr + 3:dadr + 6] = 0.0

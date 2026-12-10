@@ -38,13 +38,18 @@ def _collect_perimeter_apertures(field, scenario) -> list[tuple[float, float, fl
         half_span = max(hypot(p[0] - cx, p[1] - cy) for p in pts) + 0.08
         apertures.append((cx, cy, half_span, max(0.0, z_lo), z_hi))
     for sup in getattr(scenario, "staffed_supplies", ()) or ():
-        if sup.chute_top_xyz is None:
+        top = sup.chute_top_xyz
+        if top is None:
             continue
-        cx = 0.5 * (float(sup.chute_top_xyz[0]) + float(sup.drop_xyz[0]))
-        cy = 0.5 * (float(sup.chute_top_xyz[1]) + float(sup.drop_xyz[1]))
-        half_w = max(0.46, 0.5 * float(getattr(sup, "chute_width_m", 0.84) or 0.84) + 0.10)
-        z_top = float(sup.chute_top_xyz[2])
-        apertures.append((cx, cy, half_w, max(0.28, z_top - 0.72), z_top + 0.30))
+        cx = 0.5 * (float(top[0]) + float(sup.drop_xyz[0]))
+        cy = 0.5 * (float(top[1]) + float(sup.drop_xyz[1]))
+        half_w = max(0.46, 0.5 * float(getattr(sup, "chute_width_m", 0.84) or 0.84) + 0.12)
+        dx, dy, dz = sup.chute_dir_xyz
+        hn = hypot(float(dx), float(dy)) or 1.0
+        horiz_dist = max(0.32, min(1.05, hypot(float(sup.drop_xyz[0]) - float(top[0]), float(sup.drop_xyz[1]) - float(top[1])) * 0.72))
+        z_drop = max(0.35, min(float(top[2]) - 0.22, float(top[2]) + (float(dz) / hn) * horiz_dist))
+        z_lo = max(0.16, z_drop - 0.17) if (abs(float(dz)) / hn) > 1.90 else max(0.28, float(top[2]) - 0.72)
+        apertures.append((cx, cy, half_w, z_lo, float(top[2]) + 0.35))
     return apertures
 
 
