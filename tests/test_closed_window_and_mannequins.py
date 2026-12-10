@@ -144,24 +144,54 @@ class ClosedWindowAndStationaryQcTests(unittest.TestCase):
         res_ok = evaluate_match_qc(sc, summary, ok_samples, sc.stock, duration_s=45.0)
         self.assertTrue(res_ok["passed"], res_ok)
 
-    def test_installed_seasons_place_zero_mannequins_inside_field_boundary(self):
-        """Catches part_of=thing.field leaking interior obstacles (like bumps/trenches) into human stations."""
-        from game_model.geometry import season_geometry
-        from game_model.installed import load_installed
+    def test_off_field_mannequins_ignore_field_parent_leak_and_interior_ramps(self):
+        """Catches part_of=thing.field leaking interior obstacles into human stations."""
+        from types import SimpleNamespace
+        from game_model.field import Piece, Thing
+        from game_model.geometry_types import GeometryKind
+        from game_model.pieces import Route
+        from game_model.vocab import Alliance, Belonging, ThingKind
 
-        for yr in ("2024", "2025", "2026"):
-            season = load_installed(yr)
-            field = season_geometry(season)
-            boundary = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
-            mans = extract_human_mannequins(season, field)
-            hps = [m for m in mans if m["role"] == "human_player"]
-            self.assertGreater(len(hps), 0, f"{yr} produced no human_player mannequins")
-            for m in hps:
-                self.assertFalse(
-                    _point_in_poly((m["pos"][0], m["pos"][1]), boundary),
-                    f"{yr} mannequin {m['id']} at {m['pos']} ({m['station']}) lies inside field boundary!",
-                )
-                self.assertNotIn("bump", m["station"], f"{yr} mannequin attached to interior bump: {m}")
+        th_field = SimpleNamespace(id="thing.field", kind=ThingKind.FIELD, belongs=Belonging.SHARED, part_of=())
+        th_wall = SimpleNamespace(id="thing.end-wall", kind=ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=(th_field,))
+        th_ramp = SimpleNamespace(id="thing.interior-ramp", kind=ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=(th_field,))
+        th_station = SimpleNamespace(id="thing.feed-station", kind=ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=())
+        th_chute = SimpleNamespace(id="thing.feed-chute", kind=ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=(th_station,))
+        th_hp = SimpleNamespace(id="thing.hp", kind=ThingKind.PERSON, belongs=Belonging.EACH_TEAM, part_of=())
+        piece_orb = Piece.__new__(Piece)
+        object.__setattr__(piece_orb, "id", "piece.orb")
+        rt_wall = SimpleNamespace(moved_by=th_hp, pieces=(piece_orb,), from_place=SimpleNamespace(id="zone.off"), to_place=th_field, through=(th_wall,))
+        rt_chute = SimpleNamespace(moved_by=th_hp, pieces=(piece_orb,), from_place=th_station, to_place=th_field, through=(th_chute,))
+
+        class _Season:
+            def of_type(self, cls):
+                if cls is Route:
+                    return (rt_wall, rt_chute)
+                if cls is Thing:
+                    return (th_field, th_wall, th_ramp, th_station, th_chute, th_hp)
+                if cls is Piece:
+                    return (piece_orb,)
+                return ()
+
+        def _box_item(of, alliance, copy, x0, x1, y0, y1, z0=0.0, z1=1.0):
+            pc = SimpleNamespace(plan=((x0, y0), (x1, y0), (x1, y1), (x0, y1)), band=(z0, z1))
+            return SimpleNamespace(kind=GeometryKind.SHAPE, of=of, alliance=alliance, copy=copy, pieces=(pc,))
+
+        boundary = ((-8.0, -4.0), (8.0, -4.0), (8.0, 4.0), (-8.0, 4.0))
+        field = SimpleNamespace(
+            boundary=boundary,
+            items=(
+                _box_item("thing.end-wall", Alliance.BLUE, 1, 7.95, 8.05, -4.0, 4.0, 0.0, 2.0),
+                _box_item("thing.interior-ramp", Alliance.BLUE, 1, 3.0, 4.2, 0.6, 2.5, 0.0, 0.16),
+                _box_item("thing.feed-station", Alliance.BLUE, 1, 8.0, 8.6, 2.6, 3.8, 0.0, 1.5),
+            ),
+        )
+        mans = extract_human_mannequins(_Season(), field)
+        hps = [m for m in mans if m["role"] == "human_player"]
+        self.assertGreater(len(hps), 0)
+        for m in hps:
+            self.assertEqual(m["station"], "thing.feed-station blue 1")
+            self.assertFalse(_point_in_poly((m["pos"][0], m["pos"][1]), boundary), f"Mannequin inside field: {m}")
 
     def test_mujoco_try_ferry_releases_held_piece_toward_ferry_xy(self):
         """Catches missing 3D MuJoCo ferry_release leaving ferrying robots frozen with held pieces."""
