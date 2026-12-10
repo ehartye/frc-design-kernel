@@ -137,6 +137,7 @@ class OpeningPassageWatcher:
         self._lane_cursor = 0
         self.pending_sensors: dict[int, tuple[float, str, str, dict]] = {}
         self.pending_recirc: dict[int, float] = {}
+        self.pending_leave: dict[int, float] = {}
         parts = opening_key.split()
         al_enum = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
         geo = field.item(parts[0], al_enum, int(parts[2]) if len(parts) > 2 else 1)
@@ -167,12 +168,13 @@ class OpeningPassageWatcher:
                 idx = bid_to_idx[bid]
                 ctx["inactive_idx"].add(idx)
                 if abs(float(self.normal[2])) <= 0.5:
-                    pos_now = (round(float(data.xpos[bid][0]), 4), round(float(data.xpos[bid][1]), 4), round(max(0.15, float(data.xpos[bid][2])), 4))
+                    z_floor = 0.14 if float(self.center[2]) < 1.35 else 0.026
+                    pos_now = (round(float(data.xpos[bid][0]), 4), round(float(data.xpos[bid][1]), 4), round(max(z_floor, float(data.xpos[bid][2])), 4))
                     rack_poses = ctx.setdefault("rack_poses", {})
                     rack_poses[idx] = pos_now
                     hist = ctx.setdefault("tray_history", {}).setdefault(self.opening_key, [])
                     hist.append(idx)
-                    while len(hist) > 8:
+                    while len(hist) > (8 if float(self.center[2]) < 1.35 else 64):
                         old_idx = hist.pop(0)
                         rack_poses.pop(old_idx, None)
                     if float(self.center[2]) < 1.35:
@@ -266,8 +268,11 @@ class OpeningPassageWatcher:
                         events.append({**st["entry"], "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD"})
                         if self.sensor_key:
                             self.pending_sensors[bid] = (t + (0.32 if abs(float(self.normal[2])) <= 0.5 else 0.12), st["piece"], st["robot"], dict(st["entry"]))
-                        recirc_delay = 1.15 if (abs(float(self.normal[2])) <= 0.5 and self.after_score == "leave") else (0.80 if abs(float(self.normal[2])) <= 0.5 else 0.35)
-                        self.pending_recirc[bid] = t + recirc_delay
+                        if abs(float(self.normal[2])) <= 0.5 and self.after_score == "leave":
+                            self.pending_leave[bid] = t
+                        else:
+                            recirc_delay = 0.80 if abs(float(self.normal[2])) <= 0.5 else 0.35
+                            self.pending_recirc[bid] = t + recirc_delay
                         done.append(bid)
             if bid not in done and pos[2] < 0.14 and hypot(pos[0] - self.center[0], pos[1] - self.center[1]) > 1.8:
                 done.append(bid)
@@ -279,6 +284,15 @@ class OpeningPassageWatcher:
                 _, pid, rid, ent = self.pending_sensors.pop(bid)
                 det_t = round(max(t, float(ent["at"]) + 0.02), 4)
                 events.append({"key": self.sensor_key, "at": det_t, "piece": pid, "robot": rid, "direction": "FORWARD", "entry": ent})
+        if model is not None and ctx is not None and self.pending_leave:
+            z_settle = 0.24 if float(self.center[2]) < 1.35 else 0.10
+            ready_l = [
+                bid for bid, t_ent in self.pending_leave.items()
+                if (t >= t_ent + 0.75 and float(data.xpos[bid][2]) <= z_settle) or t >= t_ent + 2.40
+            ]
+            for bid in ready_l:
+                self.pending_leave.pop(bid, None)
+                self._recirculate_piece(bid, model, data, ctx, t_now=t)
         if model is not None and ctx is not None and self.pending_recirc:
             ready = [bid for bid, t_ej in self.pending_recirc.items() if t >= t_ej - 1e-9]
             for bid in ready:

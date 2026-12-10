@@ -12,7 +12,7 @@ from game_model.scoring import Achievement, Award, CreditLead, InState, Observed
 from game_model.vocab import Actor, Alliance, Belonging, Judge, Nature
 
 from .concept_human_transport import intuit_after_score_by_opening
-from .concept_metrics import StaffedSupplySpec
+from .concept_metrics import StaffedSupplySpec, chute_slot_lateral_offsets
 from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle
 
 
@@ -230,14 +230,22 @@ def build_staffed_station_specs(
             c = centroid_fn(it)
             if c is None:
                 continue
-            rack_xyz, chute_top, chute_dir, blocked_auto = find_chute_and_auto_lock(
+            rack_xyz, chute_top, chute_dir, blocked_auto, chute_width_m, chute_slots = find_chute_and_auto_lock(
                 field, it, al_enum, boundary, centroid_fn, season=season,
             )
+            slot_drops_xy: tuple[tuple[float, float], ...] = ()
             if chute_top is not None:
                 hn = hypot(chute_dir[0], chute_dir[1]) or 1.0
                 ux, uy = chute_dir[0] / hn, chute_dir[1] / hn
+                tx, ty = -uy, ux
                 drop_xy = (chute_top[0] + ux * 0.62, chute_top[1] + uy * 0.62)
                 drop_xy, _ = push_out_fn(drop_xy, 0.44, 0.05, 0.75, polygons, boundary)
+                slot_pts: list[tuple[float, float]] = []
+                for lat in chute_slot_lateral_offsets(chute_width_m, chute_slots):
+                    raw_s = (chute_top[0] + ux * 0.62 + tx * lat, chute_top[1] + uy * 0.62 + ty * lat)
+                    pushed_s, _ = push_out_fn(raw_s, 0.46, 0.05, 0.75, polygons, boundary)
+                    slot_pts.append((round(pushed_s[0], 3), round(pushed_s[1], 3)))
+                slot_drops_xy = tuple(slot_pts)
             else:
                 dx, dy = -c[0], -c[1]
                 d = hypot(dx, dy) or 1.0
@@ -278,6 +286,9 @@ def build_staffed_station_specs(
                 chute_dir_xyz=chute_dir,
                 blocked_in_auto=blocked_auto,
                 station_humans=st_humans,
+                chute_width_m=chute_width_m,
+                chute_slots=chute_slots,
+                slot_drops_xy=slot_drops_xy,
             ))
     return out
 

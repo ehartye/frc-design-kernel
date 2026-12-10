@@ -244,6 +244,15 @@ def _build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bo
     return snap
 
 
+def _is_waiting_at_slot(dec, coords: dict, pos: tuple[float, float]) -> bool:
+    return (
+        dec.action == "collect"
+        and str(dec.goal_id or "").startswith("station:")
+        and dec.goal_id in coords
+        and hypot(coords[dec.goal_id][0] - pos[0], coords[dec.goal_id][1] - pos[1]) <= 0.28
+    )
+
+
 def _step_3d_robots(
     mj, model, data, scenario: ConceptMatchScenario, ctx: dict, stock_bodies: dict, stock_bids: list,
     t: float, sample_dt: float, auto_end: float, match_end: float, phase_ctrl: str, enabled: bool, window_fn,
@@ -291,6 +300,7 @@ def _step_3d_robots(
                 launch_guards=ctx["launch_guards"], stock_seeds=ctx["all_stock"],
                 cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=ctx["prepared_obs"],
                 store_priority_fn=lambda ok, al: ctx["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
+                supply_queues=ctx["supply_queues"],
             )
             ctx["meta"][e.id] = meta
             ctx["coords"][e.id] = coords
@@ -308,10 +318,11 @@ def _step_3d_robots(
         al_targets = scenario.alliance_scoring_targets(e.alliance)
         tgt = meta.get("score_target") or (al_targets[0] if al_targets else None)
         out_p = meta.get("output_port") or e.spec.output
-        des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"))
+        des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"), meta.get("station_yaws"))
         p_rem = ctx["paths"][e.id]
         stop_here = (
             not enabled or dec.action in ("stop", "climb", "stage_for_window", "ferry_release")
+            or _is_waiting_at_slot(dec, ctx["coords"].get(e.id, {}), pos_map[e.id])
             or (dec.action == "deliver" and (
                 not out_p.fires_while_moving or not p_rem
                 or (len(p_rem) == 1 and hypot(p_rem[0][0] - pos_map[e.id][0], p_rem[0][1] - pos_map[e.id][1]) <= 0.25)
@@ -355,9 +366,8 @@ def _step_3d_robots(
     if t - ctx["last_qc_t"] >= 0.25 - 1e-9:
         ctx["last_qc_t"] = t
         ctx["qc_samples"].append({
-            "t": round(t, 3), "enabled": enabled,
+            "t": round(t, 3), "enabled": enabled, "pos": dict(pos_map),
             "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
-            "pos": dict(pos_map),
             "actions": {r.id: (ctx["ai_decs"][r.id].action if ctx["ai_decs"][r.id] else "stop") for r in scenario.robots},
             "modules": {r.id: (ctx["ai_decs"][r.id].module if ctx["ai_decs"][r.id] else "") for r in scenario.robots},
             "latched": {r.id: (drivers[r.id].latched_s is not None) for r in scenario.robots},

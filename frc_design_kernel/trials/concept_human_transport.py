@@ -11,7 +11,7 @@ from game_model.pieces import Route
 from game_model.scoring import unwrap
 from game_model.vocab import Belonging, ThingKind
 
-from .concept_metrics import StaffedSupplySpec
+from .concept_metrics import StaffedSupplySpec, chute_slot_lateral_offsets, resolve_chute_slots_xy
 
 
 def _pt_in_poly(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
@@ -213,6 +213,147 @@ def _step_tray_clears(ctx: dict, t: float) -> None:
     clears[:] = rem
 
 
+def find_waiting_slot_request(
+    sup: StaffedSupplySpec,
+    scenario,
+    robot_positions: dict[str, tuple[float, float]],
+    robot_held_counts: dict[str, int],
+    robot_decs: dict,
+    active_carry_slots: set[int],
+    uncollected_piece_xys: Sequence[tuple[float, float]],
+    in_flight_slot_counts: dict[int, int] | None = None,
+) -> int | None:
+    """Return the chute slot index requested by a waiting/approaching alliance robot, or None if no teammate is present."""
+    al_robots = [e for e in getattr(scenario, "robots", ()) if e.alliance.upper() == sup.alliance.upper()]
+    if not al_robots:
+        return 0
+    slots_xy = resolve_chute_slots_xy(sup)
+    if not slots_xy:
+        return None
+    in_flight_map = in_flight_slot_counts or {}
+    leaving_actions = ("drive_to_score", "deliver", "drive_to_ferry", "ferry_release", "drive_to_endgame", "climb")
+    prefix = f"station:{sup.supply_id}:slot-"
+    best: tuple[float, int] | None = None
+    for e in al_robots:
+        rem_cap = e.spec.capacity - int(robot_held_counts.get(e.id, 0))
+        if rem_cap <= 0:
+            continue
+        r_xy = robot_positions.get(e.id)
+        if r_xy is None:
+            continue
+        dec = robot_decs.get(e.id)
+        if dec is not None and dec.action in leaving_actions:
+            continue
+        goal_id = str(getattr(dec, "goal_id", "") or "")
+        s_idx = None
+        if goal_id.startswith(prefix):
+            try:
+                parsed = int(goal_id[len(prefix):]) - 1
+                if 0 <= parsed < len(slots_xy):
+                    s_idx = parsed
+            except ValueError:
+                s_idx = None
+        if s_idx is None:
+            s_idx = min(range(len(slots_xy)), key=lambda i: hypot(r_xy[0] - slots_xy[i][0], r_xy[1] - slots_xy[i][1]))
+        if s_idx in active_carry_slots:
+            continue
+        sx, sy = slots_xy[s_idx]
+        d_slot = hypot(r_xy[0] - sx, r_xy[1] - sy)
+        if d_slot > 1.75:
+            continue
+        near_uncollected = sum(1 for px, py in uncollected_piece_xys if hypot(px - sx, py - sy) <= 0.95)
+        dedicated = int(in_flight_map.get(s_idx, 0)) + near_uncollected
+        if dedicated >= rem_cap:
+            continue
+        if best is None or d_slot < best[0]:
+            best = (d_slot, s_idx)
+    return best[1] if best is not None else None
+
+
+def _dispatch_staffed_carries(
+    scenario, model, data, ctx: dict, stock_bids: list[int], t: float, phase_ctrl: str,
+    carries: list, returns: dict, rack_poses: dict,
+) -> None:
+    drivers = ctx.get("drivers", {})
+    all_held = {b for d in drivers.values() for b in d.held}
+    robot_positions = {
+        e.id: (float(data.xpos[drivers[e.id].root][0]), float(data.xpos[drivers[e.id].root][1]))
+        for e in getattr(scenario, "robots", ())
+        if e.id in drivers
+    }
+    robot_held_counts = {e.id: len(drivers[e.id].held) for e in getattr(scenario, "robots", ()) if e.id in drivers}
+    robot_decs = ctx.get("ai_decs", {})
+    for sup in scenario.staffed_supplies:
+        if sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
+            continue
+        q = ctx["supply_queues"].get(sup.supply_id)
+        if not q or t + 1e-9 < ctx["supply_next"][sup.supply_id]:
+            continue
+        n_workers = max(1, sup.station_humans)
+        sup_carries = [c for c in carries if c["sup_id"] == sup.supply_id]
+        busy_workers = {c["worker"] for c in sup_carries}
+        if len(busy_workers) >= n_workers:
+            continue
+        dx, dy, dz = sup.drop_xyz
+        uncollected_xys = [
+            (float(data.xpos[stock_bids[idx]][0]), float(data.xpos[stock_bids[idx]][1]))
+            for idx, seed in enumerate(ctx["all_stock"])
+            if idx not in ctx["inactive_idx"] and stock_bids[idx] not in all_held and seed.kind == sup.kind
+        ]
+        slot_idx = 0
+        if sup.chute_top_xyz is not None:
+            active_slots = {int(c.get("slot_idx", 0)) for c in sup_carries}
+            in_flight_counts: dict[int, int] = {}
+            for c in sup_carries:
+                si = int(c.get("slot_idx", 0))
+                in_flight_counts[si] = in_flight_counts.get(si, 0) + 1
+            matched_slot = find_waiting_slot_request(
+                sup, scenario, robot_positions, robot_held_counts, robot_decs,
+                active_slots, uncollected_xys, in_flight_counts,
+            )
+            if matched_slot is None:
+                continue
+            slot_idx = matched_slot
+        else:
+            waiting = sum(1 for px, py in uncollected_xys if hypot(px - dx, py - dy) <= 1.05)
+            if waiting + len(busy_workers) >= sup.max_uncollected:
+                continue
+        worker = next((w for w in range(n_workers) if w not in busy_workers and t >= returns.get((sup.supply_id, w), {}).get("t1", -1.0)), None)
+        if worker is None:
+            worker = next((w for w in range(n_workers) if w not in busy_workers), 0)
+        idx = q.pop() if sup.rack_xyz is not None else q.pop(0)
+        bid = stock_bids[idx]
+        if sup.chute_top_xyz is not None:
+            p0 = rack_poses.get(idx) or sup.rack_xyz or sup.chute_top_xyz
+            cdx, cdy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
+            hn = hypot(cdx, cdy) or 1.0
+            ux, uy = cdx / hn, cdy / hn
+            tx, ty = -uy, ux
+            offsets = chute_slot_lateral_offsets(sup.chute_width_m, sup.chute_slots)
+            lat_slot = offsets[slot_idx] if 0 <= slot_idx < len(offsets) else 0.0
+            p1 = (round(sup.chute_top_xyz[0] + tx * lat_slot, 4), round(sup.chute_top_xyz[1] + ty * lat_slot, 4), sup.chute_top_xyz[2])
+            lat_off = (-0.28 if worker == 0 else 0.28) if n_workers >= 2 else 0.0
+            base_r = sup.rack_xyz or p0
+            pick_xy = (base_r[0] - ux * 0.42 + tx * lat_off, base_r[1] - uy * 0.42 + ty * lat_off)
+            dep_xy = (p1[0] - ux * 0.42, p1[1] - uy * 0.42)
+            carry_s = max(0.65, sqrt((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2 + (p1[2] - p0[2]) ** 2) / 1.35)
+            carries.append({
+                "idx": idx, "sup_id": sup.supply_id, "worker": worker, "slot_idx": slot_idx,
+                "p0": p0, "p1": p1, "pick_xy": pick_xy, "dep_xy": dep_xy,
+                "t0": t, "t1": t + carry_s, "dir_xyz": sup.chute_dir_xyz,
+            })
+            ctx["supply_next"][sup.supply_id] = t + max(sup.interval_s / n_workers, carry_s * 0.75)
+        else:
+            ctx["inactive_idx"].discard(idx)
+            rack_poses.pop(idx, None)
+            gid = model.body_geomadr[bid]
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
+            qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
+            data.qpos[qadr:qadr + 3] = [dx + ctx["rng"].uniform(-0.10, 0.10), dy + ctx["rng"].uniform(-0.10, 0.10), dz]
+            data.qvel[dadr:dadr + 6] = 0.0
+            ctx["supply_next"][sup.supply_id] = t + sup.interval_s
+
+
 def step_3d_human_transport(
     scenario, model, data, ctx: dict, stock_bids: list[int], t: float, enabled: bool, phase_ctrl: str,
 ) -> None:
@@ -252,17 +393,15 @@ def step_3d_human_transport(
                 qadr, dadr = model.jnt_qposadr[jnt], model.jnt_dofadr[jnt]
                 p1 = c["p1"]
                 dx, dy, dz = c["dir_xyz"]
-                lat = ctx["rng"].uniform(-0.14, 0.14)
+                lat = ctx["rng"].uniform(-0.025, 0.025)
                 hn = hypot(dx, dy) or 1.0
                 tx, ty = -dy / hn, dx / hn
                 data.qpos[qadr:qadr + 3] = [p1[0] + tx * lat, p1[1] + ty * lat, p1[2]]
                 data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
-                data.qvel[dadr:dadr + 3] = [1.15 * dx, 1.15 * dy, 1.15 * dz]
+                data.qvel[dadr:dadr + 3] = [1.20 * dx, 1.20 * dy, 1.20 * dz]
                 data.qvel[dadr + 3:dadr + 6] = 0.0
                 ret_s = max(0.55, hypot(c["dep_xy"][0] - c["pick_xy"][0], c["dep_xy"][1] - c["pick_xy"][1]) / 1.35)
-                returns[(c["sup_id"], c["worker"])] = {
-                    "t0": t, "t1": t + ret_s, "p0": c["dep_xy"], "p1": c["pick_xy"],
-                }
+                returns[(c["sup_id"], c["worker"])] = {"t0": t, "t1": t + ret_s, "p0": c["dep_xy"], "p1": c["pick_xy"]}
             else:
                 p0, p1 = c["p0"], c["p1"]
                 z_arc = max(0.85, p0[2]) + (p1[2] - max(0.85, p0[2])) * u + 0.12 * 4.0 * u * (1.0 - u)
@@ -270,61 +409,8 @@ def step_3d_human_transport(
                 rem_c.append(c)
         carries[:] = rem_c
 
-    if not enabled or not scenario.staffed_supplies:
-        return
-    all_held = {b for d in ctx["drivers"].values() for b in d.held}
-    for sup in scenario.staffed_supplies:
-        if sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
-            continue
-        q = ctx["supply_queues"].get(sup.supply_id)
-        if not q or t + 1e-9 < ctx["supply_next"][sup.supply_id]:
-            continue
-        n_workers = max(1, sup.station_humans)
-        busy_workers = {c["worker"] for c in carries if c["sup_id"] == sup.supply_id}
-        active_here = len(busy_workers)
-        if active_here >= n_workers:
-            continue
-        dx, dy, dz = sup.drop_xyz
-        waiting = sum(
-            1 for idx, seed in enumerate(ctx["all_stock"])
-            if idx not in ctx["inactive_idx"] and stock_bids[idx] not in all_held
-            and seed.kind == sup.kind and hypot(float(data.xpos[stock_bids[idx]][0]) - dx, float(data.xpos[stock_bids[idx]][1]) - dy) <= 1.05
-        )
-        if waiting + active_here >= sup.max_uncollected:
-            continue
-        worker = next((w for w in range(n_workers) if w not in busy_workers and t >= returns.get((sup.supply_id, w), {}).get("t1", -1.0)), None)
-        if worker is None:
-            worker = next((w for w in range(n_workers) if w not in busy_workers), 0)
-        idx = q.pop() if sup.rack_xyz is not None else q.pop(0)
-        bid = stock_bids[idx]
-        if sup.chute_top_xyz is not None:
-            p0 = rack_poses.get(idx) or sup.rack_xyz or sup.chute_top_xyz
-            p1 = sup.chute_top_xyz
-            cdx, cdy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
-            hn = hypot(cdx, cdy) or 1.0
-            ux, uy = cdx / hn, cdy / hn
-            tx, ty = -uy, ux
-            lat_off = (-0.28 if worker == 0 else 0.28) if n_workers >= 2 else 0.0
-            base_r = sup.rack_xyz or p0
-            pick_xy = (base_r[0] - ux * 0.42 + tx * lat_off, base_r[1] - uy * 0.42 + ty * lat_off)
-            dep_xy = (p1[0] - ux * 0.42 + tx * lat_off, p1[1] - uy * 0.42 + ty * lat_off)
-            dist = sqrt((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2 + (p1[2] - p0[2]) ** 2)
-            carry_s = max(0.65, dist / 1.35)
-            carries.append({
-                "idx": idx, "sup_id": sup.supply_id, "worker": worker, "p0": p0, "p1": p1,
-                "pick_xy": pick_xy, "dep_xy": dep_xy, "t0": t, "t1": t + carry_s, "dir_xyz": sup.chute_dir_xyz,
-            })
-            ctx["supply_next"][sup.supply_id] = t + max(sup.interval_s / n_workers, carry_s * 0.75)
-        else:
-            ctx["inactive_idx"].discard(idx)
-            rack_poses.pop(idx, None)
-            gid = model.body_geomadr[bid]
-            model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
-            qadr = model.jnt_qposadr[model.body_jntadr[bid]]
-            dadr = model.jnt_dofadr[model.body_jntadr[bid]]
-            data.qpos[qadr:qadr + 3] = [dx + ctx["rng"].uniform(-0.10, 0.10), dy + ctx["rng"].uniform(-0.10, 0.10), dz]
-            data.qvel[dadr:dadr + 6] = 0.0
-            ctx["supply_next"][sup.supply_id] = t + sup.interval_s
+    if enabled and scenario.staffed_supplies:
+        _dispatch_staffed_carries(scenario, model, data, ctx, stock_bids, t, phase_ctrl, carries, returns, rack_poses)
 
 
 def compute_human_frame_poses(

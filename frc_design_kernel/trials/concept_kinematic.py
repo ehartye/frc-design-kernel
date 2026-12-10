@@ -40,10 +40,16 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     out_p = meta.get("output_port") or spec.output
     eg_yaw = meta.get("endgame_yaw")
     coords = st["ctx"].get(rid, {}).get("coords", {})
-    des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw)
+    des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw, meta.get("station_yaws"))
     while len(st["paths"][rid]) > 1 and hypot(st["paths"][rid][0][0] - pos[0], st["paths"][rid][0][1] - pos[1]) < 0.32:
         st["paths"][rid].pop(0)
-    if not enabled or dec.action in ("stop", "stage_for_window", "climb", "ferry_release") or (dec.action == "deliver" and not out_p.fires_while_moving):
+    waiting_at_slot = (
+        dec.action == "collect"
+        and str(dec.goal_id or "").startswith("station:")
+        and dec.goal_id in coords
+        and hypot(coords[dec.goal_id][0] - pos[0], coords[dec.goal_id][1] - pos[1]) <= 0.28
+    )
+    if not enabled or dec.action in ("stop", "stage_for_window", "climb", "ferry_release") or waiting_at_slot or (dec.action == "deliver" and not out_p.fires_while_moving):
         st["stuck"][rid] = StuckState(pos[0], pos[1], t)
         tgt_yaw = des_yaw if des_yaw is not None else yaw
         return (0.0, 0.0), tgt_yaw, False
@@ -248,6 +254,7 @@ def _step_kinematic_robots(
                 occupied_targets=st["placements"].occupied, inactive_idx=st["inactive_stock"], launch_guards=st["launch_guards"],
                 stock_seeds=st["all_stock"], cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=st["prepared_obs"],
                 store_priority_fn=lambda ok, al: st["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
+                supply_queues=st["supply_queues"],
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
