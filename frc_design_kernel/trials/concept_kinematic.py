@@ -18,7 +18,7 @@ from .concept_field import (FmsStoreTracker, PlacementLedger, build_field_area_c
                             extract_static_obstacles, floor_support_key, initial_fms_assertions, resolve_piece_specs)
 from .concept_geometry import build_world_viewer_meshes, extract_polygon_obstacles
 from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
-from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps, ramp_surface_at
+from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps, hydrate_scoring_target_openings, ramp_surface_at
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
                            follow_corridor_waypoints, heading_error, summarize_match_outcome)
 from .corridor_nav import escape_ceiling_zones
@@ -143,6 +143,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "last_snap_pieces": {},
         "piece_visibility_dirty": False,
         "tag_frames": {e.id: {} for e in scenario.robots},
+        "opening_passages": {e.id: 0 for e in scenario.robots},
         "qc_samples": [], "last_qc_t": -1.0,
     }
 
@@ -303,6 +304,8 @@ def run_kinematic_concept_match(
     """Run a fast Tier-1 kinematic concept match verified against native ``game_model.Referee``."""
     if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
         scenario = replace(scenario, bounds_xy=derive_field_bounds_xy(field, scenario.bounds_xy))
+    if field is not None:
+        scenario = hydrate_scoring_target_openings(field, scenario, season=season)
     if scenario.area_classifier is None and field is not None:
         known_areas = (
             {a for r in scenario.robots for a in r.policy.areas}
@@ -333,7 +336,7 @@ def run_kinematic_concept_match(
     def window_fn(alliance: str, now: float):
         if now < auto_end or not credit_state:
             return True, 0.0
-        if referee.forecast_event_credit(credit_state, alliance, now + 2.2)["readings"][0]["eligible"] is True:
+        if referee.forecast_event_credit(credit_state, alliance, now + 0.65)["readings"][0]["eligible"] is True:
             return True, 0.0
         return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w["start"] > now), None)
 
@@ -359,7 +362,7 @@ def run_kinematic_concept_match(
             push_snap(t, [], init_states, True)
         events = _advance_flights(st, t) + st["pending_events"]
         st["pending_events"] = []
-        _step_staffed_supplies(scenario, st, t, enabled)
+        _step_staffed_supplies(scenario, st, t, enabled, phase_ctrl=phase["control"])
         _step_kinematic_robots(scenario, st, tracker, t, dt, step, steps, auto_end, match_end, phase["control"], enabled, window_fn)
         events.extend(st["pending_events"])
         st["pending_events"] = []

@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
-from math import atan2, ceil, cos, hypot, pi, sin
+from dataclasses import dataclass, replace
+from math import atan2, ceil, cos, hypot, pi, sin, sqrt
 
 from game_model.field import Thing
 from game_model.geometry_types import GeometryKind
 from game_model.scoring import Achievement, Award, CreditLead, InState, Observed, unwrap
 from game_model.vocab import Actor, Alliance, Belonging, Judge, Nature
 
+from .concept_human_transport import intuit_after_score_by_opening
 from .concept_metrics import StaffedSupplySpec
 from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle
 
@@ -205,8 +206,11 @@ def build_staffed_station_specs(
     centroid_fn,
     enclosing_zone_fn,
     push_out_fn,
+    season=None,
 ) -> list[StaffedSupplySpec]:
     """Emit one staffed supply drop per matching station copy, pushed clear of boundary and obstacles."""
+    from .concept_stations import find_chute_and_auto_lock
+
     by_al: dict[str, list] = {}
     for it in matched:
         al = it.alliance.name if isinstance(it.alliance, Alliance) else "BLUE"
@@ -215,6 +219,8 @@ def build_staffed_station_specs(
     base = sup_id.split(".", 1)[-1]
     for al, group in sorted(by_al.items()):
         per_station = max(1, min(60, ceil(count_per / max(1, len(group)))))
+        al_enum = Alliance[al] if al in Alliance.__members__ else None
+        st_humans = 2 if len(group) == 1 else 1
         for st_idx, it in enumerate(group):
             c = centroid_fn(it)
             if c is None:
@@ -243,6 +249,9 @@ def build_staffed_station_specs(
                 if not resolved_area:
                     resolved_area = "zone.field none 1"
                 area = resolved_area
+            rack_xyz, chute_top, chute_dir, blocked_auto = find_chute_and_auto_lock(
+                field, it, al_enum, boundary, centroid_fn, season=season,
+            )
             sid = f"{base}-{al.lower()}" if len(group) == 1 else f"{base}-{al.lower()}-{st_idx + 1}"
             out.append(StaffedSupplySpec(
                 supply_id=sid,
@@ -251,8 +260,13 @@ def build_staffed_station_specs(
                 count=per_station,
                 drop_xyz=(round(drop_xy[0], 3), round(drop_xy[1], 3), 0.12),
                 area=area,
-                interval_s=2.5,
+                interval_s=(1.65 if st_humans >= 2 else 2.10),
                 max_uncollected=3,
+                rack_xyz=rack_xyz,
+                chute_top_xyz=chute_top,
+                chute_dir_xyz=chute_dir,
+                blocked_in_auto=blocked_auto,
+                station_humans=st_humans,
             ))
     return out
 
@@ -454,3 +468,85 @@ def initial_element_and_fms_assertions(season, field=None) -> list[dict]:
                 for a in ranked:
                     _add(a.id, h, a.id == winner)
     return out
+
+
+def _dist_pt_seg_3d(
+    p: tuple[float, float, float],
+    a: tuple[float, float, float],
+    b: tuple[float, float, float],
+) -> float:
+    dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+    l2 = dx * dx + dy * dy + dz * dz
+    t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy + (p[2] - a[2]) * dz) / l2))
+    return sqrt((p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2 + (p[2] - (a[2] + t * dz)) ** 2)
+
+
+def _hydrate_one_target_opening(field, tgt, piece_radius_m: float, intuited_after: dict[tuple[str, str], str]):
+    if not tgt.opening_key or tgt.opening_normal is not None:
+        return tgt, False
+    parts = tgt.opening_key.split()
+    if not parts:
+        return tgt, False
+    al_enum = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
+    copy = int(parts[2]) if len(parts) > 2 else 1
+    try:
+        geo = field.item(parts[0], al_enum, copy)
+    except Exception:
+        return tgt, False
+    thr = getattr(geo, "through", None)
+    outline = getattr(geo, "outline", ())
+    if not thr or len(thr) < 3 or len(outline) < 3:
+        return tgt, False
+    tn = sqrt(float(thr[0]) ** 2 + float(thr[1]) ** 2 + float(thr[2]) ** 2)
+    if tn < 1e-9:
+        return tgt, False
+    n_vec = (float(thr[0]) / tn, float(thr[1]) / tn, float(thr[2]) / tn)
+    pts3 = [(float(p[0]), float(p[1]), float(p[2])) for p in outline]
+    n_pts = len(pts3)
+    cx = sum(p[0] for p in pts3) / n_pts
+    cy = sum(p[1] for p in pts3) / n_pts
+    cz = sum(p[2] for p in pts3) / n_pts
+    al_key = tgt.alliance.upper() if tgt.alliance else "NONE"
+    after_sc = tgt.after_score or (intuited_after.get((parts[0], al_key), "") if tgt.mode == "ranged" else "")
+    if n_vec[2] < -0.5:
+        r_in = min(_dist_pt_seg(cx, cy, pts3[i][0], pts3[i][1], pts3[(i + 1) % n_pts][0], pts3[(i + 1) % n_pts][1]) for i in range(n_pts))
+        r_out = max(hypot(p[0] - cx, p[1] - cy) for p in pts3)
+        return replace(
+            tgt,
+            opening_normal=n_vec,
+            opening_radius_m=round(r_in, 4),
+            rim_outer_radius_m=round(r_out + 0.055, 4),
+            rim_clearance_m=round(piece_radius_m + 0.085, 4),
+            after_score=after_sc,
+        ), True
+    r_in = max(0.18, min(_dist_pt_seg_3d((cx, cy, cz), pts3[i], pts3[(i + 1) % n_pts]) for i in range(n_pts)))
+    hn = hypot(n_vec[0], n_vec[1]) or 1.0
+    ux, uy = n_vec[0] / hn, n_vec[1] / hn
+    projs = [(p[0] - cx) * ux + (p[1] - cy) * uy for p in pts3]
+    half_depth = 0.5 * (max(projs) - min(projs))
+    return replace(
+        tgt, opening_normal=n_vec, opening_radius_m=round(r_in, 4),
+        rim_outer_radius_m=round(half_depth, 4), after_score=after_sc,
+    ), True
+
+
+def hydrate_scoring_target_openings(field, scenario, season=None):
+    """Hydrate native ``game_model`` opening normals, rim/aperture radii, and Route-intuited afterScore."""
+    if field is None or not scenario.scoring_targets:
+        return scenario
+    intuited_after = intuit_after_score_by_opening(season, field, getattr(scenario, "staffed_supplies", ()))
+    changed = False
+    new_map = {}
+    for al, raw in scenario.scoring_targets.items():
+        if isinstance(raw, (list, tuple)):
+            lst = []
+            for tgt in raw:
+                nt, ch = _hydrate_one_target_opening(field, tgt, scenario.piece_radius_m, intuited_after)
+                lst.append(nt)
+                changed |= ch
+            new_map[al] = tuple(lst)
+        else:
+            nt, ch = _hydrate_one_target_opening(field, raw, scenario.piece_radius_m, intuited_after)
+            new_map[al] = nt
+            changed |= ch
+    return replace(scenario, scoring_targets=new_map) if changed else scenario

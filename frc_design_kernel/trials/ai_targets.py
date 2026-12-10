@@ -107,6 +107,15 @@ def _weighted_edge_pen(edge_pen: dict[tuple[str, str], float] | None, scale: flo
     return {k: v * scale for k, v in edge_pen.items()}
 
 
+def _solve_tgt_arc(muzzle, tgt: ScoringTargetSpec, out: OutputPortSpec, vel=None):
+    return solve_ballistic_lead(
+        muzzle, tgt.center_xyz, out, vel,
+        opening_normal=tgt.opening_normal,
+        rim_outer_radius_m=tgt.rim_outer_radius_m,
+        rim_clearance_m=tgt.rim_clearance_m,
+    )
+
+
 def _find_solvable_pose(
     entry: RobotEntry,
     scenario: ConceptMatchScenario,
@@ -130,7 +139,7 @@ def _find_solvable_pose(
     for p in poses:
         if out.kind == "ranged":
             muzzle = compute_muzzle_xyz(p, 0.0, entry.spec, out, tgt.center_xyz[:2])
-            if solve_ballistic_lead(muzzle, tgt.center_xyz, out) is None:
+            if _solve_tgt_arc(muzzle, tgt, out) is None:
                 continue
         r_s, pr_s = plan_route(scenario.graph, pos, p, env, w_pen, pos_band, scenario.clearance_margin_m)
         if r_s.status != "reachable":
@@ -149,7 +158,7 @@ def _find_solvable_pose(
         ux, uy = (dx / dn, dy / dn) if dn > 1e-4 else ((-1.0 if entry.alliance == "BLUE" else 1.0), 0.0)
         lx, ly = -uy, ux
         offsets = (
-            [(lat, rad) for rad in (0.0, 0.70, -0.60) for lat in (0.95, -0.95, 1.55, -1.55, 2.20, -2.20)]
+            [(0.0, 0.70), (0.0, 1.30), *[(lat, rad) for rad in (0.0, 0.70, -0.50) for lat in (0.95, -0.95, 1.55, -1.55, 2.20, -2.20)]]
             if out.kind == "ranged"
             else [(0.0, 0.95), (0.65, 0.0), (-0.65, 0.0), (1.15, 0.25), (-1.15, 0.25)]
         )
@@ -166,7 +175,7 @@ def _find_solvable_pose(
             if out.kind == "ranged":
                 if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
                     continue
-                if solve_ballistic_lead(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt.center_xyz, out) is None:
+                if _solve_tgt_arc(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt, out) is None:
                     continue
             r_c, pr_c = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
             if r_c.status == "reachable":
@@ -179,20 +188,27 @@ def _find_solvable_pose(
     dx, dy = tgt.shoot_xy[0] - tx, tgt.shoot_xy[1] - ty
     dn = hypot(dx, dy)
     ux, uy = (dx / dn, dy / dn) if dn > 1e-4 else ((-1.0 if entry.alliance == "BLUE" else 1.0), 0.0)
-    for dist in (1.0, 1.5, 2.0, 2.5, 3.0, 3.6, 4.2, 5.0):
-        cand = (tx + ux * dist, ty + uy * dist)
-        if not (bx0 + 0.4 <= cand[0] <= bx1 - 0.4 and by0 + 0.4 <= cand[1] <= by1 - 0.4):
-            continue
-        if prepared_obs and obb_overlaps_obstacles(cand, 0.0, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
-            continue
-        if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
-            continue
-        if solve_ballistic_lead(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt.center_xyz, out) is None:
-            continue
-        r_s, pr_s = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
-        if r_s.status == "reachable":
-            crowded = any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys)
-            return cand, True, crowded, r_s, pr_s
+    lx, ly = -uy, ux
+    radial_cands = []
+    for dist in (1.25, 1.7, 2.15, 2.6, 3.05, 3.6, 4.3):
+        for lat in (0.0, 1.15, -1.15, 1.85, -1.85):
+            cand = (tx + ux * dist + lx * lat, ty + uy * dist + ly * lat)
+            if not (bx0 + 0.4 <= cand[0] <= bx1 - 0.4 and by0 + 0.4 <= cand[1] <= by1 - 0.4):
+                continue
+            if prepared_obs and obb_overlaps_obstacles(cand, 0.0, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
+                continue
+            if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
+                continue
+            if _solve_tgt_arc(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt, out) is None:
+                continue
+            r_s, pr_s = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
+            if r_s.status == "reachable":
+                crowded = any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys)
+                radial_cands.append(((100.0 if crowded else 0.0) + (r_s.travel_s or 0.0), cand, crowded, r_s, pr_s))
+    if radial_cands:
+        radial_cands.sort(key=lambda row: row[0])
+        _, cand, crowded, r_s, pr_s = radial_cands[0]
+        return cand, True, crowded, r_s, pr_s
     r_fb, pr_fb = plan_route(scenario.graph, pos, poses[0], env, w_pen, pos_band, scenario.clearance_margin_m)
     return poses[0], False, True, (r_fb if r_fb.status == "reachable" else None), (pr_fb if r_fb.status == "reachable" else None)
 
@@ -251,7 +267,7 @@ def _select_scoring_target(
         at_shoot = hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < max(0.42, out.stand_off_max_m + 0.25)
     elif out.fires_while_moving:
         muzzle = compute_muzzle_xyz(pos, yaw, entry.spec, out, tgt.center_xyz[:2])
-        sol_ok = solve_ballistic_lead(muzzle, tgt.center_xyz, out, vel) is not None
+        sol_ok = _solve_tgt_arc(muzzle, tgt, out, vel) is not None
         horiz_d = hypot(tgt.center_xyz[0] - pos[0], tgt.center_xyz[1] - pos[1])
         in_x = (horiz_d <= 6.8) if tgt.shoot_zone_min_x_m is None else (
             pos[0] >= tgt.shoot_zone_min_x_m if entry.alliance == "BLUE" else pos[0] <= -tgt.shoot_zone_min_x_m
@@ -262,7 +278,7 @@ def _select_scoring_target(
         muzzle_here = compute_muzzle_xyz(pos, yaw, entry.spec, out, tgt.center_xyz[:2])
         at_shoot = (
             hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < 0.42
-            and (not ok_pose or solve_ballistic_lead(muzzle_here, tgt.center_xyz, out) is not None)
+            and (not ok_pose or _solve_tgt_arc(muzzle_here, tgt, out) is not None)
         )
     svc_s = out.seconds_per_piece
     if out.kind == "place" and out.lift_rate_mps:

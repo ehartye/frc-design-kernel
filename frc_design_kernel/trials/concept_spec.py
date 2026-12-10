@@ -276,6 +276,10 @@ class ScoringTargetSpec:
     max_pieces: int | None = None
     priority: float = 1.0
     target_id: str = ""
+    opening_normal: tuple[float, float, float] | None = None
+    opening_radius_m: float = 0.0
+    rim_outer_radius_m: float = 0.0
+    rim_clearance_m: float = 0.0
 
     @property
     def resolved_id(self) -> str:
@@ -366,37 +370,61 @@ class ConceptMatchScenario:
         return (raw,) if isinstance(raw, EndgameTargetSpec) else tuple(raw)
 
 
+_ELEV_FRACS_TOP = (0.85, 0.80, 0.90, 0.75, 0.95, 0.70, 1.00, 0.65, 0.60, 0.55, 0.50, 0.45, 0.40, 0.35, 0.30, 0.25, 0.20, 0.15, 0.10, 0.05, 0.00)
+_ELEV_FRACS_LINE = tuple(k / 20.0 for k in range(21))
+
+
 def solve_ballistic_lead(
-    muzzle_xyz: Sequence[float],
-    target_xyz: Sequence[float],
-    output: OutputPortSpec,
-    chassis_vel_xy: Sequence[float] | None = None,
+    muzzle_xyz: Sequence[float], target_xyz: Sequence[float], output: OutputPortSpec,
+    chassis_vel_xy: Sequence[float] | None = None, *,
+    opening_normal: tuple[float, float, float] | None = None,
+    rim_outer_radius_m: float = 0.0, rim_clearance_m: float = 0.0,
 ) -> tuple[tuple[float, float, float], float] | None:
-    """Solve 3D launch velocity ``(vx, vy, vz)`` (m/s) and flight time (s) with optional lead."""
-    dx = float(target_xyz[0]) - float(muzzle_xyz[0])
-    dy = float(target_xyz[1]) - float(muzzle_xyz[1])
-    dz = float(target_xyz[2]) - float(muzzle_xyz[2])
+    """Solve 3D launch velocity ``(vx, vy, vz)`` (m/s) and flight time (s) with optional lead and rim clearance."""
+    dx, dy, dz = float(target_xyz[0]) - float(muzzle_xyz[0]), float(target_xyz[1]) - float(muzzle_xyz[1]), float(target_xyz[2]) - float(muzzle_xyz[2])
     d = hypot(dx, dy)
-    if d < 0.25:
+    is_top = opening_normal is not None and opening_normal[2] < -0.5
+    if d < 0.25 or (is_top and rim_outer_radius_m > 0.0 and d <= rim_outer_radius_m + 0.15):
         return None
     ux, uy = dx / d, dy / d
     vx_c = float(chassis_vel_xy[0]) if chassis_vel_xy is not None else 0.0
     vy_c = float(chassis_vel_xy[1]) if chassis_vel_xy is not None else 0.0
-    for step in range(16):
-        frac = 0.75 * (1.0 - step / 15.0)
+    mz, tz = float(muzzle_xyz[2]), float(target_xyz[2])
+    fracs = _ELEV_FRACS_TOP if is_top else _ELEV_FRACS_LINE
+    min_drop = 0.08 if is_top else 0.035
+    is_underside = opening_normal is not None and -0.5 <= opening_normal[2] < -0.05
+    for frac in fracs:
         theta = output.elev_min_rad + frac * (output.elev_max_rad - output.elev_min_rad)
         denom = d * tan(theta) - dz
-        if denom <= 0.08:
+        if denom <= min_drop:
             continue
         c_th = cos(theta)
         v2 = GRAVITY * d * d / (2.0 * c_th * c_th * denom)
         if v2 <= 0.0:
             continue
         v = sqrt(v2)
-        vwx, vwy, vwz = ux * v * c_th, uy * v * c_th, v * sin(theta)
+        vh = v * c_th
+        vwx, vwy, vwz = ux * vh, uy * vh, v * sin(theta)
         v_rel = sqrt((vwx - vx_c) ** 2 + (vwy - vy_c) ** 2 + vwz * vwz)
-        if output.launch_speed_min_mps <= v_rel <= output.launch_speed_max_mps:
-            return (vwx, vwy, vwz), d / max(v * c_th, 1e-6)
+        if not (output.launch_speed_min_mps <= v_rel <= output.launch_speed_max_mps):
+            continue
+        fl_s = d / max(vh, 1e-6)
+        if opening_normal is not None:
+            vz_arr = vwz - GRAVITY * fl_s
+            if vwx * opening_normal[0] + vwy * opening_normal[1] + vz_arr * opening_normal[2] <= 0.05:
+                continue
+            if is_top and rim_outer_radius_m > 0.0:
+                t_lip = (d - rim_outer_radius_m) / max(vh, 1e-6)
+                if vz_arr >= -0.15 or (mz + vwz * t_lip - 0.5 * GRAVITY * t_lip * t_lip < tz + rim_clearance_m):
+                    continue
+            elif is_underside:
+                if vz_arr < -0.25:
+                    continue
+                if rim_outer_radius_m > 0.0 and d > rim_outer_radius_m + 0.08:
+                    t_front = (d - rim_outer_radius_m) / max(vh, 1e-6)
+                    if mz + vwz * t_front - 0.5 * GRAVITY * t_front * t_front > tz + 0.09:
+                        continue
+        return (vwx, vwy, vwz), fl_s
     return None
 
 

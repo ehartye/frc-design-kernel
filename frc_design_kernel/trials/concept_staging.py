@@ -271,6 +271,50 @@ def collect_top_openings(field) -> list[tuple[tuple[float, float, float], tuple[
     return out
 
 
+def _clip_segment_to_poly(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    poly: Sequence[tuple[float, float]],
+    samples: int = 24,
+) -> tuple[tuple[float, float], tuple[float, float]] | None:
+    """Return the sub-segment of ``a -> b`` lying inside ``poly``, or None if < 0.04 m."""
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+
+    def _pt(t: float) -> tuple[float, float]:
+        return (ax + t * dx, ay + t * dy)
+
+    inside = [i for i in range(samples + 1) if _point_in_poly(_pt(i / samples), poly)]
+    if not inside:
+        return None
+    i_lo, i_hi = inside[0], inside[-1]
+    t_lo = i_lo / samples
+    if i_lo > 0:
+        lo, hi = (i_lo - 1) / samples, t_lo
+        for _ in range(6):
+            mid = 0.5 * (lo + hi)
+            if _point_in_poly(_pt(mid), poly):
+                hi = mid
+            else:
+                lo = mid
+        t_lo = hi
+    t_hi = i_hi / samples
+    if i_hi < samples:
+        lo, hi = t_hi, (i_hi + 1) / samples
+        for _ in range(6):
+            mid = 0.5 * (lo + hi)
+            if _point_in_poly(_pt(mid), poly):
+                lo = mid
+            else:
+                hi = mid
+        t_hi = lo
+    p0, p1 = _pt(t_lo), _pt(t_hi)
+    if hypot(p1[0] - p0[0], p1[1] - p0[1]) < 0.04:
+        return None
+    return p0, p1
+
+
 def append_hollow_opening_rim_xml(
     world: Element,
     idx: int,
@@ -295,13 +339,16 @@ def append_hollow_opening_rim_xml(
     for e_idx in range(n):
         ax, ay = pts[e_idx]
         bx, by = pts[(e_idx + 1) % n]
+        if clip_pts is not None:
+            clipped = _clip_segment_to_poly((ax, ay), (bx, by), clip_pts)
+            if clipped is None:
+                continue
+            (ax, ay), (bx, by) = clipped
         seg = hypot(bx - ax, by - ay)
         if seg < 0.02:
             continue
         nx, ny = (by - ay) / seg, -(bx - ax) / seg
         emx, emy = 0.5 * (ax + bx), 0.5 * (ay + by)
-        if clip_pts is not None and not _point_in_poly((emx, emy), clip_pts):
-            continue
         if (emx - ocx) * nx + (emy - ocy) * ny < 0.0:
             nx, ny = -nx, -ny
         mx, my = emx + nx * ht, emy + ny * ht

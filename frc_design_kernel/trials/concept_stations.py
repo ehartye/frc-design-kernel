@@ -1,0 +1,546 @@
+"""Season-neutral hollow scoring station slides, human chute ramps, and rule-counted mannequins.
+
+Derives all geometry, slide directions, and active Drive Team / Human Player counts directly from
+native ``game_model`` ``OPENING``, ``SHAPE``, ``Route``, ``Limit``, and ``ThingKind.PERSON`` rows.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from math import atan2, degrees, hypot, sqrt
+from xml.etree.ElementTree import Element, SubElement
+
+from game_model.field import Piece, Thing
+from game_model.geometry_types import GeometryKind
+from game_model.pieces import Route
+from game_model.rules import Limit
+from game_model.scoring import unwrap
+from game_model.vocab import Alliance, Belonging, Measure, ThingKind
+
+from .concept_human_transport import compute_rack_slot_xyz, step_3d_human_transport
+from .concept_metrics import StaffedSupplySpec
+
+
+def _vec(values: Sequence[float]) -> str:
+    return " ".join(f"{float(v):.6g}" for v in values)
+
+
+def _point_in_poly(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
+    x, y = xy
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]
+        x1, y1 = poly[(i + 1) % n]
+        if ((y0 > y) != (y1 > y)) and (x < (x1 - x0) * (y - y0) / (y1 - y0 + 1e-18) + x0):
+            inside = not inside
+    return inside
+
+
+def _closest_edge_pt(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> tuple[float, float, float]:
+    px, py = xy
+    best_d2, bx, by = float("inf"), px, py
+    n = len(poly)
+    for i in range(n):
+        ax, ay = poly[i]
+        cx, cy = poly[(i + 1) % n]
+        dx, dy = cx - ax, cy - ay
+        l2 = dx * dx + dy * dy
+        t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+        qx, qy = ax + t * dx, ay + t * dy
+        d2 = (px - qx) ** 2 + (py - qy) ** 2
+        if d2 < best_d2:
+            best_d2, bx, by = d2, qx, qy
+    return bx, by, sqrt(best_d2)
+
+
+def _shape_centroid_and_outward(item, boundary: Sequence[tuple[float, float]]) -> tuple[tuple[float, float], tuple[float, float]] | None:
+    pts = [(float(p[0]), float(p[1])) for pc in getattr(item, "pieces", ()) for p in pc.plan]
+    if not pts:
+        return None
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    if len(boundary) >= 3:
+        bx, by, _ = _closest_edge_pt((cx, cy), boundary)
+        ox, oy = cx - bx, cy - by
+        if _point_in_poly((cx, cy), boundary):
+            ox, oy = -ox, -oy
+        d = hypot(ox, oy)
+        if d > 1e-4:
+            return (cx, cy), (ox / d, oy / d)
+    d = hypot(cx, cy) or 1.0
+    return (cx, cy), (cx / d, cy / d)
+
+
+def _route_person_mover_ids(season) -> set[str]:
+    ids: set[str] = set()
+    if season is None or not hasattr(season, "of_type"):
+        return ids
+    for rt in season.of_type(Route):
+        mover = rt.moved_by
+        if mover.kind is ThingKind.PERSON and getattr(mover, "belongs", None) is not Belonging.SHARED:
+            ids.add(mover.id)
+        elif mover.kind is ThingKind.GROUPING:
+            for m in getattr(mover, "members", ()):
+                if getattr(m, "kind", None) is ThingKind.PERSON and getattr(m, "belongs", None) is not Belonging.SHARED:
+                    ids.add(m.id)
+    return ids
+
+
+def _person_limits_per_team(season) -> tuple[int, int]:
+    coach_max, dhp_max = 1, 3
+    if season is None or not hasattr(season, "of_type"):
+        return coach_max, dhp_max
+    active_movers = _route_person_mover_ids(season)
+    group_caps: list[tuple[int, int]] = []
+    single_caps: list[int] = []
+    for lim in season.of_type(Limit):
+        if getattr(lim, "measure", None) is not Measure.COUNT:
+            continue
+        subj = unwrap(getattr(lim, "subject", None))
+        if not isinstance(subj, Thing) or getattr(subj, "belongs", None) is not Belonging.EACH_TEAM:
+            continue
+        most = getattr(getattr(lim, "most", None), "si", None)
+        if most is None or float(most) <= 0:
+            continue
+        val = int(round(float(most)))
+        if subj.kind is ThingKind.PERSON and subj.id not in active_movers:
+            single_caps.append(val)
+        elif subj.kind is ThingKind.GROUPING:
+            mems = [m for m in getattr(subj, "members", ()) if getattr(m, "kind", None) is ThingKind.PERSON]
+            m_ids = {m.id for m in mems}
+            if mems and (not active_movers or (m_ids & active_movers)) and len(mems) <= 3:
+                group_caps.append((len(mems), val))
+    if single_caps:
+        coach_max = min(single_caps)
+    if group_caps:
+        group_caps.sort(key=lambda r: (r[0], r[1]))
+        dhp_max = group_caps[0][1]
+    return max(1, coach_max), max(1, dhp_max)
+
+
+def _person_feed_thing_ids(season) -> set[str]:
+    ids: set[str] = set()
+    if season is None or not hasattr(season, "of_type"):
+        return ids
+    for rt in season.of_type(Route):
+        mover = rt.moved_by
+        is_dt_person = (
+            (mover.kind is ThingKind.PERSON and getattr(mover, "belongs", None) is not Belonging.SHARED)
+            or (mover.kind is ThingKind.GROUPING and any(
+                getattr(m, "kind", None) is ThingKind.PERSON and getattr(m, "belongs", None) is not Belonging.SHARED
+                for m in getattr(mover, "members", ())
+            ))
+        )
+        if not is_dt_person or not any(isinstance(unwrap(p), Piece) for p in rt.pieces):
+            continue
+        ids.add(unwrap(rt.from_place).id)
+        for thr in rt.through:
+            u = unwrap(thr)
+            ids.add(u.id)
+            for par in getattr(u, "part_of", ()):
+                ids.add(unwrap(par).id)
+    for th in season.of_type(Thing):
+        if any(unwrap(p).id in ids for p in getattr(th, "part_of", ())):
+            ids.add(th.id)
+    return ids
+
+
+def _discover_human_station_items(season, field, alliance: Alliance, boundary: Sequence[tuple[float, float]]) -> tuple[list, list]:
+    primary_ids = _person_feed_thing_ids(season)
+    off_field_zones = {
+        it.of for it in getattr(field, "items", ())
+        if it.kind == GeometryKind.SHAPE and it.of.startswith("zone.") and it.alliance == alliance
+        and any(len(pc.plan) >= 3 and (not boundary or not _point_in_poly(
+            (sum(p[0] for p in pc.plan) / len(pc.plan), sum(p[1] for p in pc.plan) / len(pc.plan)), boundary
+        )) for pc in getattr(it, "pieces", ()))
+    }
+    secondary_ids: set[str] = set()
+    if season is not None and hasattr(season, "of_type"):
+        for rt in season.of_type(Route):
+            if rt.moved_by.kind is ThingKind.ROBOT and any(isinstance(unwrap(p), Piece) for p in rt.pieces):
+                if unwrap(rt.to_place).id in off_field_zones:
+                    for thr in rt.through:
+                        secondary_ids.add(unwrap(thr).id)
+    primary, secondary = [], []
+    seen_p: set[tuple[str, int]] = set()
+    seen_s: set[tuple[str, int]] = set()
+    for it in getattr(field, "items", ()):
+        if it.kind != GeometryKind.SHAPE or it.alliance != alliance or not getattr(it, "pieces", ()):
+            continue
+        if not any((float(pc.band[1]) - float(pc.band[0])) >= 0.12 for pc in it.pieces):
+            continue
+        key = (it.of, int(it.copy))
+        if it.of in primary_ids and not it.of.startswith("zone.") and key not in seen_p:
+            seen_p.add(key)
+            primary.append(it)
+        elif it.of in secondary_ids and key not in seen_s:
+            seen_s.add(key)
+            secondary.append(it)
+    # Deduplicate overlapping parent/child shapes at the same station copy centroid
+    dedup_p: list = []
+    for it in primary:
+        info = _shape_centroid_and_outward(it, boundary)
+        if info is None:
+            continue
+        if any(
+            (o := _shape_centroid_and_outward(prev, boundary)) is not None
+            and hypot(info[0][0] - o[0][0], info[0][1] - o[0][1]) < 1.2
+            for prev in dedup_p
+        ):
+            continue
+        dedup_p.append(it)
+    return dedup_p, secondary
+
+
+def _driver_station_thing_ids(season) -> set[str]:
+    if season is None or not hasattr(season, "of_type"):
+        return {"thing.driver-station"}
+    ids = {
+        th.id for th in season.of_type(Thing)
+        if th.kind is ThingKind.FIXED_STRUCTURE and getattr(th, "belongs", None) is Belonging.EACH_TEAM
+        and not any(getattr(unwrap(p), "belongs", None) is Belonging.EACH_TEAM for p in getattr(th, "part_of", ()))
+    }
+    return ids or {"thing.driver-station"}
+
+
+def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]:
+    """Derive rule-counted static Drive Team & Human Player mannequins from native ``game_model``."""
+    if field is None:
+        return []
+    boundary = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
+    coach_max, dhp_max = _person_limits_per_team(season)
+    ds_ids = _driver_station_thing_ids(season)
+    out: list[dict] = []
+
+    for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
+        n_teams = sum(1 for r in robots if str(getattr(r, "alliance", "")).upper() == al_name) or 3
+        ds_items = sorted(
+            [it for it in getattr(field, "items", ()) if it.kind == GeometryKind.SHAPE and it.alliance == al_enum and it.of in ds_ids],
+            key=lambda it: int(it.copy),
+        )[:n_teams]
+        drivers_per_station = min(2, max(1, dhp_max - 1))
+        for ds in ds_items:
+            info = _shape_centroid_and_outward(ds, boundary)
+            if info is None:
+                continue
+            (cx, cy), (ox, oy) = info
+            tx, ty = -oy, ox
+            yaw = round(atan2(-oy, -ox), 4)
+            lat_offs = (-0.34, 0.34) if drivers_per_station == 2 else (0.0,)
+            for d_i, lat in enumerate(lat_offs):
+                px, py = cx + ox * 0.56 + tx * lat, cy + oy * 0.56 + ty * lat
+                out.append({
+                    "id": f"driver-{al_name.lower()}-{ds.copy}-{d_i + 1}",
+                    "alliance": al_name, "role": "driver", "station": f"{ds.of} {al_name.lower()} {ds.copy}",
+                    "pos": [round(px, 3), round(py, 3), 0.0], "yawRad": yaw, "heightM": 1.72,
+                })
+            if coach_max >= 1:
+                px, py = cx + ox * 1.02, cy + oy * 1.02
+                out.append({
+                    "id": f"coach-{al_name.lower()}-{ds.copy}",
+                    "alliance": al_name, "role": "coach", "station": f"{ds.of} {al_name.lower()} {ds.copy}",
+                    "pos": [round(px, 3), round(py, 3), 0.0], "yawRad": yaw, "heightM": 1.74,
+                })
+
+        hp_budget = max(1, n_teams * max(1, dhp_max - drivers_per_station))
+        primary, secondary = _discover_human_station_items(season, field, al_enum, boundary)
+        stations = primary + secondary
+        if not stations:
+            continue
+        alloc = [0] * len(stations)
+        for k in range(hp_budget):
+            if k < len(stations):
+                alloc[k] += 1
+            else:
+                alloc[k % max(1, len(primary) or len(stations))] += 1
+        hp_idx = 0
+        for st_item, count in zip(stations, alloc):
+            if count <= 0:
+                continue
+            info = _shape_centroid_and_outward(st_item, boundary)
+            if info is None:
+                continue
+            (cx, cy), (ox, oy) = info
+            tx, ty = -oy, ox
+            pts = [(float(p[0]), float(p[1])) for pc in st_item.pieces for p in pc.plan]
+            max_out = max((p[0] - cx) * ox + (p[1] - cy) * oy for p in pts)
+            stand_out = max_out + 0.42
+            yaw = round(atan2(-oy, -ox), 4)
+            lats = [((i - 0.5 * (count - 1)) * 0.56) for i in range(count)]
+            for lat in lats:
+                hp_idx += 1
+                px, py = cx + ox * stand_out + tx * lat, cy + oy * stand_out + ty * lat
+                if len(boundary) >= 3 and _point_in_poly((px, py), boundary):
+                    px, py = cx + ox * (stand_out + 0.45) + tx * lat, cy + oy * (stand_out + 0.45) + ty * lat
+                out.append({
+                    "id": f"hp-{al_name.lower()}-{hp_idx}",
+                    "alliance": al_name, "role": "human_player", "station": f"{st_item.of} {al_name.lower()} {st_item.copy}",
+                    "pos": [round(px, 3), round(py, 3), 0.0], "yawRad": yaw, "heightM": 1.72,
+                })
+    return out
+
+
+def _is_in_auto_restricted_apron(pts_check: Sequence[tuple[float, float]], field, al_enum, boundary: Sequence[tuple[float, float]], season) -> bool:
+    if field is None or len(boundary) < 3:
+        return False
+    marking_ids = {
+        th.id for th in season.of_type(Thing) if th.kind is ThingKind.MARKING
+    } if (season is not None and hasattr(season, "of_type")) else set()
+    # Find off-field floor marking lines (e.g. human starting lines) and check zones sandwiched between them & boundary
+    lines: list[tuple[float, float, float, float, float]] = []
+    for it in getattr(field, "items", ()):
+        if it.kind != GeometryKind.SHAPE or it.of.startswith("zone."):
+            continue
+        if marking_ids and it.of not in marking_ids:
+            continue
+        for pc in getattr(it, "pieces", ()):
+            if float(pc.band[1]) > 0.03 or len(pc.plan) < 3:
+                continue
+            xs, ys = [float(p[0]) for p in pc.plan], [float(p[1]) for p in pc.plan]
+            span = max(max(xs) - min(xs), max(ys) - min(ys))
+            mx, my = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
+            if span >= 2.2 and not _point_in_poly((mx, my), boundary):
+                _, _, d_b = _closest_edge_pt((mx, my), boundary)
+                if 0.35 <= d_b <= 1.8:
+                    lines.append((mx, my, min(ys), max(ys), d_b))
+    if not lines:
+        return False
+    for z_it in getattr(field, "items", ()):
+        if z_it.kind != GeometryKind.SHAPE or not z_it.of.startswith("zone."):
+            continue
+        for pc in getattr(z_it, "pieces", ()):
+            if len(pc.plan) < 3:
+                continue
+            xs, ys = [float(p[0]) for p in pc.plan], [float(p[1]) for p in pc.plan]
+            zx, zy = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
+            if _point_in_poly((zx, zy), boundary):
+                continue
+            _, _, d_z = _closest_edge_pt((zx, zy), boundary)
+            if not any(abs(zx - lx) <= 1.0 and d_z < d_l - 0.05 and max(min(ys), ly0) < min(max(ys), ly1) - 0.5 for lx, _, ly0, ly1, d_l in lines):
+                continue
+            if any(_point_in_poly(p, pc.plan) for p in pts_check):
+                return True
+    return False
+
+
+def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=None):
+    """Derive off-field rack, upper chute mouth, slide vector, and AUTO starting-line block."""
+    c = centroid_fn(it)
+    if c is None or field is None:
+        return None, None, (0.0, 0.0, -1.0), False
+    feed_ids = _person_feed_thing_ids(season)
+    best_chute, best_d = None, 3.5
+    for cand in getattr(field, "items", ()):
+        if cand.kind != GeometryKind.SHAPE or cand.alliance != al_enum or not getattr(cand, "pieces", ()):
+            continue
+        if feed_ids and cand.of not in feed_ids:
+            continue
+        for pc in cand.pieces:
+            z0, z1 = float(pc.band[0]), float(pc.band[1])
+            if not (0.45 <= z0 < z1 <= 2.40) or (z1 - z0) < 0.12 or len(pc.plan) < 3:
+                continue
+            pts = [(float(p[0]), float(p[1])) for p in pc.plan]
+            mc = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+            d = hypot(mc[0] - c[0], mc[1] - c[1])
+            if d < best_d:
+                best_d, best_chute = d, (pts, z0, z1, mc)
+    if best_chute is None:
+        return None, None, (0.0, 0.0, -1.0), False
+    pts, z0, z1, mc = best_chute
+    b_cx = sum(p[0] for p in boundary) / len(boundary) if boundary else 0.0
+    b_cy = sum(p[1] for p in boundary) / len(boundary) if boundary else 0.0
+    if len(boundary) >= 3:
+        best_in = min(pts, key=lambda p: hypot(p[0] - b_cx, p[1] - b_cy))
+        best_out = max(pts, key=lambda p: hypot(p[0] - b_cx, p[1] - b_cy))
+        dx, dy = best_in[0] - best_out[0], best_in[1] - best_out[1]
+    else:
+        dx, dy = -mc[0], -mc[1]
+    hn = hypot(dx, dy) or 1.0
+    ux, uy = dx / hn, dy / hn
+    projs = [(p[0] - mc[0]) * ux + (p[1] - mc[1]) * uy for p in pts]
+    s_out, s_in = min(projs), max(projs)
+    top_xy = (mc[0] + ux * (s_out + 0.06), mc[1] + uy * (s_out + 0.06))
+    exit_xy = (mc[0] + ux * s_in, mc[1] + uy * s_in)
+    z_top = round(z1 + 0.04, 3)
+    ddx, ddy, ddz = exit_xy[0] - top_xy[0], exit_xy[1] - top_xy[1], z0 - z_top
+    dn = sqrt(ddx * ddx + ddy * ddy + ddz * ddz) or 1.0
+    chute_dir = (round(ddx / dn, 4), round(ddy / dn, 4), round(ddz / dn, 4))
+    rack_xyz = (round(top_xy[0] - ux * 0.72, 3), round(top_xy[1] - uy * 0.72, 3), 0.06)
+    chute_top = (round(top_xy[0], 3), round(top_xy[1], 3), z_top)
+    blocked_auto = _is_in_auto_restricted_apron((mc, top_xy), field, al_enum, boundary, season)
+    return rack_xyz, chute_top, chute_dir, blocked_auto
+
+
+def _slope_xyaxes(ux: float, uy: float, tx: float, ty: float, pitch_rad: float) -> str:
+    """Return MuJoCo ``xyaxes`` with local +X pitched downward by ``pitch_rad`` along ``(ux, uy)``."""
+    from math import cos, sin
+    cp, sp = cos(pitch_rad), sin(pitch_rad)
+    return _vec((ux * cp, uy * cp, -sp, tx, ty, 0.0))
+
+
+def _append_opening_slide_tunnel(
+    world: Element, tag: str, pts3: Sequence[tuple[float, float, float]], thr: tuple[float, float, float],
+    depth_m: float,
+) -> tuple[float, float, float]:
+    n_pts = len(pts3)
+    cx = sum(p[0] for p in pts3) / n_pts
+    cy = sum(p[1] for p in pts3) / n_pts
+    z_lo = min(p[2] for p in pts3)
+    z_hi = max(p[2] for p in pts3)
+    hn = hypot(thr[0], thr[1]) or 1.0
+    ux, uy = thr[0] / hn, thr[1] / hn
+    tx, ty = -uy, ux
+    lat_vals = [(p[0] - cx) * tx + (p[1] - cy) * ty for p in pts3]
+    fwd_vals = [(p[0] - cx) * ux + (p[1] - cy) * uy for p in pts3]
+    half_w = max(0.28, 0.5 * (max(lat_vals) - min(lat_vals)))
+    fwd_min, fwd_max = min(fwd_vals), max(fwd_vals)
+    run = max(0.50, min(1.35, depth_m))
+    z_start = max(0.20, z_lo - 0.14)
+    z_tray = max(0.18, z_start - 0.52 * run)
+    ramp_len = hypot(run, z_start - z_tray)
+    pitch_rad = atan2(z_start - z_tray, run)
+    rm_s = fwd_max + 0.5 * run
+    rm_z = 0.5 * (z_start + z_tray)
+    flat_axes = _slope_xyaxes(ux, uy, tx, ty, 0.0)
+    # Sloped internal collector ramp behind the opening mouth (piece-only contype=1)
+    SubElement(
+        world, "geom", name=f"st_{tag}_ramp", type="box",
+        pos=_vec((cx + ux * rm_s, cy + uy * rm_s, rm_z)),
+        xyaxes=_slope_xyaxes(ux, uy, tx, ty, pitch_rad),
+        size=_vec((0.5 * ramp_len, half_w + 0.06, 0.02)),
+        friction="0.14 0.002 0.001", contype="1", conaffinity="1",
+    )
+    # Upper hood deflector roof with real internal headroom (+0.38m) plus front top cap sealing z_hi..z_hi+0.38
+    roof_len = run + max(0.0, fwd_max - fwd_min) + 0.22
+    roof_s = fwd_min + 0.5 * roof_len - 0.04
+    SubElement(
+        world, "geom", name=f"st_{tag}_roof", type="box",
+        pos=_vec((cx + ux * roof_s, cy + uy * roof_s, z_hi + 0.36)),
+        xyaxes=_slope_xyaxes(ux, uy, tx, ty, 0.20),
+        size=_vec((0.5 * roof_len, half_w + 0.14, 0.035)),
+        friction="0.16 0.002 0.001", contype="1", conaffinity="1",
+    )
+    SubElement(
+        world, "geom", name=f"st_{tag}_header", type="box",
+        pos=_vec((cx + ux * (fwd_min - 0.02), cy + uy * (fwd_min - 0.02), z_hi + 0.22)),
+        xyaxes=flat_axes,
+        size=_vec((0.03, half_w + 0.14, 0.17)),
+        contype="1", conaffinity="1",
+    )
+    # Left & right side guide walls
+    side_z = 0.5 * (z_tray + z_hi + 0.36)
+    side_hz = max(0.20, 0.5 * ((z_hi + 0.36) - z_tray))
+    for s_idx, sign in enumerate((-1.0, 1.0)):
+        SubElement(
+            world, "geom", name=f"st_{tag}_side_{s_idx}", type="box",
+            pos=_vec((cx + ux * rm_s + tx * sign * (half_w + 0.07), cy + uy * rm_s + ty * sign * (half_w + 0.07), side_z)),
+            xyaxes=flat_axes,
+            size=_vec((0.5 * (run + max(0.0, fwd_max - fwd_min) + 0.20), 0.025, side_hz)),
+            friction="0.16 0.002 0.001", contype="1", conaffinity="1",
+        )
+    # Rear collector backstop + horizontal tray floor
+    back_s = fwd_max + run + 0.18
+    SubElement(
+        world, "geom", name=f"st_{tag}_tray", type="box",
+        pos=_vec((cx + ux * (back_s - 0.09), cy + uy * (back_s - 0.09), z_tray - 0.02)),
+        xyaxes=flat_axes,
+        size=_vec((0.20, half_w + 0.08, 0.02)),
+        friction="0.45 0.005 0.002", contype="1", conaffinity="1",
+    )
+    SubElement(
+        world, "geom", name=f"st_{tag}_back", type="box",
+        pos=_vec((cx + ux * (back_s + 0.10), cy + uy * (back_s + 0.10), z_tray + 0.26)),
+        xyaxes=flat_axes,
+        size=_vec((0.025, half_w + 0.08, 0.32)),
+        contype="1", conaffinity="1",
+    )
+    return (round(cx + ux * (back_s - 0.08), 4), round(cy + uy * (back_s - 0.08), 4), round(z_tray + 0.06, 4))
+
+
+def _append_chute_ramp(world: Element, tag: str, sup: StaffedSupplySpec) -> None:
+    top = sup.chute_top_xyz
+    if top is None:
+        return
+    dx, dy, dz = sup.chute_dir_xyz
+    hn = hypot(dx, dy) or 1.0
+    ux, uy = dx / hn, dy / hn
+    tx, ty = -uy, ux
+    horiz_dist = max(0.32, min(1.05, hypot(sup.drop_xyz[0] - top[0], sup.drop_xyz[1] - top[1]) * 0.72))
+    z_drop = max(0.35, min(top[2] - 0.22, top[2] + (dz / hn) * horiz_dist))
+    ramp_len = hypot(horiz_dist, top[2] - z_drop)
+    pitch_rad = atan2(top[2] - z_drop, horiz_dist)
+    mx = top[0] + ux * (0.5 * horiz_dist)
+    my = top[1] + uy * (0.5 * horiz_dist)
+    mz = 0.5 * (top[2] + z_drop) - 0.035
+    axes = _slope_xyaxes(ux, uy, tx, ty, pitch_rad)
+    SubElement(
+        world, "geom", name=f"chute_{tag}_floor", type="box",
+        pos=_vec((mx, my, mz)), xyaxes=axes,
+        size=_vec((0.5 * ramp_len + 0.05, 0.42, 0.02)),
+        friction="0.14 0.002 0.001", contype="1", conaffinity="1",
+    )
+    for s_idx, sign in enumerate((-1.0, 1.0)):
+        SubElement(
+            world, "geom", name=f"chute_{tag}_rail_{s_idx}", type="box",
+            pos=_vec((mx + tx * sign * 0.43, my + ty * sign * 0.43, mz + 0.14)),
+            xyaxes=axes,
+            size=_vec((0.5 * ramp_len + 0.05, 0.02, 0.14)),
+            contype="1", conaffinity="1",
+        )
+
+
+def build_station_and_chute_mjcf(world: Element, field, scenario) -> tuple[set[tuple[int, int]], dict[str, tuple[float, float, float]]]:
+    """Emit piece-guided station slide tunnels and human chutes; return robot-only piece indices."""
+    robot_only: set[tuple[int, int]] = set()
+    trays: dict[str, tuple[float, float, float]] = {}
+    if field is None:
+        return robot_only, trays
+
+    target_keys: set[str] = set()
+    for al in ("BLUE", "RED"):
+        for tgt in scenario.alliance_scoring_targets(al):
+            if tgt.opening_key:
+                target_keys.add(tgt.opening_key)
+
+    tunnel_boxes: list[tuple[float, float, float, float, float]] = []
+    for o_idx, it in enumerate(getattr(field, "items", ())):
+        if it.kind != GeometryKind.OPENING or not getattr(it, "outline", ()):
+            continue
+        side = it.alliance.name.lower() if isinstance(it.alliance, Alliance) else "none"
+        key = f"{it.of} {side} {it.copy}"
+        if key not in target_keys:
+            continue
+        thr = getattr(it, "through", (0.0, 0.0, 0.0))
+        if len(thr) < 3 or abs(float(thr[2])) > 0.5:
+            continue
+        pts3 = [(float(p[0]), float(p[1]), float(p[2])) for p in it.outline]
+        cx = sum(p[0] for p in pts3) / len(pts3)
+        cy = sum(p[1] for p in pts3) / len(pts3)
+        z_lo, z_hi = min(p[2] for p in pts3), max(p[2] for p in pts3)
+        depth_m = 1.20 if z_lo >= 1.5 else 0.55
+        trays[key] = _append_opening_slide_tunnel(world, f"op_{o_idx}", pts3, (float(thr[0]), float(thr[1]), float(thr[2])), depth_m)
+        tunnel_boxes.append((cx, cy, max(0.15, z_lo - 0.85), z_hi + 0.55, depth_m + 0.55))
+
+    for c_idx, sup in enumerate(getattr(scenario, "staffed_supplies", ())):
+        if sup.chute_top_xyz is not None:
+            _append_chute_ramp(world, f"{c_idx}", sup)
+            cx = 0.5 * (sup.chute_top_xyz[0] + sup.drop_xyz[0])
+            cy = 0.5 * (sup.chute_top_xyz[1] + sup.drop_xyz[1])
+            tunnel_boxes.append((cx, cy, 0.45, sup.chute_top_xyz[2] + 0.45, 1.35))
+
+    if tunnel_boxes:
+        for idx, item in enumerate(getattr(field, "items", ())):
+            if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing."):
+                continue
+            for p_idx, piece in enumerate(item.pieces):
+                z0, z1 = float(piece.band[0]), float(piece.band[1])
+                if not piece.plan:
+                    continue
+                xs, ys = [float(p[0]) for p in piece.plan], [float(p[1]) for p in piece.plan]
+                px, py = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
+                for tcx, tcy, tz0, tz1, rad in tunnel_boxes:
+                    if z1 >= tz0 and z0 <= tz1 and hypot(px - tcx, py - tcy) <= rad + 0.5 * max(max(xs) - min(xs), max(ys) - min(ys)):
+                        robot_only.add((idx, p_idx))
+                        break
+    return robot_only, trays

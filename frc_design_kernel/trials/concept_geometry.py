@@ -287,6 +287,7 @@ def _is_axis_aligned_rect(plan: Sequence[tuple[float, float]]) -> bool:
 def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece_specs: dict, all_stock=None) -> None:
     """Append true polygon field fixtures, sloped ramps, perimeter walls, and typed piece geoms to MJCF XML."""
     from .concept_season_env import build_ramp_mjcf_vertices, is_traversable_ramp_piece
+    from .concept_stations import build_station_and_chute_mjcf
 
     def _vec(vals) -> str:
         return " ".join(f"{float(v):.6g}" for v in vals)
@@ -307,12 +308,14 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
             ang = degrees(atan2(by - ay, bx - ax))
             nx, ny = (by - ay) / seg, -(bx - ax) / seg
             mx, my = 0.5 * (ax + bx) + nx * 0.03, 0.5 * (ay + by) + ny * 0.03
-            SubElement(world, "geom", name=f"perim_{i}", type="box", pos=_vec((mx, my, 0.60)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.60)), contype="7", conaffinity="7")
+            SubElement(world, "geom", name=f"perim_{i}", type="box", pos=_vec((mx, my, 0.255)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.255)), contype="7", conaffinity="7")
+            SubElement(world, "geom", name=f"perim_{i}_hi", type="box", pos=_vec((mx, my, 0.855)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.345)), contype="6", conaffinity="6")
     else:
         SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.85 0.010 0.014", contype="7", conaffinity="7")
 
     asset = xml.find("asset") or SubElement(xml, "asset")
     top_openings = collect_top_openings(field)
+    robot_only_pieces, _ = build_station_and_chute_mjcf(world, field, scenario) if getattr(scenario, "use_field_obstacles", True) else (set(), {})
     if getattr(scenario, "use_field_obstacles", True):
         for idx, item in enumerate(getattr(field, "items", ())):
             if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing.") or item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of:
@@ -327,6 +330,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                 xs, ys = [pt[0] for pt in plan], [pt[1] for pt in plan]
                 if (max(xs) - min(xs)) > 12.0 and (max(ys) - min(ys)) > 5.0:
                     continue
+                ct = "6" if (idx, p_idx) in robot_only_pieces else "7"
                 matched_opening = next(
                     ((oc, outline) for oc, outline in top_openings if point_in_polygon((oc[0], oc[1]), plan) and z1 >= oc[2] - 0.15 and z0 <= oc[2] + 0.05),
                     None,
@@ -346,14 +350,14 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                         world, "geom", name=f"field_{idx}_{p_idx}", type="box",
                         pos=_vec((0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), 0.5 * (z0 + z1))),
                         size=_vec((max(0.015, 0.5 * (max(xs) - min(xs))), max(0.015, 0.5 * (max(ys) - min(ys))), max(0.015, 0.5 * (z1 - z0)))),
-                        contype="7", conaffinity="7",
+                        contype=ct, conaffinity=ct,
                     )
                 else:
                     for t_idx, (a, b, c) in enumerate(ear_clip_triangulate(plan)):
                         m_name = f"fm_{idx}_{p_idx}_{t_idx}"
                         verts = f"{a[0]:.5f} {a[1]:.5f} {z0:.5f} {b[0]:.5f} {b[1]:.5f} {z0:.5f} {c[0]:.5f} {c[1]:.5f} {z0:.5f} {a[0]:.5f} {a[1]:.5f} {z1:.5f} {b[0]:.5f} {b[1]:.5f} {z1:.5f} {c[0]:.5f} {c[1]:.5f} {z1:.5f}"
                         SubElement(asset, "mesh", name=m_name, vertex=verts)
-                        SubElement(world, "geom", name=f"field_{idx}_{p_idx}_{t_idx}", type="mesh", mesh=m_name, contype="7", conaffinity="7")
+                        SubElement(world, "geom", name=f"field_{idx}_{p_idx}_{t_idx}", type="mesh", mesh=m_name, contype=ct, conaffinity=ct)
 
     for seed in (scenario.stock if all_stock is None else all_stock):
         pdim = piece_specs.get(seed.kind)
@@ -534,6 +538,7 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
             staffed.extend(build_staffed_station_specs(
                 sup.id, pid, count_per, matched, field, boundary, polygons,
                 _item_centroid, _enclosing_zone_key, push_out_of_polygons_and_boundary,
+                season=season,
             ))
             continue
 
