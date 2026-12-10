@@ -79,6 +79,7 @@ def desired_port_yaw(
     tgt: ScoringTargetSpec | None,
     out_p: OutputPortSpec,
     endgame_yaw: float | None = None,
+    station_yaws: Mapping[str, float] | None = None,
 ) -> float | None:
     """Resolve desired chassis yaw aligning intake, fixed output, or endgame docking face."""
     if dec.target_yaw is not None:
@@ -87,7 +88,10 @@ def desired_port_yaw(
         return endgame_yaw
     if dec.action in ("drive_to_stock", "collect") and dec.goal_id in coords:
         gx, gy = coords[dec.goal_id]
-        want_a = atan2(gy - pos[1], gx - pos[0])
+        if station_yaws and dec.goal_id in station_yaws and hypot(gx - pos[0], gy - pos[1]) <= 1.25:
+            want_a = station_yaws[dec.goal_id]
+        else:
+            want_a = atan2(gy - pos[1], gx - pos[0])
         best_f = min(entry.spec.inputs, key=lambda ip: abs(heading_error(want_a - face_angle(ip.face), yaw)))
         return heading_error(want_a - face_angle(best_f.face), 0.0)
     if dec.action in ("drive_to_score", "deliver", "stage_for_window") and tgt is not None:

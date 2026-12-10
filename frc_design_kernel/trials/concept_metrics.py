@@ -51,7 +51,7 @@ class RateLimits:
 
 @dataclass(frozen=True, slots=True)
 class StaffedSupplySpec:
-    """Off-field reserve supply released periodically onto a field drop point."""
+    """Off-field reserve supply released via a staffed station or chute."""
 
     supply_id: str
     alliance: str
@@ -66,6 +66,34 @@ class StaffedSupplySpec:
     chute_dir_xyz: tuple[float, float, float] = (0.0, 0.0, -1.0)
     blocked_in_auto: bool = False
     station_humans: int = 1
+    chute_width_m: float = 0.84
+    chute_slots: int = 1
+    slot_drops_xy: tuple[tuple[float, float], ...] = ()
+
+
+def chute_slot_lateral_offsets(chute_width_m: float, chute_slots: int) -> tuple[float, ...]:
+    """Return lateral offsets along a chute's wall tangent for each physical pickup slot."""
+    n = max(1, int(chute_slots or 1))
+    if n <= 1:
+        return (0.0,)
+    span = min(max(0.0, float(chute_width_m) - 0.52), 0.62 * (n - 1))
+    step = span / max(1, n - 1)
+    return tuple(round((i - 0.5 * (n - 1)) * step, 4) for i in range(n))
+
+
+def resolve_chute_slots_xy(sup: StaffedSupplySpec) -> tuple[tuple[float, float], ...]:
+    """Return field-side robot pickup XY coordinates for each slot of ``sup``."""
+    if sup.slot_drops_xy:
+        return sup.slot_drops_xy
+    offsets = chute_slot_lateral_offsets(sup.chute_width_m, sup.chute_slots)
+    if len(offsets) <= 1:
+        return ((float(sup.drop_xyz[0]), float(sup.drop_xyz[1])),)
+    dx, dy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
+    hn = (dx * dx + dy * dy) ** 0.5
+    ux, uy = (dx / hn, dy / hn) if hn > 1e-6 else (1.0, 0.0)
+    tx, ty = -uy, ux
+    bx, by = float(sup.drop_xyz[0]), float(sup.drop_xyz[1])
+    return tuple((round(bx + tx * lat, 3), round(by + ty * lat, 3)) for lat in offsets)
 
 
 def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:

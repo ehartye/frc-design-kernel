@@ -165,6 +165,8 @@ def _check_alliance_major_areas(
         key = f"{norm} {side} 1"
         piece_area[seed.piece_id] = key
         area_points.setdefault(key, []).append((float(seed.at_xyz[0]), float(seed.at_xyz[1])))
+    from .concept_metrics import resolve_chute_slots_xy
+
     for sup in getattr(scenario, "staffed_supplies", ()) or ():
         if not getattr(sup, "area", ""):
             continue
@@ -175,6 +177,8 @@ def _check_alliance_major_areas(
         key = f"{norm} {side} 1"
         if key in area_points:
             area_points[key].append((float(sup.drop_xyz[0]), float(sup.drop_xyz[1])))
+            for sx, sy in resolve_chute_slots_xy(sup):
+                area_points[key].append((float(sx), float(sy)))
 
     for al in ("BLUE", "RED"):
         opp_tag = " red " if al == "BLUE" else " blue "

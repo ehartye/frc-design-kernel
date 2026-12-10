@@ -6,7 +6,7 @@ identically across both simulation tiers while keeping each solver concise.
 """
 
 from collections.abc import Callable, Collection, Mapping, Sequence
-from math import hypot
+from math import atan2, hypot
 from types import MappingProxyType
 from typing import Any
 
@@ -18,6 +18,7 @@ from .ai_targets import (
     _select_scoring_target,
     plan_route,
 )
+from .concept_metrics import resolve_chute_slots_xy
 from .concept_spec import (
     ConceptMatchScenario,
     RobotEntry,
@@ -235,6 +236,58 @@ def _collect_stock_candidates(
     return cands, held_kinds, ferry_tgt
 
 
+def _append_station_slot_options(
+    entry: RobotEntry, scenario: ConceptMatchScenario, pos: tuple[float, float], env: BotEnvelope,
+    edge_pen, pos_band: bool, phase_ctrl: str, held_kinds: tuple[str, ...], ferry_tgt,
+    seeds: Sequence, stock_xyz: Sequence[tuple[float, float, float]],
+    all_held_idx: set[int], in_flight_idx: set[int], gone: set[int],
+    in_band_fn, claimed: set[str], partner_goals: Collection[str],
+    supply_queues: Mapping[str, Sequence[int]] | None,
+    stock_opts: list, coords: dict, planned: dict, station_yaws: dict[str, float],
+) -> None:
+    if not scenario.staffed_supplies:
+        return
+    spec, pol = entry.spec, entry.policy
+    allowed_kinds = {
+        pk for tgt in scenario.alliance_scoring_targets(entry.alliance)
+        if _compatible_output(entry, tgt) is not None for pk in tgt.piece_kinds
+    }
+    opp_tag = " red " if entry.alliance == "BLUE" else " blue "
+    active_pts = [
+        (seeds[i].kind, stock_xyz[i][0], stock_xyz[i][1])
+        for i in range(len(seeds))
+        if i not in all_held_idx and i not in in_flight_idx and i not in gone
+    ]
+    for sup in scenario.staffed_supplies:
+        if sup.alliance.upper() != entry.alliance.upper():
+            continue
+        if (sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS") or (supply_queues is not None and not supply_queues.get(sup.supply_id)):
+            continue
+        if not ((not allowed_kinds or ferry_tgt is not None or any(piece_matches((ak,), sup.kind) for ak in allowed_kinds)) and spec.can_hold_piece(sup.kind, held_kinds)):
+            continue
+        inp = spec.matching_input(sup.kind, min(0.025, scenario.piece_radius_m)) or spec.matching_input(sup.kind, sup.drop_xyz[2])
+        if inp is None or (pol.areas and match_policy_area(sup.area, pol.areas, opp_tag) is None):
+            continue
+        slots_xy = resolve_chute_slots_xy(sup)
+        slot_face = atan2(-float(sup.chute_dir_xyz[1]), -float(sup.chute_dir_xyz[0])) if sup.chute_top_xyz is not None else None
+        base_in_s = scenario.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if scenario.rate_limits else inp.seconds_per_piece
+        eff_slot_s = base_in_s + (2.2 if sup.chute_top_xyz is not None else sup.interval_s)
+        for s_idx, s_xy in enumerate(slots_xy):
+            if any(pk == sup.kind and hypot(px - s_xy[0], py - s_xy[1]) <= 0.75 for pk, px, py in active_pts):
+                continue
+            slot_id = f"station:{sup.supply_id}:slot-{s_idx + 1}"
+            r, pr = plan_route(scenario.graph, pos, s_xy, env, edge_pen, pos_band or in_band_fn((s_xy[0], s_xy[1], 0.0)), scenario.clearance_margin_m)
+            at_in = hypot(s_xy[0] - pos[0], s_xy[1] - pos[1]) < max(0.55, spec.frame_x_m / 2.0 + inp.extension_m + 0.25)
+            stock_opts.append(StockOption(
+                slot_id, sup.area, r, at_in,
+                claimed_by_partner=(slot_id in claimed or slot_id in partner_goals),
+                score_reserve_s=3.5, service_s=eff_slot_s,
+            ))
+            coords[slot_id], planned[slot_id] = s_xy, pr
+            if slot_face is not None:
+                station_yaws[slot_id] = slot_face
+
+
 def build_tactical_observation(
     entry: RobotEntry,
     scenario: ConceptMatchScenario,
@@ -270,6 +323,7 @@ def build_tactical_observation(
     partner_goals: Collection[str] = (),
     prepared_obs: Sequence = (),
     store_priority_fn=None,
+    supply_queues: Mapping[str, Sequence[int]] | None = None,
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
@@ -284,6 +338,7 @@ def build_tactical_observation(
     )
 
     stock_opts, coords, planned = [], {}, {}
+    station_yaws: dict[str, float] = {}
     for _, pid, area, p, src_area, inp in cands[:12]:
         xy = (p[0], p[1])
         resolved_area = area if area is not None else area_fn((p[0], p[1], p[2]), src_area)
@@ -292,6 +347,12 @@ def build_tactical_observation(
         at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + inp.extension_m + 0.32)
         stock_opts.append(StockOption(pid, resolved_area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5, service_s=eff_in_s))
         coords[pid], planned[pid] = xy, pr
+
+    _append_station_slot_options(
+        entry, scenario, pos, env, edge_pen, pos_band, phase_ctrl, held_kinds, ferry_tgt,
+        seeds, stock_xyz, all_held_idx, in_flight_idx, gone, in_band_fn, claimed,
+        partner_goals, supply_queues, stock_opts, coords, planned, station_yaws,
+    )
 
     partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
     other_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid]
@@ -344,6 +405,7 @@ def build_tactical_observation(
         "endgame_target": sel_eg,
         "endgame_pose": eg_pose,
         "endgame_yaw": eg_yaw,
+        "station_yaws": station_yaws,
     }
     return obs, coords, planned, w_open, meta
 

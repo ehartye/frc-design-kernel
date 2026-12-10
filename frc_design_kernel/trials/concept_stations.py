@@ -19,6 +19,7 @@ from game_model.vocab import Alliance, Belonging, Measure, ThingKind
 
 from .concept_human_transport import compute_rack_slot_xyz, place_rack_in_zone, step_3d_human_transport
 from .concept_metrics import StaffedSupplySpec
+from .concept_station_physics import append_bounded_station_interior
 
 
 def _vec(values: Sequence[float]) -> str:
@@ -204,6 +205,23 @@ def _driver_station_thing_ids(season) -> set[str]:
     return ids or {"thing.driver-station"}
 
 
+def _station_piece_kind(season, station_of: str) -> str | None:
+    if season is None or not hasattr(season, "of_type"):
+        return None
+    for rt in season.of_type(Route):
+        places = {unwrap(rt.from_place).id} | {unwrap(t).id for t in rt.through}
+        for t in rt.through:
+            for par in getattr(unwrap(t), "part_of", ()):
+                places.add(unwrap(par).id)
+        if station_of in places:
+            for p in rt.pieces:
+                up = unwrap(p)
+                if isinstance(up, Piece):
+                    return up.id
+    first_p = next(iter(season.of_type(Piece)), None)
+    return first_p.id if first_p is not None else None
+
+
 def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]:
     """Derive rule-counted static Drive Team & Human Player mannequins from native ``game_model``."""
     if field is None:
@@ -280,6 +298,9 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
                     "alliance": al_name, "role": "human_player", "station": f"{st_item.of} {al_name.lower()} {st_item.copy}",
                     "pos": [round(px, 3), round(py, 3), 0.0], "yawRad": yaw, "heightM": 1.72,
                 }
+                pk = _station_piece_kind(season, st_item.of)
+                if pk:
+                    rec["pieceKind"] = pk
                 if hold_xs:
                     rec["autoHoldX"] = round(max(hold_xs), 3)
                 out.append(rec)
@@ -332,10 +353,10 @@ def _is_in_auto_restricted_apron(pts_check: Sequence[tuple[float, float]], field
 
 
 def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=None):
-    """Derive off-field rack, upper chute mouth, slide vector, and AUTO starting-line block."""
+    """Derive off-field rack, upper chute mouth, slide vector, AUTO lock, chute width, and slot count."""
     c = centroid_fn(it)
     if c is None or field is None:
-        return None, None, (0.0, 0.0, -1.0), False
+        return None, None, (0.0, 0.0, -1.0), False, 0.84, 1
     feed_ids = _person_feed_thing_ids(season)
     best_chute, best_d = None, 3.5
     for cand in getattr(field, "items", ()):
@@ -353,7 +374,7 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
             if d < best_d:
                 best_d, best_chute = d, (pts, z0, z1, mc)
     if best_chute is None:
-        return None, None, (0.0, 0.0, -1.0), False
+        return None, None, (0.0, 0.0, -1.0), False, 0.84, 1
     pts, z0, z1, mc = best_chute
     b_cx = sum(p[0] for p in boundary) / len(boundary) if boundary else 0.0
     b_cy = sum(p[1] for p in boundary) / len(boundary) if boundary else 0.0
@@ -373,7 +394,11 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
         dx, dy = b_cx - mc[0], b_cy - mc[1]
         hn = hypot(dx, dy) or 1.0
         ux, uy = dx / hn, dy / hn
+    tx, ty = -uy, ux
     projs = [(p[0] - mc[0]) * ux + (p[1] - mc[1]) * uy for p in pts]
+    lat_projs = [(p[0] - mc[0]) * tx + (p[1] - mc[1]) * ty for p in pts]
+    chute_width_m = round(max(0.55, max(lat_projs) - min(lat_projs)), 3)
+    chute_slots = max(1, min(3, round(chute_width_m / 0.63)))
     s_out, s_in = min(projs), max(projs)
     top_xy = (mc[0] + ux * (s_out + 0.06), mc[1] + uy * (s_out + 0.06))
     exit_xy = (mc[0] + ux * s_in, mc[1] + uy * s_in)
@@ -385,7 +410,7 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
     chute_top = (round(top_xy[0], 3), round(top_xy[1], 3), z_top)
     stand_xy = (top_xy[0] - ux * 0.45, top_xy[1] - uy * 0.45)
     blocked_auto = _is_in_auto_restricted_apron((mc, top_xy, stand_xy), field, al_enum, boundary, season)
-    return rack_xyz, chute_top, chute_dir, blocked_auto
+    return rack_xyz, chute_top, chute_dir, blocked_auto, chute_width_m, chute_slots
 
 
 def _slope_xyaxes(ux: float, uy: float, tx: float, ty: float, pitch_rad: float) -> str:
@@ -395,83 +420,24 @@ def _slope_xyaxes(ux: float, uy: float, tx: float, ty: float, pitch_rad: float) 
     return _vec((ux * cp, uy * cp, -sp, tx, ty, 0.0))
 
 
-def _append_opening_slide_tunnel(
-    world: Element, tag: str, pts3: Sequence[tuple[float, float, float]], thr: tuple[float, float, float],
-    depth_m: float,
-) -> tuple[float, float, float]:
-    n_pts = len(pts3)
-    cx = sum(p[0] for p in pts3) / n_pts
-    cy = sum(p[1] for p in pts3) / n_pts
-    z_lo = min(p[2] for p in pts3)
-    z_hi = max(p[2] for p in pts3)
-    hn = hypot(thr[0], thr[1]) or 1.0
-    ux, uy = thr[0] / hn, thr[1] / hn
-    tx, ty = -uy, ux
-    lat_vals = [(p[0] - cx) * tx + (p[1] - cy) * ty for p in pts3]
-    fwd_vals = [(p[0] - cx) * ux + (p[1] - cy) * uy for p in pts3]
-    half_w = max(0.28, 0.5 * (max(lat_vals) - min(lat_vals)))
-    fwd_min, fwd_max = min(fwd_vals), max(fwd_vals)
-    run = max(0.50, min(1.35, depth_m))
-    z_start = max(0.20, z_lo - 0.14)
-    z_tray = max(0.18, z_start - 0.52 * run)
-    ramp_len = hypot(run, z_start - z_tray)
-    pitch_rad = atan2(z_start - z_tray, run)
-    rm_s = fwd_max + 0.5 * run
-    rm_z = 0.5 * (z_start + z_tray)
-    flat_axes = _slope_xyaxes(ux, uy, tx, ty, 0.0)
-    # Sloped internal collector ramp behind the opening mouth (piece-only contype=1)
-    SubElement(
-        world, "geom", name=f"st_{tag}_ramp", type="box",
-        pos=_vec((cx + ux * rm_s, cy + uy * rm_s, rm_z)),
-        xyaxes=_slope_xyaxes(ux, uy, tx, ty, pitch_rad),
-        size=_vec((0.5 * ramp_len, half_w + 0.06, 0.02)),
-        friction="0.14 0.002 0.001", contype="1", conaffinity="1",
-    )
-    # Upper hood deflector roof with real internal headroom (+0.38m) plus front top cap sealing z_hi..z_hi+0.38
-    roof_len = run + max(0.0, fwd_max - fwd_min) + 0.22
-    roof_s = fwd_min + 0.5 * roof_len - 0.04
-    SubElement(
-        world, "geom", name=f"st_{tag}_roof", type="box",
-        pos=_vec((cx + ux * roof_s, cy + uy * roof_s, z_hi + 0.36)),
-        xyaxes=_slope_xyaxes(ux, uy, tx, ty, 0.20),
-        size=_vec((0.5 * roof_len, half_w + 0.14, 0.035)),
-        friction="0.16 0.002 0.001", contype="1", conaffinity="1",
-    )
-    SubElement(
-        world, "geom", name=f"st_{tag}_header", type="box",
-        pos=_vec((cx + ux * (fwd_min - 0.02), cy + uy * (fwd_min - 0.02), z_hi + 0.22)),
-        xyaxes=flat_axes,
-        size=_vec((0.03, half_w + 0.14, 0.17)),
-        contype="1", conaffinity="1",
-    )
-    # Left & right side guide walls
-    side_z = 0.5 * (z_tray + z_hi + 0.36)
-    side_hz = max(0.20, 0.5 * ((z_hi + 0.36) - z_tray))
-    for s_idx, sign in enumerate((-1.0, 1.0)):
-        SubElement(
-            world, "geom", name=f"st_{tag}_side_{s_idx}", type="box",
-            pos=_vec((cx + ux * rm_s + tx * sign * (half_w + 0.07), cy + uy * rm_s + ty * sign * (half_w + 0.07), side_z)),
-            xyaxes=flat_axes,
-            size=_vec((0.5 * (run + max(0.0, fwd_max - fwd_min) + 0.20), 0.025, side_hz)),
-            friction="0.16 0.002 0.001", contype="1", conaffinity="1",
-        )
-    # Rear collector backstop + horizontal tray floor
-    back_s = fwd_max + run + 0.18
-    SubElement(
-        world, "geom", name=f"st_{tag}_tray", type="box",
-        pos=_vec((cx + ux * (back_s - 0.09), cy + uy * (back_s - 0.09), z_tray - 0.02)),
-        xyaxes=flat_axes,
-        size=_vec((0.20, half_w + 0.08, 0.02)),
-        friction="0.45 0.005 0.002", contype="1", conaffinity="1",
-    )
-    SubElement(
-        world, "geom", name=f"st_{tag}_back", type="box",
-        pos=_vec((cx + ux * (back_s + 0.10), cy + uy * (back_s + 0.10), z_tray + 0.26)),
-        xyaxes=flat_axes,
-        size=_vec((0.025, half_w + 0.08, 0.32)),
-        contype="1", conaffinity="1",
-    )
-    return (round(cx + ux * (back_s - 0.08), 4), round(cy + uy * (back_s - 0.08), 4), round(z_tray + 0.06, 4))
+def _parent_max_back_s(field, cx: float, cy: float, ux: float, uy: float, z_lo: float, z_hi: float, alliance) -> float | None:
+    best: float | None = None
+    for it in getattr(field, "items", ()):
+        if it.kind != GeometryKind.SHAPE or not it.of.startswith("thing.") or it.alliance != alliance:
+            continue
+        low = it.of.lower()
+        if any(tok in low for tok in ("wall", "guardrail", "perimeter", "carpet", "tape", "mark")):
+            continue
+        for pc in getattr(it, "pieces", ()):
+            if not pc.plan or float(pc.band[1]) < z_lo - 0.20 or float(pc.band[0]) > z_hi + 0.30:
+                continue
+            xs, ys = [float(p[0]) for p in pc.plan], [float(p[1]) for p in pc.plan]
+            if hypot(0.5 * (min(xs) + max(xs)) - cx, 0.5 * (min(ys) + max(ys)) - cy) > 2.2:
+                continue
+            s_max = max((float(p[0]) - cx) * ux + (float(p[1]) - cy) * uy for p in pc.plan)
+            if s_max > 0.25 and (best is None or s_max < best):
+                best = s_max
+    return best
 
 
 def _append_chute_ramp(world: Element, tag: str, sup: StaffedSupplySpec) -> None:
@@ -490,16 +456,17 @@ def _append_chute_ramp(world: Element, tag: str, sup: StaffedSupplySpec) -> None
     my = top[1] + uy * (0.5 * horiz_dist)
     mz = 0.5 * (top[2] + z_drop) - 0.035
     axes = _slope_xyaxes(ux, uy, tx, ty, pitch_rad)
+    half_w = max(0.42, 0.5 * float(getattr(sup, "chute_width_m", 0.84) or 0.84))
     SubElement(
         world, "geom", name=f"chute_{tag}_floor", type="box",
         pos=_vec((mx, my, mz)), xyaxes=axes,
-        size=_vec((0.5 * ramp_len + 0.05, 0.42, 0.02)),
+        size=_vec((0.5 * ramp_len + 0.05, half_w, 0.02)),
         friction="0.14 0.002 0.001", contype="1", conaffinity="1",
     )
     for s_idx, sign in enumerate((-1.0, 1.0)):
         SubElement(
             world, "geom", name=f"chute_{tag}_rail_{s_idx}", type="box",
-            pos=_vec((mx + tx * sign * 0.43, my + ty * sign * 0.43, mz + 0.14)),
+            pos=_vec((mx + tx * sign * (half_w + 0.02), my + ty * sign * (half_w + 0.02), mz + 0.14)),
             xyaxes=axes,
             size=_vec((0.5 * ramp_len + 0.05, 0.02, 0.14)),
             contype="1", conaffinity="1",
@@ -534,16 +501,20 @@ def build_station_and_chute_mjcf(world: Element, field, scenario) -> tuple[set[t
         cx = sum(p[0] for p in pts3) / len(pts3)
         cy = sum(p[1] for p in pts3) / len(pts3)
         z_lo, z_hi = min(p[2] for p in pts3), max(p[2] for p in pts3)
-        depth_m = 1.20 if z_lo >= 1.5 else 0.55
-        trays[key] = _append_opening_slide_tunnel(world, f"op_{o_idx}", pts3, (float(thr[0]), float(thr[1]), float(thr[2])), depth_m)
-        tunnel_boxes.append((cx, cy, max(0.15, z_lo - 0.85), z_hi + 0.55, depth_m + 0.55))
+        hn = hypot(float(thr[0]), float(thr[1])) or 1.0
+        ux, uy = float(thr[0]) / hn, float(thr[1]) / hn
+        max_back_s = _parent_max_back_s(field, cx, cy, ux, uy, z_lo, z_hi, it.alliance)
+        trays[key] = append_bounded_station_interior(world, f"op_{o_idx}", pts3, (float(thr[0]), float(thr[1]), float(thr[2])), max_back_s)
+        rad = min(1.35, (max_back_s or 1.10) + 0.25)
+        tunnel_boxes.append((cx + ux * 0.35, cy + uy * 0.35, 0.0, z_hi + 0.55, rad))
 
     for c_idx, sup in enumerate(getattr(scenario, "staffed_supplies", ())):
         if sup.chute_top_xyz is not None:
             _append_chute_ramp(world, f"{c_idx}", sup)
             cx = 0.5 * (sup.chute_top_xyz[0] + sup.drop_xyz[0])
             cy = 0.5 * (sup.chute_top_xyz[1] + sup.drop_xyz[1])
-            tunnel_boxes.append((cx, cy, 0.45, sup.chute_top_xyz[2] + 0.45, 1.35))
+            half_w = max(0.42, 0.5 * float(getattr(sup, "chute_width_m", 0.84) or 0.84))
+            tunnel_boxes.append((cx, cy, 0.45, sup.chute_top_xyz[2] + 0.45, max(1.35, half_w + 0.78)))
 
     if tunnel_boxes:
         for idx, item in enumerate(getattr(field, "items", ())):

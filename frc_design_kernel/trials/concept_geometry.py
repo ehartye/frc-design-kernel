@@ -285,8 +285,9 @@ def _is_axis_aligned_rect(plan: Sequence[tuple[float, float]]) -> bool:
 
 
 def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece_specs: dict, all_stock=None) -> None:
-    """Append true polygon field fixtures, sloped ramps, perimeter walls, and typed piece geoms to MJCF XML."""
+    """Append true polygon field fixtures, sloped ramps, windowed perimeter walls, and typed piece geoms to MJCF XML."""
     from .concept_season_env import build_ramp_mjcf_vertices, is_traversable_ramp_piece
+    from .concept_station_physics import append_windowed_perimeter_walls, detect_and_append_sloped_aprons
     from .concept_stations import build_station_and_chute_mjcf
 
     def _vec(vals) -> str:
@@ -298,24 +299,15 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
         cx, cy = 0.5 * (min(bxs) + max(bxs)), 0.5 * (min(bys) + max(bys))
         hx, hy = max(6.0, 0.5 * (max(bxs) - min(bxs)) + 1.5), max(4.0, 0.5 * (max(bys) - min(bys)) + 1.5)
         SubElement(world, "geom", name="carpet", type="plane", pos=_vec((cx, cy, 0.0)), size=_vec((hx, hy, 0.1)), friction="0.85 0.010 0.014", contype="7", conaffinity="7")
-        n = len(boundary)
-        for i in range(n):
-            ax, ay = boundary[i]
-            bx, by = boundary[(i + 1) % n]
-            seg = hypot(bx - ax, by - ay)
-            if seg < 0.05:
-                continue
-            ang = degrees(atan2(by - ay, bx - ax))
-            nx, ny = (by - ay) / seg, -(bx - ax) / seg
-            mx, my = 0.5 * (ax + bx) + nx * 0.03, 0.5 * (ay + by) + ny * 0.03
-            SubElement(world, "geom", name=f"perim_{i}", type="box", pos=_vec((mx, my, 0.255)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.255)), contype="7", conaffinity="7")
-            SubElement(world, "geom", name=f"perim_{i}_hi", type="box", pos=_vec((mx, my, 0.855)), euler=f"0 0 {ang:.4f}", size=_vec((0.5 * seg, 0.03, 0.345)), contype="6", conaffinity="6")
+        append_windowed_perimeter_walls(world, boundary, field, scenario)
     else:
         SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.85 0.010 0.014", contype="7", conaffinity="7")
 
     asset = xml.find("asset") or SubElement(xml, "asset")
     top_openings = collect_top_openings(field)
     robot_only_pieces, _ = build_station_and_chute_mjcf(world, field, scenario) if getattr(scenario, "use_field_obstacles", True) else (set(), {})
+    if getattr(scenario, "use_field_obstacles", True):
+        robot_only_pieces |= detect_and_append_sloped_aprons(asset, world, field, boundary)
     if getattr(scenario, "use_field_obstacles", True):
         for idx, item in enumerate(getattr(field, "items", ())):
             if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing.") or item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of:
@@ -370,7 +362,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
         if shape == "cube":
             SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="box", size=_vec((rad, rad, max(0.02, 0.5 * height))), mass=f"{mass:.6g}")
         elif shape in ("ring", "cylinder", "cone"):
-            SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="cylinder", size=_vec((rad, max(0.015, 0.5 * height))), mass=f"{mass:.6g}")
+            SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="cylinder", size=_vec((rad, max(0.015, 0.5 * height))), mass=f"{mass:.6g}", friction="0.42 0.005 0.002")
         else:
             SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="sphere", size=f"{rad:.6g}", mass=f"{mass:.6g}", friction="0.80 0.010 0.014", condim="6")
 

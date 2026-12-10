@@ -117,7 +117,11 @@ def _step_staffed_supplies(
 ) -> None:
     if not enabled or not scenario.staffed_supplies:
         return
+    from .concept_human_transport import find_waiting_slot_request
+    from .concept_metrics import chute_slot_lateral_offsets, resolve_chute_slots_xy
+
     all_held = {idx for lst in st["held"].values() for idx in lst}
+    robot_held_counts = {e.id: len(st["held"][e.id]) for e in scenario.robots}
     for sup in scenario.staffed_supplies:
         if sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
             continue
@@ -125,22 +129,49 @@ def _step_staffed_supplies(
         if not q or t + 1e-9 < st["supply_next"][sup.supply_id]:
             continue
         dx, dy, dz = sup.drop_xyz
-        waiting = sum(
-            1 for idx, seed in enumerate(st["all_stock"])
-            if idx not in st["inactive_stock"] and idx not in all_held and idx not in st["in_flight"]
-            and seed.kind == sup.kind and hypot(st["stock_pos"][idx][0] - dx, st["stock_pos"][idx][1] - dy) <= 0.85
-        )
-        if waiting >= sup.max_uncollected:
-            continue
+        uncollected_xys = [
+            (st["stock_pos"][idx][0], st["stock_pos"][idx][1])
+            for idx, seed in enumerate(st["all_stock"])
+            if idx not in st["inactive_stock"] and idx not in all_held and idx not in st["in_flight"] and seed.kind == sup.kind
+        ]
+        slot_idx = 0
+        if sup.chute_top_xyz is not None:
+            active_flights = [fl for fl in st["flights"] if fl.get("sup_id") == sup.supply_id]
+            active_slots = {int(fl.get("slot_idx", 0)) for fl in active_flights}
+            in_flight_counts: dict[int, int] = {}
+            for fl in active_flights:
+                si = int(fl.get("slot_idx", 0))
+                in_flight_counts[si] = in_flight_counts.get(si, 0) + 1
+            matched_slot = find_waiting_slot_request(
+                sup, scenario, st["pos"], robot_held_counts, st["ai_dec"],
+                active_slots, uncollected_xys, in_flight_counts,
+            )
+            if matched_slot is None:
+                continue
+            slot_idx = matched_slot
+        else:
+            waiting = sum(1 for px, py in uncollected_xys if hypot(px - dx, py - dy) <= 0.85)
+            if waiting >= sup.max_uncollected:
+                continue
         idx = q.pop(0)
         st["inactive_stock"].discard(idx)
         st["cleared_pieces"].discard(st["all_stock"][idx].piece_id)
         if sup.chute_top_xyz is not None:
+            cdx, cdy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
+            hn = hypot(cdx, cdy) or 1.0
+            tx, ty = -cdy / hn, cdx / hn
+            offsets = chute_slot_lateral_offsets(sup.chute_width_m, sup.chute_slots)
+            lat_slot = offsets[slot_idx] if 0 <= slot_idx < len(offsets) else 0.0
+            slots_xy = resolve_chute_slots_xy(sup)
+            land_x, land_y = slots_xy[slot_idx] if 0 <= slot_idx < len(slots_xy) else (dx, dy)
+            top_x = sup.chute_top_xyz[0] + tx * lat_slot
+            top_y = sup.chute_top_xyz[1] + ty * lat_slot
             st["in_flight"].add(idx)
-            st["stock_pos"][idx] = list(sup.chute_top_xyz)
+            st["stock_pos"][idx] = [top_x, top_y, sup.chute_top_xyz[2]]
             st["flights"].append({
-                "kind": "rollout", "idx": idx, "start_xy": (sup.chute_top_xyz[0], sup.chute_top_xyz[1]),
-                "land_xy": (dx + st["rng"].uniform(-0.12, 0.12), dy + st["rng"].uniform(-0.12, 0.12)),
+                "kind": "rollout", "idx": idx, "sup_id": sup.supply_id, "slot_idx": slot_idx,
+                "start_xy": (top_x, top_y),
+                "land_xy": (land_x + st["rng"].uniform(-0.03, 0.03), land_y + st["rng"].uniform(-0.03, 0.03)),
                 "t0": t, "t_land": t + 0.75,
             })
         else:
