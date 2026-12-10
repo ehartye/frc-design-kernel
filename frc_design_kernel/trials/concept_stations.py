@@ -17,7 +17,7 @@ from game_model.rules import Limit
 from game_model.scoring import unwrap
 from game_model.vocab import Alliance, Belonging, Measure, ThingKind
 
-from .concept_human_transport import compute_rack_slot_xyz, step_3d_human_transport
+from .concept_human_transport import compute_rack_slot_xyz, place_rack_in_zone, step_3d_human_transport
 from .concept_metrics import StaffedSupplySpec
 
 
@@ -211,6 +211,7 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
     boundary = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
     coach_max, dhp_max = _person_limits_per_team(season)
     ds_ids = _driver_station_thing_ids(season)
+    mark_lines = _off_field_marking_lines(field, boundary, season)
     out: list[dict] = []
 
     for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
@@ -273,37 +274,42 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
                 px, py = cx + ox * stand_out + tx * lat, cy + oy * stand_out + ty * lat
                 if len(boundary) >= 3 and _point_in_poly((px, py), boundary):
                     px, py = cx + ox * (stand_out + 0.45) + tx * lat, cy + oy * (stand_out + 0.45) + ty * lat
-                out.append({
+                hold_xs = [outer_x + 0.18 for lx, _, ly0, ly1, _, outer_x in mark_lines if px * lx > 0.0 and ly0 - 0.5 <= py <= ly1 + 0.5]
+                rec = {
                     "id": f"hp-{al_name.lower()}-{hp_idx}",
                     "alliance": al_name, "role": "human_player", "station": f"{st_item.of} {al_name.lower()} {st_item.copy}",
                     "pos": [round(px, 3), round(py, 3), 0.0], "yawRad": yaw, "heightM": 1.72,
-                })
+                }
+                if hold_xs:
+                    rec["autoHoldX"] = round(max(hold_xs), 3)
+                out.append(rec)
     return out
 
 
-def _is_in_auto_restricted_apron(pts_check: Sequence[tuple[float, float]], field, al_enum, boundary: Sequence[tuple[float, float]], season) -> bool:
+def _off_field_marking_lines(field, boundary: Sequence[tuple[float, float]], season) -> list[tuple[float, float, float, float, float, float]]:
     if field is None or len(boundary) < 3:
-        return False
+        return []
     marking_ids = {
         th.id for th in season.of_type(Thing) if th.kind is ThingKind.MARKING
     } if (season is not None and hasattr(season, "of_type")) else set()
-    # Find off-field floor marking lines (e.g. human starting lines) and check zones sandwiched between them & boundary
-    lines: list[tuple[float, float, float, float, float]] = []
+    lines: list[tuple[float, float, float, float, float, float]] = []
     for it in getattr(field, "items", ()):
-        if it.kind != GeometryKind.SHAPE or it.of.startswith("zone."):
-            continue
-        if marking_ids and it.of not in marking_ids:
+        if it.kind != GeometryKind.SHAPE or it.of.startswith("zone.") or (marking_ids and it.of not in marking_ids):
             continue
         for pc in getattr(it, "pieces", ()):
             if float(pc.band[1]) > 0.03 or len(pc.plan) < 3:
                 continue
             xs, ys = [float(p[0]) for p in pc.plan], [float(p[1]) for p in pc.plan]
-            span = max(max(xs) - min(xs), max(ys) - min(ys))
             mx, my = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
-            if span >= 2.2 and not _point_in_poly((mx, my), boundary):
+            if max(max(xs) - min(xs), max(ys) - min(ys)) >= 2.2 and not _point_in_poly((mx, my), boundary):
                 _, _, d_b = _closest_edge_pt((mx, my), boundary)
                 if 0.35 <= d_b <= 1.8:
-                    lines.append((mx, my, min(ys), max(ys), d_b))
+                    lines.append((mx, my, min(ys), max(ys), d_b, max(abs(min(xs)), abs(max(xs)))))
+    return lines
+
+
+def _is_in_auto_restricted_apron(pts_check: Sequence[tuple[float, float]], field, al_enum, boundary: Sequence[tuple[float, float]], season) -> bool:
+    lines = _off_field_marking_lines(field, boundary, season)
     if not lines:
         return False
     for z_it in getattr(field, "items", ()):
@@ -317,12 +323,9 @@ def _is_in_auto_restricted_apron(pts_check: Sequence[tuple[float, float]], field
             if _point_in_poly((zx, zy), boundary):
                 continue
             _, _, d_z = _closest_edge_pt((zx, zy), boundary)
-            if not any(abs(zx - lx) <= 1.0 and d_z < d_l - 0.05 and max(min(ys), ly0) < min(max(ys), ly1) - 0.5 for lx, _, ly0, ly1, d_l in lines):
+            if not any(abs(zx - lx) <= 1.0 and d_z < d_l - 0.05 and max(min(ys), ly0) < min(max(ys), ly1) - 0.5 for lx, _, ly0, ly1, d_l, _ in lines):
                 continue
-            cand_pts = list(pts_check)
-            for p in pts_check:
-                if p[0] * zx > 0.0:
-                    cand_pts.append((zx, p[1]))
+            cand_pts = list(pts_check) + [(zx, p[1]) for p in pts_check if p[0] * zx > 0.0]
             if any(_point_in_poly(p, pc.plan) for p in cand_pts):
                 return True
     return False
@@ -378,7 +381,7 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
     ddx, ddy, ddz = exit_xy[0] - top_xy[0], exit_xy[1] - top_xy[1], z0 - z_top
     dn = sqrt(ddx * ddx + ddy * ddy + ddz * ddz) or 1.0
     chute_dir = (round(ddx / dn, 4), round(ddy / dn, 4), round(ddz / dn, 4))
-    rack_xyz = (round(top_xy[0] - ux * 0.72, 3), round(top_xy[1] - uy * 0.72, 3), 0.06)
+    rack_xyz = place_rack_in_zone(top_xy, ux, uy, it, field, al_enum, boundary)
     chute_top = (round(top_xy[0], 3), round(top_xy[1], 3), z_top)
     stand_xy = (top_xy[0] - ux * 0.45, top_xy[1] - uy * 0.45)
     blocked_auto = _is_in_auto_restricted_apron((mc, top_xy, stand_xy), field, al_enum, boundary, season)

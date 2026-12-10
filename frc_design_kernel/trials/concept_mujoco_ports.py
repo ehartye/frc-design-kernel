@@ -13,6 +13,7 @@ from game_model.vocab import Alliance
 
 from .concept_field import PlacementLedger, launch_zone_allows
 from .concept_geometry import push_out_of_polygons_and_boundary
+from .concept_season_env import muzzle_reach_m
 from .concept_spec import (
     GRAVITY,
     ConceptMatchScenario,
@@ -365,9 +366,10 @@ class ConceptPortDriver:
             if self.held and out.kind == "ranged":
                 c_vel = data.qvel[self.root_dof:self.root_dof + 2]
                 ang = face_angle(out.face) + float(data.qpos[self.turret_jnt])
+                reach = muzzle_reach_m(self.spec)
                 muzzle = (
-                    float(origin[0]) + float(rot[0, 0]) * cos(ang) * 0.24 + float(rot[0, 1]) * sin(ang) * 0.24,
-                    float(origin[1]) + float(rot[1, 0]) * cos(ang) * 0.24 + float(rot[1, 1]) * sin(ang) * 0.24,
+                    float(origin[0]) + float(rot[0, 0]) * cos(ang) * reach + float(rot[0, 1]) * sin(ang) * reach,
+                    float(origin[1]) + float(rot[1, 0]) * cos(ang) * reach + float(rot[1, 1]) * sin(ang) * reach,
                     float(origin[2]) + max(0.27, out.release_height_m - WHEEL_RADIUS),
                 )
                 sol = solve_ballistic_lead(
@@ -488,7 +490,8 @@ class ConceptPortDriver:
             return
         bid = self.held[0]
         ang = face_angle(out.face) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
-        muzzle = origin + rot @ np.array([cos(ang) * 0.24, sin(ang) * 0.24, max(0.27, out.release_height_m - WHEEL_RADIUS)])
+        reach = muzzle_reach_m(self.spec)
+        muzzle = origin + rot @ np.array([cos(ang) * reach, sin(ang) * reach, max(0.27, out.release_height_m - WHEEL_RADIUS)])
         c_vel = data.qvel[self.root_dof:self.root_dof + 2]
         sol = solve_ballistic_lead(
             muzzle, tgt.center_xyz, out, c_vel if out.fires_while_moving else None,

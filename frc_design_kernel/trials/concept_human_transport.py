@@ -24,6 +24,70 @@ def _pt_in_poly(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) ->
     return inside
 
 
+def _poly_edge_dist(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> float:
+    px, py, best_d2, n = xy[0], xy[1], float("inf"), len(poly)
+    for i in range(n):
+        ax, ay = poly[i]
+        cx, cy = poly[(i + 1) % n]
+        dx, dy = cx - ax, cy - ay
+        l2 = dx * dx + dy * dy
+        t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+        d2 = (px - (ax + t * dx)) ** 2 + (py - (ay + t * dy)) ** 2
+        if d2 < best_d2:
+            best_d2 = d2
+    return sqrt(best_d2)
+
+
+def place_rack_in_zone(
+    top_xy: tuple[float, float], ux: float, uy: float, it, field, al_enum, boundary: Sequence[tuple[float, float]],
+) -> tuple[float, float, float]:
+    """Place an off-field chute supply rack 1.45..1.85 m from ``top_xy`` inside its enclosing off-field zone."""
+    stand_xy = (top_xy[0] - ux * 0.45, top_xy[1] - uy * 0.45)
+    zone_poly: tuple[tuple[float, float], ...] | None = None
+    cands = ([it] if getattr(it, "of", "").startswith("zone.") else []) + [
+        z for z in getattr(field, "items", ()) if z is not it and z.kind == GeometryKind.SHAPE and z.of.startswith("zone.")
+    ]
+    cands.sort(key=lambda z: 0 if z.alliance == al_enum else 1)
+    for z in cands:
+        for pc in getattr(z, "pieces", ()):
+            if len(pc.plan) < 3:
+                continue
+            poly = tuple((float(p[0]), float(p[1])) for p in pc.plan)
+            zc = (sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly))
+            if boundary and _pt_in_poly(zc, boundary):
+                continue
+            if z is it or _pt_in_poly(stand_xy, poly):
+                zone_poly = poly
+                break
+        if zone_poly is not None:
+            break
+    tx, ty = -uy, ux
+    if zone_poly is not None:
+        xs, ys = [p[0] for p in zone_poly], [p[1] for p in zone_poly]
+        far_x = min(xs) if abs(min(xs)) > abs(max(xs)) else max(xs)
+        mid_y = 0.5 * (min(ys) + max(ys))
+        anchors = (
+            (far_x, mid_y), (0.35 * top_xy[0] + 0.65 * far_x, mid_y),
+            (sum(xs) / len(xs), sum(ys) / len(ys)), (0.5 * (min(xs) + max(xs)), mid_y),
+            (top_xy[0] - ux, top_xy[1] - uy), (top_xy[0] - ux + 0.6 * tx, top_xy[1] - uy + 0.6 * ty),
+            (top_xy[0] - ux - 0.6 * tx, top_xy[1] - uy - 0.6 * ty),
+        )
+        dirs = [((ax - top_xy[0]) / dn, (ay - top_xy[1]) / dn) for ax, ay in anchors if (dn := hypot(ax - top_xy[0], ay - top_xy[1])) > 1e-4]
+        for w_margin in (0.25, 0.12):
+            for dist in (1.65, 1.75, 1.55, 1.85, 1.45, 1.25):
+                for dx, dy in dirs:
+                    rx, ry = top_xy[0] + dx * dist, top_xy[1] + dy * dist
+                    if not _pt_in_poly((rx, ry), zone_poly) or _poly_edge_dist((rx, ry), zone_poly) < 0.35:
+                        continue
+                    if all(
+                        _pt_in_poly((w := (rx - ux * 0.42 + tx * lat, ry - uy * 0.42 + ty * lat)), zone_poly)
+                        and _poly_edge_dist(w, zone_poly) >= w_margin
+                        for lat in (-0.28, 0.0, 0.28)
+                    ):
+                        return (round(rx, 3), round(ry, 3), 0.06)
+    return (round(top_xy[0] - ux * 0.72, 3), round(top_xy[1] - uy * 0.72, 3), 0.06)
+
+
 def _place_is_on_field(place, field, boundary: Sequence[tuple[float, float]]) -> bool:
     if getattr(place, "kind", None) is ThingKind.FIELD:
         return True
@@ -241,7 +305,8 @@ def step_3d_human_transport(
             ux, uy = cdx / hn, cdy / hn
             tx, ty = -uy, ux
             lat_off = (-0.28 if worker == 0 else 0.28) if n_workers >= 2 else 0.0
-            pick_xy = (p0[0] - ux * 0.42 + tx * lat_off, p0[1] - uy * 0.42 + ty * lat_off)
+            base_r = sup.rack_xyz or p0
+            pick_xy = (base_r[0] - ux * 0.42 + tx * lat_off, base_r[1] - uy * 0.42 + ty * lat_off)
             dep_xy = (p1[0] - ux * 0.42 + tx * lat_off, p1[1] - uy * 0.42 + ty * lat_off)
             dist = sqrt((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2 + (p1[2] - p0[2]) ** 2)
             carry_s = max(0.65, dist / 1.35)
@@ -265,7 +330,7 @@ def step_3d_human_transport(
 def compute_human_frame_poses(
     mannequins: Sequence[dict], scenario, ctx: dict, t: float, phase_ctrl: str,
 ) -> dict[str, list[float]]:
-    """Compute per-frame ``[x, y, yawRad, carrying]`` poses for active ``human_player`` mannequins."""
+    """Compute per-frame ``[x, y, z, yawRad, carrying]`` poses for active ``human_player`` mannequins."""
     poses: dict[str, list[float]] = {}
     if not mannequins:
         return poses
@@ -283,11 +348,13 @@ def compute_human_frame_poses(
             continue
         mid = str(m["id"])
         al = str(m.get("alliance", "")).upper()
-        hx, hy = float(m["pos"][0]), float(m["pos"][1])
+        m_pos = m.get("pos", ())
+        hx, hy = float(m_pos[0]), float(m_pos[1])
+        hz = float(m_pos[2]) if len(m_pos) >= 3 else 0.0
         hyaw = float(m.get("yawRad", 0.0))
-        # Match to nearest staffed supply of this alliance within 2.5 m (chute worker)
+        # Match to nearest staffed supply of this alliance within 3.5 m (chute worker)
         matched_sup = None
-        best_d = 2.5
+        best_d = 3.5
         for sup in sups_by_al.get(al, ()):
             ref = sup.chute_top_xyz or sup.rack_xyz or sup.drop_xyz
             d = hypot(ref[0] - hx, ref[1] - hy)
@@ -306,7 +373,7 @@ def compute_human_frame_poses(
                 p0, p1 = active_c["pick_xy"], active_c["dep_xy"]
                 x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
                 yaw = chute_yaw if u >= 0.72 else atan2(p1[1] - p0[1], p1[0] - p0[0])
-                poses[mid] = [round(x, 3), round(y, 3), round(yaw, 3), 1]
+                poses[mid] = [round(x, 3), round(y, 3), round(hz, 3), round(yaw, 3), 1]
                 continue
             ret = returns.get((matched_sup.supply_id, w_idx))
             if ret is not None and ret["t0"] <= t <= ret["t1"]:
@@ -314,45 +381,47 @@ def compute_human_frame_poses(
                 p0, p1 = ret["p0"], ret["p1"]
                 x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
                 yaw = atan2(p1[1] - p0[1], p1[0] - p0[0])
-                poses[mid] = [round(x, 3), round(y, 3), round(yaw, 3), 0]
+                poses[mid] = [round(x, 3), round(y, 3), round(hz, 3), round(yaw, 3), 0]
                 continue
             rx, ry = (matched_sup.rack_xyz[0], matched_sup.rack_xyz[1]) if matched_sup.rack_xyz else (hx, hy)
             tx, ty = -uy, ux
             lat = (-0.28 if w_idx == 0 else 0.28) if matched_sup.station_humans >= 2 else 0.0
             wx, wy = rx - ux * 0.42 + tx * lat, ry - uy * 0.42 + ty * lat
             if matched_sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
-                # Stand legally behind off-field Starting Line during AUTO (G401).
-                sgn = 1.0 if wx >= 0.0 else -1.0
-                if abs(wx) < 9.10:
-                    wx = sgn * 9.15
-            poses[mid] = [round(wx, 3), round(wy, 3), round(chute_yaw, 3), 0]
+                # Stand legally behind native off-field starting line during AUTO.
+                hold_x = float(getattr(matched_sup, "auto_hold_x_m", 0.0) or m.get("autoHoldX", 0.0) or 0.0)
+                if hold_x > 0.0:
+                    sgn = 1.0 if wx >= 0.0 else -1.0
+                    if abs(wx) < hold_x:
+                        wx = sgn * hold_x
+            poses[mid] = [round(wx, 3), round(wy, 3), round(hz, 3), round(chute_yaw, 3), 0]
             continue
 
-        # Secondary off-field station Human Player (e.g. AMP tray clear + button press)
+        # Secondary off-field station Human Player (e.g. low-tray clear + button press)
         cl = next((c for c in clears if c.get("man_id") == mid), None)
         if cl is not None:
             if t < cl["t_grab"]:
                 u = max(0.0, min(1.0, (t - cl["t0"]) / max(1e-6, cl["t_grab"] - cl["t0"])))
                 p0, p1 = (hx, hy), cl["pick_xy"]
                 x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
-                poses[mid] = [round(x, 3), round(y, 3), round(atan2(p1[1] - p0[1], p1[0] - p0[0]), 3), 0]
+                poses[mid] = [round(x, 3), round(y, 3), round(hz, 3), round(atan2(p1[1] - p0[1], p1[0] - p0[0]), 3), 0]
             elif t < cl["t_drop"]:
                 u = (t - cl["t_grab"]) / max(1e-6, cl["t_drop"] - cl["t_grab"])
                 p0, p1 = cl["pick_xy"], cl["dep_xy"]
                 x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
-                poses[mid] = [round(x, 3), round(y, 3), round(atan2(p1[1] - p0[1], p1[0] - p0[0]), 3), 1]
+                poses[mid] = [round(x, 3), round(y, 3), round(hz, 3), round(atan2(p1[1] - p0[1], p1[0] - p0[0]), 3), 1]
             else:
                 u = max(0.0, min(1.0, (t - cl["t_drop"]) / max(1e-6, cl["t_done"] - cl["t_drop"])))
                 p0, p1 = cl["dep_xy"], (hx, hy)
                 x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
-                poses[mid] = [round(x, 3), round(y, 3), round(hyaw, 3), 0]
+                poses[mid] = [round(x, 3), round(y, 3), round(hz, 3), round(hyaw, 3), 0]
             continue
         bp = btn_press.get(al)
         if bp is not None and 0.0 <= t - bp[0] <= 1.2:
-            # Step forward toward the station button while pressing Coopertition / Amplify.
+            # Step forward toward the station button while pressing store controls.
             bx, by = hx + cos(hyaw) * 0.35, hy + sin(hyaw) * 0.35
             u = 1.0 - abs((t - bp[0]) / 0.6 - 1.0)
-            poses[mid] = [round(hx + (bx - hx) * u, 3), round(hy + (by - hy) * u, 3), round(hyaw, 3), 1]
+            poses[mid] = [round(hx + (bx - hx) * u, 3), round(hy + (by - hy) * u, 3), round(hz, 3), round(hyaw, 3), 1]
         else:
-            poses[mid] = [round(hx, 3), round(hy, 3), round(hyaw, 3), 0]
+            poses[mid] = [round(hx, 3), round(hy, 3), round(hz, 3), round(hyaw, 3), 0]
     return poses

@@ -380,23 +380,23 @@ def solve_ballistic_lead(
     opening_normal: tuple[float, float, float] | None = None,
     rim_outer_radius_m: float = 0.0, rim_clearance_m: float = 0.0,
 ) -> tuple[tuple[float, float, float], float] | None:
-    """Solve 3D launch velocity ``(vx, vy, vz)`` (m/s) and flight time (s) with optional lead and rim clearance."""
+    """Solve 3D launch velocity ``(vx, vy, vz)`` (m/s) and flight time (s) with optional lead and rim clearance.
+
+    Approximation: ``v_min_eff = min(output.launch_speed_min_mps, 1.8)`` models close-range roller RPM throttling
+    into low vertical wall pockets (Limits: applies only to horizontal-normal pockets below 1.35 m within 1.25 m).
+    """
     dx, dy, dz = float(target_xyz[0]) - float(muzzle_xyz[0]), float(target_xyz[1]) - float(muzzle_xyz[1]), float(target_xyz[2]) - float(muzzle_xyz[2])
     d = hypot(dx, dy)
     is_top = opening_normal is not None and opening_normal[2] < -0.5
-    if d < 0.25 or (is_top and rim_outer_radius_m > 0.0 and d <= rim_outer_radius_m + 0.15):
+    hn = hypot(float(opening_normal[0]), float(opening_normal[1])) if opening_normal is not None else 0.0
+    is_low_slot = bool(opening_normal is not None and hn > 0.5 and abs(float(opening_normal[2])) < 0.12 and float(target_xyz[2]) < 1.35)
+    if d < (0.08 if is_low_slot else 0.25) or (is_top and rim_outer_radius_m > 0.0 and d <= rim_outer_radius_m + 0.15):
         return None
     ux, uy = dx / d, dy / d
-    is_low_slot = False
-    if opening_normal is not None:
-        hn = hypot(float(opening_normal[0]), float(opening_normal[1]))
-        if hn > 0.5:
-            cos_front = (ux * float(opening_normal[0]) + uy * float(opening_normal[1])) / hn
-            if cos_front < 0.38:
-                return None
-            is_low_slot = abs(float(opening_normal[2])) < 0.12 and float(target_xyz[2]) < 1.35
-            if is_low_slot and (d > 1.25 or cos_front < 0.72):
-                return None
+    if opening_normal is not None and hn > 0.5:
+        cos_front = (ux * float(opening_normal[0]) + uy * float(opening_normal[1])) / hn
+        if cos_front < (0.72 if is_low_slot else 0.38) or (is_low_slot and d > 1.25):
+            return None
     vx_c = float(chassis_vel_xy[0]) if chassis_vel_xy is not None else 0.0
     vy_c = float(chassis_vel_xy[1]) if chassis_vel_xy is not None else 0.0
     mz, tz = float(muzzle_xyz[2]), float(target_xyz[2])

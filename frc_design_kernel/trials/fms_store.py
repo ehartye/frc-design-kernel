@@ -13,7 +13,7 @@ from game_model.vocab import Measure
 
 
 class FmsStoreTracker:
-    """Generic tracker for native ``Store``-driven field-system alliance states (e.g. AMP bank, Coopertition, Amplification)."""
+    """Generic tracker for native ``Store``-driven field-system alliance states (e.g. store bank, windowed bonus, timed boost)."""
 
     def __init__(self, season, match_level: str = "QUALIFICATION"):
         self.match_level = str(match_level or "QUALIFICATION").upper()
@@ -54,7 +54,7 @@ class FmsStoreTracker:
                 need = int(use.count.si)
                 when_ids = [unwrap(w).id for w in getattr(u_ach.test, "when", ()) or ()]
                 if when_ids:
-                    # Period-windowed one-shot action (e.g. Coopertition in early TELEOP).
+                    # Period-windowed one-shot action (e.g. early-period bonus press).
                     w_range = self._resolve_period_window(when_ids[0])
                     self.window_activations.setdefault(st.id, []).append((u_ach.id, place.id, need, w_range))
                 else:

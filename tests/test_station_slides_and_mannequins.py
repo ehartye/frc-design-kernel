@@ -441,8 +441,215 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
         }
         p_start = compute_human_frame_poses(mans, scen, ctx_walk, 20.0, "DRIVER_OPERATED")[hp_b1]
         p_end = compute_human_frame_poses(mans, scen, ctx_walk, 21.0, "DRIVER_OPERATED")[hp_b1]
-        self.assertEqual(p_start[3], 1)
+        self.assertEqual(len(p_start), 5, "humanPoses must be 5-tuples [x, y, z, yawRad, carrying]")
+        self.assertEqual(p_start[2], 0.0, "floor mannequin z must be 0.0 (not yawRad)")
+        self.assertEqual(p_start[4], 1)
         self.assertGreaterEqual(sqrt((p_end[0] - p_start[0]) ** 2 + (p_end[1] - p_start[1]) ** 2), 0.45)
+
+    def test_5tuple_human_poses_in_zone_rack_native_auto_hold_and_carry_walk(self) -> None:
+        """Verifies 5-tuple humanPoses, 2024 in-zone SOURCE AREA rack/walk >= 1.40 m, native AUTO line, and tray clear."""
+        from pathlib import Path
+        from game_model.cli import INSTALLED, load
+        from game_model.geometry import season_geometry
+        from frc_design_kernel.trials.concept_geometry import extract_season_supplies
+        from frc_design_kernel.trials.concept_human_transport import compute_human_frame_poses
+        from frc_design_kernel.trials.concept_stations import _point_in_poly
+
+        # No hardcoded 9.10 / 9.15 AUTO hold constants in concept_human_transport.py
+        ht_src = (Path(__file__).resolve().parent.parent / "frc_design_kernel" / "trials" / "concept_human_transport.py").read_text(encoding="utf-8")
+        self.assertNotIn("9.10", ht_src, "AUTO hold line must come from native ThingKind.MARKING, not hardcoded 9.10")
+        self.assertNotIn("9.15", ht_src, "AUTO hold line must come from native ThingKind.MARKING, not hardcoded 9.15")
+
+        s24 = load(f"{INSTALLED}2024")
+        f24 = season_geometry(s24)
+        sups24 = extract_season_supplies(s24, f24)["staffed_supplies"]
+        mans = extract_human_mannequins(s24, f24)
+        self.assertEqual(len(mans), 24)
+        scen = ConceptMatchScenario(
+            id="m24-walk", title="m24-walk", scope="test", robots=(), stock=(),
+            piece_radius_m=0.17, piece_mass_kg=0.23,
+            graph=CorridorGraph(points={"a": NavNode("a", 0.0, 0.0)}, edges=()),
+            scoring_targets={}, staffed_supplies=sups24,
+        )
+
+        # Both alliances' rack_xyz and TELEOP idle worker poses sit strictly inside zone.source-area with >= 1.40 m walk.
+        teleop_idle = compute_human_frame_poses(mans, scen, {}, 25.0, "DRIVER_OPERATED")
+        auto_idle = compute_human_frame_poses(mans, scen, {}, 5.0, "AUTONOMOUS")
+        for mid, pose in teleop_idle.items():
+            self.assertEqual(len(pose), 5, f"{mid}: expected 5-tuple humanPose, got {pose}")
+            self.assertEqual(pose[2], 0.0, f"{mid}: expected floor z==0.0, got {pose}")
+            self.assertIn(pose[4], (0, 1))
+
+        for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
+            sup = next(s for s in sups24 if s.alliance == al_name)
+            zone_it = f24.item("zone.source-area", al_enum, 1)
+            z_poly = tuple((float(p[0]), float(p[1])) for p in zone_it.pieces[0].plan)
+            self.assertIsNotNone(sup.rack_xyz)
+            self.assertIsNotNone(sup.chute_top_xyz)
+            self.assertTrue(_point_in_poly((sup.rack_xyz[0], sup.rack_xyz[1]), z_poly), f"{al_name} rack {sup.rack_xyz} outside zone.source-area")
+            walk_d = sqrt((sup.chute_top_xyz[0] - sup.rack_xyz[0]) ** 2 + (sup.chute_top_xyz[1] - sup.rack_xyz[1]) ** 2)
+            self.assertGreaterEqual(walk_d, 1.40, f"{al_name} rack-to-chute distance {walk_d:.3f} m < 1.40 m")
+            self.assertLessEqual(walk_d, 2.05, f"{al_name} rack-to-chute distance {walk_d:.3f} m unexpectedly large")
+
+            chute_hps = [m["id"] for m in mans if m["alliance"] == al_name and m["role"] == "human_player" and "chute" in m["station"]]
+            self.assertTrue(chute_hps)
+            for mid in chute_hps:
+                tp = teleop_idle[mid]
+                ap = auto_idle[mid]
+                self.assertEqual(len(ap), 5)
+                self.assertEqual(ap[2], 0.0)
+                self.assertGreaterEqual(abs(ap[0]), 8.98, f"{al_name} AUTO worker {ap} ahead of starting line")
+                self.assertTrue(_point_in_poly((tp[0], tp[1]), z_poly), f"{al_name} TELEOP worker {tp[:2]} outside zone.source-area")
+                self.assertTrue(_point_in_poly((ap[0], ap[1]), z_poly), f"{al_name} AUTO worker {ap[:2]} outside zone.source-area")
+
+        # Outbound carry has carrying==1 and >= 1.40 m travel; return walk has carrying==0.
+        sup_b = next(s for s in sups24 if s.alliance == "BLUE")
+        hp_b1 = next(m["id"] for m in mans if m["alliance"] == "BLUE" and m["role"] == "human_player" and "chute" in m["station"])
+        dx, dy = sup_b.chute_dir_xyz[0], sup_b.chute_dir_xyz[1]
+        hn = sqrt(dx * dx + dy * dy) or 1.0
+        ux, uy = dx / hn, dy / hn
+        tx, ty = -uy, ux
+        pick_xy = (sup_b.rack_xyz[0] - ux * 0.42 - tx * 0.28, sup_b.rack_xyz[1] - uy * 0.42 - ty * 0.28)
+        dep_xy = (sup_b.chute_top_xyz[0] - ux * 0.42 - tx * 0.28, sup_b.chute_top_xyz[1] - uy * 0.42 - ty * 0.28)
+        ctx_out = {"human_carries": [{"idx": 0, "sup_id": sup_b.supply_id, "worker": 0, "pick_xy": pick_xy, "dep_xy": dep_xy, "t0": 20.0, "t1": 21.2, "dir_xyz": sup_b.chute_dir_xyz}]}
+        p0 = compute_human_frame_poses(mans, scen, ctx_out, 20.0, "DRIVER_OPERATED")[hp_b1]
+        p1 = compute_human_frame_poses(mans, scen, ctx_out, 21.2, "DRIVER_OPERATED")[hp_b1]
+        self.assertEqual(p0[4], 1)
+        self.assertEqual(p1[4], 1)
+        self.assertGreaterEqual(sqrt((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2), 1.40)
+        ctx_ret = {"worker_returns": {(sup_b.supply_id, 0): {"t0": 21.2, "t1": 22.4, "p0": dep_xy, "p1": pick_xy}}}
+        pr = compute_human_frame_poses(mans, scen, ctx_ret, 21.8, "DRIVER_OPERATED")[hp_b1]
+        self.assertEqual(len(pr), 5)
+        self.assertEqual(pr[2], 0.0)
+        self.assertEqual(pr[4], 0)
+
+        # Secondary AMP station human player translates >= 0.50 m during tray clear.
+        amp_hp = next(m for m in mans if m["alliance"] == "BLUE" and m["role"] == "human_player" and "amp" in m["station"])
+        hx, hy = amp_hp["pos"][0], amp_hp["pos"][1]
+        ctx_cl = {"tray_clears": [{"idx": 0, "man_id": amp_hp["id"], "pick_xy": (hx - 0.10, hy + 0.10), "dep_xy": (hx + 0.55, hy), "t0": 30.0, "t_grab": 30.4, "t_drop": 31.0, "t_done": 31.4}]}
+        pc0 = compute_human_frame_poses(mans, scen, ctx_cl, 30.4, "DRIVER_OPERATED")[amp_hp["id"]]
+        pc1 = compute_human_frame_poses(mans, scen, ctx_cl, 30.99, "DRIVER_OPERATED")[amp_hp["id"]]
+        self.assertEqual(len(pc0), 5)
+        self.assertEqual(pc0[4], 1)
+        self.assertGreaterEqual(sqrt((pc1[0] - pc0[0]) ** 2 + (pc1[1] - pc0[1]) ** 2), 0.50)
+
+    @unittest.skipUnless(_HAS_MUJOCO, "mujoco extra not installed")
+    def test_run_mujoco_concept_match_emits_5tuple_human_poses(self) -> None:
+        """Catches run_mujoco_concept_match emitting legacy 4-tuples instead of 5-tuple humanPoses."""
+        from game_model.cli import INSTALLED, load
+        from game_model.geometry import season_geometry
+        from frc_design_kernel.trials.concept_geometry import extract_season_supplies
+        from frc_design_kernel.trials.concept_mujoco import run_mujoco_concept_match
+        from frc_design_kernel.trials.concept_spec import RobotEntry
+        from frc_design_kernel.trials.role_types import RolePolicy
+
+        s24 = load(f"{INSTALLED}2024")
+        f24 = season_geometry(s24)
+        sups24 = extract_season_supplies(s24, f24)["staffed_supplies"]
+        spec = ConceptRobotSpec(
+            id="bot", name="bot", frame_x_m=0.7, frame_y_m=0.7, bumper_m=0.08,
+            stowed_height_m=0.55, max_height_m=1.1, max_reach_m=0.25, mass_kg=48.0,
+            top_speed_mps=4.5, accel_mps2=4.5, rot_rad_s=5.0, capacity=1, transfer_s=0.1,
+            inputs=(IntakePortSpec("in", "front", 0.5, 0.15, 0.6, 0.3),),
+            outputs=(OutputPortSpec("out", "front", "ranged", 0.3, release_height_m=0.55, launch_speed_min_mps=4.5, launch_speed_max_mps=12.5, elev_min_rad=radians(28.0), elev_max_rad=radians(65.0)),),
+        )
+        pol = RolePolicy(
+            label="test", retrieval="nearest", areas={}, behaviors=(),
+            decision_interval_s=0.5, commitment_s=1.0, confirm_s=1.5, recovery_s=1.5, cooldown_s=2.0,
+        )
+        entry = RobotEntry("B1", "BLUE", 1, spec, pol, (6.0, -1.4), 0.0)
+        scen = ConceptMatchScenario(
+            id="mj-5t", title="mj-5t", scope="test", robots=(entry,), stock=(),
+            piece_radius_m=0.17, piece_mass_kg=0.23,
+            graph=CorridorGraph(points={"a": NavNode("a", 6.0, -1.4)}, edges=()),
+            scoring_targets={}, staffed_supplies=sups24,
+        )
+        res = run_mujoco_concept_match(s24, f24, scen, seconds=0.4, save_frames=True)
+        self.assertEqual(len(res["humanMannequins"]), 16)
+        self.assertTrue(res["frames"])
+        hp = res["frames"][0].get("humanPoses", {})
+        self.assertTrue(hp)
+        for mid, pose in hp.items():
+            self.assertEqual(len(pose), 5, f"{mid} frame humanPose must be 5-tuple, got {pose}")
+            self.assertEqual(pose[2], 0.0)
+            self.assertIn(pose[4], (0, 1))
+
+    def test_all_7_2024_bots_solve_amp_and_subwoofer_with_centralized_muzzle_reach(self) -> None:
+        """Verifies centralized muzzle_reach_m across planner/MuJoCo and close-in low-slot deposits for all 7 2024 bots."""
+        from pathlib import Path
+        from frc_design_kernel.trials.concept_season_env import compute_muzzle_xyz, muzzle_reach_m
+
+        # Verify concept_mujoco_ports.py uses muzzle_reach_m in both step_turret and _try_shoot_target (no hardcoded 0.24).
+        ports_src = (Path(__file__).resolve().parent.parent / "frc_design_kernel" / "trials" / "concept_mujoco_ports.py").read_text(encoding="utf-8")
+        self.assertNotIn("* 0.24", ports_src, "concept_mujoco_ports.py must use muzzle_reach_m(self.spec), not hardcoded 0.24")
+        self.assertGreaterEqual(ports_src.count("muzzle_reach_m("), 2, "step_turret and _try_shoot_target must both call muzzle_reach_m")
+
+        amp_c = (6.429, -4.093, 0.889)
+        amp_n = (0.0, -1.0, 0.0)
+        amp_pose = (6.43, -3.55)
+        spk_c = (8.042, -1.440, 2.041)
+        spk_n = (0.9703, 0.0, -0.2419)
+        sub_pose = (6.85, -1.44)
+
+        bot_params = [
+            ("kit-workhorse", 0.55, 4.5, 12.5, 28.0, 65.0, False),
+            ("median-cycler", 0.55, 4.5, 12.5, 28.0, 65.0, True),
+            ("strong-cycler", 0.55, 4.5, 12.5, 28.0, 65.0, True),
+            ("low-turret", 0.60, 7.0, 9.0, 35.0, 65.0, True),
+            ("subwoofer-dasher", 0.55, 5.4, 6.4, 70.0, 70.0, False),
+            ("turret-wing", 0.75, 7.0, 8.5, 35.0, 65.0, True),
+            ("under-stage-pivot", 0.50, 8.0, 14.0, 25.0, 60.0, False),
+        ]
+        for bid, rel_z, vmin, vmax, emin, emax, has_t in bot_params:
+            out = OutputPortSpec(
+                "out", "front", "ranged", 0.3, release_height_m=rel_z,
+                launch_speed_min_mps=vmin, launch_speed_max_mps=vmax,
+                elev_min_rad=radians(emin), elev_max_rad=radians(emax),
+                has_turret=has_t, turret_min_rad=-radians(120.0) if has_t else 0.0,
+                turret_max_rad=radians(120.0) if has_t else 0.0,
+            )
+            spec = ConceptRobotSpec(
+                id=bid, name=bid, frame_x_m=0.70, frame_y_m=0.70, bumper_m=0.08,
+                stowed_height_m=0.55, max_height_m=1.1, max_reach_m=0.25, mass_kg=48.0,
+                top_speed_mps=4.5, accel_mps2=4.5, rot_rad_s=5.0, capacity=1, transfer_s=0.1,
+                inputs=(IntakePortSpec("in", "front", 0.5, 0.15, 0.6, 0.3),),
+                outputs=(out,),
+            )
+            self.assertAlmostEqual(muzzle_reach_m(spec), 0.34 * 0.70, places=5)
+            muzzle_amp = compute_muzzle_xyz(amp_pose, -1.5708, spec, out, amp_c[:2])
+            sol_amp = solve_ballistic_lead(muzzle_amp, amp_c, out, opening_normal=amp_n)
+            self.assertIsNotNone(sol_amp, f"{bid} failed to solve 2024 AMP from {amp_pose} (muzzle={muzzle_amp})")
+            # Control: 3.5 m cross-field AMP shot must return None
+            self.assertIsNone(solve_ballistic_lead((6.429, -0.60, rel_z), amp_c, out, opening_normal=amp_n), f"{bid} should reject 3.5 m AMP shot")
+            if bid == "under-stage-pivot":
+                muzzle_sub = compute_muzzle_xyz(sub_pose, 0.0, spec, out, spk_c[:2])
+                sol_sub = solve_ballistic_lead(muzzle_sub, spk_c, out, opening_normal=spk_n, rim_outer_radius_m=0.229)
+                self.assertIsNotNone(sol_sub, f"under-stage-pivot failed SUBWOOFER {sub_pose} (muzzle={muzzle_sub})")
+
+        # Close-in stand-off control: 0.15 m low-slot solves, 0.15 m non-low-slot returns None.
+        out_ref = OutputPortSpec("out", "front", "ranged", 0.3, release_height_m=0.75, launch_speed_min_mps=4.5, launch_speed_max_mps=12.5, elev_min_rad=radians(35.0), elev_max_rad=radians(65.0))
+        self.assertIsNotNone(solve_ballistic_lead((6.429, -3.943, 0.75), amp_c, out_ref, opening_normal=amp_n))
+        self.assertIsNone(solve_ballistic_lead((6.429, -3.943, 0.75), (6.429, -4.093, 2.0), out_ref, opening_normal=amp_n))
+
+    def test_fms_store_and_human_transport_contain_zero_season_terms(self) -> None:
+        """Catches season-specific terminology leaking into season-neutral kernel modules."""
+        import re
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parent.parent / "frc_design_kernel" / "trials"
+        forbidden = [
+            "".join(("am", "p bank")),
+            "".join(("cooper", "tition")),
+            "".join(("ampli", "fication")),
+            "".join(("spea", "ker")),
+            "".join(("cres", "cendo")),
+            "".join(("sub", "woofer")),
+        ]
+        pat = re.compile(r"\b(" + "|".join(re.escape(w) for w in forbidden) + r")\b", re.IGNORECASE)
+        for name in ("fms_store.py", "concept_human_transport.py"):
+            text = (root / name).read_text(encoding="utf-8")
+            hits = [f"{name}:{i}: {m.group(0)}" for i, line in enumerate(text.splitlines(), 1) for m in pat.finditer(line)]
+            self.assertEqual(hits, [], f"Season-specific terms found in {name}: {hits}")
 
 
 if __name__ == "__main__":
