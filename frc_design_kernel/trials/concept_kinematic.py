@@ -294,6 +294,7 @@ def _step_kinematic_robots(
         )
     if t - st["last_qc_t"] >= 0.25 - 1e-9:
         st["last_qc_t"] = t
+        active_free = max(0, len(st["all_stock"]) - len(st["inactive_stock"]) - len(all_held))
         st["qc_samples"].append({
             "t": round(t, 3),
             "enabled": enabled,
@@ -302,6 +303,8 @@ def _step_kinematic_robots(
             "actions": {r.id: (st["ai_dec"][r.id].action if st["ai_dec"][r.id] else "stop") for r in scenario.robots},
             "modules": {r.id: (st["ai_dec"][r.id].module if st["ai_dec"][r.id] else "") for r in scenario.robots},
             "latched": {r.id: (st["latched"][r.id] is not None) for r in scenario.robots},
+            "held": {r.id: len(st["held"][r.id]) for r in scenario.robots},
+            "active_stock": active_free,
         })
 
 
@@ -347,7 +350,7 @@ def run_kinematic_concept_match(
             return True, 0.0
         if referee.forecast_event_credit(credit_state, alliance, now + 0.65)["readings"][0]["eligible"] is True:
             return True, 0.0
-        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w["start"] > now), None)
+        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] > now), None)
 
     def push_snap(t_now: float, events: list[dict], states: list[dict], first: bool, resting: list[str] | None = None) -> None:
         nonlocal active_windows

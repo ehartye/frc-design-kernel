@@ -184,6 +184,7 @@ def _collect_stock_candidates(
     gone: set[int],
     in_band_fn: Callable[[tuple[float, float, float]], bool],
     area_fn: Callable[[tuple[float, float, float], str], str],
+    w_open: bool = True,
 ) -> tuple[list, tuple[str, ...], Any]:
     spec, pol = entry.spec, entry.policy
     allowed_kinds = {
@@ -191,6 +192,11 @@ def _collect_stock_candidates(
         if _compatible_output(entry, tgt) is not None for pk in tgt.piece_kinds
     }
     ferry_tgt = next((t_i for t_i in scenario.alliance_scoring_targets(entry.alliance) if t_i.ferry_xy is not None), None)
+    skip_ferry_xy = (
+        ferry_tgt.ferry_xy
+        if (not w_open and ferry_tgt is not None and ferry_tgt.ferry_xy is not None and any(b.module == "ferry_stock" for b in pol.behaviors))
+        else None
+    )
     if held_ids:
         held_set = set(held_ids)
         held_kind_map = {s.piece_id: s.kind for s in seeds if s.piece_id in held_set}
@@ -216,6 +222,8 @@ def _collect_stock_candidates(
             continue
         p = stock_xyz[idx]
         if in_band_fn((p[0], p[1], p[2])):
+            continue
+        if skip_ferry_xy is not None and hypot(p[0] - skip_ferry_xy[0], p[1] - skip_ferry_xy[1]) <= 1.90:
             continue
         ik = (seed.kind, round(p[2] * 200.0))
         if ik in inp_cache:
@@ -334,8 +342,9 @@ def build_tactical_observation(
     pos_band = in_band_fn((pos[0], pos[1], 0.0))
     gone = inactive_idx or set()
     seeds = scenario.stock if stock_seeds is None else stock_seeds
+    w_open, w_next = window_fn(entry.alliance, t)
     cands, held_kinds, ferry_tgt = _collect_stock_candidates(
-        entry, scenario, pos, stock_xyz, seeds, held_ids, all_held_idx, in_flight_idx, gone, in_band_fn, area_fn,
+        entry, scenario, pos, stock_xyz, seeds, held_ids, all_held_idx, in_flight_idx, gone, in_band_fn, area_fn, w_open=w_open,
     )
 
     stock_opts, coords, planned = [], {}, {}
@@ -357,7 +366,6 @@ def build_tactical_observation(
     )
 
     other_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid]
-    w_open, w_next = window_fn(entry.alliance, t)
     score_opp, sel_tgt, sel_out, sel_pose, pr_s = _select_scoring_target(
         entry, scenario, pos, vel, yaw, env, edge_pen, pos_band, held_kinds,
         occupied_targets or {}, other_xys, launch_guards or {}, w_open, w_next,

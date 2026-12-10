@@ -98,6 +98,12 @@ def desired_port_yaw(
         hy = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(out_p.face), 0.0)
         if not (out_p.has_turret and abs(heading_error(hy, yaw)) <= max(0.15, out_p.turret_max_rad - 0.22)):
             return hy
+    if dec.action in ("drive_to_ferry", "ferry_release") and dec.goal_id in coords:
+        fx, fy = coords[dec.goal_id]
+        if hypot(fx - pos[0], fy - pos[1]) > 0.20:
+            hy = heading_error(atan2(fy - pos[1], fx - pos[0]) - face_angle(out_p.face), 0.0)
+            if not (out_p.has_turret and abs(heading_error(hy, yaw)) <= max(0.15, out_p.turret_max_rad - 0.22)):
+                return hy
     return None
 
 

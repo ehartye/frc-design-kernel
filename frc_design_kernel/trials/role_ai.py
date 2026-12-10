@@ -49,31 +49,11 @@ from .role_types import (
 )
 
 __all__ = [
-    "AreaPolicy",
-    "BehaviorCondition",
-    "BehaviorSpec",
-    "BuiltinModuleName",
-    "CorridorOpportunity",
-    "CustomBehaviorDecl",
-    "DefendOpportunity",
-    "EndgameOpportunity",
-    "MODULE_CAPABILITIES",
-    "ModuleName",
-    "OutletRelease",
-    "PeerObservation",
-    "Retrieval",
-    "RoleAction",
-    "RoleDecision",
-    "RoleOutcome",
-    "RolePolicy",
-    "RoleState",
-    "Route",
-    "ScoreOpportunity",
-    "StockOption",
-    "WorldObservation",
-    "load_role_policy",
-    "match_policy_area",
-    "step_role_ai",
+    "AreaPolicy", "BehaviorCondition", "BehaviorSpec", "BuiltinModuleName", "CorridorOpportunity",
+    "CustomBehaviorDecl", "DefendOpportunity", "EndgameOpportunity", "MODULE_CAPABILITIES", "ModuleName",
+    "OutletRelease", "PeerObservation", "Retrieval", "RoleAction", "RoleDecision", "RoleOutcome",
+    "RolePolicy", "RoleState", "Route", "ScoreOpportunity", "StockOption", "WorldObservation",
+    "load_role_policy", "match_policy_area", "step_role_ai",
 ]
 
 
@@ -270,15 +250,7 @@ def load_role_policy(
 
 
 def _clear(state: RoleState) -> RoleState:
-    return replace(
-        state,
-        active_module=None,
-        commit_until_s=0.0,
-        pursuit_id=None,
-        pursuit_area=None,
-        confirm_until_s=None,
-        recovery_until_s=None,
-    )
+    return replace(state, active_module=None, commit_until_s=0.0, pursuit_id=None, pursuit_area=None, confirm_until_s=None, recovery_until_s=None)
 
 
 def _evaluate_stock(policy: RolePolicy, state: RoleState, obs: WorldObservation):
@@ -361,25 +333,30 @@ def _tick_score(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
     default_cong = max(1, min(4, max(1, obs.capacity // 4)))
     cong_batch = min(min_batch, _pos_int(spec.params.get("congestion_min_batch", default_cong), "score_target.congestion_min_batch"))
     when_closed = str(spec.params.get("when_closed", "stage"))
+    stage_lead_s = max(0.0, float(spec.params.get("stage_lead_s", 2.5)))
     clock_urgent = obs.remaining_s <= target.route.travel_s + target.service_s * held + 2.5
-    already_delivering = state.active_module == "score_target" and held > 0
+    already_delivering = state.active_module == "score_target" and held > 0 and target.window_open
     collection_congested = state.stall_count >= 1 or any(k.startswith("area:") for k in cooling)
-    if not target.window_open and when_closed == "defer" and held < obs.capacity and not clock_urgent:
-        return None
+    if not target.window_open and when_closed == "defer" and not clock_urgent:
+        window_imminent = target.next_window_in_s is not None and target.next_window_in_s <= target.route.travel_s + stage_lead_s
+        if not window_imminent:
+            if held < obs.capacity and _evaluate_stock(policy, state, obs)[0]:
+                return None
+            if _has_closed_window_fallback(spec, policy, obs, target.next_window_in_s):
+                return None
     if held < min_batch and not clock_urgent and not already_delivering:
-        if not (collection_congested and held >= cong_batch):
+        window_imminent = (
+            not target.window_open
+            and when_closed == "defer"
+            and target.next_window_in_s is not None
+            and target.next_window_in_s <= target.route.travel_s + stage_lead_s
+        )
+        if not window_imminent and not (target.window_open and collection_congested and held >= cong_batch):
             eligible_stock, _ = _evaluate_stock(policy, state, obs)
             if eligible_stock:
                 return None
     wake = obs.now_s + policy.decision_interval_s
-    nxt = replace(
-        state,
-        active_module=spec.module,
-        commit_until_s=obs.now_s + policy.commitment_s,
-        pursuit_id=None,
-        pursuit_area=None,
-        confirm_until_s=None,
-    )
+    nxt = replace(state, active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s, pursuit_id=None, pursuit_area=None, confirm_until_s=None)
     if target.window_open:
         if target.ready:
             return nxt, RoleDecision(target.target_id, "deliver", "running", "window_open_fire", wake, False, spec.module)
@@ -388,6 +365,30 @@ def _tick_score(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
     if target.ready:
         return nxt, RoleDecision(target.target_id, "stage_for_window", "waiting", "waiting_active_window", wake, False, spec.module)
     return nxt, RoleDecision(target.target_id, "drive_to_score", "running", "staging_for_window", wake, False, spec.module)
+
+
+def _has_closed_window_fallback(
+    score_spec: BehaviorSpec, policy: RolePolicy, obs: WorldObservation, next_window_in_s: float | None,
+) -> bool:
+    for b in policy.behaviors:
+        if b.priority >= score_spec.priority or b.module == "collect_stock" or not _condition_met(b.when, obs):
+            continue
+        if b.module == "ferry_stock":
+            if obs.ferry_target is None or obs.ferry_target.route.status != "reachable":
+                continue
+            min_win = float(b.params.get("min_next_window_s", 0.0))
+            if min_win > 0.0 and next_window_in_s is not None and next_window_in_s < min_win:
+                continue
+            return True
+        if b.module in ("defend_zone", "pin_and_release") and obs.defend_target is not None and obs.defend_target.route.status == "reachable":
+            return True
+        if b.module == "source_denier" and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
+            return True
+        if b.module == "corridor_warden" and any(c.route.status == "reachable" for c in obs.corridors):
+            return True
+        if b.module.startswith("custom:"):
+            return True
+    return False
 
 
 def _tick_ferry(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: WorldObservation):
@@ -401,18 +402,20 @@ def _tick_ferry(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
     if bool(spec.params.get("only_when_window_closed", True)) and obs.score_target and obs.score_target.window_open:
         if not (allow_cong and score_congested):
             return None
+    min_next_win = float(spec.params.get("min_next_window_s", 0.0))
+    if (
+        min_next_win > 0.0
+        and obs.score_target is not None
+        and not obs.score_target.window_open
+        and obs.score_target.next_window_in_s is not None
+        and obs.score_target.next_window_in_s < min_next_win
+    ):
+        return None
     min_batch = min(obs.capacity, _pos_int(spec.params.get("min_batch", 1), "ferry_stock.min_batch"))
     if held < min_batch and not score_congested and _evaluate_stock(policy, state, obs)[0]:
         return None
     wake = obs.now_s + policy.decision_interval_s
-    nxt = replace(
-        state,
-        active_module=spec.module,
-        commit_until_s=obs.now_s + policy.commitment_s,
-        pursuit_id=None,
-        pursuit_area=None,
-        confirm_until_s=None,
-    )
+    nxt = replace(state, active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s, pursuit_id=None, pursuit_area=None, confirm_until_s=None)
     if target.ready:
         return nxt, RoleDecision(target.target_id, "ferry_release", "running", "ferry_ready", wake, False, spec.module)
     return nxt, RoleDecision(target.target_id, "drive_to_ferry", "running", "routing_to_ferry", wake, False, spec.module)
@@ -505,14 +508,9 @@ def _apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserv
     elif state.active_module == "endgame_climb":
         new_cools.append((f"endgame:{gid}", obs.now_s + cd_dur))
     return replace(
-        _clear(state),
-        cooldowns=(*state.cooldowns, *new_cools),
-        goal_anchor_id=None,
-        goal_anchor_xy=obs.pose_xy,
-        goal_anchor_s=obs.now_s,
-        goal_start_xy=obs.pose_xy,
-        goal_started_s=obs.now_s,
-        stall_count=state.stall_count + 1,
+        _clear(state), cooldowns=(*state.cooldowns, *new_cools), goal_anchor_id=None,
+        goal_anchor_xy=obs.pose_xy, goal_anchor_s=obs.now_s, goal_start_xy=obs.pose_xy,
+        goal_started_s=obs.now_s, stall_count=state.stall_count + 1,
     )
 
 
@@ -520,23 +518,14 @@ def _track_decision_anchor(state: RoleState, dec: RoleDecision, obs: WorldObserv
     if dec.action in ("drive_to_stock", "collect", "drive_to_score", "drive_to_ferry", "drive_to_endgame") and dec.goal_id:
         if dec.goal_id != state.goal_anchor_id:
             return replace(
-                state,
-                goal_anchor_id=dec.goal_id,
-                goal_anchor_xy=obs.pose_xy,
-                goal_anchor_s=obs.now_s,
-                goal_start_xy=obs.pose_xy,
-                goal_started_s=obs.now_s,
+                state, goal_anchor_id=dec.goal_id, goal_anchor_xy=obs.pose_xy,
+                goal_anchor_s=obs.now_s, goal_start_xy=obs.pose_xy, goal_started_s=obs.now_s,
             )
         return state
     if dec.action in ("deliver", "ferry_release") or dec.outcome == "latched":
         return replace(
-            state,
-            goal_anchor_id=None,
-            goal_anchor_xy=obs.pose_xy,
-            goal_anchor_s=obs.now_s,
-            goal_start_xy=obs.pose_xy,
-            goal_started_s=obs.now_s,
-            stall_count=0,
+            state, goal_anchor_id=None, goal_anchor_xy=obs.pose_xy, goal_anchor_s=obs.now_s,
+            goal_start_xy=obs.pose_xy, goal_started_s=obs.now_s, stall_count=0,
         )
     return state
 

@@ -31,20 +31,20 @@ def _normalize_area_base(area_id: str) -> str:
     return base
 
 
-def _active_sample(sample: Mapping, rid: str, alliance: str) -> bool:
+def _active_sample(sample: Mapping, rid: str, alliance: str, *, is_offensive: bool = True) -> bool:
     if not sample.get("enabled", False):
         return False
     if sample.get("latched", {}).get(rid, False):
         return False
     mod = sample.get("modules", {}).get(rid, "")
-    if mod in DEFENSE_MODULES:
+    if not is_offensive and mod in DEFENSE_MODULES:
         return False
     act = sample.get("actions", {}).get(rid, "")
     if act == "stop":
-        return False
-    w_open = sample.get("window_open", {}).get(alliance, True)
-    if act == "stage_for_window" and not w_open:
-        return False
+        active_stock = sample.get("active_stock")
+        held_map = sample.get("held")
+        if active_stock is None or (active_stock <= 0 and (held_map is None or held_map.get(rid, 0) <= 0)):
+            return False
     return True
 
 
@@ -64,9 +64,9 @@ def _check_robot_loops(
             continue
         events_t = sorted([*captured_times.get(rid, ()), *released_times.get(rid, ())])
         pts = [
-            (float(s["t"]), s["pos"][rid])
+            (float(s["t"]), s["pos"][rid], str(s.get("actions", {}).get(rid, "")))
             for s in qc_samples
-            if rid in s.get("pos", {}) and _active_sample(s, rid, al)
+            if rid in s.get("pos", {}) and _active_sample(s, rid, al, is_offensive=True)
         ]
         if len(pts) < 6:
             continue
@@ -114,20 +114,23 @@ def _check_robot_loops(
             j = i + 1
             min_x = max_x = pts[i][1][0]
             min_y = max_y = pts[i][1][1]
-            while j < n and pts[j][0] - t0 < 16.0:
+            act_counts: dict[str, int] = {pts[i][2]: 1}
+            while j < n and pts[j][0] - t0 < 7.0:
                 if pts[j][0] - pts[j - 1][0] > 1.5:
                     break
                 px, py = pts[j][1]
                 min_x, max_x = min(min_x, px), max(max_x, px)
                 min_y, max_y = min(min_y, py), max(max_y, py)
+                act_counts[pts[j][2]] = act_counts.get(pts[j][2], 0) + 1
                 j += 1
             dt_win = pts[j - 1][0] - t0
-            if dt_win < 15.0:
+            if dt_win < 6.5:
                 continue
             if any(t0 <= et <= pts[j - 1][0] for et in events_t):
                 continue
             span_m = hypot(max_x - min_x, max_y - min_y)
-            if span_m < 0.45:
+            if span_m < 0.40:
+                top_act = max(act_counts.items(), key=lambda kv: kv[1])[0] or "stationary"
                 failures.append({
                     "code": "robot_loop_without_progress",
                     "robot": rid,
@@ -135,7 +138,7 @@ def _check_robot_loops(
                     "windowS": [round(t0, 1), round(pts[j - 1][0], 1)],
                     "pathM": 0.0,
                     "spanM": round(span_m, 2),
-                    "detail": f"{rid} stalled within {span_m:.2f} m for {dt_win:.1f} s without capture/delivery.",
+                    "detail": f"{rid} stalled ({top_act}) within {span_m:.2f} m for {dt_win:.1f} s without capture/delivery.",
                 })
                 break
     return failures
