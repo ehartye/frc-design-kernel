@@ -885,6 +885,58 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
         self.assertGreater(scored_pos[0], 8.30, f"scored piece did not enter station interior: {scored_pos}")
         self.assertLess(scored_pos[2], 0.14, f"scored piece stayed elevated inside station at z={scored_pos[2]:.3f}: {scored_pos}")
 
+    def test_steep_high_chute_clears_windowed_perimeter_wall_into_field(self) -> None:
+        """Catches high-sill perimeter wall strips blocking steep chutes and bouncing pieces outside the arena."""
+        try:
+            import mujoco as mj
+        except ImportError:
+            self.skipTest("mujoco not installed")
+        from xml.etree.ElementTree import Element, SubElement, tostring
+        from frc_design_kernel.trials.concept_metrics import StaffedSupplySpec
+        from frc_design_kernel.trials.concept_station_physics import append_windowed_perimeter_walls
+        from frc_design_kernel.trials.concept_stations import build_station_and_chute_mjcf
+
+        boundary = (
+            (-8.774, -2.749), (-7.017, -4.026), (7.017, -4.026), (8.774, -2.749),
+            (8.774, 2.749), (7.017, 4.026), (-7.017, 4.026), (-8.774, 2.749),
+        )
+        sup = StaffedSupplySpec(
+            supply_id="steep-chute-blue-1", alliance="BLUE", kind="piece.token", count=4,
+            interval_s=2.5, drop_xyz=(7.662, 3.011, 0.12), area="zone.corner",
+            chute_top_xyz=(8.103, 3.619, 1.739), chute_dir_xyz=(-0.2003, -0.2758, -0.9401),
+            chute_width_m=1.931, chute_slots=3,
+        )
+        class _FakeField:
+            items = ()
+        class _FakeScenario:
+            staffed_supplies = (sup,)
+            def alliance_scoring_targets(self, _al):
+                return ()
+
+        xml = Element("mujoco", model="steep_chute")
+        SubElement(xml, "compiler", angle="degree")
+        SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81")
+        world = SubElement(xml, "worldbody")
+        SubElement(world, "geom", name="floor", type="plane", size="20 20 0.1", contype="1", conaffinity="1")
+        append_windowed_perimeter_walls(world, boundary, _FakeField(), _FakeScenario())
+        build_station_and_chute_mjcf(world, _FakeField(), _FakeScenario())
+        b = SubElement(world, "body", name="piece_slide", pos="8.044 3.538 1.859")
+        SubElement(b, "freejoint")
+        SubElement(b, "geom", type="cylinder", size="0.057 0.15", mass="0.25", contype="1", conaffinity="1")
+
+        model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+        data = mj.MjData(model)
+        bid = model.body("piece_slide").id
+        dadr = model.jnt_dofadr[model.body_jntadr[bid]]
+        data.qvel[dadr:dadr + 3] = [1.20 * (-0.2003), 1.20 * (-0.2758), 1.20 * (-0.9401)]
+        mj.mj_forward(model, data)
+        for _ in range(375):  # 1.5 s
+            mj.mj_step(model, data)
+        px, py, pz = (float(v) for v in data.xpos[bid])
+        self.assertLess(px, 7.95, f"piece bounced outside perimeter instead of sliding into field: {(px, py, pz)}")
+        self.assertLess(py, 3.45, f"piece bounced outside perimeter instead of sliding into field: {(px, py, pz)}")
+        self.assertLess(pz, 0.35, f"piece did not reach floor after sliding down steep chute: {(px, py, pz)}")
+
 
 if __name__ == "__main__":
     unittest.main()
