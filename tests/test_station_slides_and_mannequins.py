@@ -767,6 +767,23 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
         step_3d_staffed_supplies(scenario, model, data, ctx, stock_bids, 31.2, True, phase_ctrl="DRIVER_OPERATED")
         self.assertEqual(len(ctx["human_carries"]), 1, "must not double-drop for a single capacity=1 robot")
 
+        # Regression: a real active piece 1.40 m from slot_xy suppresses virtual station slot in build_tactical_observation (no 0.75..0.95 m dead zone)
+        from frc_design_kernel.trials.ai_observation import build_tactical_observation
+        from frc_design_kernel.trials.traffic import AgentState
+        loose_xy = (slots_xy[2][0] + 1.40, slots_xy[2][1], 0.025)
+        obs_near, _, _, _, _ = build_tactical_observation(
+            bot, scenario, t=32.0, auto_end=15.0, match_end=150.0, phase_ctrl="DRIVER_OPERATED",
+            enabled=True, pos=slots_xy[2], vel=(0.0, 0.0), yaw=0.0, odo=0.0, env=spec.to_envelope(),
+            held_ids=(), latched=False, stock_xyz=[loose_xy] + [s.at_xyz for s in all_stock[1:]],
+            all_held_idx=set(), in_flight_idx=set(), claimed=set(),
+            agents_now={"B1": AgentState("B1", slots_xy[2][0], slots_xy[2][1], 0.0, 0.0, 0.55)},
+            held_counts={"B1": 0}, active_actions={"B1": "collect"}, pin_timers={}, scores={"BLUE": 0.0, "RED": 0.0},
+            alliance_signals={}, window_fn=lambda _a, _t: (True, None),
+            inactive_idx={1, 2, 3}, stock_seeds=all_stock, supply_queues={"chute-blue": [1, 2, 3]},
+        )
+        slot_ids = [o.target_id for o in obs_near.stock if o.target_id.startswith("station:chute-blue:slot-3")]
+        self.assertEqual(slot_ids, [], "real active piece at 1.40 m must suppress virtual slot-3 to prevent dead-zone stall")
+
         # 3. End-to-end kinematic AI slot docking: empty floor stock -> B1 autonomously routes to chute slot, receives slide, captures & scores
         try:
             from game_model.installed import load_installed

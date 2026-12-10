@@ -241,7 +241,7 @@ def _append_station_slot_options(
     edge_pen, pos_band: bool, phase_ctrl: str, held_kinds: tuple[str, ...], ferry_tgt,
     seeds: Sequence, stock_xyz: Sequence[tuple[float, float, float]],
     all_held_idx: set[int], in_flight_idx: set[int], gone: set[int],
-    in_band_fn, claimed: set[str], partner_goals: Collection[str],
+    in_band_fn, claimed: set[str], partner_goals: Collection[str], partner_xys: Sequence[tuple[float, float]],
     supply_queues: Mapping[str, Sequence[int]] | None,
     stock_opts: list, coords: dict, planned: dict, station_yaws: dict[str, float],
 ) -> None:
@@ -273,14 +273,15 @@ def _append_station_slot_options(
         base_in_s = scenario.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if scenario.rate_limits else inp.seconds_per_piece
         eff_slot_s = base_in_s + (2.2 if sup.chute_top_xyz is not None else sup.interval_s)
         for s_idx, s_xy in enumerate(slots_xy):
-            if any(pk == sup.kind and hypot(px - s_xy[0], py - s_xy[1]) <= 0.75 for pk, px, py in active_pts):
+            if any(pk == sup.kind and hypot(px - s_xy[0], py - s_xy[1]) <= 1.95 for pk, px, py in active_pts):
                 continue
             slot_id = f"station:{sup.supply_id}:slot-{s_idx + 1}"
+            partner_near = any(hypot(px - s_xy[0], py - s_xy[1]) <= 0.92 for px, py in partner_xys)
             r, pr = plan_route(scenario.graph, pos, s_xy, env, edge_pen, pos_band or in_band_fn((s_xy[0], s_xy[1], 0.0)), scenario.clearance_margin_m)
             at_in = hypot(s_xy[0] - pos[0], s_xy[1] - pos[1]) < max(0.55, spec.frame_x_m / 2.0 + inp.extension_m + 0.25)
             stock_opts.append(StockOption(
                 slot_id, sup.area, r, at_in,
-                claimed_by_partner=(slot_id in claimed or slot_id in partner_goals),
+                claimed_by_partner=(slot_id in claimed or slot_id in partner_goals or partner_near),
                 score_reserve_s=3.5, service_s=eff_slot_s,
             ))
             coords[slot_id], planned[slot_id] = s_xy, pr
@@ -348,13 +349,13 @@ def build_tactical_observation(
         stock_opts.append(StockOption(pid, resolved_area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5, service_s=eff_in_s))
         coords[pid], planned[pid] = xy, pr
 
+    partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
     _append_station_slot_options(
         entry, scenario, pos, env, edge_pen, pos_band, phase_ctrl, held_kinds, ferry_tgt,
         seeds, stock_xyz, all_held_idx, in_flight_idx, gone, in_band_fn, claimed,
-        partner_goals, supply_queues, stock_opts, coords, planned, station_yaws,
+        partner_goals, partner_xys, supply_queues, stock_opts, coords, planned, station_yaws,
     )
 
-    partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
     other_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid]
     w_open, w_next = window_fn(entry.alliance, t)
     score_opp, sel_tgt, sel_out, sel_pose, pr_s = _select_scoring_target(

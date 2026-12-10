@@ -259,9 +259,9 @@ def find_waiting_slot_request(
             continue
         sx, sy = slots_xy[s_idx]
         d_slot = hypot(r_xy[0] - sx, r_xy[1] - sy)
-        if d_slot > 1.75:
+        if d_slot > 1.85:
             continue
-        near_uncollected = sum(1 for px, py in uncollected_piece_xys if hypot(px - sx, py - sy) <= 0.95)
+        near_uncollected = sum(1 for px, py in uncollected_piece_xys if hypot(px - sx, py - sy) <= 1.05)
         dedicated = int(in_flight_map.get(s_idx, 0)) + near_uncollected
         if dedicated >= rem_cap:
             continue
