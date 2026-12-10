@@ -91,10 +91,10 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
     if spec.output.has_turret:
         tb = SubElement(unit, "body", name=f"{name}_turret", pos=_vec((0.0, 0.0, shoot_z)))
         SubElement(tb, "joint", name=f"{name}_turret_yaw", type="hinge", axis="0 0 1", limited="true",
-                   range=_vec((spec.output.turret_min_rad, spec.output.turret_max_rad)), damping="1.4", armature="0.02")
+                   range=_vec((degrees(spec.output.turret_min_rad), degrees(spec.output.turret_max_rad))), damping="1.4", armature="0.02")
         SubElement(tb, "geom", name=f"{name}_shooter", type="box", pos=_vec((onx * 0.08, ony * 0.08, 0.0)), size="0.11 0.10 0.052", mass="0.65", contype="0", conaffinity="0")
-        SubElement(motors, "position", name=f"{name}_turret_act", joint=f"{name}_turret_yaw", kp="48", kv="2.8",
-                   ctrllimited="true", ctrlrange=_vec((spec.output.turret_min_rad, spec.output.turret_max_rad)), forcelimited="true", forcerange="-35 35")
+        SubElement(motors, "position", name=f"{name}_turret_act", joint=f"{name}_turret_yaw", kp="85", kv="4.5",
+                   ctrllimited="true", ctrlrange=_vec((spec.output.turret_min_rad, spec.output.turret_max_rad)), forcelimited="true", forcerange="-45 45")
     else:
         SubElement(unit, "geom", name=f"{name}_shooter", type="box",
                    pos=_vec((onx * (fx / 2.0 - 0.09), ony * (fy / 2.0 - 0.09), shoot_z)), size="0.08 0.11 0.055", mass="0.45", contype="0", conaffinity="0")
@@ -276,11 +276,7 @@ def _step_3d_robots(
         dec, d_counts = ctx["ai_decs"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or ctx["replan"][e.id]:
             cool_keys = {k for k, u in ctx["ai_states"][e.id].cooldowns if t < u}
-            p_goals = {
-                ctx["ai_decs"][r.id].goal_id
-                for r in scenario.robots
-                if r.id != e.id and r.alliance == e.alliance and ctx["ai_decs"][r.id] and ctx["ai_decs"][r.id].goal_id
-            }
+            p_goals = {ctx["ai_decs"][r.id].goal_id for r in scenario.robots if r.id != e.id and r.alliance == e.alliance and ctx["ai_decs"][r.id] and ctx["ai_decs"][r.id].goal_id}
             obs, coords, planned, _, meta = build_tactical_observation(
                 e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
                 enabled=enabled, pos=pos_map[e.id], vel=(agents[e.id].vx_mps, agents[e.id].vy_mps), yaw=yaw,
@@ -310,10 +306,13 @@ def _step_3d_robots(
         tgt = meta.get("score_target") or (al_targets[0] if al_targets else None)
         out_p = meta.get("output_port") or e.spec.output
         des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"))
+        p_rem = ctx["paths"][e.id]
         stop_here = (
-            not enabled
-            or dec.action in ("stop", "climb", "stage_for_window", "ferry_release")
-            or (dec.action == "deliver" and not out_p.fires_while_moving)
+            not enabled or dec.action in ("stop", "climb", "stage_for_window", "ferry_release")
+            or (dec.action == "deliver" and (
+                not out_p.fires_while_moving or not p_rem
+                or (len(p_rem) == 1 and hypot(p_rem[0][0] - pos_map[e.id][0], p_rem[0][1] - pos_map[e.id][1]) <= 0.25)
+            ))
         )
         if stop_here:
             ctx["stucks"][e.id] = StuckState(pos_map[e.id][0], pos_map[e.id][1], t)
@@ -334,7 +333,7 @@ def _step_3d_robots(
             ctx["peak_height"][e.id] = max(ctx["peak_height"][e.id], e.spec.stowed_height_m + max(0.0, float(data.qpos[drv.lift_jnt])))
         drv.try_capture(t, sample_dt, model, data, enabled, dec.action in ("collect", "drive_to_stock"), all_held, inactive_bids)
         if tgt is not None:
-            drv.step_turret(data, enabled, tgt.center_xyz[:2])
+            drv.step_turret(data, enabled, tgt, out_p)
         d_flags = drv.try_deliver(
             mj, t, sample_dt, model, data, enabled, dec.action == "deliver", tgt, out_p,
             scenario.accuracy_scale, e.driver.aim_jitter_rad, ctx["inactive_idx"], ctx["bid_to_idx"],
@@ -353,8 +352,7 @@ def _step_3d_robots(
     if t - ctx["last_qc_t"] >= 0.25 - 1e-9:
         ctx["last_qc_t"] = t
         ctx["qc_samples"].append({
-            "t": round(t, 3),
-            "enabled": enabled,
+            "t": round(t, 3), "enabled": enabled,
             "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
             "pos": dict(pos_map),
             "actions": {r.id: (ctx["ai_decs"][r.id].action if ctx["ai_decs"][r.id] else "stop") for r in scenario.robots},
@@ -457,6 +455,7 @@ def run_mujoco_concept_match(
         known_areas = (
             {a for r in scenario.robots for a in r.policy.areas}
             | {s.area for s in scenario.stock if s.area and "staging" not in s.area.split(" ", 1)[0].lower()}
+            | {sup.area for sup in scenario.staffed_supplies if sup.area}
         )
         classifier = build_field_area_classifier(field, candidate_areas=known_areas or None)
         if classifier is not None:

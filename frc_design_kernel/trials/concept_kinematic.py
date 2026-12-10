@@ -310,6 +310,7 @@ def run_kinematic_concept_match(
         known_areas = (
             {a for r in scenario.robots for a in r.policy.areas}
             | {s.area for s in scenario.stock if s.area and "staging" not in s.area.split(" ", 1)[0].lower()}
+            | {sup.area for sup in scenario.staffed_supplies if sup.area}
         )
         classifier = build_field_area_classifier(field, candidate_areas=known_areas or None)
         if classifier is not None:

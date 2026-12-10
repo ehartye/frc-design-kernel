@@ -165,6 +165,16 @@ def _check_alliance_major_areas(
         key = f"{norm} {side} 1"
         piece_area[seed.piece_id] = key
         area_points.setdefault(key, []).append((float(seed.at_xyz[0]), float(seed.at_xyz[1])))
+    for sup in getattr(scenario, "staffed_supplies", ()) or ():
+        if not getattr(sup, "area", ""):
+            continue
+        norm = _normalize_area_base(sup.area)
+        if not norm:
+            continue
+        side = sup.area.split(" ")[1] if len(sup.area.split(" ")) >= 2 else "none"
+        key = f"{norm} {side} 1"
+        if key in area_points:
+            area_points[key].append((float(sup.drop_xyz[0]), float(sup.drop_xyz[1])))
 
     for al in ("BLUE", "RED"):
         opp_tag = " red " if al == "BLUE" else " blue "

@@ -319,7 +319,11 @@ def _is_in_auto_restricted_apron(pts_check: Sequence[tuple[float, float]], field
             _, _, d_z = _closest_edge_pt((zx, zy), boundary)
             if not any(abs(zx - lx) <= 1.0 and d_z < d_l - 0.05 and max(min(ys), ly0) < min(max(ys), ly1) - 0.5 for lx, _, ly0, ly1, d_l in lines):
                 continue
-            if any(_point_in_poly(p, pc.plan) for p in pts_check):
+            cand_pts = list(pts_check)
+            for p in pts_check:
+                if p[0] * zx > 0.0:
+                    cand_pts.append((zx, p[1]))
+            if any(_point_in_poly(p, pc.plan) for p in cand_pts):
                 return True
     return False
 
@@ -350,14 +354,22 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
     pts, z0, z1, mc = best_chute
     b_cx = sum(p[0] for p in boundary) / len(boundary) if boundary else 0.0
     b_cy = sum(p[1] for p in boundary) / len(boundary) if boundary else 0.0
-    if len(boundary) >= 3:
-        best_in = min(pts, key=lambda p: hypot(p[0] - b_cx, p[1] - b_cy))
-        best_out = max(pts, key=lambda p: hypot(p[0] - b_cx, p[1] - b_cy))
-        dx, dy = best_in[0] - best_out[0], best_in[1] - best_out[1]
+    # Compute chute inward normal perpendicular to its longest wall edge, pointing toward field interior.
+    best_edge = (0.0, 0.0, 0.0)
+    for i in range(len(pts)):
+        a, b = pts[i], pts[(i + 1) % len(pts)]
+        elen = hypot(b[0] - a[0], b[1] - a[1])
+        if elen > best_edge[0]:
+            best_edge = (elen, b[0] - a[0], b[1] - a[1])
+    if best_edge[0] > 0.15:
+        nx, ny = -best_edge[2] / best_edge[0], best_edge[1] / best_edge[0]
+        if (b_cx - mc[0]) * nx + (b_cy - mc[1]) * ny < 0.0:
+            nx, ny = -nx, -ny
+        ux, uy = nx, ny
     else:
-        dx, dy = -mc[0], -mc[1]
-    hn = hypot(dx, dy) or 1.0
-    ux, uy = dx / hn, dy / hn
+        dx, dy = b_cx - mc[0], b_cy - mc[1]
+        hn = hypot(dx, dy) or 1.0
+        ux, uy = dx / hn, dy / hn
     projs = [(p[0] - mc[0]) * ux + (p[1] - mc[1]) * uy for p in pts]
     s_out, s_in = min(projs), max(projs)
     top_xy = (mc[0] + ux * (s_out + 0.06), mc[1] + uy * (s_out + 0.06))
@@ -368,7 +380,8 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
     chute_dir = (round(ddx / dn, 4), round(ddy / dn, 4), round(ddz / dn, 4))
     rack_xyz = (round(top_xy[0] - ux * 0.72, 3), round(top_xy[1] - uy * 0.72, 3), 0.06)
     chute_top = (round(top_xy[0], 3), round(top_xy[1], 3), z_top)
-    blocked_auto = _is_in_auto_restricted_apron((mc, top_xy), field, al_enum, boundary, season)
+    stand_xy = (top_xy[0] - ux * 0.45, top_xy[1] - uy * 0.45)
+    blocked_auto = _is_in_auto_restricted_apron((mc, top_xy, stand_xy), field, al_enum, boundary, season)
     return rack_xyz, chute_top, chute_dir, blocked_auto
 
 

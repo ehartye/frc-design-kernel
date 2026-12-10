@@ -332,13 +332,34 @@ class ConceptPortDriver:
         for idx, (inp, act_id, _) in enumerate(self.intake_ports):
             data.ctrl[act_id] = inp.extension_m if (deployed and enabled and idx == 0) else 0.0
 
-    def step_turret(self, data, enabled: bool, target_xy) -> None:
+    def step_turret(self, data, enabled: bool, target, out_p: OutputPortSpec | None = None) -> None:
         if not self.has_turret or not enabled:
             return
         origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
         yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
-        rel = heading_error(atan2(float(target_xy[1]) - float(origin[1]), float(target_xy[0]) - float(origin[0])), yaw + face_angle(self.spec.output.face))
-        data.ctrl[self.turret_act] = max(self.spec.output.turret_min_rad, min(self.spec.output.turret_max_rad, rel))
+        out = out_p or self.spec.output
+        if isinstance(target, ScoringTargetSpec):
+            aim_yaw = atan2(float(target.center_xyz[1]) - float(origin[1]), float(target.center_xyz[0]) - float(origin[0]))
+            if self.held and out.kind == "ranged":
+                c_vel = data.qvel[self.root_dof:self.root_dof + 2]
+                ang = face_angle(out.face) + float(data.qpos[self.turret_jnt])
+                muzzle = (
+                    float(origin[0]) + float(rot[0, 0]) * cos(ang) * 0.24 + float(rot[0, 1]) * sin(ang) * 0.24,
+                    float(origin[1]) + float(rot[1, 0]) * cos(ang) * 0.24 + float(rot[1, 1]) * sin(ang) * 0.24,
+                    float(origin[2]) + max(0.27, out.release_height_m - WHEEL_RADIUS),
+                )
+                sol = solve_ballistic_lead(
+                    muzzle, target.center_xyz, out, c_vel if out.fires_while_moving else None,
+                    opening_normal=target.opening_normal,
+                    rim_outer_radius_m=target.rim_outer_radius_m,
+                    rim_clearance_m=target.rim_clearance_m,
+                )
+                if sol is not None:
+                    aim_yaw = atan2(float(sol[0][1]), float(sol[0][0]))
+        else:
+            aim_yaw = atan2(float(target[1]) - float(origin[1]), float(target[0]) - float(origin[0]))
+        rel = heading_error(aim_yaw, yaw + face_angle(out.face))
+        data.ctrl[self.turret_act] = max(out.turret_min_rad, min(out.turret_max_rad, rel))
 
     def try_capture(self, now: float, dt: float, model, data, enabled: bool, active: bool, excluded: set[int], inactive_bids: set[int] | None = None) -> None:
         if not (enabled and active) or len(self.held) >= self.spec.capacity:

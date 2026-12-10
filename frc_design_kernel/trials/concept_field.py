@@ -532,10 +532,11 @@ def build_field_area_classifier(field, candidate_areas: Sequence[str] | set[str]
         return None
 
     preferred = set(candidate_areas) if candidate_areas else set()
+    preferred_bases = {a.split(" ", 1)[0] for a in preferred}
     candidates = [
-        (0 if key in preferred else 1, 1 if ("-staging" in key or "-line" in key) else 0, area_m2, key, polys)
+        (0 if (key in preferred or key.split(" ", 1)[0] in preferred_bases) else 1, 1 if ("-staging" in key or "-line" in key) else 0, area_m2, key, polys)
         for key, (area_m2, polys) in zones_by_key.items()
-        if area_m2 >= 1.0 or key in preferred
+        if area_m2 >= 1.0 or key in preferred or key.split(" ", 1)[0] in preferred_bases
     ]
     candidates.sort(key=lambda row: (row[0], row[1], row[2], row[3]))
 
