@@ -27,6 +27,8 @@ from .concept_field import (
     resolve_piece_specs,
 )
 from .concept_geometry import add_field_and_stock_xml, build_world_viewer_meshes, extract_polygon_obstacles
+from .concept_human_transport import compute_human_frame_poses
+from .concept_stations import extract_human_mannequins
 from .concept_mujoco_ports import (
     WHEEL_RADIUS,
     ConceptPortDriver,
@@ -288,6 +290,7 @@ def _step_3d_robots(
                 occupied_targets=ctx["placements"].occupied, inactive_idx=ctx["inactive_idx"],
                 launch_guards=ctx["launch_guards"], stock_seeds=ctx["all_stock"],
                 cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=ctx["prepared_obs"],
+                store_priority_fn=lambda ok, al: ctx["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
             )
             ctx["meta"][e.id] = meta
             ctx["coords"][e.id] = coords
@@ -417,15 +420,19 @@ def _init_3d_context(season, field, scenario: ConceptMatchScenario, model, all_s
         "tracker": TimeBuckets([e.id for e in scenario.robots]), "all_stock": all_stock, "inactive_idx": inactive_idx,
         "rack_poses": {i: s.at_xyz for i, s in enumerate(all_stock) if i in inactive_idx and s.at_xyz[2] > 0.0},
         "supply_map": {s.supply_id: s for s in scenario.staffed_supplies},
-        "human_carries": [], "human_walks": [], "tray_history": {},
+        "human_carries": [], "human_walks": [], "tray_clears": [], "tray_history": {}, "worker_returns": {},
+        "mannequins": extract_human_mannequins(season, field, scenario.robots) if field is not None else [],
         "supply_queues": supply_queues, "supply_next": {s.supply_id: 0.0 for s in scenario.staffed_supplies},
         "bid_to_idx": bid_to_idx, "obstacles": obstacles, "placements": placements, "launch_guards": launch_guards,
-        "fms_tracker": FmsStoreTracker(season), "rng": random.Random(scenario.field_seed),
+        "fms_tracker": FmsStoreTracker(season, scenario.match_level), "rng": random.Random(scenario.field_seed),
     }
     return ctx, stock_bodies, stock_bids, watchers
 
 
-def _build_3d_visual_frame(t: float, scenario: ConceptMatchScenario, data, drivers: dict, stock_bids: list[int], non_sphere_mask: list[bool]) -> dict:
+def _build_3d_visual_frame(
+    t: float, scenario: ConceptMatchScenario, data, drivers: dict, stock_bids: list[int],
+    non_sphere_mask: list[bool], ctx: dict | None = None, phase_ctrl: str = "DRIVER_OPERATED",
+) -> dict:
     v_frame: dict = {
         "t": round(t, 4),
         "robotPoses": {e.id: [round(float(v), 4) for v in (*data.xpos[drivers[e.id].root], *data.xquat[drivers[e.id].root])] for e in scenario.robots},
@@ -439,6 +446,10 @@ def _build_3d_visual_frame(t: float, scenario: ConceptMatchScenario, data, drive
         }
         if p_quats:
             v_frame["pieceQuats"] = p_quats
+    if ctx and ctx.get("mannequins"):
+        hp = compute_human_frame_poses(ctx["mannequins"], scenario, ctx, t, phase_ctrl)
+        if hp:
+            v_frame["humanPoses"] = hp
     return v_frame
 
 
@@ -518,7 +529,7 @@ def run_mujoco_concept_match(
         pending_events.extend(p_ev)
         pending_states.extend(p_st)
         if save_frames:
-            visual_frames.append(_build_3d_visual_frame(t, scenario, data, drivers, stock_bids, non_sphere_mask))
+            visual_frames.append(_build_3d_visual_frame(t, scenario, data, drivers, stock_bids, non_sphere_mask, ctx=ctx, phase_ctrl=phase["control"]))
             ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": ctx["ai_decs"][e.id].action if ctx["ai_decs"][e.id] else "stop", "module": ctx["ai_decs"][e.id].module if ctx["ai_decs"][e.id] else "", "goal": ctx["ai_decs"][e.id].goal_id if ctx["ai_decs"][e.id] else None, "reason": ctx["ai_decs"][e.id].reason if ctx["ai_decs"][e.id] else "", "driver": e.driver.id, "fault": ctx["ai_decs"][e.id].fault_tag if ctx["ai_decs"][e.id] else None, "heldCount": len(drivers[e.id].held), "capacity": e.spec.capacity, "latched": drivers[e.id].latched_s is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in ctx["paths"][e.id]]} for e in scenario.robots}})
         if idx < total_samples:
             for sub in range(substeps):
@@ -554,6 +565,7 @@ def run_mujoco_concept_match(
            "stockKinds": [s.kind for s in all_stock],
            "summary": summary,
            "restObservation": rest_obs.summary(),
+           "humanMannequins": ctx["mannequins"],
            "liveViolations": live_violations, "nativeOutcome": live_outcome, "frames": visual_frames, "aiFrames": ai_frames}
     if save_frames:
         out["viewerMeshes"] = build_world_viewer_meshes(field) + [m for m in extract_viewer_meshes(model, data) if m.get("body") != "world"]

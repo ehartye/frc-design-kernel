@@ -177,6 +177,11 @@ def segment_crosses_polygons(
     return False
 
 
+def muzzle_reach_m(spec: ConceptRobotSpec) -> float:
+    """Centralized horizontal release-muzzle offset from robot center (shared by planner and MuJoCo)."""
+    return 0.34 * max(spec.frame_x_m, spec.frame_y_m)
+
+
 def compute_muzzle_xyz(
     pos: tuple[float, float],
     yaw: float,
@@ -184,14 +189,14 @@ def compute_muzzle_xyz(
     out: OutputPortSpec,
     target_xy: tuple[float, float] | None = None,
 ) -> tuple[float, float, float]:
-    """Offset release muzzle horizontally by half the robot frame length along aim direction."""
+    """Offset release muzzle horizontally by ``muzzle_reach_m(spec)`` along aim direction."""
     if out.has_turret and target_xy is not None:
         ang = atan2(target_xy[1] - pos[1], target_xy[0] - pos[0])
     elif target_xy is not None and not out.fires_while_moving:
         ang = atan2(target_xy[1] - pos[1], target_xy[0] - pos[0])
     else:
         ang = yaw + face_angle(out.face)
-    reach = 0.45 * max(spec.frame_x_m, spec.frame_y_m)
+    reach = muzzle_reach_m(spec)
     return (pos[0] + reach * cos(ang), pos[1] + reach * sin(ang), out.release_height_m)
 
 

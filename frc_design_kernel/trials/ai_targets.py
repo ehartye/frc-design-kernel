@@ -231,6 +231,7 @@ def _select_scoring_target(
     cooling_keys: Collection[str] = (),
     partner_goal_ids: Collection[str] = (),
     prepared_obs: Sequence[PreparedObstacle] = (),
+    store_priority_fn=None,
 ) -> tuple[ScoreOpportunity | None, ScoringTargetSpec | None, OutputPortSpec | None, tuple[float, float] | None, PlannedRoute | None]:
     targets = scenario.alliance_scoring_targets(entry.alliance)
     best = None
@@ -249,11 +250,14 @@ def _select_scoring_target(
         )
         if r_s is None or r_s.status != "reachable":
             continue
+        store_delta = float(store_priority_fn(tgt.opening_key, entry.alliance)) if (store_priority_fn and tgt.opening_key) else 0.0
+        eff_priority = tgt.priority + store_delta
+        single_slot_conflict = tid in partner_goal_ids and (len(tgt.resolved_poses) < 2 or is_crowded)
         key = (
             1 if f"target:{tid}" in cooling_keys else 0,
             1 if is_crowded else 0,
-            1 if tid in partner_goal_ids else 0,
-            -tgt.priority,
+            1 if single_slot_conflict else 0,
+            -eff_priority,
             0 if ok_pose else 1,
             r_s.travel_s or 999.0,
             tid,

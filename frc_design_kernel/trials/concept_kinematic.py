@@ -138,7 +138,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "piece_specs": resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs),
         "default_radius": scenario.piece_radius_m, "floor_key": floor_support_key(season, field),
         "obstacles": obstacles, "launch_guards": extract_launch_zone_guards(season, field),
-        "fms_tracker": FmsStoreTracker(season), "placements": placements,
+        "fms_tracker": FmsStoreTracker(season, scenario.match_level), "placements": placements,
         "pending_events": [], "pending_states": [], "last_snap_t": -1.0,
         "last_snap_pieces": {},
         "piece_visibility_dirty": False,
@@ -247,6 +247,7 @@ def _step_kinematic_robots(
                 scores=st["scores"], alliance_signals=st["signals"][e.alliance], window_fn=window_fn,
                 occupied_targets=st["placements"].occupied, inactive_idx=st["inactive_stock"], launch_guards=st["launch_guards"],
                 stock_seeds=st["all_stock"], cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=st["prepared_obs"],
+                store_priority_fn=lambda ok, al: st["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
