@@ -6,7 +6,7 @@ Lazily imports NumPy only inside runtime methods.
 
 from __future__ import annotations
 
-from math import atan2, cos, hypot, sin
+from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
 from game_model.vocab import Alliance
@@ -155,6 +155,7 @@ class OpeningPassageWatcher:
         self.edges = np.roll(self.outline, -1, axis=0) - self.outline
         self.edge_len = np.maximum(np.linalg.norm(self.edges, axis=1), 1e-9)
         self.tracked: dict[int, dict] = {}
+        self.entered_counts: dict[str, int] = {}
 
     def register(self, body_id: int, piece_id: str, robot_id: str, pos) -> None:
         self.tracked[body_id] = {"piece": piece_id, "robot": robot_id, "prev": pos.copy(), "entry": None}
@@ -223,6 +224,7 @@ class OpeningPassageWatcher:
                     signed = (np.cross(self.edges, on_p - self.outline) @ self.normal) / self.edge_len
                     if max(float(signed.min()), -float(signed.max())) >= -self.radius - 0.05:
                         st["entry"] = {"key": self.opening_key, "at": round(t, 4)}
+                        self.entered_counts[st["robot"]] = self.entered_counts.get(st["robot"], 0) + 1
                         events.append({**st["entry"], "piece": st["piece"], "robot": st["robot"], "direction": "FORWARD"})
                         if self.sensor_key:
                             self.pending_sensors[bid] = (t + 0.12, st["piece"], st["robot"], dict(st["entry"]))
@@ -429,13 +431,38 @@ class ConceptPortDriver:
         ang = face_angle(out.face) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
         muzzle = origin + rot @ np.array([cos(ang) * 0.24, sin(ang) * 0.24, max(0.27, out.release_height_m - WHEEL_RADIUS)])
         c_vel = data.qvel[self.root_dof:self.root_dof + 2]
-        sol = solve_ballistic_lead(muzzle, tgt.center_xyz, out, c_vel if out.fires_while_moving else None)
+        sol = solve_ballistic_lead(
+            muzzle, tgt.center_xyz, out, c_vel if out.fires_while_moving else None,
+            opening_normal=tgt.opening_normal,
+            rim_outer_radius_m=tgt.rim_outer_radius_m,
+            rim_clearance_m=tgt.rim_clearance_m,
+        )
         if sol is None:
             flags["no_solution"] = True
             return
         vel, fl_s = np.array(sol[0], dtype=float), sol[1]
+        muzzle_yaw = yaw + ang
+        shot_yaw = atan2(float(vel[1]), float(vel[0]))
+        if abs(heading_error(shot_yaw, muzzle_yaw)) > max(out.aim_tol_rad, 0.14):
+            return
         eff_acc = min(1.0, (out.moving_success_fraction if (out.fires_while_moving and hypot(float(c_vel[0]), float(c_vel[1])) > 0.25) else out.success_fraction) * accuracy_scale)
-        if eff_acc < 0.995 or aim_jitter_rad > 0.0:
+        if tgt.opening_radius_m > 0.0 and (eff_acc < 0.999 or aim_jitter_rad > 0.0):
+            r_eff = max(0.12, tgt.opening_radius_m - 0.5 * self.radius)
+            sigma_m = 0.0 if eff_acc >= 0.999 else r_eff / sqrt(-2.0 * log(max(1e-4, 1.0 - eff_acc)))
+            dx, dy, dz = float(tgt.center_xyz[0]) - float(muzzle[0]), float(tgt.center_xyz[1]) - float(muzzle[1]), float(tgt.center_xyz[2]) - float(muzzle[2])
+            d_h = max(0.35, hypot(dx, dy))
+            ux, uy = dx / d_h, dy / d_h
+            e_long = self.rng.gauss(0.0, sigma_m) if sigma_m > 0.0 else 0.0
+            e_lat = (self.rng.gauss(0.0, sigma_m) if sigma_m > 0.0 else 0.0) + (self.rng.gauss(0.0, aim_jitter_rad * d_h) if aim_jitter_rad > 0.0 else 0.0)
+            dx_p, dy_p = dx + ux * e_long - uy * e_lat, dy + uy * e_long + ux * e_lat
+            d_aim = max(0.35, hypot(dx_p, dy_p))
+            theta = atan2(float(vel[2]), max(1e-6, hypot(float(vel[0]), float(vel[1]))))
+            denom_p = d_aim * tan(theta) - dz
+            if denom_p > 0.10:
+                c_th = cos(theta)
+                v_p = sqrt(GRAVITY * d_aim * d_aim / (2.0 * c_th * c_th * denom_p))
+                vel = np.array([(dx_p / d_aim) * v_p * c_th, (dy_p / d_aim) * v_p * c_th, v_p * sin(theta)])
+        elif eff_acc < 0.995 or aim_jitter_rad > 0.0:
             spread = max(0.0, 1.0 - eff_acc) * 0.16 + aim_jitter_rad
             ca, sa, ds = cos(self.rng.gauss(0.0, spread * 0.75)), sin(self.rng.gauss(0.0, spread * 0.75)), 1.0 + self.rng.gauss(0.0, spread * 0.45)
             vel = np.array([ds * (ca * vel[0] - sa * vel[1]), ds * (sa * vel[0] + ca * vel[1]), ds * vel[2]])

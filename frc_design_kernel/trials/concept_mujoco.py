@@ -36,7 +36,7 @@ from .concept_mujoco_ports import (
     hold_resting_and_parked,
     step_3d_staffed_supplies,
 )
-from .concept_season_env import derive_field_bounds_xy
+from .concept_season_env import derive_field_bounds_xy, hydrate_scoring_target_openings
 from .concept_spec import (
     GRAVITY,
     ConceptMatchScenario,
@@ -448,6 +448,8 @@ def run_mujoco_concept_match(
     """Run a Tier-2 Native 3D MuJoCo concept match verified against native ``game_model.Referee``."""
     if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
         scenario = replace(scenario, bounds_xy=derive_field_bounds_xy(field, scenario.bounds_xy))
+    if field is not None:
+        scenario = hydrate_scoring_target_openings(field, scenario)
     if scenario.area_classifier is None and field is not None:
         known_areas = (
             {a for r in scenario.robots for a in r.policy.areas}
@@ -480,7 +482,7 @@ def run_mujoco_concept_match(
     def window_fn(alliance: str, now: float):
         if now < auto_end or not credit_state:
             return True, 0.0
-        if referee.forecast_event_credit(credit_state, alliance, now + 2.2)["readings"][0]["eligible"] is True:
+        if referee.forecast_event_credit(credit_state, alliance, now + 0.65)["readings"][0]["eligible"] is True:
             return True, 0.0
         return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w["start"] > now), None)
 
@@ -535,6 +537,7 @@ def run_mujoco_concept_match(
             raise AssertionError("MuJoCo live referee and independent replay disagreed")
     stats = {"peak_pitch": ctx["peak_pitch"], "peak_height": ctx["peak_height"], "peak_ext": ctx["peak_ext"],
              "captured": {e.id: drivers[e.id].captured_log for e in scenario.robots}, "released": {e.id: drivers[e.id].released_log for e in scenario.robots},
+             "opening_passages": {e.id: sum(w.entered_counts.get(e.id, 0) for w in watchers.values()) for e in scenario.robots},
              "latched": {e.id: drivers[e.id].latched_s for e in scenario.robots}}
     summary = summarize_match_outcome("physics3d", live_outcome, scenario, time.monotonic() - t0, stats, ctx["tracker"])
     summary["matchQc"] = evaluate_match_qc(

@@ -257,7 +257,12 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             st["replan"][rid] = True
             break
         muzzle = compute_muzzle_xyz(pos, yaw, spec, out_p, tgt.center_xyz[:2])
-        sol = solve_ballistic_lead(muzzle, tgt.center_xyz, out_p, st["vel"][rid] if out_p.fires_while_moving else None)
+        sol = solve_ballistic_lead(
+            muzzle, tgt.center_xyz, out_p, st["vel"][rid] if out_p.fires_while_moving else None,
+            opening_normal=tgt.opening_normal,
+            rim_outer_radius_m=tgt.rim_outer_radius_m,
+            rim_clearance_m=tgt.rim_clearance_m,
+        )
         if sol is None:
             flags["no_solution"] = True
             st["replan"][rid] = True
@@ -275,12 +280,16 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             acc *= 1.0 / (1.0 + (max(0.0, horiz_d - 5.5) / 6.0) ** 2)
         if entry.driver.aim_jitter_rad > 0.0:
             acc *= max(0.45, 1.0 - 2.0 * entry.driver.aim_jitter_rad)
+        is_hit = st["rng"].random() <= min(1.0, acc * scenario.accuracy_scale)
+        if is_hit:
+            op_map = st.setdefault("opening_passages", {})
+            op_map[rid] = op_map.get(rid, 0) + 1
         st["flights"].append({
             "kind": "shot", "idx": idx, "robot": rid, "alliance": entry.alliance, "opening_key": tgt.opening_key,
             "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
             "after_score": tgt.resolved_after_score, "muzzle": muzzle, "vel": vel, "t0": t_rel,
             "t_entry": t_rel + fl_s, "t_beam": t_rel + fl_s + 0.15,
-            "hit": st["rng"].random() <= min(1.0, acc * scenario.accuracy_scale), "entered": False, "entry_at": None,
+            "hit": is_hit, "entered": False, "entry_at": None,
         })
         st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": st["all_stock"][idx].piece_id, "kind": "shot", "target": tgt.resolved_id})
         shot_i += 1

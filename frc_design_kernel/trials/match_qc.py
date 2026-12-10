@@ -6,6 +6,8 @@ Detects:
   3. An entire alliance recording zero deliveries in its scoring area(s).
   4. An entire multi-robot alliance ignoring a major field stock area (while still
      allowing individual specialist robots to omit an area when a teammate covers it).
+  5. Unintended low ranged shot accuracy where realized opening passages collapse far
+     below a robot's configured ``success_fraction`` (occluded or wall-bricked shots).
 """
 
 from __future__ import annotations
@@ -210,6 +212,41 @@ def _check_alliance_major_areas(
     return failures, coverage
 
 
+def _check_shot_accuracy(scenario, summary: Mapping) -> list[dict]:
+    passages = summary.get("openingPassages")
+    if not isinstance(passages, Mapping):
+        return []
+    shots = summary.get("shotCounts", {})
+    placed = summary.get("placedCounts", {})
+    acc_scale = float(getattr(scenario, "accuracy_scale", 1.0))
+    failures: list[dict] = []
+    for e in scenario.robots:
+        ranged_outs = [o for o in e.spec.outputs if o.kind == "ranged"]
+        ranged_shots = max(0, int(shots.get(e.id, 0)) - int(placed.get(e.id, 0)))
+        if not ranged_outs or ranged_shots < 20:
+            continue
+        base_acc = min((o.moving_success_fraction if o.fires_while_moving else o.success_fraction) for o in ranged_outs)
+        exp_acc = min(1.0, base_acc * acc_scale * max(0.45, 1.0 - 2.0 * e.driver.aim_jitter_rad))
+        entered = int(passages.get(e.id, 0))
+        realized = entered / ranged_shots
+        if exp_acc >= 0.45 and realized < 0.45 * exp_acc:
+            failures.append({
+                "code": "unintended_low_shot_accuracy",
+                "robot": e.id,
+                "alliance": e.alliance,
+                "shots": ranged_shots,
+                "entered": entered,
+                "realizedAccuracy": round(realized, 3),
+                "expectedAccuracy": round(exp_acc, 3),
+                "detail": (
+                    f"{e.id} entered the target opening on only {entered}/{ranged_shots} "
+                    f"({100.0 * realized:.0f}%) ranged shots vs {100.0 * exp_acc:.0f}% "
+                    "configured accuracy (occluded or bricked into goal wall)."
+                ),
+            })
+    return failures
+
+
 def evaluate_match_qc(
     scenario,
     summary: Mapping,
@@ -258,6 +295,7 @@ def evaluate_match_qc(
 
     area_fails, area_cov = _check_alliance_major_areas(scenario, qc_samples, stock_seeds, cap_ids, duration_s=duration_s)
     failures.extend(area_fails)
+    failures.extend(_check_shot_accuracy(scenario, summary))
     passed = len(failures) == 0
     return {
         "passed": passed,

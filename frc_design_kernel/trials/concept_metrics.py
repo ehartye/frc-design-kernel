@@ -174,6 +174,7 @@ def summarize_match_outcome(
         "peakExtensionM": {k: round(st["peak_ext"][k], 4) for k in rids},
         "capturedCounts": {k: len(st["captured"][k]) for k in rids},
         "shotCounts": shot_counts,
+        "openingPassages": {k: int((st.get("opening_passages") or {}).get(k, 0)) for k in rids},
         "placedCounts": placed_counts,
         "ferryCounts": ferry_counts,
         "latchedAtS": {k: st["latched"][k] for k in rids},
