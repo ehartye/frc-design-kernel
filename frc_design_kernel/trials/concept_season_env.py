@@ -225,10 +225,19 @@ def build_staffed_station_specs(
             c = centroid_fn(it)
             if c is None:
                 continue
-            dx, dy = -c[0], -c[1]
-            d = hypot(dx, dy) or 1.0
-            drop_xy = (c[0] + (dx / d) * 0.55, c[1] + (dy / d) * 0.55)
-            drop_xy, _ = push_out_fn(drop_xy, 0.54, 0.05, 0.75, polygons, boundary)
+            rack_xyz, chute_top, chute_dir, blocked_auto = find_chute_and_auto_lock(
+                field, it, al_enum, boundary, centroid_fn, season=season,
+            )
+            if chute_top is not None:
+                hn = hypot(chute_dir[0], chute_dir[1]) or 1.0
+                ux, uy = chute_dir[0] / hn, chute_dir[1] / hn
+                drop_xy = (chute_top[0] + ux * 0.62, chute_top[1] + uy * 0.62)
+                drop_xy, _ = push_out_fn(drop_xy, 0.44, 0.05, 0.75, polygons, boundary)
+            else:
+                dx, dy = -c[0], -c[1]
+                d = hypot(dx, dy) or 1.0
+                drop_xy = (c[0] + (dx / d) * 0.55, c[1] + (dy / d) * 0.55)
+                drop_xy, _ = push_out_fn(drop_xy, 0.54, 0.05, 0.75, polygons, boundary)
             area = enclosing_zone_fn(field, drop_xy)
             own_tag = f" {al.lower()} "
             opp_tag = " red " if al == "BLUE" else " blue "
@@ -249,9 +258,6 @@ def build_staffed_station_specs(
                 if not resolved_area:
                     resolved_area = "zone.field none 1"
                 area = resolved_area
-            rack_xyz, chute_top, chute_dir, blocked_auto = find_chute_and_auto_lock(
-                field, it, al_enum, boundary, centroid_fn, season=season,
-            )
             sid = f"{base}-{al.lower()}" if len(group) == 1 else f"{base}-{al.lower()}-{st_idx + 1}"
             out.append(StaffedSupplySpec(
                 supply_id=sid,

@@ -313,6 +313,63 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
         self.assertTrue(ok1 and ok2)
         self.assertGreater(sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2), 0.8)
 
+    @unittest.skipUnless(_HAS_MUJOCO, "MuJoCo is not installed")
+    def test_mujoco_turret_joint_range_in_degrees_allows_full_sweep(self) -> None:
+        """Catches <compiler angle='degree'/> clamping a +/-120 deg turret to +/-2.09 deg."""
+        from math import degrees
+        import mujoco as mj
+        from frc_design_kernel.trials.concept_mujoco import build_concept_match_xml
+        from frc_design_kernel.trials.concept_spec import RobotEntry
+
+        spec = ConceptRobotSpec(
+            id="turret-bot", name="turret-bot", frame_x_m=0.7, frame_y_m=0.7, bumper_m=0.08,
+            stowed_height_m=0.55, max_height_m=1.1, max_reach_m=0.25, mass_kg=48.0,
+            top_speed_mps=4.5, accel_mps2=4.5, rot_rad_s=5.0, capacity=1, transfer_s=0.1,
+            inputs=(IntakePortSpec("in", "front", 0.5, 0.15, 0.6, 0.3),),
+            outputs=(OutputPortSpec(
+                "out", "front", "ranged", 0.3, release_height_m=0.55,
+                launch_speed_min_mps=5.0, launch_speed_max_mps=12.5,
+                elev_min_rad=radians(30.0), elev_max_rad=radians(65.0),
+                has_turret=True, turret_min_rad=-radians(120.0), turret_max_rad=radians(120.0),
+            ),),
+        )
+        entry = RobotEntry("B1", "BLUE", 1, spec, SimpleNamespace(label="test"), (0.0, 0.0), 0.0)
+        scen = ConceptMatchScenario(
+            id="turret-check", title="turret-check", scope="test",
+            robots=(entry,), stock=(), piece_radius_m=0.08, piece_mass_kg=0.22,
+            graph=CorridorGraph(points={"a": NavNode("a", 0.0, 0.0)}, edges=()),
+            scoring_targets={},
+        )
+        model = mj.MjModel.from_xml_string(build_concept_match_xml(None, scen))
+        j_id = model.joint("B1_turret_yaw").id
+        lo, hi = float(model.jnt_range[j_id][0]), float(model.jnt_range[j_id][1])
+        self.assertAlmostEqual(degrees(lo), -120.0, places=1)
+        self.assertAlmostEqual(degrees(hi), 120.0, places=1)
+
+    def test_installed_seasons_chute_auto_lock_and_source_zone_classification(self) -> None:
+        """Verifies G401/G402 AUTO lock (2024=True, 2025/2026=False) and 2024 source-zone drop classification."""
+        from game_model.cli import INSTALLED, load
+        from game_model.geometry import season_geometry
+        from frc_design_kernel.trials.concept_field import build_field_area_classifier
+        from frc_design_kernel.trials.concept_geometry import extract_season_supplies
+
+        expected_auto = {"2024": True, "2025": False, "2026": False}
+        for yr, want_lock in expected_auto.items():
+            s = load(f"{INSTALLED}{yr}")
+            f = season_geometry(s)
+            sups = extract_season_supplies(s, f)["staffed_supplies"]
+            self.assertTrue(sups, f"{yr} should have staffed supplies")
+            self.assertTrue(
+                all(sup.blocked_in_auto is want_lock for sup in sups),
+                f"{yr}: expected blocked_in_auto={want_lock}, got {[sup.blocked_in_auto for sup in sups]}",
+            )
+            if yr == "2024":
+                known = {"zone.wing", "zone.field", "zone.source-zone", *(sup.area for sup in sups if sup.area)}
+                cls = build_field_area_classifier(f, candidate_areas=known)
+                for sup in sups:
+                    got_area = cls(sup.drop_xyz, sup.area)
+                    self.assertEqual(got_area, sup.area, f"2024 {sup.supply_id} drop {sup.drop_xyz} misclassified as {got_area}")
+
 
 if __name__ == "__main__":
     unittest.main()

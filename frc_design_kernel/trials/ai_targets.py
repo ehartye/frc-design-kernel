@@ -92,7 +92,7 @@ def desired_port_yaw(
         return heading_error(want_a - face_angle(best_f.face), 0.0)
     if dec.action in ("drive_to_score", "deliver", "stage_for_window") and tgt is not None:
         hy = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(out_p.face), 0.0)
-        if not (out_p.has_turret and abs(heading_error(hy, yaw)) <= out_p.turret_max_rad - 0.05):
+        if not (out_p.has_turret and abs(heading_error(hy, yaw)) <= max(0.15, out_p.turret_max_rad - 0.22)):
             return hy
     return None
 
