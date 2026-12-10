@@ -180,6 +180,77 @@ def detect_and_append_sloped_aprons(
     return apron_robot_only
 
 
+def _append_high_station_shaft(
+    world: Element,
+    tag: str,
+    cx: float,
+    cy: float,
+    ux: float,
+    uy: float,
+    tx: float,
+    ty: float,
+    flat_axes: str,
+    half_w: float,
+    fwd_min: float,
+    fwd_max: float,
+    s_back: float,
+    z_lo: float,
+    z_hi: float,
+    side_z_top: float,
+) -> tuple[float, float, float]:
+    """Emit upper hood guards, lower vertical shaft, baffle, and bottom exit ramp for a high scoring station."""
+    s_front = fwd_max + 0.04
+    hood_s = fwd_min + 0.5 * (s_back - fwd_min)
+    shaft_s = 0.5 * (s_front + s_back)
+    for s_idx, sign in enumerate((-1.0, 1.0)):
+        lat_off = sign * (half_w + 0.06)
+        SubElement(
+            world, "geom", name=f"st_{tag}_hood_side_{s_idx}", type="box",
+            pos=_vec((cx + ux * hood_s + tx * lat_off, cy + uy * hood_s + ty * lat_off, 0.5 * (z_lo - 0.05 + side_z_top))),
+            xyaxes=flat_axes,
+            size=_vec((0.5 * (s_back - fwd_min + 0.06), 0.025, 0.5 * (side_z_top - (z_lo - 0.05)))),
+            friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+        )
+        SubElement(
+            world, "geom", name=f"st_{tag}_side_{s_idx}", type="box",
+            pos=_vec((cx + ux * shaft_s + tx * lat_off, cy + uy * shaft_s + ty * lat_off, 0.5 * (0.02 + z_lo - 0.05))),
+            xyaxes=flat_axes,
+            size=_vec((0.5 * max(0.10, s_back - s_front + 0.04), 0.025, 0.5 * max(0.10, z_lo - 0.07))),
+            friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+        )
+    SubElement(
+        world, "geom", name=f"st_{tag}_baffle", type="box",
+        pos=_vec((cx + ux * (s_back - 0.08), cy + uy * (s_back - 0.08), 0.5 * (z_lo + z_hi) + 0.06)),
+        xyaxes=_slope_xyaxes(ux, uy, tx, ty, 0.95),
+        size=_vec((0.28, half_w + 0.05, 0.02)),
+        friction="0.18 0.002 0.001", contype="1", conaffinity="1",
+    )
+    SubElement(
+        world, "geom", name=f"st_{tag}_back", type="box",
+        pos=_vec((cx + ux * s_back, cy + uy * s_back, 0.5 * (0.48 + side_z_top))),
+        xyaxes=flat_axes,
+        size=_vec((0.025, half_w + 0.06, 0.5 * (side_z_top - 0.48))),
+        friction="0.14 0.002 0.001", contype="1", conaffinity="1",
+    )
+    SubElement(
+        world, "geom", name=f"st_{tag}_front", type="box",
+        pos=_vec((cx + ux * s_front, cy + uy * s_front, 0.5 * (z_lo - 0.06))),
+        xyaxes=flat_axes,
+        size=_vec((0.025, half_w + 0.06, 0.5 * max(0.10, z_lo - 0.06))),
+        friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+    )
+    r_run = (s_back + 0.25) - s_front
+    z_r0, z_r1 = 0.34, 0.02
+    SubElement(
+        world, "geom", name=f"st_{tag}_exit_ramp", type="box",
+        pos=_vec((cx + ux * (s_front + 0.5 * r_run), cy + uy * (s_front + 0.5 * r_run), 0.5 * (z_r0 + z_r1))),
+        xyaxes=_slope_xyaxes(ux, uy, tx, ty, atan2(z_r0 - z_r1, r_run)),
+        size=_vec((0.5 * hypot(r_run, z_r0 - z_r1), half_w + 0.05, 0.02)),
+        friction="0.06 0.001 0.001", contype="1", conaffinity="1",
+    )
+    return (round(cx + ux * (s_back + 0.24), 4), round(cy + uy * (s_back + 0.24), 4), 0.04)
+
+
 def append_bounded_station_interior(
     world: Element,
     tag: str,
@@ -205,7 +276,6 @@ def append_bounded_station_interior(
     bound_back = float(max_back_s) if max_back_s is not None else default_back
     run = max(0.30, min(0.92 if is_high else 0.42, bound_back - fwd_max - 0.10))
     s_back = fwd_max + run
-    # Forward-sloped exterior hood roof (high at rear, low toward field) so missed high shots slide back to carpet
     roof_len = (s_back - fwd_min) + 0.10
     roof_s = fwd_min + 0.5 * roof_len - 0.02
     roof_z = z_hi + (0.28 if is_high else 0.22)
@@ -216,9 +286,13 @@ def append_bounded_station_interior(
         size=_vec((0.5 * roof_len, half_w + 0.10, 0.03)),
         friction="0.10 0.002 0.001", contype="1", conaffinity="1",
     )
-    # Left & right interior side walls spanning the full height down to the floor
     side_z_top = roof_z + 0.14
-    side_z0 = 0.02 if is_high else 0.12
+    if is_high:
+        return _append_high_station_shaft(
+            world, tag, cx, cy, ux, uy, tx, ty, flat_axes, half_w, fwd_min, fwd_max, s_back, z_lo, z_hi, side_z_top,
+        )
+
+    side_z0 = 0.12
     for s_idx, sign in enumerate((-1.0, 1.0)):
         SubElement(
             world, "geom", name=f"st_{tag}_side_{s_idx}", type="box",
@@ -229,43 +303,6 @@ def append_bounded_station_interior(
             size=_vec((0.5 * (run + max(0.0, fwd_max - fwd_min) + 0.14), 0.025, 0.5 * (side_z_top - side_z0))),
             friction="0.12 0.002 0.001", contype="1", conaffinity="1",
         )
-    if is_high:
-        # Upper angled baffle inside rear of hood deflects fast line drives cleanly down the vertical shaft
-        SubElement(
-            world, "geom", name=f"st_{tag}_baffle", type="box",
-            pos=_vec((cx + ux * (s_back - 0.08), cy + uy * (s_back - 0.08), 0.5 * (z_lo + z_hi) + 0.06)),
-            xyaxes=_slope_xyaxes(ux, uy, tx, ty, 0.95),
-            size=_vec((0.28, half_w + 0.05, 0.02)),
-            friction="0.18 0.002 0.001", contype="1", conaffinity="1",
-        )
-        # Back vertical shaft wall leaving a generous 0.48 m bottom exit slot (z = 0.0..0.48 m)
-        SubElement(
-            world, "geom", name=f"st_{tag}_back", type="box",
-            pos=_vec((cx + ux * s_back, cy + uy * s_back, 0.5 * (0.48 + side_z_top))),
-            xyaxes=flat_axes,
-            size=_vec((0.025, half_w + 0.06, 0.5 * (side_z_top - 0.48))),
-            friction="0.14 0.002 0.001", contype="1", conaffinity="1",
-        )
-        # Front lower shaft wall behind alliance wall so falling pieces stay strictly inside the station column
-        s_front = fwd_max + 0.04
-        SubElement(
-            world, "geom", name=f"st_{tag}_front", type="box",
-            pos=_vec((cx + ux * s_front, cy + uy * s_front, 0.5 * (z_lo - 0.06))),
-            xyaxes=flat_axes,
-            size=_vec((0.025, half_w + 0.06, 0.5 * max(0.10, z_lo - 0.06))),
-            friction="0.12 0.002 0.001", contype="1", conaffinity="1",
-        )
-        # Steep internal discharge ramp at bottom of shaft sliding pieces out the bottom slot onto the floor
-        r_run = (s_back + 0.25) - s_front
-        z_r0, z_r1 = 0.34, 0.02
-        SubElement(
-            world, "geom", name=f"st_{tag}_exit_ramp", type="box",
-            pos=_vec((cx + ux * (s_front + 0.5 * r_run), cy + uy * (s_front + 0.5 * r_run), 0.5 * (z_r0 + z_r1))),
-            xyaxes=_slope_xyaxes(ux, uy, tx, ty, atan2(z_r0 - z_r1, r_run)),
-            size=_vec((0.5 * hypot(r_run, z_r0 - z_r1), half_w + 0.05, 0.02)),
-            friction="0.06 0.001 0.001", contype="1", conaffinity="1",
-        )
-        return (round(cx + ux * (s_back + 0.24), 4), round(cy + uy * (s_back + 0.24), 4), 0.04)
 
     # Low pocket station (human-attended): sloped interior chute into bounded low catch tray
     z_start, z_tray = max(0.22, z_lo - 0.03), 0.14
