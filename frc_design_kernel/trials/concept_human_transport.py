@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from math import hypot, sqrt
+from math import atan2, cos, hypot, sin, sqrt
 
 from game_model.field import Piece, Thing
 from game_model.geometry_types import GeometryKind
@@ -29,18 +29,25 @@ def _place_is_on_field(place, field, boundary: Sequence[tuple[float, float]]) ->
         return True
     if field is None or len(boundary) < 3:
         return False
+    bxs = [float(p[0]) for p in boundary]
+    bys = [float(p[1]) for p in boundary]
+    bx0, bx1, by0, by1 = min(bxs) - 0.20, max(bxs) + 0.20, min(bys) - 0.20, max(bys) + 0.20
     pid = getattr(place, "id", "")
+    found_any = False
     for it in getattr(field, "items", ()):
         if it.kind != GeometryKind.SHAPE or it.of != pid:
             continue
         for pc in getattr(it, "pieces", ()):
             if len(pc.plan) < 3:
                 continue
+            found_any = True
             xs = [float(p[0]) for p in pc.plan]
             ys = [float(p[1]) for p in pc.plan]
-            if _pt_in_poly((0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))), boundary):
-                return True
-    return False
+            if not (min(xs) >= bx0 and max(xs) <= bx1 and min(ys) >= by0 and max(ys) <= by1):
+                return False
+            if not _pt_in_poly((sum(xs) / len(xs), sum(ys) / len(ys)), boundary):
+                return False
+    return found_any
 
 
 def intuit_after_score_by_opening(
@@ -115,11 +122,39 @@ def compute_rack_slot_xyz(
     return (round(px, 4), round(py, 4), round(pz, 4))
 
 
+def _step_tray_clears(ctx: dict, t: float) -> None:
+    clears = ctx.setdefault("tray_clears", [])
+    if not clears:
+        return
+    rack_poses = ctx.setdefault("rack_poses", {})
+    rem = []
+    for cl in clears:
+        idx = cl["idx"]
+        if t < cl["t_grab"]:
+            rem.append(cl)
+        elif t < cl["t_drop"]:
+            u = (t - cl["t_grab"]) / max(1e-6, cl["t_drop"] - cl["t_grab"])
+            p0, p1 = cl["p_pick"], cl["p_stack"]
+            rack_poses[idx] = (
+                p0[0] + (p1[0] - p0[0]) * u,
+                p0[1] + (p1[1] - p0[1]) * u,
+                max(0.85, p0[2] + (p1[2] - p0[2]) * u),
+            )
+            rem.append(cl)
+        elif t < cl["t_done"]:
+            rack_poses[idx] = cl["p_stack"]
+            rem.append(cl)
+        else:
+            rack_poses[idx] = cl["p_stack"]
+    clears[:] = rem
+
+
 def step_3d_human_transport(
     scenario, model, data, ctx: dict, stock_bids: list[int], t: float, enabled: bool, phase_ctrl: str,
 ) -> None:
     """Advance real-time human carries from off-field racks/trays into sloped chutes and walks between stations."""
     rack_poses = ctx.setdefault("rack_poses", {})
+    _step_tray_clears(ctx, t)
     walks = ctx.setdefault("human_walks", [])
     if walks:
         rem_w = []
@@ -133,15 +168,12 @@ def step_3d_human_transport(
                     q.append(idx)
             else:
                 p0, p1 = w["p0"], w["p1"]
-                rack_poses[idx] = (
-                    p0[0] + (p1[0] - p0[0]) * u,
-                    p0[1] + (p1[1] - p0[1]) * u,
-                    max(0.85, p0[2] + (p1[2] - p0[2]) * u),
-                )
+                rack_poses[idx] = (p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u, max(0.85, p0[2] + (p1[2] - p0[2]) * u))
                 rem_w.append(w)
         walks[:] = rem_w
 
     carries = ctx.setdefault("human_carries", [])
+    returns = ctx.setdefault("worker_returns", {})
     if carries:
         rem_c = []
         for c in carries:
@@ -163,14 +195,14 @@ def step_3d_human_transport(
                 data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
                 data.qvel[dadr:dadr + 3] = [1.15 * dx, 1.15 * dy, 1.15 * dz]
                 data.qvel[dadr + 3:dadr + 6] = 0.0
+                ret_s = max(0.55, hypot(c["dep_xy"][0] - c["pick_xy"][0], c["dep_xy"][1] - c["pick_xy"][1]) / 1.35)
+                returns[(c["sup_id"], c["worker"])] = {
+                    "t0": t, "t1": t + ret_s, "p0": c["dep_xy"], "p1": c["pick_xy"],
+                }
             else:
                 p0, p1 = c["p0"], c["p1"]
-                z_arc = p0[2] + (p1[2] - p0[2]) * u + 0.16 * 4.0 * u * (1.0 - u)
-                rack_poses[idx] = (
-                    p0[0] + (p1[0] - p0[0]) * u,
-                    p0[1] + (p1[1] - p0[1]) * u,
-                    z_arc,
-                )
+                z_arc = max(0.85, p0[2]) + (p1[2] - max(0.85, p0[2])) * u + 0.12 * 4.0 * u * (1.0 - u)
+                rack_poses[idx] = (p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u, z_arc)
                 rem_c.append(c)
         carries[:] = rem_c
 
@@ -183,8 +215,10 @@ def step_3d_human_transport(
         q = ctx["supply_queues"].get(sup.supply_id)
         if not q or t + 1e-9 < ctx["supply_next"][sup.supply_id]:
             continue
-        active_here = sum(1 for c in carries if c["sup_id"] == sup.supply_id)
-        if active_here >= max(1, sup.station_humans):
+        n_workers = max(1, sup.station_humans)
+        busy_workers = {c["worker"] for c in carries if c["sup_id"] == sup.supply_id}
+        active_here = len(busy_workers)
+        if active_here >= n_workers:
             continue
         dx, dy, dz = sup.drop_xyz
         waiting = sum(
@@ -194,18 +228,28 @@ def step_3d_human_transport(
         )
         if waiting + active_here >= sup.max_uncollected:
             continue
+        worker = next((w for w in range(n_workers) if w not in busy_workers and t >= returns.get((sup.supply_id, w), {}).get("t1", -1.0)), None)
+        if worker is None:
+            worker = next((w for w in range(n_workers) if w not in busy_workers), 0)
         idx = q.pop() if sup.rack_xyz is not None else q.pop(0)
         bid = stock_bids[idx]
         if sup.chute_top_xyz is not None:
             p0 = rack_poses.get(idx) or sup.rack_xyz or sup.chute_top_xyz
             p1 = sup.chute_top_xyz
+            cdx, cdy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
+            hn = hypot(cdx, cdy) or 1.0
+            ux, uy = cdx / hn, cdy / hn
+            tx, ty = -uy, ux
+            lat_off = (-0.28 if worker == 0 else 0.28) if n_workers >= 2 else 0.0
+            pick_xy = (p0[0] - ux * 0.42 + tx * lat_off, p0[1] - uy * 0.42 + ty * lat_off)
+            dep_xy = (p1[0] - ux * 0.42 + tx * lat_off, p1[1] - uy * 0.42 + ty * lat_off)
             dist = sqrt((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2 + (p1[2] - p0[2]) ** 2)
-            carry_s = max(0.55, dist / 1.35)
+            carry_s = max(0.65, dist / 1.35)
             carries.append({
-                "idx": idx, "sup_id": sup.supply_id, "p0": p0, "p1": p1,
-                "t0": t, "t1": t + carry_s, "dir_xyz": sup.chute_dir_xyz,
+                "idx": idx, "sup_id": sup.supply_id, "worker": worker, "p0": p0, "p1": p1,
+                "pick_xy": pick_xy, "dep_xy": dep_xy, "t0": t, "t1": t + carry_s, "dir_xyz": sup.chute_dir_xyz,
             })
-            ctx["supply_next"][sup.supply_id] = t + max(sup.interval_s / max(1, sup.station_humans), carry_s + 0.55 / max(1, sup.station_humans))
+            ctx["supply_next"][sup.supply_id] = t + max(sup.interval_s / n_workers, carry_s * 0.75)
         else:
             ctx["inactive_idx"].discard(idx)
             rack_poses.pop(idx, None)
@@ -216,3 +260,99 @@ def step_3d_human_transport(
             data.qpos[qadr:qadr + 3] = [dx + ctx["rng"].uniform(-0.10, 0.10), dy + ctx["rng"].uniform(-0.10, 0.10), dz]
             data.qvel[dadr:dadr + 6] = 0.0
             ctx["supply_next"][sup.supply_id] = t + sup.interval_s
+
+
+def compute_human_frame_poses(
+    mannequins: Sequence[dict], scenario, ctx: dict, t: float, phase_ctrl: str,
+) -> dict[str, list[float]]:
+    """Compute per-frame ``[x, y, yawRad, carrying]`` poses for active ``human_player`` mannequins."""
+    poses: dict[str, list[float]] = {}
+    if not mannequins:
+        return poses
+    sups_by_al: dict[str, list[StaffedSupplySpec]] = {}
+    for sup in getattr(scenario, "staffed_supplies", ()) or ():
+        sups_by_al.setdefault(sup.alliance.upper(), []).append(sup)
+    carries = ctx.get("human_carries", ())
+    returns = ctx.get("worker_returns", {})
+    clears = ctx.get("tray_clears", ())
+    btn_press = getattr(ctx.get("fms_tracker"), "last_button_press", {})
+
+    worker_counts: dict[str, int] = {}
+    for m in mannequins:
+        if m.get("role") != "human_player":
+            continue
+        mid = str(m["id"])
+        al = str(m.get("alliance", "")).upper()
+        hx, hy = float(m["pos"][0]), float(m["pos"][1])
+        hyaw = float(m.get("yawRad", 0.0))
+        # Match to nearest staffed supply of this alliance within 2.5 m (chute worker)
+        matched_sup = None
+        best_d = 2.5
+        for sup in sups_by_al.get(al, ()):
+            ref = sup.chute_top_xyz or sup.rack_xyz or sup.drop_xyz
+            d = hypot(ref[0] - hx, ref[1] - hy)
+            if d < best_d:
+                best_d, matched_sup = d, sup
+        if matched_sup is not None:
+            w_idx = worker_counts.get(matched_sup.supply_id, 0)
+            worker_counts[matched_sup.supply_id] = w_idx + 1
+            cdx, cdy = float(matched_sup.chute_dir_xyz[0]), float(matched_sup.chute_dir_xyz[1])
+            hn = hypot(cdx, cdy) or 1.0
+            ux, uy = cdx / hn, cdy / hn
+            chute_yaw = atan2(uy, ux)
+            active_c = next((c for c in carries if c["sup_id"] == matched_sup.supply_id and c["worker"] == w_idx), None)
+            if active_c is not None:
+                u = max(0.0, min(1.0, (t - active_c["t0"]) / max(1e-6, active_c["t1"] - active_c["t0"])))
+                p0, p1 = active_c["pick_xy"], active_c["dep_xy"]
+                x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
+                yaw = chute_yaw if u >= 0.72 else atan2(p1[1] - p0[1], p1[0] - p0[0])
+                poses[mid] = [round(x, 3), round(y, 3), round(yaw, 3), 1]
+                continue
+            ret = returns.get((matched_sup.supply_id, w_idx))
+            if ret is not None and ret["t0"] <= t <= ret["t1"]:
+                u = (t - ret["t0"]) / max(1e-6, ret["t1"] - ret["t0"])
+                p0, p1 = ret["p0"], ret["p1"]
+                x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
+                yaw = atan2(p1[1] - p0[1], p1[0] - p0[0])
+                poses[mid] = [round(x, 3), round(y, 3), round(yaw, 3), 0]
+                continue
+            rx, ry = (matched_sup.rack_xyz[0], matched_sup.rack_xyz[1]) if matched_sup.rack_xyz else (hx, hy)
+            tx, ty = -uy, ux
+            lat = (-0.28 if w_idx == 0 else 0.28) if matched_sup.station_humans >= 2 else 0.0
+            wx, wy = rx - ux * 0.42 + tx * lat, ry - uy * 0.42 + ty * lat
+            if matched_sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
+                # Stand legally behind off-field Starting Line during AUTO (G401).
+                sgn = 1.0 if wx >= 0.0 else -1.0
+                if abs(wx) < 9.10:
+                    wx = sgn * 9.15
+            poses[mid] = [round(wx, 3), round(wy, 3), round(chute_yaw, 3), 0]
+            continue
+
+        # Secondary off-field station Human Player (e.g. AMP tray clear + button press)
+        cl = next((c for c in clears if c.get("man_id") == mid), None)
+        if cl is not None:
+            if t < cl["t_grab"]:
+                u = max(0.0, min(1.0, (t - cl["t0"]) / max(1e-6, cl["t_grab"] - cl["t0"])))
+                p0, p1 = (hx, hy), cl["pick_xy"]
+                x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
+                poses[mid] = [round(x, 3), round(y, 3), round(atan2(p1[1] - p0[1], p1[0] - p0[0]), 3), 0]
+            elif t < cl["t_drop"]:
+                u = (t - cl["t_grab"]) / max(1e-6, cl["t_drop"] - cl["t_grab"])
+                p0, p1 = cl["pick_xy"], cl["dep_xy"]
+                x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
+                poses[mid] = [round(x, 3), round(y, 3), round(atan2(p1[1] - p0[1], p1[0] - p0[0]), 3), 1]
+            else:
+                u = max(0.0, min(1.0, (t - cl["t_drop"]) / max(1e-6, cl["t_done"] - cl["t_drop"])))
+                p0, p1 = cl["dep_xy"], (hx, hy)
+                x, y = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
+                poses[mid] = [round(x, 3), round(y, 3), round(hyaw, 3), 0]
+            continue
+        bp = btn_press.get(al)
+        if bp is not None and 0.0 <= t - bp[0] <= 1.2:
+            # Step forward toward the station button while pressing Coopertition / Amplify.
+            bx, by = hx + cos(hyaw) * 0.35, hy + sin(hyaw) * 0.35
+            u = 1.0 - abs((t - bp[0]) / 0.6 - 1.0)
+            poses[mid] = [round(hx + (bx - hx) * u, 3), round(hy + (by - hy) * u, 3), round(hyaw, 3), 1]
+        else:
+            poses[mid] = [round(hx, 3), round(hy, 3), round(hyaw, 3), 0]
+    return poses

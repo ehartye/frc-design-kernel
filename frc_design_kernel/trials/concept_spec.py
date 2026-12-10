@@ -387,12 +387,23 @@ def solve_ballistic_lead(
     if d < 0.25 or (is_top and rim_outer_radius_m > 0.0 and d <= rim_outer_radius_m + 0.15):
         return None
     ux, uy = dx / d, dy / d
+    is_low_slot = False
+    if opening_normal is not None:
+        hn = hypot(float(opening_normal[0]), float(opening_normal[1]))
+        if hn > 0.5:
+            cos_front = (ux * float(opening_normal[0]) + uy * float(opening_normal[1])) / hn
+            if cos_front < 0.38:
+                return None
+            is_low_slot = abs(float(opening_normal[2])) < 0.12 and float(target_xyz[2]) < 1.35
+            if is_low_slot and (d > 1.25 or cos_front < 0.72):
+                return None
     vx_c = float(chassis_vel_xy[0]) if chassis_vel_xy is not None else 0.0
     vy_c = float(chassis_vel_xy[1]) if chassis_vel_xy is not None else 0.0
     mz, tz = float(muzzle_xyz[2]), float(target_xyz[2])
     fracs = _ELEV_FRACS_TOP if is_top else _ELEV_FRACS_LINE
-    min_drop = 0.08 if is_top else 0.035
+    min_drop = 0.08 if is_top else (0.015 if is_low_slot else 0.035)
     is_underside = opening_normal is not None and -0.5 <= opening_normal[2] < -0.05
+    v_min_eff = min(output.launch_speed_min_mps, 1.8) if is_low_slot else output.launch_speed_min_mps
     for frac in fracs:
         theta = output.elev_min_rad + frac * (output.elev_max_rad - output.elev_min_rad)
         denom = d * tan(theta) - dz
@@ -406,7 +417,7 @@ def solve_ballistic_lead(
         vh = v * c_th
         vwx, vwy, vwz = ux * vh, uy * vh, v * sin(theta)
         v_rel = sqrt((vwx - vx_c) ** 2 + (vwy - vy_c) ** 2 + vwz * vwz)
-        if not (output.launch_speed_min_mps <= v_rel <= output.launch_speed_max_mps):
+        if not (v_min_eff <= v_rel <= output.launch_speed_max_mps):
             continue
         fl_s = d / max(vh, 1e-6)
         if opening_normal is not None:
@@ -428,27 +439,14 @@ def solve_ballistic_lead(
     return None
 
 
-def sample_ballistic_arc(
-    muzzle_xyz: Sequence[float],
-    vel_xyz: Sequence[float],
-    flight_s: float,
-    n: int = 14,
-) -> list[list[float]]:
+def sample_ballistic_arc(muzzle_xyz: Sequence[float], vel_xyz: Sequence[float], flight_s: float, n: int = 14) -> list[list[float]]:
     """Sample ``n + 1`` points along a ballistic parabola in metres."""
     mx, my, mz = float(muzzle_xyz[0]), float(muzzle_xyz[1]), float(muzzle_xyz[2])
     vx, vy, vz = float(vel_xyz[0]), float(vel_xyz[1]), float(vel_xyz[2])
-    return [
-        [round(mx + vx * (t := flight_s * k / max(n, 1)), 3),
-         round(my + vy * t, 3), round(mz + vz * t - 0.5 * GRAVITY * t * t, 3)]
-        for k in range(n + 1)
-    ]
+    return [[round(mx + vx * (t := flight_s * k / max(n, 1)), 3), round(my + vy * t, 3), round(mz + vz * t - 0.5 * GRAVITY * t * t, 3)] for k in range(n + 1)]
 
 
-def corridor_congestion(
-    graph: CorridorGraph,
-    other_agents: Sequence[AgentState],
-    penalty_s: float = 1.35,
-) -> dict[tuple[str, str], float]:
+def corridor_congestion(graph: CorridorGraph, other_agents: Sequence[AgentState], penalty_s: float = 1.35) -> dict[tuple[str, str], float]:
     """Return dynamic edge travel-time penalties for edges crowded by other robots."""
     penalties: dict[tuple[str, str], float] = {}
     if not other_agents:

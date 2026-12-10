@@ -171,9 +171,31 @@ class OpeningPassageWatcher:
                     rack_poses[idx] = pos_now
                     hist = ctx.setdefault("tray_history", {}).setdefault(self.opening_key, [])
                     hist.append(idx)
-                    while len(hist) > 6:
+                    while len(hist) > 8:
                         old_idx = hist.pop(0)
                         rack_poses.pop(old_idx, None)
+                    if float(self.center[2]) < 1.35:
+                        man = next(
+                            (m for m in ctx.get("mannequins", ())
+                             if m.get("role") == "human_player" and str(m.get("alliance", "")).upper() == self.alliance.upper()
+                             and hypot(float(m["pos"][0]) - pos_now[0], float(m["pos"][1]) - pos_now[1]) <= 3.0),
+                            None,
+                        )
+                        if man is not None:
+                            hx, hy = float(man["pos"][0]), float(man["pos"][1])
+                            stack_k = len(hist) - 1
+                            sgn_x = 1.0 if hx >= 0.0 else -1.0
+                            p_stack = (round(hx + sgn_x * 0.85, 3), round(hy, 3), round(0.06 + (stack_k % 6) * 0.055, 3))
+                            dep_xy = (hx + sgn_x * 0.55, hy)
+                            pick_xy = (pos_now[0], hy + (pos_now[1] - hy) * 0.55)
+                            t_grab = t_now + max(0.35, hypot(pick_xy[0] - hx, pick_xy[1] - hy) / 1.35)
+                            t_drop = t_grab + max(0.55, hypot(dep_xy[0] - pick_xy[0], dep_xy[1] - pick_xy[1]) / 1.35)
+                            t_done = t_drop + max(0.35, hypot(hx - dep_xy[0], hy - dep_xy[1]) / 1.35)
+                            ctx.setdefault("tray_clears", []).append({
+                                "idx": idx, "man_id": man["id"], "p_pick": pos_now, "p_stack": p_stack,
+                                "pick_xy": pick_xy, "dep_xy": dep_xy,
+                                "t0": t_now, "t_grab": t_grab, "t_drop": t_drop, "t_done": t_done,
+                            })
                     return
             data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
             return

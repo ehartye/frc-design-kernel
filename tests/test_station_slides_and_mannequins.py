@@ -370,6 +370,80 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
                     got_area = cls(sup.drop_xyz, sup.area)
                     self.assertEqual(got_area, sup.area, f"2024 {sup.supply_id} drop {sup.drop_xyz} misclassified as {got_area}")
 
+    def test_2024_after_score_leave_amp_close_range_fms_store_and_moving_mannequins(self) -> None:
+        """Verifies 2024 SPEAKER/AMP afterScore='leave', close-range AMP deposit, FmsStoreTracker Coopertition+Amplify, and moving mannequins."""
+        from game_model.cli import INSTALLED, load
+        from game_model.geometry import season_geometry
+        from frc_design_kernel.trials.concept_field import FmsStoreTracker
+        from frc_design_kernel.trials.concept_geometry import extract_season_supplies
+        from frc_design_kernel.trials.concept_human_transport import compute_human_frame_poses, intuit_after_score_by_opening
+        from frc_design_kernel.trials.concept_spec import solve_ballistic_lead
+
+        s24 = load(f"{INSTALLED}2024")
+        f24 = season_geometry(s24)
+        sups24 = extract_season_supplies(s24, f24)["staffed_supplies"]
+        after24 = intuit_after_score_by_opening(s24, f24, sups24)
+        self.assertEqual(after24.get(("thing.speaker-opening", "BLUE")), "leave")
+        self.assertEqual(after24.get(("thing.amp-pocket", "BLUE")), "leave")
+
+        s26 = load(f"{INSTALLED}2026")
+        f26 = season_geometry(s26)
+        sups26 = extract_season_supplies(s26, f26)["staffed_supplies"]
+        after26 = intuit_after_score_by_opening(s26, f26, sups26)
+        self.assertIn(after26.get(("thing.hub-opening", "BLUE")), (None, "return"))
+
+        # Low vertical AMP pocket rejects 3.5 m cross-field shot and accepts 0.65 m frontal deposit.
+        out = OutputPortSpec(
+            "out", "front", "ranged", 0.3, release_height_m=0.55,
+            launch_speed_min_mps=4.5, launch_speed_max_mps=12.5,
+            elev_min_rad=radians(28.0), elev_max_rad=radians(65.0),
+        )
+        amp_c = (6.429, -4.093, 0.889)
+        amp_n = (0.0, -1.0, 0.0)
+        self.assertIsNone(solve_ballistic_lead((6.429, -0.60, 0.55), amp_c, out, opening_normal=amp_n))
+        self.assertIsNotNone(solve_ballistic_lead((6.429, -3.45, 0.55), amp_c, out, opening_normal=amp_n))
+
+        # FmsStoreTracker parses 3D event alliance from key, fires Coopertition (1) then Amplify (2 -> 4 SPEAKER notes).
+        tr = FmsStoreTracker(s24, "QUALIFICATION")
+        ev1, st1 = tr.step(20.0, "DRIVER_OPERATED", [{"key": "thing.amp-pocket blue 1", "at": 20.0}])
+        self.assertTrue(any("coopertition-button" in e["key"] for e in ev1), f"expected coopertition press, got {ev1}")
+        self.assertEqual(st1, [])
+        ev2, st2 = tr.step(25.0, "DRIVER_OPERATED", [{"key": "thing.amp-pocket blue 1", "at": 25.0}])
+        self.assertEqual(st2, [])
+        ev3, st3 = tr.step(28.0, "DRIVER_OPERATED", [{"key": "thing.amp-pocket blue 1", "at": 28.0}])
+        self.assertTrue(any("amp-button" in e["key"] for e in ev3), f"expected amp-button press, got {ev3}")
+        self.assertTrue(any(st["state"] == "ach.amplified" and st["holds"] is True for st in st3))
+        self.assertLess(tr.store_priority_delta("thing.amp-pocket blue 1", "BLUE", "DRIVER_OPERATED"), 0.0)
+        deact = []
+        for k in range(4):
+            _, st_k = tr.step(29.0 + k, "DRIVER_OPERATED", [{"key": "thing.speaker-opening blue 1", "at": 29.0 + k}])
+            deact.extend(st_k)
+        self.assertTrue(any(st["state"] == "ach.amplified" and st["holds"] is False for st in deact))
+
+        # Moving mannequins: AUTO behind Starting Line, TELEOP walking from pickup to chute deposit.
+        mans = extract_human_mannequins(s24, f24)
+        scen = ConceptMatchScenario(
+            id="m24", title="m24", scope="test", robots=(), stock=(),
+            piece_radius_m=0.17, piece_mass_kg=0.23,
+            graph=CorridorGraph(points={"a": NavNode("a", 0.0, 0.0)}, edges=()),
+            scoring_targets={}, staffed_supplies=sups24,
+        )
+        sup_b = next(s for s in sups24 if s.alliance == "BLUE")
+        auto_poses = compute_human_frame_poses(mans, scen, {}, 5.0, "AUTONOMOUS")
+        hp_b1 = next(m["id"] for m in mans if m["alliance"] == "BLUE" and m["role"] == "human_player" and "chute" in m["station"])
+        self.assertGreaterEqual(abs(auto_poses[hp_b1][0]), 9.0)
+        ctx_walk = {
+            "human_carries": [{
+                "idx": 0, "sup_id": sup_b.supply_id, "worker": 0,
+                "pick_xy": (-8.5, 4.6), "dep_xy": (-7.7, 4.0),
+                "t0": 20.0, "t1": 21.0, "dir_xyz": sup_b.chute_dir_xyz,
+            }],
+        }
+        p_start = compute_human_frame_poses(mans, scen, ctx_walk, 20.0, "DRIVER_OPERATED")[hp_b1]
+        p_end = compute_human_frame_poses(mans, scen, ctx_walk, 21.0, "DRIVER_OPERATED")[hp_b1]
+        self.assertEqual(p_start[3], 1)
+        self.assertGreaterEqual(sqrt((p_end[0] - p_start[0]) ** 2 + (p_end[1] - p_start[1]) ** 2), 0.45)
+
 
 if __name__ == "__main__":
     unittest.main()
