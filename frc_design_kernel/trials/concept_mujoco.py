@@ -352,6 +352,10 @@ def _step_3d_robots(
             mj, t, sample_dt, model, data, enabled, dec.action == "deliver", tgt, out_p,
             scenario.accuracy_scale, e.driver.aim_jitter_rad, ctx["inactive_idx"], ctx["bid_to_idx"],
         )
+        if dec.action == "ferry_release":
+            ferry_tgt = next((x for x in al_targets if x.ferry_xy is not None), None)
+            if ferry_tgt is not None:
+                drv.try_ferry(mj, t, sample_dt, model, data, enabled, True, ferry_tgt.ferry_xy, out_p)
         placed_any |= d_flags["placed"]
         place_events.extend(d_flags["events"])
         place_states.extend(d_flags["states"])
@@ -363,16 +367,25 @@ def _step_3d_robots(
             pin_reset=(dec.fault_tag == "pin-reset"), corridor_block=(dec.fault_tag == "corridor-deny"),
             no_solution=d_flags["no_solution"], launch_zone_refusal=d_flags["launch_zone_refusal"],
         )
-    if t - ctx["last_qc_t"] >= 0.25 - 1e-9:
-        ctx["last_qc_t"] = t
-        ctx["qc_samples"].append({
-            "t": round(t, 3), "enabled": enabled, "pos": dict(pos_map),
-            "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
-            "actions": {r.id: (ctx["ai_decs"][r.id].action if ctx["ai_decs"][r.id] else "stop") for r in scenario.robots},
-            "modules": {r.id: (ctx["ai_decs"][r.id].module if ctx["ai_decs"][r.id] else "") for r in scenario.robots},
-            "latched": {r.id: (drivers[r.id].latched_s is not None) for r in scenario.robots},
-        })
+    _append_3d_qc_sample(scenario, ctx, pos_map, stock_bids, t, enabled, window_fn)
     return placed_any, place_events, place_states
+
+
+def _append_3d_qc_sample(scenario: ConceptMatchScenario, ctx: dict, pos_map: dict, stock_bids: list[int], t: float, enabled: bool, window_fn) -> None:
+    if t - ctx["last_qc_t"] < 0.25 - 1e-9:
+        return
+    ctx["last_qc_t"] = t
+    drivers = ctx["drivers"]
+    active_free = max(0, len(stock_bids) - len(ctx["inactive_idx"]) - sum(len(drivers[r.id].held) for r in scenario.robots))
+    ctx["qc_samples"].append({
+        "t": round(t, 3), "enabled": enabled, "pos": dict(pos_map),
+        "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
+        "actions": {r.id: (ctx["ai_decs"][r.id].action if ctx["ai_decs"][r.id] else "stop") for r in scenario.robots},
+        "modules": {r.id: (ctx["ai_decs"][r.id].module if ctx["ai_decs"][r.id] else "") for r in scenario.robots},
+        "latched": {r.id: (drivers[r.id].latched_s is not None) for r in scenario.robots},
+        "held": {r.id: len(drivers[r.id].held) for r in scenario.robots},
+        "active_stock": active_free,
+    })
 
 
 def _init_3d_context(season, field, scenario: ConceptMatchScenario, model, all_stock, inactive_idx, supply_queues) -> tuple[dict, dict, list[int], dict[str, OpeningPassageWatcher]]:
@@ -507,7 +520,7 @@ def run_mujoco_concept_match(
             return True, 0.0
         if referee.forecast_event_credit(credit_state, alliance, now + 0.65)["readings"][0]["eligible"] is True:
             return True, 0.0
-        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w["start"] > now), None)
+        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] > now), None)
 
     p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs)
     non_sphere_mask = [bool(p_specs.get(s.kind) and p_specs[s.kind].shape != "ball") for s in all_stock]

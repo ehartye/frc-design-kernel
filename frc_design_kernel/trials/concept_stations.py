@@ -140,15 +140,41 @@ def _person_feed_thing_ids(season) -> set[str]:
             u = unwrap(thr)
             ids.add(u.id)
             for par in getattr(u, "part_of", ()):
-                ids.add(unwrap(par).id)
+                pu = unwrap(par)
+                if getattr(pu, "kind", None) is not ThingKind.FIELD and getattr(pu, "belongs", None) is not Belonging.SHARED:
+                    ids.add(pu.id)
     for th in season.of_type(Thing):
+        if th.kind is ThingKind.FIELD or getattr(th, "belongs", None) is Belonging.SHARED:
+            continue
         if any(unwrap(p).id in ids for p in getattr(th, "part_of", ())):
             ids.add(th.id)
     return ids
 
 
+def _item_max_span_m(item) -> float:
+    pts = [(float(p[0]), float(p[1])) for pc in getattr(item, "pieces", ()) for p in pc.plan]
+    if not pts:
+        return 0.0
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return max(max(xs) - min(xs), max(ys) - min(ys))
+
+
+def _is_perimeter_or_off_field(item, boundary: Sequence[tuple[float, float]]) -> bool:
+    if len(boundary) < 3:
+        return True
+    pts = [(float(p[0]), float(p[1])) for pc in getattr(item, "pieces", ()) for p in pc.plan]
+    if not pts:
+        return False
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    if not _point_in_poly((cx, cy), boundary):
+        return True
+    return _closest_edge_pt((cx, cy), boundary)[2] <= 0.45
+
+
 def _discover_human_station_items(season, field, alliance: Alliance, boundary: Sequence[tuple[float, float]]) -> tuple[list, list]:
     primary_ids = _person_feed_thing_ids(season)
+    ds_ids = _driver_station_thing_ids(season)
     off_field_zones = {
         it.of for it in getattr(field, "items", ())
         if it.kind == GeometryKind.SHAPE and it.of.startswith("zone.") and it.alliance == alliance
@@ -169,6 +195,8 @@ def _discover_human_station_items(season, field, alliance: Alliance, boundary: S
     for it in getattr(field, "items", ()):
         if it.kind != GeometryKind.SHAPE or it.alliance != alliance or not getattr(it, "pieces", ()):
             continue
+        if it.of in ds_ids or not _is_perimeter_or_off_field(it, boundary):
+            continue
         if not any((float(pc.band[1]) - float(pc.band[0])) >= 0.12 for pc in it.pieces):
             continue
         key = (it.of, int(it.copy))
@@ -178,6 +206,9 @@ def _discover_human_station_items(season, field, alliance: Alliance, boundary: S
         elif it.of in secondary_ids and key not in seen_s:
             seen_s.add(key)
             secondary.append(it)
+    dedicated = [it for it in primary if _item_max_span_m(it) <= 5.0]
+    if dedicated:
+        primary = dedicated
     # Deduplicate overlapping parent/child shapes at the same station copy centroid
     dedup_p: list = []
     for it in primary:
@@ -288,10 +319,16 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
             yaw = round(atan2(-oy, -ox), 4)
             lats = [((i - 0.5 * (count - 1)) * 0.56) for i in range(count)]
             for lat in lats:
-                hp_idx += 1
-                px, py = cx + ox * stand_out + tx * lat, cy + oy * stand_out + ty * lat
+                step_out = stand_out
+                px, py = cx + ox * step_out + tx * lat, cy + oy * step_out + ty * lat
+                for _ in range(6):
+                    if len(boundary) < 3 or not _point_in_poly((px, py), boundary):
+                        break
+                    step_out += 0.35
+                    px, py = cx + ox * step_out + tx * lat, cy + oy * step_out + ty * lat
                 if len(boundary) >= 3 and _point_in_poly((px, py), boundary):
-                    px, py = cx + ox * (stand_out + 0.45) + tx * lat, cy + oy * (stand_out + 0.45) + ty * lat
+                    continue
+                hp_idx += 1
                 hold_xs = [outer_x + 0.18 for lx, _, ly0, ly1, _, outer_x in mark_lines if px * lx > 0.0 and ly0 - 0.5 <= py <= ly1 + 0.5]
                 rec = {
                     "id": f"hp-{al_name.lower()}-{hp_idx}",
