@@ -232,7 +232,7 @@ def build_staffed_station_specs(
                 hn = hypot(chute_dir[0], chute_dir[1]) or 1.0
                 ux, uy = chute_dir[0] / hn, chute_dir[1] / hn
                 drop_xy = (chute_top[0] + ux * 0.62, chute_top[1] + uy * 0.62)
-                drop_xy, _ = push_out_fn(drop_xy, 0.34, 0.05, 0.75, polygons, boundary)
+                drop_xy, _ = push_out_fn(drop_xy, 0.44, 0.05, 0.75, polygons, boundary)
             else:
                 dx, dy = -c[0], -c[1]
                 d = hypot(dx, dy) or 1.0
