@@ -15,8 +15,9 @@ from game_model.geometry_types import GeometryKind
 from game_model.pieces import Route
 from game_model.rules import Limit
 from game_model.scoring import unwrap
-from game_model.vocab import Alliance, ThingKind
+from game_model.vocab import Alliance, Belonging, Measure, ThingKind
 
+from .concept_human_transport import compute_rack_slot_xyz, step_3d_human_transport
 from .concept_metrics import StaffedSupplySpec
 
 
@@ -71,43 +72,94 @@ def _shape_centroid_and_outward(item, boundary: Sequence[tuple[float, float]]) -
     return (cx, cy), (cx / d, cy / d)
 
 
+def _route_person_mover_ids(season) -> set[str]:
+    ids: set[str] = set()
+    if season is None or not hasattr(season, "of_type"):
+        return ids
+    for rt in season.of_type(Route):
+        mover = rt.moved_by
+        if mover.kind is ThingKind.PERSON and getattr(mover, "belongs", None) is not Belonging.SHARED:
+            ids.add(mover.id)
+        elif mover.kind is ThingKind.GROUPING:
+            for m in getattr(mover, "members", ()):
+                if getattr(m, "kind", None) is ThingKind.PERSON and getattr(m, "belongs", None) is not Belonging.SHARED:
+                    ids.add(m.id)
+    return ids
+
+
 def _person_limits_per_team(season) -> tuple[int, int]:
     coach_max, dhp_max = 1, 3
     if season is None or not hasattr(season, "of_type"):
         return coach_max, dhp_max
+    active_movers = _route_person_mover_ids(season)
+    group_caps: list[tuple[int, int]] = []
+    single_caps: list[int] = []
     for lim in season.of_type(Limit):
+        if getattr(lim, "measure", None) is not Measure.COUNT:
+            continue
         subj = unwrap(getattr(lim, "subject", None))
-        if not isinstance(subj, Thing):
+        if not isinstance(subj, Thing) or getattr(subj, "belongs", None) is not Belonging.EACH_TEAM:
             continue
         most = getattr(getattr(lim, "most", None), "si", None)
         if most is None or float(most) <= 0:
             continue
         val = int(round(float(most)))
-        if subj.kind is ThingKind.PERSON and "coach" in subj.id:
-            coach_max = min(coach_max, val)
-        elif subj.kind is ThingKind.GROUPING and any(getattr(m, "kind", None) is ThingKind.PERSON for m in getattr(subj, "members", ())):
-            m_ids = {getattr(m, "id", "") for m in getattr(subj, "members", ())}
-            if any("driver" in m for m in m_ids) and any("human" in m for m in m_ids) and not any("coach" in m or "technician" in m for m in m_ids):
-                dhp_max = min(dhp_max, val)
+        if subj.kind is ThingKind.PERSON and subj.id not in active_movers:
+            single_caps.append(val)
+        elif subj.kind is ThingKind.GROUPING:
+            mems = [m for m in getattr(subj, "members", ()) if getattr(m, "kind", None) is ThingKind.PERSON]
+            m_ids = {m.id for m in mems}
+            if mems and (not active_movers or (m_ids & active_movers)) and len(mems) <= 3:
+                group_caps.append((len(mems), val))
+    if single_caps:
+        coach_max = min(single_caps)
+    if group_caps:
+        group_caps.sort(key=lambda r: (r[0], r[1]))
+        dhp_max = group_caps[0][1]
     return max(1, coach_max), max(1, dhp_max)
 
 
-def _discover_human_station_items(season, field, alliance: Alliance) -> tuple[list, list]:
-    primary_ids: set[str] = set()
+def _person_feed_thing_ids(season) -> set[str]:
+    ids: set[str] = set()
+    if season is None or not hasattr(season, "of_type"):
+        return ids
+    for rt in season.of_type(Route):
+        mover = rt.moved_by
+        is_dt_person = (
+            (mover.kind is ThingKind.PERSON and getattr(mover, "belongs", None) is not Belonging.SHARED)
+            or (mover.kind is ThingKind.GROUPING and any(
+                getattr(m, "kind", None) is ThingKind.PERSON and getattr(m, "belongs", None) is not Belonging.SHARED
+                for m in getattr(mover, "members", ())
+            ))
+        )
+        if not is_dt_person or not any(isinstance(unwrap(p), Piece) for p in rt.pieces):
+            continue
+        ids.add(unwrap(rt.from_place).id)
+        for thr in rt.through:
+            u = unwrap(thr)
+            ids.add(u.id)
+            for par in getattr(u, "part_of", ()):
+                ids.add(unwrap(par).id)
+    for th in season.of_type(Thing):
+        if any(unwrap(p).id in ids for p in getattr(th, "part_of", ())):
+            ids.add(th.id)
+    return ids
+
+
+def _discover_human_station_items(season, field, alliance: Alliance, boundary: Sequence[tuple[float, float]]) -> tuple[list, list]:
+    primary_ids = _person_feed_thing_ids(season)
+    off_field_zones = {
+        it.of for it in getattr(field, "items", ())
+        if it.kind == GeometryKind.SHAPE and it.of.startswith("zone.") and it.alliance == alliance
+        and any(len(pc.plan) >= 3 and (not boundary or not _point_in_poly(
+            (sum(p[0] for p in pc.plan) / len(pc.plan), sum(p[1] for p in pc.plan) / len(pc.plan)), boundary
+        )) for pc in getattr(it, "pieces", ()))
+    }
     secondary_ids: set[str] = set()
     if season is not None and hasattr(season, "of_type"):
         for rt in season.of_type(Route):
-            mover = rt.moved_by
-            is_person = mover.kind is ThingKind.PERSON or (
-                mover.kind is ThingKind.GROUPING and any(getattr(m, "kind", None) is ThingKind.PERSON for m in getattr(mover, "members", ()))
-            )
-            has_piece = any(isinstance(unwrap(p), Piece) for p in rt.pieces)
-            if is_person and has_piece and rt.through:
-                for thr in rt.through:
-                    primary_ids.add(unwrap(thr).id)
-            elif mover.kind is ThingKind.ROBOT and has_piece:
-                to_id = unwrap(rt.to_place).id
-                if "alliance-area" in to_id or "processor-area" in to_id:
+            if rt.moved_by.kind is ThingKind.ROBOT and any(isinstance(unwrap(p), Piece) for p in rt.pieces):
+                if unwrap(rt.to_place).id in off_field_zones:
                     for thr in rt.through:
                         secondary_ids.add(unwrap(thr).id)
     primary, secondary = [], []
@@ -116,22 +168,40 @@ def _discover_human_station_items(season, field, alliance: Alliance) -> tuple[li
     for it in getattr(field, "items", ()):
         if it.kind != GeometryKind.SHAPE or it.alliance != alliance or not getattr(it, "pieces", ()):
             continue
+        if not any((float(pc.band[1]) - float(pc.band[0])) >= 0.12 for pc in it.pieces):
+            continue
         key = (it.of, int(it.copy))
-        if it.of in primary_ids and key not in seen_p:
+        if it.of in primary_ids and not it.of.startswith("zone.") and key not in seen_p:
             seen_p.add(key)
             primary.append(it)
         elif it.of in secondary_ids and key not in seen_s:
             seen_s.add(key)
             secondary.append(it)
-    if not primary:
-        for it in getattr(field, "items", ()):
-            if it.kind == GeometryKind.SHAPE and it.alliance == alliance and getattr(it, "pieces", ()):
-                if any(tok in it.of for tok in ("chute", "coral-station", "outpost")) and "tape" not in it.of:
-                    key = (it.of, int(it.copy))
-                    if key not in seen_p:
-                        seen_p.add(key)
-                        primary.append(it)
-    return primary, secondary
+    # Deduplicate overlapping parent/child shapes at the same station copy centroid
+    dedup_p: list = []
+    for it in primary:
+        info = _shape_centroid_and_outward(it, boundary)
+        if info is None:
+            continue
+        if any(
+            (o := _shape_centroid_and_outward(prev, boundary)) is not None
+            and hypot(info[0][0] - o[0][0], info[0][1] - o[0][1]) < 1.2
+            for prev in dedup_p
+        ):
+            continue
+        dedup_p.append(it)
+    return dedup_p, secondary
+
+
+def _driver_station_thing_ids(season) -> set[str]:
+    if season is None or not hasattr(season, "of_type"):
+        return {"thing.driver-station"}
+    ids = {
+        th.id for th in season.of_type(Thing)
+        if th.kind is ThingKind.FIXED_STRUCTURE and getattr(th, "belongs", None) is Belonging.EACH_TEAM
+        and not any(getattr(unwrap(p), "belongs", None) is Belonging.EACH_TEAM for p in getattr(th, "part_of", ()))
+    }
+    return ids or {"thing.driver-station"}
 
 
 def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]:
@@ -140,12 +210,13 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
         return []
     boundary = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
     coach_max, dhp_max = _person_limits_per_team(season)
+    ds_ids = _driver_station_thing_ids(season)
     out: list[dict] = []
 
     for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
         n_teams = sum(1 for r in robots if str(getattr(r, "alliance", "")).upper() == al_name) or 3
         ds_items = sorted(
-            [it for it in getattr(field, "items", ()) if it.kind == GeometryKind.SHAPE and it.alliance == al_enum and it.of == "thing.driver-station"],
+            [it for it in getattr(field, "items", ()) if it.kind == GeometryKind.SHAPE and it.alliance == al_enum and it.of in ds_ids],
             key=lambda it: int(it.copy),
         )[:n_teams]
         drivers_per_station = min(2, max(1, dhp_max - 1))
@@ -173,7 +244,7 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
                 })
 
         hp_budget = max(1, n_teams * max(1, dhp_max - drivers_per_station))
-        primary, secondary = _discover_human_station_items(season, field, al_enum)
+        primary, secondary = _discover_human_station_items(season, field, al_enum, boundary)
         stations = primary + secondary
         if not stations:
             continue
@@ -210,20 +281,64 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
     return out
 
 
-def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn):
+def _is_in_auto_restricted_apron(pts_check: Sequence[tuple[float, float]], field, al_enum, boundary: Sequence[tuple[float, float]], season) -> bool:
+    if field is None or len(boundary) < 3:
+        return False
+    marking_ids = {
+        th.id for th in season.of_type(Thing) if th.kind is ThingKind.MARKING
+    } if (season is not None and hasattr(season, "of_type")) else set()
+    # Find off-field floor marking lines (e.g. human starting lines) and check zones sandwiched between them & boundary
+    lines: list[tuple[float, float, float, float, float]] = []
+    for it in getattr(field, "items", ()):
+        if it.kind != GeometryKind.SHAPE or it.of.startswith("zone."):
+            continue
+        if marking_ids and it.of not in marking_ids:
+            continue
+        for pc in getattr(it, "pieces", ()):
+            if float(pc.band[1]) > 0.03 or len(pc.plan) < 3:
+                continue
+            xs, ys = [float(p[0]) for p in pc.plan], [float(p[1]) for p in pc.plan]
+            span = max(max(xs) - min(xs), max(ys) - min(ys))
+            mx, my = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
+            if span >= 2.2 and not _point_in_poly((mx, my), boundary):
+                _, _, d_b = _closest_edge_pt((mx, my), boundary)
+                if 0.35 <= d_b <= 1.8:
+                    lines.append((mx, my, min(ys), max(ys), d_b))
+    if not lines:
+        return False
+    for z_it in getattr(field, "items", ()):
+        if z_it.kind != GeometryKind.SHAPE or not z_it.of.startswith("zone."):
+            continue
+        for pc in getattr(z_it, "pieces", ()):
+            if len(pc.plan) < 3:
+                continue
+            xs, ys = [float(p[0]) for p in pc.plan], [float(p[1]) for p in pc.plan]
+            zx, zy = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
+            if _point_in_poly((zx, zy), boundary):
+                continue
+            _, _, d_z = _closest_edge_pt((zx, zy), boundary)
+            if not any(abs(zx - lx) <= 1.0 and d_z < d_l - 0.05 and max(min(ys), ly0) < min(max(ys), ly1) - 0.5 for lx, _, ly0, ly1, d_l in lines):
+                continue
+            if any(_point_in_poly(p, pc.plan) for p in pts_check):
+                return True
+    return False
+
+
+def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=None):
     """Derive off-field rack, upper chute mouth, slide vector, and AUTO starting-line block."""
     c = centroid_fn(it)
     if c is None or field is None:
         return None, None, (0.0, 0.0, -1.0), False
+    feed_ids = _person_feed_thing_ids(season)
     best_chute, best_d = None, 3.5
     for cand in getattr(field, "items", ()):
         if cand.kind != GeometryKind.SHAPE or cand.alliance != al_enum or not getattr(cand, "pieces", ()):
             continue
-        if not any(tok in cand.of for tok in ("chute", "coral-station", "outpost")) or "tape" in cand.of:
+        if feed_ids and cand.of not in feed_ids:
             continue
         for pc in cand.pieces:
             z0, z1 = float(pc.band[0]), float(pc.band[1])
-            if not (0.55 <= z0 < z1 <= 2.15) or len(pc.plan) < 3:
+            if not (0.45 <= z0 < z1 <= 2.40) or (z1 - z0) < 0.12 or len(pc.plan) < 3:
                 continue
             pts = [(float(p[0]), float(p[1])) for p in pc.plan]
             mc = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
@@ -253,36 +368,8 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn):
     chute_dir = (round(ddx / dn, 4), round(ddy / dn, 4), round(ddz / dn, 4))
     rack_xyz = (round(top_xy[0] - ux * 0.72, 3), round(top_xy[1] - uy * 0.72, 3), 0.06)
     chute_top = (round(top_xy[0], 3), round(top_xy[1], 3), z_top)
-    blocked_auto = False
-    for z_it in getattr(field, "items", ()):
-        if z_it.kind != GeometryKind.SHAPE or not z_it.of.startswith("zone.") or "starting-line" not in z_it.of or "front" not in z_it.of:
-            continue
-        if any(len(pc.plan) >= 3 and (_point_in_poly(mc, pc.plan) or _point_in_poly(top_xy, pc.plan)) for pc in getattr(z_it, "pieces", ())):
-            blocked_auto = True
-            break
+    blocked_auto = _is_in_auto_restricted_apron((mc, top_xy), field, al_enum, boundary, season)
     return rack_xyz, chute_top, chute_dir, blocked_auto
-
-
-def compute_rack_slot_xyz(
-    sup: StaffedSupplySpec, k: int, piece_radius_m: float, piece_height_m: float,
-) -> tuple[float, float, float]:
-    """Place reserve piece ``k`` into a neat off-field vertical stack at ``sup.rack_xyz``."""
-    rx, ry, rz = sup.rack_xyz or sup.drop_xyz
-    dx, dy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
-    dn = hypot(dx, dy) or 1.0
-    ux, uy = dx / dn, dy / dn
-    tx, ty = -uy, ux
-    cols, rows, per_stack = 3, 2, 10
-    stack_id = k // per_stack
-    layer = k % per_stack
-    col = (stack_id % cols) - 1
-    row = (stack_id // cols) % rows
-    step_xy = max(0.22, 2.15 * piece_radius_m)
-    step_z = max(0.055, piece_height_m * 1.05)
-    px = rx + tx * (col * step_xy) - ux * (row * step_xy)
-    py = ry + ty * (col * step_xy) - uy * (row * step_xy)
-    pz = max(0.05, rz) + layer * step_z
-    return (round(px, 4), round(py, 4), round(pz, 4))
 
 
 def _slope_xyaxes(ux: float, uy: float, tx: float, ty: float, pitch_rad: float) -> str:
@@ -457,106 +544,3 @@ def build_station_and_chute_mjcf(world: Element, field, scenario) -> tuple[set[t
                         robot_only.add((idx, p_idx))
                         break
     return robot_only, trays
-
-
-def step_3d_human_transport(
-    scenario, model, data, ctx: dict, stock_bids: list[int], t: float, enabled: bool, phase_ctrl: str,
-) -> None:
-    """Advance real-time human carries from off-field racks/trays into sloped chutes and walks between stations."""
-    rack_poses = ctx.setdefault("rack_poses", {})
-    walks = ctx.setdefault("human_walks", [])
-    if walks:
-        rem_w = []
-        for w in walks:
-            idx, bid = w["idx"], stock_bids[w["idx"]]
-            u = (t - w["t0"]) / max(1e-6, w["t1"] - w["t0"])
-            if u >= 1.0:
-                rack_poses[idx] = w["p1"]
-                q = ctx.get("supply_queues", {}).get(w["sup_id"])
-                if q is not None:
-                    q.append(idx)
-            else:
-                p0, p1 = w["p0"], w["p1"]
-                rack_poses[idx] = (
-                    p0[0] + (p1[0] - p0[0]) * u,
-                    p0[1] + (p1[1] - p0[1]) * u,
-                    max(0.85, p0[2] + (p1[2] - p0[2]) * u),
-                )
-                rem_w.append(w)
-        walks[:] = rem_w
-
-    carries = ctx.setdefault("human_carries", [])
-    if carries:
-        rem_c = []
-        for c in carries:
-            idx, bid = c["idx"], stock_bids[c["idx"]]
-            u = (t - c["t0"]) / max(1e-6, c["t1"] - c["t0"])
-            if u >= 1.0:
-                ctx["inactive_idx"].discard(idx)
-                rack_poses.pop(idx, None)
-                gid = model.body_geomadr[bid]
-                model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
-                jnt = model.body_jntadr[bid]
-                qadr, dadr = model.jnt_qposadr[jnt], model.jnt_dofadr[jnt]
-                p1 = c["p1"]
-                dx, dy, dz = c["dir_xyz"]
-                lat = ctx["rng"].uniform(-0.14, 0.14)
-                hn = hypot(dx, dy) or 1.0
-                tx, ty = -dy / hn, dx / hn
-                data.qpos[qadr:qadr + 3] = [p1[0] + tx * lat, p1[1] + ty * lat, p1[2]]
-                data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
-                data.qvel[dadr:dadr + 3] = [1.15 * dx, 1.15 * dy, 1.15 * dz]
-                data.qvel[dadr + 3:dadr + 6] = 0.0
-            else:
-                p0, p1 = c["p0"], c["p1"]
-                z_arc = p0[2] + (p1[2] - p0[2]) * u + 0.16 * 4.0 * u * (1.0 - u)
-                rack_poses[idx] = (
-                    p0[0] + (p1[0] - p0[0]) * u,
-                    p0[1] + (p1[1] - p0[1]) * u,
-                    z_arc,
-                )
-                rem_c.append(c)
-        carries[:] = rem_c
-
-    if not enabled or not scenario.staffed_supplies:
-        return
-    all_held = {b for d in ctx["drivers"].values() for b in d.held}
-    for sup in scenario.staffed_supplies:
-        if sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
-            continue
-        q = ctx["supply_queues"].get(sup.supply_id)
-        if not q or t + 1e-9 < ctx["supply_next"][sup.supply_id]:
-            continue
-        active_here = sum(1 for c in carries if c["sup_id"] == sup.supply_id)
-        if active_here >= max(1, sup.station_humans):
-            continue
-        dx, dy, dz = sup.drop_xyz
-        waiting = sum(
-            1 for idx, seed in enumerate(ctx["all_stock"])
-            if idx not in ctx["inactive_idx"] and stock_bids[idx] not in all_held
-            and seed.kind == sup.kind and hypot(float(data.xpos[stock_bids[idx]][0]) - dx, float(data.xpos[stock_bids[idx]][1]) - dy) <= 1.05
-        )
-        if waiting + active_here >= sup.max_uncollected:
-            continue
-        idx = q.pop() if sup.rack_xyz is not None else q.pop(0)
-        bid = stock_bids[idx]
-        if sup.chute_top_xyz is not None:
-            p0 = rack_poses.get(idx) or sup.rack_xyz or sup.chute_top_xyz
-            p1 = sup.chute_top_xyz
-            dist = sqrt((p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2 + (p1[2] - p0[2]) ** 2)
-            carry_s = max(0.55, dist / 1.35)
-            carries.append({
-                "idx": idx, "sup_id": sup.supply_id, "p0": p0, "p1": p1,
-                "t0": t, "t1": t + carry_s, "dir_xyz": sup.chute_dir_xyz,
-            })
-            ctx["supply_next"][sup.supply_id] = t + max(sup.interval_s / max(1, sup.station_humans), carry_s + 0.55 / max(1, sup.station_humans))
-        else:
-            ctx["inactive_idx"].discard(idx)
-            rack_poses.pop(idx, None)
-            gid = model.body_geomadr[bid]
-            model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
-            qadr = model.jnt_qposadr[model.body_jntadr[bid]]
-            dadr = model.jnt_dofadr[model.body_jntadr[bid]]
-            data.qpos[qadr:qadr + 3] = [dx + ctx["rng"].uniform(-0.10, 0.10), dy + ctx["rng"].uniform(-0.10, 0.10), dz]
-            data.qvel[dadr:dadr + 6] = 0.0
-            ctx["supply_next"][sup.supply_id] = t + sup.interval_s

@@ -188,21 +188,23 @@ def _find_solvable_pose(
     dx, dy = tgt.shoot_xy[0] - tx, tgt.shoot_xy[1] - ty
     dn = hypot(dx, dy)
     ux, uy = (dx / dn, dy / dn) if dn > 1e-4 else ((-1.0 if entry.alliance == "BLUE" else 1.0), 0.0)
+    lx, ly = -uy, ux
     radial_cands = []
-    for dist in (1.2, 1.6, 2.0, 2.35, 2.7, 3.1, 3.6, 4.2, 5.0):
-        cand = (tx + ux * dist, ty + uy * dist)
-        if not (bx0 + 0.4 <= cand[0] <= bx1 - 0.4 and by0 + 0.4 <= cand[1] <= by1 - 0.4):
-            continue
-        if prepared_obs and obb_overlaps_obstacles(cand, 0.0, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
-            continue
-        if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
-            continue
-        if _solve_tgt_arc(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt, out) is None:
-            continue
-        r_s, pr_s = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
-        if r_s.status == "reachable":
-            crowded = any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys)
-            radial_cands.append(((100.0 if crowded else 0.0) + (r_s.travel_s or 0.0), cand, crowded, r_s, pr_s))
+    for dist in (1.25, 1.7, 2.15, 2.6, 3.05, 3.6, 4.3):
+        for lat in (0.0, 1.15, -1.15, 1.85, -1.85):
+            cand = (tx + ux * dist + lx * lat, ty + uy * dist + ly * lat)
+            if not (bx0 + 0.4 <= cand[0] <= bx1 - 0.4 and by0 + 0.4 <= cand[1] <= by1 - 0.4):
+                continue
+            if prepared_obs and obb_overlaps_obstacles(cand, 0.0, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
+                continue
+            if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
+                continue
+            if _solve_tgt_arc(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt, out) is None:
+                continue
+            r_s, pr_s = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
+            if r_s.status == "reachable":
+                crowded = any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys)
+                radial_cands.append(((100.0 if crowded else 0.0) + (r_s.travel_s or 0.0), cand, crowded, r_s, pr_s))
     if radial_cands:
         radial_cands.sort(key=lambda row: row[0])
         _, cand, crowded, r_s, pr_s = radial_cands[0]

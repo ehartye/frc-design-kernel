@@ -204,6 +204,115 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
                 self.assertEqual(sum(1 for m in al_mans if m["role"] == "driver"), 6)
                 self.assertEqual(sum(1 for m in al_mans if m["role"] == "coach"), 3)
 
+    def test_alien_vocabulary_season_intuits_line_drive_chute_auto_lock_and_mannequins(self) -> None:
+        """Proves future seasons with completely unfamiliar IDs intuit routes, chutes, AUTO locks, and mannequins."""
+        from frc_design_kernel.trials.ai_targets import _find_solvable_pose
+        from frc_design_kernel.trials.concept_geometry import extract_season_supplies
+        from frc_design_kernel.trials.concept_season_env import hydrate_scoring_target_openings
+        from frc_design_kernel.trials.concept_spec import RobotEntry
+        from frc_design_kernel.trials.role_types import RolePolicy
+        from game_model.field import Piece, Thing, Zone
+        from game_model.pieces import Route, Supply
+        from game_model.rules import Limit
+        from game_model.vocab import Belonging, Measure, ThingKind
+
+        # Zero words from 2024/2025/2026 (no speaker/source/chute/amp/coral/outpost/hub/driver-station/starting-line)
+        def _mk(cls, **kw):
+            obj = object.__new__(cls)
+            for k, v in kw.items():
+                object.__setattr__(obj, k, v)
+            return obj
+
+        orb = _mk(Piece, id="piece.orb")
+        sky_vault = SimpleNamespace(id="thing.sky-vault", kind=ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=())
+        sky_slot = SimpleNamespace(id="thing.sky-slot", kind=ThingKind.FEATURE, belongs=Belonging.EACH_ALLIANCE, part_of=(sky_vault,))
+        loader_slide = SimpleNamespace(id="thing.loader-slide", kind=ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=())
+        crew_console = SimpleNamespace(id="thing.crew-console", kind=ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_TEAM, part_of=())
+        crew_line = SimpleNamespace(id="thing.crew-line", kind=ThingKind.MARKING, belongs=Belonging.EACH_ALLIANCE, part_of=())
+        robot_th = SimpleNamespace(id="thing.bot", kind=ThingKind.ROBOT, belongs=Belonging.EACH_ROBOT, part_of=())
+        op_p = SimpleNamespace(id="thing.field-operator", kind=ThingKind.PERSON, belongs=Belonging.EACH_TEAM, part_of=())
+        loader_p = SimpleNamespace(id="thing.deck-loader", kind=ThingKind.PERSON, belongs=Belonging.EACH_TEAM, part_of=())
+        mentor_p = SimpleNamespace(id="thing.mentor", kind=ThingKind.PERSON, belongs=Belonging.EACH_TEAM, part_of=())
+        crew_grp = SimpleNamespace(id="thing.active-crew", kind=ThingKind.GROUPING, belongs=Belonging.EACH_TEAM, members=(op_p, loader_p), part_of=())
+        z_play = _mk(Zone, id="zone.play-mat")
+        z_beyond = _mk(Zone, id="zone.beyond-arena")
+        z_deck = _mk(Zone, id="zone.loader-deck")
+
+        class _FakeSeason:
+            def of_type(self, cls):
+                if cls is Thing:
+                    return [sky_vault, sky_slot, loader_slide, crew_console, crew_line, robot_th, op_p, loader_p, mentor_p, crew_grp]
+                if cls is Route:
+                    return [
+                        SimpleNamespace(moved_by=robot_th, pieces=(orb,), from_place=z_play, through=(sky_vault,), to_place=z_beyond),
+                        SimpleNamespace(moved_by=loader_p, pieces=(orb,), from_place=z_deck, through=(loader_slide,), to_place=z_play),
+                    ]
+                if cls is Supply:
+                    return [SimpleNamespace(id="supply.deck-orbs", piece=orb, at=z_deck, whose=Belonging.EACH_ALLIANCE, least=SimpleNamespace(si=30), most=SimpleNamespace(si=30), chosen=None)]
+                if cls is Limit:
+                    return [
+                        SimpleNamespace(subject=mentor_p, measure=Measure.COUNT, most=SimpleNamespace(si=1)),
+                        SimpleNamespace(subject=crew_grp, measure=Measure.COUNT, most=SimpleNamespace(si=3)),
+                    ]
+                return []
+
+        def _rect(x0, y0, x1, y1, z0, z1):
+            return SimpleNamespace(band=(z0, z1), plan=((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
+
+        items = [
+            SimpleNamespace(of="thing.sky-slot", alliance=Alliance.BLUE, copy=1, kind=GeometryKind.OPENING,
+                            through=(0.9703, 0.0, -0.2419), outline=((7.81, -1.9, 1.98), (7.81, -0.9, 1.98), (8.27, -0.9, 2.10), (8.27, -1.9, 2.10))),
+            SimpleNamespace(of="zone.loader-deck", alliance=Alliance.BLUE, copy=1, kind=GeometryKind.SHAPE, pieces=(_rect(-10.5, 2.8, -8.3, 4.4, 0.0, 4.0),)),
+            SimpleNamespace(of="thing.loader-slide", alliance=Alliance.BLUE, copy=1, kind=GeometryKind.SHAPE, pieces=(_rect(-8.6, 3.0, -8.1, 4.2, 0.90, 1.40),)),
+            SimpleNamespace(of="thing.crew-line", alliance=Alliance.BLUE, copy=1, kind=GeometryKind.SHAPE, pieces=(_rect(-9.0, -4.0, -8.95, 4.4, 0.0, 0.005),)),
+            SimpleNamespace(of="zone.restricted-apron", alliance=Alliance.BLUE, copy=1, kind=GeometryKind.SHAPE, pieces=(_rect(-8.95, -4.0, -8.25, 4.4, 0.0, 4.0),)),
+        ]
+        for c_i, y_c in enumerate((-2.5, 0.0, 2.5), start=1):
+            items.append(SimpleNamespace(of="thing.crew-console", alliance=Alliance.BLUE, copy=c_i, kind=GeometryKind.SHAPE, pieces=(_rect(8.25, y_c - 0.7, 8.60, y_c + 0.7, 0.0, 1.9),)))
+        season, field = _FakeSeason(), _FakeField(items)
+
+        # 1. Supply intuition: visible rack, chute top, and AUTO apron lock (zero English words)
+        sup_res = extract_season_supplies(season, field)
+        self.assertEqual(len(sup_res["staffed_supplies"]), 1)
+        sup0 = sup_res["staffed_supplies"][0]
+        self.assertIsNotNone(sup0.rack_xyz)
+        self.assertIsNotNone(sup0.chute_top_xyz)
+        self.assertGreater(sup0.chute_top_xyz[2], 1.40)
+        self.assertTrue(sup0.blocked_in_auto)
+
+        # 2. Target hydration intuits afterScore='leave' and slanted half-depth
+        tgt = ScoringTargetSpec(alliance="BLUE", opening_key="thing.sky-slot blue 1", center_xyz=(8.04, -1.4, 2.04), shoot_xy=(7.9, -1.4))
+        graph = CorridorGraph(points={"a": NavNode("a", 5.0, -1.4)}, edges=())
+        scen = hydrate_scoring_target_openings(field, ConceptMatchScenario(
+            id="alien", title="alien", scope="test", robots=(), stock=(),
+            piece_radius_m=0.14, piece_mass_kg=0.23, graph=graph,
+            scoring_targets={"BLUE": tgt}, staffed_supplies=sup_res["staffed_supplies"],
+        ), season=season)
+        ht = scen.alliance_scoring_targets("BLUE")[0]
+        self.assertEqual(ht.after_score, "leave")
+        self.assertGreater(ht.rim_outer_radius_m, 0.15)
+
+        # 3. Rule-counted mannequins intuited at crew-console & loader-slide
+        mans = [m for m in extract_human_mannequins(season, field) if m["alliance"] == "BLUE"]
+        self.assertEqual(len(mans), 12)
+        self.assertEqual(sum(1 for m in mans if m["role"] == "human_player"), 3)
+        self.assertEqual(sum(1 for m in mans if m["role"] == "driver"), 6)
+        self.assertEqual(sum(1 for m in mans if m["role"] == "coach"), 3)
+
+        # 4. Runtime 2D pose fan deconflicts two robots away from an unsolvable shadowed shoot_xy
+        spec = ConceptRobotSpec(
+            id="bot", name="bot", frame_x_m=0.7, frame_y_m=0.7, bumper_m=0.08,
+            stowed_height_m=0.55, max_height_m=1.1, max_reach_m=0.25, mass_kg=48.0,
+            top_speed_mps=4.5, accel_mps2=4.5, rot_rad_s=5.0, capacity=1, transfer_s=0.1,
+            inputs=(IntakePortSpec("in", "front", 0.5, 0.15, 0.6, 0.3),),
+            outputs=(OutputPortSpec("out", "front", "ranged", 0.3, release_height_m=0.55, launch_speed_min_mps=5.0, launch_speed_max_mps=12.5, elev_min_rad=radians(30.0), elev_max_rad=radians(65.0)),),
+        )
+        entry = RobotEntry("B1", "BLUE", 1, spec, SimpleNamespace(label="test"), (5.0, -1.4), 0.0)
+        p1, ok1, _, _, _ = _find_solvable_pose(entry, scen, (5.0, -1.4), spec.to_envelope(), {}, False, ht, spec.output, (), {})
+        p2, ok2, _, _, _ = _find_solvable_pose(entry, scen, (5.0, -1.4), spec.to_envelope(), {}, False, ht, spec.output, (p1,), {})
+        self.assertTrue(ok1 and ok2)
+        self.assertGreater(sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2), 0.8)
+
 
 if __name__ == "__main__":
     unittest.main()

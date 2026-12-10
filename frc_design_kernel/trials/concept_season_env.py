@@ -11,6 +11,7 @@ from game_model.geometry_types import GeometryKind
 from game_model.scoring import Achievement, Award, CreditLead, InState, Observed, unwrap
 from game_model.vocab import Actor, Alliance, Belonging, Judge, Nature
 
+from .concept_human_transport import intuit_after_score_by_opening
 from .concept_metrics import StaffedSupplySpec
 from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle
 
@@ -248,7 +249,9 @@ def build_staffed_station_specs(
                 if not resolved_area:
                     resolved_area = "zone.field none 1"
                 area = resolved_area
-            rack_xyz, chute_top, chute_dir, blocked_auto = find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn)
+            rack_xyz, chute_top, chute_dir, blocked_auto = find_chute_and_auto_lock(
+                field, it, al_enum, boundary, centroid_fn, season=season,
+            )
             sid = f"{base}-{al.lower()}" if len(group) == 1 else f"{base}-{al.lower()}-{st_idx + 1}"
             out.append(StaffedSupplySpec(
                 supply_id=sid,
@@ -478,24 +481,7 @@ def _dist_pt_seg_3d(
     return sqrt((p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2 + (p[2] - (a[2] + t * dz)) ** 2)
 
 
-def _off_field_exit_openings(season) -> set[str]:
-    if season is None or not hasattr(season, "of_type"):
-        return set()
-    from game_model.pieces import Route
-    off_structs: set[str] = set()
-    for rt in season.of_type(Route):
-        to_id = unwrap(rt.to_place).id
-        if any(tok in to_id for tok in ("outside-field", "alliance-area", "processor-area")):
-            for thr in rt.through:
-                off_structs.add(unwrap(thr).id)
-    out = set(off_structs)
-    for th in season.of_type(Thing):
-        if any(unwrap(p).id in off_structs for p in getattr(th, "part_of", ())):
-            out.add(th.id)
-    return out
-
-
-def _hydrate_one_target_opening(field, tgt, piece_radius_m: float, off_field_ids: set[str]):
+def _hydrate_one_target_opening(field, tgt, piece_radius_m: float, intuited_after: dict[tuple[str, str], str]):
     if not tgt.opening_key or tgt.opening_normal is not None:
         return tgt, False
     parts = tgt.opening_key.split()
@@ -520,7 +506,8 @@ def _hydrate_one_target_opening(field, tgt, piece_radius_m: float, off_field_ids
     cx = sum(p[0] for p in pts3) / n_pts
     cy = sum(p[1] for p in pts3) / n_pts
     cz = sum(p[2] for p in pts3) / n_pts
-    after_sc = tgt.after_score or ("leave" if (tgt.mode == "ranged" and parts[0] in off_field_ids) else "")
+    al_key = tgt.alliance.upper() if tgt.alliance else "NONE"
+    after_sc = tgt.after_score or (intuited_after.get((parts[0], al_key), "") if tgt.mode == "ranged" else "")
     if n_vec[2] < -0.5:
         r_in = min(_dist_pt_seg(cx, cy, pts3[i][0], pts3[i][1], pts3[(i + 1) % n_pts][0], pts3[(i + 1) % n_pts][1]) for i in range(n_pts))
         r_out = max(hypot(p[0] - cx, p[1] - cy) for p in pts3)
@@ -544,22 +531,22 @@ def _hydrate_one_target_opening(field, tgt, piece_radius_m: float, off_field_ids
 
 
 def hydrate_scoring_target_openings(field, scenario, season=None):
-    """Hydrate native ``game_model`` opening normals and rim/aperture radii onto scenario targets."""
+    """Hydrate native ``game_model`` opening normals, rim/aperture radii, and Route-intuited afterScore."""
     if field is None or not scenario.scoring_targets:
         return scenario
-    off_ids = _off_field_exit_openings(season)
+    intuited_after = intuit_after_score_by_opening(season, field, getattr(scenario, "staffed_supplies", ()))
     changed = False
     new_map = {}
     for al, raw in scenario.scoring_targets.items():
         if isinstance(raw, (list, tuple)):
             lst = []
             for tgt in raw:
-                nt, ch = _hydrate_one_target_opening(field, tgt, scenario.piece_radius_m, off_ids)
+                nt, ch = _hydrate_one_target_opening(field, tgt, scenario.piece_radius_m, intuited_after)
                 lst.append(nt)
                 changed |= ch
             new_map[al] = tuple(lst)
         else:
-            nt, ch = _hydrate_one_target_opening(field, raw, scenario.piece_radius_m, off_ids)
+            nt, ch = _hydrate_one_target_opening(field, raw, scenario.piece_radius_m, intuited_after)
             new_map[al] = nt
             changed |= ch
     return replace(scenario, scoring_targets=new_map) if changed else scenario
