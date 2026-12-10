@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from importlib.util import find_spec
 from math import radians, sqrt
 import random
 from types import SimpleNamespace
 import unittest
+
+_HAS_MUJOCO = find_spec("mujoco") is not None
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from frc_design_kernel.trials.concept_metrics import StaffedSupplySpec
@@ -75,6 +78,7 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
         v_top, fl_top = sol_top
         self.assertLess(v_top[2] - GRAVITY * fl_top, -0.15)
 
+    @unittest.skipUnless(_HAS_MUJOCO, "mujoco extra not installed")
     def test_mujoco_front_station_slide_and_roof_bounce_control(self) -> None:
         """Catches solid station boxes blocking scored pieces or letting roof-hitting lobs score."""
         mj = mujoco_engine()
@@ -128,6 +132,7 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
         self.assertGreater(max_x, 8.65, "scored piece must physically slide rearward down internal ramp")
         self.assertLess(min_z_after, 1.75, "scored piece must descend down the sloped internal ramp")
 
+    @unittest.skipUnless(_HAS_MUJOCO, "mujoco extra not installed")
     def test_human_chute_obeys_auto_lock_and_realtime_carry_speed(self) -> None:
         """Catches instant piece teleports or illegal AUTO feeding behind a starting line."""
         mj = mujoco_engine()
