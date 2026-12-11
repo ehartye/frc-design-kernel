@@ -120,7 +120,7 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         SubElement(wh_b, "joint", name=f"{p}spin", axis="0 1 0", damping="0.025", armature="0.008")
         SubElement(wh_b, "geom", name=f"{p}tire", type="cylinder", euler="90 0 0", size=f"{WHEEL_RADIUS} 0.025", mass="1.1", contype="4", conaffinity="4")
         SubElement(motors, "position", name=f"{p}angle", joint=f"{p}azimuth", kp="11", kv="0.5", forcelimited="true", forcerange="-3.5 3.5", ctrllimited="true", ctrlrange="-12.57 12.57")
-        SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-5.5 5.5", ctrllimited="true")
+        SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-8.5 8.5", ctrllimited="true")
 
 
 def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
@@ -186,7 +186,7 @@ def swerve_drive(model, data, name: str, wanted_xy, yaw_rate: float = 0.0) -> No
             angle, speed = heading_error(angle + pi, 0.0), -speed
         data.ctrl[model.actuator(f"{prefix}angle").id] = at + angle
         wheel = model.joint(f"{prefix}spin").dofadr[0]
-        data.ctrl[model.actuator(f"{prefix}torque").id] = float(np.clip(6.0 * (speed * max(0.0, cos(angle)) - data.qvel[wheel] * WHEEL_RADIUS), -5.5, 5.5))
+        data.ctrl[model.actuator(f"{prefix}torque").id] = float(np.clip(14.0 * (speed * max(0.0, cos(angle)) - data.qvel[wheel] * WHEEL_RADIUS), -8.5, 8.5))
 
 
 def extract_viewer_meshes(model, data) -> list[dict]:
@@ -277,6 +277,7 @@ def _step_3d_robots(
     }
     held_counts = {e.id: len(drivers[e.id].held) for e in scenario.robots}
     act_map = {e.id: (ctx["ai_decs"][e.id].action if ctx["ai_decs"][e.id] else "stop") for e in scenario.robots}
+    latched_ids = {r.id for r in scenario.robots if drivers[r.id].latched_s is not None}
     for e in scenario.robots:
         drv, rot = drivers[e.id], data.xmat[drivers[e.id].root].reshape(3, 3)
         yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
@@ -301,6 +302,8 @@ def _step_3d_robots(
                 cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=ctx["prepared_obs"],
                 store_priority_fn=lambda ok, al: ctx["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
                 supply_queues=ctx["supply_queues"],
+                climbing_active=drv.snapped,
+                latched_ids=latched_ids,
             )
             ctx["meta"][e.id] = meta
             ctx["coords"][e.id] = coords

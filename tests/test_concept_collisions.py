@@ -201,9 +201,9 @@ class TestConceptCollisions(unittest.TestCase):
         z_on, q_on = ramp_pose_3d((-0.3, 0.0), 0.0, (ramp,), 0.05)
         self.assertAlmostEqual(z_on, 0.08, places=4)
         self.assertGreater(abs(q_on[2]), 0.05)
-        # MJCF ramp vertices produce 6 vertices (18 floats) with ridge at z1.
+        # MJCF ramp vertices produce 12 vertices (36 floats) with crowned top at z1.
         verts = [float(v) for v in build_ramp_mjcf_vertices(ramp.plan, 0.0, 0.16).split()]
-        self.assertEqual(len(verts), 18)
+        self.assertEqual(len(verts), 36)
         self.assertAlmostEqual(max(verts[2::3]), 0.16, places=5)
 
     @unittest.skipUnless(_mujoco_available(), "mujoco extra not installed")
@@ -226,6 +226,34 @@ class TestConceptCollisions(unittest.TestCase):
         res = run_mujoco_concept_match(season, field, sc, seconds=3.0, step_dt=0.004, sample_dt=0.10, save_frames=True)
         self.assertEqual(res["summary"]["mode"], "physics3d")
         self.assertGreater(len(res["frames"]), 5)
+
+    @unittest.skipUnless(_mujoco_available(), "mujoco extra not installed")
+    def test_physics3d_crowned_ramp_clears_without_high_centering(self):
+        """Catches 3D swerve high-centering on a 0.1654 m double-sloped ramp crest."""
+        from dataclasses import replace
+        import mujoco as mj
+        from xml.etree.ElementTree import Element, SubElement, tostring
+        from frc_design_kernel.trials.concept_mujoco import add_concept_bot_xml, swerve_drive
+
+        xml = Element("mujoco", model="ramp-clear")
+        SubElement(xml, "compiler", angle="degree")
+        SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
+        asset = SubElement(xml, "asset")
+        world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+        SubElement(world, "geom", name="carpet", type="plane", size="8 8 0.1", friction="0.85 0.010 0.014", contype="7", conaffinity="7")
+        ramp_plan = ((-0.564, -1.0), (0.564, -1.0), (0.564, 1.0), (-0.564, 1.0))
+        SubElement(asset, "mesh", name="ramp_0", vertex=build_ramp_mjcf_vertices(ramp_plan, 0.003, 0.1654))
+        SubElement(world, "geom", name="field_ramp", type="mesh", mesh="ramp_0", friction="0.95 0.005 0.001", contype="7", conaffinity="7")
+        spec = replace(_basic_spec(), frame_x_m=0.671, frame_y_m=0.671, bumper_m=0.08, ground_clearance_m=0.063, mass_kg=46.0)
+        entry = RobotEntry("B1", "BLUE", 1, spec, _scorer_policy(), (-1.6, 0.0), 0.0)
+        add_concept_bot_xml(world, motors, xml, entry)
+        model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+        data = mj.MjData(model)
+        bid = model.body("B1").id
+        for _ in range(750):
+            swerve_drive(model, data, "B1", (2.2, 0.0), 0.0)
+            mj.mj_step(model, data)
+        self.assertGreater(float(data.xpos[bid][0]), 1.0, f"robot high-centered on ramp crest at x={float(data.xpos[bid][0]):.3f}")
 
 
 if __name__ == "__main__":

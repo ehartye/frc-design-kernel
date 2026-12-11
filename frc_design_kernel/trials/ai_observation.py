@@ -328,11 +328,9 @@ def build_tactical_observation(
     inactive_idx: set[int] | None = None,
     launch_guards: Mapping | None = None,
     stock_seeds: Sequence | None = None,
-    cooling_keys: Collection[str] = (),
-    partner_goals: Collection[str] = (),
-    prepared_obs: Sequence = (),
-    store_priority_fn=None,
-    supply_queues: Mapping[str, Sequence[int]] | None = None,
+    cooling_keys: Collection[str] = (), partner_goals: Collection[str] = (), prepared_obs: Sequence = (),
+    store_priority_fn=None, supply_queues: Mapping[str, Sequence[int]] | None = None,
+    climbing_active: bool = False, latched_ids: Collection[str] = (),
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
@@ -391,9 +389,11 @@ def build_tactical_observation(
     corridors, c_coords, c_planned = _build_corridors(entry, scenario, pos, env, edge_pen, pos_band, agents_now, alliances) if needs_corridors else ((), {}, {})
     coords.update(c_coords); planned.update(c_planned)
 
+    busy_partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots
+                        if r.id != rid and r.alliance == entry.alliance and (r.id in latched_ids or active_actions.get(r.id) == "climb")]
     eg_opp, sel_eg, eg_pose, eg_yaw, pr_e = _select_endgame_target(
         entry, scenario, pos, yaw, env, edge_pen, pos_band, latched, partner_xys,
-        cooling_keys=cooling_keys, prepared_obs=prepared_obs,
+        cooling_keys=cooling_keys, prepared_obs=prepared_obs, climbing_active=climbing_active, busy_partner_xys=busy_partner_xys,
     )
     if eg_opp is not None and eg_pose is not None and pr_e is not None:
         coords[eg_opp.target_id], planned[eg_opp.target_id] = eg_pose, pr_e
@@ -407,15 +407,8 @@ def build_tactical_observation(
         peers=tuple(peers), corridors=corridors,
         alliance_signals=MappingProxyType(dict(alliance_signals)), seed=scenario.field_seed,
     )
-    meta = {
-        "score_target": sel_tgt,
-        "output_port": sel_out,
-        "score_pose": sel_pose,
-        "endgame_target": sel_eg,
-        "endgame_pose": eg_pose,
-        "endgame_yaw": eg_yaw,
-        "station_yaws": station_yaws,
-    }
+    meta = {"score_target": sel_tgt, "output_port": sel_out, "score_pose": sel_pose, "endgame_target": sel_eg,
+            "endgame_pose": eg_pose, "endgame_yaw": eg_yaw, "station_yaws": station_yaws}
     return obs, coords, planned, w_open, meta
 
 

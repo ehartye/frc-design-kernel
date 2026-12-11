@@ -427,6 +427,58 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         self.assertEqual(ev2[0]["key"], "thing.goal-sensor blue 1")
         self.assertGreater(ev2[0]["at"], ev2[0]["entry"]["at"])
 
+    def test_select_endgame_target_keeps_climbing_ready_and_shares_bar_slots(self):
+        """Catches mid-climb ready drop after hook snap and 3-robot pileups on a 2-slot bar."""
+        from frc_design_kernel.trials.ai_targets import _select_endgame_target
+        from frc_design_kernel.trials.concept_spec import ConceptMatchScenario, EndgameTargetSpec, RobotEntry, ScoringTargetSpec
+        from frc_design_kernel.trials.corridor_nav import CorridorGraph, NavEdge, NavNode
+
+        pol = load_role_policy(
+            {
+                "format": 1,
+                "behaviors": [
+                    {"module": "endgame_climb", "priority": 4.0, "params": {"start_remaining_s": 16.0}},
+                    {"module": "score_target", "priority": 3.0, "params": {"min_batch": 1}},
+                ],
+                "stock_selector": {"module": "nearest", "areas": {"zone.home blue 1": {"priority": 1.0, "max_route_m": 25.0}}},
+            },
+            native_areas=("zone.home blue 1",),
+        )
+        spec = _demo_bot(stowed_h=0.52)
+        eg = EndgameTargetSpec(
+            alliance="BLUE",
+            key="thing.rung-low blue 1",
+            approach_xy=(6.58, 0.29),
+            target_xyz=(7.21, 0.29, 0.69),
+            ends_xyz=((7.19, -0.31, 0.69), (7.19, 0.89, 0.69)),
+        )
+        g = CorridorGraph(
+            {"n0": NavNode("n0", 5.5, 0.29, "blue"), "n1": NavNode("n1", 6.58, 0.29, "blue")},
+            (NavEdge("n0", "n1"),),
+        )
+        e1 = RobotEntry("B1", "BLUE", 1, spec, pol, (5.5, 0.29), 0.0)
+        sc = ConceptMatchScenario(
+            id="eg-slots", title="eg", scope="eg", robots=(e1,), stock=(),
+            piece_radius_m=0.075, piece_mass_kg=0.22, graph=g,
+            scoring_targets={"BLUE": ScoringTargetSpec("BLUE", "thing.goal blue 1", (3.6, 0.0, 1.8), (6.0, 0.0))},
+            endgame_targets={"BLUE": eg}, bounds_xy=(-8.0, 8.0, -4.0, 4.0),
+        )
+        env = spec.to_envelope()
+        # 1. Once climbing_active=True (snapped onto rung), ready stays True even pulled off approach_xy.
+        opp, _, _, _, _ = _select_endgame_target(e1, sc, (6.97, 0.24), 0.0, env, {}, False, False, (), climbing_active=True)
+        self.assertIsNotNone(opp)
+        self.assertTrue(opp.ready)
+        # 2. When one end of the 1.2 m bar is occupied by a climbing/latched partner, 2nd robot spreads to opposite bar end.
+        opp2, _, dock2, _, _ = _select_endgame_target(e1, sc, (5.5, 0.29), 0.0, env, {}, False, False, ((6.58, -0.14),), busy_partner_xys=((6.58, -0.14),))
+        self.assertIsNotNone(opp2)
+        self.assertGreater(dock2[1], 0.60)
+        # 3. When all bar slots are occupied by latched/climbing partners, 3rd robot defers (returns None).
+        opp3, _, _, _, _ = _select_endgame_target(
+            e1, sc, (5.5, 0.29), 0.0, env, {}, False, False,
+            ((6.58, -0.10), (6.58, 0.68)), busy_partner_xys=((6.58, -0.10), (6.58, 0.68)),
+        )
+        self.assertIsNone(opp3)
+
 
 if __name__ == "__main__":
     unittest.main()
