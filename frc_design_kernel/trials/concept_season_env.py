@@ -133,18 +133,20 @@ def ramp_surface_at(
 
 
 def build_ramp_mjcf_vertices(plan: Sequence[tuple[float, float]], z0: float, z1: float) -> str:
-    """Return a 6-vertex double-sloped convex prism vertex string for a MuJoCo ramp mesh."""
+    """Return a 12-vertex crowned convex prism vertex string for a MuJoCo ramp mesh."""
     xs = [float(p[0]) for p in plan]
     ys = [float(p[1]) for p in plan]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-    base = ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0))
+    zm = z0 + 0.78 * (z1 - z0)
     if (x1 - x0) <= (y1 - y0):
-        cx = 0.5 * (x0 + x1)
-        ridge = ((cx, y0, z1), (cx, y1, z1))
+        cx, hx = 0.5 * (x0 + x1), 0.5 * (x1 - x0)
+        prof = ((x0, z0), (cx - 0.42 * hx, zm), (cx - 0.16 * hx, z1), (cx + 0.16 * hx, z1), (cx + 0.42 * hx, zm), (x1, z0))
+        verts = [(px, py, pz) for py in (y0, y1) for px, pz in prof]
     else:
-        cy = 0.5 * (y0 + y1)
-        ridge = ((x0, cy, z1), (x1, cy, z1))
-    return " ".join(f"{v[0]:.5f} {v[1]:.5f} {v[2]:.5f}" for v in (*base, *ridge))
+        cy, hy = 0.5 * (y0 + y1), 0.5 * (y1 - y0)
+        prof = ((y0, z0), (cy - 0.42 * hy, zm), (cy - 0.16 * hy, z1), (cy + 0.16 * hy, z1), (cy + 0.42 * hy, zm), (y1, z0))
+        verts = [(px, py, pz) for px in (x0, x1) for py, pz in prof]
+    return " ".join(f"{v[0]:.5f} {v[1]:.5f} {v[2]:.5f}" for v in verts)
 
 
 def segment_crosses_polygons(

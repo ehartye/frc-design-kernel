@@ -353,19 +353,35 @@ def _select_endgame_target(
     partner_xys: Sequence[tuple[float, float]],
     cooling_keys: Collection[str] = (),
     prepared_obs: Sequence[PreparedObstacle] = (),
+    *,
+    climbing_active: bool = False,
+    busy_partner_xys: Sequence[tuple[float, float]] = (),
 ) -> tuple[EndgameOpportunity | None, EndgameTargetSpec | None, tuple[float, float] | None, float | None, PlannedRoute | None]:
     if not entry.spec.endgame.enabled:
         return None, None, None, None, None
     targets = scenario.alliance_endgame_targets(entry.alliance)
     best = None
     for eg in targets:
-        for pose_xy in eg.resolved_poses:
+        raw_poses = [(p, False) for p in eg.resolved_poses]
+        if len(raw_poses) == 1 and eg.ends_xyz is not None:
+            ax, ay = float(eg.ends_xyz[0][0]), float(eg.ends_xyz[0][1])
+            bx, by = float(eg.ends_xyz[1][0]), float(eg.ends_xyz[1][1])
+            bar_len = hypot(bx - ax, by - ay)
+            if bar_len >= 1.06:
+                tx, ty = (bx - ax) / bar_len, (by - ay) / bar_len
+                off = min(0.43, 0.5 * bar_len - 0.17)
+                p0 = raw_poses[0][0]
+                raw_poses = [((p0[0] - tx * off, p0[1] - ty * off), False), ((p0[0] + tx * off, p0[1] + ty * off), False), (p0, True)]
+        for pose_xy, is_mid in raw_poses:
             dock_xy, dock_yaw = resolve_endgame_dock_pose(pose_xy, eg, entry.spec, prepared_obs)
-            crowded = any(hypot(dock_xy[0] - px, dock_xy[1] - py) < 0.72 for px, py in partner_xys)
+            slot_taken = any(hypot(dock_xy[0] - px, dock_xy[1] - py) < 0.72 for px, py in busy_partner_xys)
+            if slot_taken and not latched and not climbing_active:
+                continue
+            crowded = slot_taken or any(hypot(dock_xy[0] - px, dock_xy[1] - py) < 0.72 for px, py in partner_xys)
             r_e, pr_e = plan_route(scenario.graph, pos, dock_xy, env, edge_pen, pos_band, scenario.clearance_margin_m)
             if r_e.status != "reachable":
                 continue
-            rank = (1 if f"endgame:{eg.key}" in cooling_keys else 0, 1 if crowded else 0, r_e.travel_s or 999.0, eg.key)
+            rank = (1 if f"endgame:{eg.key}" in cooling_keys else 0, 1 if crowded else 0, 1 if is_mid else 0, r_e.travel_s or 999.0, eg.key)
             if best is None or rank < best[0]:
                 best = (rank, eg, dock_xy, dock_yaw, r_e, pr_e)
     if best is None:
@@ -374,6 +390,6 @@ def _select_endgame_target(
     hx, hy = 0.5 * entry.spec.bumper_x_m, 0.5 * entry.spec.bumper_y_m
     climb_top = max(entry.spec.stowed_height_m, entry.spec.endgame.reach_height_m) + 0.22
     clear_for_climb = not prepared_obs or not obb_overlaps_obstacles(pos, yaw, hx, hy, 0.02, climb_top, prepared_obs, tol_m=0.004)
-    ready = hypot(pos[0] - dock_xy[0], pos[1] - dock_xy[1]) < 0.26 and clear_for_climb
+    ready = latched or climbing_active or (hypot(pos[0] - dock_xy[0], pos[1] - dock_xy[1]) < 0.28 and clear_for_climb)
     opp = EndgameOpportunity(eg.key, r_e, ready, latched, entry.spec.endgame.climb_s)
     return opp, eg, dock_xy, dock_yaw, pr_e

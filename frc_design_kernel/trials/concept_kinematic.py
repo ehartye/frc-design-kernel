@@ -255,6 +255,7 @@ def _step_kinematic_robots(
                 stock_seeds=st["all_stock"], cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=st["prepared_obs"],
                 store_priority_fn=lambda ok, al: st["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
                 supply_queues=st["supply_queues"],
+                latched_ids={r.id for r in scenario.robots if st["latched"][r.id] is not None},
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(

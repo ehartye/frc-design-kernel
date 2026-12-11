@@ -397,7 +397,7 @@ class ConceptPortDriver:
 
         if not self.has_climber or self.latched_s is not None:
             return
-        if not enabled or not climbing:
+        if not enabled or (not climbing and not self.snapped):
             data.ctrl[self.lift_act] = data.ctrl[self.reach_act] = 0.0
             return
         self.climb_started_s = now if self.climb_started_s is None else self.climb_started_s
