@@ -83,9 +83,8 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         ib = SubElement(unit, "body", name=f"{name}_intake{suf}", pos=_vec((nx * (fx / 2.0 - 0.0395), ny * (fy / 2.0 - 0.0395), 0.12)))
         SubElement(ib, "joint", name=f"{name}_intake_ext{suf}", type="slide", axis=_vec((nx, ny, 0.0)),
                    limited="true", range=_vec((0.0, max(0.01, inp.extension_m))), damping="22", armature="0.02")
-        SubElement(ib, "geom", name=f"{name}_intake_box{suf}", type="box", pos="0 0 0",
-                   size=_vec((0.0375 if abs(nx) > 0.5 else in_w / 2.0, in_w / 2.0 if abs(nx) > 0.5 else 0.0375, 0.055)),
-                   mass="0.55", contype="3", conaffinity="3")
+        SubElement(ib, "geom", name=f"{name}_intake_box{suf}", type="capsule", euler=("90 0 0" if abs(nx) > 0.5 else "0 90 0"),
+                   pos="0 0 0.005", size=_vec((0.042, max(0.03, in_w / 2.0 - 0.042))), mass="0.55", contype="3", conaffinity="3")
         SubElement(motors, "position", name=f"{name}_intake_act{suf}", joint=f"{name}_intake_ext{suf}",
                    kp="500", kv="28", ctrllimited="true", ctrlrange=_vec((0.0, max(0.01, inp.extension_m))), forcelimited="true", forcerange="-220 220")
     onx, ony = face_normal(spec.output.face)
@@ -119,7 +118,7 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         wh_b = SubElement(st_b, "body", name=f"{p}tire")
         SubElement(wh_b, "joint", name=f"{p}spin", axis="0 1 0", damping="0.025", armature="0.008")
         SubElement(wh_b, "geom", name=f"{p}tire", type="cylinder", euler="90 0 0", size=f"{WHEEL_RADIUS} 0.025", mass="1.1", contype="4", conaffinity="4")
-        SubElement(motors, "position", name=f"{p}angle", joint=f"{p}azimuth", kp="11", kv="0.5", forcelimited="true", forcerange="-3.5 3.5", ctrllimited="true", ctrlrange="-12.57 12.57")
+        SubElement(motors, "position", name=f"{p}angle", joint=f"{p}azimuth", kp="14", kv="0.7", forcelimited="true", forcerange="-6.5 6.5", ctrllimited="true", ctrlrange="-12.57 12.57")
         SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-8.5 8.5", ctrllimited="true")
 
 
@@ -130,12 +129,14 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
     unit = SubElement(world, "body", name=name, pos=_vec((entry.start_xy[0], entry.start_xy[1], WHEEL_RADIUS + 0.0005)), euler=_vec((0.0, 0.0, degrees(entry.start_yaw_rad))))
     SubElement(unit, "freejoint", name=f"{name}_free")
     clr_local = max(0.008, min(0.10, getattr(spec, "ground_clearance_m", 0.085) - WHEEL_RADIUS))
-    bmp_z = clr_local + 0.050
     chas_z = max(0.120, clr_local + 0.058)
     SubElement(unit, "geom", name=f"{name}_chassis", type="box", pos=_vec((0.0, 0.0, chas_z)), size=_vec((fx / 2.0, fy / 2.0, 0.058)), mass=f"{max(12.0, spec.mass_kg - 10.5):.3f}", contype="2", conaffinity="2")
-    for idx, sign in enumerate((-1.0, 1.0)):
-        SubElement(unit, "geom", name=f"{name}_bumper{idx}", type="box", pos=_vec((sign * (fx / 2.0 + bm / 2.0), 0.0, bmp_z)), size=_vec((bm / 2.0, fy / 2.0 + bm, 0.050)), mass="0.65", contype="3", conaffinity="3")
-        SubElement(unit, "geom", name=f"{name}_side{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 + bm / 2.0), bmp_z)), size=_vec((fx / 2.0, bm / 2.0, 0.050)), mass="0.65", contype="3", conaffinity="3")
+    rb = min(0.045, max(0.025, bm / 2.0))
+    span_y, span_x = max(0.04, fy / 2.0 + bm - rb), max(0.04, fx / 2.0 + bm - rb)
+    for tier, bz in enumerate((clr_local + rb, clr_local + 0.100 - rb)):
+        for idx, sign in enumerate((-1.0, 1.0)):
+            SubElement(unit, "geom", name=f"{name}_bumper{idx}_{tier}", type="capsule", euler="90 0 0", pos=_vec((sign * (fx / 2.0 + bm - rb), 0.0, bz)), size=_vec((rb, span_y)), mass="0.325", contype="3", conaffinity="3")
+            SubElement(unit, "geom", name=f"{name}_side{idx}_{tier}", type="capsule", euler="0 90 0", pos=_vec((0.0, sign * (fy / 2.0 + bm - rb), bz)), size=_vec((rb, span_x)), mass="0.325", contype="3", conaffinity="3")
     top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
     wall_h = max(0.06, top_local - 0.18)
     for idx, sign in enumerate((-1.0, 1.0)):

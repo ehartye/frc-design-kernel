@@ -235,25 +235,28 @@ class TestConceptCollisions(unittest.TestCase):
         from xml.etree.ElementTree import Element, SubElement, tostring
         from frc_design_kernel.trials.concept_mujoco import add_concept_bot_xml, swerve_drive
 
-        xml = Element("mujoco", model="ramp-clear")
-        SubElement(xml, "compiler", angle="degree")
-        SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
-        asset = SubElement(xml, "asset")
-        world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
-        SubElement(world, "geom", name="carpet", type="plane", size="8 8 0.1", friction="0.85 0.010 0.014", contype="7", conaffinity="7")
         ramp_plan = ((-0.564, -1.0), (0.564, -1.0), (0.564, 1.0), (-0.564, 1.0))
-        SubElement(asset, "mesh", name="ramp_0", vertex=build_ramp_mjcf_vertices(ramp_plan, 0.003, 0.1654))
-        SubElement(world, "geom", name="field_ramp", type="mesh", mesh="ramp_0", friction="0.95 0.005 0.001", contype="7", conaffinity="7")
         spec = replace(_basic_spec(), frame_x_m=0.671, frame_y_m=0.671, bumper_m=0.08, ground_clearance_m=0.063, mass_kg=46.0)
-        entry = RobotEntry("B1", "BLUE", 1, spec, _scorer_policy(), (-1.6, 0.0), 0.0)
-        add_concept_bot_xml(world, motors, xml, entry)
-        model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
-        data = mj.MjData(model)
-        bid = model.body("B1").id
-        for _ in range(750):
-            swerve_drive(model, data, "B1", (2.2, 0.0), 0.0)
-            mj.mj_step(model, data)
-        self.assertGreater(float(data.xpos[bid][0]), 1.0, f"robot high-centered on ramp crest at x={float(data.xpos[bid][0]):.3f}")
+        for start_yaw in (0.0, -2.45):
+            xml = Element("mujoco", model="ramp-clear")
+            SubElement(xml, "compiler", angle="degree")
+            SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
+            asset = SubElement(xml, "asset")
+            world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+            SubElement(world, "geom", name="carpet", type="plane", size="8 8 0.1", friction="0.85 0.010 0.014", contype="7", conaffinity="7")
+            SubElement(asset, "mesh", name="ramp_0", vertex=build_ramp_mjcf_vertices(ramp_plan, 0.003, 0.1654))
+            SubElement(world, "geom", name="field_ramp", type="mesh", mesh="ramp_0", friction="0.95 0.005 0.001", contype="7", conaffinity="7")
+            entry = RobotEntry("B1", "BLUE", 1, spec, _scorer_policy(), (-1.6, 0.0), start_yaw)
+            add_concept_bot_xml(world, motors, xml, entry)
+            model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+            data = mj.MjData(model)
+            bid = model.body("B1").id
+            in_act = model.actuator("B1_intake_act").id
+            for _ in range(750):
+                data.ctrl[in_act] = spec.inputs[0].extension_m if start_yaw < 0 else 0.0
+                swerve_drive(model, data, "B1", (2.2, 0.0), 1.5 if start_yaw < 0 else 0.0)
+                mj.mj_step(model, data)
+            self.assertGreater(float(data.xpos[bid][0]), 1.0, f"robot stalled on ramp at yaw={start_yaw} x={float(data.xpos[bid][0]):.3f}")
 
 
 if __name__ == "__main__":
