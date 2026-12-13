@@ -396,6 +396,9 @@ class CycleIsolatorTests(unittest.TestCase):
 
     def test_mujoco_3d_low_clearance_robot_traverses_dense_ball_pile_without_beaching(self):
         """Catches low-clearance robots wedging loose balls under rounded bumpers/chassis and stalling."""
+        import importlib.util
+        if importlib.util.find_spec("mujoco") is None:
+            self.skipTest("mujoco extra not installed")
         from frc_design_kernel.trials.concept_mujoco import run_mujoco_concept_match
         from frc_design_kernel.trials.concept_spec import (
             ConceptMatchScenario, ConceptRobotSpec, EndgamePortSpec, EndgameTargetSpec,
@@ -449,6 +452,9 @@ class CycleIsolatorTests(unittest.TestCase):
 
     def test_mujoco_3d_red_yaw_pi_climber_damping_stays_upright(self):
         """Catches body-frame freejoint qvel[3:6] applied directly in world torque at yaw=pi (positive-feedback flip)."""
+        import importlib.util
+        if importlib.util.find_spec("mujoco") is None:
+            self.skipTest("mujoco extra not installed")
         import math
         from frc_design_kernel.trials.concept_mujoco import run_mujoco_concept_match
         from frc_design_kernel.trials.concept_spec import (
