@@ -7,6 +7,7 @@ import unittest
 from xml.etree.ElementTree import Element
 
 from frc_design_kernel.trials.ai_targets import _find_solvable_pose
+from frc_design_kernel.trials.concept_geometry import PolygonObstacle
 from frc_design_kernel.trials.concept_spec import (
     ConceptMatchScenario,
     ConceptRobotSpec,
@@ -20,6 +21,7 @@ from frc_design_kernel.trials.concept_staging import _clip_segment_to_poly, appe
 from frc_design_kernel.trials.corridor_nav import CorridorGraph, NavEdge, NavNode
 from frc_design_kernel.trials.match_qc import evaluate_match_qc
 from frc_design_kernel.trials.role_ai import load_role_policy
+from frc_design_kernel.trials.spatial_oracle import check_ballistic_clearance
 
 
 def _make_shooter_spec(
@@ -202,6 +204,38 @@ class RimClearanceAndShotAccuracyTests(unittest.TestCase):
             duration_s=60.0,
         )
         self.assertTrue(verdict_pass["passed"])
+
+    def test_spatial_oracle_rejects_rim_shadow_and_side_wall_brick(self) -> None:
+        """Catches ranged shots clipping goal side-walls or rim shadows that vacuum solve_ballistic_lead ignored."""
+        spec = _make_shooter_spec(elev_min_deg=65.0, elev_max_deg=65.0)
+        target_xyz = (3.645, 0.0, 1.829)
+        side_wall = PolygonObstacle("thing.goal-wall blue 1", ((3.1, 0.52), (4.2, 0.52), (4.2, 0.72), (3.1, 0.72)), 0.0, 2.2)
+
+        # Failing control 1: too close (rim shadow).
+        close_res = check_ballistic_clearance(
+            (4.75, 0.0, 0.45), target_xyz, spec.output,
+            field_obstacles=(side_wall,), opening_normal=(0.0, 0.0, -1.0),
+            rim_outer_radius_m=0.667, rim_clearance_m=0.16, robot_yaw_rad=3.14159,
+        )
+        self.assertFalse(close_res.feasible)
+        self.assertIn(close_res.reason, ("no_arc", "aperture_angle"))
+
+        # Failing control 2: shooting diagonally across the solid side wall hits obstacle_occluded.
+        side_res = check_ballistic_clearance(
+            (3.645, 2.20, 0.45), target_xyz, spec.output,
+            field_obstacles=(side_wall,), opening_normal=(0.0, 0.0, -1.0),
+            rim_outer_radius_m=0.667, rim_clearance_m=0.16, robot_yaw_rad=-1.5708,
+        )
+        self.assertFalse(side_res.feasible)
+        self.assertEqual(side_res.reason, "obstacle_occluded")
+
+        # Stepped-back clear approach along -X passes cleanly.
+        clear_res = check_ballistic_clearance(
+            (5.90, 0.0, 0.45), target_xyz, spec.output,
+            field_obstacles=(side_wall,), opening_normal=(0.0, 0.0, -1.0),
+            rim_outer_radius_m=0.667, rim_clearance_m=0.16, robot_yaw_rad=3.14159,
+        )
+        self.assertTrue(clear_res.feasible, clear_res)
 
 
 if __name__ == "__main__":

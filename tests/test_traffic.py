@@ -3,6 +3,7 @@
 from math import hypot
 import unittest
 
+from frc_design_kernel.trials.concept_geometry import PolygonObstacle
 from frc_design_kernel.trials.traffic import AgentState, StaticObstacle, StuckState, steer_around_traffic
 
 
@@ -59,6 +60,27 @@ class TrafficSteering(unittest.TestCase):
         self.assertTrue(replan)
         self.assertGreater(next_st.escape_until_s, 2.25)
         self.assertLess(vel[0], 0.0)
+
+    def test_candidate_escape_avoids_corner_wall_and_polygon_obstacle(self):
+        """Catches blind lateral escape shoves driving a solo robot repeatedly into walls or solid chutes."""
+        bounds = (-8.0, 8.0, -4.0, 4.0)
+        # Robot pinned near +X/+Y corner (7.45, 3.45) with radius 0.45 and desired dir (+1, +1),
+        # plus a solid chute polygon blocking -Y escape below it.
+        me = AgentState("A", 7.45, 3.45, 0.0, 0.0, radius_m=0.45)
+        chute = PolygonObstacle("thing.chute none 1", ((6.8, 2.0), (7.8, 2.0), (7.8, 2.7), (6.8, 2.7)), 0.0, 1.0)
+        st = StuckState(anchor_x_m=7.45, anchor_y_m=3.45, anchor_s=1.0)
+        vel, next_st, replan = steer_around_traffic(
+            me, (0.7, 0.7), 2.5, (), (), bounds, 2.25, st, solid_polygons=(chute,),
+        )
+        self.assertTrue(replan)
+        self.assertGreater(next_st.escape_until_s, 2.25)
+        # Only -X escape keeps 0.6s trajectory inside bounds and clear of the chute polygon!
+        self.assertLess(vel[0], -0.5)
+        ex, ey = next_st.escape_dir
+        end_x, end_y = me.x_m + ex * 0.6, me.y_m + ey * 0.6
+        self.assertLessEqual(end_x, bounds[1] - me.radius_m + 1e-6)
+        self.assertLessEqual(end_y, bounds[3] - me.radius_m + 1e-6)
+        self.assertGreater(end_y, 2.7 + 0.1)
 
 
 if __name__ == "__main__":

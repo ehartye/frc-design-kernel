@@ -214,6 +214,7 @@ def build_staffed_station_specs(
     enclosing_zone_fn,
     push_out_fn,
     season=None,
+    route_modes: Sequence[str] | str | None = None,
 ) -> list[StaffedSupplySpec]:
     """Emit one staffed supply drop per matching station copy, pushed clear of boundary and obstacles."""
     from .concept_stations import find_chute_and_auto_lock
@@ -292,6 +293,10 @@ def build_staffed_station_specs(
                 chute_slots=chute_slots,
                 slot_drops_xy=slot_drops_xy,
             ))
+    if season is not None and field is not None:
+        from .concept_human_routes import merge_route_supplies
+
+        return merge_route_supplies(out, season, field, route_modes, polygons, boundary)
     return out
 
 

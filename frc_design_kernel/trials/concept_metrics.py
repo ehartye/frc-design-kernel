@@ -7,6 +7,7 @@ re-exporting all symbols from ``concept_spec.py`` for callers.
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from .concept_outcome import build_extended_outcome
 from .custom_behavior import custom_behavior_report_rows
 
 TIME_BUCKETS = (
@@ -69,6 +70,14 @@ class StaffedSupplySpec:
     chute_width_m: float = 0.84
     chute_slots: int = 1
     slot_drops_xy: tuple[tuple[float, float], ...] = ()
+    route_id: str = ""
+    route_kind: str = "chute"
+    opening_key: str = ""
+    opening_through: tuple[float, float, float] = (-1.0, 0.0, 0.0)
+    target_key: str = ""
+    throw_success: float = 0.70
+    release_xyz: tuple[float, float, float] | None = None
+    buffer_key: str = ""
 
 
 def chute_slot_lateral_offsets(chute_width_m: float, chute_slots: int) -> tuple[float, ...]:
@@ -99,12 +108,12 @@ def resolve_chute_slots_xy(sup: StaffedSupplySpec) -> tuple[tuple[float, float],
 def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:
     if not enabled:
         return "idleOrDisabledS"
-    if latched or action in ("drive_to_endgame", "climb"):
+    if latched or action in ("drive_to_endgame", "climb", "unlatch"):
         return "endgameS"
     return {
         "drive_to_stock": "travelEmptyS", "collect": "acquireS", "drive_to_point": "travelEmptyS",
-        "drive_to_score": "travelLoadedS", "drive_to_ferry": "travelLoadedS",
-        "stage_for_window": "windowWaitS", "deliver": "deliverS", "ferry_release": "deliverS",
+        "drive_to_score": "travelLoadedS", "drive_to_ferry": "travelLoadedS", "drive_to_bank": "travelLoadedS",
+        "stage_for_window": "windowWaitS", "deliver": "deliverS", "ferry_release": "deliverS", "bank_release": "deliverS",
         "defend_shadow": "defendS", "defend_back_off": "defendS",
         "hold_corridor": "defendS", "intercept_peer": "defendS",
     }.get(action or "", "idleOrDisabledS")
@@ -181,6 +190,18 @@ def summarize_match_outcome(
     shot_counts = {k: sum(1 for e in st["released"][k] if e["kind"] in ("shot", "place")) for k in rids}
     placed_counts = {k: sum(1 for e in st["released"][k] if e["kind"] == "place") for k in rids}
     ferry_counts = {k: sum(1 for e in st["released"][k] if e["kind"] == "ferry") for k in rids}
+    opening_passages = {k: int((st.get("opening_passages") or {}).get(k, 0)) for k in rids}
+    raw_missed = st.get("missed_shots") or {}
+    missed_shots: dict[str, dict[str, int]] = {}
+    for k in rids:
+        rm = raw_missed.get(k)
+        if isinstance(rm, dict):
+            roll_m = int(rm.get("accuracyRollMiss", 0))
+            rim_m = int(rm.get("rimOrWallCollision", 0))
+            missed_shots[k] = {"total": int(rm.get("total", roll_m + rim_m)), "accuracyRollMiss": roll_m, "rimOrWallCollision": rim_m}
+        else:
+            tot_m = max(0, max(0, shot_counts[k] - placed_counts[k]) - opening_passages[k])
+            missed_shots[k] = {"total": tot_m, "accuracyRollMiss": tot_m, "rimOrWallCollision": 0}
     refused = {
         e.id: scenario.graph.diagnose_refusals(e.spec.to_envelope(), margin_m=scenario.clearance_margin_m)
         for e in scenario.robots
@@ -195,6 +216,8 @@ def summarize_match_outcome(
                 flags.append("intake")
             if flags:
                 rate_limited[e.id] = flags
+    ext = build_extended_outcome(reading0, st, rids)
+    banked_counts = ext["bankedCounts"]
     return {
         "mode": mode,
         "elapsedSolverS": round(elapsed_s, 3),
@@ -203,11 +226,13 @@ def summarize_match_outcome(
         "creditCounts": credit_counts,
         "violationCount": len(all_viols),
         "peakPitchDeg": {k: round(st["peak_pitch"][k], 2) for k in rids},
+        "sustainedPitchSec": {k: round(float((st.get("sustained_pitch_s") or {}).get(k, 0.0)), 2) for k in rids},
         "peakUprightHeightM": {k: round(st["peak_height"][k], 4) for k in rids},
         "peakExtensionM": {k: round(st["peak_ext"][k], 4) for k in rids},
         "capturedCounts": {k: len(st["captured"][k]) for k in rids},
         "shotCounts": shot_counts,
-        "openingPassages": {k: int((st.get("opening_passages") or {}).get(k, 0)) for k in rids},
+        "openingPassages": opening_passages,
+        "missedShots": missed_shots,
         "placedCounts": placed_counts,
         "ferryCounts": ferry_counts,
         "latchedAtS": {k: st["latched"][k] for k in rids},
@@ -218,5 +243,6 @@ def summarize_match_outcome(
         "corridorTagFrames": st.get("tag_frames", {k: {} for k in rids}),
         "rateLimitsInEffect": scenario.rate_limits.to_dict() if scenario.rate_limits is not None else None,
         "rateLimitedRobots": rate_limited,
-        "timeBuckets": tracker.report({k: shot_counts[k] + ferry_counts[k] for k in rids}),
+        "timeBuckets": tracker.report({k: shot_counts[k] + ferry_counts[k] + banked_counts[k] for k in rids}),
+        **ext,
     }

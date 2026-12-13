@@ -3,12 +3,15 @@
 Combines a deterministic right-hand passing rule (breaking exact head-on
 symmetry between moving agents), open-side passing around stationary agents,
 narrow-corridor single-file yielding, static obstacle deflection and a rolling
-progress watchdog that backs out of physical wedges.
+progress watchdog that evaluates candidate escape headings against boundaries
+and solid obstacles before backing out of physical wedges.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import hypot
+from math import cos, hypot, radians, sin
+
+from .corridor_cache import dist_pt_seg, _pt_in_poly
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +53,12 @@ def _normalize(vx: float, vy: float) -> tuple[float, float]:
     return (vx / n, vy / n) if n > 1e-6 else (0.0, 0.0)
 
 
+def _rotate(ux: float, uy: float, deg: float) -> tuple[float, float]:
+    r = radians(deg)
+    c, s = cos(r), sin(r)
+    return _normalize(c * ux - s * uy, s * ux + c * uy)
+
+
 def _choose_tangent(
     self_agent: AgentState,
     nb: AgentState,
@@ -66,7 +75,7 @@ def _choose_tangent(
         if cross < -0.12:
             tx, ty = -tx, -ty
     x_min, x_max, y_min, y_max = bounds_xy
-    margin = 0.55
+    margin = max(0.55, self_agent.radius_m + 0.08)
     px, py = self_agent.x_m + tx * 0.70, self_agent.y_m + ty * 0.70
     if px < x_min + margin or px > x_max - margin or py < y_min + margin or py > y_max - margin:
         fx, fy = -tx, -ty
@@ -76,6 +85,92 @@ def _choose_tangent(
     return tx, ty
 
 
+def _nearest_blocker_dir(
+    self_agent: AgentState,
+    desired_dir: tuple[float, float],
+    neighbors: Sequence[AgentState],
+    obstacles: Sequence[StaticObstacle],
+    bounds_xy: tuple[float, float, float, float],
+    solid_polygons: Sequence,
+) -> tuple[float, float]:
+    bx, by, best_d = desired_dir[0], desired_dir[1], 1e9
+    for nb in neighbors:
+        if nb.agent_id == self_agent.agent_id:
+            continue
+        rx, ry = nb.x_m - self_agent.x_m, nb.y_m - self_agent.y_m
+        d = hypot(rx, ry)
+        if 1e-6 < d < best_d:
+            best_d, bx, by = d, rx / d, ry / d
+    for obs in obstacles:
+        rx, ry = obs.x_m - self_agent.x_m, obs.y_m - self_agent.y_m
+        raw = hypot(rx, ry)
+        d = max(1e-6, raw - obs.radius_m)
+        if raw > 1e-6 and d < best_d:
+            best_d, bx, by = d, rx / raw, ry / raw
+    for poly_obs in solid_polygons:
+        if getattr(poly_obs, "z0", 0.0) > 0.35:
+            continue
+        plan = getattr(poly_obs, "plan", ())
+        n = len(plan)
+        for i in range(n):
+            c, d_pt = plan[i], plan[(i + 1) % n]
+            ex, ey = d_pt[0] - c[0], d_pt[1] - c[1]
+            l2 = ex * ex + ey * ey
+            t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((self_agent.x_m - c[0]) * ex + (self_agent.y_m - c[1]) * ey) / l2))
+            qx, qy = c[0] + t * ex, c[1] + t * ey
+            d = hypot(qx - self_agent.x_m, qy - self_agent.y_m)
+            if 1e-6 < d < best_d:
+                best_d, bx, by = d, (qx - self_agent.x_m) / d, (qy - self_agent.y_m) / d
+    x_min, x_max, y_min, y_max = bounds_xy
+    wall_dists = (
+        (self_agent.x_m - x_min, (-1.0, 0.0)),
+        (x_max - self_agent.x_m, (1.0, 0.0)),
+        (self_agent.y_m - y_min, (0.0, -1.0)),
+        (y_max - self_agent.y_m, (0.0, 1.0)),
+    )
+    for wd, wdir in wall_dists:
+        if wd < self_agent.radius_m + 0.30 and wd < best_d:
+            best_d, bx, by = wd, wdir[0], wdir[1]
+    return bx, by
+
+
+def _probe_clearance(
+    self_agent: AgentState,
+    cand_dir: tuple[float, float],
+    neighbors: Sequence[AgentState],
+    obstacles: Sequence[StaticObstacle],
+    bounds_xy: tuple[float, float, float, float],
+    solid_polygons: Sequence,
+) -> float:
+    x_min, x_max, y_min, y_max = bounds_xy
+    rad = self_agent.radius_m
+    worst = float("inf")
+    for step_m in (0.25, 0.55, 0.85):
+        px = self_agent.x_m + cand_dir[0] * step_m
+        py = self_agent.y_m + cand_dir[1] * step_m
+        wall_c = min(px - x_min, x_max - px, py - y_min, y_max - py) - rad
+        worst = min(worst, wall_c)
+        for nb in neighbors:
+            if nb.agent_id == self_agent.agent_id:
+                continue
+            worst = min(worst, hypot(px - nb.x_m, py - nb.y_m) - (rad + nb.radius_m))
+        for obs in obstacles:
+            worst = min(worst, hypot(px - obs.x_m, py - obs.y_m) - (rad + obs.radius_m))
+        for poly_obs in solid_polygons:
+            if getattr(poly_obs, "z0", 0.0) > 0.35:
+                continue
+            plan = getattr(poly_obs, "plan", ())
+            if len(plan) < 3:
+                continue
+            if _pt_in_poly((px, py), plan):
+                worst = min(worst, -rad)
+                continue
+            for i in range(len(plan)):
+                c, d_pt = plan[i], plan[(i + 1) % len(plan)]
+                worst = min(worst, dist_pt_seg(px, py, c[0], c[1], d_pt[0], d_pt[1]) - rad)
+    return worst
+
+
 def _trigger_escape(
     self_agent: AgentState,
     desired_dir: tuple[float, float],
@@ -83,30 +178,34 @@ def _trigger_escape(
     obstacles: Sequence[StaticObstacle],
     bounds_xy: tuple[float, float, float, float],
     now_s: float,
+    solid_polygons: Sequence = (),
 ) -> StuckState:
-    block_x, block_y, best_d = desired_dir[0], desired_dir[1], 1e9
-    for nb in neighbors:
-        if nb.agent_id == self_agent.agent_id:
+    bx, by = _nearest_blocker_dir(self_agent, desired_dir, neighbors, obstacles, bounds_xy, solid_polygons)
+    away = (-bx, -by)
+    cands = [
+        _rotate(desired_dir[0], desired_dir[1], 180.0),
+        _rotate(desired_dir[0], desired_dir[1], 135.0),
+        _rotate(desired_dir[0], desired_dir[1], -135.0),
+        _rotate(desired_dir[0], desired_dir[1], 90.0),
+        _rotate(desired_dir[0], desired_dir[1], -90.0),
+        _rotate(desired_dir[0], desired_dir[1], 45.0),
+        _rotate(desired_dir[0], desired_dir[1], -45.0),
+        away,
+    ]
+    best_score = (-1e9, -1e9)
+    best_dir = away
+    for cx, cy in cands:
+        if cx == 0.0 and cy == 0.0:
             continue
-        rx, ry = nb.x_m - self_agent.x_m, nb.y_m - self_agent.y_m
-        d = hypot(rx, ry)
-        if 1e-6 < d < best_d:
-            best_d, block_x, block_y = d, rx / d, ry / d
-    for obs in obstacles:
-        rx, ry = obs.x_m - self_agent.x_m, obs.y_m - self_agent.y_m
-        d = max(1e-6, hypot(rx, ry) - obs.radius_m)
-        if d < best_d:
-            best_d, block_x, block_y = d, rx / hypot(rx, ry), ry / hypot(rx, ry)
-    tx, ty = block_y, -block_x
-    ex, ey = _normalize(-block_x + 0.85 * tx, -block_y + 0.85 * ty)
-    x_min, x_max, y_min, y_max = bounds_xy
-    if self_agent.x_m + ex * 0.6 < x_min or self_agent.x_m + ex * 0.6 > x_max:
-        ex = -ex
-    if self_agent.y_m + ey * 0.6 < y_min or self_agent.y_m + ey * 0.6 > y_max:
-        ey = -ey
-    ex, ey = _normalize(ex, ey)
+        clr = _probe_clearance(self_agent, (cx, cy), neighbors, obstacles, bounds_xy, solid_polygons)
+        away_dot = cx * (-bx) + cy * (-by)
+        clear_flag = 1.0 if clr > 0.0 else 0.0
+        score = (clear_flag, min(clr, 1.5) + 0.25 * away_dot)
+        if score > best_score:
+            best_score = score
+            best_dir = (cx, cy)
     until = now_s + 0.70
-    return StuckState(self_agent.x_m, self_agent.y_m, until, until, (ex, ey))
+    return StuckState(self_agent.x_m, self_agent.y_m, until, until, best_dir)
 
 
 def steer_around_traffic(
@@ -120,6 +219,7 @@ def steer_around_traffic(
     stuck: StuckState,
     *,
     in_narrow_corridor: bool = False,
+    solid_polygons: Sequence = (),
 ) -> tuple[tuple[float, float], StuckState, bool]:
     """Compute deconflicted planar velocity, updated watchdog state and replan flag."""
     dx, dy = _normalize(desired_dir[0], desired_dir[1])
@@ -133,7 +233,7 @@ def steer_around_traffic(
     if stuck.anchor_s == 0.0 or hypot(self_agent.x_m - stuck.anchor_x_m, self_agent.y_m - stuck.anchor_y_m) > 0.18:
         stuck = StuckState(self_agent.x_m, self_agent.y_m, now_s, 0.0, (0.0, 0.0))
     elif desired_speed_mps > 0.20 and now_s - stuck.anchor_s >= 1.15:
-        esc = _trigger_escape(self_agent, (dx, dy), neighbors, obstacles, bounds_xy, now_s)
+        esc = _trigger_escape(self_agent, (dx, dy), neighbors, obstacles, bounds_xy, now_s, solid_polygons)
         spd = min(desired_speed_mps, 1.45)
         return (esc.escape_dir[0] * spd, esc.escape_dir[1] * spd), esc, True
 

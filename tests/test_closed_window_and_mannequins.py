@@ -229,6 +229,43 @@ class ClosedWindowAndStationaryQcTests(unittest.TestCase):
         dadr = model.jnt_dofadr[model.body_jntadr[bid]]
         self.assertGreater(float(data.qvel[dadr]), 0.5)
 
+    def test_solo_closed_window_uses_ferry_or_patrol_until_stage_lead_without_freezing(self):
+        """Catches full solo bots freezing 6.9s+ in stage_for_window when defend_target is None inside min_next_window_s."""
+        pol_ferry = _policy([
+            {"module": "score_target", "priority": 3.0, "params": {"min_batch": 4, "when_closed": "defer", "stage_lead_s": 2.5}},
+            {"module": "collect_stock", "priority": 2.0, "params": {"fill_target": 6}},
+            {"module": "ferry_stock", "priority": 1.8, "params": {"min_batch": 1, "only_when_window_closed": True, "min_next_window_s": 7.5}},
+            {"module": "defend_zone", "priority": 1.2, "when": {"phases": ["DRIVER_OPERATED"], "window_open": False}},
+        ])
+        held = ("h1", "h2", "h3", "h4", "h5", "h6")
+        ferry = ScoreOpportunity("ferry:blue", Route("reachable", 2.0, 0.5), ready=False, window_open=False, next_window_in_s=0.0, service_s=0.2)
+
+        # Solo (defend_target=None) at 5.0s before window open (< 7.5s, > 0.5 + 2.5): continues ferrying!
+        sc_mid = ScoreOpportunity("goal", Route("reachable", 2.0, 0.5), ready=False, window_open=False, next_window_in_s=5.0, service_s=0.2)
+        obs_mid = WorldObservation(53.0, 15.0, "DRIVER_OPERATED", True, True, 107.0, held, 6, False, (), sc_mid, ferry, defend_target=None)
+        _, dec_mid = step_role_ai(pol_ferry, RoleState(), obs_mid)
+        self.assertEqual(dec_mid.module, "ferry_stock")
+        self.assertEqual(dec_mid.action, "drive_to_ferry")
+
+        # Control: at 2.0s before window open (<= 0.5 + 2.5), stages just in time
+        sc_soon = ScoreOpportunity("goal", Route("reachable", 0.0, 0.0), ready=True, window_open=False, next_window_in_s=2.0, service_s=0.2)
+        obs_soon = WorldObservation(56.0, 18.0, "DRIVER_OPERATED", True, True, 104.0, held, 6, False, (), sc_soon, ferry, defend_target=None)
+        _, dec_soon = step_role_ai(pol_ferry, RoleState(), obs_soon)
+        self.assertEqual(dec_soon.module, "score_target")
+        self.assertEqual(dec_soon.action, "stage_for_window")
+
+        # Solo without ferry_target at 5.5s before open patrols near stock instead of freezing at scoring pose
+        pol_no_ferry = _policy([
+            {"module": "score_target", "priority": 3.0, "params": {"min_batch": 4, "when_closed": "defer", "stage_lead_s": 2.5}},
+            {"module": "collect_stock", "priority": 2.0, "params": {"fill_target": 6}},
+        ])
+        sc_ready = ScoreOpportunity("goal", Route("reachable", 0.0, 0.0), ready=True, window_open=False, next_window_in_s=5.5, service_s=0.2)
+        stock = (StockOption("m1", "zone.mid none 1", Route("reachable", 3.5, 1.0), False, xy_m=(0.0, 0.0)),)
+        obs_patrol = WorldObservation(52.5, 15.0, "DRIVER_OPERATED", True, True, 107.5, held, 6, False, stock, sc_ready, ferry_target=None, defend_target=None, pose_xy=(5.0, 0.0))
+        _, dec_patrol = step_role_ai(pol_no_ferry, RoleState(), obs_patrol)
+        self.assertEqual(dec_patrol.action, "drive_to_point")
+        self.assertEqual(dec_patrol.reason, "closed_window_patrol")
+
 
 if __name__ == "__main__":
     unittest.main()

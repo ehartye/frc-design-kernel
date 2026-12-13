@@ -14,8 +14,9 @@ from game_model.answers import answers
 from game_model.referee import Referee
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
-from .ai_targets import desired_port_yaw
+from .ai_targets import desired_port_yaw, follow_waypoints_safe
 from .concept_collision import prepare_polygon_obstacles
+from .concept_endgame import active_partner_endgame_xys, apply_endgame_rung_collision_masks, dock_steering_agents
 from .concept_field import (
     FmsStoreTracker,
     PlacementLedger,
@@ -27,17 +28,27 @@ from .concept_field import (
     resolve_piece_specs,
 )
 from .concept_geometry import add_field_and_stock_xml, build_world_viewer_meshes, extract_polygon_obstacles
-from .concept_human_transport import compute_human_frame_poses
 from .concept_stations import extract_human_mannequins
 from .concept_mujoco_ports import (
     WHEEL_RADIUS,
     ConceptPortDriver,
     OpeningPassageWatcher,
     _hopper_slots,
+    build_3d_snapshot,
     build_3d_stock_list,
+    expel_beaching_pieces,
     hold_resting_and_parked,
     step_3d_staffed_supplies,
 )
+from .concept_mujoco_watcher import (
+    append_3d_qc_sample,
+    build_3d_visual_frame,
+    collect_watcher_misses,
+    init_3d_human_context,
+    prepare_3d_human_snapshot_updates,
+    step_pending_banks,
+)
+from .concept_outcome import build_3d_stats
 from .concept_season_env import derive_field_bounds_xy, hydrate_scoring_target_openings
 from .concept_spec import (
     GRAVITY,
@@ -45,10 +56,10 @@ from .concept_spec import (
     RobotEntry,
     TimeBuckets,
     face_normal,
-    follow_corridor_waypoints,
     heading_error,
     summarize_match_outcome,
 )
+from .corridor_nav import ramp_approach_speed_cap
 from .driver_profile import DriverRuntime
 from .match_qc import evaluate_match_qc
 from .mujoco_run import engine as mujoco_engine
@@ -100,14 +111,17 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         SubElement(unit, "geom", name=f"{name}_shooter", type="box",
                    pos=_vec((onx * (fx / 2.0 - 0.09), ony * (fy / 2.0 - 0.09), shoot_z)), size="0.08 0.11 0.055", mass="0.45", contype="0", conaffinity="0")
     if spec.endgame.enabled:
-        mast = SubElement(unit, "body", name=f"{name}_mast", pos="0.18 0.0 0.50")
-        SubElement(mast, "joint", name=f"{name}_lift", type="slide", axis="0 0 1", range="-0.43 0.192", damping="80", armature="0.10", limited="true")
+        mast_z = min(0.50, max(0.32, spec.stowed_height_m - 0.04))
+        max_lift_up = max(0.0, min(spec.max_height_m, spec.endgame.reach_height_m) - spec.stowed_height_m)
+        lift_rng = _vec((-0.45, round(max_lift_up, 4)))
+        mast = SubElement(unit, "body", name=f"{name}_mast", pos=_vec((0.18, 0.0, mast_z)))
+        SubElement(mast, "joint", name=f"{name}_lift", type="slide", axis="0 0 1", range=lift_rng, damping="80", armature="0.10", limited="true")
         SubElement(mast, "inertial", pos="0 0 0", mass="1.8", diaginertia="0.012 0.015 0.018")
         hook = SubElement(mast, "body", name=f"{name}_hook", pos="0 0 0")
         SubElement(hook, "joint", name=f"{name}_reach", type="slide", axis="1 0 0", range="0 0.39", damping="28", armature="0.035", limited="true")
         SubElement(hook, "geom", type="box", name=f"{name}_hookpad", pos="0.010 0 0.012", size="0.068 0.14 0.008", mass="0.30", contype="0", conaffinity="0")
         SubElement(hook, "geom", type="box", name=f"{name}_hooklip", pos="0.069 0 -0.010", size="0.009 0.14 0.020", mass="0.12", contype="0", conaffinity="0")
-        SubElement(motors, "position", name=f"{name}_lift_act", joint=f"{name}_lift", kp="18000", kv="160", ctrllimited="true", ctrlrange="-0.43 0.192", forcelimited="true", forcerange="-4200 4200")
+        SubElement(motors, "position", name=f"{name}_lift_act", joint=f"{name}_lift", kp="18000", kv="160", ctrllimited="true", ctrlrange=lift_rng, forcelimited="true", forcerange="-4200 4200")
         SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange="0 0.39", forcelimited="true", forcerange="-2400 2400")
     wx, wy = max(0.16, fx / 2.0 - 0.075), max(0.16, fy / 2.0 - 0.075)
     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
@@ -133,10 +147,12 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
     SubElement(unit, "geom", name=f"{name}_chassis", type="box", pos=_vec((0.0, 0.0, chas_z)), size=_vec((fx / 2.0, fy / 2.0, 0.058)), mass=f"{max(12.0, spec.mass_kg - 10.5):.3f}", contype="2", conaffinity="2")
     rb = min(0.045, max(0.025, bm / 2.0))
     span_y, span_x = max(0.04, fy / 2.0 + bm - rb), max(0.04, fx / 2.0 + bm - rb)
-    for tier, bz in enumerate((clr_local + rb, clr_local + 0.100 - rb)):
-        for idx, sign in enumerate((-1.0, 1.0)):
-            SubElement(unit, "geom", name=f"{name}_bumper{idx}_{tier}", type="capsule", euler="90 0 0", pos=_vec((sign * (fx / 2.0 + bm - rb), 0.0, bz)), size=_vec((rb, span_y)), mass="0.325", contype="3", conaffinity="3")
-            SubElement(unit, "geom", name=f"{name}_side{idx}_{tier}", type="capsule", euler="0 90 0", pos=_vec((0.0, sign * (fy / 2.0 + bm - rb), bz)), size=_vec((rb, span_x)), mass="0.325", contype="3", conaffinity="3")
+    for idx, sign in enumerate((-1.0, 1.0)):
+        SubElement(unit, "geom", name=f"{name}_bumper{idx}_0", type="box", pos=_vec((sign * (fx / 2.0 + bm / 2.0), 0.0, clr_local + 0.025)), size=_vec((bm / 2.0, span_y, 0.025)), mass="0.325", contype="3", conaffinity="3")
+        SubElement(unit, "geom", name=f"{name}_side{idx}_0", type="box", pos=_vec((0.0, sign * (fy / 2.0 + bm / 2.0), clr_local + 0.025)), size=_vec((span_x, bm / 2.0, 0.025)), mass="0.325", contype="3", conaffinity="3")
+        bz = clr_local + 0.100 - rb
+        SubElement(unit, "geom", name=f"{name}_bumper{idx}_1", type="capsule", euler="90 0 0", pos=_vec((sign * (fx / 2.0 + bm - rb), 0.0, bz)), size=_vec((rb, span_y)), mass="0.325", contype="3", conaffinity="3")
+        SubElement(unit, "geom", name=f"{name}_side{idx}_1", type="capsule", euler="0 90 0", pos=_vec((0.0, sign * (fy / 2.0 + bm - rb), bz)), size=_vec((rb, span_x)), mass="0.325", contype="3", conaffinity="3")
     top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
     wall_h = max(0.06, top_local - 0.18)
     for idx, sign in enumerate((-1.0, 1.0)):
@@ -153,7 +169,7 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
     if spec.endgame.enabled:
         SubElement(contact_el, "exclude", body1=name, body2=f"{name}_hook")
         eq_el = xml.find("equality") or SubElement(xml, "equality")
-        SubElement(eq_el, "connect", name=f"{name}_rung_snap", body1=f"{name}_hook", anchor="0.025 0 0.0", active="false", solref="0.005 1.0", solimp="0.99 0.999 0.0001")
+        SubElement(eq_el, "connect", name=f"{name}_rung_snap", body1=f"{name}_hook", anchor="0.025 0 0.0", active="false", solref="0.018 1.2", solimp="0.97 0.995 0.002")
         SubElement(eq_el, "weld", name=f"{name}_rung_hold", body1="world", body2=name, active="false", solref="0.004 1.0", solimp="0.99 0.999 0.0001")
 
 
@@ -200,51 +216,6 @@ def extract_viewer_meshes(model, data) -> list[dict]:
     ]
 
 
-def _build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bodies: dict, stock_bids: list, t_now: float, events: list, states: list, floor_key: str | None = None) -> dict:
-    r_dict, held_owner, drivers = {}, {}, ctx["drivers"]
-    for e in scenario.robots:
-        drv = drivers[e.id]
-        in_ext = float(data.qpos[drv.intake_ports[0][2]])
-        lf_ext = max(0.0, float(data.qpos[drv.lift_jnt])) if drv.has_climber else 0.0
-        origin, rot = data.xpos[drv.root], data.xmat[drv.root].reshape(3, 3)
-        yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
-        hx, hy = e.spec.frame_x_m / 2.0 + e.spec.bumper_m, e.spec.frame_y_m / 2.0 + e.spec.bumper_m
-        c, s = cos(yaw), sin(yaw)
-        px, py, pz = float(origin[0]), float(origin[1]), max(0.0, float(origin[2]) - WHEEL_RADIUS)
-        xf = lambda cs: [[px + c * cx - s * cy, py + s * cx + c * cy] for cx, cy in cs]
-        uh = e.spec.stowed_height_m + lf_ext
-        rp = {"plan": xf(((-hx, -hy), (hx + in_ext, -hy), (hx + in_ext, hy), (-hx, hy))), "band": [pz, pz + uh], "upright_height_m": uh}
-        bp = {"plan": xf(((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))), "band": [pz + 0.056, pz + 0.156], "upright_height_m": 0.10}
-        eg_list = scenario.alliance_endgame_targets(e.alliance)
-        eg_key = drv.latched_key or (eg_list[0].key if eg_list else None)
-        if drv.latched_s is not None and eg_key is not None:
-            touches = [{"part": "ROBOT", "other": eg_key, "kind": "SUPPORT"}]
-        elif floor_key is not None and pz < 0.06:
-            touches = [{"part": "ROBOT", "other": floor_key, "kind": "SUPPORT"}]
-        else:
-            touches = []
-        r_dict[e.id] = {"alliance": e.alliance, "slot": e.slot, "parts": {"ROBOT": rp, "BUMPERS": bp}, "touches": touches}
-        for bid in drv.held:
-            held_owner[stock_bodies[bid]] = e.id
-    pieces: dict[str, dict] = {}
-    placed_sup = ctx["placements"].piece_support
-    for i, (s, bid) in enumerate(zip(ctx["all_stock"], stock_bids)):
-        if i in ctx["inactive_idx"]:
-            if s.piece_id in placed_sup:
-                pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]], "touches": [{"other": placed_sup[s.piece_id], "kind": "SUPPORT"}]}
-            continue
-        if s.piece_id in held_owner:
-            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]], "holder": held_owner[s.piece_id], "borne_by": held_owner[s.piece_id]}
-        else:
-            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]]}
-    snap: dict = {"t": round(t_now, 9), "robots": r_dict, "pieces": pieces}
-    if events:
-        snap["events"] = events
-    if states:
-        snap["states"] = states
-    return snap
-
-
 def _is_waiting_at_slot(dec, coords: dict, pos: tuple[float, float]) -> bool:
     return (
         dec.action == "collect"
@@ -252,6 +223,43 @@ def _is_waiting_at_slot(dec, coords: dict, pos: tuple[float, float]) -> bool:
         and dec.goal_id in coords
         and hypot(coords[dec.goal_id][0] - pos[0], coords[dec.goal_id][1] - pos[1]) <= 0.28
     )
+
+
+def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, agents: dict, pos_map: dict, yaw: float, dec, t: float, enabled: bool) -> tuple[tuple[float, float], float, bool]:
+    while len(ctx["paths"][e.id]) > 1 and hypot(ctx["paths"][e.id][0][0] - pos_map[e.id][0], ctx["paths"][e.id][0][1] - pos_map[e.id][1]) < 0.35:
+        ctx["paths"][e.id].pop(0)
+    meta = ctx["meta"].get(e.id, {})
+    al_targets = scenario.alliance_scoring_targets(e.alliance)
+    tgt = meta.get("score_target") or (al_targets[0] if al_targets else None)
+    out_p = meta.get("output_port") or e.spec.output
+    des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"), meta.get("station_yaws"), meta.get("bank_yaw"))
+    p_rem = ctx["paths"][e.id]
+    stop_here = (
+        not enabled or dec.action in ("stop", "climb", "unlatch", "stage_for_window", "ferry_release", "bank_release")
+        or _is_waiting_at_slot(dec, ctx["coords"].get(e.id, {}), pos_map[e.id])
+        or (dec.action == "deliver" and (
+            (not out_p.fires_while_moving and not (ctx.get("deliver_blocked", {}).get(e.id) and p_rem and hypot(p_rem[-1][0] - pos_map[e.id][0], p_rem[-1][1] - pos_map[e.id][1]) > 0.12))
+            or not p_rem
+            or (len(p_rem) == 1 and hypot(p_rem[0][0] - pos_map[e.id][0], p_rem[0][1] - pos_map[e.id][1]) <= 0.25)
+        ))
+    )
+    if stop_here:
+        ctx["stucks"][e.id] = StuckState(pos_map[e.id][0], pos_map[e.id][1], t)
+        return (0.0, 0.0), (des_yaw if des_yaw is not None else yaw), False
+    cap_v = min(e.spec.top_speed_mps, max(0.6, out_p.moving_max_speed_mps * 0.85)) if (dec.action == "deliver" and out_p.fires_while_moving) else e.spec.top_speed_mps
+    me_ag, other_ags = dock_steering_agents(e.id, pos_map[e.id], dec, ctx["coords"].get(e.id, {}), agents)
+    vel_cmd, tgt_yaw, _, ctx["stucks"][e.id], esc = follow_waypoints_safe(
+        me_ag, yaw, ctx["paths"][e.id], des_yaw, cap_v,
+        other_ags, t, ctx["stucks"][e.id], ctx["obstacles"], scenario.bounds_xy,
+        graph=scenario.graph, env=ctx["envelopes"][e.id], clearance_margin_m=scenario.clearance_margin_m,
+    )
+    ramp_cap = ramp_approach_speed_cap(scenario.graph, pos_map[e.id], ctx["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
+    sf = scenario.graph.speed_factor_at(pos_map[e.id], ctx["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
+    lim = min(ramp_cap, e.spec.top_speed_mps * sf)
+    mag = hypot(vel_cmd[0], vel_cmd[1])
+    if mag > lim > 1e-6:
+        vel_cmd = (vel_cmd[0] * (lim / mag), vel_cmd[1] * (lim / mag))
+    return vel_cmd, tgt_yaw, esc
 
 
 def _step_3d_robots(
@@ -285,11 +293,16 @@ def _step_3d_robots(
         prev_xy = ctx["prev_pos"][e.id]
         ctx["odo"][e.id] += hypot(pos_map[e.id][0] - prev_xy[0], pos_map[e.id][1] - prev_xy[1])
         ctx["prev_pos"][e.id] = pos_map[e.id]
-        ctx["peak_pitch"][e.id] = max(ctx["peak_pitch"][e.id], degrees(atan2(sqrt(float(rot[2, 0]) ** 2 + float(rot[2, 1]) ** 2), max(1e-6, float(rot[2, 2])))))
+        pitch_deg = degrees(atan2(sqrt(float(rot[2, 0]) ** 2 + float(rot[2, 1]) ** 2), max(1e-6, float(rot[2, 2]))))
+        ctx["cur_pitch"][e.id] = pitch_deg
+        ctx["peak_pitch"][e.id] = max(ctx["peak_pitch"][e.id], pitch_deg)
+        if pitch_deg > 30.0:
+            ctx["sustained_pitch_s"][e.id] += sample_dt
         dec, d_counts = ctx["ai_decs"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or ctx["replan"][e.id]:
             cool_keys = {k for k, u in ctx["ai_states"][e.id].cooldowns if t < u}
             p_goals = {ctx["ai_decs"][r.id].goal_id for r in scenario.robots if r.id != e.id and r.alliance == e.alliance and ctx["ai_decs"][r.id] and ctx["ai_decs"][r.id].goal_id}
+            p_eg_xys = active_partner_endgame_xys(e.id, e.alliance, scenario.robots, ctx["meta"], act_map, latched_ids, agents)
             obs, coords, planned, _, meta = build_tactical_observation(
                 e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
                 enabled=enabled, pos=pos_map[e.id], vel=(agents[e.id].vx_mps, agents[e.id].vy_mps), yaw=yaw,
@@ -303,8 +316,12 @@ def _step_3d_robots(
                 cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=ctx["prepared_obs"],
                 store_priority_fn=lambda ok, al: ctx["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
                 supply_queues=ctx["supply_queues"],
-                climbing_active=drv.snapped,
+                climbing_active=(drv.snapped or drv._climbing_active),
                 latched_ids=latched_ids,
+                buffer_pool=ctx.get("buffer_pool"),
+                latched_period=drv.latched_period,
+                latched_key=drv.latched_key,
+                partner_endgame_xys=p_eg_xys,
             )
             ctx["meta"][e.id] = meta
             ctx["coords"][e.id] = coords
@@ -316,34 +333,11 @@ def _step_3d_robots(
             ctx["replan"][e.id] = False
         if dec.goal_id and dec.action in ("drive_to_stock", "collect"):
             claimed[e.alliance].add(dec.goal_id)
-        while len(ctx["paths"][e.id]) > 1 and hypot(ctx["paths"][e.id][0][0] - pos_map[e.id][0], ctx["paths"][e.id][0][1] - pos_map[e.id][1]) < 0.35:
-            ctx["paths"][e.id].pop(0)
         meta = ctx["meta"].get(e.id, {})
         al_targets = scenario.alliance_scoring_targets(e.alliance)
         tgt = meta.get("score_target") or (al_targets[0] if al_targets else None)
         out_p = meta.get("output_port") or e.spec.output
-        des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"), meta.get("station_yaws"))
-        p_rem = ctx["paths"][e.id]
-        stop_here = (
-            not enabled or dec.action in ("stop", "climb", "stage_for_window", "ferry_release")
-            or _is_waiting_at_slot(dec, ctx["coords"].get(e.id, {}), pos_map[e.id])
-            or (dec.action == "deliver" and (
-                not out_p.fires_while_moving or not p_rem
-                or (len(p_rem) == 1 and hypot(p_rem[0][0] - pos_map[e.id][0], p_rem[0][1] - pos_map[e.id][1]) <= 0.25)
-            ))
-        )
-        if stop_here:
-            ctx["stucks"][e.id] = StuckState(pos_map[e.id][0], pos_map[e.id][1], t)
-            vel_cmd, tgt_yaw, esc = (0.0, 0.0), (des_yaw if des_yaw is not None else yaw), False
-        else:
-            cap_v = min(e.spec.top_speed_mps, max(0.6, out_p.moving_max_speed_mps * 0.85)) if (dec.action == "deliver" and out_p.fires_while_moving) else e.spec.top_speed_mps
-            vel_cmd, tgt_yaw, _, ctx["stucks"][e.id], esc = follow_corridor_waypoints(
-                agents[e.id], yaw, ctx["paths"][e.id], des_yaw, cap_v,
-                [a for k, a in agents.items() if k != e.id], t, ctx["stucks"][e.id], ctx["obstacles"], scenario.bounds_xy,
-            )
-            sf = scenario.graph.speed_factor_at(pos_map[e.id], ctx["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
-            if sf < 0.999:
-                vel_cmd = (vel_cmd[0] * sf, vel_cmd[1] * sf)
+        vel_cmd, tgt_yaw, esc = _steer_3d_robot(e, scenario, ctx, agents, pos_map, yaw, dec, t, enabled)
         swerve_drive(model, data, e.id, vel_cmd, max(-e.spec.rot_rad_s, min(e.spec.rot_rad_s, 3.0 * heading_error(tgt_yaw, yaw))))
         drv.set_intake(data, dec.intake_deployed or (scenario.force_illegal_extension and t >= 0.8), enabled)
         ctx["peak_ext"][e.id] = max(ctx["peak_ext"][e.id], float(data.qpos[drv.intake_ports[0][2]]))
@@ -360,36 +354,27 @@ def _step_3d_robots(
             ferry_tgt = next((x for x in al_targets if x.ferry_xy is not None), None)
             if ferry_tgt is not None:
                 drv.try_ferry(mj, t, sample_dt, model, data, enabled, True, ferry_tgt.ferry_xy, out_p)
+        elif dec.action == "bank_release":
+            drv.try_bank(mj, t, model, data, enabled, True, meta.get("bank_target"), out_p, ctx)
         placed_any |= d_flags["placed"]
         place_events.extend(d_flags["events"])
         place_states.extend(d_flags["states"])
-        ctx["replan"][e.id] |= esc or d_flags["no_solution"] or d_flags["launch_zone_refusal"]
-        drv.step_climber(t, model, data, enabled, dec.action == "climb", endgame_target=meta.get("endgame_target"))
+        deliver_blocked = bool(d_flags["no_solution"] or d_flags["launch_zone_refusal"])
+        ctx.setdefault("deliver_blocked", {})[e.id] = deliver_blocked
+        ctx["replan"][e.id] |= esc or deliver_blocked
+        if dec.action == "unlatch" and enabled:
+            drv.unlatch(t, model, data)
+            ctx["replan"][e.id] = True
+        else:
+            drv.step_climber(t, model, data, enabled, dec.action == "climb", endgame_target=meta.get("endgame_target"), all_targets=scenario.alliance_endgame_targets(e.alliance), phase_ctrl=phase_ctrl)
         ctx["tracker"].step(
             e.id, sample_dt, enabled, drv.latched_s is not None, dec.action, escaped=esc,
             double_commit=d_counts["double_commit"], hesitation=d_counts["hesitation"],
             pin_reset=(dec.fault_tag == "pin-reset"), corridor_block=(dec.fault_tag == "corridor-deny"),
             no_solution=d_flags["no_solution"], launch_zone_refusal=d_flags["launch_zone_refusal"],
         )
-    _append_3d_qc_sample(scenario, ctx, pos_map, stock_bids, t, enabled, window_fn)
+    append_3d_qc_sample(scenario, ctx, pos_map, stock_bids, t, enabled, window_fn)
     return placed_any, place_events, place_states
-
-
-def _append_3d_qc_sample(scenario: ConceptMatchScenario, ctx: dict, pos_map: dict, stock_bids: list[int], t: float, enabled: bool, window_fn) -> None:
-    if t - ctx["last_qc_t"] < 0.25 - 1e-9:
-        return
-    ctx["last_qc_t"] = t
-    drivers = ctx["drivers"]
-    active_free = max(0, len(stock_bids) - len(ctx["inactive_idx"]) - sum(len(drivers[r.id].held) for r in scenario.robots))
-    ctx["qc_samples"].append({
-        "t": round(t, 3), "enabled": enabled, "pos": dict(pos_map),
-        "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
-        "actions": {r.id: (ctx["ai_decs"][r.id].action if ctx["ai_decs"][r.id] else "stop") for r in scenario.robots},
-        "modules": {r.id: (ctx["ai_decs"][r.id].module if ctx["ai_decs"][r.id] else "") for r in scenario.robots},
-        "latched": {r.id: (drivers[r.id].latched_s is not None) for r in scenario.robots},
-        "held": {r.id: len(drivers[r.id].held) for r in scenario.robots},
-        "active_stock": active_free,
-    })
 
 
 def _init_3d_context(season, field, scenario: ConceptMatchScenario, model, all_stock, inactive_idx, supply_queues) -> tuple[dict, dict, list[int], dict[str, OpeningPassageWatcher]]:
@@ -428,7 +413,8 @@ def _init_3d_context(season, field, scenario: ConceptMatchScenario, model, all_s
         e.id: ConceptPortDriver(
             e, model, stock_bodies, watchers, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.field_seed,
             scenario.alliance_endgame_targets(e.alliance)[0].ends_xyz if scenario.alliance_endgame_targets(e.alliance) else None,
-            stock_seeds=stock_seeds, placements=placements, launch_guards=launch_guards,
+            stock_seeds=stock_seeds, placements=placements, launch_guards=launch_guards, polygons=polygons,
+            rate_limits=scenario.rate_limits,
         )
         for e in scenario.robots
     }
@@ -443,6 +429,7 @@ def _init_3d_context(season, field, scenario: ConceptMatchScenario, model, all_s
         "replan": {e.id: False for e in scenario.robots}, "coords": {e.id: {} for e in scenario.robots},
         "prepared_obs": prepare_polygon_obstacles(polygons), "qc_samples": [], "last_qc_t": -1.0,
         "meta": {}, "scores": {"BLUE": 0.0, "RED": 0.0}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
+        "cur_pitch": {e.id: 0.0 for e in scenario.robots}, "sustained_pitch_s": {e.id: 0.0 for e in scenario.robots},
         "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
         "tracker": TimeBuckets([e.id for e in scenario.robots]), "all_stock": all_stock, "inactive_idx": inactive_idx,
         "rack_poses": {i: s.at_xyz for i, s in enumerate(all_stock) if i in inactive_idx and s.at_xyz[2] > 0.0},
@@ -453,31 +440,21 @@ def _init_3d_context(season, field, scenario: ConceptMatchScenario, model, all_s
         "bid_to_idx": bid_to_idx, "obstacles": obstacles, "placements": placements, "launch_guards": launch_guards,
         "fms_tracker": FmsStoreTracker(season, scenario.match_level), "rng": random.Random(scenario.field_seed),
     }
+    init_3d_human_context(season, field, scenario, ctx)
+    apply_endgame_rung_collision_masks(model, field, scenario)
     return ctx, stock_bodies, stock_bids, watchers
 
 
-def _build_3d_visual_frame(
-    t: float, scenario: ConceptMatchScenario, data, drivers: dict, stock_bids: list[int],
-    non_sphere_mask: list[bool], ctx: dict | None = None, phase_ctrl: str = "DRIVER_OPERATED",
-) -> dict:
-    v_frame: dict = {
-        "t": round(t, 4),
-        "robotPoses": {e.id: [round(float(v), 4) for v in (*data.xpos[drivers[e.id].root], *data.xquat[drivers[e.id].root])] for e in scenario.robots},
-        "centersM": [[round(float(v), 4) for v in data.xpos[b]] for b in stock_bids],
-    }
-    if any(non_sphere_mask):
-        p_quats = {
-            str(i): [round(float(v), 4) for v in data.xquat[b]]
-            for i, b in enumerate(stock_bids)
-            if non_sphere_mask[i] and float(data.xpos[b][2]) >= -0.5
-        }
-        if p_quats:
-            v_frame["pieceQuats"] = p_quats
-    if ctx and ctx.get("mannequins"):
-        hp = compute_human_frame_poses(ctx["mannequins"], scenario, ctx, t, phase_ctrl)
-        if hp:
-            v_frame["humanPoses"] = hp
-    return v_frame
+def _window_state(referee, credit_state: str | None, active_windows: list, auto_end: float, match_end: float, alliance: str, now: float):
+    if now < auto_end or not credit_state:
+        return True, 0.0, None
+    if referee.forecast_event_credit(credit_state, alliance, now + 0.65)["readings"][0]["eligible"] is True:
+        cur_w = next((w for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] <= now < w["end"]), None)
+        rem = None
+        if cur_w is not None and cur_w["end"] < match_end - 0.5 and not any(w2.get("alliance") == alliance and w2.get("eligible", True) and abs(w2["start"] - cur_w["end"]) < 0.25 for w2 in active_windows):
+            rem = max(0.0, float(cur_w["end"]) - now)
+        return True, 0.0, rem
+    return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] > now), None), None
 
 
 def run_mujoco_concept_match(
@@ -519,12 +496,7 @@ def run_mujoco_concept_match(
     drivers = ctx["drivers"]
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
 
-    def window_fn(alliance: str, now: float):
-        if now < auto_end or not credit_state:
-            return True, 0.0
-        if referee.forecast_event_credit(credit_state, alliance, now + 0.65)["readings"][0]["eligible"] is True:
-            return True, 0.0
-        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] > now), None)
+    window_fn = lambda al, now: _window_state(referee, credit_state, active_windows, auto_end, match_end, al, now)
 
     p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs)
     non_sphere_mask = [bool(p_specs.get(s.kind) and p_specs[s.kind].shape != "ball") for s in all_stock]
@@ -538,10 +510,13 @@ def run_mujoco_concept_match(
         pending_events.extend(fms_ev)
         pending_states.extend(fms_st)
         resting = rest_obs.observe_3d(t, sample_dt, scenario, data, drivers) if idx > 0 else None
-        if idx in (0, total_samples) or t in sched_times or pending_events or pending_states or resting or placed_dirty:
-            snap = _build_3d_snapshot(scenario, data, ctx, stock_bodies, stock_bids, t, pending_events, pending_states, floor_key)
+        deliveries = prepare_3d_human_snapshot_updates(ctx, t, pending_events, watchers) if idx > 0 else []
+        if idx in (0, total_samples) or t in sched_times or pending_events or pending_states or resting or placed_dirty or deliveries:
+            snap = build_3d_snapshot(scenario, data, ctx, stock_bodies, stock_bids, t, pending_events, pending_states, floor_key, deliveries=deliveries or None)
             if resting:
                 snap["resting_robots"] = resting
+            if not native_frames and ctx.get("people_roster"):
+                snap["people"] = dict(ctx["people_roster"])
             if not native_frames and tie_breaks:
                 snap["tie_breaks"] = dict(tie_breaks)
             reply = referee.step(snap)
@@ -552,11 +527,12 @@ def run_mujoco_concept_match(
                     active_windows = referee.active_credit_windows(credit_state)["readings"][0]["windows"]
                 live_violations.extend({"t": round(t, 4), **v} for v in rd.get("violations", ()))
         step_3d_staffed_supplies(scenario, model, data, ctx, stock_bids, t, enabled, phase_ctrl=phase["control"])
+        step_pending_banks(model, data, ctx, t)
         placed_dirty, p_ev, p_st = _step_3d_robots(mj, model, data, scenario, ctx, stock_bodies, stock_bids, t, sample_dt, auto_end, match_end, phase["control"], enabled, window_fn)
         pending_events.extend(p_ev)
         pending_states.extend(p_st)
         if save_frames:
-            visual_frames.append(_build_3d_visual_frame(t, scenario, data, drivers, stock_bids, non_sphere_mask, ctx=ctx, phase_ctrl=phase["control"]))
+            visual_frames.append(build_3d_visual_frame(t, scenario, data, drivers, stock_bids, non_sphere_mask, ctx=ctx, phase_ctrl=phase["control"]))
             ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": ctx["ai_decs"][e.id].action if ctx["ai_decs"][e.id] else "stop", "module": ctx["ai_decs"][e.id].module if ctx["ai_decs"][e.id] else "", "goal": ctx["ai_decs"][e.id].goal_id if ctx["ai_decs"][e.id] else None, "reason": ctx["ai_decs"][e.id].reason if ctx["ai_decs"][e.id] else "", "driver": e.driver.id, "fault": ctx["ai_decs"][e.id].fault_tag if ctx["ai_decs"][e.id] else None, "heldCount": len(drivers[e.id].held), "capacity": e.spec.capacity, "latched": drivers[e.id].latched_s is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in ctx["paths"][e.id]]} for e in scenario.robots}})
         if idx < total_samples:
             for sub in range(substeps):
@@ -564,6 +540,7 @@ def run_mujoco_concept_match(
                 for drv in drivers.values():
                     drv.hold_in_hopper(mj, model, data)
                 hold_resting_and_parked(model, data, ctx, stock_bids)
+                expel_beaching_pieces(model, data, ctx, stock_bids)
                 mj.mj_step(model, data)
                 t_sub = round(t + (sub + 1) * step_dt, 6)
                 for w in watchers.values():
@@ -575,14 +552,12 @@ def run_mujoco_concept_match(
                   if is_solo else Referee(season, field, running=False).run(native_frames, scenario.match_level, scenario.physical_events))
         if live_outcome != replay:
             raise AssertionError("MuJoCo live referee and independent replay disagreed")
-    stats = {"peak_pitch": ctx["peak_pitch"], "peak_height": ctx["peak_height"], "peak_ext": ctx["peak_ext"],
-             "captured": {e.id: drivers[e.id].captured_log for e in scenario.robots}, "released": {e.id: drivers[e.id].released_log for e in scenario.robots},
-             "opening_passages": {e.id: sum(w.entered_counts.get(e.id, 0) for w in watchers.values()) for e in scenario.robots},
-             "latched": {e.id: drivers[e.id].latched_s for e in scenario.robots}}
+    stats = build_3d_stats(scenario, ctx, watchers, collect_watcher_misses)
     summary = summarize_match_outcome("physics3d", live_outcome, scenario, time.monotonic() - t0, stats, ctx["tracker"])
     summary["matchQc"] = evaluate_match_qc(
         scenario, summary, ctx["qc_samples"], all_stock,
         captured_log=stats["captured"], released_log=stats["released"], duration_s=duration_s,
+        mannequins=ctx["mannequins"], visual_frames=visual_frames,
     )
     boundary = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in getattr(field, "boundary", ())] if field is not None else []
     out = {"scenarioId": scenario.id, "title": scenario.title, "scope": scenario.scope, "stepS": sample_dt, "durationS": duration_s,
