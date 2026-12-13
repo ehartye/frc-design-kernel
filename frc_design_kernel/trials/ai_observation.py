@@ -14,6 +14,7 @@ from .ai_targets import (
     _bumper_parts_at,
     _compatible_output,
     _find_solvable_pose,
+    _select_banking_target,
     _select_endgame_target,
     _select_scoring_target,
     plan_route,
@@ -185,6 +186,7 @@ def _collect_stock_candidates(
     in_band_fn: Callable[[tuple[float, float, float]], bool],
     area_fn: Callable[[tuple[float, float, float], str], str],
     w_open: bool = True,
+    cooling_keys: Collection[str] = (),
 ) -> tuple[list, tuple[str, ...], Any]:
     spec, pol = entry.spec, entry.policy
     allowed_kinds = {
@@ -208,6 +210,7 @@ def _collect_stock_candidates(
     inp_cache: dict[tuple[str, int], Any] = {}
     px, py = pos[0], pos[1]
     has_areas = bool(pol.areas)
+    cooled = set(cooling_keys)
     for idx, seed in enumerate(seeds):
         if idx in all_held_idx or idx in in_flight_idx or idx in gone:
             continue
@@ -233,15 +236,48 @@ def _collect_stock_candidates(
             inp_cache[ik] = inp
         if inp is None:
             continue
-        if has_areas:
-            area = area_fn((p[0], p[1], p[2]), seed.area)
-            if match_policy_area(area, pol.areas, opp_tag) is None:
-                continue
-        else:
-            area = None
+        area = area_fn((p[0], p[1], p[2]), seed.area)
+        if has_areas and match_policy_area(area, pol.areas, opp_tag) is None:
+            continue
         cands.append((hypot(p[0] - px, p[1] - py), seed.piece_id, area, p, seed.area, inp))
-    cands.sort(key=lambda r: r[0])
+    cands.sort(key=lambda r: (1 if r[1] in cooled else 0, r[0], r[1]))
     return cands, held_kinds, ferry_tgt
+
+
+def _select_stratified_candidates(cands: Sequence, pol, cooling_keys: Collection[str], cap: int = 18) -> list:
+    if len(cands) <= cap:
+        return list(cands)
+    cooled = set(cooling_keys)
+    buckets: dict[str, list] = {}
+    for row in cands:
+        key = row[2] or row[4] or ""
+        buckets.setdefault(key, []).append(row)
+
+    def _bucket_rank(item):
+        area_key, rows = item
+        ap = match_policy_area(area_key, pol.areas) if pol.areas else None
+        prio = ap.priority if ap is not None else 1.0
+        return (1 if f"area:{area_key}" in cooled else 0, -prio, rows[0][0], area_key)
+
+    ordered_buckets = [rows for _, rows in sorted(buckets.items(), key=_bucket_rank)]
+    chosen: list = []
+    seen_ids: set[str] = set()
+    round_idx = 0
+    while len(chosen) < cap:
+        progressed = False
+        for rows in ordered_buckets:
+            if round_idx < len(rows):
+                row = rows[round_idx]
+                if row[1] not in seen_ids:
+                    chosen.append(row)
+                    seen_ids.add(row[1])
+                    if len(chosen) >= cap:
+                        break
+                progressed = True
+        if not progressed:
+            break
+        round_idx += 1
+    return chosen
 
 
 def _append_station_slot_options(
@@ -290,11 +326,40 @@ def _append_station_slot_options(
             stock_opts.append(StockOption(
                 slot_id, sup.area, r, at_in,
                 claimed_by_partner=(slot_id in claimed or slot_id in partner_goals or partner_near),
-                score_reserve_s=3.5, service_s=eff_slot_s,
+                score_reserve_s=3.5, service_s=eff_slot_s, xy_m=s_xy,
             ))
             coords[slot_id], planned[slot_id] = s_xy, pr
             if slot_face is not None:
                 station_yaws[slot_id] = slot_face
+
+
+def _append_target_coords(
+    entry: RobotEntry, scenario: ConceptMatchScenario, pos: tuple[float, float], yaw: float,
+    env: BotEnvelope, edge_pen: dict[tuple[str, str], float], pos_band: bool, latched: bool,
+    partner_xys: Sequence[tuple[float, float]], cooling_keys: Collection[str],
+    prepared_obs: Sequence, climbing_active: bool, busy_partner_xys: Sequence[tuple[float, float]],
+    phase_ctrl: str, latched_period: str | None, latched_key: str | None, buffer_pool,
+    ferry_tgt, coords: dict, planned: dict,
+):
+    ferry_opp = None
+    if ferry_tgt is not None and ferry_tgt.ferry_xy is not None:
+        r_f, pr_f = plan_route(scenario.graph, pos, ferry_tgt.ferry_xy, env, edge_pen, pos_band, scenario.clearance_margin_m)
+        fid = f"ferry:{entry.alliance.lower()}"
+        ferry_opp = ScoreOpportunity(fid, r_f, hypot(pos[0] - ferry_tgt.ferry_xy[0], pos[1] - ferry_tgt.ferry_xy[1]) < 1.25, True, 0.0, entry.spec.output.seconds_per_piece)
+        coords[fid], planned[fid] = ferry_tgt.ferry_xy, pr_f
+    eg_opp, sel_eg, eg_pose, eg_yaw, pr_e = _select_endgame_target(
+        entry, scenario, pos, yaw, env, edge_pen, pos_band, latched, partner_xys,
+        cooling_keys=cooling_keys, prepared_obs=prepared_obs, climbing_active=climbing_active,
+        busy_partner_xys=busy_partner_xys, phase=phase_ctrl, latched_period=latched_period, latched_key=latched_key,
+    )
+    if eg_opp is not None and eg_pose is not None and pr_e is not None:
+        coords[eg_opp.target_id], planned[eg_opp.target_id] = eg_pose, pr_e
+    bank_opp, sel_bank, bank_pose, bank_yaw, pr_b = _select_banking_target(
+        entry, scenario, pos, env, edge_pen, pos_band, buffer_pool=buffer_pool, phase=phase_ctrl,
+    )
+    if bank_opp is not None and bank_pose is not None and pr_b is not None:
+        coords[bank_opp.target_id], planned[bank_opp.target_id] = bank_pose, pr_b
+    return ferry_opp, eg_opp, sel_eg, eg_pose, eg_yaw, bank_opp, sel_bank, bank_yaw
 
 
 def build_tactical_observation(
@@ -331,6 +396,8 @@ def build_tactical_observation(
     cooling_keys: Collection[str] = (), partner_goals: Collection[str] = (), prepared_obs: Sequence = (),
     store_priority_fn=None, supply_queues: Mapping[str, Sequence[int]] | None = None,
     climbing_active: bool = False, latched_ids: Collection[str] = (),
+    buffer_pool=None, latched_period: str | None = None, latched_key: str | None = None,
+    partner_endgame_xys: Sequence[tuple[float, float]] = (),
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
@@ -340,20 +407,23 @@ def build_tactical_observation(
     pos_band = in_band_fn((pos[0], pos[1], 0.0))
     gone = inactive_idx or set()
     seeds = scenario.stock if stock_seeds is None else stock_seeds
-    w_open, w_next = window_fn(entry.alliance, t)
+    w_res = window_fn(entry.alliance, t)
+    w_open, w_next = w_res[0], w_res[1]
+    w_rem = w_res[2] if len(w_res) >= 3 else None
     cands, held_kinds, ferry_tgt = _collect_stock_candidates(
-        entry, scenario, pos, stock_xyz, seeds, held_ids, all_held_idx, in_flight_idx, gone, in_band_fn, area_fn, w_open=w_open,
+        entry, scenario, pos, stock_xyz, seeds, held_ids, all_held_idx, in_flight_idx, gone, in_band_fn, area_fn,
+        w_open=w_open, cooling_keys=cooling_keys,
     )
 
     stock_opts, coords, planned = [], {}, {}
     station_yaws: dict[str, float] = {}
-    for _, pid, area, p, src_area, inp in cands[:12]:
+    for _, pid, area, p, src_area, inp in _select_stratified_candidates(cands, pol, cooling_keys):
         xy = (p[0], p[1])
         resolved_area = area if area is not None else area_fn((p[0], p[1], p[2]), src_area)
         r, pr = plan_route(scenario.graph, pos, xy, env, edge_pen, pos_band or in_band_fn((xy[0], xy[1], 0.0)), scenario.clearance_margin_m)
         eff_in_s = scenario.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if scenario.rate_limits else inp.seconds_per_piece
         at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + inp.extension_m + 0.32)
-        stock_opts.append(StockOption(pid, resolved_area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5, service_s=eff_in_s))
+        stock_opts.append(StockOption(pid, resolved_area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5, service_s=eff_in_s, xy_m=xy))
         coords[pid], planned[pid] = xy, pr
 
     partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
@@ -362,23 +432,17 @@ def build_tactical_observation(
         seeds, stock_xyz, all_held_idx, in_flight_idx, gone, in_band_fn, claimed,
         partner_goals, partner_xys, supply_queues, stock_opts, coords, planned, station_yaws,
     )
+    stock_opts.sort(key=lambda o: (0 if o.route.status == "reachable" else 1, o.route.travel_s if o.route.travel_s is not None else 1e9, o.target_id))
 
     other_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid]
     score_opp, sel_tgt, sel_out, sel_pose, pr_s = _select_scoring_target(
         entry, scenario, pos, vel, yaw, env, edge_pen, pos_band, held_kinds,
         occupied_targets or {}, other_xys, launch_guards or {}, w_open, w_next,
         cooling_keys=cooling_keys, partner_goal_ids=partner_goals, prepared_obs=prepared_obs,
-        store_priority_fn=store_priority_fn,
+        store_priority_fn=store_priority_fn, w_rem=w_rem,
     )
     if score_opp is not None and sel_pose is not None and pr_s is not None:
         coords[score_opp.target_id], planned[score_opp.target_id] = sel_pose, pr_s
-
-    ferry_opp = None
-    if ferry_tgt is not None and ferry_tgt.ferry_xy is not None:
-        r_f, pr_f = plan_route(scenario.graph, pos, ferry_tgt.ferry_xy, env, edge_pen, pos_band, scenario.clearance_margin_m)
-        fid = f"ferry:{entry.alliance.lower()}"
-        ferry_opp = ScoreOpportunity(fid, r_f, hypot(pos[0] - ferry_tgt.ferry_xy[0], pos[1] - ferry_tgt.ferry_xy[1]) < 1.25, True, 0.0, spec.output.seconds_per_piece)
-        coords[fid], planned[fid] = ferry_tgt.ferry_xy, pr_f
 
     needs_corridors, needs_peer_routes = _policy_routing_needs(pol)
     alliances = {r.id: r.alliance for r in scenario.robots}
@@ -389,16 +453,18 @@ def build_tactical_observation(
     corridors, c_coords, c_planned = _build_corridors(entry, scenario, pos, env, edge_pen, pos_band, agents_now, alliances) if needs_corridors else ((), {}, {})
     coords.update(c_coords); planned.update(c_planned)
 
-    busy_partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots
-                        if r.id != rid and r.alliance == entry.alliance and (r.id in latched_ids or active_actions.get(r.id) == "climb")]
-    eg_opp, sel_eg, eg_pose, eg_yaw, pr_e = _select_endgame_target(
-        entry, scenario, pos, yaw, env, edge_pen, pos_band, latched, partner_xys,
-        cooling_keys=cooling_keys, prepared_obs=prepared_obs, climbing_active=climbing_active, busy_partner_xys=busy_partner_xys,
+    busy_partner_xys = tuple(partner_endgame_xys) or tuple(
+        (agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots
+        if r.id != rid and r.alliance == entry.alliance and (r.id in latched_ids or active_actions.get(r.id) == "climb")
     )
-    if eg_opp is not None and eg_pose is not None and pr_e is not None:
-        coords[eg_opp.target_id], planned[eg_opp.target_id] = eg_pose, pr_e
+    ferry_opp, eg_opp, sel_eg, eg_pose, eg_yaw, bank_opp, sel_bank, bank_yaw = _append_target_coords(
+        entry, scenario, pos, yaw, env, edge_pen, pos_band, latched, partner_xys, cooling_keys,
+        prepared_obs, climbing_active, busy_partner_xys, phase_ctrl, latched_period, latched_key,
+        buffer_pool, ferry_tgt, coords, planned,
+    )
 
     opp_a = "RED" if entry.alliance == "BLUE" else "BLUE"
+    auto_rem = max(0.0, auto_end - t) if phase_ctrl == "AUTONOMOUS" else None
     obs = WorldObservation(
         t, odo, phase_ctrl, enabled, True, max(0.0, match_end - t), held_ids, spec.capacity, False,
         tuple(stock_opts), score_opp, ferry_opp, defend_opp, eg_opp, (), len(cands),
@@ -406,9 +472,11 @@ def build_tactical_observation(
         self_id=rid, alliance=entry.alliance, pose_xy=pos, vel_xy=vel, yaw_rad=yaw,
         peers=tuple(peers), corridors=corridors,
         alliance_signals=MappingProxyType(dict(alliance_signals)), seed=scenario.field_seed,
+        auto_remaining_s=auto_rem, banking_target=bank_opp, latched_period=latched_period,
     )
     meta = {"score_target": sel_tgt, "output_port": sel_out, "score_pose": sel_pose, "endgame_target": sel_eg,
-            "endgame_pose": eg_pose, "endgame_yaw": eg_yaw, "station_yaws": station_yaws}
+            "endgame_pose": eg_pose, "endgame_yaw": eg_yaw, "station_yaws": station_yaws,
+            "bank_target": sel_bank, "bank_yaw": bank_yaw}
     return obs, coords, planned, w_open, meta
 
 

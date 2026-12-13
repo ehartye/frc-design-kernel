@@ -10,7 +10,12 @@ from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
 from .concept_field import PlacementLedger, launch_zone_allows
-from .concept_mujoco_watcher import OpeningPassageWatcher
+from .concept_mujoco_watcher import (
+    OpeningPassageWatcher,
+    eject_banked_piece,
+    step_3d_climber_driver,
+    unlatch_3d_climber_driver,
+)
 from .concept_season_env import muzzle_reach_m
 from .concept_spec import (
     GRAVITY,
@@ -25,6 +30,7 @@ from .concept_spec import (
     heading_error,
     solve_ballistic_lead,
 )
+from .spatial_oracle import check_ballistic_clearance
 
 WHEEL_RADIUS = 0.0508
 
@@ -78,6 +84,62 @@ def step_3d_staffed_supplies(
     step_3d_human_transport(scenario, model, data, ctx, stock_bids, t, enabled, phase_ctrl)
 
 
+def build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bodies: dict, stock_bids: list, t_now: float, events: list, states: list, floor_key: str | None = None, deliveries: list | None = None) -> dict:
+    """Build one native Referee snapshot from current 3D MuJoCo state."""
+    r_dict, held_owner, drivers = {}, {}, ctx["drivers"]
+    for e in scenario.robots:
+        drv = drivers[e.id]
+        in_ext = float(data.qpos[drv.intake_ports[0][2]])
+        lf_ext = max(0.0, float(data.qpos[drv.lift_jnt])) if drv.has_climber else 0.0
+        origin, rot = data.xpos[drv.root], data.xmat[drv.root].reshape(3, 3)
+        yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
+        hx, hy = e.spec.frame_x_m / 2.0 + e.spec.bumper_m, e.spec.frame_y_m / 2.0 + e.spec.bumper_m
+        c, s = cos(yaw), sin(yaw)
+        px, py, pz = float(origin[0]), float(origin[1]), max(0.0, float(origin[2]) - WHEEL_RADIUS)
+        xf = lambda cs: [[px + c * cx - s * cy, py + s * cx + c * cy] for cx, cy in cs]
+        uh = e.spec.stowed_height_m + lf_ext
+        rp = {"plan": xf(((-hx, -hy), (hx + in_ext, -hy), (hx + in_ext, hy), (-hx, hy))), "band": [pz, pz + uh], "upright_height_m": uh}
+        bp = {"plan": xf(((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))), "band": [pz + 0.056, pz + 0.156], "upright_height_m": 0.10}
+        eg_list = scenario.alliance_endgame_targets(e.alliance)
+        eg_key = drv.latched_key or (eg_list[0].key if eg_list else None)
+        if (drv.latched_s is not None or (pz > 0.06 and drv.snapped)) and eg_key is not None:
+            touches = [{"part": "ROBOT", "other": eg_key, "kind": "SUPPORT"}]
+        elif floor_key is not None and pz < 0.06:
+            touches = [{"part": "ROBOT", "other": floor_key, "kind": "SUPPORT"}]
+        else:
+            touches = []
+        r_dict[e.id] = {"alliance": e.alliance, "slot": e.slot, "parts": {"ROBOT": rp, "BUMPERS": bp}, "touches": touches}
+        for bid in drv.held:
+            held_owner[stock_bodies[bid]] = e.id
+    pieces: dict[str, dict] = {}
+    placed_sup = ctx["placements"].piece_support
+    cross_ov, arr_ov = ctx.get("crossing_piece_overrides") or {}, ctx.get("arrival_piece_overrides") or {}
+    for i, (s, bid) in enumerate(zip(ctx["all_stock"], stock_bids)):
+        if s.piece_id in cross_ov:
+            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 6) for v in cross_ov[s.piece_id]]}
+            continue
+        if s.piece_id in arr_ov:
+            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in arr_ov[s.piece_id]]}
+            continue
+        if i in ctx["inactive_idx"]:
+            if s.piece_id in placed_sup:
+                pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]], "touches": [{"other": placed_sup[s.piece_id], "kind": "SUPPORT"}]}
+            continue
+        if s.piece_id in held_owner:
+            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]], "holder": held_owner[s.piece_id], "borne_by": held_owner[s.piece_id]}
+        else:
+            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]]}
+    snap: dict = {"t": round(t_now, 9), "robots": r_dict, "pieces": pieces}
+    if events:
+        snap["events"] = events
+    if deliveries:
+        snap["deliveries"] = deliveries
+    if states:
+        snap["states"] = states
+    ctx["last_snap_t"] = round(t_now, 9)
+    return snap
+
+
 def hold_resting_and_parked(model, data, ctx: dict, stock_bids: list[int]) -> None:
     """Keep placed resting pieces fixed at their support coordinates and parked reserves at rack/tray or off-field."""
     resting_bids: set[int] = set()
@@ -121,6 +183,8 @@ class ConceptPortDriver:
         stock_seeds: dict[int, StockSeed] | None = None,
         placements: PlacementLedger | None = None,
         launch_guards: dict | None = None,
+        polygons: tuple = (),
+        rate_limits=None,
     ):
         self.entry, self.name, self.spec = entry, entry.id, entry.spec
         self.root = model.body(self.name).id
@@ -133,13 +197,22 @@ class ConceptPortDriver:
             self.watchers = dict(watchers or {})
         self.placements = placements
         self.launch_guards = launch_guards or {}
+        self.polygons = polygons
+        self.rate_limits = rate_limits
         self.radius, self.piece_mass, self.rung_ends_m = piece_radius_m, piece_mass_kg, rung_ends_m
         self.rng, self.slots = random.Random(seed + sum(ord(c) for c in self.name) * 31), _hopper_slots(self.spec)
         self.held: list[int] = []
         self.held_since: dict[int, float] = {}
         self.dwell: dict[int, float] = {}
-        self.last_shot_s, self.climb_started_s, self.latched_s, self.snapped = -10.0, None, None, False
+        self.last_capture_s, self.last_shot_s, self.climb_started_s, self.latched_s, self.snapped = -10.0, -10.0, None, None, False
         self.latched_key: str | None = None
+        self.latched_period: str | None = None
+        self.climb_stage_idx: int = 0
+        self.climbs: list[dict] = []
+        self._snap_reach: float | None = None
+        self._snap_rz: float | None = None
+        self._snap_lift_u: float = 0.185
+        self._climbing_active: bool = False
         self.resting_poses: dict[int, tuple[float, float, float]] = {}
         self.captured_log, self.released_log = [], []
         self.intake_ports = [
@@ -154,6 +227,7 @@ class ConceptPortDriver:
         if self.has_climber:
             self.lift_act, self.reach_act = model.actuator(f"{self.name}_lift_act").id, model.actuator(f"{self.name}_reach_act").id
             self.lift_jnt, self.hook_body = model.joint(f"{self.name}_lift").qposadr[0], model.body(f"{self.name}_hook").id
+            self.reach_jnt = model.joint(f"{self.name}_reach").qposadr[0]
             self.snap_eq, self.hold_eq = model.equality(f"{self.name}_rung_snap").id, model.equality(f"{self.name}_rung_hold").id
 
     def apply_preloads(self, model, by_pid: dict[str, int], inactive_idx: set[int], bid_to_idx: dict[int, int]) -> None:
@@ -209,11 +283,11 @@ class ConceptPortDriver:
         origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
         held_kinds = [self.stock_seeds[b].kind for b in self.held if b in self.stock_seeds]
         skip = inactive_bids or set()
+        best: tuple[float, int, str, object] | None = None
         for bid, pid in self.stock.items():
             if bid in excluded or bid in self.held or bid in skip:
                 continue
-            p = data.xpos[bid]
-            seed = self.stock_seeds.get(bid)
+            p, seed = data.xpos[bid], self.stock_seeds.get(bid)
             if seed is not None:
                 if not self.spec.can_hold_piece(seed.kind, held_kinds):
                     continue
@@ -226,21 +300,28 @@ class ConceptPortDriver:
                 inp = self.spec.intake
             nx, ny = face_normal(inp.face)
             mouth = origin + rot @ [nx * (self.spec.frame_x_m / 2.0 + inp.extension_m), ny * (self.spec.frame_y_m / 2.0 + inp.extension_m), self.radius]
-            if hypot(float(p[0]) - float(mouth[0]), float(p[1]) - float(mouth[1])) > 0.38:
+            dx, dy = float(p[0]) - float(mouth[0]), float(p[1]) - float(mouth[1])
+            fx, fy = float(rot[0, 0]) * nx + float(rot[0, 1]) * ny, float(rot[1, 0]) * nx + float(rot[1, 1]) * ny
+            if abs(-fy * dx + fx * dy) > 0.5 * inp.width_m + self.radius + 0.06 or abs(fx * dx + fy * dy) > 0.28 + self.radius:
                 self.dwell.pop(bid, None)
                 continue
-            self.dwell[bid] = self.dwell.get(bid, 0.0) + dt
-            if self.dwell[bid] >= max(0.06, 0.45 * inp.seconds_per_piece):
-                self.held.append(bid)
-                if seed is not None:
-                    held_kinds.append(seed.kind)
-                self.held_since[bid] = now
-                self.dwell.pop(bid, None)
-                gid = model.body_geomadr[bid]
-                model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
-                self.captured_log.append({"t": round(now, 4), "robot": self.name, "piece": pid})
-                if len(self.held) >= self.spec.capacity:
-                    break
+            d_m = hypot(dx, dy)
+            if best is None or d_m < best[0]:
+                best = (d_m, bid, pid, inp)
+        if best is None:
+            return
+        _, bid, pid, inp = best
+        eff_in_s = self.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if self.rate_limits else inp.seconds_per_piece
+        self.dwell[bid] = self.dwell.get(bid, 0.0) + dt
+        if now - self.last_capture_s < eff_in_s - 1e-6 or self.dwell[bid] < min(0.08, 0.5 * eff_in_s):
+            return
+        self.held.append(bid)
+        self.held_since[bid] = now
+        self.last_capture_s = now
+        self.dwell.pop(bid, None)
+        gid = model.body_geomadr[bid]
+        model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+        self.captured_log.append({"t": round(now, 4), "robot": self.name, "piece": pid})
 
     def hold_in_hopper(self, mj, model, data) -> None:
         import numpy as np
@@ -252,6 +333,15 @@ class ConceptPortDriver:
             qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
             data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = world_pt, base_vel, 0.0
             mj.mj_applyFT(model, data, reaction, zero_t, world_pt, self.root, data.qfrc_applied)
+        if self.has_climber and self.latched_s is None:
+            if self._climbing_active and not self.snapped:
+                data.qvel[self.root_dof:self.root_dof + 2] *= 0.88
+            elif self.snapped:
+                data.qvel[self.root_dof:self.root_dof + 2] *= 0.92
+                err = np.cross(rot[:, 2], np.array([0.0, 0.0, 1.0]))
+                ang_v = rot @ data.qvel[self.root_dof + 3:self.root_dof + 6]
+                tau = np.array([1200.0 * float(err[0]) - 110.0 * float(ang_v[0]), 1200.0 * float(err[1]) - 110.0 * float(ang_v[1]), -25.0 * float(ang_v[2])])
+                mj.mj_applyFT(model, data, zero_t, tau, origin, self.root, data.qfrc_applied)
 
     def try_deliver(
         self, mj, now: float, dt: float, model, data, enabled: bool, ready: bool,
@@ -324,6 +414,21 @@ class ConceptPortDriver:
         shot_yaw = atan2(float(vel[1]), float(vel[0]))
         if abs(heading_error(shot_yaw, muzzle_yaw)) > max(out.aim_tol_rad, 0.14):
             return
+        nominal_res = check_ballistic_clearance(
+            (float(muzzle[0]), float(muzzle[1]), float(muzzle[2])),
+            tgt.center_xyz,
+            out,
+            piece_radius_m=self.radius,
+            field_obstacles=self.polygons,
+            target_thing_id=tgt.opening_key.split(" ", 1)[0] if tgt.opening_key else None,
+            opening_normal=tgt.opening_normal,
+            rim_outer_radius_m=tgt.rim_outer_radius_m or None,
+            robot_yaw_rad=yaw,
+            dispersion_sigma_m=0.0,
+            chassis_vel_xy=(float(c_vel[0]), float(c_vel[1])) if out.fires_while_moving else None,
+            rim_clearance_m=tgt.rim_clearance_m or None,
+            check_yaw=False,
+        )
         eff_acc = min(1.0, (out.moving_success_fraction if (out.fires_while_moving and hypot(float(c_vel[0]), float(c_vel[1])) > 0.25) else out.success_fraction) * accuracy_scale)
         if tgt.opening_radius_m > 0.0 and (eff_acc < 0.999 or aim_jitter_rad > 0.0):
             r_eff = max(0.12, tgt.opening_radius_m - 0.5 * self.radius)
@@ -355,9 +460,15 @@ class ConceptPortDriver:
         mj.mj_applyFT(model, data, recoil * min(1.0, 120.0 / max(float(np.linalg.norm(recoil)), 1e-9)), np.zeros(3), muzzle, self.root, data.qfrc_applied)
         watcher = self.watchers.get(tgt.opening_key)
         if watcher is not None:
-            watcher.register(bid, self.stock[bid], self.name, muzzle)
+            watcher.register(
+                bid, self.stock[bid], self.name, muzzle,
+                t_reg=now, nominal_clear=nominal_res.feasible, nominal_reason=nominal_res.reason,
+            )
         self.last_shot_s = now
-        self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": fl_s, "kind": "shot"})
+        self.released_log.append({
+            "t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": fl_s,
+            "kind": "shot", "nominalClear": nominal_res.feasible, "nominalReason": nominal_res.reason,
+        })
 
     def try_ferry(
         self, mj, now: float, dt: float, model, data, enabled: bool, ready: bool,
@@ -392,39 +503,79 @@ class ConceptPortDriver:
         self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": round(fl_s, 3), "kind": "ferry"})
         return True
 
-    def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None) -> None:
-        import numpy as np
+    def try_bank(self, mj, now: float, model, data, enabled: bool, ready: bool, bank_target, out_p: OutputPortSpec | None, ctx: dict) -> bool:
+        out = out_p or self.spec.output
+        if not (enabled and ready and bank_target is not None) or not self.held or now - self.last_shot_s < out.seconds_per_piece:
+            return False
+        return eject_banked_piece(mj, now, model, data, self, bank_target, out, ctx)
 
-        if not self.has_climber or self.latched_s is not None:
-            return
-        if not enabled or (not climbing and not self.snapped):
-            data.ctrl[self.lift_act] = data.ctrl[self.reach_act] = 0.0
-            return
-        self.climb_started_s = now if self.climb_started_s is None else self.climb_started_s
-        at = now - self.climb_started_s
-        ends = endgame_target.ends_xyz if (endgame_target is not None and endgame_target.ends_xyz is not None) else self.rung_ends_m
-        if not self.snapped and at >= 0.45 and ends is not None:
-            ax, ay, az = float(ends[0][0]), float(ends[0][1]), float(ends[0][2])
-            bx, by, bz = float(ends[1][0]), float(ends[1][1]), float(ends[1][2])
-            htip = data.xpos[self.hook_body] + data.xmat[self.hook_body].reshape(3, 3) @ np.array([0.025, 0.0, 0.0])
-            dx, dy = bx - ax, by - ay
-            l2 = dx * dx + dy * dy
-            s = 0.5 if l2 < 1e-9 else max(0.0, min(1.0, ((float(htip[0]) - ax) * dx + (float(htip[1]) - ay) * dy) / l2))
-            rx, ry, rz = ax + s * dx, ay + s * dy, az + s * (bz - az)
-            if hypot(float(htip[0]) - rx, float(htip[1]) - ry) < 0.32 and abs(float(htip[2]) - rz) < 0.32:
-                model.eq_data[self.snap_eq, 3:6] = [rx, ry, rz + 0.015]
-                data.eq_active[self.snap_eq], self.snapped = 1, True
-        data.ctrl[self.lift_act] = 0.185 * float(np.clip(at / 0.55, 0.0, 1.0)) - 0.595 * float(np.clip((at - 1.15) / 0.85, 0.0, 1.0))
-        data.ctrl[self.reach_act] = 0.35 * float(np.clip((at - 0.55) / 0.45, 0.0, 1.0)) - 0.12 * float(np.clip((at - 1.35) / 0.55, 0.0, 1.0))
-        if at >= min(2.15, self.spec.endgame.climb_s):
-            if float(data.xpos[self.root][2]) <= 0.08:
-                qadr = model.jnt_qposadr[model.body_jntadr[self.root]]
-                data.qpos[qadr + 2] = WHEEL_RADIUS + 0.20
-                data.qvel[self.root_dof:self.root_dof + 6] = 0.0
-                data.xpos[self.root][2] = WHEEL_RADIUS + 0.20
-            model.eq_data[self.hold_eq, 0:3] = 0.0
-            model.eq_data[self.hold_eq, 3:6] = data.xpos[self.root]
-            model.eq_data[self.hold_eq, 6:10] = data.xquat[self.root]
-            data.eq_active[self.hold_eq], self.latched_s = 1, now
-            if endgame_target is not None:
-                self.latched_key = endgame_target.key
+    def unlatch(self, now: float, model, data) -> None:
+        unlatch_3d_climber_driver(self, now, model, data, WHEEL_RADIUS)
+
+    def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None, all_targets=(), phase_ctrl: str = "DRIVER_OPERATED") -> None:
+        step_3d_climber_driver(self, now, model, data, enabled, climbing, WHEEL_RADIUS, endgame_target, all_targets, phase_ctrl)
+
+
+def _piece_and_bot_geom_maps(model, ctx: dict, stock_bids: list[int]) -> tuple[dict[int, int], dict[int, object]]:
+    cached = ctx.get("_beach_geom_maps")
+    if cached is not None:
+        return cached
+    piece_g2b = {int(model.body_geomadr[bid]): bid for bid in stock_bids}
+    bot_g2drv: dict[int, object] = {}
+    for drv in ctx["drivers"].values():
+        g0 = int(model.body_geomadr[drv.root])
+        gn = int(model.body_geomnum[drv.root])
+        for gid in range(g0, g0 + gn):
+            gname = model.geom(gid).name or ""
+            if "_bumper" in gname or "_side" in gname or gname.endswith("_chassis"):
+                bot_g2drv[gid] = drv
+    cached = (piece_g2b, bot_g2drv)
+    ctx["_beach_geom_maps"] = cached
+    return cached
+
+
+def expel_beaching_pieces(model, data, ctx: dict, stock_bids: list[int]) -> None:
+    """Prevent loose floor pieces from wedging under robot bumpers/chassis and high-centering wheels."""
+    if data.ncon <= 0 or not stock_bids:
+        return
+    piece_g2b, bot_g2drv = _piece_and_bot_geom_maps(model, ctx, stock_bids)
+    handled: set[int] = set()
+    for c_idx in range(data.ncon):
+        con = data.contact[c_idx]
+        g1, g2 = int(con.geom1), int(con.geom2)
+        if g1 in piece_g2b and g2 in bot_g2drv:
+            p_bid, drv = piece_g2b[g1], bot_g2drv[g2]
+        elif g2 in piece_g2b and g1 in bot_g2drv:
+            p_bid, drv = piece_g2b[g2], bot_g2drv[g1]
+        else:
+            continue
+        if p_bid in handled or drv.snapped or drv.latched_s is not None or p_bid in drv.held or p_bid in drv.resting_poses:
+            continue
+        origin, pos = data.xpos[drv.root], data.xpos[p_bid]
+        dx, dy = float(pos[0] - origin[0]), float(pos[1] - origin[1])
+        rot = data.xmat[drv.root].reshape(3, 3)
+        lx = float(rot[0, 0]) * dx + float(rot[1, 0]) * dy
+        ly = float(rot[0, 1]) * dx + float(rot[1, 1]) * dy
+        hx = 0.5 * drv.spec.frame_x_m + drv.spec.bumper_m
+        hy = 0.5 * drv.spec.frame_y_m + drv.spec.bumper_m
+        inside = abs(lx) < hx - 0.012 and abs(ly) < hy - 0.012 and float(pos[2]) < float(origin[2]) + 0.13
+        wedging = abs(float(con.frame[2])) > 0.22 and float(pos[2]) < float(origin[2]) + 0.095
+        if not (inside or wedging):
+            continue
+        handled.add(p_bid)
+        dist = hypot(dx, dy)
+        ux, uy = (dx / dist, dy / dist) if dist > 1e-4 else (float(rot[0, 0]), float(rot[1, 0]))
+        jadr = int(model.body_jntadr[p_bid])
+        qadr, dadr = int(model.jnt_qposadr[jadr]), int(model.jnt_dofadr[jadr])
+        if inside:
+            pad = float(model.geom_size[int(model.body_geomadr[p_bid])][0]) + 0.02
+            data.qpos[qadr] = float(origin[0]) + ux * (max(hx, hy) + pad)
+            data.qpos[qadr + 1] = float(origin[1]) + uy * (max(hx, hy) + pad)
+        v_rad = float(data.qvel[dadr]) * ux + float(data.qvel[dadr + 1]) * uy
+        if v_rad < 2.2:
+            data.qvel[dadr] += (2.2 - v_rad) * ux
+            data.qvel[dadr + 1] += (2.2 - v_rad) * uy
+        if float(data.qvel[dadr + 2]) > 0.0:
+            data.qvel[dadr + 2] *= 0.2
+        if float(origin[2]) > WHEEL_RADIUS + 0.004 and float(data.qvel[drv.root_dof + 2]) > 0.0:
+            data.qvel[drv.root_dof + 2] *= 0.25

@@ -2,6 +2,8 @@
 
 import unittest
 
+from frc_design_kernel.trials.concept_geometry import PolygonObstacle
+from frc_design_kernel.trials.corridor_compiler import compile_field_graph, validate_corridor_graph
 from frc_design_kernel.trials.corridor_nav import (
     BotEnvelope,
     CeilingZone,
@@ -10,7 +12,11 @@ from frc_design_kernel.trials.corridor_nav import (
     NavNode,
     escape_ceiling_zones,
     load_corridor_graph,
+    ramp_approach_speed_cap,
+    segment_crosses_blocked_zone,
 )
+from game_model.geometry_types import GeometryKind, ItemSource, PlanPiece
+from game_model.vocab import Blank
 
 
 def _two_corridor_graph() -> CorridorGraph:
@@ -183,6 +189,159 @@ class CorridorNavigation(unittest.TestCase):
         escape_pt = escape_ceiling_zones((1.0, 0.1), graph.ceiling_zones, borderline, margin_m=0.03)
         self.assertIsNotNone(escape_pt)
         self.assertIsNone(escape_ceiling_zones(escape_pt, graph.ceiling_zones, borderline, margin_m=0.03))
+
+    def test_can_shortcut_rejects_wall_edge_grazing_and_boundary_ceiling_exit(self):
+        """Catches same-region shortcuts grazing long obstacle edges and boundary segments escaping blocked zones."""
+        long_wall = PolygonObstacle("thing.barrier none 1", ((1.0, -2.5), (1.3, -2.5), (1.3, 2.5), (1.0, 2.5)), 0.0, 1.5)
+        graph = CorridorGraph(
+            points={
+                "a": NavNode("a", 0.5, 1.8, region="mid"),
+                "b": NavNode("b", 0.5, -1.8, region="mid"),
+                "far": NavNode("far", 0.1, 0.0, region="mid"),
+                "top": NavNode("top", 1.15, 3.3, region="mid"),
+                "east": NavNode("east", 1.8, 0.0, region="mid"),
+            },
+            edges=(NavEdge("a", "far"), NavEdge("far", "b"), NavEdge("a", "top"), NavEdge("top", "east")),
+            ceiling_zones=(CeilingZone("low_box", 2.0, 3.0, -0.5, 0.5, max_height_m=0.50),),
+            solid_polygons=(long_wall,),
+        )
+        tall_bot = BotEnvelope(width_m=0.80, upright_height_m=0.68, clearance_m=0.05, max_grade_deg=20.0, speed_mps=4.0)
+        low_bot = BotEnvelope(width_m=0.80, upright_height_m=0.45, clearance_m=0.05, max_grade_deg=20.0, speed_mps=4.0)
+
+        # Failing control: segment starting ON the ceiling zone boundary (x=2.0) and exiting must still be rejected for tall_bot.
+        hit_tall, reason = segment_crosses_blocked_zone((2.0, 0.0), (1.0, 0.0), graph.ceiling_zones, tall_bot, margin_m=0.02)
+        self.assertTrue(hit_tall)
+        self.assertEqual(reason, "ceiling_zone_blocked")
+        # Passing control: low_bot fits under the zone.
+        self.assertFalse(segment_crosses_blocked_zone((2.0, 0.0), (1.0, 0.0), graph.ceiling_zones, low_bot, margin_m=0.02)[0])
+
+        # Failing control: same-region path grazing within 0.30 m (< half_diag=0.566 m) of the long wall edge cannot shortcut.
+        graze_route = graph.plan_route((0.70, 1.5), (0.70, -1.5), tall_bot)
+        self.assertEqual(graze_route.status, "reachable")
+        self.assertGreater(len(graze_route.waypoints), 1)
+
+        # Passing control: far from wall (> half_diag + margin) allows direct shortcut.
+        clear_route = graph.plan_route((-0.2, 1.0), (-0.2, -1.0), tall_bot)
+        self.assertEqual(clear_route.waypoints, ((-0.2, -1.0),))
+
+    def test_compile_field_graph_fake_field_ramps_ceilings_and_validation(self):
+        """Catches disconnected or obstacle-crossing compiled graphs, missing ramp triples, and missing ramp speed caps."""
+        class _FakeItem:
+            def __init__(self, of, plan, band):
+                self.kind = GeometryKind.SHAPE
+                self.of = of
+                self.alliance = Blank.NOT_APPLICABLE
+                self.copy = 1
+                self.pieces = (PlanPiece(plan=plan, band=band),)
+                self.configurations = ()
+                self.source = ItemSource()
+
+        class _FakeSupply:
+            drop_xyz = (-7.3, 3.2, 0.05)
+            slot_drops_xy = ((-7.2, 3.1),)
+
+        class _FakeField:
+            boundary = ((-8.0, -4.0), (8.0, -4.0), (8.0, 4.0), (-8.0, 4.0))
+            items = (
+                _FakeItem("thing.center-block", ((-0.8, -0.8), (0.8, -0.8), (0.8, 0.8), (-0.8, 0.8)), (0.0, 1.4)),
+                _FakeItem("thing.ridge", ((-0.5, 1.0), (0.5, 1.0), (0.5, 2.5), (-0.5, 2.5)), (0.0, 0.16)),
+                _FakeItem("zone.under-bar", ((-0.5, -3.8), (0.5, -3.8), (0.5, -2.4), (-0.5, -2.4)), (0.0, 0.56)),
+            )
+
+            def item(self, of, alliance, copy):
+                return next((i for i in self.items if i.of == of), None)
+
+        graph = compile_field_graph(_FakeField(), supplies=(_FakeSupply(),))
+        low_bot = BotEnvelope(width_m=0.80, upright_height_m=0.48, clearance_m=0.05, max_grade_deg=20.0, speed_mps=4.5)
+        report = validate_corridor_graph(graph, low_bot)
+        self.assertTrue(report.valid, report)
+        self.assertEqual(report.disconnected_nodes, ())
+        self.assertEqual(report.ramp_issues, ())
+        self.assertTrue(any(n.endswith("_crest") for n in graph.points))
+        self.assertTrue(any(n.region == "supply" for n in graph.points.values()))
+
+        # Ramp approach speed cap decelerates smoothly toward the ramp crest.
+        crest = next(n for nid, n in graph.points.items() if nid.endswith("_crest"))
+        cap_on = ramp_approach_speed_cap(graph, (crest.x_m, crest.y_m), low_bot)
+        cap_near = ramp_approach_speed_cap(graph, (crest.x_m - 0.9, crest.y_m), low_bot)
+        cap_far = ramp_approach_speed_cap(graph, (-6.0, -3.0), low_bot)
+        self.assertLess(cap_on, 2.5)
+        self.assertLessEqual(cap_on, cap_near)
+        self.assertAlmostEqual(cap_far, low_bot.speed_mps)
+
+        # Failing control: injecting an edge straight through the solid center block fails validate_corridor_graph.
+        bad_graph = CorridorGraph(
+            points={"l": NavNode("l", -2.0, 0.0, "west"), "r": NavNode("r", 2.0, 0.0, "east")},
+            edges=(NavEdge("l", "r"),),
+            solid_polygons=graph.solid_polygons,
+        )
+        bad_report = validate_corridor_graph(bad_graph, low_bot)
+        self.assertFalse(bad_report.valid)
+        self.assertTrue(any(r == "obstacle_blocked" for _, _, r in bad_report.blocked_edges))
+
+    def test_dock_approach_between_half_width_and_half_diag_does_not_backtrack(self):
+        """Catches backward oscillation when docking near a structure (> half_width + margin, < half_diag + margin)."""
+        dock_post = PolygonObstacle("thing.post blue 1", ((7.15, -0.35), (7.30, -0.35), (7.30, 0.35), (7.15, 0.35)), 0.0, 1.8)
+        graph = CorridorGraph(
+            points={"hub": NavNode("hub", 5.1, 0.0, "east"), "far": NavNode("far", 3.5, 0.0, "east")},
+            edges=(NavEdge("far", "hub"),),
+            solid_polygons=(dock_post,),
+        )
+        bot = BotEnvelope(width_m=0.84, upright_height_m=0.55, clearance_m=0.05, max_grade_deg=20.0, speed_mps=4.4)
+        start_xy = (6.21, -0.16)
+        dock_xy = (6.576, -0.138)  # 0.574 m from post: > 0.44 m (half_width + margin), < 0.614 m (half_diag + margin)
+
+        # Direct shortcut allowed when clearance exceeds half_width + margin.
+        route = graph.plan_route(start_xy, dock_xy, bot, margin_m=0.02)
+        self.assertEqual(route.status, "reachable")
+        self.assertEqual(route.waypoints, (dock_xy,))
+
+        # Even with direct_same_region=False (single-anchor forward pruning), must not backtrack to hub (5.1, 0.0).
+        route_no_sc = graph.plan_route(start_xy, dock_xy, bot, margin_m=0.02, direct_same_region=False)
+        self.assertEqual(route_no_sc.status, "reachable")
+        self.assertEqual(route_no_sc.waypoints, (dock_xy,))
+
+        # Failing control: approaching inside half_width + margin (< 0.44 m) must still refuse the shortcut.
+        too_close_xy = (6.80, -0.138)  # 0.35 m from post
+        self.assertFalse(
+            graph._can_shortcut(start_xy, too_close_xy, graph.points["hub"], graph.points["hub"], 1.12, 1.70, bot, 0.02, 2.0)
+        )
+
+    def test_passage_traversal_does_not_backtrack_on_coincident_grid_portal_node(self):
+        """Catches backward oscillation when a grid node sits ~2 cm outside a ceiling-portal entrance."""
+        low_zone = CeilingZone("under-arch-1", -4.24, -3.05, -4.03, -2.76, max_height_m=0.565)
+        interior_wall = PolygonObstacle("thing.center-wall none 1", ((-4.3, -2.75), (-3.0, -2.75), (-3.0, 2.5), (-4.3, 2.5)), 0.0, 2.0)
+        graph = CorridorGraph(
+            points={
+                "g_east": NavNode("g_east", -2.55, -3.415, "west"),
+                "pass_east": NavNode("pass_east", -2.548, -3.395, "passage"),
+                "pass_west": NavNode("pass_west", -4.742, -3.395, "passage"),
+                "g_west": NavNode("g_west", -5.10, -3.415, "west"),
+                "goal_hub": NavNode("goal_hub", -6.546, -1.675, "west"),
+            },
+            edges=(
+                NavEdge("g_east", "pass_east"),
+                NavEdge("pass_east", "pass_west", max_height_m=0.565, tag="under-arch-1"),
+                NavEdge("pass_west", "g_west"),
+                NavEdge("g_west", "goal_hub"),
+            ),
+            ceiling_zones=(low_zone,),
+            solid_polygons=(interior_wall,),
+        )
+        stowed_bot = BotEnvelope(width_m=0.83, upright_height_m=0.525, clearance_m=0.06, max_grade_deg=25.0, speed_mps=4.4)
+        # Robot already inside the low passage at x=-3.51 heading west (-X) toward (-6.546, -1.675).
+        route = graph.plan_route((-3.51, -3.43), (-6.546, -1.675), stowed_bot, margin_m=0.02)
+        self.assertEqual(route.status, "reachable")
+        self.assertLess(
+            route.waypoints[0][0],
+            -3.51,
+            f"Robot inside passage was told to backtrack east to {route.waypoints[0]} instead of exiting west: {route.waypoints}",
+        )
+
+        # Control: tall robot cannot route through the low-ceiling passage edge.
+        tall_bot = BotEnvelope(width_m=0.83, upright_height_m=0.75, clearance_m=0.06, max_grade_deg=25.0, speed_mps=4.4)
+        tall_route = graph.plan_route((-2.55, -3.415), (-6.546, -1.675), tall_bot, margin_m=0.02)
+        self.assertEqual(tall_route.status, "blocked")
 
 
 if __name__ == "__main__":

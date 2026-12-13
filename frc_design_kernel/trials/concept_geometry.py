@@ -463,8 +463,11 @@ def _resolve_piece_id(piece_row) -> str | None:
     return None
 
 
-def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None) -> dict:
+def extract_season_supplies(
+    season, field, *, max_zone_pieces: int | None = None, route_modes: Sequence[str] | str | None = None,
+) -> dict:
     """Derive staged stock, staffed human-player feeds and preload cap from native ``Supply``/``Route`` rows."""
+    from .concept_human_routes import extract_season_human_routes
     from .concept_season_env import build_parent_grouped_stock, build_staffed_station_specs
 
     boundary = _normalize_ccw(getattr(field, "boundary", ())) if field is not None else ()
@@ -530,7 +533,7 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
             staffed.extend(build_staffed_station_specs(
                 sup.id, pid, count_per, matched, field, boundary, polygons,
                 _item_centroid, _enclosing_zone_key, push_out_of_polygons_and_boundary,
-                season=season,
+                season=season, route_modes=route_modes,
             ))
             continue
 
@@ -546,4 +549,15 @@ def extract_season_supplies(season, field, *, max_zone_pieces: int | None = None
                 stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{idx + 1}", pid, (round(c[0], 4), round(c[1], 4), round(z, 3)), _enclosing_zone_key(field, c)))
         else:
             pack_zone_stock(season, matched, sup, pid, count_per, max_zone_pieces, field, stock, warnings, _enclosing_zone_key)
-    return {"stock": tuple(stock), "staffed_supplies": tuple(staffed), "preload": preload, "stock_warnings": tuple(warnings)}
+    banking_targets = ()
+    if route_modes is not None:
+        extra_sups, extra_bank = extract_season_human_routes(season, field, route_modes=route_modes, polygons=polygons, boundary=boundary)
+        seen_kinds = {(s.alliance, getattr(s, "route_kind", "chute")) for s in staffed}
+        for es in extra_sups:
+            if (es.alliance, getattr(es, "route_kind", "chute")) not in seen_kinds:
+                staffed.append(es)
+        banking_targets = tuple(extra_bank)
+    out = {"stock": tuple(stock), "staffed_supplies": tuple(staffed), "preload": preload, "stock_warnings": tuple(warnings)}
+    if banking_targets:
+        out["banking_targets"] = banking_targets
+    return out

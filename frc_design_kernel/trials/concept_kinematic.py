@@ -9,19 +9,24 @@ import random
 import time
 
 from game_model.answers import answers
+from game_model.geometry_types import GeometryKind
 from game_model.referee import Referee
+from game_model.vocab import Alliance
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
-from .ai_targets import desired_port_yaw
+from .ai_targets import desired_port_yaw, follow_waypoints_safe
 from .concept_collision import prepare_polygon_obstacles, ramp_pose_3d, resolve_kinematic_collisions
+from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
 from .concept_field import (FmsStoreTracker, PlacementLedger, build_field_area_classifier, extract_launch_zone_guards,
                             extract_static_obstacles, floor_support_key, initial_fms_assertions, resolve_piece_specs)
 from .concept_geometry import build_world_viewer_meshes, extract_polygon_obstacles
+from .concept_human_routes import OffFieldBufferPool, build_people_roster
 from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
 from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps, hydrate_scoring_target_openings, ramp_surface_at
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
-                           follow_corridor_waypoints, heading_error, summarize_match_outcome)
-from .corridor_nav import escape_ceiling_zones
+                           heading_error, summarize_match_outcome)
+from .concept_stations import extract_human_mannequins
+from .corridor_nav import ramp_approach_speed_cap
 from .driver_profile import DriverRuntime
 from .match_qc import evaluate_match_qc
 from .rest_observer import RosterRestObserver
@@ -40,7 +45,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     out_p = meta.get("output_port") or spec.output
     eg_yaw = meta.get("endgame_yaw")
     coords = st["ctx"].get(rid, {}).get("coords", {})
-    des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw, meta.get("station_yaws"))
+    des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw, meta.get("station_yaws"), meta.get("bank_yaw"))
     while len(st["paths"][rid]) > 1 and hypot(st["paths"][rid][0][0] - pos[0], st["paths"][rid][0][1] - pos[1]) < 0.32:
         st["paths"][rid].pop(0)
     waiting_at_slot = (
@@ -49,14 +54,16 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         and dec.goal_id in coords
         and hypot(coords[dec.goal_id][0] - pos[0], coords[dec.goal_id][1] - pos[1]) <= 0.28
     )
-    if not enabled or dec.action in ("stop", "stage_for_window", "climb", "ferry_release") or waiting_at_slot or (dec.action == "deliver" and not out_p.fires_while_moving):
+    if not enabled or dec.action in ("stop", "stage_for_window", "climb", "unlatch", "ferry_release", "bank_release") or waiting_at_slot or (dec.action == "deliver" and not out_p.fires_while_moving):
         st["stuck"][rid] = StuckState(pos[0], pos[1], t)
         tgt_yaw = des_yaw if des_yaw is not None else yaw
         return (0.0, 0.0), tgt_yaw, False
     cap_v = min(spec.top_speed_mps, max(0.6, out_p.moving_max_speed_mps * 0.85)) if (dec.action == "deliver" and out_p.fires_while_moving) else spec.top_speed_mps
-    vel_cmd, tgt_yaw, _, st["stuck"][rid], esc = follow_corridor_waypoints(
-        agents_now[rid], yaw, st["paths"][rid], des_yaw, cap_v, [a for k, a in agents_now.items() if k != rid],
+    me_ag, other_ags = dock_steering_agents(rid, pos, dec, coords, agents_now)
+    vel_cmd, tgt_yaw, _, st["stuck"][rid], esc = follow_waypoints_safe(
+        me_ag, yaw, st["paths"][rid], des_yaw, cap_v, other_ags,
         t, st["stuck"][rid], st["obstacles"], scenario.bounds_xy,
+        graph=scenario.graph, env=st["envelopes"][rid], clearance_margin_m=scenario.clearance_margin_m,
     )
     st["replan"][rid] |= esc
     return vel_cmd, tgt_yaw, esc
@@ -76,10 +83,15 @@ def _integrate_pose(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict,
     st["odo"][rid] += hypot(nx - pos[0], ny - pos[1])
     st["pos"][rid] = (nx, ny)
     st["yaw"][rid] = heading_error(yaw + _clamp(heading_error(tgt_yaw, yaw), -spec.rot_rad_s * dt, spec.rot_rad_s * dt), 0.0)
+    pitch_deg = 0.0
     if scenario.surface_profile is not None:
-        st["peak_pitch"][rid] = max(st["peak_pitch"][rid], scenario.surface_profile(nx, ny)[1])
+        pitch_deg = float(scenario.surface_profile(nx, ny)[1])
     elif st.get("ramps"):
-        st["peak_pitch"][rid] = max(st["peak_pitch"][rid], ramp_surface_at((nx, ny), st["ramps"], spec.ground_clearance_m)[1])
+        pitch_deg = float(ramp_surface_at((nx, ny), st["ramps"], spec.ground_clearance_m)[1])
+    st["cur_pitch"][rid] = pitch_deg
+    st["peak_pitch"][rid] = max(st["peak_pitch"][rid], pitch_deg)
+    if pitch_deg > 30.0:
+        st["sustained_pitch_s"][rid] += dt
     for h_i, idx in enumerate(st["held"][rid]):
         st["stock_pos"][idx] = [nx, ny, 0.25 + 0.06 * (h_i % 4)]
 
@@ -121,6 +133,16 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
     boundary_xy = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ())) if field is not None else ()
     if polygons and not scenario.graph.solid_polygons:
         scenario.graph.solid_polygons = polygons
+    mannequins = extract_human_mannequins(season, field, scenario.robots) if field is not None else []
+    people_roster = build_people_roster(mannequins, scenario.robots, season=season, field=field)
+    opening_outlines = {}
+    if field is not None:
+        for it in getattr(field, "items", ()) or ():
+            if it.kind == GeometryKind.OPENING and getattr(it, "outline", ()):
+                side = it.alliance.name.lower() if isinstance(it.alliance, Alliance) else "none"
+                opening_outlines[f"{it.of} {side} {it.copy}"] = tuple(it.outline)
+    bank_targets = [bt for al in ("BLUE", "RED") for bt in scenario.alliance_banking_targets(al)]
+    buffer_pool = OffFieldBufferPool(bank_targets)
     return {
         "pos": {e.id: e.start_xy for e in scenario.robots}, "vel": {e.id: (0.0, 0.0) for e in scenario.robots},
         "yaw": {e.id: e.start_yaw_rad for e in scenario.robots}, "envelopes": {e.id: e.spec.to_envelope() for e in scenario.robots},
@@ -133,10 +155,15 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "held": held, "held_since": held_since, "in_flight": set(), "flights": [],
         "intake_dwell": {e.id: 0.0 for e in scenario.robots}, "deliver_dwell": {e.id: 0.0 for e in scenario.robots},
         "climb_start": {e.id: None for e in scenario.robots}, "latched": {e.id: None for e in scenario.robots},
-        "latched_key": {e.id: None for e in scenario.robots}, "intake_ext": {e.id: 0.0 for e in scenario.robots},
+        "latched_key": {e.id: None for e in scenario.robots}, "latched_period": {e.id: None for e in scenario.robots},
+        "climb_stage_idx": {e.id: 0 for e in scenario.robots}, "climb_stage_key": {e.id: None for e in scenario.robots},
+        "climbs": {e.id: [] for e in scenario.robots}, "intake_ext": {e.id: 0.0 for e in scenario.robots},
         "lift_ext": {e.id: 0.0 for e in scenario.robots}, "z_off": {e.id: 0.0 for e in scenario.robots},
         "captured": {e.id: [] for e in scenario.robots},
-        "released": {e.id: [] for e in scenario.robots}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
+        "released": {e.id: [] for e in scenario.robots}, "banked": {e.id: 0 for e in scenario.robots},
+        "peak_pitch": {e.id: 0.0 for e in scenario.robots},
+        "cur_pitch": {e.id: 0.0 for e in scenario.robots}, "sustained_pitch_s": {e.id: 0.0 for e in scenario.robots},
+        "missed_shots": {e.id: {"total": 0, "accuracyRollMiss": 0, "rimOrWallCollision": 0} for e in scenario.robots},
         "polygons": polygons, "prepared_obs": prepare_polygon_obstacles(polygons), "ramps": ramps, "boundary_xy": boundary_xy,
         "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
         "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {},
@@ -151,10 +178,14 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "tag_frames": {e.id: {} for e in scenario.robots},
         "opening_passages": {e.id: 0 for e in scenario.robots},
         "qc_samples": [], "last_qc_t": -1.0,
+        "mannequins": mannequins, "people_roster": people_roster, "opening_outlines": opening_outlines,
+        "buffer_pool": buffer_pool, "pending_human_events": [], "pending_human_deliveries": [],
+        "crossing_piece_overrides": {}, "arrival_piece_overrides": {},
+        "human_shots": 0, "human_scored": 0, "replay_events": [],
     }
 
 
-def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, events: list[dict], states: list[dict], tie_breaks: dict, first: bool) -> dict:
+def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, events: list[dict], states: list[dict], tie_breaks: dict, first: bool, deliveries: list[dict] | None = None) -> dict:
     r_dict, held_owner = {}, {}
     for e in scenario.robots:
         z_off = scenario.surface_profile(*st["pos"][e.id])[0] if scenario.surface_profile else (
@@ -164,11 +195,9 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
             )[0] if st.get("ramps") else 0.0
         )
         z_off = max(z_off, float(st.get("z_off", {}).get(e.id, 0.0)))
-        if st["latched"][e.id] is not None:
-            z_off = max(z_off, 0.20)
         rp, bp = _robot_snapshot_parts(st["pos"][e.id], st["yaw"][e.id], z_off, e.spec, st["intake_ext"][e.id], st["lift_ext"][e.id])
-        eg_key = st["latched_key"][e.id] or (scenario.alliance_endgame_targets(e.alliance)[0].key if scenario.alliance_endgame_targets(e.alliance) else None)
-        if st["latched"][e.id] is not None and eg_key is not None:
+        eg_key = st["latched_key"][e.id] or st.get("climb_stage_key", {}).get(e.id) or (scenario.alliance_endgame_targets(e.alliance)[0].key if scenario.alliance_endgame_targets(e.alliance) else None)
+        if (st["latched"][e.id] is not None or z_off > 0.06) and eg_key is not None:
             touches = [{"part": "ROBOT", "other": eg_key, "kind": "SUPPORT"}]
         elif st["floor_key"] is not None:
             touches = [{"part": "ROBOT", "other": st["floor_key"], "kind": "SUPPORT"}]
@@ -178,7 +207,20 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
         for idx in st["held"][e.id]:
             held_owner[st["all_stock"][idx].piece_id] = e.id
     cur_pieces: dict[str, dict] = {}
+    forced_pieces: dict[str, dict] = {}
+    cross_ov = st.get("crossing_piece_overrides") or {}
+    arr_ov = st.get("arrival_piece_overrides") or {}
     for i, s in enumerate(st["all_stock"]):
+        if s.piece_id in cross_ov:
+            val = {"kind": s.kind, "at": [round(float(v), 6) for v in cross_ov[s.piece_id]]}
+            cur_pieces[s.piece_id] = val
+            forced_pieces[s.piece_id] = val
+            continue
+        if s.piece_id in arr_ov:
+            val = {"kind": s.kind, "at": [round(float(v), 4) for v in arr_ov[s.piece_id]]}
+            cur_pieces[s.piece_id] = val
+            forced_pieces[s.piece_id] = val
+            continue
         if i in st["inactive_stock"]:
             if s.piece_id in st["placements"].piece_support:
                 cur_pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i]),
@@ -196,6 +238,7 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
     else:
         prev_pieces = st["last_snap_pieces"]
         pieces = {pid: val for pid, val in cur_pieces.items() if prev_pieces.get(pid) != val}
+        pieces.update(forced_pieces)
         for pid in (set(prev_pieces) - set(cur_pieces)) | set(st["cleared_pieces"]):
             if pid in prev_pieces and pid not in cur_pieces:
                 pieces[pid] = None
@@ -203,8 +246,12 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
     st["cleared_pieces"].clear()
     clean_events = [{k: v for k, v in ev.items() if k != "alliance"} for ev in events]
     snap: dict = {"t": round(t_now, 9), "robots": r_dict, "pieces": pieces}
+    if first and st.get("people_roster"):
+        snap["people"] = dict(st["people_roster"])
     if clean_events:
         snap["events"] = clean_events
+    if deliveries:
+        snap["deliveries"] = deliveries
     if states:
         snap["states"] = states
     if first and tie_breaks:
@@ -243,6 +290,8 @@ def _step_kinematic_robots(
                 for r in scenario.robots
                 if r.id != e.id and r.alliance == e.alliance and st["ai_dec"][r.id] and st["ai_dec"][r.id].goal_id
             }
+            latched_ids = {r.id for r in scenario.robots if st["latched"][r.id] is not None}
+            p_eg_xys = active_partner_endgame_xys(e.id, e.alliance, scenario.robots, st["meta"], act_map, latched_ids, agents)
             obs, coords, planned, w_open, meta = build_tactical_observation(
                 e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
                 enabled=enabled, pos=st["pos"][e.id], vel=st["vel"][e.id], yaw=st["yaw"][e.id], odo=st["odo"][e.id],
@@ -255,7 +304,11 @@ def _step_kinematic_robots(
                 stock_seeds=st["all_stock"], cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=st["prepared_obs"],
                 store_priority_fn=lambda ok, al: st["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
                 supply_queues=st["supply_queues"],
-                latched_ids={r.id for r in scenario.robots if st["latched"][r.id] is not None},
+                latched_ids=latched_ids,
+                buffer_pool=st.get("buffer_pool"),
+                latched_period=st.get("latched_period", {}).get(e.id),
+                latched_key=st["latched_key"][e.id],
+                partner_endgame_xys=p_eg_xys,
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
@@ -267,12 +320,15 @@ def _step_kinematic_robots(
         if dec.goal_id and dec.action in ("drive_to_stock", "collect"):
             claimed[e.alliance].add(dec.goal_id)
         vel_cmd, tgt_yaw, esc = _steer_robot(e, scenario, st, dec, agents, t, enabled)
+        ramp_cap = ramp_approach_speed_cap(scenario.graph, st["pos"][e.id], st["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
         sf = scenario.graph.speed_factor_at(st["pos"][e.id], st["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
         if st.get("ramps"):
             sf = min(sf, ramp_surface_at(st["pos"][e.id], st["ramps"], e.spec.ground_clearance_m)[2])
-        if sf < 0.999:
-            vel_cmd = (vel_cmd[0] * sf, vel_cmd[1] * sf)
-        p_flags = _step_ports(e, scenario, st, dec, all_held, t, dt, enabled)
+        lim = min(ramp_cap, e.spec.top_speed_mps * sf)
+        mag = hypot(vel_cmd[0], vel_cmd[1])
+        if mag > lim > 1e-6:
+            vel_cmd = (vel_cmd[0] * (lim / mag), vel_cmd[1] * (lim / mag))
+        p_flags = _step_ports(e, scenario, st, dec, all_held, t, dt, enabled, phase_ctrl=phase_ctrl)
         if step < steps:
             _integrate_pose(e, scenario, st, vel_cmd, tgt_yaw, dt, enabled)
         step_meta.append((e, dec, d_counts, esc, p_flags))
@@ -305,8 +361,45 @@ def _step_kinematic_robots(
             "modules": {r.id: (st["ai_dec"][r.id].module if st["ai_dec"][r.id] else "") for r in scenario.robots},
             "latched": {r.id: (st["latched"][r.id] is not None) for r in scenario.robots},
             "held": {r.id: len(st["held"][r.id]) for r in scenario.robots},
+            "pitchDeg": {r.id: round(st["cur_pitch"][r.id], 2) for r in scenario.robots},
             "active_stock": active_free,
         })
+
+
+def _flush_kinematic_queues(st: dict, t_now: float, events: list[dict], states_now: list[dict], resting, must_push: bool, push_fn) -> None:
+    cross_evs: list[dict] = []
+    due_cross = [ev for ev in st.get("pending_human_events", ()) if float(ev["at"]) <= t_now + 1e-9]
+    if due_cross:
+        st["pending_human_events"] = [ev for ev in st["pending_human_events"] if float(ev["at"]) > t_now + 1e-9]
+        for ev in due_cross:
+            c_ev = {k: v for k, v in ev.items() if k != "_cross_xyz"}
+            if float(c_ev["at"]) <= st["last_snap_t"]:
+                new_at = round(min(t_now, st["last_snap_t"] + 1e-4), 6)
+                old_at = c_ev["at"]
+                c_ev["at"] = new_at
+                for dl in st.get("pending_human_deliveries", ()):
+                    if dl["piece"] == c_ev["piece"] and dl["crossings"][-1]["at"] == old_at:
+                        dl["crossings"][-1]["at"] = new_at
+            if "_cross_xyz" in ev:
+                st["crossing_piece_overrides"][c_ev["piece"]] = ev["_cross_xyz"]
+            cross_evs.append(c_ev)
+    due_deliv = [
+        dl for dl in st.get("pending_human_deliveries", ())
+        if float(dl["crossings"][-1]["at"]) < min(t_now, st["last_snap_t"] + 1e-9) - 1e-9
+        and dl["piece"] not in st["crossing_piece_overrides"]
+    ]
+    clean_dls: list[dict] = []
+    if due_deliv:
+        due_ids = {id(dl) for dl in due_deliv}
+        st["pending_human_deliveries"] = [dl for dl in st["pending_human_deliveries"] if id(dl) not in due_ids]
+        for dl in due_deliv:
+            if "_arrive_xyz" in dl:
+                st["arrival_piece_overrides"][dl["piece"]] = dl["_arrive_xyz"]
+            clean_dls.append({k: v for k, v in dl.items() if k != "_arrive_xyz"})
+    if cross_evs or clean_dls or must_push:
+        push_fn(t_now, events + cross_evs, states_now, False, resting, clean_dls or None)
+        st["crossing_piece_overrides"].clear()
+        st["arrival_piece_overrides"].clear()
 
 
 def run_kinematic_concept_match(
@@ -348,15 +441,20 @@ def run_kinematic_concept_match(
 
     def window_fn(alliance: str, now: float):
         if now < auto_end or not credit_state:
-            return True, 0.0
+            return True, 0.0, None
         if referee.forecast_event_credit(credit_state, alliance, now + 0.65)["readings"][0]["eligible"] is True:
-            return True, 0.0
-        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] > now), None)
+            cur_w = next((w for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] <= now < w["end"]), None)
+            rem = None
+            if cur_w is not None and cur_w["end"] < match_end - 0.5:
+                if not any(w2.get("alliance") == alliance and w2.get("eligible", True) and abs(w2["start"] - cur_w["end"]) < 0.25 for w2 in active_windows):
+                    rem = max(0.0, float(cur_w["end"]) - now)
+            return True, 0.0, rem
+        return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] > now), None), None
 
-    def push_snap(t_now: float, events: list[dict], states: list[dict], first: bool, resting: list[str] | None = None) -> None:
+    def push_snap(t_now: float, events: list[dict], states: list[dict], first: bool, resting: list[str] | None = None, deliveries: list[dict] | None = None) -> None:
         nonlocal active_windows
         st["piece_visibility_dirty"] = False
-        snap = _build_snapshot(scenario, st, t_now, events, states, tie_breaks, first)
+        snap = _build_snapshot(scenario, st, t_now, events, states, tie_breaks, first, deliveries=deliveries)
         if resting:
             snap["resting_robots"] = resting
         reply = referee.step(snap)
@@ -384,8 +482,9 @@ def run_kinematic_concept_match(
         st["pending_states"] = []
         events.extend(fms_ev)
         resting = rest_obs.observe_kinematic(t, dt, scenario, st) if step > 0 else None
-        if step > 0 and (step == steps or t in sched_times or events or states_now or st["cleared_pieces"] or st["piece_visibility_dirty"] or resting):
-            push_snap(t, events, states_now, False, resting)
+        if step > 0:
+            must_push = bool(step == steps or t in sched_times or events or states_now or st["cleared_pieces"] or st["piece_visibility_dirty"] or resting)
+            _flush_kinematic_queues(st, t, events, states_now, resting, must_push, push_snap)
         if save_frames:
             r_poses = {}
             for e in scenario.robots:
@@ -408,6 +507,7 @@ def run_kinematic_concept_match(
     summary["matchQc"] = evaluate_match_qc(
         scenario, summary, st["qc_samples"], st["all_stock"],
         captured_log=st["captured"], released_log=st["released"], duration_s=duration_s,
+        mannequins=st["mannequins"], visual_frames=visual_frames,
     )
     out = {
         "scenarioId": scenario.id, "title": scenario.title, "scope": scenario.scope, "stepS": dt, "durationS": duration_s,

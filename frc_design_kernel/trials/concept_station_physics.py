@@ -69,6 +69,20 @@ def _emit_piece_wall_strip(
     )
 
 
+def _merge_z_intervals(intervals: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    if not intervals:
+        return []
+    ordered = sorted(intervals, key=lambda ab: ab[0])
+    merged = [ordered[0]]
+    for z0, z1 in ordered[1:]:
+        p0, p1 = merged[-1]
+        if z0 <= p1 + 1e-4:
+            merged[-1] = (p0, max(p1, z1))
+        else:
+            merged.append((z0, z1))
+    return merged
+
+
 def append_windowed_perimeter_walls(world: Element, boundary: Sequence[tuple[float, float]], field, scenario) -> None:
     """Emit continuous robot perimeter barriers and aperture-windowed piece walls along ``field.boundary``."""
     apertures = _collect_perimeter_apertures(field, scenario)
@@ -83,14 +97,12 @@ def append_windowed_perimeter_walls(world: Element, boundary: Sequence[tuple[flo
         nx, ny = dy, -dx
         ang = degrees(atan2(by - ay, bx - ax))
         mx, my = 0.5 * (ax + bx) + nx * 0.03, 0.5 * (ay + by) + ny * 0.03
-        # Continuous solid robot barrier (contype=6)
         SubElement(
             world, "geom", name=f"perim_{i}_rob", type="box",
             pos=_vec((mx, my, 0.60)), euler=f"0 0 {ang:.4f}",
             size=_vec((0.5 * seg, 0.03, 0.60)), contype="6", conaffinity="6",
         )
         wall_top = 2.05 if seg <= 9.5 else 1.05
-        # Find apertures overlapping this boundary edge within 0.55 m perpendicular distance
         cuts: list[tuple[float, float, float, float]] = []
         for cx, cy, half_s, z_lo, z_hi in apertures:
             perp = abs((cx - ax) * nx + (cy - ay) * ny)
@@ -103,18 +115,144 @@ def append_windowed_perimeter_walls(world: Element, boundary: Sequence[tuple[flo
         if not cuts:
             _emit_piece_wall_strip(world, f"perim_{i}_pc", ax, ay, dx, dy, nx, ny, ang, 0.0, seg, 0.0, wall_top)
             continue
-        cuts.sort(key=lambda c: c[0])
-        cursor = 0.0
-        for c_i, (s0, s1, z_lo, z_hi) in enumerate(cuts):
-            if s0 > cursor + 0.04:
-                _emit_piece_wall_strip(world, f"perim_{i}_l{c_i}", ax, ay, dx, dy, nx, ny, ang, cursor, s0, 0.0, wall_top)
-            eff_s0 = max(cursor, s0)
-            if s1 > eff_s0 + 0.04:
-                _emit_piece_wall_strip(world, f"perim_{i}_b{c_i}", ax, ay, dx, dy, nx, ny, ang, eff_s0, s1, 0.0, z_lo)
-                _emit_piece_wall_strip(world, f"perim_{i}_t{c_i}", ax, ay, dx, dy, nx, ny, ang, eff_s0, s1, z_hi, wall_top)
-            cursor = max(cursor, s1)
-        if cursor < seg - 0.04:
-            _emit_piece_wall_strip(world, f"perim_{i}_r", ax, ay, dx, dy, nx, ny, ang, cursor, seg, 0.0, wall_top)
+        breaks = sorted({0.0, seg} | {c[0] for c in cuts} | {c[1] for c in cuts})
+        for s_idx, (sa, sb) in enumerate(zip(breaks, breaks[1:])):
+            if sb - sa < 0.04:
+                continue
+            z_holes = _merge_z_intervals([(z0, z1) for c0, c1, z0, z1 in cuts if c0 <= sa + 1e-6 and c1 >= sb - 1e-6])
+            z_cur = 0.0
+            for h_idx, (h0, h1) in enumerate(z_holes):
+                if h0 > z_cur + 0.04:
+                    _emit_piece_wall_strip(world, f"perim_{i}_s{s_idx}_w{h_idx}", ax, ay, dx, dy, nx, ny, ang, sa, sb, z_cur, h0)
+                z_cur = max(z_cur, h1)
+            if z_cur < wall_top - 0.04:
+                _emit_piece_wall_strip(world, f"perim_{i}_s{s_idx}_top", ax, ay, dx, dy, nx, ny, ang, sa, sb, z_cur, wall_top)
+
+
+def _pt_in_poly_2d(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
+    x, y, inside, n = float(xy[0]), float(xy[1]), False, len(poly)
+    for i in range(n):
+        x0, y0 = float(poly[i][0]), float(poly[i][1])
+        x1, y1 = float(poly[(i + 1) % n][0]), float(poly[(i + 1) % n][1])
+        if ((y0 > y) != (y1 > y)) and (x < (x1 - x0) * (y - y0) / (y1 - y0 + 1e-18) + x0):
+            inside = not inside
+    return inside
+
+
+def _emit_offfield_enclosure_walls(
+    world: Element, tag: str, plan: Sequence[tuple[float, float]], z_top: float, openings: Sequence[tuple[float, float, float, float, float]],
+) -> None:
+    xs, ys = [float(p[0]) for p in plan], [float(p[1]) for p in plan]
+    SubElement(
+        world, "geom", name=f"enc_{tag}_floor", type="box",
+        pos=_vec((0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), -0.02)),
+        size=_vec((0.5 * (max(xs) - min(xs)) + 0.08, 0.5 * (max(ys) - min(ys)) + 0.08, 0.02)),
+        friction="0.45 0.005 0.002", contype="1", conaffinity="1",
+    )
+    cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+    h_wall = max(0.20, z_top)
+    n = len(plan)
+    for e_i in range(n):
+        ax, ay = float(plan[e_i][0]), float(plan[e_i][1])
+        bx, by = float(plan[(e_i + 1) % n][0]), float(plan[(e_i + 1) % n][1])
+        seg = hypot(bx - ax, by - ay)
+        if seg < 0.06:
+            continue
+        dx, dy = (bx - ax) / seg, (by - ay) / seg
+        nx, ny = dy, -dx
+        if (0.5 * (ax + bx) - cx) * nx + (0.5 * (ay + by) - cy) * ny < 0.0:
+            nx, ny = -nx, -ny
+        ang = degrees(atan2(dy, dx))
+        cuts: list[tuple[float, float]] = []
+        for ox, oy, half_s, oz0, _ in openings:
+            if oz0 > 0.45:
+                continue
+            if abs((ox - ax) * nx + (oy - ay) * ny) > 0.25:
+                continue
+            proj = (ox - ax) * dx + (oy - ay) * dy
+            s0, s1 = max(0.0, proj - half_s), min(seg, proj + half_s)
+            if s1 - s0 >= 0.06:
+                cuts.append((s0, s1))
+        if not cuts:
+            _emit_piece_wall_strip(world, f"enc_{tag}_w{e_i}", ax, ay, dx, dy, nx, ny, ang, 0.0, seg, 0.0, h_wall)
+            continue
+        cuts.sort()
+        cur = 0.0
+        for c_i, (s0, s1) in enumerate(cuts):
+            if s0 > cur + 0.04:
+                _emit_piece_wall_strip(world, f"enc_{tag}_w{e_i}_{c_i}", ax, ay, dx, dy, nx, ny, ang, cur, s0, 0.0, h_wall)
+            cur = max(cur, s1)
+        if cur < seg - 0.04:
+            _emit_piece_wall_strip(world, f"enc_{tag}_w{e_i}_r", ax, ay, dx, dy, nx, ny, ang, cur, seg, 0.0, h_wall)
+
+
+def append_offfield_containment_mjcf(world: Element, field, scenario, boundary: Sequence[tuple[float, float]]) -> set[tuple[int, int]]:
+    """Build hollow off-field storage containment walls and mark coarse windowed perimeter shapes robot-only."""
+    robot_only: set[tuple[int, int]] = set()
+    if field is None:
+        return robot_only
+    openings: list[tuple[float, float, float, float, float]] = []
+    for it in getattr(field, "items", ()):
+        if it.kind != GeometryKind.OPENING or not getattr(it, "outline", ()):
+            continue
+        thr = getattr(it, "through", (0.0, 0.0, 0.0))
+        if len(thr) < 3 or abs(float(thr[2])) > 0.5:
+            continue
+        pts = [(float(p[0]), float(p[1]), float(p[2])) for p in it.outline]
+        cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        z0, z1 = min(p[2] for p in pts), max(p[2] for p in pts)
+        half_s = max(hypot(p[0] - cx, p[1] - cy) for p in pts) + 0.06
+        if z1 <= 2.15:
+            openings.append((cx, cy, half_s, z0, z1))
+    if not openings:
+        return robot_only
+
+    target_keys: set[str] = set()
+    for sup in getattr(scenario, "staffed_supplies", ()) or ():
+        bk = getattr(sup, "buffer_key", "")
+        if bk:
+            target_keys.add(bk)
+    for al in ("BLUE", "RED"):
+        getter = getattr(scenario, "alliance_banking_targets", None)
+        if callable(getter):
+            for bt in getter(al):
+                if bt.key:
+                    target_keys.add(bt.key)
+
+    for idx, item in enumerate(getattr(field, "items", ())):
+        if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing."):
+            continue
+        low = item.of.lower()
+        if item.of.endswith("carpet") or "tape" in low or "mark" in low:
+            continue
+        side = item.alliance.name.lower() if hasattr(item.alliance, "name") else "none"
+        key = f"{item.of} {side} {item.copy}"
+        for p_idx, piece in enumerate(item.pieces):
+            if len(piece.plan) < 3:
+                continue
+            z0, z1 = float(piece.band[0]), float(piece.band[1])
+            pts = [(float(p[0]), float(p[1])) for p in piece.plan]
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            sx, sy = max(xs) - min(xs), max(ys) - min(ys)
+            px, py = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys))
+            off_field = bool(boundary) and not _pt_in_poly_2d((px, py), boundary)
+            if off_field and z0 <= 0.15 and 0.05 < z1 <= 0.55 and min(sx, sy) > 0.25:
+                near_low = any(
+                    oz0 <= 0.45 and min(xs) - 0.35 <= ox <= max(xs) + 0.35 and min(ys) - 0.35 <= oy <= max(ys) + 0.35
+                    for ox, oy, _, oz0, _ in openings
+                )
+                if key in target_keys or near_low:
+                    robot_only.add((idx, p_idx))
+                    _emit_offfield_enclosure_walls(world, f"{idx}_{p_idx}", pts, z1, openings)
+                    continue
+            if boundary and max(sx, sy) > 0.25 and (z1 - z0) > 0.45:
+                if any(
+                    z1 >= oz0 and z0 <= oz1
+                    and min(xs) - 0.15 <= ox <= max(xs) + 0.15 and min(ys) - 0.15 <= oy <= max(ys) + 0.15
+                    for ox, oy, _, oz0, oz1 in openings
+                ):
+                    robot_only.add((idx, p_idx))
+    return robot_only
 
 
 def detect_and_append_sloped_aprons(

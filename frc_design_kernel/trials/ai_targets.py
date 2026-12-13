@@ -11,6 +11,13 @@ from math import atan2, cos, hypot, sin
 
 from .concept_collision import PreparedObstacle, obb_overlaps_obstacles
 from .concept_field import launch_zone_allows
+from .concept_endgame import (
+    effective_climb_duration_s,
+    endgame_target_rank,
+    normalize_climb_period,
+    resolve_endgame_dock_clear as _resolve_endgame_dock_clear,
+    target_matches_robot,
+)
 from .concept_season_env import compute_muzzle_xyz
 from .concept_spec import (
     ConceptMatchScenario,
@@ -24,8 +31,45 @@ from .concept_spec import (
     piece_matches,
     solve_ballistic_lead,
 )
-from .corridor_nav import BotEnvelope, CorridorGraph, PlannedRoute
-from .role_types import EndgameOpportunity, Route, ScoreOpportunity
+from .corridor_nav import BotEnvelope, CorridorGraph, PlannedRoute, ramp_approach_speed_cap
+from .role_types import BankingOpportunity, EndgameOpportunity, Route, ScoreOpportunity
+from .spatial_oracle import check_ballistic_clearance
+from .traffic import AgentState, StaticObstacle, StuckState, steer_around_traffic
+
+
+def follow_waypoints_safe(
+    self_agent: AgentState,
+    current_yaw: float,
+    waypoints: Sequence[tuple[float, float]],
+    desired_yaw: float | None,
+    speed_limit: float,
+    neighbors: Sequence[AgentState],
+    now_s: float,
+    stuck: StuckState,
+    obstacles: Sequence[StaticObstacle] = (),
+    bounds_xy: tuple[float, float, float, float] = (-8.0, 8.0, -3.8, 3.8),
+    *,
+    graph: CorridorGraph | None = None,
+    env: BotEnvelope | None = None,
+    clearance_margin_m: float = 0.02,
+) -> tuple[tuple[float, float], float, float, StuckState, bool]:
+    """Steer toward the active waypoint with ramp approach deceleration and solid-polygon escape."""
+    if not waypoints:
+        return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False
+    tx, ty = waypoints[0]
+    dx, dy = tx - self_agent.x_m, ty - self_agent.y_m
+    dist = hypot(dx, dy)
+    if dist < 1e-4:
+        return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False
+    eff_limit = speed_limit
+    if graph is not None:
+        eff_limit = min(eff_limit, ramp_approach_speed_cap(graph, (self_agent.x_m, self_agent.y_m), env, margin_m=clearance_margin_m))
+    speed = min(eff_limit, max(0.35, dist * 2.4))
+    polys = graph.solid_polygons if graph is not None else ()
+    sv, next_stuck, escaped = steer_around_traffic(
+        self_agent, (dx / dist, dy / dist), speed, neighbors, obstacles, bounds_xy, now_s, stuck, solid_polygons=polys,
+    )
+    return sv, (atan2(dy, dx) if desired_yaw is None else desired_yaw), dist, next_stuck, escaped
 
 
 def plan_route(
@@ -80,12 +124,15 @@ def desired_port_yaw(
     out_p: OutputPortSpec,
     endgame_yaw: float | None = None,
     station_yaws: Mapping[str, float] | None = None,
+    bank_yaw: float | None = None,
 ) -> float | None:
     """Resolve desired chassis yaw aligning intake, fixed output, or endgame docking face."""
     if dec.target_yaw is not None:
         return dec.target_yaw
     if dec.action in ("drive_to_endgame", "climb") and endgame_yaw is not None:
         return endgame_yaw
+    if dec.action in ("drive_to_bank", "bank_release") and bank_yaw is not None:
+        return bank_yaw
     if dec.action in ("drive_to_stock", "collect") and dec.goal_id in coords:
         gx, gy = coords[dec.goal_id]
         if station_yaws and dec.goal_id in station_yaws and hypot(gx - pos[0], gy - pos[1]) <= 1.25:
@@ -96,13 +143,15 @@ def desired_port_yaw(
         return heading_error(want_a - face_angle(best_f.face), 0.0)
     if dec.action in ("drive_to_score", "deliver", "stage_for_window") and tgt is not None:
         hy = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(out_p.face), 0.0)
-        if not (out_p.has_turret and abs(heading_error(hy, yaw)) <= max(0.15, out_p.turret_max_rad - 0.22)):
+        t_margin = min(abs(out_p.turret_min_rad), abs(out_p.turret_max_rad)) - 0.22
+        if not (out_p.has_turret and t_margin > 0.05 and abs(heading_error(hy, yaw)) <= t_margin):
             return hy
     if dec.action in ("drive_to_ferry", "ferry_release") and dec.goal_id in coords:
         fx, fy = coords[dec.goal_id]
         if hypot(fx - pos[0], fy - pos[1]) > 0.20:
             hy = heading_error(atan2(fy - pos[1], fx - pos[0]) - face_angle(out_p.face), 0.0)
-            if not (out_p.has_turret and abs(heading_error(hy, yaw)) <= max(0.15, out_p.turret_max_rad - 0.22)):
+            t_margin = min(abs(out_p.turret_min_rad), abs(out_p.turret_max_rad)) - 0.22
+            if not (out_p.has_turret and t_margin > 0.05 and abs(heading_error(hy, yaw)) <= t_margin):
                 return hy
     return None
 
@@ -126,6 +175,46 @@ def _solve_tgt_arc(muzzle, tgt: ScoringTargetSpec, out: OutputPortSpec, vel=None
     )
 
 
+def _aim_yaw_for_port(xy: tuple[float, float], target_xyz: Sequence[float], out: OutputPortSpec) -> float:
+    yaw = heading_error(atan2(float(target_xyz[1]) - xy[1], float(target_xyz[0]) - xy[0]) - face_angle(out.face), 0.0)
+    if out.has_turret and not (out.turret_min_rad <= 0.0 <= out.turret_max_rad):
+        yaw = heading_error(yaw - 0.5 * (out.turret_min_rad + out.turret_max_rad), 0.0)
+    return yaw
+
+
+def _pose_ballistic_ok(
+    pose_xy: tuple[float, float],
+    cand_yaw: float,
+    entry: RobotEntry,
+    scenario: ConceptMatchScenario,
+    tgt: ScoringTargetSpec,
+    out: OutputPortSpec,
+    field_obs: Sequence,
+    *,
+    check_yaw: bool = True,
+    vel: Sequence[float] | None = None,
+) -> bool:
+    muzzle = compute_muzzle_xyz(pose_xy, cand_yaw, entry.spec, out, tgt.center_xyz[:2])
+    is_top = tgt.opening_normal is not None and tgt.opening_normal[2] < -0.5
+    sigma_m = 0.04 if (is_top and (not tgt.rim_outer_radius_m or tgt.rim_outer_radius_m > scenario.piece_radius_m + 0.12)) else 0.0
+    res = check_ballistic_clearance(
+        muzzle,
+        tgt.center_xyz,
+        out,
+        piece_radius_m=scenario.piece_radius_m,
+        field_obstacles=field_obs,
+        target_thing_id=tgt.opening_key.split(" ", 1)[0] if tgt.opening_key else None,
+        opening_normal=tgt.opening_normal,
+        rim_outer_radius_m=tgt.rim_outer_radius_m or None,
+        robot_yaw_rad=cand_yaw,
+        dispersion_sigma_m=sigma_m,
+        chassis_vel_xy=vel,
+        rim_clearance_m=tgt.rim_clearance_m or None,
+        check_yaw=check_yaw,
+    )
+    return res.feasible
+
+
 def _find_solvable_pose(
     entry: RobotEntry,
     scenario: ConceptMatchScenario,
@@ -146,10 +235,15 @@ def _find_solvable_pose(
     hx, hy = 0.5 * entry.spec.bumper_x_m, 0.5 * entry.spec.bumper_y_m
     w_pen = _weighted_edge_pen(edge_pen)
     tid = tgt.resolved_id
+    field_obs = scenario.graph.solid_polygons or prepared_obs
     for p in poses:
+        cand_yaw = _aim_yaw_for_port(p, tgt.center_xyz, out)
+        if prepared_obs and obb_overlaps_obstacles(p, cand_yaw, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
+            continue
         if out.kind == "ranged":
-            muzzle = compute_muzzle_xyz(p, 0.0, entry.spec, out, tgt.center_xyz[:2])
-            if _solve_tgt_arc(muzzle, tgt, out) is None:
+            if launch_guards and not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(p, cand_yaw, entry)):
+                continue
+            if not _pose_ballistic_ok(p, cand_yaw, entry, scenario, tgt, out, field_obs):
                 continue
         r_s, pr_s = plan_route(scenario.graph, pos, p, env, w_pen, pos_band, scenario.clearance_margin_m)
         if r_s.status != "reachable":
@@ -176,16 +270,15 @@ def _find_solvable_pose(
             cand = (best_p[0] + lx * lat + ux * rad, best_p[1] + ly * lat + uy * rad)
             if not (bx0 + 0.5 <= cand[0] <= bx1 - 0.5 and by0 + 0.5 <= cand[1] <= by1 - 0.5):
                 continue
-            if _pose_bucket_key(tid, cand) in cooling_keys:
+            if _pose_bucket_key(tid, cand) in cooling_keys or any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys):
                 continue
-            if any(hypot(cand[0] - px, cand[1] - py) < min_clear for px, py in other_xys):
-                continue
-            if prepared_obs and obb_overlaps_obstacles(cand, 0.0, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
+            cand_yaw = _aim_yaw_for_port(cand, tgt.center_xyz, out)
+            if prepared_obs and obb_overlaps_obstacles(cand, cand_yaw, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
                 continue
             if out.kind == "ranged":
-                if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
+                if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, cand_yaw, entry)):
                     continue
-                if _solve_tgt_arc(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt, out) is None:
+                if not _pose_ballistic_ok(cand, cand_yaw, entry, scenario, tgt, out, field_obs):
                     continue
             r_c, pr_c = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
             if r_c.status == "reachable":
@@ -205,11 +298,12 @@ def _find_solvable_pose(
             cand = (tx + ux * dist + lx * lat, ty + uy * dist + ly * lat)
             if not (bx0 + 0.4 <= cand[0] <= bx1 - 0.4 and by0 + 0.4 <= cand[1] <= by1 - 0.4):
                 continue
-            if prepared_obs and obb_overlaps_obstacles(cand, 0.0, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
+            cand_yaw = _aim_yaw_for_port(cand, tgt.center_xyz, out)
+            if prepared_obs and obb_overlaps_obstacles(cand, cand_yaw, hx, hy, entry.spec.ground_clearance_m, entry.spec.stowed_height_m, prepared_obs):
                 continue
-            if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, 0.0, entry)):
+            if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, cand_yaw, entry)):
                 continue
-            if _solve_tgt_arc(compute_muzzle_xyz(cand, 0.0, entry.spec, out, tgt.center_xyz[:2]), tgt, out) is None:
+            if not _pose_ballistic_ok(cand, cand_yaw, entry, scenario, tgt, out, field_obs):
                 continue
             r_s, pr_s = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
             if r_s.status == "reachable":
@@ -242,6 +336,7 @@ def _select_scoring_target(
     partner_goal_ids: Collection[str] = (),
     prepared_obs: Sequence[PreparedObstacle] = (),
     store_priority_fn=None,
+    w_rem: float | None = None,
 ) -> tuple[ScoreOpportunity | None, ScoringTargetSpec | None, OutputPortSpec | None, tuple[float, float] | None, PlannedRoute | None]:
     targets = scenario.alliance_scoring_targets(entry.alliance)
     best = None
@@ -277,11 +372,11 @@ def _select_scoring_target(
     if best is None:
         return None, None, None, None, None
     _, tgt, out, pose_xy, ok_pose, r_s, pr_s = best
+    field_obs = scenario.graph.solid_polygons or prepared_obs
     if out.kind == "place":
         at_shoot = hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < max(0.42, out.stand_off_max_m + 0.25)
     elif out.fires_while_moving:
-        muzzle = compute_muzzle_xyz(pos, yaw, entry.spec, out, tgt.center_xyz[:2])
-        sol_ok = _solve_tgt_arc(muzzle, tgt, out, vel) is not None
+        sol_ok = _pose_ballistic_ok(pos, yaw, entry, scenario, tgt, out, field_obs, check_yaw=True, vel=vel)
         horiz_d = hypot(tgt.center_xyz[0] - pos[0], tgt.center_xyz[1] - pos[1])
         in_x = (horiz_d <= 6.8) if tgt.shoot_zone_min_x_m is None else (
             pos[0] >= tgt.shoot_zone_min_x_m if entry.alliance == "BLUE" else pos[0] <= -tgt.shoot_zone_min_x_m
@@ -289,15 +384,20 @@ def _select_scoring_target(
         in_guard = launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(pos, yaw, entry))
         at_shoot = in_x and in_guard and sol_ok and hypot(*vel) <= out.moving_max_speed_mps + 0.35
     else:
-        muzzle_here = compute_muzzle_xyz(pos, yaw, entry.spec, out, tgt.center_xyz[:2])
+        aim_yaw = _aim_yaw_for_port(pos, tgt.center_xyz, out)
+        in_guard = (
+            launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(pos, yaw, entry))
+            and launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(pos, aim_yaw, entry))
+        )
         at_shoot = (
-            hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < 0.42
-            and (not ok_pose or _solve_tgt_arc(muzzle_here, tgt, out) is not None)
+            in_guard
+            and hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < 0.42
+            and (not ok_pose or _pose_ballistic_ok(pos, aim_yaw, entry, scenario, tgt, out, field_obs, check_yaw=False))
         )
     svc_s = out.seconds_per_piece
     if out.kind == "place" and out.lift_rate_mps:
         svc_s += max(0.0, tgt.center_xyz[2] - entry.spec.stowed_height_m) / out.lift_rate_mps
-    opp = ScoreOpportunity(tgt.resolved_id, r_s, at_shoot, w_open, w_next, svc_s)
+    opp = ScoreOpportunity(tgt.resolved_id, r_s, at_shoot, w_open, w_next, svc_s, window_remaining_s=w_rem)
     return opp, tgt, out, pose_xy, pr_s
 
 
@@ -308,37 +408,8 @@ def resolve_endgame_dock_pose(
     prepared_obs: Sequence[PreparedObstacle] = (),
 ) -> tuple[tuple[float, float], float]:
     """Compute a collision-free outside-face docking pose and heading for an overhead latch support."""
-    if eg.ends_xyz is not None:
-        ax, ay = float(eg.ends_xyz[0][0]), float(eg.ends_xyz[0][1])
-        bx, by = float(eg.ends_xyz[1][0]), float(eg.ends_xyz[1][1])
-        dx, dy = bx - ax, by - ay
-        l2 = dx * dx + dy * dy
-        s = 0.5 if l2 < 1e-9 else max(0.18, min(0.82, ((pose_xy[0] - ax) * dx + (pose_xy[1] - ay) * dy) / l2))
-        anchor_xy = (ax + s * dx, ay + s * dy)
-    elif isinstance(eg.target_xyz, (list, tuple)) and len(eg.target_xyz) >= 2 and isinstance(eg.target_xyz[0], (int, float)):
-        anchor_xy = (float(eg.target_xyz[0]), float(eg.target_xyz[1]))
-    elif isinstance(eg.target_xyz, (list, tuple)) and eg.target_xyz and isinstance(eg.target_xyz[0], (list, tuple)) and len(eg.target_xyz[0]) >= 2:
-        anchor_xy = (float(eg.target_xyz[0][0]), float(eg.target_xyz[0][1]))
-    else:
-        anchor_xy = (float(pose_xy[0]), float(pose_xy[1]))
-    vx, vy = float(pose_xy[0]) - anchor_xy[0], float(pose_xy[1]) - anchor_xy[1]
-    vn = hypot(vx, vy)
-    ux, uy = (vx / vn, vy / vn) if vn > 1e-3 else ((-1.0, 0.0) if eg.alliance.upper() == "BLUE" else (1.0, 0.0))
-    dock_yaw = atan2(-uy, -ux)
-    if not prepared_obs:
-        return (float(pose_xy[0]), float(pose_xy[1])), dock_yaw
-    hx, hy = 0.5 * spec.bumper_x_m, 0.5 * spec.bumper_y_m
-    climb_top = max(spec.stowed_height_m, spec.endgame.reach_height_m) + 0.22
-    raw_xy = (float(pose_xy[0]), float(pose_xy[1]))
-    if not obb_overlaps_obstacles(raw_xy, dock_yaw, hx, hy, 0.02, climb_top, prepared_obs, tol_m=0.002):
-        return raw_xy, dock_yaw
-    steps = int(round(0.62 / 0.02)) + 1
-    for i in range(steps):
-        d = hx + 0.015 + i * 0.02
-        cand = (anchor_xy[0] + ux * d, anchor_xy[1] + uy * d)
-        if not obb_overlaps_obstacles(cand, dock_yaw, hx, hy, 0.02, climb_top, prepared_obs, tol_m=0.002):
-            return cand, dock_yaw
-    return raw_xy, dock_yaw
+    dock_xy, dock_yaw, _ = _resolve_endgame_dock_clear(pose_xy, eg, spec, prepared_obs, overlap_fn=obb_overlaps_obstacles)
+    return dock_xy, dock_yaw
 
 
 def _select_endgame_target(
@@ -356,40 +427,115 @@ def _select_endgame_target(
     *,
     climbing_active: bool = False,
     busy_partner_xys: Sequence[tuple[float, float]] = (),
+    phase: str = "TELEOP",
+    latched_period: str | None = None,
+    latched_key: str | None = None,
 ) -> tuple[EndgameOpportunity | None, EndgameTargetSpec | None, tuple[float, float] | None, float | None, PlannedRoute | None]:
     if not entry.spec.endgame.enabled:
         return None, None, None, None, None
-    targets = scenario.alliance_endgame_targets(entry.alliance)
-    best = None
+    all_targets = scenario.alliance_endgame_targets(entry.alliance)
+    if latched and latched_key:
+        targets = tuple(t for t in all_targets if t.key == latched_key) or all_targets
+    else:
+        targets = tuple(t for t in all_targets if target_matches_robot(t, entry.spec.endgame, phase, entry.spec.max_height_m))
+    best_clear = None
+    best_fallback = None
+    pref_key = entry.spec.endgame.target_key
     for eg in targets:
-        raw_poses = [(p, False) for p in eg.resolved_poses]
+        n_res = len(eg.resolved_poses)
+        raw_poses = [(p, n_res > 1 and hypot(p[0] - eg.approach_xy[0], p[1] - eg.approach_xy[1]) < 0.05) for p in eg.resolved_poses]
         if len(raw_poses) == 1 and eg.ends_xyz is not None:
             ax, ay = float(eg.ends_xyz[0][0]), float(eg.ends_xyz[0][1])
             bx, by = float(eg.ends_xyz[1][0]), float(eg.ends_xyz[1][1])
             bar_len = hypot(bx - ax, by - ay)
             if bar_len >= 1.06:
                 tx, ty = (bx - ax) / bar_len, (by - ay) / bar_len
-                off = min(0.43, 0.5 * bar_len - 0.17)
+                max_off = min(0.43, 0.5 * bar_len - 0.17)
                 p0 = raw_poses[0][0]
-                raw_poses = [((p0[0] - tx * off, p0[1] - ty * off), False), ((p0[0] + tx * off, p0[1] + ty * off), False), (p0, True)]
+                if not prepared_obs:
+                    raw_poses = [((p0[0] - tx * max_off, p0[1] - ty * max_off), False), ((p0[0] + tx * max_off, p0[1] + ty * max_off), False), (p0, True)]
+                else:
+                    side_poses: list[tuple[tuple[float, float], bool]] = []
+                    steps = max(0, int(round((max_off - 0.16) / 0.03))) + 1
+                    for sgn in (-1.0, 1.0):
+                        for k in range(steps):
+                            off = max_off - k * 0.03
+                            if off < 0.159:
+                                break
+                            cand = (p0[0] + sgn * tx * off, p0[1] + sgn * ty * off)
+                            if _resolve_endgame_dock_clear(cand, eg, entry.spec, prepared_obs, overlap_fn=obb_overlaps_obstacles)[2]:
+                                side_poses.append((cand, False))
+                                break
+                    raw_poses = [*side_poses, (p0, True)]
         for pose_xy, is_mid in raw_poses:
-            dock_xy, dock_yaw = resolve_endgame_dock_pose(pose_xy, eg, entry.spec, prepared_obs)
-            slot_taken = any(hypot(dock_xy[0] - px, dock_xy[1] - py) < 0.72 for px, py in busy_partner_xys)
+            dock_xy, dock_yaw, is_clear = _resolve_endgame_dock_clear(pose_xy, eg, entry.spec, prepared_obs, overlap_fn=obb_overlaps_obstacles)
+            slot_taken = any(hypot(dock_xy[0] - px, dock_xy[1] - py) < 0.62 for px, py in busy_partner_xys)
             if slot_taken and not latched and not climbing_active:
                 continue
-            crowded = slot_taken or any(hypot(dock_xy[0] - px, dock_xy[1] - py) < 0.72 for px, py in partner_xys)
+            crowded = slot_taken or any(hypot(dock_xy[0] - px, dock_xy[1] - py) < 0.62 for px, py in partner_xys)
             r_e, pr_e = plan_route(scenario.graph, pos, dock_xy, env, edge_pen, pos_band, scenario.clearance_margin_m)
             if r_e.status != "reachable":
                 continue
-            rank = (1 if f"endgame:{eg.key}" in cooling_keys else 0, 1 if crowded else 0, 1 if is_mid else 0, r_e.travel_s or 999.0, eg.key)
-            if best is None or rank < best[0]:
-                best = (rank, eg, dock_xy, dock_yaw, r_e, pr_e)
+            rank = endgame_target_rank(eg, pref_key, phase, r_e.travel_s or 999.0, crowded, cooling_keys, is_mid)
+            cand_best = (rank, eg, dock_xy, dock_yaw, r_e, pr_e)
+            if is_clear:
+                if best_clear is None or rank < best_clear[0]:
+                    best_clear = cand_best
+            elif best_fallback is None or rank < best_fallback[0]:
+                best_fallback = cand_best
+    best = best_clear if best_clear is not None else best_fallback
     if best is None:
         return None, None, None, None, None
     _, eg, dock_xy, dock_yaw, r_e, pr_e = best
     hx, hy = 0.5 * entry.spec.bumper_x_m, 0.5 * entry.spec.bumper_y_m
     climb_top = max(entry.spec.stowed_height_m, entry.spec.endgame.reach_height_m) + 0.22
-    clear_for_climb = not prepared_obs or not obb_overlaps_obstacles(pos, yaw, hx, hy, 0.02, climb_top, prepared_obs, tol_m=0.004)
-    ready = latched or climbing_active or (hypot(pos[0] - dock_xy[0], pos[1] - dock_xy[1]) < 0.28 and clear_for_climb)
-    opp = EndgameOpportunity(eg.key, r_e, ready, latched, entry.spec.endgame.climb_s)
+    clear_for_climb = not prepared_obs or not obb_overlaps_obstacles(pos, yaw, hx, hy, 0.08, climb_top, prepared_obs, tol_m=0.004)
+    yaw_ok = abs(heading_error(yaw, dock_yaw)) <= 0.35
+    ready = latched or climbing_active or (hypot(pos[0] - dock_xy[0], pos[1] - dock_xy[1]) < 0.22 and yaw_ok and clear_for_climb)
+    norm_p = normalize_climb_period(phase)
+    pts = float(eg.points_by_period.get(norm_p, max(eg.points_by_period.values(), default=10.0)))
+    n_st = max(1, len(eg.ladder_keys)) if (entry.spec.endgame.multi_stage and eg.ladder_keys) else 1
+    eff_climb_s = effective_climb_duration_s(entry.spec.endgame, n_st)
+    opp = EndgameOpportunity(
+        eg.key, r_e, ready, latched, eff_climb_s,
+        periods=eg.periods, points=pts, unlatch_after_auto=entry.spec.endgame.unlatch_after_auto,
+        level_rank=eg.level_rank, latched_period=latched_period,
+    )
     return opp, eg, dock_xy, dock_yaw, pr_e
+
+
+def _select_banking_target(
+    entry: RobotEntry,
+    scenario: ConceptMatchScenario,
+    pos: tuple[float, float],
+    env: BotEnvelope,
+    edge_pen: dict[tuple[str, str], float],
+    pos_band: bool,
+    buffer_pool=None,
+    phase: str = "TELEOP",
+):
+    targets = scenario.alliance_banking_targets(entry.alliance) if hasattr(scenario, "alliance_banking_targets") else ()
+    if not targets:
+        return None, None, None, None, None
+    norm_p = normalize_climb_period(phase)
+    best = None
+    out_p = entry.spec.output
+    for bt in targets:
+        if bt.during_periods and not any(norm_p in str(p).upper() for p in bt.during_periods):
+            continue
+        stored = buffer_pool.count(entry.alliance, bt.key) if buffer_pool is not None else 0
+        if stored >= bt.capacity_pieces:
+            continue
+        r_b, pr_b = plan_route(scenario.graph, pos, bt.approach_xy, env, edge_pen, pos_band, scenario.clearance_margin_m)
+        if r_b.status != "reachable":
+            continue
+        rank = (r_b.travel_s or 999.0, bt.route_id, bt.key)
+        if best is None or rank < best[0]:
+            best = (rank, bt, r_b, pr_b, stored)
+    if best is None:
+        return None, None, None, None, None
+    _, bt, r_b, pr_b, stored = best
+    ready = hypot(pos[0] - bt.approach_xy[0], pos[1] - bt.approach_xy[1]) <= 0.45
+    bank_yaw = heading_error(atan2(bt.drop_xyz[1] - bt.approach_xy[1], bt.drop_xyz[0] - bt.approach_xy[0]) - face_angle(out_p.face), 0.0)
+    bid = f"bank:{bt.route_id or bt.key}"
+    return BankingOpportunity(bid, r_b, ready, stored, bt.capacity_pieces, out_p.seconds_per_piece, bt.route_id), bt, bt.approach_xy, bank_yaw, pr_b

@@ -447,9 +447,32 @@
         "reachHeight": {
           "$ref": "#/$defs/quantity"
         },
+        "liftHeight": {
+          "$ref": "#/$defs/quantity"
+        },
         "targetKey": {
           "type": "string",
           "minLength": 1
+        },
+        "periods": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "AUTO",
+              "TELEOP",
+              "BOTH"
+            ]
+          }
+        },
+        "unlatchAfterAuto": {
+          "type": "boolean"
+        },
+        "multiStage": {
+          "type": "boolean"
+        },
+        "maxStages": {
+          "type": "number"
         }
       }
     }

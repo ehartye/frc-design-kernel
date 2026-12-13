@@ -1,12 +1,12 @@
-"""Compiled envelope and single-source Dijkstra cache helpers for ``CorridorGraph``.
+"""Compiled envelope, geometric clearance predicates, and single-source Dijkstra cache helpers for ``CorridorGraph``.
 
 Pure standard library with zero imports from ``corridor_nav`` so the module graph stays acyclic.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 import heapq
-from math import hypot
+from math import hypot, sqrt
 from typing import Any
 
 
@@ -24,7 +24,78 @@ def _segs_hit(a: tuple[float, float], b: tuple[float, float], c: tuple[float, fl
     def _ccw(p, q, r):
         return (r[1] - p[1]) * (q[0] - p[0]) - (q[1] - p[1]) * (r[0] - p[0])
 
-    return ((_ccw(a, b, c) > 1e-9) != (_ccw(a, b, d) > 1e-9)) and ((_ccw(c, d, a) > 1e-9) != (_ccw(c, d, b) > 1e-9))
+    o1, o2 = _ccw(a, b, c), _ccw(a, b, d)
+    o3, o4 = _ccw(c, d, a), _ccw(c, d, b)
+    if ((o1 > 1e-9) != (o2 > 1e-9)) and ((o3 > 1e-9) != (o4 > 1e-9)):
+        return True
+    return False
+
+
+def dist_pt_seg(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+    """Return shortest 2D Euclidean distance from point ``(px, py)`` to segment ``(ax, ay) -> (bx, by)``."""
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+    return hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def segment_hits_box(
+    a_xy: tuple[float, float], b_xy: tuple[float, float], x_min: float, x_max: float, y_min: float, y_max: float
+) -> bool:
+    """Return True when segment ``a_xy -> b_xy`` intersects or grazes an axis-aligned box."""
+    ax, ay = a_xy
+    dx, dy = b_xy[0] - ax, b_xy[1] - ay
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, ax - x_min), (dx, x_max - ax), (-dy, ay - y_min), (dy, y_max - ay)):
+        if abs(p) < 1e-12:
+            if q < 0.0:
+                return False
+        else:
+            r = q / p
+            if p < 0.0:
+                if r > t1:
+                    return False
+                t0 = max(t0, r)
+            else:
+                if r < t0:
+                    return False
+                t1 = min(t1, r)
+    return t0 <= t1
+
+
+def min_distance_to_solid_polygons(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    polygons: Sequence[Any],
+    z_low: float,
+    z_high: float,
+) -> float:
+    """Return minimum 2D clearance from segment ``a -> b`` to any solid polygon overlapping ``[z_low, z_high]``."""
+    if not polygons:
+        return float("inf")
+    ax, ay, bx, by = a[0], a[1], b[0], b[1]
+    mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
+    best = float("inf")
+    for obs in polygons:
+        if obs.z0 >= z_high - 0.01 or obs.z1 <= z_low + 0.01:
+            continue
+        poly = obs.plan
+        n = len(poly)
+        if n < 3:
+            continue
+        if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
+            return 0.0
+        for i in range(n):
+            c, d = poly[i], poly[(i + 1) % n]
+            if _segs_hit(a, b, c, d):
+                return 0.0
+            best = min(
+                best,
+                dist_pt_seg(c[0], c[1], ax, ay, bx, by),
+                dist_pt_seg(ax, ay, c[0], c[1], d[0], d[1]),
+                dist_pt_seg(bx, by, c[0], c[1], d[0], d[1]),
+            )
+    return best
 
 
 def seg_crosses_solid_polygons(
@@ -35,7 +106,7 @@ def seg_crosses_solid_polygons(
     z_high: float,
     inflate_m: float = 0.0,
 ) -> bool:
-    """Return True when segment ``a -> b`` intersects any solid polygon whose height overlaps ``[z_low, z_high]``."""
+    """Return True when segment ``a -> b`` intersects or comes within ``inflate_m`` of any solid polygon."""
     if not polygons:
         return False
     ax, ay, bx, by = a[0], a[1], b[0], b[1]
@@ -44,8 +115,6 @@ def seg_crosses_solid_polygons(
     sy0 = (ay if ay < by else by) - inflate_m
     sy1 = (by if ay < by else ay) + inflate_m
     mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
-    dx, dy = bx - ax, by - ay
-    l2 = dx * dx + dy * dy
     for obs in polygons:
         if obs.z0 >= z_high - 0.01 or obs.z1 <= z_low + 0.01:
             continue
@@ -73,10 +142,85 @@ def seg_crosses_solid_polygons(
             if _segs_hit(a, b, c, d):
                 return True
             if inflate_m > 1e-6:
-                t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((c[0] - ax) * dx + (c[1] - ay) * dy) / l2))
-                if hypot(c[0] - (ax + t * dx), c[1] - (ay + t * dy)) < inflate_m:
+                if (
+                    dist_pt_seg(c[0], c[1], ax, ay, bx, by) < inflate_m
+                    or dist_pt_seg(ax, ay, c[0], c[1], d[0], d[1]) < inflate_m
+                    or dist_pt_seg(bx, by, c[0], c[1], d[0], d[1]) < inflate_m
+                ):
                     return True
     return False
+
+
+def min_distance_to_blocking_zones(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    zones: Collection[Any],
+    env: Any,
+    margin_m: float,
+    zone_blocks_fn,
+) -> float:
+    """Return minimum 2D clearance from segment ``a -> b`` to any ceiling zone blocking ``env``."""
+    best = float("inf")
+    for zone in zones:
+        if zone_blocks_fn(zone, env, margin_m) is None:
+            continue
+        if segment_hits_box(a, b, zone.x_min_m, zone.x_max_m, zone.y_min_m, zone.y_max_m):
+            return 0.0
+        corners = (
+            (zone.x_min_m, zone.y_min_m),
+            (zone.x_max_m, zone.y_min_m),
+            (zone.x_max_m, zone.y_max_m),
+            (zone.x_min_m, zone.y_max_m),
+        )
+        for i in range(4):
+            c, d = corners[i], corners[(i + 1) % 4]
+            best = min(
+                best,
+                dist_pt_seg(c[0], c[1], a[0], a[1], b[0], b[1]),
+                dist_pt_seg(a[0], a[1], c[0], c[1], d[0], d[1]),
+                dist_pt_seg(b[0], b[1], c[0], c[1], d[0], d[1]),
+            )
+    return best
+
+
+def compute_ramp_approach_speed_cap(
+    points: Mapping[str, Any],
+    edges: Sequence[Any],
+    xy: tuple[float, float],
+    env: Any = None,
+    *,
+    edge_allowed_fn=None,
+    margin_m: float = 0.02,
+    lookahead_m: float = 1.25,
+) -> float:
+    """Return smooth deceleration speed cap (m/s) when on or approaching a sloped/ramp corridor edge."""
+    base_speed = float(env.speed_mps) if env is not None else float("inf")
+    cap = base_speed
+    px, py = float(xy[0]), float(xy[1])
+    for edge in edges:
+        is_ramp = edge.grade_deg >= 4.0 or "ramp" in (edge.tag or "").lower() or edge.speed_factor < 0.999
+        if not is_ramp:
+            continue
+        if env is not None and edge_allowed_fn is not None and not edge_allowed_fn(edge, env, margin_m=margin_m)[0]:
+            continue
+        a, b = points[edge.from_id], points[edge.to_id]
+        d = dist_pt_seg(px, py, a.x_m, a.y_m, b.x_m, b.y_m)
+        if d > lookahead_m:
+            continue
+        ref_v = base_speed if base_speed < float("inf") else 4.5
+        if edge.speed_factor < 0.999:
+            v_ramp = ref_v * float(edge.speed_factor)
+        else:
+            grade_sf = max(0.35, min(0.60, 1.0 - 0.032 * float(edge.grade_deg)))
+            v_ramp = ref_v * grade_sf
+        if edge.grade_deg >= 5.0:
+            v_ramp = min(v_ramp, 2.25)
+        if d <= 0.35:
+            cap = min(cap, v_ramp)
+        else:
+            v_brake = sqrt(v_ramp * v_ramp + 2.0 * 3.5 * (d - 0.35))
+            cap = min(cap, v_brake)
+    return cap
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,7 +294,13 @@ def compile_envelope(
             ):
                 refusals.add("obstacle_blocked")
                 continue
-            out_edges.append((nxt, seg_m / (speed * edge.speed_factor), seg_m, edge.tag))
+            sf = max(0.05, float(edge.speed_factor))
+            edge_s = seg_m / (speed * sf)
+            if sf < 0.999:
+                edge_s += (1.25 / max(0.5, speed)) * (1.0 / sf - 1.0)
+            if abs(float(edge.grade_deg)) > 1.0:
+                edge_s += 0.035 * abs(float(edge.grade_deg))
+            out_edges.append((nxt, edge_s, seg_m, edge.tag))
         adj[cur] = tuple(out_edges)
         static_refusals[cur] = frozenset(refusals)
     return CompiledEnvelope(allowed_nodes, tuple(allowed_list), adj, static_refusals, blocking_zones)

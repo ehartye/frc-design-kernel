@@ -267,10 +267,20 @@ def parse_concept(raw: dict, *, path: Path | None = None, raw_bytes: bytes | Non
     }
     if "endgame" in raw:
         eg = raw["endgame"]
+        raw_periods = eg.get("periods")
+        periods = ["AUTO", "TELEOP"] if (raw_periods and "BOTH" in raw_periods) else (list(raw_periods) if raw_periods else ["TELEOP"])
+        max_stages = eg.get("maxStages", 1)
+        if isinstance(max_stages, bool) or not isinstance(max_stages, int) or max_stages < 1:
+            raise DesignError("endgame.maxStages", "must be a whole number >= 1", "Set maxStages to a positive integer such as 1, 2, or 3")
         si["endgame"] = {
             "climbTime": normalize_quantity(eg["climbTime"], "time", "endgame.climbTime", positive=True),
             "reachHeight": normalize_quantity(eg["reachHeight"], "length", "endgame.reachHeight", positive=True) if "reachHeight" in eg else None,
+            "liftHeight": normalize_quantity(eg["liftHeight"], "length", "endgame.liftHeight", nonneg=True) if "liftHeight" in eg else None,
             "targetKey": eg.get("targetKey"),
+            "periods": periods,
+            "unlatchAfterAuto": bool(eg.get("unlatchAfterAuto", True)),
+            "multiStage": bool(eg.get("multiStage", False)),
+            "maxStages": int(max_stages),
         }
     payload = raw_bytes if raw_bytes is not None else json.dumps(raw, sort_keys=True).encode("utf-8")
     return Concept(path=path, raw=raw, si=si, sha256=hashlib.sha256(payload).hexdigest())

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from math import atan2, cos, hypot, isfinite, pi, sin, sqrt, tan
 
+from .concept_endgame import EndgamePortSpec, EndgameTargetSpec, endgame_port_from_si
 from .concept_metrics import TIME_BUCKETS, RateLimits, StaffedSupplySpec, TimeBuckets, summarize_match_outcome
 from .corridor_nav import BotEnvelope, CorridorGraph
 from .driver_profile import PRESET_DRIVERS, DriverProfile
@@ -134,16 +135,6 @@ class OutputPortSpec:
         if self.kind not in ("ranged", "place"):
             raise ValueError(f"unsupported output kind: {self.kind!r}")
         _check_pos(self.seconds_per_piece, "output.seconds_per_piece")
-
-
-@dataclass(frozen=True, slots=True)
-class EndgamePortSpec:
-    """Optional endgame climb/latch capability in SI units."""
-
-    enabled: bool = False
-    target_key: str = ""
-    climb_s: float = 3.0
-    reach_height_m: float = 0.74
 
 
 @dataclass(frozen=True, slots=True)
@@ -297,22 +288,6 @@ class ScoringTargetSpec:
 
 
 @dataclass(frozen=True, slots=True)
-class EndgameTargetSpec:
-    """Season-neutral endgame latch target geometry for one alliance."""
-
-    alliance: str
-    key: str
-    approach_xy: tuple[float, float]
-    target_xyz: tuple[float, float, float]
-    ends_xyz: tuple[tuple[float, float, float], tuple[float, float, float]] | None = None
-    approach_poses_xy: tuple[tuple[float, float], ...] = ()
-
-    @property
-    def resolved_poses(self) -> tuple[tuple[float, float], ...]:
-        return self.approach_poses_xy if self.approach_poses_xy else (self.approach_xy,)
-
-
-@dataclass(frozen=True, slots=True)
 class RobotEntry:
     """One robot participating in a concept match scenario."""
 
@@ -356,6 +331,7 @@ class ConceptMatchScenario:
     clearance_margin_m: float = 0.02
     rate_limits: RateLimits | None = None
     use_field_obstacles: bool = True
+    banking_targets: Mapping[str, object] = field(default_factory=dict)
 
     def alliance_scoring_targets(self, alliance: str) -> tuple[ScoringTargetSpec, ...]:
         raw = self.scoring_targets.get(alliance.upper())
@@ -368,6 +344,12 @@ class ConceptMatchScenario:
         if raw is None:
             return ()
         return (raw,) if isinstance(raw, EndgameTargetSpec) else tuple(raw)
+
+    def alliance_banking_targets(self, alliance: str) -> tuple:
+        raw = self.banking_targets.get(alliance.upper())
+        if raw is None:
+            return ()
+        return tuple(raw) if isinstance(raw, (list, tuple)) else (raw,)
 
 
 _ELEV_FRACS_TOP = (0.85, 0.80, 0.90, 0.75, 0.95, 0.70, 1.00, 0.65, 0.60, 0.55, 0.50, 0.45, 0.40, 0.35, 0.30, 0.25, 0.20, 0.15, 0.10, 0.05, 0.00)
@@ -558,13 +540,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
                 pieces=tuple(out.get("pieces") or ()),
                 lift_rate_mps=p["liftRate"].value if "liftRate" in p else None,
             ))
-    eg = si.get("endgame")
-    endgame = EndgamePortSpec(
-        enabled=eg is not None,
-        target_key=eg.get("targetKey") or "" if eg else "",
-        climb_s=eg["climbTime"].value if eg else 3.0,
-        reach_height_m=eg["reachHeight"].value if (eg and eg.get("reachHeight")) else 0.74,
-    )
+    endgame = endgame_port_from_si(si.get("endgame"))
     cap_by_piece = tuple(
         (normalize_piece_token(k), max(0, int(round(q.value))))
         for k, q in si["storage"]["capacity"].items()

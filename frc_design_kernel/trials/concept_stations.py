@@ -17,9 +17,10 @@ from game_model.rules import Limit
 from game_model.scoring import unwrap
 from game_model.vocab import Alliance, Belonging, Measure, ThingKind
 
+from .concept_human_routes import clamp_outside_tape_planes, resolve_person_role_id
 from .concept_human_transport import compute_rack_slot_xyz, place_rack_in_zone, step_3d_human_transport
 from .concept_metrics import StaffedSupplySpec
-from .concept_station_physics import append_bounded_station_interior
+from .concept_station_physics import append_bounded_station_interior, append_offfield_containment_mjcf
 
 
 def _vec(values: Sequence[float]) -> str:
@@ -231,7 +232,6 @@ def _driver_station_thing_ids(season) -> set[str]:
     ids = {
         th.id for th in season.of_type(Thing)
         if th.kind is ThingKind.FIXED_STRUCTURE and getattr(th, "belongs", None) is Belonging.EACH_TEAM
-        and not any(getattr(unwrap(p), "belongs", None) is Belonging.EACH_TEAM for p in getattr(th, "part_of", ()))
     }
     return ids or {"thing.driver-station"}
 
@@ -259,12 +259,17 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
         return []
     boundary = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
     coach_max, dhp_max = _person_limits_per_team(season)
+    hp_role = resolve_person_role_id(season)
     ds_ids = _driver_station_thing_ids(season)
     mark_lines = _off_field_marking_lines(field, boundary, season)
     out: list[dict] = []
 
+    has_robots = bool(robots)
     for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
-        n_teams = sum(1 for r in robots if str(getattr(r, "alliance", "")).upper() == al_name) or 3
+        al_cnt = sum(1 for r in robots if str(getattr(r, "alliance", "")).upper() == al_name)
+        if has_robots and al_cnt == 0:
+            continue
+        n_teams = al_cnt or 3
         ds_items = sorted(
             [it for it in getattr(field, "items", ()) if it.kind == GeometryKind.SHAPE and it.alliance == al_enum and it.of in ds_ids],
             key=lambda it: int(it.copy),
@@ -328,6 +333,8 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
                     px, py = cx + ox * step_out + tx * lat, cy + oy * step_out + ty * lat
                 if len(boundary) >= 3 and _point_in_poly((px, py), boundary):
                     continue
+                if season is not None:
+                    px, py = clamp_outside_tape_planes((px, py), field, season, al_enum)
                 hp_idx += 1
                 hold_xs = [outer_x + 0.18 for lx, _, ly0, ly1, _, outer_x in mark_lines if px * lx > 0.0 and ly0 - 0.5 <= py <= ly1 + 0.5]
                 rec = {
@@ -335,6 +342,8 @@ def extract_human_mannequins(season, field, robots: Sequence = ()) -> list[dict]
                     "alliance": al_name, "role": "human_player", "station": f"{st_item.of} {al_name.lower()} {st_item.copy}",
                     "pos": [round(px, 3), round(py, 3), 0.0], "yawRad": yaw, "heightM": 1.72,
                 }
+                if hp_role:
+                    rec["personRole"] = hp_role
                 pk = _station_piece_kind(season, st_item.of)
                 if pk:
                     rec["pieceKind"] = pk
@@ -526,7 +535,8 @@ def _append_chute_ramp(world: Element, tag: str, sup: StaffedSupplySpec) -> None
 
 def build_station_and_chute_mjcf(world: Element, field, scenario) -> tuple[set[tuple[int, int]], dict[str, tuple[float, float, float]]]:
     """Emit piece-guided station slide tunnels and human chutes; return robot-only piece indices."""
-    robot_only: set[tuple[int, int]] = set()
+    boundary = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
+    robot_only: set[tuple[int, int]] = append_offfield_containment_mjcf(world, field, scenario, boundary)
     trays: dict[str, tuple[float, float, float]] = {}
     if field is None:
         return robot_only, trays

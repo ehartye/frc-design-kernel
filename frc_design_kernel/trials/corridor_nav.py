@@ -11,7 +11,17 @@ from dataclasses import dataclass
 from math import hypot, isfinite
 from typing import Literal
 
-from .corridor_cache import CompiledEnvelope, compile_envelope, seg_crosses_solid_polygons, solve_single_source
+from .corridor_cache import (
+    CompiledEnvelope,
+    compile_envelope,
+    compute_ramp_approach_speed_cap,
+    dist_pt_seg,
+    min_distance_to_blocking_zones,
+    min_distance_to_solid_polygons,
+    seg_crosses_solid_polygons,
+    segment_hits_box,
+    solve_single_source,
+)
 
 
 def _check_nonneg(value: float, name: str) -> float:
@@ -172,29 +182,6 @@ def edge_allowed(edge: NavEdge, env: BotEnvelope, margin_m: float = 0.02) -> tup
     return True, "ok"
 
 
-def _segment_hits_box(
-    a_xy: tuple[float, float], b_xy: tuple[float, float], x_min: float, x_max: float, y_min: float, y_max: float
-) -> bool:
-    ax, ay = a_xy
-    dx, dy = b_xy[0] - ax, b_xy[1] - ay
-    t0, t1 = 0.0, 1.0
-    for p, q in ((-dx, ax - x_min), (dx, x_max - ax), (-dy, ay - y_min), (dy, y_max - ay)):
-        if abs(p) < 1e-12:
-            if q < 0.0:
-                return False
-        else:
-            r = q / p
-            if p < 0.0:
-                if r > t1:
-                    return False
-                t0 = max(t0, r)
-            else:
-                if r < t0:
-                    return False
-                t1 = min(t1, r)
-    return t0 <= t1
-
-
 def _zone_blocks_env(zone: CeilingZone, env: BotEnvelope, margin_m: float) -> str | None:
     if env.upright_height_m + margin_m > zone.max_height_m:
         return "ceiling_zone_blocked"
@@ -210,21 +197,14 @@ def segment_crosses_blocked_zone(
     env: BotEnvelope,
     margin_m: float = 0.02,
 ) -> tuple[bool, str]:
-    """Return ``(True, reason)`` if segment ``a_xy -> b_xy`` enters a ceiling zone that blocks ``env``."""
+    """Return ``(True, reason)`` if segment ``a_xy -> b_xy`` enters or grazes a blocking ceiling zone."""
     _check_nonneg(margin_m, "margin_m")
-    ax, ay = a_xy
-    bx, by = b_xy
     for zone in zones:
         why = _zone_blocks_env(zone, env, margin_m)
         if why is None:
             continue
-        if not _segment_hits_box(a_xy, b_xy, zone.x_min_m, zone.x_max_m, zone.y_min_m, zone.y_max_m):
-            continue
-        a_inside = zone.x_min_m <= ax <= zone.x_max_m and zone.y_min_m <= ay <= zone.y_max_m
-        b_inside = zone.x_min_m <= bx <= zone.x_max_m and zone.y_min_m <= by <= zone.y_max_m
-        if a_inside and not b_inside:
-            continue
-        return True, why
+        if segment_hits_box(a_xy, b_xy, zone.x_min_m, zone.x_max_m, zone.y_min_m, zone.y_max_m):
+            return True, why
     return False, "ok"
 
 
@@ -363,12 +343,20 @@ class CorridorGraph:
             return False
         if start_link > max_anchor_m or goal_link > max_anchor_m:
             return False
-        if segment_crosses_blocked_zone(start_xy, goal_xy, self.ceiling_zones, env, margin_m=margin_m)[0]:
-            return False
-        if self.solid_polygons and seg_crosses_solid_polygons(
-            start_xy, goal_xy, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m, 0.35 * env.width_m,
-        ):
-            return False
+        req_clear = 0.5 * env.width_m + margin_m
+        if self.ceiling_zones:
+            if segment_crosses_blocked_zone(start_xy, goal_xy, self.ceiling_zones, env, margin_m=margin_m)[0]:
+                return False
+            if min_distance_to_blocking_zones(
+                start_xy, goal_xy, self.ceiling_zones, env, margin_m, _zone_blocks_env
+            ) < req_clear:
+                return False
+        if self.solid_polygons:
+            min_clear = min_distance_to_solid_polygons(
+                start_xy, goal_xy, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m
+            )
+            if min_clear < req_clear:
+                return False
         return True
 
     def plan_route(
@@ -433,14 +421,19 @@ class CorridorGraph:
         tags.reverse()
 
         waypoints = [(self.points[k].x_m, self.points[k].y_m) for k in chain]
+        if not waypoints or hypot(waypoints[-1][0] - goal_xy[0], waypoints[-1][1] - goal_xy[1]) > 0.03:
+            waypoints.append(goal_xy)
         if start_link < 0.05 and len(waypoints) > 1:
             waypoints = waypoints[1:]
         while len(waypoints) >= 2:
             x0, y0 = waypoints[0]
             x1, y1 = waypoints[1]
             sx, sy = x1 - x0, y1 - y0
+            if hypot(sx, sy) < 0.08:
+                waypoints = waypoints[1:]
+                continue
             rx, ry = start_xy[0] - x0, start_xy[1] - y0
-            if sx * sx + sy * sy > 1e-6 and sx * rx + sy * ry > 0.0:
+            if sx * rx + sy * ry > 0.0:
                 if blocking and segment_crosses_blocked_zone(
                     start_xy, (x1, y1), blocking, env, margin_m=margin_m
                 )[0]:
@@ -452,8 +445,6 @@ class CorridorGraph:
                 waypoints = waypoints[1:]
             else:
                 break
-        if not waypoints or hypot(waypoints[-1][0] - goal_xy[0], waypoints[-1][1] - goal_xy[1]) > 0.03:
-            waypoints.append(goal_xy)
         total_m = start_link + best_dist[goal_pt.node_id] + goal_link
         total_s = start_link / env.speed_mps + best_time[goal_pt.node_id] + goal_link / env.speed_mps
         return PlannedRoute("reachable", total_m, total_s, tuple(waypoints), tuple(tags))
@@ -502,10 +493,7 @@ class CorridorGraph:
             if not edge.tag or edge.tag in found:
                 continue
             a, b = self.points[edge.from_id], self.points[edge.to_id]
-            dx, dy = b.x_m - a.x_m, b.y_m - a.y_m
-            seg_sq = dx * dx + dy * dy
-            frac = 0.0 if seg_sq <= 1e-9 else max(0.0, min(1.0, ((x - a.x_m) * dx + (y - a.y_m) * dy) / seg_sq))
-            if hypot(x - (a.x_m + frac * dx), y - (a.y_m + frac * dy)) <= radius_m:
+            if dist_pt_seg(x, y, a.x_m, a.y_m, b.x_m, b.y_m) <= radius_m:
                 found.append(edge.tag)
         return tuple(found)
 
@@ -525,12 +513,23 @@ class CorridorGraph:
             if env is not None and not edge_allowed(edge, env, margin_m=margin_m)[0]:
                 continue
             a, b = self.points[edge.from_id], self.points[edge.to_id]
-            dx, dy = b.x_m - a.x_m, b.y_m - a.y_m
-            seg_sq = dx * dx + dy * dy
-            frac = 0.0 if seg_sq <= 1e-9 else max(0.0, min(1.0, ((px - a.x_m) * dx + (py - a.y_m) * dy) / seg_sq))
-            if hypot(px - (a.x_m + frac * dx), py - (a.y_m + frac * dy)) <= tol_m:
+            if dist_pt_seg(px, py, a.x_m, a.y_m, b.x_m, b.y_m) <= tol_m:
                 factor = min(factor, float(edge.speed_factor))
         return factor
+
+
+def ramp_approach_speed_cap(
+    graph: CorridorGraph,
+    pt: tuple[float, float],
+    env: BotEnvelope | None = None,
+    *,
+    margin_m: float = 0.02,
+    lookahead_m: float = 1.25,
+) -> float:
+    """Return speed limit (m/s) enforcing smooth deceleration into ramp toes and crests."""
+    return compute_ramp_approach_speed_cap(
+        graph.points, graph.edges, pt, env, edge_allowed_fn=edge_allowed, margin_m=margin_m, lookahead_m=lookahead_m
+    )
 
 
 def load_corridor_graph(value: Mapping) -> CorridorGraph:
