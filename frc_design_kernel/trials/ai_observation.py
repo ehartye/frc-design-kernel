@@ -320,7 +320,11 @@ def _append_station_slot_options(
             if any(pk == sup.kind and hypot(px - s_xy[0], py - s_xy[1]) <= 1.95 for pk, px, py in active_pts):
                 continue
             slot_id = f"station:{sup.supply_id}:slot-{s_idx + 1}"
-            partner_near = any(hypot(px - s_xy[0], py - s_xy[1]) <= 0.92 for px, py in partner_xys)
+            my_d = hypot(pos[0] - s_xy[0], pos[1] - s_xy[1])
+            partner_near = any(
+                (d_p := hypot(px - s_xy[0], py - s_xy[1])) <= 0.92 and (d_p < my_d - 0.05 or d_p <= 0.60)
+                for px, py in partner_xys
+            )
             r, pr = plan_route(scenario.graph, pos, s_xy, env, edge_pen, pos_band or in_band_fn((s_xy[0], s_xy[1], 0.0)), scenario.clearance_margin_m)
             at_in = hypot(s_xy[0] - pos[0], s_xy[1] - pos[1]) < max(0.55, spec.frame_x_m / 2.0 + inp.extension_m + 0.25)
             stock_opts.append(StockOption(
@@ -398,6 +402,7 @@ def build_tactical_observation(
     climbing_active: bool = False, latched_ids: Collection[str] = (),
     buffer_pool=None, latched_period: str | None = None, latched_key: str | None = None,
     partner_endgame_xys: Sequence[tuple[float, float]] = (),
+    prev_goal_id: str | None = None,
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
@@ -439,7 +444,7 @@ def build_tactical_observation(
         entry, scenario, pos, vel, yaw, env, edge_pen, pos_band, held_kinds,
         occupied_targets or {}, other_xys, launch_guards or {}, w_open, w_next,
         cooling_keys=cooling_keys, partner_goal_ids=partner_goals, prepared_obs=prepared_obs,
-        store_priority_fn=store_priority_fn, w_rem=w_rem,
+        store_priority_fn=store_priority_fn, w_rem=w_rem, prev_goal_id=prev_goal_id,
     )
     if score_opp is not None and sel_pose is not None and pr_s is not None:
         coords[score_opp.target_id], planned[score_opp.target_id] = sel_pose, pr_s

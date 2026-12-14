@@ -337,6 +337,7 @@ def _select_scoring_target(
     prepared_obs: Sequence[PreparedObstacle] = (),
     store_priority_fn=None,
     w_rem: float | None = None,
+    prev_goal_id: str | None = None,
 ) -> tuple[ScoreOpportunity | None, ScoringTargetSpec | None, OutputPortSpec | None, tuple[float, float] | None, PlannedRoute | None]:
     targets = scenario.alliance_scoring_targets(entry.alliance)
     best = None
@@ -358,13 +359,16 @@ def _select_scoring_target(
         store_delta = float(store_priority_fn(tgt.opening_key, entry.alliance)) if (store_priority_fn and tgt.opening_key) else 0.0
         eff_priority = tgt.priority + store_delta
         single_slot_conflict = tid in partner_goal_ids and (len(tgt.resolved_poses) < 2 or is_crowded)
+        sticky = bool(prev_goal_id and tid == prev_goal_id and not is_crowded and not single_slot_conflict and f"target:{tid}" not in cooling_keys)
+        eff_prio_hyst = eff_priority + (0.05 if sticky else 0.0)
+        eff_travel_hyst = max(0.0, (r_s.travel_s or 999.0) - (0.55 if sticky else 0.0))
         key = (
             1 if f"target:{tid}" in cooling_keys else 0,
             1 if is_crowded else 0,
             1 if single_slot_conflict else 0,
-            -eff_priority,
+            -eff_prio_hyst,
             0 if ok_pose else 1,
-            r_s.travel_s or 999.0,
+            eff_travel_hyst,
             tid,
         )
         if best is None or key < best[0]:

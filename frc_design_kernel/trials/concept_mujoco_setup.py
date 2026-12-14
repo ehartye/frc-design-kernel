@@ -1,0 +1,233 @@
+"""MJCF XML generation and 3D context setup helpers for ``concept_mujoco``."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from math import degrees
+import random
+from xml.etree.ElementTree import Element, SubElement, tostring
+
+from .concept_endgame import apply_endgame_rung_collision_masks
+from .concept_field import FmsStoreTracker, PlacementLedger, cached_area_classifier, cached_static_field_geometry, resolve_piece_specs
+from .concept_geometry import add_field_and_stock_xml
+from .concept_mujoco_ports import WHEEL_RADIUS, ConceptPortDriver, OpeningPassageWatcher
+from .concept_mujoco_watcher import init_3d_human_context
+from .concept_season_env import hydrate_scoring_target_openings
+from .concept_spec import GRAVITY, ConceptMatchScenario, RobotEntry, TimeBuckets, face_normal
+from .concept_stations import extract_human_mannequins
+from .driver_profile import DriverRuntime
+from .role_types import RoleState
+from .traffic import StuckState
+
+
+def _vec(values) -> str:
+    return " ".join(f"{float(v):.6g}" for v in values)
+
+
+def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) -> None:
+    name, spec = entry.id, entry.spec
+    fx, fy = spec.frame_x_m, spec.frame_y_m
+    for idx, inp in enumerate(spec.inputs):
+        nx, ny = face_normal(inp.face)
+        in_w = min(inp.width_m, fy - 0.04 if abs(nx) > 0.5 else fx - 0.04)
+        suf = "" if idx == 0 else f"_{idx}"
+        ib = SubElement(unit, "body", name=f"{name}_intake{suf}", pos=_vec((nx * (fx / 2.0 - 0.0395), ny * (fy / 2.0 - 0.0395), 0.12)))
+        SubElement(ib, "joint", name=f"{name}_intake_ext{suf}", type="slide", axis=_vec((nx, ny, 0.0)),
+                   limited="true", range=_vec((0.0, max(0.01, inp.extension_m))), damping="22", armature="0.02")
+        SubElement(ib, "geom", name=f"{name}_intake_box{suf}", type="capsule", euler=("90 0 0" if abs(nx) > 0.5 else "0 90 0"),
+                   pos="0 0 0.005", size=_vec((0.042, max(0.03, in_w / 2.0 - 0.042))), mass="0.55", contype="3", conaffinity="3")
+        SubElement(motors, "position", name=f"{name}_intake_act{suf}", joint=f"{name}_intake_ext{suf}",
+                   kp="500", kv="28", ctrllimited="true", ctrlrange=_vec((0.0, max(0.01, inp.extension_m))), forcelimited="true", forcerange="-220 220")
+    onx, ony = face_normal(spec.output.face)
+    shoot_z = min(top_local - 0.035, max(0.24, spec.output.release_height_m - WHEEL_RADIUS - 0.05))
+    if spec.output.has_turret:
+        tb = SubElement(unit, "body", name=f"{name}_turret", pos=_vec((0.0, 0.0, shoot_z)))
+        SubElement(tb, "joint", name=f"{name}_turret_yaw", type="hinge", axis="0 0 1", limited="true",
+                   range=_vec((degrees(spec.output.turret_min_rad), degrees(spec.output.turret_max_rad))), damping="1.4", armature="0.02")
+        SubElement(tb, "geom", name=f"{name}_shooter", type="box", pos=_vec((onx * 0.08, ony * 0.08, 0.0)), size="0.11 0.10 0.052", mass="0.65", contype="0", conaffinity="0")
+        SubElement(motors, "position", name=f"{name}_turret_act", joint=f"{name}_turret_yaw", kp="85", kv="4.5",
+                   ctrllimited="true", ctrlrange=_vec((spec.output.turret_min_rad, spec.output.turret_max_rad)), forcelimited="true", forcerange="-45 45")
+    else:
+        SubElement(unit, "geom", name=f"{name}_shooter", type="box",
+                   pos=_vec((onx * (fx / 2.0 - 0.09), ony * (fy / 2.0 - 0.09), shoot_z)), size="0.08 0.11 0.055", mass="0.45", contype="0", conaffinity="0")
+    if spec.endgame.enabled:
+        mast_z = min(0.50, max(0.32, spec.stowed_height_m - 0.04))
+        max_lift_up = max(0.0, min(spec.max_height_m, spec.endgame.reach_height_m) - spec.stowed_height_m)
+        lift_rng = _vec((-0.45, round(max_lift_up, 4)))
+        mast = SubElement(unit, "body", name=f"{name}_mast", pos=_vec((0.18, 0.0, mast_z)))
+        SubElement(mast, "joint", name=f"{name}_lift", type="slide", axis="0 0 1", range=lift_rng, damping="80", armature="0.10", limited="true")
+        SubElement(mast, "inertial", pos="0 0 0", mass="1.8", diaginertia="0.012 0.015 0.018")
+        hook = SubElement(mast, "body", name=f"{name}_hook", pos="0 0 0")
+        SubElement(hook, "joint", name=f"{name}_reach", type="slide", axis="1 0 0", range="0 0.39", damping="28", armature="0.035", limited="true")
+        SubElement(hook, "geom", type="box", name=f"{name}_hookpad", pos="0.010 0 0.012", size="0.068 0.14 0.008", mass="0.30", contype="0", conaffinity="0")
+        SubElement(hook, "geom", type="box", name=f"{name}_hooklip", pos="0.069 0 -0.010", size="0.009 0.14 0.020", mass="0.12", contype="0", conaffinity="0")
+        SubElement(motors, "position", name=f"{name}_lift_act", joint=f"{name}_lift", kp="18000", kv="160", ctrllimited="true", ctrlrange=lift_rng, forcelimited="true", forcerange="-4200 4200")
+        SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange="0 0.39", forcelimited="true", forcerange="-2400 2400")
+    wx, wy = max(0.16, fx / 2.0 - 0.075), max(0.16, fy / 2.0 - 0.075)
+    for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        p = f"{name}{i}"
+        st_b = SubElement(unit, "body", name=f"{p}module", pos=_vec((sx * wx, sy * wy, 0.0)))
+        SubElement(st_b, "joint", name=f"{p}azimuth", axis="0 0 1", damping="0.04", armature="0.012")
+        SubElement(st_b, "inertial", pos="0 0 0", mass="0.65", diaginertia="0.0005 0.0005 0.0005")
+        wh_b = SubElement(st_b, "body", name=f"{p}tire")
+        SubElement(wh_b, "joint", name=f"{p}spin", axis="0 1 0", damping="0.025", armature="0.008")
+        SubElement(wh_b, "geom", name=f"{p}tire", type="cylinder", euler="90 0 0", size=f"{WHEEL_RADIUS} 0.025", mass="1.1", contype="4", conaffinity="4")
+        SubElement(motors, "position", name=f"{p}angle", joint=f"{p}azimuth", kp="14", kv="0.7", forcelimited="true", forcerange="-6.5 6.5", ctrllimited="true", ctrlrange="-12.57 12.57")
+        SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-8.5 8.5", ctrllimited="true")
+
+
+def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
+    """Append 3D chassis, bumpers, hopper, ports, climber, swerve modules and contact exclusions."""
+    name, spec = entry.id, entry.spec
+    fx, fy, bm = spec.frame_x_m, spec.frame_y_m, spec.bumper_m
+    unit = SubElement(world, "body", name=name, pos=_vec((entry.start_xy[0], entry.start_xy[1], WHEEL_RADIUS + 0.0005)), euler=_vec((0.0, 0.0, degrees(entry.start_yaw_rad))))
+    SubElement(unit, "freejoint", name=f"{name}_free")
+    clr_local = max(0.008, min(0.10, getattr(spec, "ground_clearance_m", 0.085) - WHEEL_RADIUS))
+    chas_z = max(0.120, clr_local + 0.058)
+    SubElement(unit, "geom", name=f"{name}_chassis", type="box", pos=_vec((0.0, 0.0, chas_z)), size=_vec((fx / 2.0, fy / 2.0, 0.058)), mass=f"{max(12.0, spec.mass_kg - 10.5):.3f}", contype="2", conaffinity="2")
+    rb = min(0.045, max(0.025, bm / 2.0))
+    span_y, span_x = max(0.04, fy / 2.0 + bm - rb), max(0.04, fx / 2.0 + bm - rb)
+    for idx, sign in enumerate((-1.0, 1.0)):
+        SubElement(unit, "geom", name=f"{name}_bumper{idx}_0", type="box", pos=_vec((sign * (fx / 2.0 + bm / 2.0), 0.0, clr_local + 0.025)), size=_vec((bm / 2.0, span_y, 0.025)), mass="0.325", contype="3", conaffinity="3")
+        SubElement(unit, "geom", name=f"{name}_side{idx}_0", type="box", pos=_vec((0.0, sign * (fy / 2.0 + bm / 2.0), clr_local + 0.025)), size=_vec((span_x, bm / 2.0, 0.025)), mass="0.325", contype="3", conaffinity="3")
+        bz = clr_local + 0.100 - rb
+        SubElement(unit, "geom", name=f"{name}_bumper{idx}_1", type="capsule", euler="90 0 0", pos=_vec((sign * (fx / 2.0 + bm - rb), 0.0, bz)), size=_vec((rb, span_y)), mass="0.325", contype="3", conaffinity="3")
+        SubElement(unit, "geom", name=f"{name}_side{idx}_1", type="capsule", euler="0 90 0", pos=_vec((0.0, sign * (fy / 2.0 + bm - rb), bz)), size=_vec((rb, span_x)), mass="0.325", contype="3", conaffinity="3")
+    top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
+    wall_h = max(0.06, top_local - 0.18)
+    for idx, sign in enumerate((-1.0, 1.0)):
+        SubElement(unit, "geom", name=f"{name}_hopper_y{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 - 0.018), 0.18 + wall_h / 2.0)), size=_vec((fx / 2.0 - 0.01, 0.018, wall_h / 2.0)), mass="0.25", contype="0", conaffinity="0")
+        SubElement(unit, "geom", name=f"{name}_hopper_x{idx}", type="box", pos=_vec((sign * (fx / 2.0 - 0.018), 0.0, 0.18 + wall_h / 2.0)), size=_vec((0.018, fy / 2.0 - 0.036, wall_h / 2.0)), mass="0.25", contype="0", conaffinity="0")
+    _append_ports_and_swerve(unit, motors, entry, top_local)
+    contact_el = xml.find("contact")
+    if contact_el is None:
+        contact_el = SubElement(xml, "contact")
+    for i in range(4):
+        SubElement(contact_el, "exclude", body1=name, body2=f"{name}{i}tire")
+        for idx in range(len(spec.inputs)):
+            SubElement(contact_el, "exclude", body1=f"{name}_intake{'' if idx == 0 else f'_{idx}'}", body2=f"{name}{i}tire")
+    if spec.output.has_turret:
+        SubElement(contact_el, "exclude", body1=name, body2=f"{name}_turret")
+    if spec.endgame.enabled:
+        SubElement(contact_el, "exclude", body1=name, body2=f"{name}_hook")
+        eq_el = xml.find("equality")
+        if eq_el is None:
+            eq_el = SubElement(xml, "equality")
+        SubElement(eq_el, "connect", name=f"{name}_rung_snap", body1=f"{name}_hook", anchor="0.025 0 0.0", active="false", solref="0.018 1.2", solimp="0.97 0.995 0.002")
+        SubElement(eq_el, "weld", name=f"{name}_rung_hold", body1="world", body2=name, active="false", solref="0.004 1.0", solimp="0.99 0.999 0.0001")
+
+
+def build_concept_match_xml(field, scenario: ConceptMatchScenario, step_dt: float = 0.004, season=None, all_stock=None) -> str:
+    """Build a complete 3D MuJoCo MJCF model from ``game_model`` field items and ``scenario``."""
+    xml = Element("mujoco", model=scenario.id)
+    SubElement(xml, "compiler", angle="degree")
+    SubElement(xml, "option", timestep=f"{step_dt:.6g}", gravity=f"0 0 -{GRAVITY}", integrator="implicitfast")
+    world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+    p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs) if season is not None else {}
+    add_field_and_stock_xml(xml, world, field, scenario, p_specs, all_stock=all_stock)
+    for entry in scenario.robots:
+        add_concept_bot_xml(world, motors, xml, entry)
+    return tostring(xml, encoding="unicode")
+
+
+def extract_viewer_meshes(model, data) -> list[dict]:
+    """Extract static and dynamic primitive geoms from a compiled MuJoCo model."""
+    return [
+        {"name": model.geom(g).name or f"geom_{g}", "body": model.body(int(model.geom_bodyid[g])).name or "world",
+         "type": int(model.geom_type[g]), "size": [round(float(v), 4) for v in model.geom_size[g]],
+         "pos": [round(float(v), 4) for v in data.geom_xpos[g]]}
+        for g in range(model.ngeom) if int(model.geom_type[g]) != 0
+    ]
+
+
+def prepare_3d_scenario(season, field, scenario: ConceptMatchScenario) -> tuple[ConceptMatchScenario, dict]:
+    """Hydrate scenario bounds, target openings, area classifier, and immutable static field cache."""
+    static_geo = cached_static_field_geometry(
+        season, field, bounds_xy=scenario.bounds_xy, use_field_obstacles=scenario.use_field_obstacles,
+    )
+    if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
+        scenario = replace(scenario, bounds_xy=static_geo["bounds_xy"])
+    if field is not None:
+        scenario = hydrate_scoring_target_openings(field, scenario, season=season)
+    if scenario.area_classifier is None and field is not None:
+        known_areas = (
+            {a for r in scenario.robots for a in r.policy.areas}
+            | {s.area for s in scenario.stock if s.area and "staging" not in s.area.split(" ", 1)[0].lower()}
+            | {sup.area for sup in scenario.staffed_supplies if sup.area}
+        )
+        classifier = cached_area_classifier(field, candidate_areas=known_areas or None)
+        if classifier is not None:
+            scenario = replace(scenario, area_classifier=classifier)
+    return scenario, static_geo
+
+
+def init_3d_context(
+    season, field, scenario: ConceptMatchScenario, model, all_stock, inactive_idx, supply_queues, *, static_geo: dict | None = None,
+) -> tuple[dict, dict, list[int], dict[str, OpeningPassageWatcher]]:
+    """Initialize MuJoCo drivers, watchers, placements, and per-match runtime state."""
+    geo = static_geo or cached_static_field_geometry(
+        season, field, bounds_xy=scenario.bounds_xy, use_field_obstacles=scenario.use_field_obstacles,
+    )
+    polygons = geo["polygons"]
+    if polygons and not scenario.graph.solid_polygons:
+        scenario.graph.solid_polygons = polygons
+    obstacles = scenario.static_obstacles or geo["obstacles"]
+    placements = PlacementLedger(season, field)
+    for al in ("BLUE", "RED"):
+        for tgt in scenario.alliance_scoring_targets(al):
+            if tgt.mode == "place":
+                placements.validate_support(tgt.support_key)
+    launch_guards = geo["launch_guards"]
+    stock_bids = [model.body(f"piece_{s.piece_id}").id for s in all_stock]
+    stock_bodies = {bid: s.piece_id for bid, s in zip(stock_bids, all_stock)}
+    stock_seeds = {bid: s for bid, s in zip(stock_bids, all_stock)}
+    by_pid = {s.piece_id: bid for s, bid in zip(all_stock, stock_bids)}
+    bid_to_idx = {bid: i for i, bid in enumerate(stock_bids)}
+    for i in inactive_idx:
+        gid = model.body_geomadr[stock_bids[i]]
+        model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+    boundary_xy = geo["boundary_xy"]
+    watchers: dict[str, OpeningPassageWatcher] = {}
+    for al in ("BLUE", "RED"):
+        for tgt in scenario.alliance_scoring_targets(al):
+            if tgt.opening_key and tgt.opening_key not in watchers:
+                watchers[tgt.opening_key] = OpeningPassageWatcher(
+                    field, tgt.opening_key, tgt.sensor_key, scenario.piece_radius_m,
+                    after_score=tgt.resolved_after_score, return_x_m=tgt.return_x_m,
+                    return_y_band_m=tgt.return_y_band_m, alliance=al, seed=scenario.field_seed,
+                    polygons=polygons, boundary=boundary_xy,
+                )
+    drivers = {
+        e.id: ConceptPortDriver(
+            e, model, stock_bodies, watchers, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.field_seed,
+            scenario.alliance_endgame_targets(e.alliance)[0].ends_xyz if scenario.alliance_endgame_targets(e.alliance) else None,
+            stock_seeds=stock_seeds, placements=placements, launch_guards=launch_guards, polygons=polygons,
+            rate_limits=scenario.rate_limits,
+        )
+        for e in scenario.robots
+    }
+    for drv in drivers.values():
+        drv.apply_preloads(model, by_pid, inactive_idx, bid_to_idx)
+    ctx = {
+        "drivers": drivers, "envelopes": {e.id: e.spec.to_envelope() for e in scenario.robots},
+        "ai_states": {e.id: RoleState() for e in scenario.robots}, "ai_decs": {e.id: None for e in scenario.robots},
+        "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {}, "signals": {"BLUE": {}, "RED": {}},
+        "paths": {e.id: [] for e in scenario.robots}, "stucks": {e.id: StuckState() for e in scenario.robots},
+        "odo": {e.id: 0.0 for e in scenario.robots}, "prev_pos": {e.id: e.start_xy for e in scenario.robots},
+        "replan": {e.id: False for e in scenario.robots}, "coords": {e.id: {} for e in scenario.robots},
+        "prepared_obs": geo["prepared_obs"], "qc_samples": [], "last_qc_t": -1.0,
+        "meta": {}, "scores": {"BLUE": 0.0, "RED": 0.0}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
+        "cur_pitch": {e.id: 0.0 for e in scenario.robots}, "sustained_pitch_s": {e.id: 0.0 for e in scenario.robots},
+        "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
+        "tracker": TimeBuckets([e.id for e in scenario.robots]), "all_stock": all_stock, "inactive_idx": inactive_idx,
+        "rack_poses": {i: s.at_xyz for i, s in enumerate(all_stock) if i in inactive_idx and s.at_xyz[2] > 0.0},
+        "supply_map": {s.supply_id: s for s in scenario.staffed_supplies},
+        "human_carries": [], "human_walks": [], "tray_clears": [], "tray_history": {}, "worker_returns": {},
+        "mannequins": extract_human_mannequins(season, field, scenario.robots) if field is not None else [],
+        "supply_queues": supply_queues, "supply_next": {s.supply_id: 0.0 for s in scenario.staffed_supplies},
+        "bid_to_idx": bid_to_idx, "obstacles": obstacles, "placements": placements, "launch_guards": launch_guards,
+        "fms_tracker": FmsStoreTracker(season, scenario.match_level), "rng": random.Random(scenario.field_seed),
+    }
+    init_3d_human_context(season, field, scenario, ctx)
+    apply_endgame_rung_collision_masks(model, field, scenario)
+    return ctx, stock_bodies, stock_bids, watchers
