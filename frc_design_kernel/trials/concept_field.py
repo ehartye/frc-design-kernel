@@ -468,3 +468,86 @@ def build_field_area_classifier(field, candidate_areas: Sequence[str] | set[str]
         return src_area
 
     return _classify
+
+
+_STATIC_FIELD_CACHE: dict[tuple, dict] = {}
+_AREA_CLASSIFIER_CACHE: dict[tuple, tuple] = {}
+
+
+def cached_area_classifier(field, candidate_areas: Sequence[str] | set[str] | None = None):
+    """Return a cached in-process area classifier for immutable ``field`` and ``candidate_areas``."""
+    if field is None:
+        return None
+    cand_key = frozenset(candidate_areas) if candidate_areas else frozenset()
+    key = (id(field), len(getattr(field, "items", ())), cand_key)
+    hit = _AREA_CLASSIFIER_CACHE.get(key)
+    if hit is not None and hit[0] is field:
+        return hit[1]
+    clf = build_field_area_classifier(field, candidate_areas=cand_key or None)
+    if len(_AREA_CLASSIFIER_CACHE) >= 32:
+        _AREA_CLASSIFIER_CACHE.clear()
+    _AREA_CLASSIFIER_CACHE[key] = (field, clf)
+    return clf
+
+
+def cached_static_field_geometry(
+    season,
+    field,
+    *,
+    bounds_xy: tuple[float, float, float, float] = (-8.0, 8.0, -3.8, 3.8),
+    use_field_obstacles: bool = True,
+) -> dict:
+    """Cache immutable static field geometry and rule guards strictly within the current process."""
+    if field is None:
+        return {
+            "bounds_xy": bounds_xy,
+            "polygons": (),
+            "prepared_obs": (),
+            "obstacles": (),
+            "ramps": (),
+            "launch_guards": {},
+            "floor_key": None,
+            "init_states": (),
+            "boundary_xy": (),
+        }
+    key = (
+        id(field),
+        len(getattr(field, "items", ())),
+        id(season) if season is not None else 0,
+        bounds_xy,
+        bool(use_field_obstacles),
+    )
+    hit = _STATIC_FIELD_CACHE.get(key)
+    if hit is not None and hit["_field"] is field and hit["_season"] is season:
+        return hit
+
+    from .concept_collision import prepare_polygon_obstacles
+    from .concept_geometry import extract_polygon_obstacles
+    from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps
+
+    eff_bounds = derive_field_bounds_xy(field, bounds_xy) if bounds_xy == (-8.0, 8.0, -3.8, 3.8) else bounds_xy
+    polygons = extract_polygon_obstacles(field) if use_field_obstacles else ()
+    prepared_obs = prepare_polygon_obstacles(polygons)
+    obstacles = extract_static_obstacles(field, bounds_xy=eff_bounds) if use_field_obstacles else ()
+    ramps = extract_traversable_ramps(field)
+    launch_guards = extract_launch_zone_guards(season, field) if season is not None else {}
+    floor_key = floor_support_key(season, field) if season is not None else None
+    init_states = tuple(initial_fms_assertions(season, field)) if season is not None else ()
+    boundary_xy = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
+    entry = {
+        "_field": field,
+        "_season": season,
+        "bounds_xy": eff_bounds,
+        "polygons": polygons,
+        "prepared_obs": prepared_obs,
+        "obstacles": obstacles,
+        "ramps": ramps,
+        "launch_guards": launch_guards,
+        "floor_key": floor_key,
+        "init_states": init_states,
+        "boundary_xy": boundary_xy,
+    }
+    if len(_STATIC_FIELD_CACHE) >= 16:
+        _STATIC_FIELD_CACHE.clear()
+    _STATIC_FIELD_CACHE[key] = entry
+    return entry

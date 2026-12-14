@@ -22,6 +22,13 @@ from .corridor_cache import (
     segment_hits_box,
     solve_single_source,
 )
+from .corridor_nav_helpers import (
+    advance_waypoints,
+    classify_graph_pose_tags,
+    diagnose_graph_refusals,
+    graph_speed_factor_at,
+    parse_corridor_graph_spec,
+)
 
 
 def _check_nonneg(value: float, name: str) -> float:
@@ -425,77 +432,28 @@ class CorridorGraph:
             waypoints.append(goal_xy)
         if start_link < 0.05 and len(waypoints) > 1:
             waypoints = waypoints[1:]
-        while len(waypoints) >= 2:
-            x0, y0 = waypoints[0]
-            x1, y1 = waypoints[1]
-            sx, sy = x1 - x0, y1 - y0
-            if hypot(sx, sy) < 0.08:
-                waypoints = waypoints[1:]
-                continue
-            rx, ry = start_xy[0] - x0, start_xy[1] - y0
-            if sx * rx + sy * ry > 0.0:
-                if blocking and segment_crosses_blocked_zone(
-                    start_xy, (x1, y1), blocking, env, margin_m=margin_m
-                )[0]:
-                    break
-                if self.solid_polygons and seg_crosses_solid_polygons(
-                    start_xy, (x1, y1), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
-                ):
-                    break
-                waypoints = waypoints[1:]
-            else:
-                break
+        def _seg_blocked(p0: tuple[float, float], p1: tuple[float, float]) -> bool:
+            if blocking and segment_crosses_blocked_zone(p0, p1, blocking, env, margin_m=margin_m)[0]:
+                return True
+            return bool(self.solid_polygons and seg_crosses_solid_polygons(
+                p0, p1, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
+            ))
+
+        waypoints = advance_waypoints(start_xy, waypoints, advance_radius_m=0.0, past_radius_m=None, blocked_fn=_seg_blocked)
         total_m = start_link + best_dist[goal_pt.node_id] + goal_link
         total_s = start_link / env.speed_mps + best_time[goal_pt.node_id] + goal_link / env.speed_mps
         return PlannedRoute("reachable", total_m, total_s, tuple(waypoints), tuple(tags))
 
     def diagnose_refusals(self, env: BotEnvelope, margin_m: float = 0.02) -> list[dict]:
         """List every corridor edge and ceiling zone refused for ``env`` at ``margin_m``."""
-        out: list[dict] = []
-        seen_edges: set[tuple[str, str]] = set()
-        for edge in self.edges:
-            key = tuple(sorted((edge.from_id, edge.to_id))) if edge.bidirectional else (edge.from_id, edge.to_id)
-            if key in seen_edges:
-                continue
-            seen_edges.add(key)
-            ok, why = edge_allowed(edge, env, margin_m=margin_m)
-            if not ok:
-                dim_val = env.upright_height_m if why == "height_blocked" else (
-                    env.width_m if why == "width_blocked" else (env.clearance_m if why == "clearance_blocked" else env.max_grade_deg)
-                )
-                lim_val = edge.max_height_m if why == "height_blocked" else (
-                    edge.max_width_m if why == "width_blocked" else (edge.min_clearance_m if why == "clearance_blocked" else edge.grade_deg)
-                )
-                out.append({
-                    "kind": "edge", "id": f"{edge.from_id}->{edge.to_id}", "tag": edge.tag, "reason": why,
-                    "robotM": round(float(dim_val), 4), "marginM": round(float(margin_m), 4), "limitM": round(float(lim_val), 4),
-                })
-        for zone in self.ceiling_zones:
-            why = _zone_blocks_env(zone, env, margin_m)
-            if why is not None:
-                dim_val = env.upright_height_m if why == "ceiling_zone_blocked" else env.width_m
-                lim_val = zone.max_height_m if why == "ceiling_zone_blocked" else zone.max_width_m
-                out.append({
-                    "kind": "ceiling_zone", "id": zone.zone_id, "tag": zone.zone_id, "reason": why,
-                    "robotM": round(float(dim_val), 4), "marginM": round(float(margin_m), 4), "limitM": round(float(lim_val), 4),
-                })
-        return out
+        return diagnose_graph_refusals(
+            self.edges, self.ceiling_zones, env, margin_m,
+            edge_allowed_fn=edge_allowed, zone_blocks_fn=_zone_blocks_env,
+        )
 
     def classify_pose_tags(self, xy: tuple[float, float], radius_m: float = 0.55) -> tuple[str, ...]:
         """Return active edge tags and ceiling-zone ids occupied by ``xy``."""
-        x, y = xy
-        found: list[str] = []
-        for zone in self.ceiling_zones:
-            if zone.x_min_m <= x <= zone.x_max_m and zone.y_min_m <= y <= zone.y_max_m:
-                if zone.zone_id not in found:
-                    found.append(zone.zone_id)
-        for edge in self.edges:
-            if not edge.tag or edge.tag in found:
-                continue
-            a, b = self.points[edge.from_id], self.points[edge.to_id]
-            if dist_pt_seg(x, y, a.x_m, a.y_m, b.x_m, b.y_m) <= radius_m:
-                found.append(edge.tag)
-        return tuple(found)
+        return classify_graph_pose_tags(self.points, self.edges, self.ceiling_zones, xy, radius_m=radius_m)
 
     def speed_factor_at(
         self,
@@ -505,17 +463,7 @@ class CorridorGraph:
         tol_m: float = 0.55,
     ) -> float:
         """Return the active corridor speed factor at ``xy`` (minimum across nearby allowed edges)."""
-        px, py = xy
-        factor = 1.0
-        for edge in self.edges:
-            if edge.speed_factor >= 0.999:
-                continue
-            if env is not None and not edge_allowed(edge, env, margin_m=margin_m)[0]:
-                continue
-            a, b = self.points[edge.from_id], self.points[edge.to_id]
-            if dist_pt_seg(px, py, a.x_m, a.y_m, b.x_m, b.y_m) <= tol_m:
-                factor = min(factor, float(edge.speed_factor))
-        return factor
+        return graph_speed_factor_at(self.points, self.edges, xy, env, edge_allowed, margin_m=margin_m, tol_m=tol_m)
 
 
 def ramp_approach_speed_cap(
@@ -534,44 +482,4 @@ def ramp_approach_speed_cap(
 
 def load_corridor_graph(value: Mapping) -> CorridorGraph:
     """Build a CorridorGraph from a declarative JSON mapping."""
-    if not isinstance(value, Mapping):
-        raise ValueError("corridor graph specification must be a mapping")
-    points: dict[str, NavNode] = {}
-    for row in value.get("nodes", ()):
-        node = NavNode(
-            node_id=str(row["id"]),
-            x_m=float(row["x_m"]),
-            y_m=float(row["y_m"]),
-            region=str(row.get("region", "")),
-            max_height_m=float(row["max_height_m"]) if row.get("max_height_m") is not None else None,
-            min_clearance_m=float(row.get("min_clearance_m", 0.0)),
-            max_width_m=float(row["max_width_m"]) if row.get("max_width_m") is not None else None,
-        )
-        points[node.node_id] = node
-    edges = [
-        NavEdge(
-            from_id=str(row["from"]),
-            to_id=str(row["to"]),
-            max_height_m=float(row["max_height_m"]) if row.get("max_height_m") is not None else None,
-            min_clearance_m=float(row.get("min_clearance_m", 0.0)),
-            max_width_m=float(row["max_width_m"]) if row.get("max_width_m") is not None else None,
-            grade_deg=float(row.get("grade_deg", 0.0)),
-            speed_factor=float(row.get("speed_factor", 1.0)),
-            bidirectional=bool(row.get("bidirectional", True)),
-            tag=str(row.get("tag", "")),
-        )
-        for row in value.get("edges", ())
-    ]
-    zones = [
-        CeilingZone(
-            zone_id=str(row["id"]),
-            x_min_m=float(row["x_min_m"]),
-            x_max_m=float(row["x_max_m"]),
-            y_min_m=float(row["y_min_m"]),
-            y_max_m=float(row["y_max_m"]),
-            max_height_m=float(row["max_height_m"]),
-            max_width_m=float(row["max_width_m"]) if row.get("max_width_m") is not None else None,
-        )
-        for row in value.get("ceiling_zones", ())
-    ]
-    return CorridorGraph(points, edges, ceiling_zones=zones)
+    return parse_corridor_graph_spec(value, NavNode, NavEdge, CeilingZone, CorridorGraph)

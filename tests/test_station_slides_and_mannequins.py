@@ -565,7 +565,8 @@ class TestStationSlidesAndMannequins(unittest.TestCase):
             scoring_targets={}, staffed_supplies=sups24,
         )
         res = run_mujoco_concept_match(s24, f24, scen, seconds=0.4, save_frames=True)
-        self.assertEqual(len(res["humanMannequins"]), 16)
+        self.assertEqual(len(res["humanMannequins"]), 4)
+        self.assertTrue(all(m["alliance"] == "BLUE" for m in res["humanMannequins"]))
         self.assertTrue(res["frames"])
         hp = res["frames"][0].get("humanPoses", {})
         self.assertTrue(hp)

@@ -185,6 +185,139 @@ def _build_groups(m_nom: float, m_low: float, m_high: float, basis_note: str) ->
     return groups
 
 
+def _sourced_duration(val: float, low: float, high: float, floor: float = 0.05) -> dict | float:
+    v = _r(max(floor, val))
+    lo = _r(max(floor, low))
+    hi = _r(max(floor, high))
+    if abs(lo - hi) < 1e-6:
+        return v
+    return {"value": v, "assumed": [min(lo, v, hi), max(lo, v, hi)]}
+
+
+def _place_motor_solids(
+    hx: float, hy: float, cx: float, cy: float, rail_top: float, stowed_h: float,
+    occupied_xy: list[tuple[float, float, float, float]], specs: list[tuple[str, str]],
+) -> tuple[list[dict], list[dict]]:
+    motor_h = _r(min(18.0, max(8.0, stowed_h - rail_top - 12.0)))
+    hs = 10.0
+    x_min = -hx + max(cx, 12.0) + hs
+    x_max = hx - 12.0 - hs
+    y_min = -hy + max(cy, 12.0) + hs
+    y_max = hy - 12.0 - hs
+    xs = [x_min + (x_max - x_min) * i / 8.0 for i in range(9)] if x_max > x_min else [0.0]
+    ys = [y_min + (y_max - y_min) * j / 8.0 for j in range(9)] if y_max > y_min else [0.0]
+    placed_xy = list(occupied_xy)
+    solids, contacts = [], []
+    for name, group in specs:
+        chosen = None
+        for px in xs:
+            for py in ys:
+                x0, y0, x1, y1 = px - hs, py - hs, px + hs, py + hs
+                if all(x1 <= bx0 - 10.0 or x0 >= bx1 + 10.0 or y1 <= by0 - 10.0 or y0 >= by1 + 10.0
+                       for bx0, by0, bx1, by1 in placed_xy):
+                    chosen = (x0, y0, x1, y1)
+                    break
+            if chosen is not None:
+                break
+        if chosen is None:
+            chosen = (_r(-hx + cx + 14.0), _r(-hy + cy + 14.0), _r(-hx + cx + 34.0), _r(-hy + cy + 34.0))
+        placed_xy.append(chosen)
+        solids.append({
+            "name": name, "group": group,
+            "shape": {"kind": "box", "fromMm": [_r(chosen[0]), _r(chosen[1]), rail_top],
+                      "toMm": [_r(chosen[2]), _r(chosen[3]), _r(rail_top + motor_h)]},
+        })
+        contacts.append({"pair": [name, "frame_base"]})
+    return solids, contacts
+
+
+def _build_motors_and_drives(
+    si: dict, m_nom: float, m_low: float, m_high: float,
+    deploy_vec: list[float], has_ext: bool, lift_mm: float, basis_note: str,
+) -> tuple[dict, dict]:
+    motors = {
+        "brushless_12v": {
+            "ktNmPerA": {"value": 0.0185, "assumed": [0.017, 0.020]},
+            "ohm": {"value": 0.045, "assumed": [0.040, 0.055]},
+            "keVsPerRad": {"value": 0.0190, "assumed": [0.0175, 0.0205]},
+            "note": basis_note,
+        },
+    }
+    drive_key = "swerve_drive" if si["drive"]["type"] == "swerve" else "drivetrain"
+    drives = {
+        drive_key: {
+            "motor": "brushless_12v",
+            "motorSolid": "drive_motor",
+            "count": 4,
+            "gear": 6.75,
+            "efficiency": {"value": 0.90, "assumed": [0.85, 0.94]},
+            "radiusMm": 50.8,
+            "movingKg": _sourced_mass(m_nom, m_low, m_high),
+            "statorLimitA": 60.0,
+            "turns": [
+                {"solid": n, "axis": [0.0, 1.0, 0.0]}
+                for n in ("module_fl", "module_fr", "module_bl", "module_br")
+            ],
+            "note": basis_note,
+        },
+    }
+    face = si["inputs"][0]["face"]
+    if has_ext:
+        ext_mm = max(abs(deploy_vec[0]), abs(deploy_vec[1]))
+        in_axis = [round(v / ext_mm, 6) for v in deploy_vec]
+        drives["intake_drive"] = {
+            "motor": "brushless_12v",
+            "motorSolid": "intake_motor",
+            "gear": 5.0,
+            "efficiency": {"value": 0.88, "assumed": [0.82, 0.92]},
+            "statorLimitA": 30.0,
+            "joint": {
+                "group": "intake", "kind": "slide", "axis": in_axis,
+                "perOutputTurn": 100.0, "travel": [0.0, _r(ext_mm)],
+            },
+            "note": basis_note,
+        }
+    else:
+        roller_axis = [0.0, 1.0, 0.0] if face in ("front", "back") else [1.0, 0.0, 0.0]
+        drives["intake_drive"] = {
+            "motor": "brushless_12v",
+            "motorSolid": "intake_motor",
+            "gear": 3.0,
+            "efficiency": {"value": 0.88, "assumed": [0.82, 0.92]},
+            "radiusMm": 25.0,
+            "inertiaKgM2": {"value": 0.0005, "assumed": [0.0002, 0.001]},
+            "statorLimitA": 30.0,
+            "turns": [{"solid": "intake_roller", "axis": roller_axis}],
+            "note": basis_note,
+        }
+    if lift_mm > 0.0:
+        drives["output_drive"] = {
+            "motor": "brushless_12v",
+            "motorSolid": "output_motor",
+            "gear": 10.0,
+            "efficiency": {"value": 0.88, "assumed": [0.82, 0.92]},
+            "statorLimitA": 40.0,
+            "joint": {
+                "group": "output", "kind": "slide", "axis": [0.0, 0.0, 1.0],
+                "perOutputTurn": 100.0, "travel": [0.0, _r(lift_mm)],
+            },
+            "note": basis_note,
+        }
+    else:
+        drives["output_drive"] = {
+            "motor": "brushless_12v",
+            "motorSolid": "output_motor",
+            "gear": 1.0,
+            "efficiency": {"value": 0.92, "assumed": [0.88, 0.95]},
+            "radiusMm": 50.8,
+            "inertiaKgM2": {"value": 0.0015, "assumed": [0.0008, 0.003]},
+            "statorLimitA": 40.0,
+            "turns": [{"solid": "output_carriage", "axis": [0.0, 1.0, 0.0]}],
+            "note": basis_note,
+        }
+    return motors, drives
+
+
 def _build_poses_and_motions(si: dict, stowed_h: float, max_h: float, deploy_vec: list[float],
                              has_ext: bool, basis_note: str) -> tuple[dict, dict]:
     lift_mm = _r(max(0.0, max_h - stowed_h))
@@ -195,31 +328,49 @@ def _build_poses_and_motions(si: dict, stowed_h: float, max_h: float, deploy_vec
     if lift_mm > 0.0:
         poses["raised"] = {"output": [{"kind": "translation", "travelMm": deliver_vec}]}
 
-    in_s = _r(si["inputs"][0]["secondsPerPiece"].value)
-    xfer_s = _r(max(0.05, si["storage"]["transferTime"].value))
-    out_s = _r(si["outputs"][0]["secondsPerPiece"].value)
+    in_q = si["inputs"][0]["secondsPerPiece"]
+    xfer_q = si["storage"]["transferTime"]
+    out_q = si["outputs"][0]["secondsPerPiece"]
+    in_dur = _sourced_duration(in_q.value, in_q.low, in_q.high)
+    xfer_dur = _sourced_duration(xfer_q.value, xfer_q.low, xfer_q.high)
+    out_dur = _sourced_duration(out_q.value, out_q.low, out_q.high)
     cycle_deliver = deliver_vec if lift_mm > 0.0 else [0.0, -15.0, 0.0]
+
+    if has_ext:
+        ext_mm = _r(max(abs(deploy_vec[0]), abs(deploy_vec[1])))
+        acquire = {"from": "stowed", "to": "intake_deployed", "drive": {"intake_drive": {"to": ext_mm}},
+                   "durationS": in_dur, "note": basis_note}
+        transfer = {"from": {"after": "acquire"}, "drive": {"intake_drive": {"to": 0.0}},
+                    "durationS": xfer_dur, "note": basis_note}
+    else:
+        acquire = {"from": "stowed", "by": "spring", "moves": {"intake": [{"kind": "translation", "travelMm": deploy_vec}]},
+                   "alsoRunning": [{"drive": "intake_drive", "currentA": {"value": 10.0, "assumed": [6.0, 15.0]}}],
+                   "durationS": in_dur, "note": basis_note}
+        transfer = {"from": {"after": "acquire"}, "by": "spring",
+                    "moves": {"intake": [{"kind": "translation", "travelMm": [-v for v in deploy_vec]}]},
+                    "alsoRunning": [{"drive": "intake_drive", "currentA": {"value": 10.0, "assumed": [6.0, 15.0]}}],
+                    "durationS": xfer_dur, "note": basis_note}
+
+    if lift_mm > 0.0:
+        deliver = {"from": {"after": "transfer"}, "to": "raised", "drive": {"output_drive": {"to": lift_mm}},
+                   "durationS": out_dur, "note": basis_note}
+        park = {"from": {"after": "deliver"}, "drive": {"output_drive": {"to": 0.0}},
+                "durationS": out_dur, "note": basis_note}
+    else:
+        deliver = {"from": {"after": "transfer"}, "by": "hand",
+                   "moves": {"output": [{"kind": "translation", "travelMm": cycle_deliver}]},
+                   "alsoRunning": [{"drive": "output_drive", "currentA": {"value": 16.0, "assumed": [10.0, 24.0]}}],
+                   "durationS": out_dur, "note": basis_note}
+        park = {"from": {"after": "deliver"}, "by": "hand",
+                "moves": {"output": [{"kind": "translation", "travelMm": [-v for v in cycle_deliver]}]},
+                "alsoRunning": [{"drive": "output_drive", "currentA": {"value": 8.0, "assumed": [4.0, 14.0]}}],
+                "durationS": out_dur, "note": basis_note}
+
     motions = {
-        "acquire": {
-            "from": "stowed", "by": "spring",
-            "moves": {"intake": [{"kind": "translation", "travelMm": deploy_vec}]},
-            "durationS": in_s, "note": basis_note,
-        },
-        "transfer": {
-            "from": {"after": "acquire"}, "by": "spring",
-            "moves": {"intake": [{"kind": "translation", "travelMm": [-v for v in deploy_vec]}]},
-            "durationS": xfer_s, "note": basis_note,
-        },
-        "deliver": {
-            "from": {"after": "transfer"}, "by": "hand",
-            "moves": {"output": [{"kind": "translation", "travelMm": cycle_deliver}]},
-            "durationS": out_s, "note": basis_note,
-        },
-        "park": {
-            "from": {"after": "deliver"}, "by": "hand",
-            "moves": {"output": [{"kind": "translation", "travelMm": [-v for v in cycle_deliver]}]},
-            "durationS": out_s, "note": basis_note,
-        },
+        "acquire": acquire,
+        "transfer": transfer,
+        "deliver": deliver,
+        "park": park,
         "service_output": {
             "from": "stowed", "by": "hand",
             "moves": {"output": [{"kind": "translation", "travelMm": [0.0, 0.0, _r(stowed_h + 150.0)]}]},
@@ -227,6 +378,37 @@ def _build_poses_and_motions(si: dict, stowed_h: float, max_h: float, deploy_vec
         },
     }
     return poses, motions
+
+
+def _motor_solids_for_concept(
+    hx: float, hy: float, cx: float, cy: float, rail_top: float, stowed_h: float,
+    bat_x0: float, bat_x1: float, core_hx: float, core_hy: float, out_hy: float,
+    in_solids: list[dict], deploy_vec: list[float],
+) -> tuple[list[dict], list[dict]]:
+    in_mount_box = (
+        min(in_solids[0]["shape"]["fromMm"][0], in_solids[0]["shape"]["toMm"][0]),
+        min(in_solids[0]["shape"]["fromMm"][1], in_solids[0]["shape"]["toMm"][1]),
+        max(in_solids[0]["shape"]["fromMm"][0], in_solids[0]["shape"]["toMm"][0]),
+        max(in_solids[0]["shape"]["fromMm"][1], in_solids[0]["shape"]["toMm"][1]),
+    )
+    ir = in_solids[1]["shape"]
+    ir_sweep_box = (
+        min(ir["fromMm"][0], ir["fromMm"][0] + deploy_vec[0], ir["toMm"][0], ir["toMm"][0] + deploy_vec[0]),
+        min(ir["fromMm"][1], ir["fromMm"][1] + deploy_vec[1], ir["toMm"][1], ir["toMm"][1] + deploy_vec[1]),
+        max(ir["fromMm"][0], ir["fromMm"][0] + deploy_vec[0], ir["toMm"][0], ir["toMm"][0] + deploy_vec[0]),
+        max(ir["fromMm"][1], ir["fromMm"][1] + deploy_vec[1], ir["toMm"][1], ir["toMm"][1] + deploy_vec[1]),
+    )
+    occupied_xy = [
+        (bat_x0, -35.0, bat_x1, 35.0),
+        (_r(-core_hx), _r(-core_hy), _r(core_hx), _r(core_hy)),
+        (-12.0, out_hy, 12.0, _r(out_hy + 22.0)),
+        in_mount_box,
+        ir_sweep_box,
+    ]
+    return _place_motor_solids(
+        hx, hy, cx, cy, rail_top, stowed_h, occupied_xy,
+        [("drive_motor", "drive"), ("intake_motor", "structure"), ("output_motor", "structure")],
+    )
 
 
 def lower_concept_to_design(concept: Concept) -> dict:
@@ -300,6 +482,15 @@ def lower_concept_to_design(concept: Concept) -> dict:
     solids.extend(in_solids)
     contacts.extend(in_contacts)
 
+    cy = _chamfer_xy(hx, hy, profile)[1]
+    m_solids, m_contacts = _motor_solids_for_concept(
+        hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, core_hx, core_hy, out_hy, in_solids, deploy_vec,
+    )
+    solids.extend(m_solids)
+    contacts.extend(m_contacts)
+
+    lift_mm = _r(max(0.0, max_h - stowed_h))
+    motors, drives = _build_motors_and_drives(si, m_nom, m_low, m_high, deploy_vec, has_ext, lift_mm, basis_note)
     mounts = [
         {"group": "storage", "member": "storage_bay", "on": "frame_base", "atMm": [0.0, 0.0, rail_top]},
         in_mount,
@@ -316,6 +507,8 @@ def lower_concept_to_design(concept: Concept) -> dict:
         "solids": solids,
         "mounts": mounts,
         "contacts": contacts,
+        "motors": motors,
+        "drives": drives,
         "battery": {
             "openCircuitV": {"value": 12.6, "assumed": [12.2, 12.9]},
             "resistanceOhm": {"value": 0.02, "assumed": [0.015, 0.03]},

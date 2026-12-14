@@ -15,18 +15,20 @@ from game_model.vocab import Alliance
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
 from .ai_targets import desired_port_yaw, follow_waypoints_safe
-from .concept_collision import prepare_polygon_obstacles, ramp_pose_3d, resolve_kinematic_collisions
+from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
-from .concept_field import (FmsStoreTracker, PlacementLedger, build_field_area_classifier, extract_launch_zone_guards,
-                            extract_static_obstacles, floor_support_key, initial_fms_assertions, resolve_piece_specs)
-from .concept_geometry import build_world_viewer_meshes, extract_polygon_obstacles
+from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
+                            cached_static_field_geometry, resolve_piece_specs)
+from .concept_geometry import build_world_viewer_meshes
 from .concept_human_routes import OffFieldBufferPool, build_people_roster
 from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
-from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps, hydrate_scoring_target_openings, ramp_surface_at
+from .concept_season_env import hydrate_scoring_target_openings, ramp_surface_at
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
                            heading_error, summarize_match_outcome)
 from .concept_stations import extract_human_mannequins
-from .corridor_nav import ramp_approach_speed_cap
+from .corridor_cache import seg_crosses_solid_polygons
+from .corridor_nav import ramp_approach_speed_cap, segment_crosses_blocked_zone
+from .corridor_nav_helpers import advance_waypoints
 from .driver_profile import DriverRuntime
 from .match_qc import evaluate_match_qc
 from .rest_observer import RosterRestObserver
@@ -46,8 +48,18 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     eg_yaw = meta.get("endgame_yaw")
     coords = st["ctx"].get(rid, {}).get("coords", {})
     des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw, meta.get("station_yaws"), meta.get("bank_yaw"))
-    while len(st["paths"][rid]) > 1 and hypot(st["paths"][rid][0][0] - pos[0], st["paths"][rid][0][1] - pos[1]) < 0.32:
-        st["paths"][rid].pop(0)
+    env = st["envelopes"][rid]
+    zones, polys, margin_m = scenario.graph.ceiling_zones, scenario.graph.solid_polygons, scenario.clearance_margin_m
+    if len(st["paths"][rid]) > 1:
+        def _wp_blocked(a: tuple[float, float], b: tuple[float, float]) -> bool:
+            if zones and segment_crosses_blocked_zone(a, b, zones, env, margin_m=margin_m)[0]:
+                return True
+            return bool(polys and seg_crosses_solid_polygons(
+                a, b, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
+            ))
+        st["paths"][rid] = advance_waypoints(
+            pos, st["paths"][rid], advance_radius_m=0.40, past_radius_m=0.85, blocked_fn=_wp_blocked
+        )
     waiting_at_slot = (
         dec.action == "collect"
         and str(dec.goal_id or "").startswith("station:")
@@ -96,7 +108,7 @@ def _integrate_pose(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict,
         st["stock_pos"][idx] = [nx, ny, 0.25 + 0.06 * (h_i % 4)]
 
 
-def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
+def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict | None = None) -> dict:
     all_stock = list(scenario.stock)
     inactive_stock: set[int] = set()
     supply_queues: dict[str, list[int]] = {}
@@ -125,12 +137,13 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         for tgt in scenario.alliance_scoring_targets(al):
             if tgt.mode == "place":
                 placements.validate_support(tgt.support_key)
-    obstacles = scenario.static_obstacles or (
-        extract_static_obstacles(field, bounds_xy=scenario.bounds_xy) if scenario.use_field_obstacles and field is not None else ()
+    geo = static_geo if static_geo is not None else cached_static_field_geometry(
+        season, field, bounds_xy=scenario.bounds_xy, use_field_obstacles=scenario.use_field_obstacles
     )
-    polygons = extract_polygon_obstacles(field) if scenario.use_field_obstacles and field is not None else ()
-    ramps = extract_traversable_ramps(field) if field is not None else ()
-    boundary_xy = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ())) if field is not None else ()
+    obstacles = scenario.static_obstacles or geo["obstacles"]
+    polygons = geo["polygons"]
+    ramps = geo["ramps"]
+    boundary_xy = geo["boundary_xy"]
     if polygons and not scenario.graph.solid_polygons:
         scenario.graph.solid_polygons = polygons
     mannequins = extract_human_mannequins(season, field, scenario.robots) if field is not None else []
@@ -164,13 +177,13 @@ def _init_state(season, field, scenario: ConceptMatchScenario) -> dict:
         "peak_pitch": {e.id: 0.0 for e in scenario.robots},
         "cur_pitch": {e.id: 0.0 for e in scenario.robots}, "sustained_pitch_s": {e.id: 0.0 for e in scenario.robots},
         "missed_shots": {e.id: {"total": 0, "accuracyRollMiss": 0, "rimOrWallCollision": 0} for e in scenario.robots},
-        "polygons": polygons, "prepared_obs": prepare_polygon_obstacles(polygons), "ramps": ramps, "boundary_xy": boundary_xy,
+        "polygons": polygons, "prepared_obs": geo["prepared_obs"], "ramps": ramps, "boundary_xy": boundary_xy,
         "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
         "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {},
         "signals": {"BLUE": {}, "RED": {}}, "rng": random.Random(scenario.field_seed),
         "piece_specs": resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs),
-        "default_radius": scenario.piece_radius_m, "floor_key": floor_support_key(season, field),
-        "obstacles": obstacles, "launch_guards": extract_launch_zone_guards(season, field),
+        "default_radius": scenario.piece_radius_m, "floor_key": geo["floor_key"],
+        "obstacles": obstacles, "launch_guards": geo["launch_guards"],
         "fms_tracker": FmsStoreTracker(season, scenario.match_level), "placements": placements,
         "pending_events": [], "pending_states": [], "last_snap_t": -1.0,
         "last_snap_pieces": {},
@@ -309,6 +322,7 @@ def _step_kinematic_robots(
                 latched_period=st.get("latched_period", {}).get(e.id),
                 latched_key=st["latched_key"][e.id],
                 partner_endgame_xys=p_eg_xys,
+                prev_goal_id=st["ai_state"][e.id].goal_anchor_id,
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
@@ -402,13 +416,12 @@ def _flush_kinematic_queues(st: dict, t_now: float, events: list[dict], states_n
         st["arrival_piece_overrides"].clear()
 
 
-def run_kinematic_concept_match(
-    season, field, scenario: ConceptMatchScenario, seconds: float | None = None, dt: float = 0.10,
-    *, save_frames: bool = True, verify_replay: bool = False,
-) -> dict:
-    """Run a fast Tier-1 kinematic concept match verified against native ``game_model.Referee``."""
+def _prepare_kinematic_scenario(season, field, scenario: ConceptMatchScenario) -> tuple[ConceptMatchScenario, dict]:
+    static_geo = cached_static_field_geometry(
+        season, field, bounds_xy=scenario.bounds_xy, use_field_obstacles=scenario.use_field_obstacles
+    )
     if field is not None and scenario.bounds_xy == (-8.0, 8.0, -3.8, 3.8):
-        scenario = replace(scenario, bounds_xy=derive_field_bounds_xy(field, scenario.bounds_xy))
+        scenario = replace(scenario, bounds_xy=static_geo["bounds_xy"])
     if field is not None:
         scenario = hydrate_scoring_target_openings(field, scenario, season=season)
     if scenario.area_classifier is None and field is not None:
@@ -417,9 +430,18 @@ def run_kinematic_concept_match(
             | {s.area for s in scenario.stock if s.area and "staging" not in s.area.split(" ", 1)[0].lower()}
             | {sup.area for sup in scenario.staffed_supplies if sup.area}
         )
-        classifier = build_field_area_classifier(field, candidate_areas=known_areas or None)
+        classifier = cached_area_classifier(field, candidate_areas=known_areas or None)
         if classifier is not None:
             scenario = replace(scenario, area_classifier=classifier)
+    return scenario, static_geo
+
+
+def run_kinematic_concept_match(
+    season, field, scenario: ConceptMatchScenario, seconds: float | None = None, dt: float = 0.10,
+    *, save_frames: bool = True, verify_replay: bool = False,
+) -> dict:
+    """Run a fast Tier-1 kinematic concept match verified against native ``game_model.Referee``."""
+    scenario, static_geo = _prepare_kinematic_scenario(season, field, scenario)
     t0, is_solo = time.monotonic(), len(scenario.robots) == 1
     referee = (Referee(season, field).begin_rehearsal(scenario.robots[0].alliance, scenario.robots[0].slot, scenario.match_level, scenario.physical_events)
                if is_solo else Referee(season, field).begin(scenario.match_level, scenario.physical_events))
@@ -431,13 +453,13 @@ def run_kinematic_concept_match(
     duration_s = max(match_end, float(schedule["horizon"])) if seconds is None else float(seconds)
     rest_obs = RosterRestObserver(season, schedule, is_solo)
 
-    st = _init_state(season, field, scenario)
+    st = _init_state(season, field, scenario, static_geo=static_geo)
     lead_states = sorted({lead["state"] for r in schedule["readings"] for lead in r.get("credit_leads", ())})
     tie_breaks = {s: st["rng"].choice(("BLUE", "RED")) for s in lead_states}
     credit_state, active_windows = (lead_states[0] if lead_states else None), []
     tracker = TimeBuckets([e.id for e in scenario.robots])
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
-    init_states = initial_fms_assertions(season, field)
+    init_states = list(static_geo["init_states"])
 
     def window_fn(alliance: str, now: float):
         if now < auto_end or not credit_state:

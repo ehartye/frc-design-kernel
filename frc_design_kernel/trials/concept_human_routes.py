@@ -20,6 +20,7 @@ from game_model.scoring import Achievement, unwrap
 from game_model.sizes import Dimension
 from game_model.vocab import Alliance, Belonging, Measure, ThingKind, ZoneForm
 
+from .concept_human_routes_qc import audit_human_players_qc
 from .concept_metrics import StaffedSupplySpec
 
 GRAVITY = 9.81
@@ -539,51 +540,3 @@ def merge_route_supplies(
         seen = {(s.alliance, s.route_kind) for s in merged}
         merged.extend(es for es in extra_sups if (es.alliance, es.route_kind) not in seen)
     return merged
-
-
-def audit_human_players_qc(
-    scenario, mannequins: Sequence[Mapping] | None = None, visual_frames: Sequence[Mapping] | None = None,
-) -> tuple[list[dict], dict]:
-    """Verify active human players belong to an active robot alliance and face toward the play field."""
-    mans = list(mannequins or ())
-    active_als = {str(getattr(e, "alliance", "")).upper() for e in getattr(scenario, "robots", ())}
-    x_lo, x_hi, y_lo, y_hi = getattr(scenario, "bounds_xy", (-8.0, 8.0, -4.0, 4.0))
-
-    def _inward_dot(px: float, py: float, yaw: float) -> float:
-        tx, ty = max(x_lo + 0.6, min(x_hi - 0.6, px)), max(y_lo + 0.6, min(y_hi - 0.6, py))
-        if hypot(tx - px, ty - py) < 1e-4:
-            tx, ty = 0.0, 0.0
-        dn = hypot(tx - px, ty - py) or 1.0
-        return (cos(yaw) * (tx - px) + sin(yaw) * (ty - py)) / dn
-
-    failures, man_al, base_xy, min_dot, facing_bad = [], {}, {}, 1.0, set()
-    for m in mans:
-        mid, al, pos = str(m.get("id", "")), str(m.get("alliance", "")).upper(), m.get("pos") or (0.0, 0.0)
-        px, py = float(pos[0]), float(pos[1])
-        man_al[mid], base_xy[mid] = al, (px, py)
-        if active_als and al not in active_als:
-            failures.append({"code": "inactive_alliance_human_present", "human": mid, "alliance": al, "detail": f"Mannequin {mid} ({al}) spawned despite active alliances {sorted(active_als)}."})
-        d0 = _inward_dot(px, py, float(m.get("yawRad", 0.0)))
-        min_dot = min(min_dot, d0)
-        if d0 < 0.25 and mid not in facing_bad:
-            facing_bad.add(mid)
-            failures.append({"code": "human_facing_away_from_field", "human": mid, "alliance": al, "inwardDot": round(d0, 3), "detail": f"Mannequin {mid} ({al}) faces away from field (dot={d0:.2f})."})
-    activated, bad_active = set(), set()
-    for fr in (visual_frames or ()):
-        for mid, pose in (fr.get("humanPoses") or {}).items():
-            if not isinstance(pose, (list, tuple)) or len(pose) < 4:
-                continue
-            px, py, yaw = float(pose[0]), float(pose[1]), float(pose[3])
-            bx, by = base_xy.get(mid, (px, py))
-            if (len(pose) >= 5 and float(pose[4]) > 0.0) or hypot(px - bx, py - by) > 0.20:
-                activated.add(mid)
-                al = man_al.get(mid, "")
-                if active_als and al and al not in active_als and mid not in bad_active:
-                    bad_active.add(mid)
-                    failures.append({"code": "inactive_alliance_human_activated", "human": mid, "alliance": al, "detail": f"Human {mid} ({al}) activated with active alliances {sorted(active_als)}."})
-            d_f = _inward_dot(px, py, yaw)
-            min_dot = min(min_dot, d_f)
-            if d_f < 0.25 and mid not in facing_bad:
-                facing_bad.add(mid)
-                failures.append({"code": "human_facing_away_from_field", "human": mid, "alliance": man_al.get(mid, ""), "inwardDot": round(d_f, 3), "detail": f"Human {mid} faced away from field at t={fr.get('t', 0)}s (dot={d_f:.2f})."})
-    return failures, {"mannequinAlliances": sorted(set(man_al.values())), "activatedHumanIds": sorted(activated), "minInwardFacingDot": round(min_dot, 3) if mans else 1.0}

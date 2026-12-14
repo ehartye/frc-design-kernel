@@ -15,10 +15,16 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from math import hypot, sqrt
 
-from .concept_human_routes import audit_human_players_qc
+from .concept_human_routes_qc import audit_human_players_qc
+from .match_qc_motion import (
+    DEFENSE_MODULES,
+    check_path_oscillation as _check_path_oscillation,
+    check_pitch_stability as _check_pitch_stability,
+    check_robot_loops as _check_robot_loops,
+)
 from .role_ai import match_policy_area
 
-DEFENSE_MODULES = frozenset({"defend_zone", "corridor_warden", "source_denier", "pin_and_release"})
+__all__ = ["DEFENSE_MODULES", "evaluate_match_qc"]
 
 
 def _normalize_area_base(area_id: str) -> str:
@@ -30,119 +36,6 @@ def _normalize_area_base(area_id: str) -> str:
         if "." in cur:
             return cur
     return base
-
-
-def _active_sample(sample: Mapping, rid: str, alliance: str, *, is_offensive: bool = True) -> bool:
-    if not sample.get("enabled", False):
-        return False
-    if sample.get("latched", {}).get(rid, False):
-        return False
-    mod = sample.get("modules", {}).get(rid, "")
-    if not is_offensive and mod in DEFENSE_MODULES:
-        return False
-    act = sample.get("actions", {}).get(rid, "")
-    if act == "stop":
-        active_stock = sample.get("active_stock")
-        held_map = sample.get("held")
-        if active_stock is None or (active_stock <= 0 and (held_map is None or held_map.get(rid, 0) <= 0)):
-            return False
-    return True
-
-
-def _check_robot_loops(
-    scenario,
-    qc_samples: Sequence[Mapping],
-    captured_times: Mapping[str, Sequence[float]],
-    released_times: Mapping[str, Sequence[float]],
-) -> list[dict]:
-    failures: list[dict] = []
-    if len(qc_samples) < 8:
-        return failures
-    for e in scenario.robots:
-        rid, al = e.id, e.alliance
-        mods = {b.module for b in e.policy.behaviors}
-        if not (mods & {"collect_stock", "score_target", "ferry_stock", "bank_stock"}):
-            continue
-        events_t = sorted([*captured_times.get(rid, ()), *released_times.get(rid, ())])
-        pts = [
-            (float(s["t"]), s["pos"][rid], str(s.get("actions", {}).get(rid, "")))
-            for s in qc_samples
-            if rid in s.get("pos", {}) and _active_sample(s, rid, al, is_offensive=True)
-        ]
-        if len(pts) < 6:
-            continue
-        found = False
-        n = len(pts)
-        for i in range(n):
-            t0 = pts[i][0]
-            j = i + 1
-            path_m = 0.0
-            min_x = max_x = pts[i][1][0]
-            min_y = max_y = pts[i][1][1]
-            while j < n and pts[j][0] - t0 < 12.0:
-                px, py = pts[j][1]
-                prev_x, prev_y = pts[j - 1][1]
-                if pts[j][0] - pts[j - 1][0] > 1.5:
-                    break
-                path_m += hypot(px - prev_x, py - prev_y)
-                min_x, max_x = min(min_x, px), max(max_x, px)
-                min_y, max_y = min(min_y, py), max(max_y, py)
-                j += 1
-            if j >= n:
-                break
-            dt_win = pts[j - 1][0] - t0
-            if dt_win < 11.0:
-                continue
-            if any(t0 <= et <= pts[j - 1][0] for et in events_t):
-                continue
-            span_m = hypot(max_x - min_x, max_y - min_y)
-            if path_m >= 6.5 and span_m <= 1.65 and (path_m / max(0.25, span_m)) >= 4.5:
-                failures.append({
-                    "code": "robot_loop_without_progress",
-                    "robot": rid,
-                    "alliance": al,
-                    "windowS": [round(t0, 1), round(pts[j - 1][0], 1)],
-                    "pathM": round(path_m, 2),
-                    "spanM": round(span_m, 2),
-                    "detail": f"{rid} oscillated {path_m:.1f} m inside a {span_m:.2f} m box for {dt_win:.1f} s without capture/delivery.",
-                })
-                found = True
-                break
-        if found:
-            continue
-        for i in range(n):
-            t0 = pts[i][0]
-            j = i + 1
-            min_x = max_x = pts[i][1][0]
-            min_y = max_y = pts[i][1][1]
-            act_counts: dict[str, int] = {pts[i][2]: 1}
-            while j < n and pts[j][0] - t0 < 7.0:
-                if pts[j][0] - pts[j - 1][0] > 1.5:
-                    break
-                px, py = pts[j][1]
-                min_x, max_x = min(min_x, px), max(max_x, px)
-                min_y, max_y = min(min_y, py), max(max_y, py)
-                act_counts[pts[j][2]] = act_counts.get(pts[j][2], 0) + 1
-                j += 1
-            dt_win = pts[j - 1][0] - t0
-            if dt_win < 6.5:
-                continue
-            if any(t0 <= et <= pts[j - 1][0] for et in events_t):
-                continue
-            span_m = hypot(max_x - min_x, max_y - min_y)
-            if span_m < 0.40:
-                top_act = max(act_counts.items(), key=lambda kv: kv[1])[0] or "stationary"
-                failures.append({
-                    "code": "robot_loop_without_progress",
-                    "robot": rid,
-                    "alliance": al,
-                    "windowS": [round(t0, 1), round(pts[j - 1][0], 1)],
-                    "pathM": 0.0,
-                    "spanM": round(span_m, 2),
-                    "detail": f"{rid} stalled ({top_act}) within {span_m:.2f} m for {dt_win:.1f} s without capture/delivery.",
-                })
-                break
-    return failures
 
 
 def _area_accessible(collector, pts: Sequence[tuple[float, float]], scenario) -> bool:
@@ -277,38 +170,6 @@ def _check_alliance_major_areas(
     return failures, coverage
 
 
-def _check_pitch_stability(scenario, summary: Mapping, qc_samples: Sequence[Mapping]) -> list[dict]:
-    peak_map = summary.get("peakPitchDeg") or {}
-    sust_map = summary.get("sustainedPitchSec") or {}
-    failures: list[dict] = []
-    for e in scenario.robots:
-        peak = float(peak_map.get(e.id, 0.0))
-        sust_s = float(sust_map.get(e.id, 0.0))
-        if sust_s <= 0.0 and qc_samples:
-            streak, max_streak = 0, 0
-            for s in qc_samples:
-                p_deg = float((s.get("pitchDeg") or {}).get(e.id, 0.0))
-                if p_deg > 30.0:
-                    streak += 1
-                    max_streak = max(max_streak, streak)
-                else:
-                    streak = 0
-            sust_s = max_streak * 0.25
-        if peak > 35.0 or sust_s >= 0.75:
-            failures.append({
-                "code": "excessive_pitch_flip",
-                "robot": e.id,
-                "alliance": e.alliance,
-                "peakPitchDeg": round(peak, 2),
-                "sustainedPitchSec": round(sust_s, 2),
-                "detail": (
-                    f"{e.id} exceeded 3D stability limits (peakPitchDeg={peak:.1f} deg, "
-                    f"sustained>30deg={sust_s:.2f}s)."
-                ),
-            })
-    return failures
-
-
 def _check_shot_accuracy(scenario, summary: Mapping) -> list[dict]:
     passages = summary.get("openingPassages")
     if not isinstance(passages, Mapping):
@@ -366,116 +227,6 @@ def _check_shot_accuracy(scenario, summary: Mapping) -> list[dict]:
                     ),
                 })
     return failures
-
-
-def _check_path_oscillation(
-    scenario,
-    qc_samples: Sequence[Mapping],
-    captured_times: Mapping[str, Sequence[float]],
-    released_times: Mapping[str, Sequence[float]],
-) -> tuple[list[dict], dict[str, dict]]:
-    """Detect frequent velocity reversals and 4 s back-and-forth pathing thrashing."""
-    failures: list[dict] = []
-    metrics: dict[str, dict] = {}
-    if len(qc_samples) < 8:
-        return failures, metrics
-    trans_acts = frozenset({"deliver", "ferry_release", "bank_release", "climb", "unlatch"})
-    for e in scenario.robots:
-        rid, al = e.id, e.alliance
-        mods = {b.module for b in e.policy.behaviors}
-        if not (mods & {"collect_stock", "score_target", "ferry_stock", "bank_stock"}):
-            continue
-        events_t = sorted([*captured_times.get(rid, ()), *released_times.get(rid, ())])
-        pts = [
-            (
-                float(s["t"]),
-                s["pos"][rid],
-                str(s.get("actions", {}).get(rid, "")),
-                int((s.get("held") or {}).get(rid, 0)),
-                str(s.get("modules", {}).get(rid, "")),
-            )
-            for s in qc_samples
-            if rid in s.get("pos", {}) and _active_sample(s, rid, al, is_offensive=False)
-        ]
-        if len(pts) < 6:
-            continue
-        segs: list[tuple[float, float, float, float, str, int, str]] = []
-        for i in range(1, len(pts)):
-            dt = pts[i][0] - pts[i - 1][0]
-            if not (0.10 <= dt <= 1.0):
-                continue
-            vx = (pts[i][1][0] - pts[i - 1][1][0]) / dt
-            vy = (pts[i][1][1] - pts[i - 1][1][1]) / dt
-            spd = hypot(vx, vy)
-            segs.append((pts[i][0], vx, vy, spd, pts[i][2], pts[i][3], pts[i][4]))
-        rev_times: list[float] = []
-        uncommanded_times: list[float] = []
-        for k in range(1, len(segs)):
-            t1, vx1, vy1, s1, a1, h1, _ = segs[k - 1]
-            t2, vx2, vy2, s2, a2, h2, _ = segs[k]
-            if t2 - t1 > 0.85 or s1 < 0.70 or s2 < 0.70:
-                continue
-            cos_th = (vx1 * vx2 + vy1 * vy2) / (s1 * s2)
-            if cos_th < -0.573:
-                rev_times.append(t2)
-                near_ev = any(abs(et - t2) <= 0.85 for et in events_t)
-                if h1 == h2 and not near_ev and a1 not in trans_acts and a2 not in trans_acts:
-                    uncommanded_times.append(t2)
-        osc_win = None
-        worst_path, worst_net = 0.0, 99.0
-        for i in range(len(pts)):
-            t0 = pts[i][0]
-            j = i + 1
-            path_m = 0.0
-            while j < len(pts) and pts[j][0] - t0 < 4.0:
-                if pts[j][0] - pts[j - 1][0] > 1.0:
-                    break
-                path_m += hypot(pts[j][1][0] - pts[j - 1][1][0], pts[j][1][1] - pts[j - 1][1][1])
-                j += 1
-            if j - 1 <= i or pts[j - 1][0] - t0 < 3.5:
-                continue
-            t1 = pts[j - 1][0]
-            if any(t0 <= et <= t1 for et in events_t) or any(pts[k][2] in trans_acts for k in range(i, j)):
-                continue
-            net_m = hypot(pts[j - 1][1][0] - pts[i][1][0], pts[j - 1][1][1] - pts[i][1][1])
-            if path_m > worst_path and net_m <= 0.65:
-                worst_path, worst_net = path_m, net_m
-            w_revs = sum(1 for rt in rev_times if t0 <= rt <= t1)
-            if path_m >= 3.8 and net_m <= 0.45 and w_revs >= 2:
-                osc_win = (t0, t1, path_m, net_m, w_revs, pts[i][4], pts[i][2])
-                break
-        metrics[rid] = {
-            "sharpReversals": len(rev_times),
-            "uncommandedReversals": len(uncommanded_times),
-            "oscillationDetected": osc_win is not None or len(uncommanded_times) >= 5,
-            "worst4sPathM": round(worst_path, 2),
-            "worst4sNetM": round(worst_net, 2) if worst_path > 0.0 else 0.0,
-        }
-        if osc_win is not None:
-            t0, t1, pm, nm, wr, mod, act = osc_win
-            failures.append({
-                "code": "robot_path_oscillation",
-                "robot": rid,
-                "alliance": al,
-                "windowS": [round(t0, 1), round(t1, 1)],
-                "pathM": round(pm, 2),
-                "netDisplacementM": round(nm, 2),
-                "reversals": wr,
-                "detail": (
-                    f"{rid} thrashed back-and-forth {pm:.1f} m for {nm:.2f} m net movement "
-                    f"({wr} reversals) in [{t0:.1f}s, {t1:.1f}s] ({mod or act})."
-                ),
-            })
-        elif len(uncommanded_times) >= 5:
-            failures.append({
-                "code": "robot_path_oscillation",
-                "robot": rid,
-                "alliance": al,
-                "reversals": len(uncommanded_times),
-                "timestampsS": [round(ts, 1) for ts in uncommanded_times[:10]],
-                "detail": f"{rid} executed {len(uncommanded_times)} uncommanded >125 deg moving reversals without capture/delivery.",
-            })
-    return failures, metrics
 
 
 def evaluate_match_qc(

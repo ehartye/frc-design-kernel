@@ -4,6 +4,7 @@ another model format is refused with the remedy to regenerate it. The release ma
 
 import importlib
 import json
+import os
 import sys
 import tempfile
 import tomllib
@@ -42,9 +43,15 @@ class InstalledData(unittest.TestCase):
         sys.path.insert(0, self.dir.name)
         importlib.invalidate_caches()
         self.patch = mock.patch.object(installed, "SEASON_DATA", self.package)
+        self.share_patch = mock.patch.object(installed, "SHARE_REL", ("__nonexistent_share__",))
+        self.env_patch = mock.patch.dict(os.environ, {installed.PACKS_ENV: ""}, clear=False)
         self.patch.start()
+        self.share_patch.start()
+        self.env_patch.start()
 
     def tearDown(self):
+        self.env_patch.stop()
+        self.share_patch.stop()
         self.patch.stop()
         sys.path.remove(self.dir.name)
         sys.modules.pop(self.package, None)
