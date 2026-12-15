@@ -51,8 +51,17 @@ from frc_design_kernel.trials.role_types import (
     StockOption,
     WorldObservation,
 )
-from frc_design_kernel.trials.solo_audit import _check_climb_docking, estimate_expected_solo_score
-from frc_design_kernel.trials.solo_audit_scoring import allocate_scored_points, target_piece_points
+from frc_design_kernel.trials.solo_audit import (
+    _check_climb_docking,
+    _primary_lane_and_travel,
+    _teleop_open_pieces_and_cycles,
+    estimate_expected_solo_score,
+)
+from frc_design_kernel.trials.solo_audit_scoring import (
+    allocate_scored_points,
+    effective_pool_and_supplies,
+    target_piece_points,
+)
 from game_model import installed
 from game_model.answers import answers
 from game_model.cli import INSTALLED, load as load_season
@@ -329,6 +338,133 @@ class CrossSeasonScoringTests(unittest.TestCase):
         self.assertGreater(est_fwm["expectedTotalPts"], est_stat["expectedTotalPts"])
         # Still bounded by finite supply transit time (not inflated to infinite floor-centroid rate).
         self.assertLess(est_fwm["expectedTeleopPiecePts"], 75.0)
+
+    def test_effective_pool_filters_incompatible_piece_kinds_with_empty_fallback(self):
+        """Catches incompatible piece kinds polluting eligible_stock and biasing travel/pool estimates."""
+        spec_alpha = ConceptRobotSpec(
+            id="alpha-bot", name="Alpha", frame_x_m=0.70, frame_y_m=0.70, bumper_m=0.08,
+            stowed_height_m=0.60, max_height_m=1.20, max_reach_m=0.25, mass_kg=45.0,
+            top_speed_mps=4.0, accel_mps2=4.0, rot_rad_s=5.0, capacity=1, transfer_s=0.1,
+            inputs=(IntakePortSpec("in", "front", 0.5, 0.1, 0.4, 0.25, pieces=("piece.alpha",)),),
+            outputs=(OutputPortSpec("out", "front", "place", 0.4, place_height_min_m=0.2, place_height_max_m=2.0, pieces=("piece.alpha",)),),
+        )
+        pol = _make_policy((BehaviorSpec("collect_stock", 8, {}),))
+        stock = (
+            StockSeed("a1", "piece.alpha", (1.0, 0.0, 0.1), "zone.floor"),
+            StockSeed("b1", "piece.beta", (6.0, 0.0, 0.1), "zone.floor"),
+            StockSeed("b2", "piece.beta", (6.5, 0.0, 0.1), "zone.floor"),
+        )
+        scen = ConceptMatchScenario(
+            id="compat", title="Compat", scope="solo",
+            robots=(RobotEntry("r1", "BLUE", 1, spec_alpha, pol, (0.0, 0.0), 0.0),),
+            stock=stock, piece_radius_m=0.1, piece_mass_kg=0.2,
+            graph=CorridorGraph({}, []), scoring_targets={},
+        )
+        pool = effective_pool_and_supplies(scen, scen.robots[0], "BLUE")
+        self.assertEqual([s.piece_id for s in pool["eligible_stock"]], ["a1"])
+        # Control: if field has ZERO compatible stock, falls back to full scenario.stock rather than empty.
+        scen_only_beta = replace(scen, stock=stock[1:])
+        pool_fb = effective_pool_and_supplies(scen_only_beta, scen_only_beta.robots[0], "BLUE")
+        self.assertEqual([s.piece_id for s in pool_fb["eligible_stock"]], ["b1", "b2"])
+
+    def test_primary_lane_picks_nearest_feed_sup_without_averaging_or_stock_fallback(self):
+        """Catches feed_sups falling back to floor stock and symmetric stations averaging onto a center obstacle."""
+        spec = _dummy_spec()
+        pol = _make_policy(())
+        left_sup = StaffedSupplySpec("sup-l", "BLUE", "piece", 20, (-6.0, 3.0, 0.1), "zone.floor", interval_s=1.0)
+        right_sup = StaffedSupplySpec("sup-r", "BLUE", "piece", 20, (-6.0, -3.0, 0.1), "zone.floor", interval_s=1.0)
+        # Floor stock sits very close (0.5 m from target), which must NOT leak when stock_pool=() and feed_sups given.
+        close_floor = (StockSeed("f0", "piece", (5.5, 0.0, 0.1), "zone.floor"),)
+        scen = ConceptMatchScenario(
+            id="sups", title="Sups", scope="solo",
+            robots=(RobotEntry("r1", "BLUE", 1, spec, pol, (5.0, 2.5), 0.0),),
+            stock=close_floor, piece_radius_m=0.1, piece_mass_kg=0.2,
+            graph=CorridorGraph({}, []), scoring_targets={},
+            staffed_supplies=(left_sup, right_sup),
+        )
+        score_xy = (5.0, 2.5)
+        _, rt_sups = _primary_lane_and_travel(scen, scen.robots[0], score_xy, (), (left_sup, right_sup))
+        # Nearest station is left_sup (-6.0, 3.0), d=11.01 m vs symmetric midpoint (-6.0, 0.0), d=11.28 m.
+        expected_min_rt = 2.0 * math.hypot(-6.0 - 5.0, 3.0 - 2.5) / 4.0
+        self.assertAlmostEqual(rt_sups, expected_min_rt, delta=0.15)
+        # Control: if BOTH stock_pool and feed_sups are empty, fallback reads scenario.stock (near 0.5m).
+        _, rt_fallback = _primary_lane_and_travel(scen, scen.robots[0], score_xy, (), ())
+        self.assertLess(rt_fallback, 2.0)
+
+    def test_teleop_staged_station_wait_respects_max_uncollected_queue(self):
+        """Catches unconditionally adding station wait when staged queue max_uncollected >= 1 already overlaps transit."""
+        spec = _dummy_spec(capacity=1)
+        pol = _make_policy(())
+        tgt = ScoringTargetSpec("BLUE", "g", (2.0, 0.0, 1.0), (2.0, 0.0), mode="place", support_key="g", zone_key="g")
+        sup_queued = StaffedSupplySpec("sq", "BLUE", "piece", 30, (-4.0, 0.0, 0.1), "zone.floor", interval_s=2.0, max_uncollected=3)
+        sup_unqueued = replace(sup_queued, max_uncollected=0)
+        stock = (StockSeed("s0", "piece", (1.0, 0.0, 0.1), "zone.floor"),)
+        scen = ConceptMatchScenario(
+            id="q", title="Q", scope="solo",
+            robots=(RobotEntry("r1", "BLUE", 1, spec, pol, (2.0, 0.0), 0.0),),
+            stock=stock, piece_radius_m=0.1, piece_mass_kg=0.2,
+            graph=CorridorGraph({}, []), scoring_targets={"BLUE": [tgt]},
+            staffed_supplies=(sup_queued,),
+        )
+        # Base transit is ~3s > interval 2.0s -> queued waits 0.0s extra, while unqueued pays 0.9s extra dwell.
+        pcs_q, _ = _teleop_open_pieces_and_cycles(
+            scen, scen.robots[0], tgt, spec.output, 100.0, 0.0, 1, 0.5, 0.3, 2.5, 1.35, 2.0,
+            stock, (sup_queued,), 1.0, 1, False, prim_cap=1,
+        )
+        pcs_unq, _ = _teleop_open_pieces_and_cycles(
+            scen, scen.robots[0], tgt, spec.output, 100.0, 0.0, 1, 0.5, 0.3, 2.5, 1.35, 2.0,
+            stock, (sup_unqueued,), 1.0, 1, False, prim_cap=1,
+        )
+        self.assertGreater(pcs_q, pcs_unq)
+
+    def test_dual_piece_kind_primary_batch_and_secondary_score(self):
+        """Catches dual-piece robots batching full total capacity on primary pieces or ignoring secondary targets."""
+        spec_dual = ConceptRobotSpec(
+            id="dual-bot", name="Dual", frame_x_m=0.72, frame_y_m=0.72, bumper_m=0.08,
+            stowed_height_m=0.60, max_height_m=1.60, max_reach_m=0.25, mass_kg=50.0,
+            top_speed_mps=4.2, accel_mps2=4.2, rot_rad_s=5.0, capacity=2, transfer_s=0.1,
+            capacity_by_piece=(("piece_a", 1), ("piece_b", 1)),
+            inputs=(
+                IntakePortSpec("in_a", "front", 0.5, 0.1, 0.4, 0.25, pieces=("piece.piece_a",)),
+                IntakePortSpec("in_b", "back", 0.5, 0.1, 0.4, 0.30, pieces=("piece.piece_b",)),
+            ),
+            outputs=(
+                OutputPortSpec("out_a", "front", "place", 0.35, place_height_min_m=0.3, place_height_max_m=2.0, pieces=("piece.piece_a",), lift_rate_mps=1.2),
+                OutputPortSpec("out_b", "back", "place", 0.30, place_height_min_m=0.2, place_height_max_m=2.5, pieces=("piece.piece_b",)),
+            ),
+        )
+        pol = _make_policy((BehaviorSpec("score_target", 10, {"min_batch": 2}), BehaviorSpec("collect_stock", 8, {"fill_target": 2})))
+        tgt_a = ScoringTargetSpec("BLUE", "goal.a", (3.0, 0.0, 1.4), (2.2, 0.0), mode="place", support_key="goal.a", zone_key="goal.a", priority=5.0, piece_kinds=("piece.piece_a",))
+        tgt_b = ScoringTargetSpec("BLUE", "goal.b", (2.5, 1.5, 1.0), (1.8, 1.5), mode="place", support_key="goal.b", zone_key="goal.b", priority=4.0, piece_kinds=("piece.piece_b",))
+        sup_a = (StaffedSupplySpec("sup-a", "BLUE", "piece.piece_a", 25, (-5.5, 0.0, 0.1), "zone.floor", interval_s=1.0, max_uncollected=2),)
+        stock_a = tuple(StockSeed(f"a{i}", "piece.piece_a", (0.5, 0.0, 0.1), "zone.floor") for i in range(4))
+        stock_b = tuple(StockSeed(f"b{i}", "piece.piece_b", (1.2, 1.2, 0.1), "zone.floor") for i in range(6))
+
+        scen_primary_only = ConceptMatchScenario(
+            id="dual-p", title="DualP", scope="solo",
+            robots=(RobotEntry("r1", "BLUE", 1, spec_dual, pol, (2.2, 0.0), 0.0, preload_ids=("a0", "b0")),),
+            stock=stock_a, piece_radius_m=0.1, piece_mass_kg=0.2,
+            graph=CorridorGraph({}, []), scoring_targets={"BLUE": [tgt_a]}, staffed_supplies=sup_a,
+        )
+        scen_with_secondary = replace(
+            scen_primary_only,
+            id="dual-both",
+            stock=stock_a + stock_b,
+            scoring_targets={"BLUE": [tgt_a, tgt_b]},
+        )
+        # Same robot with capacity=2 primary cap (control) would batch 2 piece_a per cycle and score higher.
+        spec_batch2 = replace(spec_dual, capacity_by_piece=(("piece_a", 2),))
+        scen_batch2 = replace(
+            scen_primary_only,
+            robots=(RobotEntry("r1", "BLUE", 1, spec_batch2, pol, (2.2, 0.0), 0.0, preload_ids=("a0", "b0")),),
+        )
+        est_prim1 = estimate_expected_solo_score(scen_primary_only, "r1", seconds=150.0, season=None)
+        est_batch2 = estimate_expected_solo_score(scen_batch2, "r1", seconds=150.0, season=None)
+        est_dual = estimate_expected_solo_score(scen_with_secondary, "r1", seconds=150.0, season=None)
+        # Primary capacity=1 on piece_a limits auto/teleop vs batch=2 control.
+        self.assertLess(est_prim1["expectedTotalPts"], est_batch2["expectedTotalPts"])
+        # Secondary compatible stock+target yields incremental secondary points on top of primary-only track.
+        self.assertGreater(est_dual["expectedTotalPts"], est_prim1["expectedTotalPts"])
 
 
 class HysteresisAndQCTests(unittest.TestCase):
