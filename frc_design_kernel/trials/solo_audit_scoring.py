@@ -9,7 +9,7 @@ from game_model.answers import answers
 from game_model.field import Piece, Thing
 from game_model.vocab import ThingKind
 
-from .concept_spec import piece_matches
+from .concept_spec import normalize_piece_token, piece_matches
 from .role_types import match_policy_area
 
 
@@ -237,19 +237,25 @@ def compatible_scoring_targets(entry, scenario) -> tuple:
 def effective_pool_and_supplies(scenario, entry, alliance: str) -> dict[str, Any]:
     """Compute eligible floor stock, staffed feed/direct supplies, and finite piece pool."""
     pol = entry.policy
+    spec = entry.spec
     al_sups = [s for s in getattr(scenario, "staffed_supplies", ()) if str(getattr(s, "alliance", "")).upper() == alliance]
     direct_sups = [s for s in al_sups if getattr(s, "route_kind", "") == "over_wall_score"]
     feed_sups = [s for s in al_sups if getattr(s, "route_kind", "") != "over_wall_score"]
+    if hasattr(spec, "matching_input") and hasattr(spec, "can_output_piece"):
+        compat_stock = [s for s in scenario.stock if spec.matching_input(s.kind, None) is not None and spec.can_output_piece(s.kind)]
+        base_stock = compat_stock if compat_stock else list(scenario.stock)
+    else:
+        base_stock = list(scenario.stock)
     if getattr(pol, "areas", None):
         opp_tag = " red " if alliance == "BLUE" else " blue "
-        elig_stock = [s for s in scenario.stock if match_policy_area(s.area, pol.areas, opp_tag) is not None]
+        elig_stock = [s for s in base_stock if match_policy_area(s.area, pol.areas, opp_tag) is not None]
         elig_feed = [s for s in feed_sups if not s.area or match_policy_area(s.area, pol.areas, opp_tag) is not None]
         if not elig_stock:
-            elig_stock = list(scenario.stock)
+            elig_stock = base_stock
     else:
-        elig_stock = list(scenario.stock)
+        elig_stock = base_stock
         elig_feed = list(feed_sups)
-    preload_n = min(entry.spec.capacity, len(entry.preload_ids))
+    preload_n = min(spec.capacity, len(entry.preload_ids))
     finite_pool = preload_n + len(elig_stock) + sum(int(s.count) for s in elig_feed)
     return {
         "preload_n": preload_n,
@@ -258,6 +264,104 @@ def effective_pool_and_supplies(scenario, entry, alliance: str) -> dict[str, Any
         "feed_sups": elig_feed,
         "finite_pool": finite_pool,
     }
+
+
+def cap_for_piece(spec, piece_kind: str) -> int:
+    """Return holding capacity for ``piece_kind`` using ``capacity_by_piece`` when configured."""
+    cap_pairs = getattr(spec, "capacity_by_piece", ()) or ()
+    if not cap_pairs or not piece_kind:
+        return int(getattr(spec, "capacity", 1))
+    tok = normalize_piece_token(piece_kind)
+    for k, c in cap_pairs:
+        if normalize_piece_token(k) == tok:
+            return max(1, min(int(getattr(spec, "capacity", 1)), int(c)))
+    return int(getattr(spec, "capacity", 1))
+
+
+def _pick_port_for_target(ports: Sequence, tgt, piece_tokens: set[str], fallback, *, is_output: bool = False):
+    for p in ports:
+        if is_output and tgt is not None:
+            if getattr(p, "kind", None) != getattr(tgt, "mode", None):
+                continue
+            if p.kind == "place" and not (p.place_height_min_m - 0.03 <= tgt.center_xyz[2] <= p.place_height_max_m + 0.03):
+                continue
+        if piece_tokens and getattr(p, "pieces", ()):
+            if not any(piece_matches(p.pieces, pk) for pk in piece_tokens):
+                continue
+        return p
+    return fallback
+
+
+def partition_primary_and_secondary_tracks(scenario, entry, targets: Sequence, pool: Mapping[str, Any]) -> dict[str, Any]:
+    """Scope targets, stock, supplies, ports, and capacity to the primary piece track vs secondary pieces."""
+    spec = entry.spec
+    tgt = max(targets, key=lambda t: float(getattr(t, "priority", 1.0))) if targets else None
+    elig_stock = list(pool["eligible_stock"])
+    feed_sups = list(pool["feed_sups"])
+    direct_sups = list(pool["direct_sups"])
+    prim_pks = {normalize_piece_token(pk) for pk in (getattr(tgt, "piece_kinds", ()) or ()) if pk} if tgt is not None else set()
+    if not prim_pks:
+        out = _pick_port_for_target(getattr(spec, "outputs", ()), tgt, set(), spec.output, is_output=True)
+        inp = _pick_port_for_target(getattr(spec, "inputs", ()), None, set(), spec.intake, is_output=False)
+        return {
+            "primary_targets": tuple(targets), "primary_tgt": tgt, "primary_out": out, "primary_inp": inp,
+            "primary_cap": int(spec.capacity), "primary_preload_n": int(pool["preload_n"]),
+            "primary_stock": elig_stock, "primary_feed": feed_sups, "primary_direct": direct_sups,
+            "primary_finite_pool": int(pool["finite_pool"]), "secondary_targets": (), "secondary_stock": [],
+        }
+    prim_targets = tuple(t for t in targets if not getattr(t, "piece_kinds", ()) or any(normalize_piece_token(pk) in prim_pks for pk in t.piece_kinds))
+    sec_targets = tuple(t for t in targets if t not in prim_targets)
+    prim_stock = [s for s in elig_stock if normalize_piece_token(s.kind) in prim_pks]
+    sec_stock = [s for s in elig_stock if normalize_piece_token(s.kind) not in prim_pks]
+    prim_feed = [s for s in feed_sups if not getattr(s, "kind", "") or normalize_piece_token(s.kind) in prim_pks]
+    prim_direct = [s for s in direct_sups if not getattr(s, "kind", "") or normalize_piece_token(s.kind) in prim_pks]
+    if not prim_stock and not prim_feed and elig_stock:
+        prim_stock = elig_stock
+    out = _pick_port_for_target(getattr(spec, "outputs", ()), tgt, prim_pks, spec.output, is_output=True)
+    inp = _pick_port_for_target(getattr(spec, "inputs", ()), None, prim_pks, spec.intake, is_output=False)
+    caps = [cap_for_piece(spec, pk) for pk in prim_pks]
+    prim_cap = min(int(spec.capacity), max(caps)) if caps else int(spec.capacity)
+    by_pid = {s.piece_id: s.kind for s in getattr(scenario, "stock", ())}
+    pre_match = sum(1 for pid in entry.preload_ids if pid not in by_pid or normalize_piece_token(by_pid[pid]) in prim_pks)
+    prim_preload = min(prim_cap, pre_match)
+    prim_finite_pool = prim_preload + len(prim_stock) + sum(int(s.count) for s in prim_feed)
+    return {
+        "primary_targets": prim_targets, "primary_tgt": tgt, "primary_out": out, "primary_inp": inp,
+        "primary_cap": prim_cap, "primary_preload_n": prim_preload, "primary_stock": prim_stock,
+        "primary_feed": prim_feed, "primary_direct": prim_direct, "primary_finite_pool": prim_finite_pool,
+        "secondary_targets": sec_targets, "secondary_stock": sec_stock,
+    }
+
+
+def estimate_secondary_track(
+    scenario, entry, sec_targets: Sequence, sec_stock: Sequence, avail_open_s: float,
+    prim_cap: int, season, lane_travel_fn,
+) -> tuple[float, float]:
+    """Estimate secondary piece-kind score and deducted open-teleop time for multi-piece robots."""
+    if not sec_targets or not sec_stock or avail_open_s <= 2.0:
+        return 0.0, 0.0
+    spec = entry.spec
+    sec_tgt = max(sec_targets, key=lambda t: (float(getattr(t, "priority", 1.0)), target_piece_points(season, t, spec)[1]))
+    sec_pks = {normalize_piece_token(pk) for pk in (getattr(sec_tgt, "piece_kinds", ()) or ()) if pk}
+    tgt_stock = [s for s in sec_stock if not sec_pks or normalize_piece_token(s.kind) in sec_pks] or list(sec_stock)
+    sec_out = _pick_port_for_target(getattr(spec, "outputs", ()), sec_tgt, sec_pks, spec.output, is_output=True)
+    sec_inp = _pick_port_for_target(getattr(spec, "inputs", ()), None, sec_pks, spec.intake, is_output=False)
+    rl = getattr(scenario, "rate_limits", None)
+    sec_in_s = rl.effective_intake_s(sec_inp.seconds_per_piece)[0] if rl else float(sec_inp.seconds_per_piece)
+    sec_out_s = rl.effective_fire_s(sec_out.seconds_per_piece)[0] if rl else float(sec_out.seconds_per_piece)
+    if sec_out.kind == "place" and getattr(sec_out, "lift_rate_mps", None):
+        sec_out_s += max(0.0, float(sec_tgt.center_xyz[2]) - float(spec.stowed_height_m)) / float(sec_out.lift_rate_mps)
+    sec_acc = min(1.0, (0.5 * (float(sec_out.success_fraction) + float(sec_out.moving_success_fraction)) if sec_out.fires_while_moving else float(sec_out.success_fraction)) * float(getattr(scenario, "accuracy_scale", 1.0)))
+    _, sec_rt_s = lane_travel_fn(scenario, entry, sec_tgt.shoot_xy, tgt_stock, (), tgt=sec_tgt, out=sec_out)
+    travel_term = 0.40 * sec_rt_s if int(spec.capacity) > prim_cap else 1.35 * sec_rt_s + 2.0
+    sec_cyc_s = travel_term + sec_in_s + 0.25 + sec_out_s + 0.05
+    n_sec = min(len(tgt_stock), int(0.35 * avail_open_s / max(1.5, sec_cyc_s)))
+    if getattr(sec_tgt, "max_pieces", None) is not None:
+        n_sec = min(n_sec, int(sec_tgt.max_pieces))
+    if n_sec <= 0:
+        return 0.0, 0.0
+    _, sec_tpts, _ = target_piece_points(season, sec_tgt, spec)
+    return round(n_sec * sec_acc * sec_tpts, 1), n_sec * sec_cyc_s
 
 
 def allocate_scored_points(targets: Sequence, auto_shots: float, tele_shots: float, eff_acc: float, season, spec) -> tuple[float, float, int | None, float]:
