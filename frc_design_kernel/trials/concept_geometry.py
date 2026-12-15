@@ -303,7 +303,9 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
     else:
         SubElement(world, "geom", name="carpet", type="plane", size="12 8 0.1", friction="0.85 0.010 0.014", contype="7", conaffinity="7")
 
-    asset = xml.find("asset") or SubElement(xml, "asset")
+    asset = xml.find("asset")
+    if asset is None:
+        asset = SubElement(xml, "asset")
     top_openings = collect_top_openings(field)
     robot_only_pieces, _ = build_station_and_chute_mjcf(world, field, scenario) if getattr(scenario, "use_field_obstacles", True) else (set(), {})
     if getattr(scenario, "use_field_obstacles", True):

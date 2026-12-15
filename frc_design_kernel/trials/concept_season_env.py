@@ -82,7 +82,7 @@ def is_traversable_ramp_piece(
     if z0 > 0.025 or not (0.04 <= z1 <= 0.19) or len(plan) < 3:
         return False
     low = item_of.lower()
-    if any(tok in low for tok in ("wall", "guardrail", "perimeter", "station", "carpet", "tape", "mark", "depot", "chute")):
+    if any(tok in low for tok in ("wall", "guardrail", "perimeter", "station", "carpet", "tape", "mark", "chute", "barrier", "curb")):
         return False
     xs, ys = [p[0] for p in plan], [p[1] for p in plan]
     span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
@@ -459,7 +459,7 @@ def initial_element_and_fms_assertions(season, field=None) -> list[dict]:
                     for h in _element_holders(field, row):
                         _add(sid, h, False)
 
-    # 2. Pre-match decided_at == 0s non-defining ELEMENT states (e.g. selectable cage/element configs).
+    # 2. Pre-match decided_at == 0s non-defining ELEMENT states (e.g. selectable field-element configs).
     if field is not None:
         award_pts = _award_points_by_ach(season)
         # Map each state -> max award points of any achievement that requires it.

@@ -8,7 +8,8 @@ from typing import Any
 
 from .concept_human_routes_qc import HP_FAIL_CODES, audit_human_players_qc
 from .concept_season_env import extract_traversable_ramps, ramp_surface_at
-from .corridor_cache import dist_pt_seg
+from .corridor_cache import dist_pt_seg, seg_crosses_solid_polygons
+from .corridor_nav import segment_crosses_blocked_zone
 from .solo_audit_scoring import (
     allocate_scored_points,
     compatible_scoring_targets,
@@ -20,13 +21,59 @@ from .role_types import match_policy_area
 
 _CLIMB_TOKENS = ("climb", "endgame", "hang", "park", "latch")
 _RAMP_TOKENS = ("ramp", "bump", "ridge")
-_FLAT_TOKENS = ("underpass", "flat", "trench", "tunnel")
+_FLAT_TOKENS = ("underpass", "flat", "tunnel")
+
+
+def _release_xy_for_pickup(tgt, out, pickup_xy: tuple[float, float], alliance: str) -> tuple[float, float]:
+    """Return the effective shot release point toward ``tgt`` (on-the-move boundary when ``fires_while_moving``)."""
+    if tgt is None:
+        return pickup_xy
+    if getattr(out, "kind", "") != "ranged" or not getattr(out, "fires_while_moving", False):
+        return tuple(tgt.shoot_xy)
+    tx, ty = float(tgt.center_xyz[0]), float(tgt.center_xyz[1])
+    px, py = float(pickup_xy[0]), float(pickup_xy[1])
+    v_max = max(2.0, float(getattr(out, "launch_speed_max_mps", 9.0)))
+    sx, sy = float(tgt.shoot_xy[0]), float(tgt.shoot_xy[1])
+    d_shoot = hypot(sx - tx, sy - ty)
+    r_cap = 0.80 * (v_max * v_max) / 9.80665
+    r_fire = max(d_shoot, min(r_cap, max(d_shoot + 1.35, 1.65 * d_shoot), 4.2))
+    d = hypot(px - tx, py - ty)
+    if d <= 1e-6:
+        rx, ry = float(tgt.shoot_xy[0]), float(tgt.shoot_xy[1])
+    else:
+        frac = min(d, r_fire) / d
+        rx, ry = tx + (px - tx) * frac, ty + (py - ty) * frac
+    min_x = getattr(tgt, "shoot_zone_min_x_m", None)
+    if min_x is not None:
+        lim_x = float(min_x)
+        if str(alliance).upper() == "BLUE":
+            rx = max(rx, lim_x + 0.15)
+        else:
+            rx = min(rx, -lim_x - 0.15)
+    return (rx, ry)
+
+
+def _segment_travel_s(graph, a_xy: tuple[float, float], b_xy: tuple[float, float], env, margin_m: float) -> tuple[Any, float]:
+    r = graph.plan_route(a_xy, b_xy, env, margin_m=margin_m)
+    direct_d = hypot(b_xy[0] - a_xy[0], b_xy[1] - a_xy[1])
+    spd = max(1.0, float(env.speed_mps))
+    if r.status != "reachable":
+        return r, direct_d / spd
+    travel_s = float(r.travel_s)
+    if direct_d <= 3.2 and float(r.distance_m) > 1.8 * max(0.5, direct_d):
+        zones = getattr(graph, "ceiling_zones", ()) or ()
+        polys = getattr(graph, "solid_polygons", ()) or ()
+        blocked_z = bool(zones and segment_crosses_blocked_zone(a_xy, b_xy, zones, env, margin_m=margin_m)[0])
+        blocked_p = bool(polys and seg_crosses_solid_polygons(a_xy, b_xy, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m))
+        if not blocked_z and not blocked_p:
+            travel_s = min(travel_s, 1.12 * direct_d / spd)
+    return r, travel_s
 
 
 def _primary_lane_and_travel(
-    scenario, entry, score_xy: tuple[float, float], stock_pool: Sequence = (), feed_sups: Sequence = (),
+    scenario, entry, score_xy: tuple[float, float], stock_pool: Sequence = (), feed_sups: Sequence = (), *, tgt=None, out=None,
 ) -> tuple[str, float]:
-    """Compute fastest corridor tag and round-trip travel time between ``score_xy`` and primary stock."""
+    """Compute fastest corridor tag and round-trip travel time between release point and primary stock."""
     env = entry.spec.to_envelope()
     src_stock = stock_pool if stock_pool else scenario.stock
     pts = [(s.at_xyz[0], s.at_xyz[1]) for s in src_stock]
@@ -37,12 +84,43 @@ def _primary_lane_and_travel(
         return "local", 3.0
     cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
     margin = float(getattr(scenario, "clearance_margin_m", 0.02))
-    r_out = scenario.graph.plan_route(score_xy, (cx, cy), env, margin_m=margin)
-    r_in = scenario.graph.plan_route((cx, cy), score_xy, env, margin_m=margin)
-    tags = [t for t in (*getattr(r_out, "edge_tags", ()), *getattr(r_in, "edge_tags", ())) if t]
+    r_out_lane, one_out = _segment_travel_s(scenario.graph, score_xy, (cx, cy), env, margin)
+    r_in_lane, one_in = _segment_travel_s(scenario.graph, (cx, cy), score_xy, env, margin)
+    tags = [t for t in (*getattr(r_out_lane, "edge_tags", ()), *getattr(r_in_lane, "edge_tags", ())) if t]
     lane = max(set(tags), key=tags.count) if tags else "direct"
-    one_way = r_out.travel_s if r_out.status == "reachable" else hypot(cx - score_xy[0], cy - score_xy[1]) / max(1.0, env.speed_mps)
-    return lane, max(1.6, float(one_way) + float(r_in.travel_s if r_in.status == "reachable" else one_way))
+    rel_xy = _release_xy_for_pickup(tgt, out, (cx, cy), entry.alliance) if (tgt is not None and out is not None) else score_xy
+    if hypot(rel_xy[0] - score_xy[0], rel_xy[1] - score_xy[1]) > 0.25:
+        _, one_out = _segment_travel_s(scenario.graph, rel_xy, (cx, cy), env, margin)
+        _, one_in = _segment_travel_s(scenario.graph, (cx, cy), rel_xy, env, margin)
+    return lane, max(1.2 if (out is not None and getattr(out, "fires_while_moving", False)) else 1.6, one_out + one_in)
+
+
+def _auto_round_trip_s(scenario, entry, tgt, out, elig_stock: Sequence, fallback_rt_s: float) -> float:
+    """Estimate round-trip travel for nearest auto pieces (plus on-the-move release cadence when enabled)."""
+    if not elig_stock or tgt is None or out is None:
+        return fallback_rt_s
+    sx0, sy0 = float(entry.start_xy[0]), float(entry.start_xy[1])
+    k = max(3, min(len(elig_stock), max(4, int(entry.spec.capacity) * 2)))
+    near = sorted(elig_stock, key=lambda s: hypot(s.at_xyz[0] - sx0, s.at_xyz[1] - sy0))[:k]
+    env = entry.spec.to_envelope()
+    spd = max(1.0, float(env.speed_mps))
+    margin = float(getattr(scenario, "clearance_margin_m", 0.02))
+    near_xy = [(float(s.at_xyz[0]), float(s.at_xyz[1])) for s in near]
+    if len(near_xy) >= 2:
+        dists = [hypot(near_xy[i + 1][0] - near_xy[i][0], near_xy[i + 1][1] - near_xy[i][1]) for i in range(len(near_xy) - 1)]
+        step_s = max(0.35, min(1.8, (sum(dists) / len(dists)) / spd))
+    else:
+        step_s = 0.8
+    rts = []
+    for pxy in near_xy:
+        rel_xy = _release_xy_for_pickup(tgt, out, pxy, entry.alliance)
+        if getattr(out, "fires_while_moving", False) and getattr(out, "kind", "") == "ranged" and hypot(rel_xy[0] - pxy[0], rel_xy[1] - pxy[1]) <= 0.35:
+            rts.append(step_s)
+        else:
+            _, t_a = _segment_travel_s(scenario.graph, rel_xy, pxy, env, margin)
+            _, t_b = _segment_travel_s(scenario.graph, pxy, rel_xy, env, margin)
+            rts.append(max(0.6, t_a + t_b))
+    return sum(rts) / len(rts) if rts else fallback_rt_s
 
 
 def _estimate_endgame_budget(scenario, entry) -> tuple[float, float, float, float]:
@@ -71,6 +149,38 @@ def _estimate_endgame_budget(scenario, entry) -> tuple[float, float, float, floa
     return auto_pts, tele_pts, auto_s, tele_s
 
 
+def _teleop_open_pieces_and_cycles(
+    scenario, entry, tgt, out, avail_open_s: float, pre_pieces: float, batch: int,
+    acq_s: float, eff_fire_s: float, eff_rt_s: float, rt_mult: float, shuttle_overhead: float,
+    elig_stock: Sequence, feed_sups: Sequence, auto_shots: float, preload_n: int, recirculates: bool,
+) -> tuple[float, float]:
+    rem_s = max(0.0, avail_open_s - pre_pieces * eff_fire_s)
+    cyc_floor = 2.2 if entry.spec.capacity <= 3 else 3.5
+    cyc_field = max(cyc_floor, eff_rt_s + batch * (acq_s + eff_fire_s))
+    if (recirculates and len(elig_stock) > 20) or not elig_stock or not feed_sups:
+        cycles = rem_s / cyc_field
+        return pre_pieces + cycles * batch, cycles
+    rem_field = max(0.0, float(preload_n + len(elig_stock)) - float(auto_shots))
+    if rem_field <= 0.0:
+        t_field, field_cycles, field_pieces = 0.0, 0.0, 0.0
+    else:
+        max_field_cycles = rem_field / max(1, batch)
+        t_field = min(rem_s, max_field_cycles * cyc_field)
+        field_cycles = t_field / cyc_field
+        field_pieces = min(rem_field, field_cycles * batch)
+    rem_sup_s = max(0.0, rem_s - t_field)
+    if rem_sup_s <= 0.0:
+        return pre_pieces + field_pieces, field_cycles
+    score_xy = tgt.shoot_xy if tgt is not None else entry.start_xy
+    _, sup_rt_s = _primary_lane_and_travel(scenario, entry, score_xy, (), feed_sups, tgt=tgt, out=out)
+    avg_interval = sum(float(getattr(s, "interval_s", 1.5)) for s in feed_sups) / max(1, len(feed_sups))
+    sup_acq_s = acq_s + min(1.5, 0.45 * max(0.0, avg_interval))
+    eff_sup_rt_s = rt_mult * sup_rt_s + shuttle_overhead
+    cyc_sup = max(cyc_floor, eff_sup_rt_s + batch * (sup_acq_s + eff_fire_s))
+    sup_cycles = rem_sup_s / cyc_sup
+    return pre_pieces + field_pieces + sup_cycles * batch, field_cycles + sup_cycles
+
+
 def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float = 166.0, season=None, field=None) -> dict[str, Any]:
     """Compute first-principles analytical expected solo score range and physical floors before simulation."""
     del field
@@ -87,24 +197,31 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
 
     pool = effective_pool_and_supplies(scenario, entry, al)
     preload_n, elig_stock, feed_sups, direct_sups = pool["preload_n"], pool["eligible_stock"], pool["feed_sups"], pool["direct_sups"]
-    primary_lane, rt_travel_s = _primary_lane_and_travel(scenario, entry, tgt.shoot_xy if tgt is not None else entry.start_xy, elig_stock, feed_sups)
+    primary_lane, rt_travel_s = _primary_lane_and_travel(
+        scenario, entry, tgt.shoot_xy if tgt is not None else entry.start_xy, elig_stock, feed_sups, tgt=tgt, out=out,
+    )
     auto_s, open_tele_s, closed_tele_s = resolve_phase_windows(season, seconds)
     auto_climb_pts, tele_climb_pts, auto_climb_s, tele_climb_s = _estimate_endgame_budget(scenario, entry)
 
     recirculates = any(t.resolved_after_score == "return" for t in targets)
     finite_pool = int(pool["finite_pool"])
     acq_s = eff_in_s + 0.38 + (0.30 if len(elig_stock) <= 30 else 0.0)
-    shuttle_overhead = (1.2 if out.fires_while_moving else 2.0) if spec.capacity <= 3 else (2.2 if out.fires_while_moving else 3.6)
-    eff_fire_s, eff_rt_s = eff_out_s + 0.05, 1.35 * rt_travel_s + shuttle_overhead
+    moving_fire = bool(out.fires_while_moving and out.kind == "ranged")
+    shuttle_overhead = (1.0 if moving_fire else 2.0) if spec.capacity <= 3 else (2.2 if moving_fire else 3.6)
+    rt_mult = 1.22 if moving_fire else 1.35
+    fire_stall_s = eff_out_s * (0.45 if (moving_fire and not out.requires_stop) else 1.0)
+    eff_fire_s, eff_rt_s = fire_stall_s + 0.05, rt_mult * rt_travel_s + shuttle_overhead
+    auto_rt_s = _auto_round_trip_s(scenario, entry, tgt, out, elig_stock, rt_travel_s)
+    eff_auto_rt_s = rt_mult * auto_rt_s + shuttle_overhead
 
-    rem_auto_s = max(0.0, max(0.0, auto_s - auto_climb_s - 2.0) - (preload_n * eff_fire_s + 1.2))
+    rem_auto_s = max(0.0, max(0.0, auto_s - auto_climb_s - 2.0) - (preload_n * (eff_out_s + 0.05) + 1.2))
     auto_sup_avail = sum(int(s.count) for s in feed_sups if not getattr(s, "blocked_in_auto", False))
     auto_pool = len(elig_stock) + auto_sup_avail
     if spec.capacity <= 3:
-        auto_extra_cap = (rem_auto_s / max(1.0, eff_rt_s + spec.capacity * (acq_s + eff_fire_s))) * spec.capacity if rem_auto_s > eff_rt_s else 0.0
+        auto_extra_cap = (rem_auto_s / max(1.0, eff_auto_rt_s + spec.capacity * (acq_s + eff_fire_s))) * spec.capacity if rem_auto_s > eff_auto_rt_s else 0.0
         auto_shots = preload_n + min(int(round(auto_extra_cap)), max(0, auto_pool))
     else:
-        auto_extra_cap = max(0.0, (rem_auto_s - eff_rt_s) / max(0.35, acq_s + eff_fire_s)) if rem_auto_s > eff_rt_s else 0.0
+        auto_extra_cap = max(0.0, (rem_auto_s - eff_auto_rt_s) / max(0.35, acq_s + eff_fire_s)) if rem_auto_s > eff_auto_rt_s else 0.0
         auto_shots = preload_n + min(spec.capacity, int(round(auto_extra_cap)), max(0, auto_pool))
 
     avail_open_s = max(0.0, open_tele_s - tele_climb_s)
@@ -118,8 +235,11 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
         avail_open_s = max(0.0, avail_open_s * 0.68 - 2.0 * eff_rt_s)
     pre_batches = min(0.0 if banks_closed else (0.5 if any(b.module == "ferry_stock" for b in pol.behaviors) else 1.0), closed_tele_s / max(6.0, batch * acq_s + eff_rt_s)) if closed_tele_s > 4.0 else 0.0
     pre_pieces = min(pre_batches * batch, avail_open_s / max(0.15, eff_fire_s) * 0.65)
-    open_cycles = max(0.0, avail_open_s - pre_pieces * eff_fire_s) / max(2.2 if spec.capacity <= 3 else 3.5, eff_rt_s + batch * (acq_s + eff_fire_s))
-    raw_tele = pre_pieces + open_cycles * batch
+    raw_tele, open_cycles = _teleop_open_pieces_and_cycles(
+        scenario, entry, tgt, out, avail_open_s, pre_pieces, batch,
+        acq_s, eff_fire_s, eff_rt_s, rt_mult, shuttle_overhead,
+        elig_stock, feed_sups, auto_shots, preload_n, recirculates,
+    )
     if not recirculates:
         raw_tele = min(raw_tele, max(0.0, finite_pool - auto_shots))
 

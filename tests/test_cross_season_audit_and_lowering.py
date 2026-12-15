@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import tempfile
 import unittest
+import warnings
 from dataclasses import replace
 from pathlib import Path
+from xml.etree.ElementTree import Element, SubElement
 
 import frc_design_kernel as kernel
 from frc_design_kernel.builder.manifest import manifest
@@ -16,6 +19,7 @@ from frc_design_kernel.source.concept import load_concept
 from frc_design_kernel.source.concept_lower import lower_concept_to_design
 from frc_design_kernel.trials import ready as ready_report
 from frc_design_kernel.trials.concept_field import cached_static_field_geometry
+from frc_design_kernel.trials.concept_geometry import add_field_and_stock_xml
 from frc_design_kernel.trials.concept_human_routes_qc import audit_human_players_qc
 from frc_design_kernel.trials.concept_mujoco_setup import build_concept_match_xml
 from frc_design_kernel.trials.concept_metrics import StaffedSupplySpec
@@ -272,6 +276,60 @@ class CrossSeasonScoringTests(unittest.TestCase):
         ]
         self.assertFalse(_check_climb_docking(scen, entry, good_summary, flat_frames, 40.0, 150.0))
 
+    def test_capacity_one_fires_while_moving_auto_and_teleop_solo_estimate(self):
+        """Catches underestimating capacity=1 fires_while_moving Auto release cadence and Teleop zone shooting."""
+        def _ranged_spec(fwm: bool) -> ConceptRobotSpec:
+            return ConceptRobotSpec(
+                id="r-cap1", name="R Cap1", frame_x_m=0.70, frame_y_m=0.70, bumper_m=0.08,
+                stowed_height_m=0.84, max_height_m=0.84, max_reach_m=0.25, mass_kg=48.0,
+                top_speed_mps=4.5, accel_mps2=4.5, rot_rad_s=5.0, capacity=1, transfer_s=0.1,
+                inputs=(IntakePortSpec("in", "front", 0.55, 0.15, 0.6, 0.25, pieces=("piece",)),),
+                outputs=(OutputPortSpec(
+                    "out", "front", "ranged", 0.25, requires_stop=not fwm, success_fraction=0.95,
+                    release_height_m=0.55, launch_speed_min_mps=5.0, launch_speed_max_mps=13.0,
+                    elev_min_rad=math.radians(20.0), elev_max_rad=math.radians(68.0),
+                    has_turret=True, turret_min_rad=-3.14, turret_max_rad=3.14,
+                    fires_while_moving=fwm, moving_max_speed_mps=3.5, moving_success_fraction=0.90,
+                    pieces=("piece",),
+                ),),
+            )
+
+        pol = _make_policy((BehaviorSpec("score_target", 10, {"min_batch": 1}), BehaviorSpec("collect_stock", 8, {"fill_target": 1})))
+        tgt = ScoringTargetSpec(
+            "BLUE", "goal.main", (8.0, -1.4, 2.0), (6.8, -1.4),
+            mode="ranged", priority=2.0, piece_kinds=("piece",), shoot_zone_min_x_m=2.3,
+        )
+        # 3 near wing pieces inside moving-shot range + 5 distant centerline pieces + distant source supply.
+        stock = (
+            StockSeed("w0", "piece", (5.4, 0.0, 0.1), "zone.floor"),
+            StockSeed("w1", "piece", (5.4, -1.4, 0.1), "zone.floor"),
+            StockSeed("w2", "piece", (5.4, -2.8, 0.1), "zone.floor"),
+            StockSeed("c0", "piece", (0.0, 2.0, 0.1), "zone.floor"),
+            StockSeed("c1", "piece", (0.0, 1.0, 0.1), "zone.floor"),
+            StockSeed("c2", "piece", (0.0, 0.0, 0.1), "zone.floor"),
+            StockSeed("c3", "piece", (0.0, -1.0, 0.1), "zone.floor"),
+            StockSeed("c4", "piece", (0.0, -2.0, 0.1), "zone.floor"),
+        )
+        sup = (StaffedSupplySpec("src-blue", "BLUE", "piece", 40, (-7.1, 3.1, 0.12), "zone.floor", interval_s=1.8),)
+        scen_fwm = ConceptMatchScenario(
+            id="fwm-1", title="FWM", scope="solo",
+            robots=(RobotEntry("r1", "BLUE", 1, _ranged_spec(True), pol, (6.8, -1.4), 0.0, preload_ids=("w0",)),),
+            stock=stock, piece_radius_m=0.15, piece_mass_kg=0.22,
+            graph=CorridorGraph({}, []), scoring_targets={"BLUE": [tgt]}, staffed_supplies=sup,
+        )
+        scen_stat = replace(
+            scen_fwm,
+            id="stat-1",
+            robots=(RobotEntry("r1", "BLUE", 1, _ranged_spec(False), pol, (6.8, -1.4), 0.0, preload_ids=("w0",)),),
+        )
+        est_fwm = estimate_expected_solo_score(scen_fwm, "r1", seconds=153.0, season=None)
+        est_stat = estimate_expected_solo_score(scen_stat, "r1", seconds=153.0, season=None)
+        # Moving shooter clears nearby auto cluster faster and shoots on the move in Teleop vs stationary control.
+        self.assertGreater(est_fwm["expectedAutoPiecePts"], est_stat["expectedAutoPiecePts"])
+        self.assertGreater(est_fwm["expectedTotalPts"], est_stat["expectedTotalPts"])
+        # Still bounded by finite supply transit time (not inflated to infinite floor-centroid rate).
+        self.assertLess(est_fwm["expectedTeleopPiecePts"], 75.0)
+
 
 class HysteresisAndQCTests(unittest.TestCase):
     def test_pick_stock_stickiness_and_switch_threshold(self):
@@ -388,6 +446,18 @@ class XmlWarningsCacheAndLoweringTests(unittest.TestCase):
         )
         xml_text = build_concept_match_xml(field, scen, season=season)
         self.assertIn("<mujoco", xml_text)
+
+        # Control for concept_geometry.add_field_and_stock_xml: pre-existing empty <asset/>
+        # previously triggered Python 3.14 ElementTree truthiness DeprecationWarning and duplicated <asset>.
+        xml_empty_asset = Element("mujoco", model="empty-asset")
+        SubElement(xml_empty_asset, "asset")
+        world_el = SubElement(xml_empty_asset, "worldbody")
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", DeprecationWarning)
+            add_field_and_stock_xml(xml_empty_asset, world_el, None, scen, {})
+        dep_warns = [w for w in caught if issubclass(w.category, DeprecationWarning)]
+        self.assertEqual(dep_warns, [])
+        self.assertEqual(len(xml_empty_asset.findall("asset")), 1)
 
     def _assert_lowered_design_healthy(self, design_dict: dict, expect_swerve: bool) -> None:
         self.assertIn("motors", design_dict)
