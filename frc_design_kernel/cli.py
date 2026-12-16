@@ -75,6 +75,8 @@ FACTS = {
     "attachment": lambda job, found: (f'{count(len(found["notConnectedToBase"]), "solid")} not connected to the base; '
                                       f'{count(len(found["fixturesOffFloor"]), "fixture")} off the floor'),
     "mass": lambda job, found: f'{found["totalKg"]:.3f} kg' + (f'; {count(len(found["unweighed"]), "solid")} with no mass' if found["unweighed"] else ""),
+    "cargo": lambda job, found: (f'capacity {found["capacity"]} (est {found["packedCapacityEstimate"]}), '
+                                 f'clear {found["clearVolumeM3"]:.4f} m3, {"ok" if found["ok"] else "FAILED"}'),
     "electrical": lambda job, found: "; ".join(
         [f'{name} {drive["currentA"]["range"][1]:.1f} A per motor at most' + (" (clamped at its limit)" if drive["clamped"] else "")
          for name, drive in found["drives"].items()]

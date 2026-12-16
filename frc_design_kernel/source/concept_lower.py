@@ -7,6 +7,7 @@ distributes the concept's mass range across its groups.
 Pure standard library — no CAD kernel or NumPy.
 """
 from .concept import Concept
+from .concept_lower_cargo import apply_cargo_scaffolding
 
 MM = 1000.0
 DEFAULT_GROUND_CLEARANCE_MM = 50.8
@@ -411,7 +412,7 @@ def _motor_solids_for_concept(
     )
 
 
-def lower_concept_to_design(concept: Concept) -> dict:
+def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     """Deterministically lower a validated Concept into a runnable frc-design-kernel/design@1 dict."""
     si = concept.si
     body = si["body"]
@@ -498,7 +499,7 @@ def lower_concept_to_design(concept: Concept) -> dict:
     ]
     poses, motions = _build_poses_and_motions(si, stowed_h, max_h, deploy_vec, has_ext, basis_note)
 
-    return {
+    design = {
         "schema": "frc-design-kernel/design@1",
         "name": f"{concept.name} (preliminary blockout)",
         "units": {"length": "mm", "mass": "kg"},
@@ -517,3 +518,9 @@ def lower_concept_to_design(concept: Concept) -> dict:
         "poses": poses,
         "motions": motions,
     }
+    if piece_metrics is not None:
+        apply_cargo_scaffolding(
+            design, concept, piece_metrics,
+            hx=hx, hy=hy, cx=cx, cy=cy, rail_top=rail_top, stowed_h=stowed_h, core_hx=core_hx, core_hy=core_hy,
+        )
+    return design

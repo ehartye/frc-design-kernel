@@ -497,6 +497,9 @@
           }
         }
       }
+    },
+    "cargo": {
+      "$ref": "#/$defs/cargo"
     }
   },
   "$defs": {
@@ -1372,6 +1375,154 @@
           }
         }
       ]
+    },
+    "cargoBay": {
+      "type": "object",
+      "required": [
+        "fromMm",
+        "toMm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fromMm": {
+          "$ref": "#/$defs/vector"
+        },
+        "toMm": {
+          "$ref": "#/$defs/vector"
+        }
+      }
+    },
+    "cargoPassage": {
+      "type": "object",
+      "required": [
+        "name",
+        "waypointsMm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waypointsMm": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/vector"
+          }
+        },
+        "ignoreSolids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "cargoDimensions": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/vector"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "diameterMm": {
+              "$ref": "#/$defs/number"
+            },
+            "lengthMm": {
+              "$ref": "#/$defs/number"
+            },
+            "thicknessMm": {
+              "$ref": "#/$defs/number"
+            },
+            "innerDiameterMm": {
+              "$ref": "#/$defs/number"
+            },
+            "widthMm": {
+              "$ref": "#/$defs/number"
+            },
+            "depthMm": {
+              "$ref": "#/$defs/number"
+            },
+            "heightMm": {
+              "$ref": "#/$defs/number"
+            }
+          }
+        }
+      ],
+      "fix": "Give [dx, dy, dz] in mm, or an object with diameterMm, lengthMm, thicknessMm, innerDiameterMm, widthMm, depthMm or heightMm"
+    },
+    "cargo": {
+      "type": "object",
+      "required": [
+        "group",
+        "capacity",
+        "pieceShape",
+        "pieceNarrowMm",
+        "pieceVolumeMm3",
+        "passages"
+      ],
+      "additionalProperties": false,
+      "description": "Declared cargo storage bays, internal transit passages, piece envelope and payload capacity.",
+      "properties": {
+        "group": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capacity": {
+          "$ref": "#/$defs/number"
+        },
+        "pieceShape": {
+          "enum": [
+            "sphere",
+            "cylinder",
+            "box",
+            "ring"
+          ]
+        },
+        "pieceNarrowMm": {
+          "$ref": "#/$defs/number"
+        },
+        "pieceDimensionsMm": {
+          "$ref": "#/$defs/cargoDimensions"
+        },
+        "pieceVolumeMm3": {
+          "$ref": "#/$defs/number"
+        },
+        "pieceMassKg": {
+          "$ref": "#/$defs/sourced"
+        },
+        "bays": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/cargoBay"
+          }
+        },
+        "bayBoxMm": {
+          "$ref": "#/$defs/cargoBay"
+        },
+        "packingFactor": {
+          "$ref": "#/$defs/number"
+        },
+        "passages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/cargoPassage"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
     },
     "sourced": {
       "oneOf": [

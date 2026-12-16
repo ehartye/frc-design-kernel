@@ -253,12 +253,55 @@ def check_trials(design, solids):
             trail.append(before)
 
 
+def check_cargo(design, solids):
+    cargo = design.get("cargo")
+    if cargo is None:
+        return
+    if cargo["group"] not in design["groups"]:
+        raise unknown("cargo", "group", cargo["group"], design["groups"])
+    if design["groups"][cargo["group"]]["role"] != "payload":
+        raise DesignError('cargo.group', f'group "{cargo["group"]}" must have role "payload"', 'Set its group role to "payload"')
+    cap = cargo["capacity"]
+    if isinstance(cap, bool) or cap < 1 or int(cap) != cap:
+        raise DesignError("cargo.capacity", "must be a whole number >= 1", "Give an integer capacity >= 1")
+    cargo["capacity"] = int(cap)
+    for key in ("pieceNarrowMm", "pieceVolumeMm3"):
+        if cargo[key] <= 0:
+            raise DesignError(f"cargo.{key}", "must be greater than 0", "Give a positive number")
+    if "packingFactor" in cargo and not (0.0 < cargo["packingFactor"] <= 1.0):
+        raise DesignError("cargo.packingFactor", "must lie in (0, 1]", "Give a packing factor like 0.55")
+    if "pieceDimensionsMm" in cargo:
+        dims = cargo["pieceDimensionsMm"]
+        vals = dims if isinstance(dims, list) else list(dims.values())
+        if any(v <= 0 for v in vals):
+            raise DesignError("cargo.pieceDimensionsMm", "every dimension must be greater than 0", "Give positive dimensions in mm")
+    check_weight(cargo, "pieceMassKg", "cargo")
+    bays = list(cargo.get("bays") or [])
+    if "bayBoxMm" in cargo:
+        bays.append(cargo["bayBoxMm"])
+    if not bays:
+        raise DesignError("cargo", 'must declare "bays" or "bayBoxMm"', 'Add "bays": [{"fromMm": [...], "toMm": [...]}]')
+    for i, bay in enumerate(bays):
+        if any(abs(a - b) <= 1e-9 for a, b in zip(bay["fromMm"], bay["toMm"])):
+            raise DesignError(f"cargo.bays[{i}]", "has zero size along an axis", "Give two corners differing in x, y and z")
+    seen_passages = set()
+    for i, passage in enumerate(cargo["passages"]):
+        pname = passage["name"]
+        if pname in seen_passages:
+            raise DesignError(f'cargo.passages[{i}]', f'repeats passage name "{pname}"', "Give each passage its own name")
+        seen_passages.add(pname)
+        for s_name in passage.get("ignoreSolids", ()):
+            if s_name not in solids:
+                raise unknown(f'cargo.passages[{i}] "{pname}" ignoreSolids', "solid", s_name, solids)
+
+
 def check_all(design):
     """Run every check on a plain design. Returns {custom shape name: [solids that use it]}."""
     check_groups(design)
     solids = check_solids(design)
     check_extra_mass(design)
     motions.check_battery(design)
+    check_cargo(design, solids)
     used = check_custom(design)
     check_mounts(design, solids)
     check_contacts(design, solids)

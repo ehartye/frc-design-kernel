@@ -29,6 +29,8 @@ def design_jobs(data, min_gap=0.0, touch_gap=0.0, floor_z=0.0, ignore=(), depth=
         jobs += [{"kind": "clearance", "pose": pose, "minGapMm": min_gap},
                  {"kind": "attachment", "pose": pose, "touchGapMm": touch_gap, "floorZMm": floor_z, "ignore": sorted(ignore)},
                  {"kind": "mass", "pose": pose}]
+    if data.get("cargo") is not None and motions is None and poses is None:
+        jobs.append({"kind": "cargo"})
     return jobs
 
 
