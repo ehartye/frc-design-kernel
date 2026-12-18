@@ -10,6 +10,7 @@ from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
 from .concept_field import PlacementLedger, launch_zone_allows
+from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
 from .concept_mujoco_watcher import (
     OpeningPassageWatcher,
     eject_banked_piece,
@@ -35,20 +36,8 @@ from .spatial_oracle import check_ballistic_clearance
 WHEEL_RADIUS = 0.0508
 
 
-def _hopper_slots(spec: ConceptRobotSpec) -> list[tuple[float, float, float]]:
-    slots, ux, uy = [], max(0.16, spec.frame_x_m - 0.22), max(0.16, spec.frame_y_m - 0.22)
-    cx, cy, layer = max(1, int(ux / 0.145)), max(1, int(uy / 0.145)), 0
-    while len(slots) < spec.capacity:
-        z = 0.21 + layer * 0.135
-        xs = [(-0.5 * ux + 0.07) + i * (ux - 0.14) / (cx - 1) for i in range(cx)] if cx > 1 else [0.0]
-        ys = [(-0.5 * uy + 0.07) + j * (uy - 0.14) / (cy - 1) for j in range(cy)] if cy > 1 else [0.0]
-        for x in xs:
-            for y in ys:
-                slots.append((x, y, z))
-                if len(slots) >= spec.capacity:
-                    return slots
-        layer += 1
-    return slots
+def _hopper_slots(spec: ConceptRobotSpec, piece_radius_m: float = 0.075) -> list[tuple[float, float, float]]:
+    return hopper_slots(spec, piece_radius_m=piece_radius_m)
 
 
 def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed], set[int], dict[str, list[int]]]:
@@ -200,7 +189,8 @@ class ConceptPortDriver:
         self.polygons = polygons
         self.rate_limits = rate_limits
         self.radius, self.piece_mass, self.rung_ends_m = piece_radius_m, piece_mass_kg, rung_ends_m
-        self.rng, self.slots = random.Random(seed + sum(ord(c) for c in self.name) * 31), _hopper_slots(self.spec)
+        self.rng = random.Random(seed + sum(ord(c) for c in self.name) * 31)
+        self.slots = _hopper_slots(self.spec, self.radius)
         self.held: list[int] = []
         self.held_since: dict[int, float] = {}
         self.dwell: dict[int, float] = {}
@@ -329,7 +319,8 @@ class ConceptPortDriver:
         origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
         base_vel, reaction, zero_t = data.qvel[self.root_dof:self.root_dof + 3], np.array([0.0, 0.0, -self.piece_mass * GRAVITY]), np.zeros(3)
         for idx, bid in enumerate(self.held):
-            world_pt = origin + rot @ np.array(self.slots[min(idx, len(self.slots) - 1)])
+            sx, sy, sz = self.slots[min(idx, len(self.slots) - 1)]
+            world_pt = origin + rot @ np.array([sx, sy, sz - WHEEL_RADIUS - 0.0005])
             qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
             data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = world_pt, base_vel, 0.0
             mj.mj_applyFT(model, data, reaction, zero_t, world_pt, self.root, data.qfrc_applied)

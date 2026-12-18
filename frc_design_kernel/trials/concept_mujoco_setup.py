@@ -10,6 +10,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from .concept_endgame import apply_endgame_rung_collision_masks
 from .concept_field import FmsStoreTracker, PlacementLedger, cached_area_classifier, cached_static_field_geometry, resolve_piece_specs
 from .concept_geometry import add_field_and_stock_xml
+from .concept_hopper import compute_concept_hopper_bounds, hopper_panel_specs
 from .concept_mujoco_ports import WHEEL_RADIUS, ConceptPortDriver, OpeningPassageWatcher
 from .concept_mujoco_watcher import init_3d_human_context
 from .concept_season_env import hydrate_scoring_target_openings
@@ -94,10 +95,8 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
         SubElement(unit, "geom", name=f"{name}_bumper{idx}_1", type="capsule", euler="90 0 0", pos=_vec((sign * (fx / 2.0 + bm - rb), 0.0, bz)), size=_vec((rb, span_y)), mass="0.325", contype="3", conaffinity="3")
         SubElement(unit, "geom", name=f"{name}_side{idx}_1", type="capsule", euler="0 90 0", pos=_vec((0.0, sign * (fy / 2.0 + bm - rb), bz)), size=_vec((rb, span_x)), mass="0.325", contype="3", conaffinity="3")
     top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
-    wall_h = max(0.06, top_local - 0.18)
-    for idx, sign in enumerate((-1.0, 1.0)):
-        SubElement(unit, "geom", name=f"{name}_hopper_y{idx}", type="box", pos=_vec((0.0, sign * (fy / 2.0 - 0.018), 0.18 + wall_h / 2.0)), size=_vec((fx / 2.0 - 0.01, 0.018, wall_h / 2.0)), mass="0.25", contype="0", conaffinity="0")
-        SubElement(unit, "geom", name=f"{name}_hopper_x{idx}", type="box", pos=_vec((sign * (fx / 2.0 - 0.018), 0.0, 0.18 + wall_h / 2.0)), size=_vec((0.018, fy / 2.0 - 0.036, wall_h / 2.0)), mass="0.25", contype="0", conaffinity="0")
+    for suf, p_pos, p_size in hopper_panel_specs(spec, z_offset_m=-(WHEEL_RADIUS + 0.0005)):
+        SubElement(unit, "geom", name=f"{name}_{suf}", type="box", pos=_vec(p_pos), size=_vec(p_size), mass="0.20", contype="0", conaffinity="0")
     _append_ports_and_swerve(unit, motors, entry, top_local)
     contact_el = xml.find("contact")
     if contact_el is None:

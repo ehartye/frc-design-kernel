@@ -15,6 +15,7 @@ from game_model.pieces import Route, Supply
 from game_model.scoring import unwrap
 from game_model.vocab import Alliance, Belonging, Choice, ThingKind
 
+from .concept_hopper import compute_concept_hopper_bounds, hopper_panel_specs
 from .concept_metrics import StaffedSupplySpec
 from .concept_spec import StockSeed
 from .concept_staging import (
@@ -270,13 +271,14 @@ def build_world_viewer_meshes(field, robots=()) -> list[dict]:
             "pos": [0.0, 0.0, round(spec.ground_clearance_m + 0.06, 4)],
             "size": [round(spec.frame_x_m * 0.5, 4), round(spec.frame_y_m * 0.5, 4), 0.055],
         })
-        meshes.append({
-            "name": f"{entry.id}_hopper",
-            "body": entry.id,
-            "type": 6,
-            "pos": [0.0, 0.0, round(spec.stowed_height_m * 0.55, 4)],
-            "size": [round(spec.frame_x_m * 0.44, 4), round(spec.frame_y_m * 0.44, 4), round(max(0.12, spec.stowed_height_m * 0.42), 4)],
-        })
+        for suf, p_pos, p_size in hopper_panel_specs(spec):
+            meshes.append({
+                "name": f"{entry.id}_{suf}",
+                "body": entry.id,
+                "type": 6,
+                "pos": [round(v, 4) for v in p_pos],
+                "size": [round(v, 4) for v in p_size],
+            })
     return meshes
 
 

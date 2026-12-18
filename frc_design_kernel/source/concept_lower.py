@@ -162,7 +162,8 @@ def _intake_geometry(hx: float, hy: float, rail_top: float, bumper_top: float, s
     return solids, contacts, mount, travel, has_ext
 
 
-def _build_groups(m_nom: float, m_low: float, m_high: float, basis_note: str) -> dict:
+def _build_groups(m_nom: float, m_low: float, m_high: float, basis_note: str,
+                  payload_carried_by: str = "output") -> dict:
     shares = {
         "structure": (0.32, "structure"),
         "drive": (0.24, "drive"),
@@ -181,7 +182,7 @@ def _build_groups(m_nom: float, m_low: float, m_high: float, basis_note: str) ->
             "note": basis_note,
         }
         if name == "payload":
-            entry["carriedBy"] = "output"
+            entry["carriedBy"] = payload_carried_by
         groups[name] = entry
     return groups
 
@@ -381,9 +382,81 @@ def _build_poses_and_motions(si: dict, stowed_h: float, max_h: float, deploy_vec
     return poses, motions
 
 
+def _hopper_and_output_geometry(
+    hx: float, hy: float, cx: float, cy: float, rail_top: float, stowed_h: float,
+    bat_x0: float, bat_x1: float, face: str, has_ext: bool,
+) -> tuple[list[dict], list[dict], list[dict], list[float], list[tuple[float, float, float, float]]]:
+    wall_t = 10.0
+    floor_t = 10.0
+    in_inset = 75.0 if has_ext else 90.0
+    hopper_top = _r(max(rail_top + floor_t + 30.0, stowed_h - 5.0))
+    hx0 = _r(max(bat_x1 + 15.0, -hx + (in_inset if face == "back" else cx + 15.0)))
+    hx1 = _r(hx - (in_inset if face == "front" else 15.0))
+    hy0 = _r(-hy + (in_inset if face == "right" else cy + 15.0))
+    hy1 = _r(hy - (in_inset if face == "left" else cy + 15.0))
+    if hx1 - hx0 < 60.0:
+        hx0, hx1 = _r(-30.0), _r(30.0)
+    if hy1 - hy0 < 60.0:
+        hy0, hy1 = _r(-30.0), _r(30.0)
+    z_floor_top = _r(rail_top + floor_t)
+    solids = [
+        {"name": "hopper_floor", "group": "storage", "shape": {
+            "kind": "box", "fromMm": [hx0, hy0, rail_top], "toMm": [hx1, hy1, z_floor_top],
+        }},
+        {"name": "hopper_wall_front", "group": "storage", "shape": {
+            "kind": "box", "fromMm": [_r(hx1 - wall_t), hy0, z_floor_top], "toMm": [hx1, hy1, hopper_top],
+        }},
+        {"name": "hopper_wall_back", "group": "storage", "shape": {
+            "kind": "box", "fromMm": [hx0, hy0, z_floor_top], "toMm": [_r(hx0 + wall_t), hy1, hopper_top],
+        }},
+        {"name": "hopper_wall_left", "group": "storage", "shape": {
+            "kind": "box", "fromMm": [_r(hx0 + wall_t), _r(hy1 - wall_t), z_floor_top], "toMm": [_r(hx1 - wall_t), hy1, hopper_top],
+        }},
+        {"name": "hopper_wall_right", "group": "storage", "shape": {
+            "kind": "box", "fromMm": [_r(hx0 + wall_t), hy0, z_floor_top], "toMm": [_r(hx1 - wall_t), _r(hy0 + wall_t), hopper_top],
+        }},
+    ]
+    contacts = [
+        {"pair": ["hopper_floor", "frame_base"]},
+        {"pair": ["hopper_wall_front", "hopper_floor"]},
+        {"pair": ["hopper_wall_back", "hopper_floor"]},
+        {"pair": ["hopper_wall_left", "hopper_floor"]},
+        {"pair": ["hopper_wall_right", "hopper_floor"]},
+        {"pair": ["hopper_wall_left", "hopper_wall_front"]},
+        {"pair": ["hopper_wall_left", "hopper_wall_back"]},
+        {"pair": ["hopper_wall_right", "hopper_wall_front"]},
+        {"pair": ["hopper_wall_right", "hopper_wall_back"]},
+    ]
+    out_y0 = 55.0
+    out_y1 = _r(min(115.0, hy - (75.0 if face == "left" else cy + 15.0)))
+    if out_y1 - out_y0 < 20.0:
+        out_y0, out_y1 = _r(-hy + cy + 15.0), _r(-hy + cy + 55.0)
+    solids.append({"name": "output_carriage", "group": "output", "shape": {
+        "kind": "box", "fromMm": [bat_x0, out_y0, rail_top], "toMm": [bat_x1, out_y1, stowed_h],
+    }})
+    contacts.append({"pair": ["output_carriage", "frame_base"]})
+
+    hcx, hcy = _r(0.5 * (hx0 + hx1)), _r(0.5 * (hy0 + hy1))
+    pay_z1 = _r(min(hopper_top - 2.0, z_floor_top + 24.0))
+    solids.append({"name": "sample_piece", "group": "payload", "shape": {
+        "kind": "box", "fromMm": [_r(hcx - 12.0), _r(hcy - 12.0), z_floor_top],
+        "toMm": [_r(hcx + 12.0), _r(hcy + 12.0), pay_z1],
+    }})
+    contacts.append({"pair": ["sample_piece", "hopper_floor"]})
+
+    mounts = [
+        {"group": "storage", "member": "hopper_floor", "on": "frame_base", "atMm": [hcx, hcy, rail_top]},
+        {"group": "output", "member": "output_carriage", "on": "frame_base",
+         "atMm": [_r(0.5 * (bat_x0 + bat_x1)), _r(0.5 * (out_y0 + out_y1)), rail_top]},
+    ]
+    inner_box = [_r(hx0 + wall_t), _r(hy0 + wall_t), z_floor_top, _r(hx1 - wall_t), _r(hy1 - wall_t), hopper_top]
+    occupied_xy = [(hx0, hy0, hx1, hy1), (bat_x0, _r(out_y0 - 15.0), bat_x1, out_y1)]
+    return solids, contacts, mounts, inner_box, occupied_xy
+
+
 def _motor_solids_for_concept(
     hx: float, hy: float, cx: float, cy: float, rail_top: float, stowed_h: float,
-    bat_x0: float, bat_x1: float, core_hx: float, core_hy: float, out_hy: float,
+    bat_x0: float, bat_x1: float, extra_occupied: list[tuple[float, float, float, float]],
     in_solids: list[dict], deploy_vec: list[float],
 ) -> tuple[list[dict], list[dict]]:
     in_mount_box = (
@@ -401,8 +474,7 @@ def _motor_solids_for_concept(
     )
     occupied_xy = [
         (bat_x0, -35.0, bat_x1, 35.0),
-        (_r(-core_hx), _r(-core_hy), _r(core_hx), _r(core_hy)),
-        (-12.0, out_hy, 12.0, _r(out_hy + 22.0)),
+        *extra_occupied,
         in_mount_box,
         ir_sweep_box,
     ]
@@ -427,12 +499,13 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     max_h = _r(body["maxHeight"].value * MM)
     bumper_top = _r(min(stowed_h - 35.0, gc + 127.0)) if bt > 0.0 else rail_top
     profile = body.get("frameProfile")
-    cx, _ = _chamfer_xy(hx, hy, profile)
+    cx, cy = _chamfer_xy(hx, hy, profile)
 
     mass_q = si["mass"]
     m_nom, m_low, m_high = (mass_q.value, mass_q.low, mass_q.high) if mass_q else DEFAULT_MASS_KG
     basis_note = f"Lowered from concept '{concept.id}' ({concept.name})."
-    groups = _build_groups(m_nom, m_low, m_high, basis_note)
+    has_cap = any(q.value > 0 for q in si["storage"].get("capacity", {}).values())
+    groups = _build_groups(m_nom, m_low, m_high, basis_note, payload_carried_by=("storage" if has_cap else "output"))
 
     solids = [{"name": "frame_base", "group": "structure", "shape": _frame_shape(hx, hy, gc, rail_top, profile)}]
     contacts = []
@@ -445,7 +518,6 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     solids.extend(bmp_solids)
     contacts.extend(bmp_contacts)
 
-    # Battery pack near rear-left/center of frame, well clear of central storage bay.
     bat_x0 = _r(-hx + cx + 15.0)
     bat_x1 = _r(min(-hx + cx + 75.0, -70.0))
     bat_h = min(80.0, max(25.0, stowed_h - rail_top - 20.0))
@@ -454,49 +526,27 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     }})
     contacts.append({"pair": ["battery_pack", "frame_base"]})
 
-    # Storage & output stack centered inside frame, clear of battery and intake edge.
-    core_hx = min(55.0, max(30.0, hx - 110.0))
-    core_hy = min(55.0, max(30.0, hy - 110.0))
-    storage_top = _r(rail_top + max(40.0, (stowed_h - rail_top) * 0.45))
-    solids.append({"name": "storage_bay", "group": "storage", "shape": {
-        "kind": "box", "fromMm": [_r(-core_hx), _r(-core_hy), rail_top], "toMm": [_r(core_hx), _r(core_hy), storage_top],
-    }})
-    contacts.append({"pair": ["storage_bay", "frame_base"]})
-
-    out_hx, out_hy = _r(core_hx * 0.75), _r(core_hy * 0.75)
-    solids.append({"name": "output_carriage", "group": "output", "shape": {
-        "kind": "box", "fromMm": [-out_hx, -out_hy, storage_top], "toMm": [out_hx, out_hy, stowed_h],
-    }})
-    contacts.append({"pair": ["output_carriage", "storage_bay"]})
-
-    # Payload carried rigidly by output, touching its +Y side face, >= 10 mm above storage_bay.
-    pay_z0 = _r(min(stowed_h - 20.0, storage_top + 10.0))
-    pay_z1 = _r(min(stowed_h - 2.0, pay_z0 + 25.0))
-    solids.append({"name": "sample_piece", "group": "payload", "shape": {
-        "kind": "box", "fromMm": [-12.0, out_hy, pay_z0], "toMm": [12.0, _r(out_hy + 22.0), pay_z1],
-    }})
-    contacts.append({"pair": ["sample_piece", "output_carriage"]})
-
     in_solids, in_contacts, in_mount, deploy_vec, has_ext = _intake_geometry(
         hx, hy, rail_top, bumper_top, stowed_h, si["inputs"][0],
     )
     solids.extend(in_solids)
     contacts.extend(in_contacts)
 
-    cy = _chamfer_xy(hx, hy, profile)[1]
+    hop_solids, hop_contacts, hop_mounts, hopper_inner_box, hop_occ = _hopper_and_output_geometry(
+        hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, si["inputs"][0]["face"], has_ext,
+    )
+    solids.extend(hop_solids)
+    contacts.extend(hop_contacts)
+
     m_solids, m_contacts = _motor_solids_for_concept(
-        hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, core_hx, core_hy, out_hy, in_solids, deploy_vec,
+        hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, hop_occ, in_solids, deploy_vec,
     )
     solids.extend(m_solids)
     contacts.extend(m_contacts)
 
     lift_mm = _r(max(0.0, max_h - stowed_h))
     motors, drives = _build_motors_and_drives(si, m_nom, m_low, m_high, deploy_vec, has_ext, lift_mm, basis_note)
-    mounts = [
-        {"group": "storage", "member": "storage_bay", "on": "frame_base", "atMm": [0.0, 0.0, rail_top]},
-        in_mount,
-        {"group": "output", "member": "output_carriage", "on": "storage_bay", "atMm": [0.0, 0.0, storage_top]},
-    ]
+    mounts = [hop_mounts[0], in_mount, hop_mounts[1]]
     poses, motions = _build_poses_and_motions(si, stowed_h, max_h, deploy_vec, has_ext, basis_note)
 
     design = {
@@ -519,8 +569,5 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
         "motions": motions,
     }
     if piece_metrics is not None:
-        apply_cargo_scaffolding(
-            design, concept, piece_metrics,
-            hx=hx, hy=hy, cx=cx, cy=cy, rail_top=rail_top, stowed_h=stowed_h, core_hx=core_hx, core_hy=core_hy,
-        )
+        apply_cargo_scaffolding(design, concept, piece_metrics, hopper_inner_box=hopper_inner_box)
     return design

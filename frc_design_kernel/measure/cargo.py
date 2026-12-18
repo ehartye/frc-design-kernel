@@ -229,6 +229,37 @@ def _payload_mass_summary(assembly, cargo: dict, absent) -> tuple[dict, dict, di
     return _ranged(dry_triple), _ranged(pay_triple), exp_out, _ranged(loaded_triple), ok
 
 
+def _collect_cargo_failures(
+    *, bay_env_ok: bool, bay_violations: list[dict], bay_containment_failures: list[str],
+    clear_vol_m3: float, capacity: int, theo_max: int, packed_est: int, packed_grid: int,
+    ignore_audit_ok: bool, invalid_ignored: list[dict], passage_rows: list[dict],
+    bay_blockages: list[dict], payload_mass_ok: bool, pay_mass: dict, exp_mass: dict | None,
+) -> list[str]:
+    failures = []
+    if not bay_env_ok:
+        failures.append(f"declared bay exceeds stowed robot envelope ({len(bay_violations)} violation(s))")
+    failures.extend(bay_containment_failures)
+    if clear_vol_m3 <= 0.0:
+        failures.append("clear cargo bay volume is 0 m^3")
+    if capacity > theo_max:
+        failures.append(f"capacity {capacity} exceeds theoretical max {theo_max}")
+    if capacity > packed_est:
+        failures.append(f"capacity {capacity} exceeds packed estimate {packed_est}")
+    if packed_grid < capacity:
+        failures.append(f"discrete packed count {packed_grid} < claimed capacity {capacity}")
+    if not ignore_audit_ok:
+        bad = ", ".join(f"{r['solid']} ({r['role']})" for r in invalid_ignored)
+        failures.append(f"non-mechanism solid(s) in ignoreSolids: {bad}")
+    for r in passage_rows:
+        if not r["ok"]:
+            failures.append(f"passage '{r['name']}' min clearance {r['minClearanceMm']} mm < 0 (against {r['worstSolid']})")
+    for b in bay_blockages:
+        failures.append(b["reason"])
+    if not payload_mass_ok:
+        failures.append(f"modeled payload mass {pay_mass['value']:.3f} kg < 0.99 * expected low {exp_mass['range'][0]:.3f} kg")
+    return failures
+
+
 def measure_cargo(assembly, pose=None, absent=()) -> dict:
     """Measure clear cargo bay volume, packing bounds, swept passage clearances, bay blockages, and payload mass."""
     cargo = assembly.data.get("cargo")
@@ -259,8 +290,21 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
     packed_est = math.floor(clear_vol_m3 * packing_factor / piece_vol_m3)
     packed_grid = cargo_probe.lattice_pack_count(clipped_boxes, clear_shape, obs_shapes, obs_boxes, cargo)
 
+    bay_containment = cargo_probe.probe_bay_containment(
+        clipped_entries, float(cargo["pieceNarrowMm"]), cargo["passages"], obs_shapes, obs_boxes,
+    )
+    bay_containment_ok = bool(bay_containment["ok"])
+    bay_containment_failures = list(bay_containment["failures"])
+
     bay_env_ok = len(bay_violations) == 0
-    capacity_ok = clear_vol_m3 > 0.0 and capacity <= theo_max and capacity <= packed_est and bay_env_ok
+    capacity_ok = (
+        clear_vol_m3 > 0.0
+        and capacity <= theo_max
+        and capacity <= packed_est
+        and packed_grid >= capacity
+        and bay_env_ok
+        and bay_containment_ok
+    )
 
     ignored_solids, invalid_ignored, per_passage_ignored = _audit_ignored(assembly, cargo["passages"])
     ignore_audit_ok = len(invalid_ignored) == 0
@@ -280,26 +324,13 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
     passages_ok = ignore_audit_ok and all(r["ok"] for r in passage_rows) and not bay_blocked
 
     dry_mass, pay_mass, exp_mass, loaded_mass, payload_mass_ok = _payload_mass_summary(assembly, cargo, absent)
-
-    failures = []
-    if not bay_env_ok:
-        failures.append(f"declared bay exceeds stowed robot envelope ({len(bay_violations)} violation(s))")
-    if clear_vol_m3 <= 0.0:
-        failures.append("clear cargo bay volume is 0 m^3")
-    if capacity > theo_max:
-        failures.append(f"capacity {capacity} exceeds theoretical max {theo_max}")
-    if capacity > packed_est:
-        failures.append(f"capacity {capacity} exceeds packed estimate {packed_est}")
-    if not ignore_audit_ok:
-        bad = ", ".join(f"{r['solid']} ({r['role']})" for r in invalid_ignored)
-        failures.append(f"non-mechanism solid(s) in ignoreSolids: {bad}")
-    for r in passage_rows:
-        if not r["ok"]:
-            failures.append(f"passage '{r['name']}' min clearance {r['minClearanceMm']} mm < 0 (against {r['worstSolid']})")
-    for b in bay_blockages:
-        failures.append(b["reason"])
-    if not payload_mass_ok:
-        failures.append(f"modeled payload mass {pay_mass['value']:.3f} kg < 0.99 * expected low {exp_mass['range'][0]:.3f} kg")
+    failures = _collect_cargo_failures(
+        bay_env_ok=bay_env_ok, bay_violations=bay_violations, bay_containment_failures=bay_containment_failures,
+        clear_vol_m3=clear_vol_m3, capacity=capacity, theo_max=theo_max, packed_est=packed_est,
+        packed_grid=packed_grid, ignore_audit_ok=ignore_audit_ok, invalid_ignored=invalid_ignored,
+        passage_rows=passage_rows, bay_blockages=bay_blockages, payload_mass_ok=payload_mass_ok,
+        pay_mass=pay_mass, exp_mass=exp_mass,
+    )
 
     return {
         "pose": stowed_pose,
@@ -314,6 +345,9 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
         "bays": bay_rows,
         "bayEnvelopeOk": bay_env_ok,
         "bayEnvelopeViolations": bay_violations,
+        "bayContainmentOk": bay_containment_ok,
+        "bayContainmentFailures": bay_containment_failures,
+        "bayContainment": bay_containment["bays"],
         "clearVolumeM3": round(clear_vol_m3, 6),
         "theoreticalMaxCount": theo_max,
         "packedCapacityEstimate": packed_est,

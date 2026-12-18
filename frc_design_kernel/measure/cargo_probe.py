@@ -16,6 +16,7 @@ from ..kernel import booleans, props, shapes
 from ..kernel.between import distance, gap_and_overlap, vertex
 from ..kernel.transform import moved
 from ..motion import matrix as mx
+from .cargo_containment import probe_bay_containment
 from .pairs import box_gap
 
 
@@ -262,66 +263,217 @@ def probe_passage(passage: dict, cargo: dict, obstacle_shapes: dict, obstacle_bo
     }
 
 
-def lattice_pack_count(bay_boxes: list[list[float]], clear_shape, obstacle_shapes: dict,
-                       obstacle_boxes: dict, cargo: dict) -> int:
-    """Conservative 3D lattice placement count of discrete non-overlapping pieces inside clipped clear bays."""
-    if clear_shape is None or not props.solids(clear_shape):
-        return 0
+def _point_clear_in_bay(
+    pt: tuple[float, float, float],
+    sx: float, sy: float, sz: float, eps: float,
+    kind: str, local_solid,
+    clear_shape, obstacle_shapes: dict, obstacle_boxes: dict,
+) -> bool:
+    if clear_shape is not None:
+        clf = BRepClass3d_SolidClassifier(clear_shape, gp_Pnt(pt[0], pt[1], pt[2]), 1e-6)
+        if clf.State() != TopAbs_IN:
+            return False
+    if not obstacle_shapes:
+        return True
+    if kind == "sphere":
+        clr, _ = _probe_sphere_point(pt, 0.5 * sx - eps, obstacle_shapes, obstacle_boxes)
+        return clr >= -1e-4
+    p_box = [
+        pt[0] - 0.5 * sx + eps, pt[1] - 0.5 * sy + eps, pt[2] - 0.5 * sz + eps,
+        pt[0] + 0.5 * sx - eps, pt[1] + 0.5 * sy - eps, pt[2] + 0.5 * sz - eps,
+    ]
+    moved_p = moved(local_solid, mx.translation(pt))
+    return all(
+        box_gap(p_box, obstacle_boxes[n]) > 1e-4 or distance(moved_p, obs) > 1e-4
+        for n, obs in obstacle_shapes.items()
+    )
+
+
+def _pack_axis_aligned(
+    bay_boxes: list[list[float]], sx: float, sy: float, sz: float, eps: float, narrow: float,
+    kind: str, local_solid, clear_shape, obstacle_shapes: dict, obstacle_boxes: dict,
+    shift_frac: float,
+) -> list[tuple[float, float, float]]:
+    placed: list[tuple[float, float, float]] = []
+    min_d2 = (narrow - 1e-3) ** 2
+    for b in bay_boxes:
+        if b[3] - b[0] < sx - 1e-3 or b[4] - b[1] < sy - 1e-3 or b[5] - b[2] < sz - 1e-3:
+            continue
+        nx = max(1, int(math.floor((b[3] - b[0]) / sx)))
+        ny = max(1, int(math.floor((b[4] - b[1]) / sy)))
+        nz = max(1, int(math.floor((b[5] - b[2]) / sz)))
+        if nx * ny * nz > 4000:
+            continue
+        ox = b[0] + 0.5 * sx + shift_frac * ((b[3] - b[0]) - nx * sx)
+        oy = b[1] + 0.5 * sy + shift_frac * ((b[4] - b[1]) - ny * sy)
+        oz = b[2] + 0.5 * sz + shift_frac * ((b[5] - b[2]) - nz * sz)
+        for iz in range(nz):
+            z = oz + iz * sz
+            for iy in range(ny):
+                y = oy + iy * sy
+                for ix in range(nx):
+                    x = ox + ix * sx
+                    if any(
+                        (abs(x - px) < sx - 1e-3 and abs(y - py) < sy - 1e-3 and abs(z - pz) < sz - 1e-3)
+                        or ((x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2 < min_d2)
+                        for px, py, pz in placed
+                    ):
+                        continue
+                    if _point_clear_in_bay((x, y, z), sx, sy, sz, eps, kind, local_solid, clear_shape, obstacle_shapes, obstacle_boxes):
+                        placed.append((x, y, z))
+    return placed
+
+
+def _pack_staggered_spheres(
+    bay_boxes: list[list[float]], d: float, eps: float,
+    clear_shape, obstacle_shapes: dict, obstacle_boxes: dict,
+    *, hcp_z: bool, swap_xy: bool,
+) -> list[tuple[float, float, float]]:
+    r = 0.5 * d
+    du = d
+    dv = d * math.sqrt(3.0) * 0.5
+    dz = d * math.sqrt(2.0 / 3.0) if hcp_z else d
+    d2_min = (d - 1e-3) ** 2
+    placed: list[tuple[float, float, float]] = []
+    for b in bay_boxes:
+        x0, x1 = b[0] + r, b[3] - r
+        y0, y1 = b[1] + r, b[4] - r
+        z0, z1 = b[2] + r, b[5] - r
+        if x1 < x0 - 1e-3 or y1 < y0 - 1e-3 or z1 < z0 - 1e-3:
+            continue
+        u0, u1 = (y0, y1) if swap_xy else (x0, x1)
+        v0, v1 = (x0, x1) if swap_xy else (y0, y1)
+        nz = max(1, int(math.floor((z1 - z0) / dz)) + 1)
+        nv = max(1, int(math.floor((v1 - v0) / dv)) + 1)
+        nu = max(1, int(math.floor((u1 - u0) / du)) + 1)
+        if nx_est := (nu * nv * nz) > 4000:
+            continue
+        for iz in range(nz):
+            z = z0 + iz * dz
+            if z > z1 + 1e-6:
+                break
+            v_layer_shift = (d / (2.0 * math.sqrt(3.0))) if (hcp_z and iz % 2 == 1) else 0.0
+            for iv in range(nv):
+                v = v0 + v_layer_shift + iv * dv
+                if v > v1 + 1e-6:
+                    break
+                u_shift = 0.5 * du if ((iv + (iz % 2 if hcp_z else 0)) % 2 == 1) else 0.0
+                for iu in range(nu):
+                    u = u0 + u_shift + iu * du
+                    if u > u1 + 1e-6:
+                        break
+                    pt = (v, u, z) if swap_xy else (u, v, z)
+                    if any((pt[0] - px) ** 2 + (pt[1] - py) ** 2 + (pt[2] - pz) ** 2 < d2_min for px, py, pz in placed):
+                        continue
+                    if _point_clear_in_bay(pt, d, d, d, eps, "sphere", None, clear_shape, obstacle_shapes, obstacle_boxes):
+                        placed.append(pt)
+    return placed
+
+
+def _pack_hex_cylinders(
+    bay_boxes: list[list[float]], d: float, h: float, eps: float, narrow: float,
+    kind: str, inner_d: float, axis_idx: int,
+    clear_shape, obstacle_shapes: dict, obstacle_boxes: dict,
+) -> list[tuple[float, float, float]]:
+    axis_vec = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))[axis_idx]
+    local_solid = _piece_solid_along(kind, d, d, h, inner_d, axis_vec, scale=max(0.01, (d - 2.0 * eps) / max(d, 1e-6))) if obstacle_shapes else None
+    dims = [d, d, d]
+    dims[axis_idx] = h
+    sx, sy, sz = dims
+    du, dv = d, d * math.sqrt(3.0) * 0.5
+    d2_min = (narrow - 1e-3) ** 2
+    other = [i for i in range(3) if i != axis_idx]
+    placed: list[tuple[float, float, float]] = []
+    for b in bay_boxes:
+        lo = [b[0] + 0.5 * sx, b[1] + 0.5 * sy, b[2] + 0.5 * sz]
+        hi = [b[3] - 0.5 * sx, b[4] - 0.5 * sy, b[5] - 0.5 * sz]
+        if any(hi[k] < lo[k] - 1e-3 for k in range(3)):
+            continue
+        na = max(1, int(math.floor((hi[axis_idx] - lo[axis_idx]) / h)) + 1)
+        nu = max(1, int(math.floor((hi[other[0]] - lo[other[0]]) / du)) + 1)
+        nv = max(1, int(math.floor((hi[other[1]] - lo[other[1]]) / dv)) + 1)
+        if na * nu * nv > 4000:
+            continue
+        for ia in range(na):
+            wa = lo[axis_idx] + ia * h
+            if wa > hi[axis_idx] + 1e-6:
+                break
+            for iv in range(nv):
+                wv = lo[other[1]] + iv * dv
+                if wv > hi[other[1]] + 1e-6:
+                    break
+                u_shift = 0.5 * du if (iv % 2 == 1) else 0.0
+                for iu in range(nu):
+                    wu = lo[other[0]] + u_shift + iu * du
+                    if wu > hi[other[0]] + 1e-6:
+                        break
+                    coords = [0.0, 0.0, 0.0]
+                    coords[axis_idx], coords[other[0]], coords[other[1]] = wa, wu, wv
+                    pt = (coords[0], coords[1], coords[2])
+                    if any(
+                        ((pt[0] - px) ** 2 + (pt[1] - py) ** 2 + (pt[2] - pz) ** 2 < d2_min)
+                        or (abs(pt[axis_idx] - (px, py, pz)[axis_idx]) < h - 1e-3
+                            and math.hypot(pt[other[0]] - (px, py, pz)[other[0]], pt[other[1]] - (px, py, pz)[other[1]]) < d - 1e-3)
+                        for px, py, pz in placed
+                    ):
+                        continue
+                    if _point_clear_in_bay(pt, sx, sy, sz, eps, kind, local_solid, clear_shape, obstacle_shapes, obstacle_boxes):
+                        placed.append(pt)
+    return placed
+
+
+def pack_bay_centers(
+    bay_boxes: list[list[float]],
+    clear_shape,
+    obstacle_shapes: dict,
+    obstacle_boxes: dict,
+    cargo: dict,
+) -> list[tuple[float, float, float]]:
+    """Evaluate axis-aligned lattice and staggered/HCP 3D packing; return best non-overlapping piece centers (mm)."""
+    if clear_shape is not None and not props.solids(clear_shape):
+        return []
     dx, dy, dz, inner_d = resolve_piece_dimensions(cargo)
     kind = cargo["pieceShape"]
     narrow = float(cargo["pieceNarrowMm"])
     eps = min(0.25, 0.02 * narrow)
-    if kind == "sphere":
-        configs = [((dx, dx, dx), shapes.sphere([0.0, 0.0, 0.0], 0.5 * dx - eps))]
-    else:
-        perms = sorted({(a, b, c) for a, b, c in (
-            (dx, dy, dz), (dx, dz, dy), (dy, dx, dz), (dy, dz, dx), (dz, dx, dy), (dz, dy, dx),
-        )})
-        configs = [
-            ((a, b, c), shapes.box([-0.5 * a + eps, -0.5 * b + eps, -0.5 * c + eps],
-                                   [0.5 * a - eps, 0.5 * b - eps, 0.5 * c - eps]))
-            for a, b, c in perms
-        ]
+    best: list[tuple[float, float, float]] = []
 
-    best_total = 0
-    for (sx, sy, sz), local_solid in configs:
+    if kind == "sphere":
         for shift_frac in (0.0, 0.5):
-            placed: list[tuple[float, float, float]] = []
-            for b in bay_boxes:
-                if b[3] - b[0] < sx - 1e-3 or b[4] - b[1] < sy - 1e-3 or b[5] - b[2] < sz - 1e-3:
-                    continue
-                nx = max(1, int(math.floor((b[3] - b[0]) / sx)))
-                ny = max(1, int(math.floor((b[4] - b[1]) / sy)))
-                nz = max(1, int(math.floor((b[5] - b[2]) / sz)))
-                if nx * ny * nz > 4000:
-                    continue
-                rem_x = (b[3] - b[0]) - nx * sx
-                rem_y = (b[4] - b[1]) - ny * sy
-                rem_z = (b[5] - b[2]) - nz * sz
-                ox = b[0] + 0.5 * sx + shift_frac * rem_x
-                oy = b[1] + 0.5 * sy + shift_frac * rem_y
-                oz = b[2] + 0.5 * sz + shift_frac * rem_z
-                for ix in range(nx):
-                    x = ox + ix * sx
-                    for iy in range(ny):
-                        y = oy + iy * sy
-                        for iz in range(nz):
-                            z = oz + iz * sz
-                            if any(abs(x - px) < sx - 1e-3 and abs(y - py) < sy - 1e-3 and abs(z - pz) < sz - 1e-3
-                                   for px, py, pz in placed):
-                                continue
-                            clf = BRepClass3d_SolidClassifier(clear_shape, gp_Pnt(x, y, z), 1e-6)
-                            if clf.State() != TopAbs_IN:
-                                continue
-                            p_box = [x - 0.5 * sx + eps, y - 0.5 * sy + eps, z - 0.5 * sz + eps,
-                                     x + 0.5 * sx - eps, y + 0.5 * sy - eps, z + 0.5 * sz - eps]
-                            moved_p = moved(local_solid, mx.translation((x, y, z)))
-                            if all(box_gap(p_box, obstacle_boxes[n]) > 1e-4 or distance(moved_p, obs) > 1e-4
-                                   for n, obs in obstacle_shapes.items()):
-                                placed.append((x, y, z))
-            if len(placed) > best_total:
-                best_total = len(placed)
-    return best_total
+            cand = _pack_axis_aligned(bay_boxes, dx, dx, dx, eps, narrow, kind, None, clear_shape, obstacle_shapes, obstacle_boxes, shift_frac)
+            if len(cand) > len(best):
+                best = cand
+        for hcp_z in (True, False):
+            for swap_xy in (False, True):
+                cand = _pack_staggered_spheres(bay_boxes, dx, eps, clear_shape, obstacle_shapes, obstacle_boxes, hcp_z=hcp_z, swap_xy=swap_xy)
+                if len(cand) > len(best):
+                    best = cand
+        return best
+
+    perms = sorted({(a, b, c) for a, b, c in (
+        (dx, dy, dz), (dx, dz, dy), (dy, dx, dz), (dy, dz, dx), (dz, dx, dy), (dz, dy, dx),
+    )})
+    for a, b_dim, c in perms:
+        local_solid = shapes.box(
+            [-0.5 * a + eps, -0.5 * b_dim + eps, -0.5 * c + eps],
+            [0.5 * a - eps, 0.5 * b_dim - eps, 0.5 * c - eps],
+        ) if obstacle_shapes else None
+        for shift_frac in (0.0, 0.5):
+            cand = _pack_axis_aligned(bay_boxes, a, b_dim, c, eps, narrow, kind, local_solid, clear_shape, obstacle_shapes, obstacle_boxes, shift_frac)
+            if len(cand) > len(best):
+                best = cand
+    if kind in ("cylinder", "ring"):
+        for axis_idx in (2, 0, 1):
+            cand = _pack_hex_cylinders(bay_boxes, dx, dz, eps, narrow, kind, inner_d, axis_idx, clear_shape, obstacle_shapes, obstacle_boxes)
+            if len(cand) > len(best):
+                best = cand
+    return best
+
+
+def lattice_pack_count(bay_boxes: list[list[float]], clear_shape, obstacle_shapes: dict,
+                       obstacle_boxes: dict, cargo: dict) -> int:
+    """Discrete non-overlapping 3D piece count inside clipped clear bays (max of axis-aligned and HCP/staggered)."""
+    return len(pack_bay_centers(bay_boxes, clear_shape, obstacle_shapes, obstacle_boxes, cargo))
 
 
 def _column_intervals(x: float, y: float, bz0: float, bz1: float, candidates: list[tuple[str, object]]) -> list[tuple[float, float, str]]:
