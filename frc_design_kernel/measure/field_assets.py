@@ -26,6 +26,7 @@ from . import field_geometry, field_map
 from .mesh_export import read_glb_asset_extras, write_glb, write_obj
 
 VISUAL_SCHEMA = "frc-design-kernel/field-visual-assets@1"
+COLOR_SCHEMA = 1
 CACHE_ENV = "FRC_FIELD_CACHE"
 NOTICE = "Derived locally from publisher STEP CAD; do not commit raw or tessellated third-party field CAD to public repositories."
 
@@ -127,7 +128,7 @@ def _matches_filter(item: dict[str, Any], patterns: list[str] | None) -> bool:
     return any(fnmatch.fnmatch(label, p) or fnmatch.fnmatch(item["of"], p) for p in patterns)
 
 
-def _solids_for_config(how: dict[str, Any], parts: dict[str, Any], where: str) -> list[Any]:
+def _colored_solids_for_config(how: dict[str, Any], parts: dict[str, Any], where: str) -> list[tuple[Any, tuple[float, float, float] | None]]:
     selectors = how["listed"] if "listed" in how else [how["grouped"]]
     chosen_names: list[str] = []
     seen: set[str] = set()
@@ -137,7 +138,14 @@ def _solids_for_config(how: dict[str, Any], parts: dict[str, Any], where: str) -
             if name not in seen:
                 seen.add(name)
                 chosen_names.append(name)
-    return [solid for name in chosen_names for solid in parts[name].solids()]
+    out: list[tuple[Any, tuple[float, float, float] | None]] = []
+    for name in chosen_names:
+        part = parts[name]
+        if hasattr(part, "colored_solids"):
+            out.extend(part.colored_solids())
+        else:
+            out.extend((solid, None) for solid in part.solids())
+    return out
 
 
 def _is_tiny_solid(solid: Any, min_solid_mm: float) -> bool:
@@ -165,6 +173,28 @@ def _tessellate_solids_m(
     return verts_m, tris
 
 
+def _tessellate_colored_primitives_m(
+    colored_solids: list[tuple[Any, tuple[float, float, float] | None]],
+    linear_mm: float,
+    angular_rad: float,
+    min_solid_mm: float = 0.0,
+) -> list[dict[str, Any]]:
+    buckets: dict[tuple[float, float, float] | None, list[Any]] = {}
+    for solid, color in colored_solids:
+        key = (round(float(color[0]), 4), round(float(color[1]), 4), round(float(color[2]), 4)) if color else None
+        buckets.setdefault(key, []).append(solid)
+    primitives: list[dict[str, Any]] = []
+    for color_key, group_solids in buckets.items():
+        verts_m, tris = _tessellate_solids_m(group_solids, linear_mm, angular_rad, min_solid_mm=min_solid_mm)
+        if not verts_m or not tris:
+            continue
+        prim: dict[str, Any] = {"vertices_m": verts_m, "triangles": tris}
+        if color_key is not None:
+            prim["color"] = list(color_key)
+        primitives.append(prim)
+    return primitives
+
+
 def _collect_shape_nodes(
     parsed: dict[str, Any],
     parts: dict[str, Any],
@@ -180,12 +210,12 @@ def _collect_shape_nodes(
             continue
         for cfg_name, how in item["configurations"].items():
             where = item["where"] + (f" configuration {cfg_name}" if cfg_name else "")
-            solids = _solids_for_config(how, parts, where)
-            verts_m, tris = _tessellate_solids_m(solids, linear_mm, angular_rad, min_solid_mm=min_solid_mm)
-            if not verts_m or not tris:
+            colored = _colored_solids_for_config(how, parts, where)
+            primitives = _tessellate_colored_primitives_m(colored, linear_mm, angular_rad, min_solid_mm=min_solid_mm)
+            if not primitives:
                 continue
             node_name = f"{item['of']}_{item['alliance']}_{item['copy']}" + (f"_{cfg_name}" if cfg_name else "")
-            collected.append((item, cfg_name, {"name": node_name, "vertices_m": verts_m, "triangles": tris}))
+            collected.append((item, cfg_name, {"name": node_name, "primitives": primitives}))
     return collected
 
 
@@ -202,6 +232,8 @@ def _viewer_cache_matches(
     if extras.get("cadSha256") != expected_sha or extras.get("mapSha256") != map_sha:
         return False
     if extras.get("redistributable") is not False:
+        return False
+    if int(extras.get("colorSchema", 0) or 0) != COLOR_SCHEMA:
         return False
     try:
         return (
@@ -241,7 +273,7 @@ def hydrate_field_assets(
         cad_file_override=cad_file,
         downloader=downloader,
     )
-    parts = field_geometry.read_parts(step_path, parsed["matrix"])
+    parts = field_geometry.read_parts(step_path, parsed["matrix"], include_colors=True)
 
     out_root = Path(out_dir).resolve()
     out_root.mkdir(parents=True, exist_ok=True)
@@ -253,6 +285,7 @@ def hydrate_field_assets(
         "redistributable": False,
         "cadSha256": expected_sha,
         "mapSha256": map_sha,
+        "colorSchema": COLOR_SCHEMA,
         "linearMm": linear_mm,
         "angularRad": angular_rad,
     }
@@ -260,8 +293,9 @@ def hydrate_field_assets(
     item_records: list[dict[str, Any]] = []
 
     for item, cfg_name, node in _collect_shape_nodes(parsed, parts, linear_mm, angular_rad, item_patterns=item_patterns):
-        verts_m = node["vertices_m"]
-        tris = node["triangles"]
+        prims = node["primitives"]
+        all_verts = [v for p in prims for v in p["vertices_m"]]
+        tri_count = sum(len(p["triangles"]) for p in prims)
         node_name = node["name"]
         all_nodes.append(node)
         files_written: dict[str, str] = {}
@@ -274,8 +308,8 @@ def hydrate_field_assets(
                 write_obj([node], meshes_dir / f"{slug}.obj", redistributable=False)
                 files_written["obj"] = f"meshes/{slug}.obj"
         bounds = [
-            [min(v[k] for v in verts_m) for k in range(3)],
-            [max(v[k] for v in verts_m) for k in range(3)],
+            [min(v[k] for v in all_verts) for k in range(3)],
+            [max(v[k] for v in all_verts) for k in range(3)],
         ]
         item_records.append({
             "of": item["of"],
@@ -284,8 +318,8 @@ def hydrate_field_assets(
             "configuration": cfg_name,
             "name": node_name,
             "files": files_written,
-            "vertexCount": len(verts_m),
-            "triangleCount": len(tris),
+            "vertexCount": len(all_verts),
+            "triangleCount": tri_count,
             "boundsM": bounds,
         })
 
@@ -366,7 +400,7 @@ def ensure_cached_viewer_glb(
         cad_file_override=cad_file,
         downloader=downloader,
     )
-    parts = field_geometry.read_parts(step_path, parsed["matrix"])
+    parts = field_geometry.read_parts(step_path, parsed["matrix"], include_colors=True)
     all_nodes = [
         node for _, _, node in _collect_shape_nodes(
             parsed, parts, float(linear_mm), float(angular_rad), min_solid_mm=float(min_solid_mm),
@@ -376,6 +410,7 @@ def ensure_cached_viewer_glb(
         "redistributable": False,
         "cadSha256": expected_sha,
         "mapSha256": map_sha,
+        "colorSchema": COLOR_SCHEMA,
         "itemCount": len(all_nodes),
         "linearMm": float(linear_mm),
         "angularRad": float(angular_rad),

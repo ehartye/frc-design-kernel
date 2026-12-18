@@ -22,6 +22,17 @@ def _pad4(data: bytes, pad_byte: bytes) -> bytes:
     return data if rem == 0 else data + pad_byte * (4 - rem)
 
 
+def _node_primitives(node: dict[str, Any]) -> list[dict[str, Any]]:
+    prims = node.get("primitives")
+    if isinstance(prims, list):
+        return [p for p in prims if p.get("vertices_m") and p.get("triangles")]
+    verts = node.get("vertices_m")
+    tris = node.get("triangles")
+    if verts and tris:
+        return [{"vertices_m": verts, "triangles": tris, "color": node.get("color")}]
+    return []
+
+
 def write_obj(nodes: list[dict[str, Any]], out_path: Path, *, redistributable: bool = True) -> Path:
     """Write named mesh nodes (vertices in SI metres, 0-based triangle indices) to a Wavefront `.obj` file."""
     out_path = Path(out_path)
@@ -31,18 +42,95 @@ def write_obj(nodes: list[dict[str, Any]], out_path: Path, *, redistributable: b
         lines.append("# redistributable: false")
     offset = 1
     for node in nodes:
-        verts = node["vertices_m"]
-        tris = node["triangles"]
-        if not verts or not tris:
+        prims = _node_primitives(node)
+        if not prims:
             continue
         lines.append(f"o {node['name']}")
-        for x, y, z in verts:
-            lines.append(f"v {x:.6f} {y:.6f} {z:.6f}")
-        for a, b, c in tris:
-            lines.append(f"f {a + offset} {b + offset} {c + offset}")
-        offset += len(verts)
+        for prim in prims:
+            verts = prim["vertices_m"]
+            tris = prim["triangles"]
+            for x, y, z in verts:
+                lines.append(f"v {x:.6f} {y:.6f} {z:.6f}")
+            for a, b, c in tris:
+                lines.append(f"f {a + offset} {b + offset} {c + offset}")
+            offset += len(verts)
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return out_path
+
+
+def _pack_primitive(
+    prim: dict[str, Any],
+    bin_chunks: list[bytes],
+    bin_offset: int,
+    buffer_views: list[dict[str, Any]],
+    accessors: list[dict[str, Any]],
+    materials: list[dict[str, Any]],
+    material_map: dict[tuple[float, float, float], int],
+) -> tuple[dict[str, Any], int]:
+    verts = prim["vertices_m"]
+    tris = prim["triangles"]
+    pos_raw = struct.pack(f"<{len(verts) * 3}f", *(c for v in verts for c in v))
+    pos_view_idx = len(buffer_views)
+    buffer_views.append({
+        "buffer": 0,
+        "byteOffset": bin_offset,
+        "byteLength": len(pos_raw),
+        "target": TARGET_ARRAY,
+    })
+    bin_chunks.append(pos_raw)
+    bin_offset += len(pos_raw)
+
+    mins = [min(v[k] for v in verts) for k in range(3)]
+    maxs = [max(v[k] for v in verts) for k in range(3)]
+    pos_acc_idx = len(accessors)
+    accessors.append({
+        "bufferView": pos_view_idx,
+        "componentType": COMPONENT_FLOAT,
+        "count": len(verts),
+        "type": "VEC3",
+        "min": mins,
+        "max": maxs,
+    })
+
+    idx_flat = [i for tri in tris for i in tri]
+    idx_raw = struct.pack(f"<{len(idx_flat)}I", *idx_flat)
+    idx_view_idx = len(buffer_views)
+    buffer_views.append({
+        "buffer": 0,
+        "byteOffset": bin_offset,
+        "byteLength": len(idx_raw),
+        "target": TARGET_ELEMENT,
+    })
+    bin_chunks.append(idx_raw)
+    bin_offset += len(idx_raw)
+
+    idx_acc_idx = len(accessors)
+    accessors.append({
+        "bufferView": idx_view_idx,
+        "componentType": COMPONENT_UINT32,
+        "count": len(idx_flat),
+        "type": "SCALAR",
+        "min": [min(idx_flat)],
+        "max": [max(idx_flat)],
+    })
+
+    entry: dict[str, Any] = {"attributes": {"POSITION": pos_acc_idx}, "indices": idx_acc_idx}
+    color = prim.get("color")
+    if isinstance(color, (list, tuple)) and len(color) >= 3:
+        key = (round(float(color[0]), 4), round(float(color[1]), 4), round(float(color[2]), 4))
+        mat_idx = material_map.get(key)
+        if mat_idx is None:
+            mat_idx = len(materials)
+            material_map[key] = mat_idx
+            materials.append({
+                "pbrMetallicRoughness": {
+                    "baseColorFactor": [key[0], key[1], key[2], 1.0],
+                    "metallicFactor": 0.08,
+                    "roughnessFactor": 0.85,
+                }
+            })
+        entry["material"] = mat_idx
+    return entry, bin_offset
 
 
 def write_glb(nodes: list[dict[str, Any]], out_path: Path, *, extras: dict[str, Any] | None = None) -> Path:
@@ -56,69 +144,28 @@ def write_glb(nodes: list[dict[str, Any]], out_path: Path, *, extras: dict[str, 
     accessors: list[dict[str, Any]] = []
     meshes: list[dict[str, Any]] = []
     gltf_nodes: list[dict[str, Any]] = []
+    materials: list[dict[str, Any]] = []
+    material_map: dict[tuple[float, float, float], int] = {}
 
     for node in nodes:
-        verts = node["vertices_m"]
-        tris = node["triangles"]
-        if not verts or not tris:
+        prims = _node_primitives(node)
+        if not prims:
             continue
-        pos_raw = struct.pack(f"<{len(verts) * 3}f", *(c for v in verts for c in v))
-        pos_view_idx = len(buffer_views)
-        buffer_views.append({
-            "buffer": 0,
-            "byteOffset": bin_offset,
-            "byteLength": len(pos_raw),
-            "target": TARGET_ARRAY,
-        })
-        bin_chunks.append(pos_raw)
-        bin_offset += len(pos_raw)
-
-        mins = [min(v[k] for v in verts) for k in range(3)]
-        maxs = [max(v[k] for v in verts) for k in range(3)]
-        pos_acc_idx = len(accessors)
-        accessors.append({
-            "bufferView": pos_view_idx,
-            "componentType": COMPONENT_FLOAT,
-            "count": len(verts),
-            "type": "VEC3",
-            "min": mins,
-            "max": maxs,
-        })
-
-        idx_flat = [i for tri in tris for i in tri]
-        idx_raw = struct.pack(f"<{len(idx_flat)}I", *idx_flat)
-        idx_view_idx = len(buffer_views)
-        buffer_views.append({
-            "buffer": 0,
-            "byteOffset": bin_offset,
-            "byteLength": len(idx_raw),
-            "target": TARGET_ELEMENT,
-        })
-        bin_chunks.append(idx_raw)
-        bin_offset += len(idx_raw)
-
-        idx_acc_idx = len(accessors)
-        accessors.append({
-            "bufferView": idx_view_idx,
-            "componentType": COMPONENT_UINT32,
-            "count": len(idx_flat),
-            "type": "SCALAR",
-            "min": [min(idx_flat)],
-            "max": [max(idx_flat)],
-        })
-
+        gltf_prims: list[dict[str, Any]] = []
+        for prim in prims:
+            prim_entry, bin_offset = _pack_primitive(
+                prim, bin_chunks, bin_offset, buffer_views, accessors, materials, material_map,
+            )
+            gltf_prims.append(prim_entry)
         mesh_idx = len(meshes)
-        meshes.append({
-            "name": node["name"],
-            "primitives": [{"attributes": {"POSITION": pos_acc_idx}, "indices": idx_acc_idx}],
-        })
+        meshes.append({"name": node["name"], "primitives": gltf_prims})
         gltf_nodes.append({"name": node["name"], "mesh": mesh_idx})
 
     bin_body = _pad4(b"".join(bin_chunks), b"\x00")
     asset_extras: dict[str, Any] = {"axes": "game_model field frame (Z up, metres)"}
     if extras:
         asset_extras.update(extras)
-    doc = {
+    doc: dict[str, Any] = {
         "asset": {
             "version": "2.0",
             "generator": "frc-design-kernel",
@@ -132,6 +179,8 @@ def write_glb(nodes: list[dict[str, Any]], out_path: Path, *, extras: dict[str, 
         "bufferViews": buffer_views,
         "accessors": accessors,
     }
+    if materials:
+        doc["materials"] = materials
     json_body = _pad4(json.dumps(doc, separators=(",", ":")).encode("utf-8"), b" ")
     total_len = 12 + 8 + len(json_body) + 8 + len(bin_body)
     header = struct.pack("<III", GLB_MAGIC, GLB_VERSION, total_len)

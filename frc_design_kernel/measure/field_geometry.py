@@ -29,7 +29,7 @@ from ..errors import DesignError
 from ..kernel import footprint, props
 from ..kernel.between import faces
 from ..kernel.split import convex_pieces
-from ..kernel.step_read import leaves
+from ..kernel.step_read import leaves, leaves_with_colors
 from ..kernel.transform import moved
 from ..workers import silent
 from . import field_map
@@ -68,21 +68,29 @@ class Part:
     over a whole field, are worked out only for the parts an item names; reason then says why any solid was left out.
     """
 
-    def __init__(self, name, path, shape, transform):
+    def __init__(self, name, path, shape, transform, solid_colors=None):
         self.name, self.path, self.shape, self.transform = name, path, shape, transform
+        self.solid_colors = list(solid_colors) if solid_colors is not None else None
         self.held = not shape.IsNull() and bool(props.solids(shape))
-        self.reason, self._solids, self._box = None if self.held else emptiness(shape), None, None
+        self.reason, self._solids, self._colored_solids, self._box = None if self.held else emptiness(shape), None, None, None
 
     def solids(self):
         if self._solids is None:
             raw = props.solids(self.shape) if self.held else []
-            full = [s for s in raw if abs(props.volume(s)) > NO_VOLUME_MM3]
-            if raw and not full:
+            raw_cols = self.solid_colors if self.solid_colors is not None and len(self.solid_colors) == len(raw) else [None] * len(raw)
+            kept_pairs = [(moved(s, self.transform), c) for s, c in zip(raw, raw_cols) if abs(props.volume(s)) > NO_VOLUME_MM3]
+            if raw and not kept_pairs:
                 self.reason = "its solids enclose no volume"
-            elif len(full) < len(raw):
-                self.reason = f"{len(raw) - len(full)} of its {len(raw)} solids enclose no volume; the rest are used"
-            self._solids = [moved(s, self.transform) for s in full]
+            elif len(kept_pairs) < len(raw):
+                self.reason = f"{len(raw) - len(kept_pairs)} of its {len(raw)} solids enclose no volume; the rest are used"
+            self._solids = [s for s, _ in kept_pairs]
+            self._colored_solids = kept_pairs
         return self._solids
+
+    def colored_solids(self):
+        if self._colored_solids is None:
+            self.solids()
+        return self._colored_solids
 
     def centre(self):
         """The middle of a quick box round its solids: enough to tell where it stands."""
@@ -105,17 +113,17 @@ def emptiness(shape):
     return f"it holds no solid, only {count} face{'s' if count != 1 else ''}" if count else "it holds no solid"
 
 
-def read_parts(path, transform):
+def read_parts(path, transform, *, include_colors=False):
     """{name: Part} for every part of the STEP file, in the file's order."""
-    found = leaves(path)
-    paths = ["/".join(name or "(no name)" for name in names) for names, _, _ in found]
+    found = leaves_with_colors(path) if include_colors else [(n, o, s, None) for n, o, s in leaves(path)]
+    paths = ["/".join(name or "(no name)" for name in names) for names, _, _, _ in found]
     counts = {}
     for name in paths:
         counts[name] = counts.get(name, 0) + 1
     parts = {}
-    for path_name, (_, occurrence, shape) in zip(paths, found):
+    for path_name, (_, occurrence, shape, solid_colors) in zip(paths, found):
         name = path_name if counts[path_name] == 1 else f"{path_name} [{occurrence}]"
-        parts[name] = Part(name, path_name, shape, transform)
+        parts[name] = Part(name, path_name, shape, transform, solid_colors=solid_colors)
     return parts
 
 
