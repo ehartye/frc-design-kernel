@@ -429,6 +429,55 @@ class FieldAssetsHydrateTest(unittest.TestCase):
             meshes_dir = out_dir / "meshes"
             self.assertEqual(list(meshes_dir.glob("*")) if meshes_dir.exists() else [], [])
 
+    def test_glb_materials_and_color_schema_cache_invalidation(self):
+        """Catches dropped glTF baseColorFactor materials, broken uncolored fallback, or stale colorless cache hits."""
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            glb_path = tmp / "colored.glb"
+            tri = [[0, 1, 2]]
+            verts = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+            nodes = [
+                {
+                    "name": "thing.surface_none_1",
+                    "primitives": [
+                        {"vertices_m": verts, "triangles": tri, "color": [0.502, 0.502, 0.502]},
+                        {"vertices_m": verts, "triangles": tri, "color": [1.0, 1.0, 1.0]},
+                        {"vertices_m": verts, "triangles": tri, "color": None},
+                    ],
+                },
+                {
+                    "name": "thing.other_none_1",
+                    "primitives": [
+                        {"vertices_m": verts, "triangles": tri, "color": [0.502, 0.502, 0.502]},
+                    ],
+                },
+            ]
+            mesh_export.write_glb(nodes, glb_path, extras={"colorSchema": field_assets.COLOR_SCHEMA})
+            raw = glb_path.read_bytes()
+            json_len = struct.unpack("<I", raw[12:16])[0]
+            doc = json.loads(raw[20:20 + json_len].decode("utf-8"))
+            self.assertEqual(len(doc["materials"]), 2)
+            self.assertEqual(doc["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"], [0.502, 0.502, 0.502, 1.0])
+            self.assertEqual(doc["materials"][1]["pbrMetallicRoughness"]["baseColorFactor"], [1.0, 1.0, 1.0, 1.0])
+            prims0 = doc["meshes"][0]["primitives"]
+            self.assertEqual(prims0[0]["material"], 0)
+            self.assertEqual(prims0[1]["material"], 1)
+            self.assertNotIn("material", prims0[2])
+            self.assertEqual(doc["meshes"][1]["primitives"][0]["material"], 0)
+
+            # Failing control: stale cache extras without colorSchema=1 must miss.
+            stale = {
+                "redistributable": False,
+                "cadSha256": "a" * 64,
+                "mapSha256": "b" * 64,
+                "linearMm": 12.0,
+                "angularRad": 0.65,
+                "minSolidMm": 15.0,
+            }
+            self.assertFalse(field_assets._viewer_cache_matches(stale, "a" * 64, "b" * 64, 12.0, 0.65, 15.0))
+            fresh = {**stale, "colorSchema": field_assets.COLOR_SCHEMA}
+            self.assertTrue(field_assets._viewer_cache_matches(fresh, "a" * 64, "b" * 64, 12.0, 0.65, 15.0))
+
 
 if __name__ == "__main__":
     unittest.main()

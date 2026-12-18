@@ -2,16 +2,20 @@
 from collections import Counter
 
 from OCP.IFSelect import IFSelect_RetDone
+from OCP.Quantity import Quantity_Color
 from OCP.STEPCAFControl import STEPCAFControl_Reader
 from OCP.TCollection import TCollection_ExtendedString
 from OCP.TDataStd import TDataStd_Name
 from OCP.TDF import TDF_Label
 from OCP.TDocStd import TDocStd_Document
 from OCP.TopLoc import TopLoc_Location
-from OCP.XCAFDoc import XCAFDoc_DocumentTool
+from OCP.XCAFDoc import XCAFDoc_ColorCurv, XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_ColorTool, XCAFDoc_DocumentTool
 
+from .between import faces
 from .props import solids
 from .quiet import quiet
+
+COLOR_KINDS = (XCAFDoc_ColorSurf, XCAFDoc_ColorGen, XCAFDoc_ColorCurv)
 
 try:
     from OCP.TDF import TDF_LabelSequence
@@ -64,6 +68,79 @@ def leaves(path):
     table.GetFreeShapes(roots)
     for i in range(1, roots.Length() + 1):
         visit(roots.Value(i), TopLoc_Location(), [i], [label_name(roots.Value(i))])
+    return found
+
+
+def _to_srgb(color):
+    srgb = Quantity_Color.Convert_LinearRGB_To_sRGB_s
+    return (round(float(srgb(color.Red())), 4), round(float(srgb(color.Green())), 4), round(float(srgb(color.Blue())), 4))
+
+
+def _label_srgb(label):
+    color = Quantity_Color()
+    for kind in COLOR_KINDS:
+        if XCAFDoc_ColorTool.GetColor_s(label, kind, color):
+            return _to_srgb(color)
+    return None
+
+
+def resolve_solid_srgb(color_tool, moved_solid, raw_solid, inherited_srgb=None):
+    """Resolve an XCAF solid's sRGB color (0..1) from instance, inherited label, solid, or face styles."""
+    color = Quantity_Color()
+    for kind in COLOR_KINDS:
+        if color_tool.GetInstanceColor(moved_solid, kind, color):
+            return _to_srgb(color)
+    if inherited_srgb is not None:
+        return inherited_srgb
+    for kind in COLOR_KINDS:
+        if color_tool.GetColor(raw_solid, kind, color):
+            return _to_srgb(color)
+    for idx, face in enumerate(faces(raw_solid)):
+        if idx >= 12:
+            break
+        for kind in COLOR_KINDS:
+            if color_tool.GetColor(face, kind, color):
+                return _to_srgb(color)
+    return None
+
+
+def leaves_with_colors(path):
+    """[(names, occurrence, shape, solid_colors)] for every part in the STEP file at path, in the file's order."""
+    quiet()
+    document = TDocStd_Document(TCollection_ExtendedString("BinXCAF"))
+    table = XCAFDoc_DocumentTool.ShapeTool_s(document.Main())
+    color_tool = XCAFDoc_DocumentTool.ColorTool_s(document.Main())
+    reader = STEPCAFControl_Reader()
+    reader.SetColorMode(True)
+    if reader.ReadFile(str(path)) != IFSelect_RetDone or not reader.Transfer(document):
+        raise ValueError(f"could not read the STEP file {path}")
+    found = []
+
+    def visit(label, location, indices, names, inherited_color):
+        own_color = _label_srgb(label) or inherited_color
+        children = TDF_LabelSequence()
+        table.GetComponents_s(label, children)
+        if children.Length():
+            for i in range(1, children.Length() + 1):
+                child, definition = children.Value(i), TDF_Label()
+                if not table.GetReferredShape_s(child, definition):
+                    raise ValueError(f"the STEP file {path} has an occurrence with no definition")
+                child_color = _label_srgb(child) or own_color
+                visit(definition, location.Multiplied(table.GetLocation_s(child)), indices + [i], names + [label_name(definition)], child_color)
+            return
+        raw_shape = table.GetShape_s(label)
+        moved_shape = raw_shape if raw_shape.IsNull() else raw_shape.Moved(location)
+        solid_colors = []
+        if not raw_shape.IsNull():
+            for raw_s, moved_s in zip(solids(raw_shape), solids(moved_shape)):
+                solid_colors.append(resolve_solid_srgb(color_tool, moved_s, raw_s, own_color))
+        found.append((tuple(names), ".".join(map(str, indices)), moved_shape, solid_colors))
+
+    roots = TDF_LabelSequence()
+    table.GetFreeShapes(roots)
+    for i in range(1, roots.Length() + 1):
+        root = roots.Value(i)
+        visit(root, TopLoc_Location(), [i], [label_name(root)], None)
     return found
 
 
