@@ -11,8 +11,14 @@ from pathlib import Path
 
 import frc_design_kernel as kernel
 from frc_design_kernel.measure import cargo as measure_cargo_mod, jobs as measure_jobs, piece_geometry, records, run
+from xml.etree.ElementTree import Element, SubElement, tostring
 from frc_design_kernel.source.concept import load_concept, parse_concept
 from frc_design_kernel.source.concept_lower import lower_concept_to_design
+from frc_design_kernel.trials.concept_geometry import build_world_viewer_meshes
+from frc_design_kernel.trials.concept_hopper import compute_concept_hopper_bounds
+from frc_design_kernel.trials.concept_mujoco_ports import _hopper_slots
+from frc_design_kernel.trials.concept_mujoco_setup import add_concept_bot_xml
+from frc_design_kernel.trials.concept_spec import RobotEntry, concept_to_robot_spec
 from game_model import installed
 from game_model.answers import answers
 from game_model.cli import INSTALLED, load as load_season
@@ -47,7 +53,10 @@ def _orb_metrics() -> piece_geometry.PieceMetrics:
     )
 
 
-def _cargo_rig_design(*, bridge_z0: float = 475.0, capacity: int = 12, payload_kg: float = 2.58) -> dict:
+def _cargo_rig_design(
+    *, bridge_z0: float = 475.0, capacity: int = 12, payload_kg: float = 2.58,
+    wall_z1: float = 500.0, bay_z1: float = 500.0,
+) -> dict:
     return {
         "schema": "frc-design-kernel/design@1",
         "name": "cargo_rig",
@@ -62,8 +71,10 @@ def _cargo_rig_design(*, bridge_z0: float = 475.0, capacity: int = 12, payload_k
             {"name": "frame_deck", "group": "chassis", "shape": {"kind": "box", "fromMm": [-335, -335, 60], "toMm": [335, 335, 110]}},
             {"name": "drive_pod", "group": "drive", "shape": {"kind": "box", "fromMm": [-280, -280, 0], "toMm": [280, 280, 60]}},
             {"name": "hopper_floor", "group": "chassis", "shape": {"kind": "box", "fromMm": [-265, -265, 150], "toMm": [210, 265, 160]}},
-            {"name": "hopper_side_l", "group": "chassis", "shape": {"kind": "box", "fromMm": [-265, 265, 110], "toMm": [210, 280, 500]}},
-            {"name": "hopper_side_r", "group": "chassis", "shape": {"kind": "box", "fromMm": [-265, -280, 110], "toMm": [210, -265, 500]}},
+            {"name": "hopper_side_l", "group": "chassis", "shape": {"kind": "box", "fromMm": [-265, 265, 110], "toMm": [210, 280, wall_z1]}},
+            {"name": "hopper_side_r", "group": "chassis", "shape": {"kind": "box", "fromMm": [-265, -280, 110], "toMm": [210, -265, wall_z1]}},
+            {"name": "hopper_front", "group": "chassis", "shape": {"kind": "box", "fromMm": [210, -280, 110], "toMm": [225, 280, wall_z1]}},
+            {"name": "hopper_back", "group": "chassis", "shape": {"kind": "box", "fromMm": [-280, -280, 110], "toMm": [-265, 280, wall_z1]}},
             {"name": "overhead_bridge", "group": "chassis", "shape": {"kind": "box", "fromMm": [-195, -265, bridge_z0], "toMm": [25, 265, bridge_z0 + 20]}},
             {"name": "guide_roller", "group": "guide_mech", "shape": {"kind": "box", "fromMm": [40, -100, 220], "toMm": [60, 100, 240]}},
             {"name": "orb_sample", "group": "cargo_payload", "shape": {"kind": "sphere", "centerMm": [130, 0, 235.1], "radiusMm": 75.057}},
@@ -73,6 +84,8 @@ def _cargo_rig_design(*, bridge_z0: float = 475.0, capacity: int = 12, payload_k
             {"pair": ["hopper_floor", "frame_deck"]},
             {"pair": ["hopper_side_l", "frame_deck"]},
             {"pair": ["hopper_side_r", "frame_deck"]},
+            {"pair": ["hopper_front", "frame_deck"]},
+            {"pair": ["hopper_back", "frame_deck"]},
             {"pair": ["overhead_bridge", "frame_deck"]},
             {"pair": ["guide_roller", "frame_deck"]},
             {"pair": ["orb_sample", "hopper_floor"]},
@@ -85,12 +98,12 @@ def _cargo_rig_design(*, bridge_z0: float = 475.0, capacity: int = 12, payload_k
             "pieceNarrowMm": 150.114,
             "pieceVolumeMm3": 1771300.0,
             "pieceMassKg": {"value": 0.215, "assumed": [0.203, 0.227]},
-            "bays": [{"name": "hopper", "fromMm": [-265, -265, 160], "toMm": [210, 265, 500]}],
+            "bays": [{"name": "hopper", "fromMm": [-265, -265, 160], "toMm": [210, 265, bay_z1]}],
             "packingFactor": 0.55,
             "passages": [
                 {
                     "name": "hopper_throat",
-                    "waypointsMm": [[140, 0, 235.1], [-180, 0, 235.1]],
+                    "waypointsMm": [[130, 0, 235.1], [-180, 0, 235.1]],
                     "ignoreSolids": ["guide_roller"],
                 }
             ],
@@ -248,6 +261,7 @@ class OcpCargoMeasurementTests(unittest.TestCase):
         res = entries[0]["record"]["result"]
         self.assertTrue(res["ok"], res["failures"])
         self.assertTrue(res["capacityOk"])
+        self.assertTrue(res["bayContainmentOk"], res["bayContainmentFailures"])
         self.assertTrue(res["passagesOk"])
         self.assertTrue(res["ignoreAuditOk"])
         self.assertFalse(res["bayBlocked"])
@@ -300,9 +314,27 @@ class OcpCargoMeasurementTests(unittest.TestCase):
         self.assertFalse(res_mass["payloadMassOk"])
         self.assertFalse(res_mass["ok"])
 
+        # 6. Half-height walls (Z=340 mm) on a bay claiming Z=160..482 mm must fail bayContainmentOk.
+        half_wall = _cargo_rig_design(bridge_z0=470.0, capacity=12, payload_kg=2.58, wall_z1=340.0, bay_z1=482.0)
+        res_wall = measure_cargo_mod.measure_cargo(_load_and_build(half_wall))
+        self.assertFalse(res_wall["bayContainmentOk"])
+        self.assertTrue(res_wall["bayContainmentFailures"])
+        self.assertFalse(res_wall["capacityOk"])
+        self.assertFalse(res_wall["ok"])
+        self.assertTrue(any("upper wall coverage" in f for f in res_wall["failures"]))
+
+        # 7. Discrete-packing shortfall: tall narrow bay has volumetric estimate >= 6 but fits fewer discrete spheres.
+        short_pack = _cargo_rig_design(bridge_z0=475.0, capacity=20, payload_kg=4.30)
+        res_pack = measure_cargo_mod.measure_cargo(_load_and_build(short_pack))
+        self.assertGreaterEqual(res_pack["packedCapacityEstimate"], 20)
+        self.assertLess(res_pack["packedGridCount"], 20)
+        self.assertFalse(res_pack["capacityOk"])
+        self.assertFalse(res_pack["ok"])
+        self.assertTrue(any("discrete packed count" in f for f in res_pack["failures"]))
+
     def test_stepped_floor_and_partial_baffle_do_not_false_positive_bay_blockage(self):
         """Control: stepped hopper floor and partial side baffle leave a contiguous path and pass."""
-        d = _cargo_rig_design(bridge_z0=475.0)
+        d = _cargo_rig_design(bridge_z0=475.0, capacity=10, payload_kg=2.15)
         # Replace overhead bridge with a stepped floor lip and a partial side wall on +Y only.
         d["solids"] = [s for s in d["solids"] if s["name"] != "overhead_bridge"]
         d["contacts"] = [c for c in d["contacts"] if "overhead_bridge" not in c["pair"]]
@@ -314,7 +346,7 @@ class OcpCargoMeasurementTests(unittest.TestCase):
             {"pair": ["stepped_lip", "hopper_floor"]},
             {"pair": ["side_baffle", "hopper_floor"]},
         ])
-        d["cargo"]["passages"][0]["waypointsMm"] = [[140, -40, 240], [-90, -40, 240]]
+        d["cargo"]["passages"][0]["waypointsMm"] = [[130, -40, 240], [-90, -40, 240]]
         res = measure_cargo_mod.measure_cargo(_load_and_build(d))
         self.assertFalse(res["bayBlocked"], res["bayBlockages"])
         self.assertTrue(res["ok"], res["failures"])
@@ -404,9 +436,62 @@ class OcpCargoMeasurementTests(unittest.TestCase):
         design_dict = lower_concept_to_design(concept, piece_metrics={"tile": tile_m})
         self.assertIn("cargo", design_dict)
         self.assertEqual(design_dict["cargo"]["capacity"], 3)
+        self.assertEqual(design_dict["groups"]["payload"]["carriedBy"], "storage")
+        solid_names = {s["name"] for s in design_dict["solids"]}
+        for panel in ("hopper_floor", "hopper_wall_front", "hopper_wall_back", "hopper_wall_left", "hopper_wall_right"):
+            self.assertIn(panel, solid_names)
+        payload_solids = [s for s in design_dict["solids"] if s["group"] == "payload"]
+        self.assertEqual(len(payload_solids), 3)
         asm = _load_and_build(design_dict)
         res = measure_cargo_mod.measure_cargo(asm)
+        self.assertTrue(res["bayContainmentOk"], res["bayContainmentFailures"])
+        self.assertGreaterEqual(res["packedGridCount"], 3)
         self.assertTrue(res["ok"], res["failures"])
+
+    def test_conceptual_hopper_bounds_stowed_slots_and_open_top_panels(self):
+        """Catches conceptual hopper slots floating above stowed_height_m, overlapping, or missing 5-panel bin."""
+        raw = json.loads(CONCEPT_EXAMPLE.read_text(encoding="utf-8"))
+        raw["body"]["stowedHeight"] = {"value": 0.50, "unit": "m", "label": "assumed", "basis": "compact"}
+        raw["storage"]["capacity"] = {"orb": {"value": 32, "unit": "pieces", "label": "assumed", "basis": "dense"}}
+        raw["inputs"][0]["pieces"] = ["orb"]
+        raw["outputs"][0]["pieces"] = ["orb"]
+        spec = concept_to_robot_spec(parse_concept(raw))
+        r = 0.075
+        bounds = compute_concept_hopper_bounds(spec)
+        self.assertGreaterEqual(bounds["fromM"][2], max(0.12, spec.ground_clearance_m + 0.055) - 1e-6)
+        self.assertLessEqual(bounds["toM"][2], spec.stowed_height_m - 0.008 + 1e-6)
+        self.assertIsNotNone(bounds["keepOutPocket"])
+
+        slots = _hopper_slots(spec, piece_radius_m=r)
+        self.assertGreater(len(slots), 0)
+        z_cap = spec.stowed_height_m - r - 0.004
+        for sx, sy, sz in slots:
+            self.assertGreaterEqual(sx, bounds["fromM"][0] + r - 1e-5)
+            self.assertLessEqual(sx, bounds["toM"][0] - r + 1e-5)
+            self.assertGreaterEqual(sy, bounds["fromM"][1] + r - 1e-5)
+            self.assertLessEqual(sy, bounds["toM"][1] - r + 1e-5)
+            self.assertGreaterEqual(sz, bounds["fromM"][2] + r - 1e-5)
+            self.assertLessEqual(sz, z_cap + 1e-5)
+        for i in range(len(slots)):
+            for j in range(i + 1, len(slots)):
+                self.assertGreaterEqual(math.dist(slots[i], slots[j]), 2.0 * r + 0.0019)
+
+        entry = RobotEntry(
+            id="bot_a", alliance="BLUE", slot=1, spec=spec,
+            policy=None, start_xy=(0.0, 0.0), start_yaw_rad=0.0,
+        )
+        meshes = build_world_viewer_meshes(None, robots=(entry,))
+        mesh_names = {m["name"] for m in meshes}
+        for suf in ("hopper_floor", "hopper_wall_pos_x", "hopper_wall_neg_x", "hopper_wall_pos_y", "hopper_wall_neg_y"):
+            self.assertIn(f"bot_a_{suf}", mesh_names)
+        self.assertNotIn("bot_a_hopper", mesh_names)
+
+        xml = Element("mujoco", model="hop_test")
+        world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+        add_concept_bot_xml(world, motors, xml, entry)
+        xml_str = tostring(xml, encoding="unicode")
+        for suf in ("hopper_floor", "hopper_wall_pos_x", "hopper_wall_neg_x", "hopper_wall_pos_y", "hopper_wall_neg_y"):
+            self.assertIn(f'name="bot_a_{suf}"', xml_str)
 
 
 if __name__ == "__main__":

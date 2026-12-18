@@ -1,6 +1,8 @@
-"""Cargo scaffolding helper for concept_lower: builds design@1 cargo block and payload mass from piece metrics."""
+"""Cargo scaffolding helper for concept_lower: builds design@1 cargo block, packed payload solids, and mass."""
 
 from __future__ import annotations
+
+import math
 
 SHAPE_MAP = {
     "BALL": "sphere",
@@ -62,25 +64,88 @@ def _pick_piece(capacity_map: dict, piece_metrics) -> tuple[str, int, dict] | No
     return None
 
 
-def _passage_waypoints(hx: float, hy: float, cx: float, cy: float, rail_top: float, stowed_h: float,
-                       core_hx: float, core_hy: float, dims: list[float], narrow_mm: float, face: str) -> list[list[float]]:
+def _passage_waypoints(bay: list[float], dims: list[float], narrow_mm: float, face: str) -> list[list[float]]:
+    ix0, iy0, iz0, ix1, iy1, iz1 = bay
     half_n = 0.5 * narrow_mm
     half_wide = 0.5 * max(float(v) for v in dims)
-    z_mid = _r(min(stowed_h - half_n - 2.0, rail_top + half_n + 22.0))
-    z_mid = max(_r(rail_top + half_n + 2.0), z_mid)
-    y_lane = _r(min(hy - cy - half_wide - 8.0, core_hy + half_wide + 10.0))
+    cx = 0.5 * (ix0 + ix1)
+    cy = 0.5 * (iy0 + iy1)
+    z_mid = _r(min(iz1 - half_n - 2.0, iz0 + half_n + 4.0))
+    z_mid = max(_r(iz0 + half_n + 1.0), z_mid)
     if face in ("left", "right"):
-        x_lane = _r(min(hx - cx - half_wide - 8.0, core_hx + half_wide + 10.0))
-        y_lo = -hy + (68.0 if face == "right" else cy + 15.0) + half_wide + 4.0
-        y_hi = hy - (68.0 if face == "left" else 15.0) - half_wide - 4.0
+        y_lo = iy0 + half_wide + 4.0
+        y_hi = iy1 - half_wide - 4.0
         if y_hi <= y_lo:
-            y_lo, y_hi = -10.0, 10.0
-        return [[x_lane, _r(y_lo), z_mid], [x_lane, _r(y_hi), z_mid]]
-    x_lo = -hx + (68.0 if face == "back" else cx + 15.0) + half_wide + 4.0
-    x_hi = hx - (68.0 if face == "front" else 15.0) - half_wide - 4.0
+            y_lo, y_hi = cy - 5.0, cy + 5.0
+        return [[_r(cx), _r(y_lo), z_mid], [_r(cx), _r(y_hi), z_mid]]
+    x_lo = ix0 + half_wide + 4.0
+    x_hi = ix1 - half_wide - 4.0
     if x_hi <= x_lo:
-        x_lo, x_hi = -10.0, 10.0
-    return [[_r(x_lo), y_lane, z_mid], [_r(x_hi), y_lane, z_mid]]
+        x_lo, x_hi = cx - 5.0, cx + 5.0
+    return [[_r(x_lo), _r(cy), z_mid], [_r(x_hi), _r(cy), z_mid]]
+
+
+def _piece_shape_dict(shape_kind: str, center: tuple[float, float, float], dims: list[float], narrow_mm: float) -> tuple[dict, tuple[float, float, float]]:
+    px, py, pz = center
+    if shape_kind == "sphere":
+        rad = 0.5 * narrow_mm
+        return {"kind": "sphere", "centerMm": [_r(px), _r(py), _r(pz)], "radiusMm": _r(rad)}, (rad, rad, rad)
+    if shape_kind in ("cylinder", "ring"):
+        rad = 0.5 * float(dims[0])
+        hh = 0.5 * float(dims[2])
+        return {
+            "kind": "cylinder",
+            "fromMm": [_r(px), _r(py), _r(pz - hh)],
+            "toMm": [_r(px), _r(py), _r(pz + hh)],
+            "radiusMm": _r(rad),
+        }, (rad, rad, hh)
+    hx, hy, hz = 0.5 * float(dims[0]), 0.5 * float(dims[1]), 0.5 * float(dims[2])
+    return {
+        "kind": "box",
+        "fromMm": [_r(px - hx), _r(py - hy), _r(pz - hz)],
+        "toMm": [_r(px + hx), _r(py + hy), _r(pz + hz)],
+    }, (hx, hy, hz)
+
+
+def _place_packed_payload_solids(
+    design: dict, cargo: dict, bay: list[float], dims: list[float], capacity: int,
+) -> None:
+    from ..measure.cargo_probe import pack_bay_centers
+
+    ix0, iy0, iz0, ix1, iy1, iz1 = bay
+    inset_bay = [ix0 + 1.5, iy0 + 1.5, iz0, ix1 - 1.5, iy1 - 1.5, iz1]
+    centers = pack_bay_centers([inset_bay], None, {}, {}, cargo)
+    if len(centers) < capacity:
+        full_centers = pack_bay_centers([bay], None, {}, {}, cargo)
+        if len(full_centers) > len(centers):
+            centers = full_centers
+    centers = sorted(centers, key=lambda p: (round(p[2], 3), round(p[0], 3), round(p[1], 3)))[:capacity]
+    if not centers:
+        return
+
+    design["solids"] = [s for s in design["solids"] if s["name"] != "sample_piece"]
+    design["contacts"] = [c for c in design["contacts"] if "sample_piece" not in c["pair"]]
+    shape_kind = cargo["pieceShape"]
+    narrow_mm = float(cargo["pieceNarrowMm"])
+    placed_meta: list[tuple[str, tuple[float, float, float]]] = []
+    for idx, center in enumerate(centers, 1):
+        name = f"payload_piece_{idx}"
+        shape_dict, (rx, ry, rz) = _piece_shape_dict(shape_kind, center, dims, narrow_mm)
+        design["solids"].append({"name": name, "group": "payload", "shape": shape_dict})
+        if center[2] - rz <= iz0 + 2.0:
+            design["contacts"].append({"pair": [name, "hopper_floor"]})
+        elif placed_meta:
+            lower = min(placed_meta, key=lambda item: math.dist(center, item[1]))
+            design["contacts"].append({"pair": [name, lower[0]]})
+        if center[0] + rx >= ix1 - 1.5:
+            design["contacts"].append({"pair": [name, "hopper_wall_front"]})
+        if center[0] - rx <= ix0 + 1.5:
+            design["contacts"].append({"pair": [name, "hopper_wall_back"]})
+        if center[1] + ry >= iy1 - 1.5:
+            design["contacts"].append({"pair": [name, "hopper_wall_left"]})
+        if center[1] - ry <= iy0 + 1.5:
+            design["contacts"].append({"pair": [name, "hopper_wall_right"]})
+        placed_meta.append((name, center))
 
 
 def apply_cargo_scaffolding(
@@ -88,23 +153,17 @@ def apply_cargo_scaffolding(
     concept,
     piece_metrics,
     *,
-    hx: float,
-    hy: float,
-    cx: float,
-    cy: float,
-    rail_top: float,
-    stowed_h: float,
-    core_hx: float,
-    core_hy: float,
+    hopper_inner_box: list[float],
 ) -> dict:
-    """Attach a design@1 cargo block (and update payload group mass when piece mass is known)."""
+    """Attach a design@1 cargo block, discrete packed payload solids, and full-load payload mass."""
     picked = _pick_piece(concept.si["storage"]["capacity"], piece_metrics)
     if picked is None:
         return design
     piece_key, capacity, metrics = picked
     shape_kind = SHAPE_MAP.get(str(metrics["shape"]).upper(), "box")
     narrow_mm = float(metrics["narrowMm"])
-    dims = metrics["dimensionsMm"]
+    dims = [float(v) for v in metrics["dimensionsMm"]]
+    bay = [_r(v) for v in hopper_inner_box]
     cargo = {
         "group": "payload",
         "capacity": capacity,
@@ -113,15 +172,13 @@ def apply_cargo_scaffolding(
         "pieceVolumeMm3": round(float(metrics["solidVolumeMm3"]), 3),
         "bays": [{
             "name": "main_hopper",
-            "fromMm": [_r(-hx + cx + 15.0), _r(-hy + cy + 15.0), _r(rail_top)],
-            "toMm": [_r(hx - 15.0), _r(hy - 15.0), _r(stowed_h)],
+            "fromMm": bay[:3],
+            "toMm": bay[3:],
         }],
         "packingFactor": 0.55,
         "passages": [{
             "name": f"{piece_key}_transit",
-            "waypointsMm": _passage_waypoints(
-                hx, hy, cx, cy, rail_top, stowed_h, core_hx, core_hy, dims, narrow_mm, concept.si["inputs"][0]["face"],
-            ),
+            "waypointsMm": _passage_waypoints(bay, dims, narrow_mm, concept.si["inputs"][0]["face"]),
         }],
     }
     if shape_kind == "ring":
@@ -131,7 +188,7 @@ def apply_cargo_scaffolding(
             **({"innerDiameterMm": round(float(metrics["innerDiameterMm"]), 3)} if metrics.get("innerDiameterMm") else {}),
         }
     elif shape_kind != "sphere":
-        cargo["pieceDimensionsMm"] = [round(float(v), 3) for v in dims]
+        cargo["pieceDimensionsMm"] = [round(v, 3) for v in dims]
 
     m_kg = metrics.get("massKg")
     m_rng = metrics.get("massRangeKg")
@@ -150,5 +207,8 @@ def apply_cargo_scaffolding(
             cargo["pieceMassKg"] = round(float(m_kg), 6)
             if "payload" in design["groups"]:
                 design["groups"]["payload"]["massKg"] = round(capacity * float(m_kg), 4)
+    if "payload" in design["groups"]:
+        design["groups"]["payload"]["carriedBy"] = "storage"
+    _place_packed_payload_solids(design, cargo, bay, dims, capacity)
     design["cargo"] = cargo
     return design
