@@ -8,7 +8,6 @@ load needs only the standard library. build and export need the CAD kernel, whic
 """
 from .errors import DesignError
 from .source.concept import Concept, load_concept
-from .source.concept_clearance import check_concept_launcher_clearance
 from .source.concept_lower import lower_concept_to_design
 from .source.load import Design, load
 from .version import generator
@@ -33,6 +32,12 @@ def build(design):
     """Build every solid of a loaded design into an Assembly."""
     from .builder.assembly import build as run
     return run(design)
+
+
+def check_concept_launcher_clearance(concept_or_spec, piece_radius_m=0.075, **kwargs):
+    """Verify turret rotation clearance, swept projectile launch clearance, and unobstructed hopper capacity."""
+    from .source.concept_clearance import check_concept_launcher_clearance as run
+    return run(concept_or_spec, piece_radius_m=piece_radius_m, **kwargs)
 
 
 def export(assembly, out, pose=None):

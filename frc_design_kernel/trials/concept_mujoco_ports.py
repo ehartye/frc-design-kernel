@@ -209,7 +209,8 @@ class ConceptPortDriver:
         self._piece_geom_to_bid = {int(model.body_geomadr[bid]): bid for bid in self.stock}
         self._self_geom_ids = {
             gid: (model.geom(gid).name or f"geom_{gid}")
-            for gid in range(int(model.body_geomadr[self.root]), int(model.body_geomadr[self.root]) + int(model.body_geomnum[self.root]))
+            for gid in range(int(model.ngeom))
+            if (bn := (model.body(int(model.geom_bodyid[gid])).name or "")) == self.name or bn.startswith(f"{self.name}_")
         }
         self.intake_ports = [
             (inp, model.actuator(f"{self.name}_intake_act{'' if i == 0 else f'_{i}'}").id,
@@ -506,8 +507,7 @@ class ConceptPortDriver:
     def check_self_hits(self, model, data, t_now: float, window_s: float = 0.35) -> None:
         if not self._recent_releases:
             return
-        for bid in [b for b, (t0, _) in self._recent_releases.items() if t_now - t0 > window_s]:
-            self._recent_releases.pop(bid, None)
+        self._recent_releases = {b: v for b, v in self._recent_releases.items() if t_now - v[0] <= window_s}
         if not self._recent_releases or data.ncon <= 0:
             return
         for c_idx in range(int(data.ncon)):
