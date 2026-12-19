@@ -14,6 +14,7 @@ from game_model.vocab import Alliance
 
 from .concept_endgame import effective_climb_duration_s, normalize_climb_period, resolve_award_id_for_climb, resolve_target_ladder, rung_servo_delta
 from .concept_geometry import push_out_of_polygons_and_boundary
+from .concept_hopper import climber_mast_box_m
 from .concept_human_routes import OffFieldBufferPool, build_people_roster
 from .concept_human_transport import compute_human_frame_poses
 
@@ -554,7 +555,9 @@ def step_3d_climber_driver(
         data.ctrl[drv.lift_act] = drv._snap_lift_u + hoist_f * (u_hoist - drv._snap_lift_u)
     else:
         data.ctrl[drv.lift_act] = pre_u
-    data.ctrl[drv.reach_act] = drv._snap_reach if drv._snap_reach is not None else 0.35 * float(np.clip(local_u / 0.30, 0.0, 1.0))
+    mast_info = climber_mast_box_m(drv.spec)
+    reach_tgt = float(mast_info["reachTravelM"]) if mast_info else 0.35
+    data.ctrl[drv.reach_act] = drv._snap_reach if drv._snap_reach is not None else reach_tgt * float(np.clip(local_u / 0.30, 0.0, 1.0))
     if not drv.snapped and local_u >= 0.28 and ends is not None:
         ax, ay, az = float(ends[0][0]), float(ends[0][1]), float(ends[0][2])
         bx, by, bz = float(ends[1][0]), float(ends[1][1]), float(ends[1][2])

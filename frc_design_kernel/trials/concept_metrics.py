@@ -233,6 +233,8 @@ def summarize_match_outcome(
         "shotCounts": shot_counts,
         "openingPassages": opening_passages,
         "missedShots": missed_shots,
+        "selfHitCount": {k: int((st.get("self_hit_count") or {}).get(k, 0)) for k in rids},
+        "shotObstructedBySelf": {k: int((st.get("self_hit_count") or {}).get(k, 0)) > 0 for k in rids},
         "placedCounts": placed_counts,
         "ferryCounts": ferry_counts,
         "latchedAtS": {k: st["latched"][k] for k in rids},

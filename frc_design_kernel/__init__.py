@@ -8,6 +8,7 @@ load needs only the standard library. build and export need the CAD kernel, whic
 """
 from .errors import DesignError
 from .source.concept import Concept, load_concept
+from .source.concept_clearance import check_concept_launcher_clearance
 from .source.concept_lower import lower_concept_to_design
 from .source.load import Design, load
 from .version import generator
@@ -17,6 +18,7 @@ __all__ = [
     "Design",
     "DesignError",
     "build",
+    "check_concept_launcher_clearance",
     "export",
     "generator",
     "load",

@@ -148,6 +148,29 @@ def _place_packed_payload_solids(
         placed_meta.append((name, center))
 
 
+def stepped_hopper_wall_tops_mm(
+    concept,
+    piece_metrics,
+    z_floor_top: float,
+    default_top: float,
+) -> dict[str, float]:
+    """Compute stepped firing-sector hopper wall tops (mm) for ranged/turret concepts."""
+    from ..trials.concept_hopper import DEFAULT_PIECE_RADIUS_M, compute_concept_hopper_bounds
+    from ..trials.concept_spec import concept_to_robot_spec
+
+    picked = _pick_piece(concept.si["storage"]["capacity"], piece_metrics) if piece_metrics is not None else None
+    piece_r_m = (0.5 * float(picked[2]["narrowMm"]) / 1000.0) if picked is not None else DEFAULT_PIECE_RADIUS_M
+    bounds = compute_concept_hopper_bounds(concept_to_robot_spec(concept), piece_radius_m=piece_r_m)
+    wt = bounds["wallTopsM"]
+    min_top = _r(z_floor_top + 30.0)
+    return {
+        "front": _r(max(min_top, min(default_top, float(wt["pos_x"]) * 1000.0))),
+        "back": _r(max(min_top, min(default_top, float(wt["neg_x"]) * 1000.0))),
+        "left": _r(max(min_top, min(default_top, float(wt["pos_y"]) * 1000.0))),
+        "right": _r(max(min_top, min(default_top, float(wt["neg_y"]) * 1000.0))),
+    }
+
+
 def apply_cargo_scaffolding(
     design: dict,
     concept,

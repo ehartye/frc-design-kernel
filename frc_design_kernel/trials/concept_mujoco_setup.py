@@ -10,7 +10,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from .concept_endgame import apply_endgame_rung_collision_masks
 from .concept_field import FmsStoreTracker, PlacementLedger, cached_area_classifier, cached_static_field_geometry, resolve_piece_specs
 from .concept_geometry import add_field_and_stock_xml
-from .concept_hopper import compute_concept_hopper_bounds, hopper_panel_specs
+from .concept_hopper import DEFAULT_PIECE_RADIUS_M, climber_mast_box_m, compute_concept_hopper_bounds, hopper_panel_specs
 from .concept_mujoco_ports import WHEEL_RADIUS, ConceptPortDriver, OpeningPassageWatcher
 from .concept_mujoco_watcher import init_3d_human_context
 from .concept_season_env import hydrate_scoring_target_openings
@@ -52,18 +52,20 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         SubElement(unit, "geom", name=f"{name}_shooter", type="box",
                    pos=_vec((onx * (fx / 2.0 - 0.09), ony * (fy / 2.0 - 0.09), shoot_z)), size="0.08 0.11 0.055", mass="0.45", contype="0", conaffinity="0")
     if spec.endgame.enabled:
-        mast_z = min(0.50, max(0.32, spec.stowed_height_m - 0.04))
+        mast_info = climber_mast_box_m(spec)
+        mx, my, mast_z = mast_info["mastPosLocalM"]
+        reach_max = round(float(mast_info["reachTravelM"]) + 0.04, 4)
         max_lift_up = max(0.0, min(spec.max_height_m, spec.endgame.reach_height_m) - spec.stowed_height_m)
         lift_rng = _vec((-0.45, round(max_lift_up, 4)))
-        mast = SubElement(unit, "body", name=f"{name}_mast", pos=_vec((0.18, 0.0, mast_z)))
+        mast = SubElement(unit, "body", name=f"{name}_mast", pos=_vec((mx, my, mast_z)))
         SubElement(mast, "joint", name=f"{name}_lift", type="slide", axis="0 0 1", range=lift_rng, damping="80", armature="0.10", limited="true")
         SubElement(mast, "inertial", pos="0 0 0", mass="1.8", diaginertia="0.012 0.015 0.018")
         hook = SubElement(mast, "body", name=f"{name}_hook", pos="0 0 0")
-        SubElement(hook, "joint", name=f"{name}_reach", type="slide", axis="1 0 0", range="0 0.39", damping="28", armature="0.035", limited="true")
+        SubElement(hook, "joint", name=f"{name}_reach", type="slide", axis="1 0 0", range=_vec((0.0, reach_max)), damping="28", armature="0.035", limited="true")
         SubElement(hook, "geom", type="box", name=f"{name}_hookpad", pos="0.010 0 0.012", size="0.068 0.14 0.008", mass="0.30", contype="0", conaffinity="0")
         SubElement(hook, "geom", type="box", name=f"{name}_hooklip", pos="0.069 0 -0.010", size="0.009 0.14 0.020", mass="0.12", contype="0", conaffinity="0")
         SubElement(motors, "position", name=f"{name}_lift_act", joint=f"{name}_lift", kp="18000", kv="160", ctrllimited="true", ctrlrange=lift_rng, forcelimited="true", forcerange="-4200 4200")
-        SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange="0 0.39", forcelimited="true", forcerange="-2400 2400")
+        SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange=_vec((0.0, reach_max)), forcelimited="true", forcerange="-2400 2400")
     wx, wy = max(0.16, fx / 2.0 - 0.075), max(0.16, fy / 2.0 - 0.075)
     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
         p = f"{name}{i}"
@@ -77,7 +79,9 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-8.5 8.5", ctrllimited="true")
 
 
-def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
+def add_concept_bot_xml(
+    world, motors, xml, entry: RobotEntry, *, piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
+) -> None:
     """Append 3D chassis, bumpers, hopper, ports, climber, swerve modules and contact exclusions."""
     name, spec = entry.id, entry.spec
     fx, fy, bm = spec.frame_x_m, spec.frame_y_m, spec.bumper_m
@@ -95,8 +99,8 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
         SubElement(unit, "geom", name=f"{name}_bumper{idx}_1", type="capsule", euler="90 0 0", pos=_vec((sign * (fx / 2.0 + bm - rb), 0.0, bz)), size=_vec((rb, span_y)), mass="0.325", contype="3", conaffinity="3")
         SubElement(unit, "geom", name=f"{name}_side{idx}_1", type="capsule", euler="0 90 0", pos=_vec((0.0, sign * (fy / 2.0 + bm - rb), bz)), size=_vec((rb, span_x)), mass="0.325", contype="3", conaffinity="3")
     top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
-    for suf, p_pos, p_size in hopper_panel_specs(spec, z_offset_m=-(WHEEL_RADIUS + 0.0005)):
-        SubElement(unit, "geom", name=f"{name}_{suf}", type="box", pos=_vec(p_pos), size=_vec(p_size), mass="0.20", contype="0", conaffinity="0")
+    for suf, p_pos, p_size in hopper_panel_specs(spec, z_offset_m=-(WHEEL_RADIUS + 0.0005), piece_radius_m=piece_radius_m):
+        SubElement(unit, "geom", name=f"{name}_{suf}", type="box", pos=_vec(p_pos), size=_vec(p_size), mass="0.20", contype="1", conaffinity="1")
     _append_ports_and_swerve(unit, motors, entry, top_local)
     contact_el = xml.find("contact")
     if contact_el is None:
@@ -108,6 +112,7 @@ def add_concept_bot_xml(world, motors, xml, entry: RobotEntry) -> None:
     if spec.output.has_turret:
         SubElement(contact_el, "exclude", body1=name, body2=f"{name}_turret")
     if spec.endgame.enabled:
+        SubElement(contact_el, "exclude", body1=name, body2=f"{name}_mast")
         SubElement(contact_el, "exclude", body1=name, body2=f"{name}_hook")
         eq_el = xml.find("equality")
         if eq_el is None:
@@ -125,7 +130,7 @@ def build_concept_match_xml(field, scenario: ConceptMatchScenario, step_dt: floa
     p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs) if season is not None else {}
     add_field_and_stock_xml(xml, world, field, scenario, p_specs, all_stock=all_stock)
     for entry in scenario.robots:
-        add_concept_bot_xml(world, motors, xml, entry)
+        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=scenario.piece_radius_m)
     return tostring(xml, encoding="unicode")
 
 

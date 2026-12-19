@@ -13,7 +13,7 @@ from game_model.vocab import Actor, Alliance, Belonging, Judge, Nature
 
 from .concept_human_transport import intuit_after_score_by_opening
 from .concept_metrics import StaffedSupplySpec, chute_slot_lateral_offsets
-from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle
+from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle, muzzle_reach_m
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,11 +177,6 @@ def segment_crosses_polygons(
             if inflate_m > 1e-6 and _dist_pt_seg(c[0], c[1], a[0], a[1], b[0], b[1]) < inflate_m:
                 return True
     return False
-
-
-def muzzle_reach_m(spec: ConceptRobotSpec) -> float:
-    """Centralized horizontal release-muzzle offset from robot center (shared by planner and MuJoCo)."""
-    return 0.34 * max(spec.frame_x_m, spec.frame_y_m)
 
 
 def compute_muzzle_xyz(

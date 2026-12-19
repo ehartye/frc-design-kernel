@@ -205,6 +205,12 @@ class ConceptPortDriver:
         self._climbing_active: bool = False
         self.resting_poses: dict[int, tuple[float, float, float]] = {}
         self.captured_log, self.released_log = [], []
+        self.self_hit_count, self.self_hit_log, self._recent_releases = 0, [], {}
+        self._piece_geom_to_bid = {int(model.body_geomadr[bid]): bid for bid in self.stock}
+        self._self_geom_ids = {
+            gid: (model.geom(gid).name or f"geom_{gid}")
+            for gid in range(int(model.body_geomadr[self.root]), int(model.body_geomadr[self.root]) + int(model.body_geomnum[self.root]))
+        }
         self.intake_ports = [
             (inp, model.actuator(f"{self.name}_intake_act{'' if i == 0 else f'_{i}'}").id,
              model.joint(f"{self.name}_intake_ext{'' if i == 0 else f'_{i}'}").qposadr[0])
@@ -459,7 +465,9 @@ class ConceptPortDriver:
         self.released_log.append({
             "t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": fl_s,
             "kind": "shot", "nominalClear": nominal_res.feasible, "nominalReason": nominal_res.reason,
+            "shotObstructedBySelf": False,
         })
+        self._recent_releases[bid] = (now, len(self.released_log) - 1)
 
     def try_ferry(
         self, mj, now: float, dt: float, model, data, enabled: bool, ready: bool,
@@ -491,8 +499,27 @@ class ConceptPortDriver:
         qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
         data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = muzzle, vel, 0.0
         self.last_shot_s = now
-        self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": round(fl_s, 3), "kind": "ferry"})
+        self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": round(fl_s, 3), "kind": "ferry", "shotObstructedBySelf": False})
+        self._recent_releases[bid] = (now, len(self.released_log) - 1)
         return True
+
+    def check_self_hits(self, model, data, t_now: float, window_s: float = 0.35) -> None:
+        if not self._recent_releases:
+            return
+        for bid in [b for b, (t0, _) in self._recent_releases.items() if t_now - t0 > window_s]:
+            self._recent_releases.pop(bid, None)
+        if not self._recent_releases or data.ncon <= 0:
+            return
+        for c_idx in range(int(data.ncon)):
+            con = data.contact[c_idx]
+            g1, g2 = int(con.geom1), int(con.geom2)
+            p_bid, s_gid = (self._piece_geom_to_bid.get(g1), g2) if g2 in self._self_geom_ids else (self._piece_geom_to_bid.get(g2), g1) if g1 in self._self_geom_ids else (None, -1)
+            if p_bid is None or p_bid not in self._recent_releases:
+                continue
+            _, log_idx = self._recent_releases.pop(p_bid)
+            self.self_hit_count += 1
+            self.released_log[log_idx]["shotObstructedBySelf"] = True
+            self.self_hit_log.append({"t": round(t_now, 4), "robot": self.name, "piece": self.stock[p_bid], "geom": self._self_geom_ids[s_gid]})
 
     def try_bank(self, mj, now: float, model, data, enabled: bool, ready: bool, bank_target, out_p: OutputPortSpec | None, ctx: dict) -> bool:
         out = out_p or self.spec.output

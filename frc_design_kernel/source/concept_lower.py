@@ -7,7 +7,7 @@ distributes the concept's mass range across its groups.
 Pure standard library — no CAD kernel or NumPy.
 """
 from .concept import Concept
-from .concept_lower_cargo import apply_cargo_scaffolding
+from .concept_lower_cargo import apply_cargo_scaffolding, stepped_hopper_wall_tops_mm
 
 MM = 1000.0
 DEFAULT_GROUND_CLEARANCE_MM = 50.8
@@ -385,6 +385,7 @@ def _build_poses_and_motions(si: dict, stowed_h: float, max_h: float, deploy_vec
 def _hopper_and_output_geometry(
     hx: float, hy: float, cx: float, cy: float, rail_top: float, stowed_h: float,
     bat_x0: float, bat_x1: float, face: str, has_ext: bool,
+    wall_tops_mm: dict[str, float] | None = None,
 ) -> tuple[list[dict], list[dict], list[dict], list[float], list[tuple[float, float, float, float]]]:
     wall_t = 10.0
     floor_t = 10.0
@@ -399,21 +400,22 @@ def _hopper_and_output_geometry(
     if hy1 - hy0 < 60.0:
         hy0, hy1 = _r(-30.0), _r(30.0)
     z_floor_top = _r(rail_top + floor_t)
+    wt = wall_tops_mm or {"front": hopper_top, "back": hopper_top, "left": hopper_top, "right": hopper_top}
     solids = [
         {"name": "hopper_floor", "group": "storage", "shape": {
             "kind": "box", "fromMm": [hx0, hy0, rail_top], "toMm": [hx1, hy1, z_floor_top],
         }},
         {"name": "hopper_wall_front", "group": "storage", "shape": {
-            "kind": "box", "fromMm": [_r(hx1 - wall_t), hy0, z_floor_top], "toMm": [hx1, hy1, hopper_top],
+            "kind": "box", "fromMm": [_r(hx1 - wall_t), hy0, z_floor_top], "toMm": [hx1, hy1, wt["front"]],
         }},
         {"name": "hopper_wall_back", "group": "storage", "shape": {
-            "kind": "box", "fromMm": [hx0, hy0, z_floor_top], "toMm": [_r(hx0 + wall_t), hy1, hopper_top],
+            "kind": "box", "fromMm": [hx0, hy0, z_floor_top], "toMm": [_r(hx0 + wall_t), hy1, wt["back"]],
         }},
         {"name": "hopper_wall_left", "group": "storage", "shape": {
-            "kind": "box", "fromMm": [_r(hx0 + wall_t), _r(hy1 - wall_t), z_floor_top], "toMm": [_r(hx1 - wall_t), hy1, hopper_top],
+            "kind": "box", "fromMm": [_r(hx0 + wall_t), _r(hy1 - wall_t), z_floor_top], "toMm": [_r(hx1 - wall_t), hy1, wt["left"]],
         }},
         {"name": "hopper_wall_right", "group": "storage", "shape": {
-            "kind": "box", "fromMm": [_r(hx0 + wall_t), hy0, z_floor_top], "toMm": [_r(hx1 - wall_t), _r(hy0 + wall_t), hopper_top],
+            "kind": "box", "fromMm": [_r(hx0 + wall_t), hy0, z_floor_top], "toMm": [_r(hx1 - wall_t), _r(hy0 + wall_t), wt["right"]],
         }},
     ]
     contacts = [
@@ -532,8 +534,10 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     solids.extend(in_solids)
     contacts.extend(in_contacts)
 
+    hopper_top = _r(max(rail_top + 40.0, stowed_h - 5.0))
+    wall_tops_mm = stepped_hopper_wall_tops_mm(concept, piece_metrics, _r(rail_top + 10.0), hopper_top)
     hop_solids, hop_contacts, hop_mounts, hopper_inner_box, hop_occ = _hopper_and_output_geometry(
-        hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, si["inputs"][0]["face"], has_ext,
+        hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, si["inputs"][0]["face"], has_ext, wall_tops_mm,
     )
     solids.extend(hop_solids)
     contacts.extend(hop_contacts)

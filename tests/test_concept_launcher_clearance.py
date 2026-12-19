@@ -1,0 +1,286 @@
+"""Season-neutral tests for conceptual hopper partitioning, launcher self-clearance, and 3D MuJoCo self-collision."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from math import radians
+from pathlib import Path
+import unittest
+from xml.etree.ElementTree import Element, SubElement, tostring
+
+from frc_design_kernel.source.concept import parse_concept
+from frc_design_kernel.source.concept_clearance import check_concept_launcher_clearance
+from frc_design_kernel.source.concept_lower import lower_concept_to_design
+from frc_design_kernel.trials.concept_endgame import EndgamePortSpec
+from frc_design_kernel.trials.concept_hopper import (
+    HOPPER_WALL_THICKNESS_M,
+    compute_concept_hopper_bounds,
+    hopper_slots,
+)
+from frc_design_kernel.trials.concept_spec import (
+    ConceptRobotSpec,
+    IntakePortSpec,
+    OutputPortSpec,
+    RobotEntry,
+    ScoringTargetSpec,
+    concept_to_robot_spec,
+)
+
+HAVE_MUJOCO = importlib.util.find_spec("mujoco") is not None
+CONCEPT_EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "concept" / "turret-cycler.json"
+
+
+def _make_turret_spec(
+    *,
+    fx: float = 0.671,
+    fy: float = 0.671,
+    stowed_h: float = 0.50,
+    release_h: float = 0.46,
+    elev_lo_deg: float = 45.0,
+    elev_hi_deg: float = 72.0,
+    turret_lo_deg: float = -120.0,
+    turret_hi_deg: float = 120.0,
+    has_turret: bool = True,
+    capacity: int = 16,
+    climber: bool = False,
+) -> ConceptRobotSpec:
+    inp = IntakePortSpec("intake", "front", 0.45, 0.15, 0.35, 0.30)
+    out = OutputPortSpec(
+        "launcher",
+        "front",
+        "ranged",
+        0.30,
+        release_height_m=release_h,
+        launch_speed_min_mps=5.5,
+        launch_speed_max_mps=9.5,
+        elev_min_rad=radians(elev_lo_deg),
+        elev_max_rad=radians(elev_hi_deg),
+        has_turret=has_turret,
+        turret_min_rad=radians(turret_lo_deg) if has_turret else 0.0,
+        turret_max_rad=radians(turret_hi_deg) if has_turret else 0.0,
+    )
+    eg = EndgamePortSpec(enabled=climber, reach_height_m=0.74 if climber else 0.0)
+    return ConceptRobotSpec(
+        id="test-bot",
+        name="Test Bot",
+        frame_x_m=fx,
+        frame_y_m=fy,
+        bumper_m=0.08,
+        stowed_height_m=stowed_h,
+        max_height_m=1.00,
+        max_reach_m=0.30,
+        mass_kg=48.0,
+        top_speed_mps=4.5,
+        accel_mps2=4.0,
+        rot_rad_s=6.0,
+        capacity=capacity,
+        transfer_s=0.10,
+        inputs=(inp,),
+        outputs=(out,),
+        endgame=eg,
+    )
+
+
+def _unstepped_full_height_panels(spec: ConceptRobotSpec) -> list[dict]:
+    """Build legacy unstepped 4-wall hopper panels rising to stowed_height_m - 0.008 on all sides."""
+    b = compute_concept_hopper_bounds(spec)
+    x0, y0, z0 = b["fromM"]
+    x1, y1, z1 = b["toM"]
+    t = HOPPER_WALL_THICKNESS_M
+    ht = 0.5 * t
+    outer_hx = 0.5 * (x1 - x0) + t
+    outer_hy = 0.5 * (y1 - y0) + t
+    inner_hx = 0.5 * (x1 - x0)
+    hz = 0.5 * (z1 - z0)
+    cz = 0.5 * (z0 + z1)
+    return [
+        {"name": "hopper_floor", "centerM": [0.0, 0.0, z0 - ht], "halfSizeM": [outer_hx, outer_hy, ht]},
+        {"name": "hopper_wall_pos_x", "centerM": [x1 + ht, 0.0, cz], "halfSizeM": [ht, outer_hy, hz]},
+        {"name": "hopper_wall_neg_x", "centerM": [x0 - ht, 0.0, cz], "halfSizeM": [ht, outer_hy, hz]},
+        {"name": "hopper_wall_pos_y", "centerM": [0.0, y1 + ht, cz], "halfSizeM": [inner_hx, ht, hz]},
+        {"name": "hopper_wall_neg_y", "centerM": [0.0, y0 - ht, cz], "halfSizeM": [inner_hx, ht, hz]},
+    ]
+
+
+class ConceptLauncherClearanceTests(unittest.TestCase):
+    def test_oblique_turret_ball_clipping_unstepped_wall_is_caught_and_stepped_passes(self):
+        """Failing control (a): ball clipping unstepped hopper wall at oblique yaw fails; stepped panels pass."""
+        spec = _make_turret_spec(
+            stowed_h=0.50, release_h=0.46, elev_lo_deg=45.0, turret_lo_deg=-120.0, turret_hi_deg=120.0, capacity=16,
+        )
+        unstepped = _unstepped_full_height_panels(spec)
+        bad = check_concept_launcher_clearance(spec, piece_radius_m=0.075, hopper_panels_m=unstepped)
+        self.assertFalse(bad["launchClearanceOk"])
+        self.assertFalse(bad["ok"])
+        self.assertTrue(bad["blockedYawRangesDeg"])
+        self.assertIn("hopper_wall_pos_x", bad["obstructingStructures"])
+        self.assertIn("hopper_wall_pos_y", bad["obstructingStructures"])
+        self.assertIn("hopper_wall_neg_y", bad["obstructingStructures"])
+
+        good = check_concept_launcher_clearance(spec, piece_radius_m=0.075)
+        self.assertTrue(good["launchClearanceOk"], good["failures"])
+        self.assertTrue(good["turretRotationClearOk"], good["failures"])
+        self.assertTrue(good["unobstructedCapacityOk"], good["failures"])
+        self.assertTrue(good["ok"], good["failures"])
+        self.assertEqual(good["blockedYawRangesDeg"], [])
+        self.assertEqual(good["obstructingStructures"], [])
+        self.assertEqual(len(good["hopperPanelsM"]), 5)
+        self.assertIsNotNone(good["turretMountM"])
+        # Non-firing rear wall stays at full height while firing walls step down.
+        tops = good["hopperBoundsM"]["wallTopsM"]
+        self.assertLess(tops["pos_x"], tops["neg_x"])
+        self.assertLess(tops["pos_y"], tops["neg_x"])
+        self.assertLess(tops["neg_y"], tops["neg_x"])
+
+    def test_turret_rotation_collision_with_climber_mast_or_wall_is_caught(self):
+        """Failing control (b): turret sweeping into climber mast or intruding wall fails; rear-mounted mast passes."""
+        spec = _make_turret_spec(
+            stowed_h=0.50, release_h=0.46, elev_lo_deg=50.0, turret_lo_deg=-120.0, turret_hi_deg=120.0,
+            capacity=14, climber=True,
+        )
+        # Control (b1): climber mast placed in front of turret at x=+0.18 m.
+        bad_mast = {
+            "name": "climber_mast",
+            "centerM": [0.18, 0.0, 0.41],
+            "halfSizeM": [0.068, 0.140, 0.025],
+        }
+        res_mast = check_concept_launcher_clearance(spec, piece_radius_m=0.075, climber_mast_m=bad_mast)
+        self.assertFalse(res_mast["turretRotationClearOk"])
+        self.assertFalse(res_mast["ok"])
+        self.assertIn("climber_mast", res_mast["turretObstructingStructures"])
+        self.assertLess(res_mast["minTurretClearanceM"], 0.010)
+
+        # Control (b2): hopper wall intruding into turret sweep radius.
+        intruding_panels = list(compute_concept_hopper_bounds(spec, 0.075)["hopperPanelsM"])
+        intruding_panels[1] = {
+            "name": "hopper_wall_pos_x",
+            "centerM": [0.17, 0.0, 0.41],
+            "halfSizeM": [0.009, 0.30, 0.10],
+        }
+        res_wall = check_concept_launcher_clearance(spec, piece_radius_m=0.075, hopper_panels_m=intruding_panels)
+        self.assertFalse(res_wall["turretRotationClearOk"])
+        self.assertIn("hopper_wall_pos_x", res_wall["turretObstructingStructures"])
+
+        # Passing control: default rear-mounted climber mast clears +/-120 deg turret sweep and launch arc.
+        good = check_concept_launcher_clearance(spec, piece_radius_m=0.075)
+        self.assertTrue(good["turretRotationClearOk"], good["failures"])
+        self.assertTrue(good["launchClearanceOk"], good["failures"])
+        self.assertGreaterEqual(good["minTurretClearanceM"], 0.010)
+        self.assertTrue(good["ok"], good["failures"])
+
+    def test_hopper_capacity_shortfall_after_turret_setback_is_caught(self):
+        """Failing control (c): over-claimed capacity fails unobstructedCapacityOk; realistic capacity passes."""
+        over = _make_turret_spec(
+            stowed_h=0.50, release_h=0.48, elev_lo_deg=45.0, turret_lo_deg=-180.0, turret_hi_deg=180.0, capacity=32,
+        )
+        res_over = check_concept_launcher_clearance(over, piece_radius_m=0.075)
+        self.assertFalse(res_over["unobstructedCapacityOk"])
+        self.assertFalse(res_over["ok"])
+        self.assertLess(res_over["packedSlotCount"], 32)
+        self.assertEqual(res_over["requiredCapacity"], 32)
+
+        ok_spec = _make_turret_spec(
+            stowed_h=0.50, release_h=0.48, elev_lo_deg=45.0, turret_lo_deg=-180.0, turret_hi_deg=180.0,
+            capacity=res_over["packedSlotCount"],
+        )
+        res_ok = check_concept_launcher_clearance(ok_spec, piece_radius_m=0.075)
+        self.assertTrue(res_ok["unobstructedCapacityOk"], res_ok["failures"])
+        self.assertTrue(res_ok["ok"], res_ok["failures"])
+        self.assertEqual(len(hopper_slots(ok_spec, 0.075)), res_over["packedSlotCount"])
+
+    def test_lower_concept_inherits_stepped_firing_sector_hopper_walls(self):
+        """Lowered Preliminary Design blockout steps firing-sector hopper wall(s) below non-firing walls."""
+        raw = json.loads(CONCEPT_EXAMPLE.read_text(encoding="utf-8"))
+        raw["body"]["stowedHeight"] = {"value": 0.50, "unit": "m", "label": "assumed", "basis": "compact"}
+        raw["outputs"][0]["ranged"]["releaseHeight"] = {"value": 0.45, "unit": "m", "label": "assumed", "basis": "low"}
+        raw["outputs"][0]["ranged"]["elevation"] = {"min": 45.0, "max": 70.0, "unit": "deg", "label": "assumed", "basis": "arc"}
+        raw["outputs"][0]["ranged"]["turret"] = {"min": -35.0, "max": 35.0, "unit": "deg", "label": "assumed", "basis": "arc"}
+        concept = parse_concept(raw)
+        design = lower_concept_to_design(concept)
+        by_name = {s["name"]: s for s in design["solids"]}
+        front_top = by_name["hopper_wall_front"]["shape"]["toMm"][2]
+        back_top = by_name["hopper_wall_back"]["shape"]["toMm"][2]
+        self.assertLess(front_top, back_top, "front firing-sector wall should step below rear non-firing wall")
+        res = check_concept_launcher_clearance(concept, piece_radius_m=0.075)
+        self.assertTrue(res["launchClearanceOk"], res["failures"])
+        self.assertTrue(res["turretRotationClearOk"], res["failures"])
+
+    @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
+    def test_mujoco_self_collision_catches_obstructed_wall_and_clears_stepped_walls(self):
+        """3D MuJoCo control: obstructed tall hopper wall triggers selfHitCount>=1; stepped walls achieve 0 self-hits."""
+        import mujoco as mj
+        from frc_design_kernel.trials.concept_mujoco_ports import WHEEL_RADIUS, ConceptPortDriver
+        from frc_design_kernel.trials.concept_mujoco_setup import add_concept_bot_xml
+
+        spec = _make_turret_spec(
+            stowed_h=0.62, release_h=0.44, elev_lo_deg=42.0, elev_hi_deg=45.0,
+            turret_lo_deg=-90.0, turret_hi_deg=90.0, capacity=8,
+        )
+        entry = RobotEntry("B1", "BLUE", 1, spec, None, (0.0, 0.0), 0.0)
+
+        def _run_shot(target_xyz: tuple[float, float, float], turret_yaw_rad: float, tall_wall_override: bool):
+            xml = Element("mujoco", model="self_hit_ctrl")
+            SubElement(xml, "compiler", angle="degree")
+            SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
+            world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+            SubElement(world, "geom", name="carpet", type="plane", size="10 10 0.1", contype="7", conaffinity="7")
+            sb = SubElement(world, "body", name="piece_p0", pos="0 0 -5")
+            SubElement(sb, "freejoint", name="piece_p0_free")
+            SubElement(sb, "geom", name="piece_p0_geom", type="sphere", size="0.075", mass="0.22")
+            add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=0.075)
+            if tall_wall_override:
+                # Raise all 4 hopper walls to stowed_h - 0.008 (obstructed legacy geometry).
+                for g in world.iter("geom"):
+                    if (g.attrib.get("name") or "").startswith("B1_hopper_wall_"):
+                        pos = [float(v) for v in g.attrib["pos"].split()]
+                        sz = [float(v) for v in g.attrib["size"].split()]
+                        z0_loc = pos[2] - sz[2]
+                        z1_loc = (spec.stowed_height_m - 0.008) - (WHEEL_RADIUS + 0.0005)
+                        sz[2] = 0.5 * (z1_loc - z0_loc)
+                        pos[2] = 0.5 * (z0_loc + z1_loc)
+                        g.attrib["pos"] = " ".join(f"{v:.6g}" for v in pos)
+                        g.attrib["size"] = " ".join(f"{v:.6g}" for v in sz)
+            model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+            data = mj.MjData(model)
+            mj.mj_forward(model, data)
+            bid = model.body("piece_p0").id
+            drv = ConceptPortDriver(entry, model, {bid: "p0"}, None, 0.075, 0.22, seed=1)
+            drv.held.append(bid)
+            drv.held_since[bid] = -5.0
+            data.qpos[drv.turret_jnt] = turret_yaw_rad
+            data.ctrl[drv.turret_act] = turret_yaw_rad
+            mj.mj_forward(model, data)
+            tgt = ScoringTargetSpec(
+                alliance="BLUE", opening_key="thing.goal blue 1", sensor_key="",
+                center_xyz=target_xyz, shoot_xy=(0.0, 0.0), target_id="goal-blue", mode="ranged",
+            )
+            flags = drv.try_deliver(mj, 1.0, 0.004, model, data, True, True, tgt, spec.output)
+            self.assertEqual(len(drv.released_log), 1, flags)
+            peak_z = 0.0
+            for step in range(90):
+                mj.mj_step(model, data)
+                drv.check_self_hits(model, data, 1.0 + (step + 1) * 0.004)
+                peak_z = max(peak_z, float(data.xpos[bid][2]))
+            return drv, peak_z
+
+        # Failing control: oblique 45 deg shot into unstepped tall hopper wall hits own wall.
+        bad_drv, _ = _run_shot((2.2, 2.2, 1.80), radians(45.0), tall_wall_override=True)
+        self.assertGreaterEqual(bad_drv.self_hit_count, 1, "ball should physically collide with unstepped hopper wall")
+        self.assertTrue(bad_drv.released_log[0]["shotObstructedBySelf"])
+
+        # Passing controls: stepped hopper walls achieve 0 self-hits across 0 deg, +45 deg, -45 deg, +90 deg.
+        for yaw_deg, tgt_xyz in (
+            (0.0, (3.0, 0.0, 1.80)),
+            (45.0, (2.2, 2.2, 1.80)),
+            (-45.0, (2.2, -2.2, 1.80)),
+            (90.0, (0.0, 3.0, 1.80)),
+        ):
+            good_drv, peak_z = _run_shot(tgt_xyz, radians(yaw_deg), tall_wall_override=False)
+            self.assertEqual(good_drv.self_hit_count, 0, f"unexpected self-hit at yaw={yaw_deg}: {good_drv.self_hit_log}")
+            self.assertFalse(good_drv.released_log[0]["shotObstructedBySelf"])
+            self.assertGreater(peak_z, 1.65, f"shot at yaw={yaw_deg} should clear hopper and reach arc height")
+
+
+if __name__ == "__main__":
+    unittest.main()

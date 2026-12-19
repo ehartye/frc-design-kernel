@@ -179,4 +179,6 @@ def build_3d_stats(scenario, ctx: Mapping, watchers: Mapping, collect_misses_fn)
         "human_shots": int(ctx.get("human_shots", 0)),
         "human_scored": int(ctx.get("human_scored", 0)),
         "replay_events": list(ctx.get("replay_events") or ()),
+        "self_hit_count": {e.id: drivers[e.id].self_hit_count for e in scenario.robots},
+        "self_hit_log": {e.id: list(drivers[e.id].self_hit_log) for e in scenario.robots},
     }

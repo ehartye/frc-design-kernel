@@ -354,6 +354,8 @@ def run_mujoco_concept_match(
                 expel_beaching_pieces(model, data, ctx, stock_bids)
                 mj.mj_step(model, data)
                 t_sub = round(t + (sub + 1) * step_dt, 6)
+                for drv in drivers.values():
+                    drv.check_self_hits(model, data, t_sub)
                 for w in watchers.values():
                     pending_events.extend(w.step(t_sub, data, model=model, ctx=ctx))
 
