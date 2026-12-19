@@ -39,6 +39,11 @@ def face_normal(face: str) -> tuple[float, float]:
     return normals[face]
 
 
+def muzzle_reach_m(spec: "ConceptRobotSpec") -> float:
+    """Centralized horizontal release-muzzle offset from robot center (shared by planner, hopper, and MuJoCo)."""
+    return 0.34 * max(spec.frame_x_m, spec.frame_y_m)
+
+
 def _check_pos(value: float, name: str) -> float:
     if not isfinite(value) or value <= 0.0:
         raise ValueError(f"{name} must be finite and positive")

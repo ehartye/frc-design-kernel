@@ -17,6 +17,7 @@ __all__ = [
     "Design",
     "DesignError",
     "build",
+    "check_concept_launcher_clearance",
     "export",
     "generator",
     "load",
@@ -31,6 +32,12 @@ def build(design):
     """Build every solid of a loaded design into an Assembly."""
     from .builder.assembly import build as run
     return run(design)
+
+
+def check_concept_launcher_clearance(concept_or_spec, piece_radius_m=0.075, **kwargs):
+    """Verify turret rotation clearance, swept projectile launch clearance, and unobstructed hopper capacity."""
+    from .source.concept_clearance import check_concept_launcher_clearance as run
+    return run(concept_or_spec, piece_radius_m=piece_radius_m, **kwargs)
 
 
 def export(assembly, out, pose=None):

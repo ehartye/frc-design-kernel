@@ -8,7 +8,6 @@ import hashlib
 import importlib.util
 
 from ..errors import DesignError
-from .shape import one_solid
 
 ALLOWED_IMPORTS = ("math", "OCP", "frc_design_kernel")
 REFUSED_NAMES = ("open", "exec", "eval", "compile", "input", "__import__", "globals", "breakpoint")
@@ -78,6 +77,7 @@ class CustomShapes:
             raise DesignError(where, f'the custom shape "{name}" failed ({type(problem).__name__}: {problem})', "Fix its code or its parameters") from None
         if not hasattr(shape, "ShapeType"):
             raise DesignError(where, f'the custom shape "{name}" returned {type(shape).__name__}, not a shape', "Return exactly one solid from build(parameters)")
+        from .shape import one_solid
         return one_solid(shape, where, f'The custom shape "{name}"')
 
     def report(self):
