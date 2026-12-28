@@ -156,7 +156,7 @@ class LaunchConeClearanceTests(unittest.TestCase):
         self.assertTrue(res["ok"], res["failures"])
 
     def test_non_sphere_box_launch_clearance_detects_hit(self):
-        """Non-sphere pieces report negative penetration when firing into a blocking wall."""
+        """Non-sphere pieces update past shallow grazes and report deep negative penetration."""
         design = _turret_shroud_design(front_wall_top_z=520.0, side_wall_top_z=450.0, launch_speed_mps=None)
         design["cargo"]["pieceShape"] = "box"
         design["cargo"]["pieceNarrowMm"] = 80.0
@@ -166,7 +166,7 @@ class LaunchConeClearanceTests(unittest.TestCase):
         design["cargo"]["launchPorts"][0]["elevationRangeDeg"] = [55.0, 60.0]
         res = measure_cargo_mod.measure_cargo(_load_and_build(design))
         self.assertFalse(res["launchClearanceOk"])
-        self.assertLess(res["minLaunchClearanceMm"], 0.0)
+        self.assertLess(res["minLaunchClearanceMm"], -10.0)
         self.assertEqual(res["launchPorts"][0]["worstSolid"], "shroud_front")
         self.assertFalse(res["ok"])
 

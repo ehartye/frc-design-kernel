@@ -151,11 +151,12 @@ def _non_sphere_clearance_at(
         key=lambda item: item[0], reverse=True,
     )
     finite_cut = math.isfinite(min_clr)
-    if finite_cut and scored and scored[0][0] >= min_clr:
+    cut = max(min_clr, 1e-3) if finite_cut else math.inf
+    if finite_cut and scored and scored[0][0] >= cut:
         return math.inf, None
     best_clr, best_solid = -math.inf, None
     for min_bg, orient, local_box in scored:
-        if finite_cut and min_bg >= min_clr:
+        if finite_cut and min_bg >= cut:
             return math.inf, None
         clr, s_name = _solid_clearance_with_cutoff(orient, local_box, pt, half_narrow, obs_shapes, obs_boxes, min_clr)
         if finite_cut and clr >= min_clr:
