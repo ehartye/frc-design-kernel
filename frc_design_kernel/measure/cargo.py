@@ -7,7 +7,7 @@ import math
 from ..errors import DesignError
 from ..source.concept import Concept, parse_concept
 from ..source.sourced import span
-from . import cargo_probe, mass, scene as scenes
+from . import cargo_launch, cargo_probe, mass, scene as scenes
 from .piece_geometry import PieceMetrics, lookup_piece_metrics, normalize_piece_token
 
 DEFAULT_GROUND_CLEARANCE_M = 0.0508
@@ -234,6 +234,7 @@ def _collect_cargo_failures(
     clear_vol_m3: float, capacity: int, theo_max: int, packed_est: int, packed_grid: int,
     ignore_audit_ok: bool, invalid_ignored: list[dict], passage_rows: list[dict],
     bay_blockages: list[dict], payload_mass_ok: bool, pay_mass: dict, exp_mass: dict | None,
+    launch_ok: bool = True, launch_failures: list[str] = (),
 ) -> list[str]:
     failures = []
     if not bay_env_ok:
@@ -248,11 +249,16 @@ def _collect_cargo_failures(
     if packed_grid < capacity:
         failures.append(f"discrete packed count {packed_grid} < claimed capacity {capacity}")
     if not ignore_audit_ok:
-        bad = ", ".join(f"{r['solid']} ({r['role']})" for r in invalid_ignored)
-        failures.append(f"non-mechanism solid(s) in ignoreSolids: {bad}")
+        bad = ", ".join(
+            f"{r['solid']} ({r['role']})" if "solid" in r else f"group {r['group']} ({r['role']})"
+            for r in invalid_ignored
+        )
+        failures.append(f"non-mechanism solid(s) or group(s) in ignore list: {bad}")
     for r in passage_rows:
         if not r["ok"]:
             failures.append(f"passage '{r['name']}' min clearance {r['minClearanceMm']} mm < 0 (against {r['worstSolid']})")
+    if not launch_ok:
+        failures.extend(launch_failures)
     for b in bay_blockages:
         failures.append(b["reason"])
     if not payload_mass_ok:
@@ -307,6 +313,13 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
     )
 
     ignored_solids, invalid_ignored, per_passage_ignored = _audit_ignored(assembly, cargo["passages"])
+    if cargo.get("launchPorts"):
+        launch_ok, min_launch_clr, launch_ports, launch_failures, extra_unauthorized = cargo_launch.measure_launch_ports(
+            assembly, cargo, obs_names, obs_shapes, obs_boxes, allowed_ignore_roles=ALLOWED_IGNORE_ROLES,
+        )
+        invalid_ignored.extend(extra_unauthorized)
+    else:
+        launch_ok, min_launch_clr, launch_ports, launch_failures = True, None, [], []
     ignore_audit_ok = len(invalid_ignored) == 0
 
     passage_rows = []
@@ -329,7 +342,7 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
         clear_vol_m3=clear_vol_m3, capacity=capacity, theo_max=theo_max, packed_est=packed_est,
         packed_grid=packed_grid, ignore_audit_ok=ignore_audit_ok, invalid_ignored=invalid_ignored,
         passage_rows=passage_rows, bay_blockages=bay_blockages, payload_mass_ok=payload_mass_ok,
-        pay_mass=pay_mass, exp_mass=exp_mass,
+        pay_mass=pay_mass, exp_mass=exp_mass, launch_ok=launch_ok, launch_failures=launch_failures,
     )
 
     return {
@@ -359,6 +372,10 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
         "passages": passage_rows,
         "minPassageClearanceMm": min_passage_clr,
         "passagesOk": passages_ok,
+        "launchClearanceOk": launch_ok,
+        "minLaunchClearanceMm": min_launch_clr,
+        "launchPorts": launch_ports,
+        "launchClearanceFailures": launch_failures,
         "bayBlocked": bay_blocked,
         "bayBlockages": bay_blockages,
         "dryInspectionMassKg": dry_mass,
@@ -366,6 +383,6 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
         "expectedFullLoadKg": exp_mass,
         "loadedOperatingMassKg": loaded_mass,
         "payloadMassOk": payload_mass_ok,
-        "ok": capacity_ok and passages_ok and payload_mass_ok,
+        "ok": capacity_ok and passages_ok and launch_ok and payload_mass_ok,
         "failures": failures,
     }

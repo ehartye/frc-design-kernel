@@ -293,6 +293,29 @@ def check_cargo(design, solids):
         for s_name in passage.get("ignoreSolids", ()):
             if s_name not in solids:
                 raise unknown(f'cargo.passages[{i}] "{pname}" ignoreSolids', "solid", s_name, solids)
+    seen_ports = set()
+    for i, port in enumerate(cargo.get("launchPorts") or ()):
+        pname = port["name"]
+        where = f'cargo.launchPorts[{i}] "{pname}"'
+        if pname in seen_ports:
+            raise DesignError(f"cargo.launchPorts[{i}]", f'repeats launch port name "{pname}"', "Give each launch port its own name")
+        seen_ports.add(pname)
+        yaw_lo, yaw_hi = port["yawRangeDeg"]
+        if yaw_lo > yaw_hi:
+            raise DesignError(f"{where}.yawRangeDeg", f"range [{yaw_lo}, {yaw_hi}] is inverted", "Give [minDeg, maxDeg] with minDeg <= maxDeg")
+        el_lo, el_hi = port["elevationRangeDeg"]
+        if el_lo > el_hi or el_lo < 0.0 or el_hi > 90.0:
+            raise DesignError(f"{where}.elevationRangeDeg", f"range [{el_lo}, {el_hi}] must lie in [0, 90] with min <= max", "Give elevation angles in [0, 90] degrees")
+        if "launchSpeedMps" in port:
+            speed = port["launchSpeedMps"]
+            if isinstance(speed, list):
+                if any(v <= 0.0 for v in speed):
+                    raise DesignError(f"{where}.launchSpeedMps", "every speed must be greater than 0", "Give positive speeds in m/s")
+            else:
+                check_weight(port, "launchSpeedMps", f"cargo.launchPorts[{i}]")
+                _, s_lo, s_hi = span(speed)
+                if s_lo <= 0.0 or s_hi <= 0.0:
+                    raise DesignError(f"{where}.launchSpeedMps", "must be greater than 0", "Give a positive speed in m/s")
 
 
 def check_all(design):
