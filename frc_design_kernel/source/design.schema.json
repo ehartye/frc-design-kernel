@@ -1459,6 +1459,83 @@
       ],
       "fix": "Give [dx, dy, dz] in mm, or an object with diameterMm, lengthMm, thicknessMm, innerDiameterMm, widthMm, depthMm or heightMm"
     },
+    "cargoLaunchPort": {
+      "type": "object",
+      "required": [
+        "name",
+        "pivotMm",
+        "yawRangeDeg",
+        "elevationRangeDeg"
+      ],
+      "additionalProperties": false,
+      "description": "Projectile release port whose full yaw and elevation sweep must clear non-launcher robot solids.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pivotMm": {
+          "$ref": "#/$defs/vector"
+        },
+        "muzzleForwardMm": {
+          "$ref": "#/$defs/number"
+        },
+        "baseYawDeg": {
+          "$ref": "#/$defs/number"
+        },
+        "yawRangeDeg": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/number"
+          }
+        },
+        "elevationRangeDeg": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/number"
+          }
+        },
+        "launchSpeedMps": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sourced"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/$defs/number"
+              }
+            }
+          ]
+        },
+        "minClearanceMm": {
+          "$ref": "#/$defs/number"
+        },
+        "ignoreSolids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ignoreGroups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
     "cargo": {
       "type": "object",
       "required": [
@@ -1470,7 +1547,7 @@
         "passages"
       ],
       "additionalProperties": false,
-      "description": "Declared cargo storage bays, internal transit passages, piece envelope and payload capacity.",
+      "description": "Declared cargo storage bays, internal transit passages, launch ports, piece envelope and payload capacity.",
       "properties": {
         "group": {
           "type": "string",
@@ -1517,6 +1594,13 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/cargoPassage"
+          }
+        },
+        "launchPorts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/cargoLaunchPort"
           }
         },
         "note": {
