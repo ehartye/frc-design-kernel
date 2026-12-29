@@ -232,16 +232,17 @@ def _step_3d_robots(
         if drv.has_climber:
             ctx["peak_height"][e.id] = max(ctx["peak_height"][e.id], e.spec.stowed_height_m, drv.mast_z + WHEEL_RADIUS + 0.020 + max(0.0, float(data.qpos[drv.lift_jnt])))
         drv.try_capture(t, sample_dt, model, data, enabled, dec.action in ("collect", "drive_to_stock"), all_held, inactive_bids)
-        if tgt is not None:
+        ferry_tgt = next((x for x in al_targets if x.ferry_xy is not None), None)
+        if dec.action in ("drive_to_ferry", "ferry_release") and ferry_tgt is not None:
+            drv.step_turret(data, enabled, ferry_tgt.ferry_xy, out_p)
+        elif tgt is not None:
             drv.step_turret(data, enabled, tgt, out_p)
         d_flags = drv.try_deliver(
             mj, t, sample_dt, model, data, enabled, dec.action == "deliver", tgt, out_p,
             scenario.accuracy_scale, e.driver.aim_jitter_rad, ctx["inactive_idx"], ctx["bid_to_idx"],
         )
-        if dec.action == "ferry_release":
-            ferry_tgt = next((x for x in al_targets if x.ferry_xy is not None), None)
-            if ferry_tgt is not None:
-                drv.try_ferry(mj, t, sample_dt, model, data, enabled, True, ferry_tgt.ferry_xy, out_p)
+        if dec.action == "ferry_release" and ferry_tgt is not None:
+            drv.try_ferry(mj, t, sample_dt, model, data, enabled, True, ferry_tgt.ferry_xy, out_p)
         elif dec.action == "bank_release":
             drv.try_bank(mj, t, sample_dt, model, data, enabled, meta.get("bank_target"), out_p, ctx)
         placed_any |= d_flags["placed"]

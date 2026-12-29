@@ -375,6 +375,72 @@ class ConceptLauncherClearanceTests(unittest.TestCase):
         self.assertEqual(oversized["packedSlotCount"], 1)
         self.assertFalse(oversized["ok"])
 
+    @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
+    def test_mujoco_try_ferry_respects_elevation_and_turret_alignment_with_control(self):
+        """Catches try_ferry shooting flat or misaligned tosses into stowed 0.50 m hopper walls."""
+        from math import atan2, hypot
+        import mujoco as mj
+        from frc_design_kernel.trials.concept_mujoco_ports import ConceptPortDriver
+        from frc_design_kernel.trials.concept_mujoco_setup import add_concept_bot_xml
+
+        spec = _make_turret_spec(
+            stowed_h=0.50, release_h=0.46, elev_lo_deg=55.0, elev_hi_deg=72.0,
+            turret_lo_deg=-35.0, turret_hi_deg=35.0, has_turret=True, capacity=16,
+        )
+        entry = RobotEntry("B1", "BLUE", 1, spec, None, (0.0, 0.0), 0.0)
+        xml = Element("mujoco", model="ferry_alignment_test")
+        SubElement(xml, "compiler", angle="degree")
+        SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
+        world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+        SubElement(world, "geom", name="carpet", type="plane", size="10 10 0.1", contype="7", conaffinity="7")
+        sb = SubElement(world, "body", name="piece_f0", pos="0 0 -5")
+        SubElement(sb, "freejoint", name="piece_f0_free")
+        SubElement(sb, "geom", name="piece_f0_geom", type="sphere", size="0.075", mass="0.215")
+        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=0.075)
+        model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+        data = mj.MjData(model)
+        mj.mj_forward(model, data)
+        bid = model.body("piece_f0").id
+        drv = ConceptPortDriver(entry, model, {bid: "f0"}, None, 0.075, 0.215, seed=1)
+        drv.held.append(bid)
+        drv.held_since[bid] = -5.0
+
+        # Misaligned sideways target is refused while turret actuator slews toward clamped +35 deg.
+        self.assertFalse(drv.try_ferry(mj, 1.0, 0.004, model, data, True, True, (0.0, 2.2), spec.output))
+        self.assertEqual(len(drv.held), 1)
+        self.assertAlmostEqual(float(data.ctrl[drv.turret_act]), radians(35.0), places=3)
+
+        # Aligned ferry release uses elev_min (55 deg) and achieves zero self-hits.
+        aim_xy = (2.2, 0.5)
+        aim_rad = atan2(aim_xy[1], aim_xy[0])
+        data.qpos[drv.turret_jnt] = aim_rad
+        data.ctrl[drv.turret_act] = aim_rad
+        mj.mj_forward(model, data)
+        self.assertTrue(drv.try_ferry(mj, 1.0, 0.004, model, data, True, True, aim_xy, spec.output))
+        self.assertEqual(len(drv.released_log), 1)
+        dadr = model.jnt_dofadr[model.body_jntadr[bid]]
+        vx, vy, vz = float(data.qvel[dadr]), float(data.qvel[dadr + 1]), float(data.qvel[dadr + 2])
+        self.assertGreaterEqual(atan2(vz, max(1e-6, hypot(vx, vy))), radians(54.5))
+        for step in range(90):
+            mj.mj_step(model, data)
+            drv.check_self_hits(model, data, 1.0 + (step + 1) * 0.004)
+        self.assertEqual(drv.self_hit_count, 0, f"unexpected ferry self-hit: {drv.self_hit_log}")
+        self.assertFalse(drv.released_log[0]["shotObstructedBySelf"])
+
+        # Control: an obstructed flat release inside the hopper walls increments self_hit_count.
+        qadr = model.jnt_qposadr[model.body_jntadr[bid]]
+        gid = model.body_geomadr[bid]
+        model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
+        data.qpos[qadr:qadr + 3] = [0.0, 0.0, 0.30]
+        data.qvel[dadr:dadr + 6] = [4.0, 0.0, 0.2, 0.0, 0.0, 0.0]
+        drv.released_log.append({"t": 2.0, "robot": drv.name, "piece": "f0", "kind": "ferry", "shotObstructedBySelf": False})
+        drv._recent_releases[bid] = (2.0, len(drv.released_log) - 1)
+        for step in range(40):
+            mj.mj_step(model, data)
+            drv.check_self_hits(model, data, 2.0 + (step + 1) * 0.004)
+        self.assertGreaterEqual(drv.self_hit_count, 1, "obstructed release inside hopper walls must register a self-hit")
+        self.assertTrue(drv.released_log[-1]["shotObstructedBySelf"])
+
 
 if __name__ == "__main__":
     unittest.main()

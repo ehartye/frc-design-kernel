@@ -221,7 +221,9 @@ class ClosedWindowAndStationaryQcTests(unittest.TestCase):
         drv = ConceptPortDriver(entry, model, {bid: "s1"}, {}, 0.075, 0.215, seed=1)
         drv.held.append(bid)
         drv.held_since[bid] = 0.0
-        ok = drv.try_ferry(mj, 1.0, 0.05, model, data, True, True, (2.2, 0.4), entry.spec.output)
+        self.assertFalse(drv.try_ferry(mj, 1.0, 0.05, model, data, True, True, (0.0, 2.2), entry.spec.output))
+        self.assertEqual(len(drv.held), 1)
+        ok = drv.try_ferry(mj, 1.0, 0.05, model, data, True, True, (2.2, 0.0), entry.spec.output)
         self.assertTrue(ok)
         self.assertEqual(len(drv.held), 0)
         self.assertEqual(len(drv.released_log), 1)
