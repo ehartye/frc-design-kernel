@@ -441,6 +441,126 @@ class ConceptLauncherClearanceTests(unittest.TestCase):
         self.assertGreaterEqual(drv.self_hit_count, 1, "obstructed release inside hopper walls must register a self-hit")
         self.assertTrue(drv.released_log[-1]["shotObstructedBySelf"])
 
+    def test_flat_disc_hopper_panels_and_slots_use_resolved_radius_and_half_height(self):
+        """Catches flat-disc launchers colliding with walls stepped for spherical defaults or failing low-bay slot packing."""
+        from frc_design_kernel.trials.concept_hopper import sampled_yaw_offsets_rad
+
+        spec = _make_turret_spec(
+            stowed_h=0.52, release_h=0.55, elev_lo_deg=58.0, elev_hi_deg=58.0,
+            turret_lo_deg=0.0, turret_hi_deg=0.0, has_turret=False, capacity=1,
+        )
+        out = OutputPortSpec(
+            spec.output.id, spec.output.face, "ranged", spec.output.seconds_per_piece,
+            release_height_m=0.55, launch_speed_min_mps=2.0, launch_speed_max_mps=8.0,
+            elev_min_rad=radians(58.0), elev_max_rad=radians(58.0), aim_tol_rad=radians(30.0),
+        )
+        spec = ConceptRobotSpec(
+            id=spec.id, name=spec.name, frame_x_m=spec.frame_x_m, frame_y_m=spec.frame_y_m,
+            bumper_m=spec.bumper_m, stowed_height_m=0.52, max_height_m=0.90, max_reach_m=0.20,
+            mass_kg=46.0, top_speed_mps=4.2, accel_mps2=4.3, rot_rad_s=8.0,
+            capacity=1, transfer_s=0.10, inputs=spec.inputs, outputs=(out,), endgame=spec.endgame,
+        )
+        yaws = sampled_yaw_offsets_rad(spec, step_deg=5.0)
+        self.assertGreater(len(yaws), 5, "fixed ranged yaw sweep must sample intermediate off-axis angles")
+
+        t_spec = _make_turret_spec(
+            stowed_h=0.62, release_h=0.55, elev_lo_deg=24.0, elev_hi_deg=68.0,
+            turret_lo_deg=-120.0, turret_hi_deg=120.0, has_turret=True, capacity=1,
+        )
+        b_wide = compute_concept_hopper_bounds(t_spec, piece_radius_m=0.178, piece_half_height_m=0.025)
+        b_small = compute_concept_hopper_bounds(t_spec, piece_radius_m=0.075)
+        self.assertLess(
+            b_wide["wallTopsM"]["neg_x"], b_small["wallTopsM"]["neg_x"],
+            "wide flat disc turret sweep must step rear wall lower than the 0.075 m default",
+        )
+        low_spec = ConceptRobotSpec(
+            id="low-disc", name="Low Disc", frame_x_m=0.70, frame_y_m=0.70,
+            bumper_m=0.08, stowed_height_m=0.48, max_height_m=0.90, max_reach_m=0.20,
+            mass_kg=46.0, top_speed_mps=4.2, accel_mps2=4.3, rot_rad_s=8.0,
+            capacity=1, transfer_s=0.10, inputs=spec.inputs, outputs=(out,), endgame=spec.endgame,
+        )
+        slots_disc = hopper_slots(low_spec, piece_radius_m=0.178, piece_half_height_m=0.025)
+        self.assertEqual(len(slots_disc), 1, "flat disc must pack into a low 0.48 m stowed bay")
+        # Failing control: treating the 0.178 m disc as a 0.178 m-radius sphere vertically cannot pack in a 0.48 m bay.
+        slots_sphere = hopper_slots(low_spec, piece_radius_m=0.178)
+        self.assertEqual(len(slots_sphere), 0, "control: spherical 0.178 m vertical extent must not fit in 0.48 m bay")
+
+    @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
+    def test_mujoco_flat_disc_launch_clears_hopper_and_ignores_piece_only_chute(self):
+        """Catches flat-disc launches hitting own hopper walls and catches hopper walls snagging on piece-only chutes."""
+        import mujoco as mj
+        from frc_design_kernel.trials.concept_mujoco_ports import ConceptPortDriver
+        from frc_design_kernel.trials.concept_mujoco_setup import add_concept_bot_xml
+        from frc_design_kernel.trials.concept_spec import ScoringTargetSpec
+
+        out = OutputPortSpec(
+            "fixed_disc", "front", "ranged", 0.25,
+            release_height_m=0.55, launch_speed_min_mps=2.0, launch_speed_max_mps=9.0,
+            elev_min_rad=radians(58.0), elev_max_rad=radians(58.0), aim_tol_rad=radians(30.0),
+        )
+        base = _make_turret_spec(stowed_h=0.52, release_h=0.55, has_turret=False, capacity=1)
+        spec = ConceptRobotSpec(
+            id="disc-bot", name="Disc Bot", frame_x_m=0.70, frame_y_m=0.70,
+            bumper_m=0.08, stowed_height_m=0.52, max_height_m=0.90, max_reach_m=0.20,
+            mass_kg=46.0, top_speed_mps=4.2, accel_mps2=4.3, rot_rad_s=8.0,
+            capacity=1, transfer_s=0.10, inputs=base.inputs, outputs=(out,), endgame=base.endgame,
+        )
+        entry = RobotEntry("B1", "BLUE", 1, spec, None, (0.0, 0.0), 0.0)
+        xml = Element("mujoco", model="flat_disc_and_chute_test")
+        SubElement(xml, "compiler", angle="degree")
+        SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
+        world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+        SubElement(world, "geom", name="carpet", type="plane", size="10 10 0.1", contype="7", conaffinity="7")
+        # Piece-only overhanging chute overlapping the robot's 0.512 m hopper wall top at z=0.505 m.
+        SubElement(
+            world, "geom", name="chute_0_floor", type="box", pos="0.0 0.34 0.505",
+            size="0.35 0.15 0.02", contype="0", conaffinity="1",
+        )
+        sb = SubElement(world, "body", name="piece_d0", pos="0 0 -5")
+        SubElement(sb, "freejoint", name="piece_d0_free")
+        SubElement(sb, "geom", name="piece_d0_geom", type="cylinder", size="0.178 0.025", mass="0.235")
+        sb_c = SubElement(world, "body", name="piece_d1", pos="0.0 0.34 0.56")
+        SubElement(sb_c, "freejoint", name="piece_d1_free")
+        SubElement(sb_c, "geom", name="piece_d1_geom", type="cylinder", size="0.178 0.025", mass="0.235")
+        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=0.178, piece_half_height_m=0.025)
+        model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+        data = mj.MjData(model)
+        mj.mj_forward(model, data)
+
+        # Verify hopper walls do NOT collide with the piece-only chute, while the loose piece DOES rest on it.
+        chute_gid = model.geom("chute_0_floor").id
+        piece1_gid = model.geom("piece_d1_geom").id
+        chute_piece_hit = False
+        for _ in range(40):
+            mj.mj_step(model, data)
+            for ci in range(int(data.ncon)):
+                g1, g2 = int(data.contact[ci].geom1), int(data.contact[ci].geom2)
+                pair = {g1, g2}
+                if chute_gid in pair:
+                    other_name = model.geom(g2 if g1 == chute_gid else g1).name or ""
+                    self.assertFalse(other_name.startswith("B1_hopper"), f"hopper wall snagged on chute: {other_name}")
+                    if piece1_gid in pair:
+                        chute_piece_hit = True
+        self.assertTrue(chute_piece_hit, "control: piece-only chute must still support loose game pieces")
+
+        # Launch a previously tumbled flat disc off-axis (15 deg): must level on release and achieve zero self-hits.
+        bid = model.body("piece_d0").id
+        drv = ConceptPortDriver(entry, model, {bid: "d0"}, None, 0.178, 0.235, seed=1, piece_half_height_m=0.025)
+        drv.held.append(bid)
+        drv.held_since[bid] = -5.0
+        qadr = model.jnt_qposadr[model.body_jntadr[bid]]
+        data.qpos[qadr + 3:qadr + 7] = [0.7071, 0.7071, 0.0, 0.0]
+        tgt = ScoringTargetSpec(
+            alliance="BLUE", opening_key="goal", sensor_key="goal", center_xyz=(1.65, 0.44, 2.04),
+            shoot_xy=(0.0, 0.0), mode="ranged", opening_radius_m=0.45,
+        )
+        drv.try_deliver(mj, 1.0, 0.004, model, data, True, True, tgt, spec.output)
+        self.assertEqual(len(drv.released_log), 1)
+        for step in range(90):
+            mj.mj_step(model, data)
+            drv.check_self_hits(model, data, 1.0 + (step + 1) * 0.004)
+        self.assertEqual(drv.self_hit_count, 0, f"unexpected flat-disc self-hit: {drv.self_hit_log}")
+
 
 if __name__ == "__main__":
     unittest.main()

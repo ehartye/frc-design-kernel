@@ -78,7 +78,8 @@ def eject_ferried_piece(
     gid = model.body_geomadr[bid]
     model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
     qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
-    data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = muzzle, vel, 0.0
+    data.qpos[qadr:qadr + 3], data.qpos[qadr + 3:qadr + 7] = muzzle, data.xquat[drv.root]
+    data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = vel, 0.0
     drv.last_shot_s = now
     drv.released_log.append({
         "t": round(now, 4), "robot": drv.name, "piece": drv.stock[bid],

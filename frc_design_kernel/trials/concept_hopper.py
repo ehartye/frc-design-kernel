@@ -30,8 +30,13 @@ def sampled_yaw_offsets_rad(spec: ConceptRobotSpec, step_deg: float = 5.0) -> li
             degs.sort()
         return [radians(d) for d in degs]
     if out.kind == "ranged":
-        tol = abs(float(out.aim_tol_rad))
-        return [-tol, 0.0, tol] if tol > 1e-6 else [0.0]
+        tol_d = degrees(max(abs(float(out.aim_tol_rad)), 0.14))
+        n_steps = max(2, int(floor((2.0 * tol_d) / max(0.5, step_deg))))
+        degs = [-tol_d + (2.0 * tol_d) * k / n_steps for k in range(n_steps + 1)]
+        if all(abs(d) > 1e-6 for d in degs):
+            degs.append(0.0)
+            degs.sort()
+        return [radians(d) for d in degs]
     return []
 
 
@@ -160,6 +165,8 @@ def _firing_wall_top_m(
     z1_full: float,
     piece_radius_m: float,
     mount: dict | None,
+    *,
+    piece_half_height_m: float | None = None,
 ) -> float:
     if mount is None:
         return z1_full
@@ -172,7 +179,11 @@ def _firing_wall_top_m(
     c_th = max(0.05, cos(theta))
     t_th = tan(theta)
     v_min = max(2.0, float(out.launch_speed_min_mps))
-    r_eff = max(0.01, float(piece_radius_m)) + LAUNCH_CLEARANCE_M
+    r_raw = max(0.01, float(piece_radius_m))
+    r_eff = r_raw + LAUNCH_CLEARANCE_M
+    hz_raw = r_raw if piece_half_height_m is None else max(0.01, float(piece_half_height_m))
+    is_flat = hz_raw < r_raw - 1e-6
+    hz_clear = hz_raw + LAUNCH_CLEARANCE_M + 0.012
     z_top = z1_full
     max_s = max(float(spec.frame_x_m), float(spec.frame_y_m)) + 0.15
     steps = max(20, int(max_s / 0.01))
@@ -187,7 +198,7 @@ def _firing_wall_top_m(
             if d_xy < r_eff:
                 t_s = s / max(0.5, v_min * c_th)
                 z_c = z_m + s * t_th - 0.5 * GRAVITY * t_s * t_s
-                z_clear = z_c - sqrt(max(0.0, r_eff * r_eff - d_xy * d_xy))
+                z_clear = (z_c - hz_clear) if is_flat else (z_c - sqrt(max(0.0, r_eff * r_eff - d_xy * d_xy)))
                 if z_clear < z_top:
                     z_top = z_clear
     if mount is not None:
@@ -206,6 +217,8 @@ def _firing_wall_top_m(
 def compute_concept_hopper_bounds(
     spec: ConceptRobotSpec,
     piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
+    *,
+    piece_half_height_m: float | None = None,
 ) -> dict:
     """Return robot-local (floor-referenced) hopper bounds, stepped panels, turret mount, and climber mast."""
     wall_t = HOPPER_WALL_THICKNESS_M
@@ -249,7 +262,7 @@ def compute_concept_hopper_bounds(
         "neg_y": (x0, y0 - wall_t, x1, y0),
     }
     wall_tops = {
-        k: _firing_wall_top_m(spec, rect, z0, z1_full, piece_radius_m, mount)
+        k: _firing_wall_top_m(spec, rect, z0, z1_full, piece_radius_m, mount, piece_half_height_m=piece_half_height_m)
         for k, rect in wall_rects.items()
     }
     outer_hx = hx_in + wall_t
@@ -291,9 +304,11 @@ def hopper_panel_specs(
     spec: ConceptRobotSpec,
     z_offset_m: float = 0.0,
     piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
+    *,
+    piece_half_height_m: float | None = None,
 ) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float]]]:
     """Return 5 open-top hopper panel specs: (suffix, center_xyz, half_size_xyz)."""
-    b = compute_concept_hopper_bounds(spec, piece_radius_m=piece_radius_m)
+    b = compute_concept_hopper_bounds(spec, piece_radius_m=piece_radius_m, piece_half_height_m=piece_half_height_m)
     return [
         (
             p["name"],
@@ -304,7 +319,9 @@ def hopper_panel_specs(
     ]
 
 
-def _sphere_clears_box(pt: tuple[float, float, float], radius: float, box: dict | None) -> bool:
+def _sphere_clears_box(
+    pt: tuple[float, float, float], radius: float, box: dict | None, half_height: float | None = None,
+) -> bool:
     if box is None:
         return True
     if "fromM" in box:
@@ -316,6 +333,8 @@ def _sphere_clears_box(pt: tuple[float, float, float], radius: float, box: dict 
     dx = max(b0[0] - pt[0], 0.0, pt[0] - b1[0])
     dy = max(b0[1] - pt[1], 0.0, pt[1] - b1[1])
     dz = max(b0[2] - pt[2], 0.0, pt[2] - b1[2])
+    if half_height is not None and half_height < radius - 1e-6:
+        return (dx * dx + dy * dy) >= (radius * radius - 1e-9) or dz >= (half_height - 1e-9)
     return (dx * dx + dy * dy + dz * dz) >= (radius * radius - 1e-9)
 
 
@@ -324,13 +343,16 @@ def _sphere_clears_turret_sweep(
     radius: float,
     spec: ConceptRobotSpec,
     mount: dict | None,
+    half_height: float | None = None,
 ) -> bool:
     if mount is None:
         return True
     px, py, pz = mount["pivotM"]
     bhx, bhy, bhz = mount["bodyHalfSizeM"]
     kz0 = pz - bhz - 0.005
-    if pt[2] + radius <= kz0 + 1e-9:
+    hz = radius if half_height is None else max(0.01, float(half_height))
+    is_flat = hz < radius - 1e-6
+    if pt[2] + hz <= kz0 + 1e-9:
         return True
     ox, oy, _ = mount["bodyOffsetM"]
     base_ang = face_angle(spec.output.face)
@@ -344,7 +366,10 @@ def _sphere_clears_turret_sweep(
         dx = max(-bhx - lx, 0.0, lx - bhx)
         dy = max(-bhy - ly, 0.0, ly - bhy)
         dz = max(kz0 - pt[2], 0.0)
-        if dx * dx + dy * dy + dz * dz < radius * radius - 1e-9:
+        if is_flat:
+            if dx * dx + dy * dy < radius * radius - 1e-9 and dz < hz - 1e-9:
+                return False
+        elif dx * dx + dy * dy + dz * dz < radius * radius - 1e-9:
             return False
     return True
 
@@ -352,13 +377,16 @@ def _sphere_clears_turret_sweep(
 def _pack_lattice_slots(
     x_min: float, x_max: float, y_min: float, y_max: float, z_min: float, z_max: float,
     radius: float, d: float, spec: ConceptRobotSpec, mount: dict | None,
-    mast: dict | None, capacity: int, *, hcp: bool,
+    mast: dict | None, capacity: int, *, hcp: bool, half_height: float | None = None,
 ) -> list[tuple[float, float, float]]:
     if x_max < x_min - 1e-9 or y_max < y_min - 1e-9 or z_max < z_min - 1e-9:
         return []
+    hz = radius if half_height is None else max(0.01, float(half_height))
+    is_flat = hz < radius - 1e-6
     dy_step = d * sqrt(3.0) * 0.5 if hcp else d
-    dz_step = d * sqrt(2.0 / 3.0) if hcp else d
+    dz_step = (2.0 * hz + 0.002) if is_flat else (d * sqrt(2.0 / 3.0) if hcp else d)
     d2_min = (d - 1e-5) ** 2
+    dz_min = 2.0 * hz + 0.001
     n_cols0 = max(1, int(floor((x_max - x_min) / d)) + 1)
     x_origin = x_min + 0.5 * max(0.0, (x_max - x_min) - (n_cols0 - 1) * d)
     n_rows0 = max(1, int(floor((y_max - y_min) / dy_step)) + 1)
@@ -369,8 +397,8 @@ def _pack_lattice_slots(
         z = z_min + layer * dz_step
         if z > z_max + 1e-9:
             break
-        ly_off = (d / (2.0 * sqrt(3.0))) if (hcp and layer % 2 == 1) else 0.0
-        lx_off = (0.5 * d) if (hcp and layer % 2 == 1) else 0.0
+        ly_off = (d / (2.0 * sqrt(3.0))) if (hcp and not is_flat and layer % 2 == 1) else 0.0
+        lx_off = (0.5 * d) if (hcp and not is_flat and layer % 2 == 1) else 0.0
         for row in range(-1, n_rows0 + 2):
             y = y_origin + row * dy_step + ly_off
             if y < y_min - 1e-9 or y > y_max + 1e-9:
@@ -382,11 +410,14 @@ def _pack_lattice_slots(
                 if x < x_min - 1e-9 or x > x_max + 1e-9:
                     continue
                 pt = (round(x, 6), round(y, 6), round(z, 6))
-                if not _sphere_clears_turret_sweep(pt, radius, spec, mount):
+                if not _sphere_clears_turret_sweep(pt, radius, spec, mount, half_height=hz):
                     continue
-                if not _sphere_clears_box(pt, radius, mast):
+                if not _sphere_clears_box(pt, radius, mast, half_height=hz):
                     continue
-                if any((pt[0] - sx) ** 2 + (pt[1] - sy) ** 2 + (pt[2] - sz) ** 2 < d2_min for sx, sy, sz in slots):
+                if is_flat:
+                    if any((pt[0] - sx) ** 2 + (pt[1] - sy) ** 2 < d2_min and abs(pt[2] - sz) < dz_min for sx, sy, sz in slots):
+                        continue
+                elif any((pt[0] - sx) ** 2 + (pt[1] - sy) ** 2 + (pt[2] - sz) ** 2 < d2_min for sx, sy, sz in slots):
                     continue
                 slots.append(pt)
                 if len(slots) >= capacity:
@@ -397,15 +428,15 @@ def _pack_lattice_slots(
 def _pack_hcp_slots(
     x_min: float, x_max: float, y_min: float, y_max: float, z_min: float, z_max: float,
     radius: float, d: float, spec: ConceptRobotSpec, mount: dict | None,
-    mast: dict | None, capacity: int,
+    mast: dict | None, capacity: int, *, half_height: float | None = None,
 ) -> list[tuple[float, float, float]]:
     hcp_slots = _pack_lattice_slots(
-        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity, hcp=True,
+        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity, hcp=True, half_height=half_height,
     )
     if len(hcp_slots) >= capacity:
         return hcp_slots
     cubic_slots = _pack_lattice_slots(
-        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity, hcp=False,
+        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity, hcp=False, half_height=half_height,
     )
     return cubic_slots if len(cubic_slots) > len(hcp_slots) else hcp_slots
 
@@ -467,12 +498,13 @@ def hopper_slots(
     piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
     *,
     piece_radii_m: list[float] | tuple[float, ...] | None = None,
+    piece_half_height_m: float | None = None,
 ) -> list[tuple[float, float, float]]:
     """Pack non-overlapping HCP/staggered piece centers strictly inside the unobstructed hopper bay."""
     capacity = max(0, int(spec.capacity))
     if capacity == 0:
         return []
-    b = compute_concept_hopper_bounds(spec, piece_radius_m=piece_radius_m)
+    b = compute_concept_hopper_bounds(spec, piece_radius_m=piece_radius_m, piece_half_height_m=piece_half_height_m)
     x0, y0, z0 = b["fromM"]
     x1, y1, z1 = b["toM"]
     if piece_radii_m is not None:
@@ -485,12 +517,13 @@ def hopper_slots(
         capacity = len(radii)
     else:
         r = max(0.01, float(piece_radius_m))
+    hz = r if piece_half_height_m is None else max(0.01, float(piece_half_height_m))
     d = 2.0 * r + 0.002
     x_min, x_max = x0 + r, x1 - r
     y_min, y_max = y0 + r, y1 - r
-    z_min = z0 + r
-    z_max = min(z1 - r, float(spec.stowed_height_m) - r - 0.004)
+    z_min = z0 + hz
+    z_max = min(z1 - hz, float(spec.stowed_height_m) - hz - 0.004)
     return _pack_hcp_slots(
         x_min, x_max, y_min, y_max, z_min, z_max, r, d,
-        spec, b["turretMountM"], b["climberMastM"], capacity,
+        spec, b["turretMountM"], b["climberMastM"], capacity, half_height=hz,
     )

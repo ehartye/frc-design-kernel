@@ -65,7 +65,7 @@ def _emit_piece_wall_strip(
         world, "geom", name=name, type="box",
         pos=_vec((mx, my, 0.5 * (z0 + z1))), euler=f"0 0 {ang:.4f}",
         size=_vec((0.5 * (s1 - s0), 0.03, 0.5 * (z1 - z0))),
-        friction="0.25 0.004 0.002", contype="1", conaffinity="1",
+        friction="0.25 0.004 0.002", contype="0", conaffinity="1",
     )
 
 
@@ -147,7 +147,7 @@ def _emit_offfield_enclosure_walls(
         world, "geom", name=f"enc_{tag}_floor", type="box",
         pos=_vec((0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), -0.02)),
         size=_vec((0.5 * (max(xs) - min(xs)) + 0.08, 0.5 * (max(ys) - min(ys)) + 0.08, 0.02)),
-        friction="0.45 0.005 0.002", contype="1", conaffinity="1",
+        friction="0.45 0.005 0.002", contype="0", conaffinity="1",
     )
     cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
     h_wall = max(0.20, z_top)
@@ -317,7 +317,7 @@ def detect_and_append_sloped_aprons(
                 SubElement(asset, "mesh", name=m_name, vertex=" ".join(verts))
                 SubElement(
                     world, "geom", name=f"field_apron_{idx}_{p_idx}", type="mesh", mesh=m_name,
-                    friction="0.10 0.002 0.001", contype="1", conaffinity="1",
+                    friction="0.10 0.002 0.001", contype="0", conaffinity="1",
                 )
                 break
     return apron_robot_only
@@ -352,35 +352,35 @@ def _append_high_station_shaft(
             pos=_vec((cx + ux * hood_s + tx * lat_off, cy + uy * hood_s + ty * lat_off, 0.5 * (z_lo - 0.05 + side_z_top))),
             xyaxes=flat_axes,
             size=_vec((0.5 * (s_back - fwd_min + 0.06), 0.025, 0.5 * (side_z_top - (z_lo - 0.05)))),
-            friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+            friction="0.12 0.002 0.001", contype="0", conaffinity="1",
         )
         SubElement(
             world, "geom", name=f"st_{tag}_side_{s_idx}", type="box",
             pos=_vec((cx + ux * shaft_s + tx * lat_off, cy + uy * shaft_s + ty * lat_off, 0.5 * (0.02 + z_lo - 0.05))),
             xyaxes=flat_axes,
             size=_vec((0.5 * max(0.10, s_back - s_front + 0.04), 0.025, 0.5 * max(0.10, z_lo - 0.07))),
-            friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+            friction="0.12 0.002 0.001", contype="0", conaffinity="1",
         )
     SubElement(
         world, "geom", name=f"st_{tag}_baffle", type="box",
         pos=_vec((cx + ux * (s_back - 0.08), cy + uy * (s_back - 0.08), 0.5 * (z_lo + z_hi) + 0.06)),
         xyaxes=_slope_xyaxes(ux, uy, tx, ty, 0.95),
         size=_vec((0.28, half_w + 0.05, 0.02)),
-        friction="0.18 0.002 0.001", contype="1", conaffinity="1",
+        friction="0.18 0.002 0.001", contype="0", conaffinity="1",
     )
     SubElement(
         world, "geom", name=f"st_{tag}_back", type="box",
         pos=_vec((cx + ux * s_back, cy + uy * s_back, 0.5 * (0.48 + side_z_top))),
         xyaxes=flat_axes,
         size=_vec((0.025, half_w + 0.06, 0.5 * (side_z_top - 0.48))),
-        friction="0.14 0.002 0.001", contype="1", conaffinity="1",
+        friction="0.14 0.002 0.001", contype="0", conaffinity="1",
     )
     SubElement(
         world, "geom", name=f"st_{tag}_front", type="box",
         pos=_vec((cx + ux * s_front, cy + uy * s_front, 0.5 * (z_lo - 0.06))),
         xyaxes=flat_axes,
         size=_vec((0.025, half_w + 0.06, 0.5 * max(0.10, z_lo - 0.06))),
-        friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+        friction="0.12 0.002 0.001", contype="0", conaffinity="1",
     )
     r_run = (s_back + 0.25) - s_front
     z_r0, z_r1 = 0.34, 0.02
@@ -389,7 +389,7 @@ def _append_high_station_shaft(
         pos=_vec((cx + ux * (s_front + 0.5 * r_run), cy + uy * (s_front + 0.5 * r_run), 0.5 * (z_r0 + z_r1))),
         xyaxes=_slope_xyaxes(ux, uy, tx, ty, atan2(z_r0 - z_r1, r_run)),
         size=_vec((0.5 * hypot(r_run, z_r0 - z_r1), half_w + 0.05, 0.02)),
-        friction="0.06 0.001 0.001", contype="1", conaffinity="1",
+        friction="0.06 0.001 0.001", contype="0", conaffinity="1",
     )
     return (round(cx + ux * (s_back + 0.24), 4), round(cy + uy * (s_back + 0.24), 4), 0.04)
 
@@ -427,7 +427,7 @@ def append_bounded_station_interior(
         pos=_vec((cx + ux * roof_s, cy + uy * roof_s, roof_z)),
         xyaxes=_slope_xyaxes(ux, uy, tx, ty, -0.30),
         size=_vec((0.5 * roof_len, half_w + 0.10, 0.03)),
-        friction="0.10 0.002 0.001", contype="1", conaffinity="1",
+        friction="0.10 0.002 0.001", contype="0", conaffinity="1",
     )
     side_z_top = roof_z + 0.14
     if is_high:
@@ -444,7 +444,7 @@ def append_bounded_station_interior(
                       0.5 * (side_z0 + side_z_top))),
             xyaxes=flat_axes,
             size=_vec((0.5 * (run + max(0.0, fwd_max - fwd_min) + 0.14), 0.025, 0.5 * (side_z_top - side_z0))),
-            friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+            friction="0.12 0.002 0.001", contype="0", conaffinity="1",
         )
 
     # Low pocket station (human-attended): sloped interior chute into bounded low catch tray
@@ -455,13 +455,13 @@ def append_bounded_station_interior(
         pos=_vec((cx + ux * (fwd_min + 0.5 * r_run), cy + uy * (fwd_min + 0.5 * r_run), 0.5 * (z_start + z_tray))),
         xyaxes=_slope_xyaxes(ux, uy, tx, ty, atan2(z_start - z_tray, r_run)),
         size=_vec((0.5 * hypot(r_run, z_start - z_tray), half_w + 0.05, 0.02)),
-        friction="0.12 0.002 0.001", contype="1", conaffinity="1",
+        friction="0.12 0.002 0.001", contype="0", conaffinity="1",
     )
     SubElement(
         world, "geom", name=f"st_{tag}_back", type="box",
         pos=_vec((cx + ux * (s_back + 0.04), cy + uy * (s_back + 0.04), 0.5 * (z_tray + side_z_top))),
         xyaxes=flat_axes,
         size=_vec((0.025, half_w + 0.06, 0.5 * (side_z_top - z_tray))),
-        friction="0.22 0.003 0.001", contype="1", conaffinity="1",
+        friction="0.22 0.003 0.001", contype="0", conaffinity="1",
     )
     return (round(cx + ux * (s_back - 0.04), 4), round(cy + uy * (s_back - 0.04), 4), round(z_tray + 0.05, 4))
