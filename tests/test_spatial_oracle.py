@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from math import hypot, pi, radians
+import random
 import unittest
 
 from game_model.cli import load as load_season
@@ -18,7 +19,11 @@ from frc_design_kernel.trials.concept_spec import (
     heading_error,
 )
 from frc_design_kernel.trials.corridor_compiler import compile_field_graph
+from frc_design_kernel.trials.corridor_cache import _pt_in_poly
 from frc_design_kernel.trials.spatial_oracle import (
+    _in_target_interior,
+    _segment_prism_distance,
+    _trajectory_obstacle_clearance,
     check_ballistic_clearance,
     compute_feasible_scoring_footprint,
     discover_scoring_targets_from_field,
@@ -308,6 +313,62 @@ class SpatialOracleTests(unittest.TestCase):
         for px, py, pyaw in poses:
             chk = check_ballistic_clearance((px, py, 0.48), tgt.center_xyz, asym_bot.output, robot_yaw_rad=pyaw)
             self.assertTrue(chk.feasible, chk)
+
+    def test_trajectory_obstacle_clearance_aabb_pruning_matches_bruteforce(self) -> None:
+        """Catches 3D segment AABB pruning or candidate sorting altering ballistic clearance on clear or occluded shots."""
+        rng = random.Random(20261230)
+        obs_list: list[PolygonObstacle] = []
+        for idx in range(50):
+            cx, cy = rng.uniform(-6.0, 6.0), rng.uniform(-4.0, 4.0)
+            hx, hy = rng.uniform(0.15, 0.65), rng.uniform(0.15, 0.65)
+            z0 = rng.uniform(0.0, 2.2)
+            key = "thing.goal blue 1" if idx == 0 else f"thing.obs none {idx}"
+            obs_list.append(PolygonObstacle(key, ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy)), z0, z0 + rng.uniform(0.2, 1.4)))
+
+        def _brute(pts, target_xyz, tid, opening_normal):
+            min_clr, t_xy = float("inf"), (target_xyz[0], target_xyz[1])
+            base_tid = tid.removesuffix("-opening") if tid else ""
+            front_entry = opening_normal is not None and opening_normal[2] >= -0.5 and hypot(float(opening_normal[0]), float(opening_normal[1])) > 0.35
+            for obs in obs_list:
+                key_owns = bool(tid and (obs.key == tid or obs.key == base_tid or obs.key.startswith(base_tid + " ")))
+                owns = (_pt_in_poly(t_xy, obs.plan) or (key_owns and obs.z0 >= target_xyz[2] - 0.25)) and (not front_entry or obs.z0 >= target_xyz[2] - 0.25 or obs.z1 >= target_xyz[2])
+                for k in range(len(pts) - 1):
+                    p0, p1 = pts[k], pts[k + 1]
+                    mid = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]), 0.5 * (p0[2] + p1[2]))
+                    if owns and _in_target_interior(mid, target_xyz, 0.075, 0.55, None, opening_normal, (p1[0] - p0[0], p1[1] - p0[1])):
+                        continue
+                    d = _segment_prism_distance(p0, p1, obs)
+                    if d < min_clr:
+                        min_clr = d
+            return min_clr
+
+        saw_zero = False
+        saw_pos = False
+        for shot in range(60):
+            x0, y0, z0 = rng.uniform(-5.5, 5.5), rng.uniform(-3.5, 3.5), rng.uniform(0.3, 0.8)
+            tx, ty, tz = rng.uniform(-5.5, 5.5), rng.uniform(-3.5, 3.5), rng.uniform(1.2, 2.5)
+            apex = max(z0, tz) + rng.uniform(0.3, 1.8)
+            pts = [
+                (x0 + (tx - x0) * (k / 20.0), y0 + (ty - y0) * (k / 20.0),
+                 (1.0 - (k / 20.0)) * z0 + (k / 20.0) * tz + 4.0 * (apex - 0.5 * (z0 + tz)) * (k / 20.0) * (1.0 - (k / 20.0)))
+                for k in range(21)
+            ]
+            normal = (0.0, 0.0, -1.0) if shot % 2 == 0 else (1.0, 0.0, -0.2)
+            tid = "thing.goal-opening" if shot % 3 == 0 else None
+            got = _trajectory_obstacle_clearance(pts, obs_list, (tx, ty, tz), 0.075, tid, 0.55, None, normal)
+            exp = _brute(pts, (tx, ty, tz), tid, normal)
+            self.assertEqual(got, exp)
+            if got == 0.0:
+                saw_zero = True
+            else:
+                saw_pos = True
+        self.assertTrue(saw_zero and saw_pos)
+
+        # Failing control: adding a thin plate intersecting the arc drops clearance to 0.0.
+        clear_pts = [(0.0, 0.0, 1.0), (1.0, 0.0, 1.5), (2.0, 0.0, 1.0)]
+        self.assertEqual(_trajectory_obstacle_clearance(clear_pts, (), (2.0, 0.0, 1.0), 0.075, None, 0.55, None, (0.0, 0.0, -1.0)), float("inf"))
+        plate = PolygonObstacle("thing.plate none 1", ((0.95, -0.5), (1.05, -0.5), (1.05, 0.5), (0.95, 0.5)), 1.2, 1.8)
+        self.assertEqual(_trajectory_obstacle_clearance(clear_pts, (plate,), (2.0, 0.0, 1.0), 0.075, None, 0.55, None, (0.0, 0.0, -1.0)), 0.0)
 
 
 if __name__ == "__main__":

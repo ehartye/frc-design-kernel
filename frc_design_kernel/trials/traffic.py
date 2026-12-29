@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from math import cos, hypot, radians, sin
 
-from .corridor_cache import dist_pt_seg, _pt_in_poly
+from .corridor_cache import _obs_bbox, _pt_in_poly, dist_pt_seg
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,20 +107,29 @@ def _nearest_blocker_dir(
         d = max(1e-6, raw - obs.radius_m)
         if raw > 1e-6 and d < best_d:
             best_d, bx, by = d, rx / raw, ry / raw
+    sx, sy = self_agent.x_m, self_agent.y_m
+    best_d_sq = best_d * best_d
     for poly_obs in solid_polygons:
         if getattr(poly_obs, "z0", 0.0) > 0.35:
             continue
         plan = getattr(poly_obs, "plan", ())
         n = len(plan)
+        if n == 0:
+            continue
+        ox0, ox1, oy0, oy1 = _obs_bbox(poly_obs)
+        bdx = (ox0 - sx) if sx < ox0 else ((sx - ox1) if sx > ox1 else 0.0)
+        bdy = (oy0 - sy) if sy < oy0 else ((sy - oy1) if sy > oy1 else 0.0)
+        if bdx * bdx + bdy * bdy >= best_d_sq:
+            continue
         for i in range(n):
             c, d_pt = plan[i], plan[(i + 1) % n]
             ex, ey = d_pt[0] - c[0], d_pt[1] - c[1]
             l2 = ex * ex + ey * ey
-            t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((self_agent.x_m - c[0]) * ex + (self_agent.y_m - c[1]) * ey) / l2))
+            t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((sx - c[0]) * ex + (sy - c[1]) * ey) / l2))
             qx, qy = c[0] + t * ex, c[1] + t * ey
-            d = hypot(qx - self_agent.x_m, qy - self_agent.y_m)
+            d = hypot(qx - sx, qy - sy)
             if 1e-6 < d < best_d:
-                best_d, bx, by = d, (qx - self_agent.x_m) / d, (qy - self_agent.y_m) / d
+                best_d, best_d_sq, bx, by = d, d * d, (qx - sx) / d, (qy - sy) / d
     x_min, x_max, y_min, y_max = bounds_xy
     wall_dists = (
         (self_agent.x_m - x_min, (-1.0, 0.0)),
@@ -162,7 +171,15 @@ def _probe_clearance(
             plan = getattr(poly_obs, "plan", ())
             if len(plan) < 3:
                 continue
-            if _pt_in_poly((px, py), plan):
+            lim = worst + rad
+            if lim <= 0.0:
+                continue
+            ox0, ox1, oy0, oy1 = _obs_bbox(poly_obs)
+            bdx = (ox0 - px) if px < ox0 else ((px - ox1) if px > ox1 else 0.0)
+            bdy = (oy0 - py) if py < oy0 else ((py - oy1) if py > oy1 else 0.0)
+            if lim < float("inf") and bdx * bdx + bdy * bdy >= lim * lim:
+                continue
+            if bdx == 0.0 and bdy == 0.0 and _pt_in_poly((px, py), plan):
                 worst = min(worst, -rad)
                 continue
             for i in range(len(plan)):

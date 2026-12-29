@@ -23,7 +23,7 @@ from .concept_geometry import PolygonObstacle, extract_polygon_obstacles
 from .concept_human_transport import intuit_after_score_by_opening
 from .concept_season_env import _hydrate_one_target_opening, compute_muzzle_xyz, derive_field_bounds_xy, extract_traversable_ramps, ramp_surface_at
 from .concept_spec import GRAVITY, ConceptRobotSpec, IntakePortSpec, OutputPortSpec, ScoringTargetSpec, face_angle, heading_error, piece_matches, solve_ballistic_lead
-from .corridor_cache import _pt_in_poly, min_distance_to_solid_polygons
+from .corridor_cache import _obs_bbox, _pt_in_poly, min_distance_to_solid_polygons
 from .corridor_nav import BotEnvelope, CorridorGraph, point_allowed_in_zones
 
 @dataclass(frozen=True, slots=True)
@@ -97,28 +97,50 @@ def _trajectory_obstacle_clearance(
 ) -> float:
     if not obstacles:
         return float("inf")
-    min_clr, t_xy = float("inf"), (target_xyz[0], target_xyz[1])
+    min_clr, min_clr_sq, t_xy = float("inf"), float("inf"), (target_xyz[0], target_xyz[1])
     base_tid = target_thing_id.removesuffix("-opening") if target_thing_id else ""
     front_entry = opening_normal is not None and opening_normal[2] >= -0.5 and hypot(float(opening_normal[0]), float(opening_normal[1])) > 0.35
     pxs, pys, pzs = [p[0] for p in pts], [p[1] for p in pts], [p[2] for p in pts]
     ax0, ax1, ay0, ay1, az0, az1 = min(pxs) - 0.5, max(pxs) + 0.5, min(pys) - 0.5, max(pys) + 0.5, min(pzs) - 0.5, max(pzs) + 0.5
+    cx, cy = 0.5 * (ax0 + ax1), 0.5 * (ay0 + ay1)
+    candidates: list[tuple[float, PolygonObstacle, float, float, float, float]] = []
     for obs in obstacles:
         if obs.z1 < az0 or obs.z0 > az1:
             continue
-        oxs, oys = [q[0] for q in obs.plan], [q[1] for q in obs.plan]
-        if max(oxs) < ax0 or min(oxs) > ax1 or max(oys) < ay0 or min(oys) > ay1:
+        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
+        if ox1 < ax0 or ox0 > ax1 or oy1 < ay0 or oy0 > ay1:
             continue
+        cdx = (ox0 - cx) if cx < ox0 else ((cx - ox1) if cx > ox1 else 0.0)
+        cdy = (oy0 - cy) if cy < oy0 else ((cy - oy1) if cy > oy1 else 0.0)
+        candidates.append((cdx * cdx + cdy * cdy, obs, ox0, ox1, oy0, oy1))
+    candidates.sort(key=lambda item: item[0])
+    n_seg = len(pts) - 1
+    for _, obs, ox0, ox1, oy0, oy1 in candidates:
+        oz0, oz1 = obs.z0, obs.z1
         key_owns = bool(target_thing_id and (obs.key == target_thing_id or obs.key == base_tid or obs.key.startswith(base_tid + " ")))
         in_plan = _pt_in_poly(t_xy, obs.plan)
-        owns = (in_plan or (key_owns and obs.z0 >= target_xyz[2] - 0.25)) and (not front_entry or obs.z0 >= target_xyz[2] - 0.25 or obs.z1 >= target_xyz[2])
-        for k in range(len(pts) - 1):
+        owns = (in_plan or (key_owns and oz0 >= target_xyz[2] - 0.25)) and (not front_entry or oz0 >= target_xyz[2] - 0.25 or oz1 >= target_xyz[2])
+        for k in range(n_seg):
             p0, p1 = pts[k], pts[k + 1]
-            mid = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]), 0.5 * (p0[2] + p1[2]))
-            if owns and _in_target_interior(mid, target_xyz, piece_radius_m, rim_outer_radius_m, aperture_half_extents_m, opening_normal, (p1[0] - p0[0], p1[1] - p0[1])):
-                continue
+            if min_clr_sq < float("inf"):
+                sx0, sx1 = (p0[0], p1[0]) if p0[0] <= p1[0] else (p1[0], p0[0])
+                sy0, sy1 = (p0[1], p1[1]) if p0[1] <= p1[1] else (p1[1], p0[1])
+                sz0, sz1 = (p0[2], p1[2]) if p0[2] <= p1[2] else (p1[2], p0[2])
+                dx = (ox0 - sx1) if ox0 > sx1 else ((sx0 - ox1) if sx0 > ox1 else 0.0)
+                dy = (oy0 - sy1) if oy0 > sy1 else ((sy0 - oy1) if sy0 > oy1 else 0.0)
+                dz = (oz0 - sz1) if oz0 > sz1 else ((sz0 - oz1) if sz0 > oz1 else 0.0)
+                if dx * dx + dy * dy + dz * dz >= min_clr_sq:
+                    continue
+            if owns:
+                mid = (0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1]), 0.5 * (p0[2] + p1[2]))
+                if _in_target_interior(mid, target_xyz, piece_radius_m, rim_outer_radius_m, aperture_half_extents_m, opening_normal, (p1[0] - p0[0], p1[1] - p0[1])):
+                    continue
             d = _segment_prism_distance(p0, p1, obs)
             if d < min_clr:
                 min_clr = d
+                if d == 0.0:
+                    return 0.0
+                min_clr_sq = d * d
     return min_clr
 
 

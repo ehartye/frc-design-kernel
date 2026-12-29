@@ -1,8 +1,19 @@
 """Tests for envelope-aware corridor navigation."""
 
+from math import hypot
+import random
+from types import SimpleNamespace
 import unittest
 
 from frc_design_kernel.trials.concept_geometry import PolygonObstacle
+from frc_design_kernel.trials.corridor_cache import (
+    _obs_bbox,
+    _pt_in_poly,
+    _segs_hit,
+    dist_pt_seg,
+    min_distance_to_solid_polygons,
+    seg_crosses_solid_polygons,
+)
 from frc_design_kernel.trials.corridor_compiler import compile_field_graph, validate_corridor_graph
 from frc_design_kernel.trials.corridor_nav import (
     BotEnvelope,
@@ -342,6 +353,66 @@ class CorridorNavigation(unittest.TestCase):
         tall_bot = BotEnvelope(width_m=0.83, upright_height_m=0.75, clearance_m=0.06, max_grade_deg=25.0, speed_mps=4.4)
         tall_route = graph.plan_route((-2.55, -3.415), (-6.546, -1.675), tall_bot, margin_m=0.02)
         self.assertEqual(tall_route.status, "blocked")
+
+    def test_polygon_aabb_pruning_matches_bruteforce_exact_parity(self):
+        """Catches false AABB rejections or stale cached bbox values changing polygon clearance or crossing answers."""
+        rng = random.Random(20261229)
+        polys: list[PolygonObstacle] = []
+        for idx in range(40):
+            cx, cy = rng.uniform(-9.0, 9.0), rng.uniform(-5.0, 5.0)
+            r = rng.uniform(0.15, 0.9)
+            verts = tuple((cx + r * rng.uniform(0.4, 1.0) * (1 if k in (0, 3) else -1),
+                           cy + r * rng.uniform(0.4, 1.0) * (1 if k in (2, 3) else -1)) for k in range(4))
+            z0 = rng.uniform(0.0, 1.2)
+            polys.append(PolygonObstacle(f"thing.box none {idx}", verts, z0, z0 + rng.uniform(0.2, 1.5)))
+
+        def _brute_min_dist(a, b, obs_list, z_lo, z_hi):
+            best = float("inf")
+            mx, my = 0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])
+            for obs in obs_list:
+                if obs.z0 >= z_hi - 0.01 or obs.z1 <= z_lo + 0.01 or len(obs.plan) < 3:
+                    continue
+                if _pt_in_poly(a, obs.plan) or _pt_in_poly(b, obs.plan) or _pt_in_poly((mx, my), obs.plan):
+                    return 0.0
+                for i in range(len(obs.plan)):
+                    c, d = obs.plan[i], obs.plan[(i + 1) % len(obs.plan)]
+                    if _segs_hit(a, b, c, d):
+                        return 0.0
+                    best = min(
+                        best,
+                        dist_pt_seg(c[0], c[1], a[0], a[1], b[0], b[1]),
+                        dist_pt_seg(a[0], a[1], c[0], c[1], d[0], d[1]),
+                        dist_pt_seg(b[0], b[1], c[0], c[1], d[0], d[1]),
+                    )
+            return best
+
+        # Check bbox population and duck-typed fallback.
+        for obs in polys:
+            self.assertEqual(obs.bbox, (min(p[0] for p in obs.plan), max(p[0] for p in obs.plan), min(p[1] for p in obs.plan), max(p[1] for p in obs.plan)))
+        duck = SimpleNamespace(plan=((1.0, 2.0), (3.0, 2.0), (2.0, 5.0)), z0=0.0, z1=1.0)
+        self.assertEqual(_obs_bbox(duck), (1.0, 3.0, 2.0, 5.0))
+        duck_zero = SimpleNamespace(plan=((1.0, 2.0), (3.0, 2.0), (2.0, 5.0)), z0=0.0, z1=1.0, bbox=(0.0, 0.0, 0.0, 0.0))
+        self.assertEqual(_obs_bbox(duck_zero), (1.0, 3.0, 2.0, 5.0))
+        origin_poly = PolygonObstacle("thing.origin none 0", ((0.0, 0.0), (0.0, 0.0), (0.0, 0.0)), 0.0, 1.0)
+        self.assertEqual(_obs_bbox(origin_poly), (0.0, 0.0, 0.0, 0.0))
+
+        for _ in range(150):
+            a = (rng.uniform(-9.5, 9.5), rng.uniform(-5.5, 5.5))
+            b = (rng.uniform(-9.5, 9.5), rng.uniform(-5.5, 5.5))
+            z_lo = rng.uniform(0.0, 0.8)
+            z_hi = z_lo + rng.uniform(0.3, 1.2)
+            req = rng.uniform(0.05, 0.65)
+            got = min_distance_to_solid_polygons(a, b, polys, z_lo, z_hi)
+            exp = _brute_min_dist(a, b, polys, z_lo, z_hi)
+            self.assertEqual(got, exp)
+            self.assertEqual(seg_crosses_solid_polygons(a, b, polys, z_lo, z_hi, req), exp < req)
+
+        # Failing control: a thin polygon directly on segment (0,0)->(2,0) with a bogus distant bbox
+        # proves seg_crosses_solid_polygons actively trusts _obs_bbox and can miss if bbox is wrong.
+        blocker = SimpleNamespace(plan=((0.9, -0.5), (1.1, -0.5), (1.1, 0.5), (0.9, 0.5)), z0=0.0, z1=1.0, bbox=(90.0, 91.0, 90.0, 91.0))
+        real_blocker = PolygonObstacle("thing.wall none 1", blocker.plan, 0.0, 1.0)
+        self.assertTrue(seg_crosses_solid_polygons((0.0, 0.0), (2.0, 0.0), (real_blocker,), 0.0, 1.0, 0.1))
+        self.assertFalse(seg_crosses_solid_polygons((0.0, 0.0), (2.0, 0.0), (blocker,), 0.0, 1.0, 0.1))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,6 @@ from .corridor_cache import (
     compute_ramp_approach_speed_cap,
     dist_pt_seg,
     min_distance_to_blocking_zones,
-    min_distance_to_solid_polygons,
     seg_crosses_solid_polygons,
     segment_hits_box,
     solve_single_source,
@@ -358,12 +357,10 @@ class CorridorGraph:
                 start_xy, goal_xy, self.ceiling_zones, env, margin_m, _zone_blocks_env
             ) < req_clear:
                 return False
-        if self.solid_polygons:
-            min_clear = min_distance_to_solid_polygons(
-                start_xy, goal_xy, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m
-            )
-            if min_clear < req_clear:
-                return False
+        if self.solid_polygons and seg_crosses_solid_polygons(
+            start_xy, goal_xy, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, req_clear
+        ):
+            return False
         return True
 
     def plan_route(
