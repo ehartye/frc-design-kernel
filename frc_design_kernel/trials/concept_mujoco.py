@@ -230,7 +230,7 @@ def _step_3d_robots(
         drv.set_intake(data, dec.intake_deployed or (scenario.force_illegal_extension and t >= 0.8), enabled)
         ctx["peak_ext"][e.id] = max(ctx["peak_ext"][e.id], float(data.qpos[drv.intake_ports[0][2]]))
         if drv.has_climber:
-            ctx["peak_height"][e.id] = max(ctx["peak_height"][e.id], e.spec.stowed_height_m + max(0.0, float(data.qpos[drv.lift_jnt])))
+            ctx["peak_height"][e.id] = max(ctx["peak_height"][e.id], e.spec.stowed_height_m, drv.mast_z + WHEEL_RADIUS + 0.020 + max(0.0, float(data.qpos[drv.lift_jnt])))
         drv.try_capture(t, sample_dt, model, data, enabled, dec.action in ("collect", "drive_to_stock"), all_held, inactive_bids)
         if tgt is not None:
             drv.step_turret(data, enabled, tgt, out_p)

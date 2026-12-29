@@ -536,8 +536,9 @@ def step_3d_climber_driver(
         data.eq_active[drv.hold_eq] = 1
     local_u = min(1.0, max(0.0, (at - s_idx * s_dur) / s_dur))
     ends = ends_list[s_idx]
-    mast_z = min(0.50, max(0.32, drv.spec.stowed_height_m - 0.04))
-    max_lift_up = max(0.0, min(drv.spec.max_height_m, drv.spec.endgame.reach_height_m) - drv.spec.stowed_height_m)
+    mast_info = climber_mast_box_m(drv.spec)
+    mast_z = float(mast_info["mastPosLocalM"][2]) if mast_info else min(0.50, max(0.32, drv.spec.stowed_height_m - 0.04))
+    max_lift_up = max(0.0, min(drv.spec.max_height_m, drv.spec.endgame.reach_height_m) - min(drv.spec.stowed_height_m, mast_z + wheel_radius + 0.020))
     base_z, goal_z = (0.0 if s_idx == 0 else hoist_zs[s_idx - 1]), hoist_zs[s_idx]
     if not drv.snapped:
         data.qvel[drv.root_dof:drv.root_dof + 2] *= 0.25
@@ -555,7 +556,6 @@ def step_3d_climber_driver(
         data.ctrl[drv.lift_act] = drv._snap_lift_u + hoist_f * (u_hoist - drv._snap_lift_u)
     else:
         data.ctrl[drv.lift_act] = pre_u
-    mast_info = climber_mast_box_m(drv.spec)
     reach_tgt = float(mast_info["reachTravelM"]) if mast_info else 0.35
     data.ctrl[drv.reach_act] = drv._snap_reach if drv._snap_reach is not None else reach_tgt * float(np.clip(local_u / 0.30, 0.0, 1.0))
     if not drv.snapped and local_u >= 0.28 and ends is not None:

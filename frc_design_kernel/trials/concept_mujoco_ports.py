@@ -79,7 +79,7 @@ def build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bod
     for e in scenario.robots:
         drv = drivers[e.id]
         in_ext = float(data.qpos[drv.intake_ports[0][2]])
-        lf_ext = max(0.0, float(data.qpos[drv.lift_jnt])) if drv.has_climber else 0.0
+        lf_ext = max(0.0, drv.mast_z + WHEEL_RADIUS + 0.020 + max(0.0, float(data.qpos[drv.lift_jnt])) - e.spec.stowed_height_m) if drv.has_climber else 0.0
         origin, rot = data.xpos[drv.root], data.xmat[drv.root].reshape(3, 3)
         yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
         hx, hy = e.spec.frame_x_m / 2.0 + e.spec.bumper_m, e.spec.frame_y_m / 2.0 + e.spec.bumper_m
@@ -223,7 +223,7 @@ class ConceptPortDriver:
             self.turret_jnt = model.joint(f"{self.name}_turret_yaw").qposadr[0]
         if self.has_climber:
             self.lift_act, self.reach_act = model.actuator(f"{self.name}_lift_act").id, model.actuator(f"{self.name}_reach_act").id
-            self.lift_jnt, self.hook_body = model.joint(f"{self.name}_lift").qposadr[0], model.body(f"{self.name}_hook").id
+            self.lift_jnt, self.hook_body, self.mast_z = model.joint(f"{self.name}_lift").qposadr[0], model.body(f"{self.name}_hook").id, float(model.body(f"{self.name}_mast").pos[2])
             self.reach_jnt = model.joint(f"{self.name}_reach").qposadr[0]
             self.snap_eq, self.hold_eq = model.equality(f"{self.name}_rung_snap").id, model.equality(f"{self.name}_rung_hold").id
 

@@ -15,6 +15,7 @@ from frc_design_kernel.source.concept_lower import lower_concept_to_design
 from frc_design_kernel.trials.concept_endgame import EndgamePortSpec
 from frc_design_kernel.trials.concept_hopper import (
     HOPPER_WALL_THICKNESS_M,
+    WHEEL_BASE_Z_M,
     compute_concept_hopper_bounds,
     hopper_slots,
 )
@@ -280,6 +281,99 @@ class ConceptLauncherClearanceTests(unittest.TestCase):
             self.assertEqual(good_drv.self_hit_count, 0, f"unexpected self-hit at yaw={yaw_deg}: {good_drv.self_hit_log}")
             self.assertFalse(good_drv.released_log[0]["shotObstructedBySelf"])
             self.assertGreater(peak_z, 1.65, f"shot at yaw={yaw_deg} should clear hopper and reach arc height")
+
+    def test_fixed_front_ranged_launcher_steps_front_wall_below_shooter_body(self):
+        """Fixed front-face ranged launcher on a 0.70 m frame clears its firing-face hopper wall."""
+        spec = _make_turret_spec(
+            fx=0.70, fy=0.70, stowed_h=0.60, release_h=0.50,
+            elev_lo_deg=25.0, elev_hi_deg=60.0, has_turret=False, capacity=1, climber=True,
+        )
+        res = check_concept_launcher_clearance(spec, piece_radius_m=0.0254)
+        self.assertTrue(res["turretRotationClearOk"], res["failures"])
+        self.assertTrue(res["launchClearanceOk"], res["failures"])
+        self.assertTrue(res["unobstructedCapacityOk"], res["failures"])
+        self.assertTrue(res["ok"], res["failures"])
+        self.assertGreaterEqual(res["minTurretClearanceM"], 0.010)
+        tops = res["hopperBoundsM"]["wallTopsM"]
+        self.assertLess(tops["pos_x"], tops["neg_x"])
+
+    def test_compact_full_turret_tucks_stowed_climber_mast_below_sweep_plane(self):
+        """Compact 0.70 m x 0.60 m 360-deg turret with climber tucks stowed mast below turret ring."""
+        spec = _make_turret_spec(
+            fx=0.70, fy=0.70, stowed_h=0.60, release_h=0.60,
+            elev_lo_deg=28.0, elev_hi_deg=65.0, turret_lo_deg=-180.0, turret_hi_deg=180.0,
+            has_turret=True, capacity=1, climber=True,
+        )
+        res = check_concept_launcher_clearance(spec, piece_radius_m=0.0254)
+        self.assertTrue(res["turretRotationClearOk"], res["failures"])
+        self.assertTrue(res["launchClearanceOk"], res["failures"])
+        self.assertTrue(res["ok"], res["failures"])
+        self.assertGreaterEqual(res["minTurretClearanceM"], 0.010)
+        mast = res["climberMastM"]
+        self.assertIsNotNone(mast)
+        self.assertLessEqual(
+            mast["mastPosLocalM"][2] + WHEEL_BASE_Z_M + 0.020,
+            mast["centerM"][2] + mast["halfSizeM"][2] + 1e-5,
+        )
+        if HAVE_MUJOCO:
+            import mujoco as mj
+            from frc_design_kernel.trials.concept_mujoco_ports import ConceptPortDriver
+            from frc_design_kernel.trials.concept_mujoco_setup import add_concept_bot_xml
+
+            entry = RobotEntry("B1", "BLUE", 1, spec, None, (0.0, 0.0), 0.0)
+            xml = Element("mujoco", model="tucked_mast_rear_shot")
+            SubElement(xml, "compiler", angle="degree")
+            SubElement(xml, "option", timestep="0.004", gravity="0 0 -9.81", integrator="implicitfast")
+            world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+            SubElement(world, "geom", name="carpet", type="plane", size="10 10 0.1", contype="7", conaffinity="7")
+            sb = SubElement(world, "body", name="piece_p0", pos="0 0 -5")
+            SubElement(sb, "freejoint", name="piece_p0_free")
+            SubElement(sb, "geom", name="piece_p0_geom", type="sphere", size="0.0254", mass="0.05")
+            add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=0.0254)
+            model = mj.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
+            data = mj.MjData(model)
+            mj.mj_forward(model, data)
+            bid = model.body("piece_p0").id
+            drv = ConceptPortDriver(entry, model, {bid: "p0"}, None, 0.0254, 0.05, seed=1)
+            drv.held.append(bid)
+            drv.held_since[bid] = -5.0
+            data.qpos[drv.turret_jnt] = radians(180.0)
+            data.ctrl[drv.turret_act] = radians(180.0)
+            mj.mj_forward(model, data)
+            tgt = ScoringTargetSpec(
+                alliance="BLUE", opening_key="thing.goal blue 1", sensor_key="",
+                center_xyz=(-3.0, 0.0, 1.80), shoot_xy=(0.0, 0.0), target_id="goal-blue", mode="ranged",
+            )
+            flags = drv.try_deliver(mj, 1.0, 0.004, model, data, True, True, tgt, spec.output)
+            self.assertEqual(len(drv.released_log), 1, flags)
+            for step in range(90):
+                mj.mj_step(model, data)
+                drv.check_self_hits(model, data, 1.0 + (step + 1) * 0.004)
+            self.assertEqual(drv.self_hit_count, 0, f"unexpected self-hit at yaw=180: {drv.self_hit_log}")
+            self.assertFalse(drv.released_log[0]["shotObstructedBySelf"])
+
+    def test_heterogeneous_multi_piece_storage_packs_mixed_radii_and_blocks_oversized_pair(self):
+        """Dual-piece placer with 1 large orb + 1 small rod fits; 2 large orbs still fail."""
+        inp = IntakePortSpec("intake", "front", 0.45, 0.15, 0.35, 0.30)
+        out = OutputPortSpec("placer", "front", "place", 0.40, release_height_m=1.20)
+        eg = EndgamePortSpec(enabled=True, reach_height_m=0.75)
+        spec = ConceptRobotSpec(
+            id="dual-placer", name="Dual Placer",
+            frame_x_m=0.70, frame_y_m=0.70, bumper_m=0.08,
+            stowed_height_m=0.62, max_height_m=2.0, max_reach_m=0.25,
+            mass_kg=48.0, top_speed_mps=4.5, accel_mps2=4.0, rot_rad_s=6.0,
+            capacity=2, transfer_s=0.10, inputs=(inp,), outputs=(out,), endgame=eg,
+        )
+        # Passing: 1 large orb (r=0.206 m) + 1 small rod (r=0.057 m) fit in 0.664 m bay.
+        mixed = check_concept_launcher_clearance(spec, piece_radius_m=0.206, piece_radii_m=[0.206, 0.057])
+        self.assertTrue(mixed["unobstructedCapacityOk"], mixed["failures"])
+        self.assertEqual(mixed["packedSlotCount"], 2)
+        self.assertTrue(mixed["ok"], mixed["failures"])
+        # Failing control: 2 large orbs (r=0.206 m each) cannot fit in 0.664 m bay.
+        oversized = check_concept_launcher_clearance(spec, piece_radius_m=0.206, piece_radii_m=[0.206, 0.206])
+        self.assertFalse(oversized["unobstructedCapacityOk"])
+        self.assertEqual(oversized["packedSlotCount"], 1)
+        self.assertFalse(oversized["ok"])
 
 
 if __name__ == "__main__":

@@ -72,6 +72,21 @@ class SeasonPacksTest(unittest.TestCase):
             with self.assertRaises(DesignError):
                 sp.verify_pack_source(install_root / "yard")
 
+    def test_installed_pack_snapshot_is_readable(self):
+        """Catches restrictive staging directory permissions that leave installed snapshot.json unreadable."""
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            seasons_src = tmp / "src_seasons"
+            packs_out = tmp / "packs"
+            install_root = tmp / "installed"
+            geometry_yard.write_season(seasons_src)
+            index = sp.build_packs_from_dir(seasons_src, packs_out)
+            entry = index["packs"][0]
+            res = sp.install_pack(packs_out / entry["archive"], into=install_root, expected_sha256=entry["sha256"])
+            installed_dir = Path(res["directory"])
+            text = (installed_dir / "snapshot.json").read_text(encoding="utf-8")
+            self.assertTrue(json.loads(text))
+
 
 class FieldAssetsHydrateTest(unittest.TestCase):
     def test_hydrate_step_and_zip_cache_hit_and_sha_control(self):

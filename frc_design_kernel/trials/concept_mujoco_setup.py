@@ -55,7 +55,7 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         mast_info = climber_mast_box_m(spec)
         mx, my, mast_z = mast_info["mastPosLocalM"]
         reach_max = round(float(mast_info["reachTravelM"]) + 0.04, 4)
-        max_lift_up = max(0.0, min(spec.max_height_m, spec.endgame.reach_height_m) - spec.stowed_height_m)
+        max_lift_up = max(0.0, min(spec.max_height_m, spec.endgame.reach_height_m) - min(spec.stowed_height_m, mast_z + WHEEL_RADIUS + 0.020))
         lift_rng = _vec((-0.45, round(max_lift_up, 4)))
         mast = SubElement(unit, "body", name=f"{name}_mast", pos=_vec((mx, my, mast_z)))
         SubElement(mast, "joint", name=f"{name}_lift", type="slide", axis="0 0 1", range=lift_rng, damping="80", armature="0.10", limited="true")

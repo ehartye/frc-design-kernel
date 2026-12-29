@@ -100,6 +100,23 @@ def climber_mast_box_m(spec: ConceptRobotSpec) -> dict | None:
     hx, hy = 0.068, 0.140
     z_top = mast_z_floor + 0.020
     z_bot = mast_z_floor - 0.030
+    mount = turret_mount_spec(spec)
+    if mount is not None and out.has_turret:
+        px, py, pz = mount["pivotM"]
+        ox, oy, _ = mount["bodyOffsetM"]
+        bhx, bhy, bhz = mount["bodyHalfSizeM"]
+        base_ang = face_angle(out.face)
+        mast_rect = (mx + 0.010 - hx, my - hy, mx + 0.010 + hx, my + hy)
+        min_xy = min(
+            _rect_rect_dist_xy(_rotated_box_aabb_xy(px, py, ox, oy, bhx, bhy, base_ang + rel), mast_rect)
+            for rel in sampled_yaw_offsets_rad(spec, step_deg=5.0)
+        )
+        if min_xy < TURRET_CLEARANCE_M + 0.004:
+            clear_top = pz - bhz - TURRET_CLEARANCE_M - 0.004
+            if clear_top >= gc + 0.090:
+                z_top = min(z_top, clear_top)
+                z_bot = max(gc + 0.055, min(z_bot, z_top - 0.040))
+    mast_z_local = max(0.08, z_top - 0.020 - WHEEL_BASE_Z_M)
     cz = 0.5 * (z_bot + z_top)
     hz = 0.5 * (z_top - z_bot)
     reach_travel = round(max(0.35, 0.53 - mx), 4)
@@ -173,12 +190,13 @@ def _firing_wall_top_m(
                 z_clear = z_c - sqrt(max(0.0, r_eff * r_eff - d_xy * d_xy))
                 if z_clear < z_top:
                     z_top = z_clear
-    if out.has_turret:
+    if mount is not None:
         px, py, pz = mount["pivotM"]
         ox, oy, _ = mount["bodyOffsetM"]
         bhx, bhy, bhz = mount["bodyHalfSizeM"]
         t_bot = pz - bhz
-        for rel in rel_yaws:
+        body_yaws = rel_yaws if out.has_turret else [0.0]
+        for rel in body_yaws:
             box_xy = _rotated_box_aabb_xy(px, py, ox, oy, bhx, bhy, base_ang + rel)
             if _rect_rect_dist_xy(box_xy, wall_xy) < TURRET_CLEARANCE_M + 0.002:
                 z_top = min(z_top, t_bot - TURRET_CLEARANCE_M - 0.002)
@@ -392,16 +410,82 @@ def _pack_hcp_slots(
     return cubic_slots if len(cubic_slots) > len(hcp_slots) else hcp_slots
 
 
-def hopper_slots(spec: ConceptRobotSpec, piece_radius_m: float = DEFAULT_PIECE_RADIUS_M) -> list[tuple[float, float, float]]:
+def _grid_axis(lo: float, hi: float, step: float) -> list[float]:
+    if hi < lo - 1e-9:
+        return []
+    span = max(0.0, hi - lo)
+    if span <= 1e-6:
+        return [round(0.5 * (lo + hi), 6)]
+    n = max(1, int(floor(span / max(0.015, step))))
+    return [round(lo + span * k / n, 6) for k in range(n + 1)]
+
+
+def _pack_mixed_radii_slots(
+    x0: float, x1: float, y0: float, y1: float, z0: float, z1: float,
+    radii: list[float], spec: ConceptRobotSpec, mount: dict | None, mast: dict | None,
+) -> list[tuple[float, float, float]]:
+    placed: list[tuple[tuple[float, float, float], float]] = []
+    for r in radii:
+        x_lo, x_hi = x0 + r, x1 - r
+        y_lo, y_hi = y0 + r, y1 - r
+        z_lo = z0 + r
+        z_hi = min(z1 - r, float(spec.stowed_height_m) - r - 0.004)
+        step = min(0.04, max(0.015, 0.5 * r))
+        xs = _grid_axis(x_lo, x_hi, step)
+        ys = _grid_axis(y_lo, y_hi, step)
+        zs = _grid_axis(z_lo, z_hi, step)
+        found_pt: tuple[float, float, float] | None = None
+        for z in zs:
+            for x in xs:
+                for y in ys:
+                    pt = (x, y, z)
+                    if not _sphere_clears_turret_sweep(pt, r, spec, mount):
+                        continue
+                    if not _sphere_clears_box(pt, r, mast):
+                        continue
+                    ok = True
+                    for (sx, sy, sz), sr in placed:
+                        need = r + sr + 0.002 - 1e-6
+                        if (x - sx) ** 2 + (y - sy) ** 2 + (z - sz) ** 2 < need * need:
+                            ok = False
+                            break
+                    if ok:
+                        found_pt = pt
+                        break
+                if found_pt is not None:
+                    break
+            if found_pt is not None:
+                break
+        if found_pt is None:
+            break
+        placed.append((found_pt, r))
+    return [pt for pt, _ in placed]
+
+
+def hopper_slots(
+    spec: ConceptRobotSpec,
+    piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
+    *,
+    piece_radii_m: list[float] | tuple[float, ...] | None = None,
+) -> list[tuple[float, float, float]]:
     """Pack non-overlapping HCP/staggered piece centers strictly inside the unobstructed hopper bay."""
     capacity = max(0, int(spec.capacity))
     if capacity == 0:
         return []
     b = compute_concept_hopper_bounds(spec, piece_radius_m=piece_radius_m)
-    r = max(0.01, float(piece_radius_m))
-    d = 2.0 * r + 0.002
     x0, y0, z0 = b["fromM"]
     x1, y1, z1 = b["toM"]
+    if piece_radii_m is not None:
+        radii = sorted((max(0.01, float(v)) for v in piece_radii_m), reverse=True)[:capacity]
+        if not radii:
+            return []
+        if len({round(v, 6) for v in radii}) > 1:
+            return _pack_mixed_radii_slots(x0, x1, y0, y1, z0, z1, radii, spec, b["turretMountM"], b["climberMastM"])
+        r = radii[0]
+        capacity = len(radii)
+    else:
+        r = max(0.01, float(piece_radius_m))
+    d = 2.0 * r + 0.002
     x_min, x_max = x0 + r, x1 - r
     y_min, y_max = y0 + r, y1 - r
     z_min = z0 + r

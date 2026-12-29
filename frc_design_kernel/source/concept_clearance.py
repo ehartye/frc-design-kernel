@@ -251,6 +251,7 @@ def check_concept_launcher_clearance(
     concept_or_spec,
     piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
     *,
+    piece_radii_m: list[float] | tuple[float, ...] | None = None,
     hopper_panels_m: list[dict] | None = None,
     turret_mount_m: dict | None = None,
     climber_mast_m: dict | None = None,
@@ -279,7 +280,7 @@ def check_concept_launcher_clearance(
         rot_ok, min_rot_clr, rot_hits = True, 1.0, []
         launch_ok, min_launch_clr, blocked_ranges, launch_hits = True, 1.0, [], []
 
-    slots = hopper_slots(spec, piece_radius_m=r)
+    slots = hopper_slots(spec, piece_radius_m=r, piece_radii_m=piece_radii_m)
     cap_ok = len(slots) >= int(spec.capacity)
     all_hits = sorted(set(rot_hits) | set(launch_hits))
     failures: list[str] = []
