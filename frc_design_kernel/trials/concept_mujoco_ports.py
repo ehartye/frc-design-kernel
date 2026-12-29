@@ -11,6 +11,7 @@ import random
 
 from .concept_field import PlacementLedger, launch_zone_allows
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
+from .concept_mujoco_ferry import eject_ferried_piece
 from .concept_mujoco_watcher import (
     OpeningPassageWatcher,
     eject_banked_piece,
@@ -474,35 +475,9 @@ class ConceptPortDriver:
         self, mj, now: float, dt: float, model, data, enabled: bool, ready: bool,
         ferry_xy: tuple[float, float] | None, out_p: OutputPortSpec | None = None,
     ) -> bool:
-        import numpy as np
-
-        out = out_p or self.spec.output
-        if not (enabled and ready and ferry_xy is not None) or not self.held or now - self.last_shot_s < out.seconds_per_piece:
+        if not (enabled and ready and ferry_xy is not None):
             return False
-        bid = self.held[0]
-        if now - self.held_since[bid] < self.spec.transfer_s:
-            return False
-        origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
-        ang = face_angle(out.face) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
-        reach = muzzle_reach_m(self.spec)
-        muzzle = origin + rot @ np.array([cos(ang) * reach, sin(ang) * reach, max(0.27, out.release_height_m - WHEEL_RADIUS)])
-        tx = float(ferry_xy[0]) + self.rng.uniform(-0.35, 0.35)
-        ty = float(ferry_xy[1]) + self.rng.uniform(-0.35, 0.35)
-        fl_s = max(0.45, min(0.85, hypot(tx - float(muzzle[0]), ty - float(muzzle[1])) / 2.8 + 0.35))
-        vx = (tx - float(muzzle[0])) / fl_s
-        vy = (ty - float(muzzle[1])) / fl_s
-        vz = (max(0.10, self.radius + 0.04) - float(muzzle[2]) + 0.5 * GRAVITY * fl_s * fl_s) / fl_s
-        vel = np.array([vx, vy, max(0.8, min(4.2, vz))], dtype=float)
-        self.held.pop(0)
-        self.held_since.pop(bid, None)
-        gid = model.body_geomadr[bid]
-        model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
-        qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
-        data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = muzzle, vel, 0.0
-        self.last_shot_s = now
-        self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "flightS": round(fl_s, 3), "kind": "ferry", "shotObstructedBySelf": False})
-        self._recent_releases[bid] = (now, len(self.released_log) - 1)
-        return True
+        return eject_ferried_piece(mj, now, dt, model, data, self, ferry_xy, out_p, wheel_radius=WHEEL_RADIUS)
 
     def check_self_hits(self, model, data, t_now: float, window_s: float = 0.35) -> None:
         if not self._recent_releases:
