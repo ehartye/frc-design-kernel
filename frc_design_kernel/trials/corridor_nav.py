@@ -17,6 +17,7 @@ from .corridor_cache import (
     compute_ramp_approach_speed_cap,
     dist_pt_seg,
     min_distance_to_blocking_zones,
+    seg_blocks_shortcut,
     seg_crosses_solid_polygons,
     segment_hits_box,
     solve_single_source,
@@ -322,8 +323,8 @@ class CorridorGraph:
                 for pt in candidates:
                     if blocking and segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]:
                         continue
-                    if self.solid_polygons and seg_crosses_solid_polygons(
-                        xy, (pt.x_m, pt.y_m), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m, 0.25 * env.width_m,
+                    if self.solid_polygons and seg_blocks_shortcut(
+                        xy, (pt.x_m, pt.y_m), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.5 * env.width_m + margin_m,
                     ):
                         continue
                     result = pt
@@ -432,8 +433,8 @@ class CorridorGraph:
         def _seg_blocked(p0: tuple[float, float], p1: tuple[float, float]) -> bool:
             if blocking and segment_crosses_blocked_zone(p0, p1, blocking, env, margin_m=margin_m)[0]:
                 return True
-            return bool(self.solid_polygons and seg_crosses_solid_polygons(
-                p0, p1, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
+            return bool(self.solid_polygons and seg_blocks_shortcut(
+                p0, p1, self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.5 * env.width_m + margin_m,
             ))
 
         waypoints = advance_waypoints(start_xy, waypoints, advance_radius_m=0.0, past_radius_m=None, blocked_fn=_seg_blocked)
