@@ -10,10 +10,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
+import secrets
 import shutil
 import sys
-import tempfile
 from typing import Any
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -226,7 +227,8 @@ def install_pack(source: Path, into: Path | None = None, expected_sha256: str | 
     root = Path(into).resolve() if into else default_install_dir()
     root.mkdir(parents=True, exist_ok=True)
     target = root / season_name
-    stage = Path(tempfile.mkdtemp(prefix=f".pack-{season_name}-", dir=root))
+    stage = root / f".pack-{season_name}-{os.getpid()}-{secrets.token_hex(4)}"
+    stage.mkdir(parents=True, exist_ok=False)
     try:
         (stage / "pack.json").write_text(json.dumps(pack_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         for rel, raw in files.items():

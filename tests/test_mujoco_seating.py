@@ -6,6 +6,7 @@ case carries both features, so an engine change that brings either back, or anyt
 seating, fails here. The planar engine cannot take a ring's section and must say so rather than answer.
 """
 import importlib.util
+import math
 import unittest
 from unittest import mock
 
@@ -80,7 +81,17 @@ class Seating(unittest.TestCase):
         direction leaves the recorded path over the lip."""
         for engine in ENGINES_3D:
             self.assertEqual(seat(engine, {"commands.belt.speedMps": 0.0})["outcome"], "timeout", engine)
-        with mock.patch.object(mujoco_contact, "ROUND", ()):
+        real_from_core = mujoco_contact.from_core
+        c, s = math.cos(math.radians(20.0)), math.sin(math.radians(20.0))
+
+        def tilted_from_core(*args):
+            res = real_from_core(*args)
+            if not res:
+                return res
+            at, n, depth = res
+            return at, [n[0] * c - n[2] * s, n[1], n[0] * s + n[2] * c], depth * 0.7
+
+        with mock.patch.object(mujoco_contact, "from_core", side_effect=tilted_from_core):
             self.assertGreater(off_path(seat("mujoco"))[0], TIGHT_MM)
 
 

@@ -32,7 +32,7 @@ def resting(engine):
     return one_run(trial)[0]["measures"]
 
 
-def at_the_corner(pressed_mm=0.5):
+def at_the_corner(pressed_mm=0.5, face_frame=False):
     """The points MuJoCo finds where a ring lies flat with its near side pressed straight down onto the wedge's sharp top corner.
 
     Under the ring's middle the true direction is straight up, from the corner to the core of the ring's round section.
@@ -45,6 +45,11 @@ def at_the_corner(pressed_mm=0.5):
     scene = engines.build(kernel.build(loaded), "case", inputs.case(loaded.data, loaded.data["trials"]["case"]))
     model, data, pieces, _ = mujoco_run.start(mujoco, scene, 1e-4)
     mujoco.mj_fwdPosition(model, data)
+    if face_frame:
+        a = math.radians(20.0)
+        for i in range(data.ncon):
+            sgn = 1.0 if data.contact[i].frame[2] >= 0 else -1.0
+            data.contact[i].frame[:3] = [sgn * math.sin(a), 0.0, sgn * math.cos(a)]
     found = mujoco_contact.touching_points(mujoco, model, data, scene, pieces, {})
     return [point for points in found.values() for point in points if abs(point["at"][1]) < 0.005]
 
@@ -94,14 +99,14 @@ class RoundPieces(unittest.TestCase):
 
         MuJoCo's general convex method gives a ring's segment the slope's direction there, 20 degrees off, and too shallow a depth.
         """
-        points = at_the_corner()
-        self.assertTrue(points)
-        for point in points:
-            self.assertAlmostEqual(point["normal"][0], 0.0, delta=0.01)
-            self.assertAlmostEqual(point["normal"][2], 1.0, delta=0.001)
-            self.assertAlmostEqual(point["depth"] * 1000, 0.5, delta=0.01)
-        with mock.patch.object(mujoco_contact, "ROUND", ()):       # control: MuJoCo's own direction is far off here
-            raw = at_the_corner()
+        for points in (at_the_corner(), at_the_corner(face_frame=True)):
+            self.assertTrue(points)
+            for point in points:
+                self.assertAlmostEqual(point["normal"][0], 0.0, delta=0.01)
+                self.assertAlmostEqual(point["normal"][2], 1.0, delta=0.001)
+                self.assertAlmostEqual(point["depth"] * 1000, 0.5, delta=0.01)
+        with mock.patch.object(mujoco_contact, "ROUND", ()):       # control: a 20-deg face normal leaks through without from_core
+            raw = at_the_corner(face_frame=True)
         self.assertTrue(raw)
         self.assertTrue(all(math.degrees(math.acos(min(1.0, p["normal"][2]))) > 10 for p in raw))
 
