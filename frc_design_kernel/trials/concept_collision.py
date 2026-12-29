@@ -131,13 +131,14 @@ def obb_overlaps_obstacles(
     if not prepared_obs:
         return False
     px, py = float(pos[0]), float(pos[1])
-    rad = hypot(hx, hy)
+    c, s = abs(cos(yaw)), abs(sin(yaw))
+    ext_x, ext_y = c * hx + s * hy, s * hx + c * hy
     obb = obb_corners(pos, yaw, hx, hy)
     for obs in prepared_obs:
         if obs.z0 >= z_high - 0.01 or obs.z1 <= z_low + 0.01:
             continue
         x0, x1, y0, y1 = obs.aabb
-        if px + rad < x0 or px - rad > x1 or py + rad < y0 or py - rad > y1:
+        if px + ext_x < x0 or px - ext_x > x1 or py + ext_y < y0 or py - ext_y > y1:
             continue
         for part in obs.parts:
             mtv = sat_convex_mtv(obb, part)

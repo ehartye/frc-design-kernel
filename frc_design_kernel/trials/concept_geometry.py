@@ -34,6 +34,22 @@ class PolygonObstacle:
     plan: tuple[tuple[float, float], ...]
     z0: float
     z1: float
+    bbox: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
+
+    def __post_init__(self) -> None:
+        if self.plan:
+            ox0 = ox1 = self.plan[0][0]
+            oy0 = oy1 = self.plan[0][1]
+            for px, py in self.plan[1:]:
+                if px < ox0:
+                    ox0 = px
+                elif px > ox1:
+                    ox1 = px
+                if py < oy0:
+                    oy0 = py
+                elif py > oy1:
+                    oy1 = py
+            object.__setattr__(self, "bbox", (ox0, ox1, oy0, oy1))
 
 
 def _poly_area2(pts: Sequence[tuple[float, float]]) -> float:

@@ -21,14 +21,38 @@ def _pt_in_poly(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) ->
 
 
 def _segs_hit(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float], d: tuple[float, float]) -> bool:
-    def _ccw(p, q, r):
-        return (r[1] - p[1]) * (q[0] - p[0]) - (q[1] - p[1]) * (r[0] - p[0])
+    ax, ay = a
+    bx, by = b
+    cx, cy = c
+    dx, dy = d
+    if (ax if ax > bx else bx) < (cx if cx < dx else dx) or (cx if cx > dx else dx) < (ax if ax < bx else bx):
+        return False
+    if (ay if ay > by else by) < (cy if cy < dy else dy) or (cy if cy > dy else dy) < (ay if ay < by else by):
+        return False
+    o1 = (cy - ay) * (bx - ax) - (by - ay) * (cx - ax)
+    o2 = (dy - ay) * (bx - ax) - (by - ay) * (dx - ax)
+    if (o1 > 1e-9) == (o2 > 1e-9):
+        return False
+    o3 = (ay - cy) * (dx - cx) - (dy - cy) * (ax - cx)
+    o4 = (by - cy) * (dx - cx) - (dy - cy) * (bx - cx)
+    return (o3 > 1e-9) != (o4 > 1e-9)
 
-    o1, o2 = _ccw(a, b, c), _ccw(a, b, d)
-    o3, o4 = _ccw(c, d, a), _ccw(c, d, b)
-    if ((o1 > 1e-9) != (o2 > 1e-9)) and ((o3 > 1e-9) != (o4 > 1e-9)):
-        return True
-    return False
+
+def _dist_pt_seg_vec_sq(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> tuple[float, float, float]:
+    """Return ``(d2, dx, dy)`` from point ``(px, py)`` to closest point on segment ``(ax, ay) -> (bx, by)``."""
+    sx, sy = bx - ax, by - ay
+    l2 = sx * sx + sy * sy
+    if l2 < 1e-12:
+        dx, dy = px - ax, py - ay
+    else:
+        t = ((px - ax) * sx + (py - ay) * sy) / l2
+        if t <= 0.0:
+            dx, dy = px - ax, py - ay
+        elif t >= 1.0:
+            dx, dy = px - bx, py - by
+        else:
+            dx, dy = px - (ax + t * sx), py - (ay + t * sy)
+    return dx * dx + dy * dy, dx, dy
 
 
 def dist_pt_seg(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
@@ -63,6 +87,28 @@ def segment_hits_box(
     return t0 <= t1
 
 
+def _obs_bbox(obs: Any) -> tuple[float, float, float, float]:
+    """Return ``(min_x, max_x, min_y, max_y)`` for a polygon obstacle, falling back to ``obs.plan`` if unset."""
+    bbox = getattr(obs, "bbox", None)
+    if bbox is not None and len(bbox) == 4 and bbox != (0.0, 0.0, 0.0, 0.0):
+        return bbox
+    poly = obs.plan
+    if not poly:
+        return (0.0, 0.0, 0.0, 0.0)
+    ox0 = ox1 = poly[0][0]
+    oy0 = oy1 = poly[0][1]
+    for px, py in poly[1:]:
+        if px < ox0:
+            ox0 = px
+        elif px > ox1:
+            ox1 = px
+        if py < oy0:
+            oy0 = py
+        elif py > oy1:
+            oy1 = py
+    return (ox0, ox1, oy0, oy1)
+
+
 def min_distance_to_solid_polygons(
     a: tuple[float, float],
     b: tuple[float, float],
@@ -74,8 +120,13 @@ def min_distance_to_solid_polygons(
     if not polygons:
         return float("inf")
     ax, ay, bx, by = a[0], a[1], b[0], b[1]
+    sx0 = ax if ax < bx else bx
+    sx1 = bx if ax < bx else ax
+    sy0 = ay if ay < by else by
+    sy1 = by if ay < by else ay
     mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
-    best = float("inf")
+    best_sq = float("inf")
+    win_dx = win_dy = 0.0
     for obs in polygons:
         if obs.z0 >= z_high - 0.01 or obs.z1 <= z_low + 0.01:
             continue
@@ -83,19 +134,32 @@ def min_distance_to_solid_polygons(
         n = len(poly)
         if n < 3:
             continue
-        if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
+        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
+        if best_sq < float("inf"):
+            dx = (ox0 - sx1) if ox0 > sx1 else ((sx0 - ox1) if sx0 > ox1 else 0.0)
+            dy = (oy0 - sy1) if oy0 > sy1 else ((sy0 - oy1) if sy0 > oy1 else 0.0)
+            if dx * dx + dy * dy >= best_sq:
+                continue
+        bbox_overlap = not (ox1 < sx0 or ox0 > sx1 or oy1 < sy0 or oy0 > sy1)
+        if bbox_overlap and (_pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly)):
             return 0.0
         for i in range(n):
-            c, d = poly[i], poly[(i + 1) % n]
-            if _segs_hit(a, b, c, d):
+            c = poly[i]
+            d = poly[i + 1 if i + 1 < n else 0]
+            if bbox_overlap and _segs_hit(a, b, c, d):
                 return 0.0
-            best = min(
-                best,
-                dist_pt_seg(c[0], c[1], ax, ay, bx, by),
-                dist_pt_seg(ax, ay, c[0], c[1], d[0], d[1]),
-                dist_pt_seg(bx, by, c[0], c[1], d[0], d[1]),
-            )
-    return best
+            cx, cy = c
+            dx_p, dy_p = d
+            for d2, vdx, vdy in (
+                _dist_pt_seg_vec_sq(cx, cy, ax, ay, bx, by),
+                _dist_pt_seg_vec_sq(ax, ay, cx, cy, dx_p, dy_p),
+                _dist_pt_seg_vec_sq(bx, by, cx, cy, dx_p, dy_p),
+            ):
+                if d2 < best_sq:
+                    best_sq = d2
+                    win_dx = vdx
+                    win_dy = vdy
+    return float("inf") if best_sq == float("inf") else hypot(win_dx, win_dy)
 
 
 def seg_crosses_solid_polygons(
@@ -122,17 +186,7 @@ def seg_crosses_solid_polygons(
         n = len(poly)
         if n < 3:
             continue
-        ox0 = ox1 = poly[0][0]
-        oy0 = oy1 = poly[0][1]
-        for px, py in poly[1:]:
-            if px < ox0:
-                ox0 = px
-            elif px > ox1:
-                ox1 = px
-            if py < oy0:
-                oy0 = py
-            elif py > oy1:
-                oy1 = py
+        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
         if ox1 < sx0 or ox0 > sx1 or oy1 < sy0 or oy0 > sy1:
             continue
         if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
