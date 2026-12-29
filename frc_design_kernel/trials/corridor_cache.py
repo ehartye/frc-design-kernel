@@ -205,6 +205,64 @@ def seg_crosses_solid_polygons(
     return False
 
 
+def _point_to_poly_dist(pt: tuple[float, float], poly: Sequence[tuple[float, float]]) -> float:
+    px, py = pt
+    n = len(poly)
+    return min(dist_pt_seg(px, py, poly[i][0], poly[i][1], poly[(i + 1) % n][0], poly[(i + 1) % n][1]) for i in range(n))
+
+
+def seg_blocks_shortcut(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    polygons: Sequence[Any],
+    z_low: float,
+    z_high: float,
+    inflate_m: float = 0.0,
+) -> bool:
+    """Return True if segment ``a -> b`` hits a solid polygon or pinches inside ``inflate_m``.
+
+    Allows a monotonic approach/departure whose closest point lies at ``a`` or ``b``
+    (e.g. docking next to a structure) while rejecting shortcuts that pass closer to
+    an obstacle mid-segment than either endpoint.
+    """
+    if not polygons:
+        return False
+    ax, ay, bx, by = a[0], a[1], b[0], b[1]
+    sx0 = (ax if ax < bx else bx) - inflate_m
+    sx1 = (bx if ax < bx else ax) + inflate_m
+    sy0 = (ay if ay < by else by) - inflate_m
+    sy1 = (by if ay < by else ay) + inflate_m
+    mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
+    for obs in polygons:
+        if obs.z0 >= z_high - 0.01 or obs.z1 <= z_low + 0.01:
+            continue
+        poly = obs.plan
+        n = len(poly)
+        if n < 3:
+            continue
+        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
+        if ox1 < sx0 or ox0 > sx1 or oy1 < sy0 or oy0 > sy1:
+            continue
+        if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
+            return True
+        d_seg = float("inf")
+        for i in range(n):
+            c, d = poly[i], poly[(i + 1) % n]
+            if _segs_hit(a, b, c, d):
+                return True
+            d_seg = min(
+                d_seg,
+                dist_pt_seg(c[0], c[1], ax, ay, bx, by),
+                dist_pt_seg(ax, ay, c[0], c[1], d[0], d[1]),
+                dist_pt_seg(bx, by, c[0], c[1], d[0], d[1]),
+            )
+        if d_seg < inflate_m:
+            d_end = min(_point_to_poly_dist(a, poly), _point_to_poly_dist(b, poly))
+            if d_seg < d_end - 1e-4:
+                return True
+    return False
+
+
 def min_distance_to_blocking_zones(
     a: tuple[float, float],
     b: tuple[float, float],

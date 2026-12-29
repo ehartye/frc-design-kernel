@@ -50,7 +50,7 @@ from .concept_spec import (
     heading_error,
     summarize_match_outcome,
 )
-from .corridor_cache import seg_crosses_solid_polygons
+from .corridor_cache import seg_blocks_shortcut
 from .corridor_nav import ramp_approach_speed_cap, segment_crosses_blocked_zone
 from .corridor_nav_helpers import advance_waypoints
 from .match_qc import evaluate_match_qc
@@ -108,8 +108,8 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
     def _seg_blocked(p0, p1) -> bool:
         if zones and segment_crosses_blocked_zone(p0, p1, zones, env, margin_m=margin_m)[0]:
             return True
-        return bool(polys and seg_crosses_solid_polygons(
-            p0, p1, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
+        return bool(polys and seg_blocks_shortcut(
+            p0, p1, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.5 * env.width_m + margin_m,
         ))
 
     ctx["paths"][e.id] = advance_waypoints(

@@ -8,7 +8,7 @@ from typing import Any
 
 from .concept_human_routes_qc import HP_FAIL_CODES, audit_human_players_qc
 from .concept_season_env import extract_traversable_ramps, ramp_surface_at
-from .corridor_cache import dist_pt_seg, seg_crosses_solid_polygons
+from .corridor_cache import dist_pt_seg, seg_blocks_shortcut
 from .corridor_nav import segment_crosses_blocked_zone
 from .solo_audit_scoring import (
     allocate_scored_points,
@@ -66,7 +66,7 @@ def _segment_travel_s(graph, a_xy: tuple[float, float], b_xy: tuple[float, float
         zones = getattr(graph, "ceiling_zones", ()) or ()
         polys = getattr(graph, "solid_polygons", ()) or ()
         blocked_z = bool(zones and segment_crosses_blocked_zone(a_xy, b_xy, zones, env, margin_m=margin_m)[0])
-        blocked_p = bool(polys and seg_crosses_solid_polygons(a_xy, b_xy, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m))
+        blocked_p = bool(polys and seg_blocks_shortcut(a_xy, b_xy, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.5 * env.width_m + margin_m))
         if not blocked_z and not blocked_p:
             travel_s = min(travel_s, 1.12 * direct_d / spd)
     return r, travel_s

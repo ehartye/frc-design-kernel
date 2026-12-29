@@ -26,7 +26,7 @@ from .concept_season_env import hydrate_scoring_target_openings, ramp_surface_at
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
                            heading_error, summarize_match_outcome)
 from .concept_stations import extract_human_mannequins
-from .corridor_cache import seg_crosses_solid_polygons
+from .corridor_cache import seg_blocks_shortcut
 from .corridor_nav import ramp_approach_speed_cap, segment_crosses_blocked_zone
 from .corridor_nav_helpers import advance_waypoints
 from .driver_profile import DriverRuntime
@@ -54,8 +54,8 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         def _wp_blocked(a: tuple[float, float], b: tuple[float, float]) -> bool:
             if zones and segment_crosses_blocked_zone(a, b, zones, env, margin_m=margin_m)[0]:
                 return True
-            return bool(polys and seg_crosses_solid_polygons(
-                a, b, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.28 * env.width_m,
+            return bool(polys and seg_blocks_shortcut(
+                a, b, polys, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.5 * env.width_m + margin_m,
             ))
         st["paths"][rid] = advance_waypoints(
             pos, st["paths"][rid], advance_radius_m=0.40, past_radius_m=0.85, blocked_fn=_wp_blocked

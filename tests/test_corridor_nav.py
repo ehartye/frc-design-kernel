@@ -414,6 +414,64 @@ class CorridorNavigation(unittest.TestCase):
         self.assertTrue(seg_crosses_solid_polygons((0.0, 0.0), (2.0, 0.0), (real_blocker,), 0.0, 1.0, 0.1))
         self.assertFalse(seg_crosses_solid_polygons((0.0, 0.0), (2.0, 0.0), (blocker,), 0.0, 1.0, 0.1))
 
+    def test_string_pull_and_nearest_point_honor_half_width_obstacle_clearance(self):
+        """Catches waypoint string-pulling and anchor snapping cutting through narrow obstacle gaps (< half_width + margin)."""
+        # Post sits at x=7.16..7.26 and end wall sits at x=8.26..8.40 (1.00 m gap).
+        # Straight path at x=7.65 clears the post by 0.39 m (> 0.28 * 0.83 = 0.232 m, < 0.50 * 0.83 + 0.02 = 0.435 m).
+        post_top = PolygonObstacle("thing.post none 1", ((7.16, 0.68), (7.26, 0.68), (7.26, 0.74), (7.16, 0.74)), 0.0, 1.8)
+        post_bot = PolygonObstacle("thing.post none 2", ((7.16, -0.16), (7.26, -0.16), (7.26, -0.10), (7.16, -0.10)), 0.0, 1.8)
+        end_wall = PolygonObstacle("thing.end-wall none 1", ((8.26, -0.40), (8.40, -0.40), (8.40, 1.00), (8.26, 1.00)), 0.0, 1.8)
+        graph = CorridorGraph(
+            points={
+                "north": NavNode("north", 7.65, 1.70, "east"),
+                "west_n": NavNode("west_n", 5.20, 1.70, "east"),
+                "west_s": NavNode("west_s", 5.20, -1.70, "east"),
+                "south": NavNode("south", 7.65, -1.70, "east"),
+            },
+            edges=(
+                NavEdge("north", "west_n"),
+                NavEdge("west_n", "west_s"),
+                NavEdge("west_s", "south"),
+            ),
+            solid_polygons=(post_top, post_bot, end_wall),
+        )
+        wide_bot = BotEnvelope(width_m=0.83, upright_height_m=0.50, clearance_m=0.05, max_grade_deg=20.0, speed_mps=4.4)
+        route = graph.plan_route((7.65, 1.65), (7.65, -1.65), wide_bot, margin_m=0.02)
+        self.assertEqual(route.status, "reachable")
+        self.assertGreater(len(route.waypoints), 1, f"Wide bot must detour instead of string-pulling through 0.39 m clearance: {route.waypoints}")
+        self.assertLess(min(x for x, _ in route.waypoints), 6.0)
+
+        # nearest_point must skip a CLOSER anchor separated by the narrow post gap when a clear anchor exists.
+        anchor_gap_graph = CorridorGraph(
+            points={
+                "behind_post": NavNode("behind_post", 7.65, -0.70, "east"),
+                "clear_north": NavNode("clear_north", 5.00, 1.65, "east"),
+            },
+            edges=(NavEdge("behind_post", "clear_north"),),
+            solid_polygons=(post_top, post_bot, end_wall),
+        )
+        self.assertEqual(
+            anchor_gap_graph.nearest_point((7.65, 1.65), env=wide_bot, margin_m=0.02).node_id,
+            "clear_north",
+        )
+
+        # Monotonic approach toward a wall/dock endpoint must remain allowed (not treated as mid-segment pinch).
+        dock_wall = PolygonObstacle("thing.dock-wall none 1", ((-0.6, -3.7), (0.6, -3.7), (0.6, -3.1), (-0.6, -3.1)), 0.0, 0.55)
+        dock_graph = CorridorGraph(
+            points={"mid": NavNode("mid", 0.0, 0.0, "mid")},
+            edges=(),
+            solid_polygons=(dock_wall,),
+        )
+        dock_route = dock_graph.plan_route((-0.4, -2.3), (-0.4, -2.83), wide_bot, margin_m=0.02)
+        self.assertEqual(dock_route.status, "reachable")
+        self.assertEqual(dock_route.waypoints, ((-0.4, -2.83),))
+
+        # Failing control: a narrower robot (0.50 m wide -> half_width + margin = 0.27 m < 0.39 m) may take the direct shortcut.
+        narrow_bot = BotEnvelope(width_m=0.50, upright_height_m=0.50, clearance_m=0.05, max_grade_deg=20.0, speed_mps=4.4)
+        narrow_route = graph.plan_route((7.65, 1.65), (7.65, -1.65), narrow_bot, margin_m=0.02)
+        self.assertEqual(narrow_route.status, "reachable")
+        self.assertEqual(narrow_route.waypoints, ((7.65, -1.65),))
+
 
 if __name__ == "__main__":
     unittest.main()
