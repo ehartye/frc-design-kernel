@@ -37,8 +37,10 @@ from .spatial_oracle import check_ballistic_clearance
 WHEEL_RADIUS = 0.0508
 
 
-def _hopper_slots(spec: ConceptRobotSpec, piece_radius_m: float = 0.075) -> list[tuple[float, float, float]]:
-    return hopper_slots(spec, piece_radius_m=piece_radius_m)
+def _hopper_slots(
+    spec: ConceptRobotSpec, piece_radius_m: float = 0.075, *, piece_half_height_m: float | None = None,
+) -> list[tuple[float, float, float]]:
+    return hopper_slots(spec, piece_radius_m=piece_radius_m, piece_half_height_m=piece_half_height_m)
 
 
 def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed], set[int], dict[str, list[int]]]:
@@ -175,6 +177,7 @@ class ConceptPortDriver:
         launch_guards: dict | None = None,
         polygons: tuple = (),
         rate_limits=None,
+        piece_half_height_m: float | None = None,
     ):
         self.entry, self.name, self.spec = entry, entry.id, entry.spec
         self.root = model.body(self.name).id
@@ -190,8 +193,9 @@ class ConceptPortDriver:
         self.polygons = polygons
         self.rate_limits = rate_limits
         self.radius, self.piece_mass, self.rung_ends_m = piece_radius_m, piece_mass_kg, rung_ends_m
+        self.half_height = piece_radius_m if piece_half_height_m is None else max(0.01, float(piece_half_height_m))
         self.rng = random.Random(seed + sum(ord(c) for c in self.name) * 31)
-        self.slots = _hopper_slots(self.spec, self.radius)
+        self.slots = _hopper_slots(self.spec, self.radius, piece_half_height_m=self.half_height)
         self.held: list[int] = []
         self.held_since: dict[int, float] = {}
         self.dwell: dict[int, float] = {}
@@ -326,11 +330,14 @@ class ConceptPortDriver:
 
         origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
         base_vel, reaction, zero_t = data.qvel[self.root_dof:self.root_dof + 3], np.array([0.0, 0.0, -self.piece_mass * GRAVITY]), np.zeros(3)
+        root_quat = data.xquat[self.root]
+        fallback_z = max(0.16, getattr(self.spec, "ground_clearance_m", 0.085) + 0.06 + self.half_height)
         for idx, bid in enumerate(self.held):
-            sx, sy, sz = self.slots[min(idx, len(self.slots) - 1)]
+            sx, sy, sz = self.slots[min(idx, len(self.slots) - 1)] if self.slots else (0.0, 0.0, fallback_z)
             world_pt = origin + rot @ np.array([sx, sy, sz - WHEEL_RADIUS - 0.0005])
             qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
-            data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = world_pt, base_vel, 0.0
+            data.qpos[qadr:qadr + 3], data.qpos[qadr + 3:qadr + 7] = world_pt, root_quat
+            data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = base_vel, 0.0
             mj.mj_applyFT(model, data, reaction, zero_t, world_pt, self.root, data.qfrc_applied)
         if self.has_climber and self.latched_s is None:
             if self._climbing_active and not self.snapped:
@@ -454,7 +461,8 @@ class ConceptPortDriver:
         gid = model.body_geomadr[bid]
         model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
         qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
-        data.qpos[qadr:qadr + 3], data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = muzzle, vel, 0.0
+        data.qpos[qadr:qadr + 3], data.qpos[qadr + 3:qadr + 7] = muzzle, data.xquat[self.root]
+        data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = vel, 0.0
         recoil = -self.piece_mass * vel / max(dt, 1e-4)
         mj.mj_applyFT(model, data, recoil * min(1.0, 120.0 / max(float(np.linalg.norm(recoil)), 1e-9)), np.zeros(3), muzzle, self.root, data.qfrc_applied)
         watcher = self.watchers.get(tgt.opening_key)

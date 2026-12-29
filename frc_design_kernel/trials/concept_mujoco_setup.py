@@ -79,8 +79,49 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-8.5 8.5", ctrllimited="true")
 
 
+def _piece_half_height(pdim) -> float:
+    if pdim.shape in ("ring", "cylinder", "cone", "cube"):
+        return max(0.015, 0.5 * float(pdim.height_m))
+    return max(0.01, float(pdim.radius_m))
+
+
+def _robot_piece_kinds(entry: RobotEntry) -> set[str]:
+    kinds: set[str] = set()
+    for port in (*entry.spec.inputs, *entry.spec.outputs):
+        for k in getattr(port, "piece_kinds", ()) or ():
+            if k:
+                kinds.add(str(k).lower())
+    return kinds
+
+
+def _resolved_piece_extents(
+    p_specs: dict, default_radius_m: float, *, piece_kinds=None, all_stock=None,
+) -> tuple[float, float]:
+    """Resolve horizontal radius and vertical half-height (m) from ``p_specs`` for the handled piece kinds."""
+    if not p_specs:
+        r = max(0.01, float(default_radius_m))
+        return r, r
+    matched = []
+    if piece_kinds:
+        wanted = {str(k).lower() for k in piece_kinds if k}
+        matched = [
+            pd for pid, pd in p_specs.items()
+            if pid.lower() in wanted or pid.lower().split(".")[-1] in wanted
+        ]
+    if not matched and all_stock:
+        stock_kinds = {str(s.kind) for s in all_stock if getattr(s, "kind", None)}
+        matched = [p_specs[k] for k in stock_kinds if k in p_specs]
+    if not matched:
+        matched = list(p_specs.values())
+    r_m = max(float(pd.radius_m) for pd in matched)
+    hz_m = max(_piece_half_height(pd) for pd in matched)
+    return r_m, hz_m
+
+
 def add_concept_bot_xml(
-    world, motors, xml, entry: RobotEntry, *, piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
+    world, motors, xml, entry: RobotEntry, *,
+    piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
+    piece_half_height_m: float | None = None,
 ) -> None:
     """Append 3D chassis, bumpers, hopper, ports, climber, swerve modules and contact exclusions."""
     name, spec = entry.id, entry.spec
@@ -99,8 +140,10 @@ def add_concept_bot_xml(
         SubElement(unit, "geom", name=f"{name}_bumper{idx}_1", type="capsule", euler="90 0 0", pos=_vec((sign * (fx / 2.0 + bm - rb), 0.0, bz)), size=_vec((rb, span_y)), mass="0.325", contype="3", conaffinity="3")
         SubElement(unit, "geom", name=f"{name}_side{idx}_1", type="capsule", euler="0 90 0", pos=_vec((0.0, sign * (fy / 2.0 + bm - rb), bz)), size=_vec((rb, span_x)), mass="0.325", contype="3", conaffinity="3")
     top_local = max(0.24, spec.stowed_height_m - WHEEL_RADIUS - 0.0005)
-    for suf, p_pos, p_size in hopper_panel_specs(spec, z_offset_m=-(WHEEL_RADIUS + 0.0005), piece_radius_m=piece_radius_m):
-        SubElement(unit, "geom", name=f"{name}_{suf}", type="box", pos=_vec(p_pos), size=_vec(p_size), mass="0.20", contype="1", conaffinity="1")
+    for suf, p_pos, p_size in hopper_panel_specs(
+        spec, z_offset_m=-(WHEEL_RADIUS + 0.0005), piece_radius_m=piece_radius_m, piece_half_height_m=piece_half_height_m,
+    ):
+        SubElement(unit, "geom", name=f"{name}_{suf}", type="box", pos=_vec(p_pos), size=_vec(p_size), mass="0.20", contype="0", conaffinity="1")
     _append_ports_and_swerve(unit, motors, entry, top_local)
     contact_el = xml.find("contact")
     if contact_el is None:
@@ -130,7 +173,10 @@ def build_concept_match_xml(field, scenario: ConceptMatchScenario, step_dt: floa
     p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs) if season is not None else {}
     add_field_and_stock_xml(xml, world, field, scenario, p_specs, all_stock=all_stock)
     for entry in scenario.robots:
-        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=scenario.piece_radius_m)
+        eff_r, eff_hz = _resolved_piece_extents(
+            p_specs, scenario.piece_radius_m, piece_kinds=_robot_piece_kinds(entry), all_stock=all_stock or scenario.stock,
+        )
+        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=eff_r, piece_half_height_m=eff_hz)
     return tostring(xml, encoding="unicode")
 
 
@@ -190,26 +236,28 @@ def init_3d_context(
     for i in inactive_idx:
         gid = model.body_geomadr[stock_bids[i]]
         model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+    p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs) if season is not None else {}
     boundary_xy = geo["boundary_xy"]
     watchers: dict[str, OpeningPassageWatcher] = {}
     for al in ("BLUE", "RED"):
         for tgt in scenario.alliance_scoring_targets(al):
             if tgt.opening_key and tgt.opening_key not in watchers:
+                tgt_r, _ = _resolved_piece_extents(p_specs, scenario.piece_radius_m, piece_kinds=tgt.piece_kinds, all_stock=all_stock)
                 watchers[tgt.opening_key] = OpeningPassageWatcher(
-                    field, tgt.opening_key, tgt.sensor_key, scenario.piece_radius_m,
+                    field, tgt.opening_key, tgt.sensor_key, tgt_r,
                     after_score=tgt.resolved_after_score, return_x_m=tgt.return_x_m,
                     return_y_band_m=tgt.return_y_band_m, alliance=al, seed=scenario.field_seed,
                     polygons=polygons, boundary=boundary_xy,
                 )
-    drivers = {
-        e.id: ConceptPortDriver(
-            e, model, stock_bodies, watchers, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.field_seed,
+    drivers = {}
+    for e in scenario.robots:
+        eff_r, eff_hz = _resolved_piece_extents(p_specs, scenario.piece_radius_m, piece_kinds=_robot_piece_kinds(e), all_stock=all_stock)
+        drivers[e.id] = ConceptPortDriver(
+            e, model, stock_bodies, watchers, eff_r, scenario.piece_mass_kg, scenario.field_seed,
             scenario.alliance_endgame_targets(e.alliance)[0].ends_xyz if scenario.alliance_endgame_targets(e.alliance) else None,
             stock_seeds=stock_seeds, placements=placements, launch_guards=launch_guards, polygons=polygons,
-            rate_limits=scenario.rate_limits,
+            rate_limits=scenario.rate_limits, piece_half_height_m=eff_hz,
         )
-        for e in scenario.robots
-    }
     for drv in drivers.values():
         drv.apply_preloads(model, by_pid, inactive_idx, bid_to_idx)
     ctx = {

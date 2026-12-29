@@ -519,7 +519,7 @@ def _append_chute_ramp(world: Element, tag: str, sup: StaffedSupplySpec) -> None
         world, "geom", name=f"chute_{tag}_floor", type="box",
         pos=_vec((mx, my, mz)), xyaxes=axes,
         size=_vec((half_len, half_w, 0.02)),
-        friction="0.14 0.002 0.001", contype="1", conaffinity="1",
+        friction="0.14 0.002 0.001", contype="0", conaffinity="1",
     )
     for s_idx, sign in enumerate((-1.0, 1.0)):
         SubElement(
@@ -529,7 +529,7 @@ def _append_chute_ramp(world: Element, tag: str, sup: StaffedSupplySpec) -> None
                       mz + rail_dz)),
             xyaxes=axes,
             size=_vec((half_len, 0.02, 0.14)),
-            contype="1", conaffinity="1",
+            contype="0", conaffinity="1",
         )
 
 
