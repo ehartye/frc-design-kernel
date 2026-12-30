@@ -192,6 +192,7 @@ class StockOption:
     score_reserve_s: float = 0.0
     service_s: float = 0.0
     xy_m: tuple[float, float] | None = None
+    sweep_bonus_m: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)

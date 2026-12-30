@@ -11,11 +11,13 @@ from .role_types import (
     RolePolicy,
     RoleState,
     WorldObservation,
+    _pos_int,
     condition_met as _condition_met,
     in_cluster_exclusion,
     match_policy_area,
     record_collect_failure,
 )
+from .stock_sweep import should_extend_collection_sweep
 
 
 def evaluate_stock(policy: RolePolicy, state: RoleState, obs: WorldObservation):
@@ -49,23 +51,58 @@ def evaluate_stock(policy: RolePolicy, state: RoleState, obs: WorldObservation):
     return (primary_eligible if primary_eligible else area_cooled_eligible), tuple(evaluated)
 
 
-def pick_stock(policy: RolePolicy, eligible, *, prev_pursuit_id: str | None = None):
-    """Select the next stock target with distance/priority tie-breaking and stickiness hysteresis."""
+def pick_stock(policy: RolePolicy, eligible, *, prev_pursuit_id: str | None = None, pose_xy: tuple[float, float] | None = None):
+    """Select the next stock target with sweep-density weighting, priority tie-breaking, and stickiness hysteresis."""
     if not eligible:
         return None
     if policy.retrieval == "nearest":
-        best = min(eligible, key=lambda pair: (pair[0].route.distance_m, pair[0].target_id))[0]
+        best = min(eligible, key=lambda pair: (pair[0].route.distance_m - getattr(pair[0], "sweep_bonus_m", 0.0), pair[0].target_id))[0]
     else:
-        best = min(eligible, key=lambda pair: (-pair[1].priority, pair[0].route.distance_m, pair[0].target_id))[0]
+        best = min(eligible, key=lambda pair: (-pair[1].priority, pair[0].route.distance_m - getattr(pair[0], "sweep_bonus_m", 0.0), pair[0].target_id))[0]
     if prev_pursuit_id and best.target_id != prev_pursuit_id:
         prev_pair = next((pair for pair in eligible if pair[0].target_id == prev_pursuit_id), None)
         if prev_pair is not None:
             prev_item, prev_lim = prev_pair
             best_lim = next((lim for it, lim in eligible if it.target_id == best.target_id), prev_lim)
             same_prio = policy.retrieval == "nearest" or abs(prev_lim.priority - best_lim.priority) < 1e-6
-            if same_prio and (prev_item.route.distance_m - best.route.distance_m) < 0.55:
-                return prev_item
+            if same_prio:
+                if pose_xy is not None and prev_item.xy_m is not None and best.xy_m is not None:
+                    delta = hypot(prev_item.xy_m[0] - pose_xy[0], prev_item.xy_m[1] - pose_xy[1]) - hypot(best.xy_m[0] - pose_xy[0], best.xy_m[1] - pose_xy[1])
+                else:
+                    delta = prev_item.route.distance_m - best.route.distance_m
+                if delta < 0.65:
+                    return prev_item
     return best
+
+
+def should_yield_to_sweep(
+    spec: BehaviorSpec,
+    policy: RolePolicy,
+    state: RoleState,
+    obs: WorldObservation,
+    *,
+    score_spec: BehaviorSpec | None = None,
+    check_closed_margin: bool = False,
+) -> bool:
+    """Return True when ``collect_stock`` should extend an active pile sweep past ``min_batch``."""
+    collect_spec = next((b for b in policy.behaviors if b.module == "collect_stock" and _condition_met(b.when, obs)), None)
+    if collect_spec is None:
+        return False
+    if check_closed_margin:
+        sc = obs.score_target
+        if sc is not None and not sc.window_open and sc.next_window_in_s is not None:
+            lead_s = max(0.0, float(score_spec.params.get("stage_lead_s", 2.5))) if score_spec is not None else 2.5
+            sc_tr = (sc.route.travel_s or 0.0) if sc.route.status == "reachable" else 0.0
+            if sc.next_window_in_s <= sc_tr + lead_s + 2.0:
+                return False
+    fill_target = min(obs.capacity, _pos_int(collect_spec.params.get("fill_target", obs.capacity), "collect_stock.fill_target"))
+    ext_r = float(spec.params.get("sweep_extend_radius_m", collect_spec.params.get("sweep_extend_radius_m", 1.35)))
+    min_nb = int(spec.params.get("min_nearby_to_stay", collect_spec.params.get("min_nearby_to_stay", 2)))
+    eligible, _ = evaluate_stock(policy, state, obs)
+    return should_extend_collection_sweep(
+        len(obs.held), fill_target, obs.pose_xy, obs.yaw_rad, [it for it, _ in eligible],
+        extend_radius_m=ext_r, min_nearby=min_nb,
+    )
 
 
 def has_other_closed_fallback(score_spec: BehaviorSpec, policy: RolePolicy, obs: WorldObservation) -> bool:
@@ -247,6 +284,11 @@ def track_decision_anchor(state: RoleState, dec: RoleDecision, obs: WorldObserva
     """Update spatial goal-anchor tracking whenever the commanded drive/collect goal changes."""
     if dec.action in ("drive_to_stock", "collect", "drive_to_score", "drive_to_ferry", "drive_to_bank", "drive_to_endgame") and dec.goal_id:
         if dec.goal_id != state.goal_anchor_id:
+            if state.active_module == "collect_stock" and dec.action in ("drive_to_stock", "collect") and state.goal_anchor_id:
+                old_xy = next((s.xy_m for s in obs.stock if s.target_id == state.goal_anchor_id), None)
+                new_xy = next((s.xy_m for s in obs.stock if s.target_id == dec.goal_id), None)
+                if old_xy is not None and new_xy is not None and hypot(new_xy[0] - old_xy[0], new_xy[1] - old_xy[1]) <= 1.50:
+                    return replace(state, goal_anchor_id=dec.goal_id)
             return replace(
                 state, goal_anchor_id=dec.goal_id, goal_anchor_xy=obs.pose_xy,
                 goal_anchor_s=obs.now_s, goal_start_xy=obs.pose_xy, goal_started_s=obs.now_s,
