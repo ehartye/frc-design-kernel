@@ -45,19 +45,24 @@ def tearDownModule():
 
 class RaisedAndLowered(unittest.TestCase):
     def test_superscripts_and_subscript(self):
+        """Catches a regression where superscripts and subscript no longer holds."""
         self.assertIn("\n" + EXPECTED["sup"] + "\n", MD)
 
     def test_control_small_on_baseline_and_full_size_raised(self):
+        """Control: catches a check that fails to detect small on baseline and full size raised."""
         self.assertIn("\n" + EXPECTED["control"] + "\n", MD)
 
     def test_in_a_table_cell(self):
+        """Catches a regression where in a table cell no longer holds."""
         self.assertIn("<td>4 mm<sup>2</sup></td>", MD)
 
     def test_audit_reads_tags_as_markup(self):
+        """Catches a regression where audit reads tags as markup no longer holds."""
         self.assertTrue(RECORD["audit"]["mechanical_checks_passed"], RECORD["audit"])
         self.assertEqual(unescape_md("4 mm<sup>2</sup> and \\<sup>"), "4 mm2 and <sup>")
 
     def test_control_malformed_tags_fail_the_audit(self):
+        """Control: catches a check that fails to detect malformed tags fail the audit."""
         self.assertIsNone(inline_tag_problem(EXPECTED["sup"]))
         self.assertIsNotNone(inline_tag_problem("4 mm<sup>2"))
         self.assertIsNotNone(inline_tag_problem("4 mm<sup></sup>"))
@@ -104,11 +109,13 @@ class DarkHeaderFill(unittest.TestCase):
         return [NS(cells=[cell])], {id(cell): fill}
 
     def test_dark_fill_with_dark_ink(self):
+        """Catches a regression where dark fill with dark ink no longer holds."""
         from manualpdf.tables import _header_fill
         rows, fills = self.first_row((0.0, 0.502, 0.663), (0.0,))
         self.assertEqual(_header_fill(rows, fills), (0.0, 0.502, 0.663))
 
     def test_control_light_fill_with_dark_ink(self):
+        """Control: catches a check that fails to detect light fill with dark ink."""
         from manualpdf.tables import _header_fill
         rows, fills = self.first_row((0.85, 0.9, 0.95), (0.0,))
         self.assertIsNone(_header_fill(rows, fills))
@@ -116,9 +123,11 @@ class DarkHeaderFill(unittest.TestCase):
 
 class Math(unittest.TestCase):
     def test_overline_drawn_as_rule(self):
+        """Catches a regression where overline drawn as rule no longer holds."""
         self.assertIn("\n" + EXPECTED["overline"] + "\n", MD)
 
     def test_control_fraction_bar_is_not_an_overline(self):
+        """Control: catches a check that fails to detect fraction bar is not an overline."""
         src = Source(PDF)
         try:
             accents = [g for g in src.page(1).glyphs if g.text == OVERLINE]
@@ -130,6 +139,7 @@ class Math(unittest.TestCase):
         self.assertEqual(sorted(eq["label_glyphs"]), ["1", "x"])
 
     def test_inline_math_stays_text(self):
+        """Catches a regression where inline math stays text no longer holds."""
         self.assertIn("\n" + EXPECTED["inline"] + "\n", MD)
         self.assertEqual(len(RECORD["figures"]), 1)   # only the display fraction
 

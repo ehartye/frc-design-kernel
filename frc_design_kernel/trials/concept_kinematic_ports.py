@@ -149,13 +149,80 @@ def _match_kinematic_person(st: dict, alliance: str) -> str | None:
     return next((pid for pid, row in roster.items() if str(row.get("alliance", "")).upper() == al), None)
 
 
+def _emit_supply_delivery(scenario, st, sup, seed, idx, slot_idx, t):
+    dx, dy, dz = sup.drop_xyz
+    rkind = getattr(sup, "route_kind", "chute")
+    arr_xyz = sup.drop_xyz
+    from .concept_metrics import chute_slot_lateral_offsets, resolve_chute_slots_xy
+
+    if sup.chute_top_xyz is not None:
+        cdx, cdy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
+        hn = hypot(cdx, cdy) or 1.0
+        tx, ty = -cdy / hn, cdx / hn
+        offsets = chute_slot_lateral_offsets(sup.chute_width_m, sup.chute_slots)
+        lat_slot = offsets[slot_idx] if 0 <= slot_idx < len(offsets) else 0.0
+        slots_xy = resolve_chute_slots_xy(sup)
+        land_x, land_y = slots_xy[slot_idx] if 0 <= slot_idx < len(slots_xy) else (dx, dy)
+        top_x, top_y = sup.chute_top_xyz[0] + tx * lat_slot, sup.chute_top_xyz[1] + ty * lat_slot
+        arr_xyz = (land_x, land_y, dz)
+        st["in_flight"].add(idx)
+        st["stock_pos"][idx] = [top_x, top_y, sup.chute_top_xyz[2]]
+        st["flights"].append({
+            "kind": "rollout", "idx": idx, "sup_id": sup.supply_id, "slot_idx": slot_idx,
+            "start_xy": (top_x, top_y),
+            "land_xy": (land_x + st["rng"].uniform(-0.03, 0.03), land_y + st["rng"].uniform(-0.03, 0.03)),
+            "t0": t, "t_land": t + 0.75,
+        })
+    elif rkind in ("over_wall", "over_wall_score"):
+        rel_xyz = sup.release_xyz or (dx - sup.chute_dir_xyz[0] * 1.5, dy - sup.chute_dir_xyz[1] * 1.5, 1.25)
+        tgt = next((tg for tg in scenario.alliance_scoring_targets(sup.alliance) if not sup.target_key or tg.opening_key == sup.target_key), None)
+        hit = bool(rkind == "over_wall_score" and tgt is not None and st["rng"].random() <= getattr(sup, "throw_success", 0.70))
+        if rkind == "over_wall_score":
+            st["human_shots"] = st.get("human_shots", 0) + 1
+        aim = tgt.center_xyz if (hit and tgt is not None) else sup.drop_xyz
+        arr_xyz = aim
+        vel, fl_s, _ = solve_over_barrier_arc(rel_xyz, aim, 2.08)
+        st["in_flight"].add(idx)
+        st["stock_pos"][idx] = list(rel_xyz)
+        if hit and tgt is not None:
+            st["flights"].append({
+                "kind": "shot", "idx": idx, "robot": None, "alliance": sup.alliance, "opening_key": tgt.opening_key,
+                "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
+                "after_score": tgt.resolved_after_score, "muzzle": rel_xyz, "vel": vel, "t0": t,
+                "t_entry": t + fl_s, "t_beam": t + fl_s + 0.12, "hit": True, "entered": False, "entry_at": None,
+            })
+        else:
+            st["flights"].append({
+                "kind": "toss", "idx": idx, "muzzle": rel_xyz, "vel": vel, "t0": t, "t_land": t + fl_s,
+                "land_xy": (aim[0], aim[1]),
+            })
+    else:
+        st["stock_pos"][idx] = [dx + st["rng"].uniform(-0.12, 0.12), dy + st["rng"].uniform(-0.12, 0.12), dz]
+    person_id = _match_kinematic_person(st, sup.alliance)
+    if person_id and getattr(sup, "opening_key", ""):
+        rel = sup.release_xyz or sup.rack_xyz or sup.chute_top_xyz or (dx - sup.chute_dir_xyz[0] * 0.5, dy - sup.chute_dir_xyz[1] * 0.5, dz)
+        outline = (st.get("opening_outlines") or {}).get(sup.opening_key, ())
+        res = emit_human_delivery(
+            piece_id=seed.piece_id, piece_kind=seed.kind, person_id=person_id,
+            release_xyz=rel, arrival_xyz=arr_xyz, opening_key=sup.opening_key,
+            opening_through=getattr(sup, "opening_through", (-1.0, 0.0, 0.0)),
+            t_rel=t, t_cross=t + 0.04, t_arrive=t + 0.14, opening_outline=outline, route_kind=rkind,
+        )
+        st.setdefault("pending_human_events", []).append({**res["crossing_event"], "_cross_xyz": res["cross_xyz"]})
+        st.setdefault("pending_human_deliveries", []).append({**res["delivery"], "_arrive_xyz": arr_xyz})
+        st.setdefault("replay_events", []).append({
+            "kind": "human_delivery", "t": round(t, 3), "piece": seed.piece_id, "person": person_id,
+            "routeId": getattr(sup, "route_id", ""), "routeKind": rkind, "direction": res["direction"],
+            **({"arc": res["ballistic_arc"]} if res["ballistic_arc"] else {}),
+        })
+
+
 def _step_staffed_supplies(
     scenario: ConceptMatchScenario, st: dict, t: float, enabled: bool, phase_ctrl: str = "DRIVER_OPERATED",
 ) -> None:
     if not enabled or not scenario.staffed_supplies:
         return
     from .concept_human_transport import find_waiting_slot_request
-    from .concept_metrics import chute_slot_lateral_offsets, resolve_chute_slots_xy
 
     all_held = {idx for lst in st["held"].values() for idx in lst}
     robot_held_counts = {e.id: len(st["held"][e.id]) for e in scenario.robots}
@@ -167,7 +234,7 @@ def _step_staffed_supplies(
         avail = buffer_pool.available_for_supply(sup, st["supply_queues"]) if buffer_pool is not None else len(q or ())
         if avail <= 0 or t + 1e-9 < st["supply_next"][sup.supply_id]:
             continue
-        dx, dy, dz = sup.drop_xyz
+        dx, dy, _ = sup.drop_xyz
         uncollected_xys = [
             (st["stock_pos"][idx][0], st["stock_pos"][idx][1])
             for idx, seed in enumerate(st["all_stock"])
@@ -188,10 +255,8 @@ def _step_staffed_supplies(
             if matched_slot is None:
                 continue
             slot_idx = matched_slot
-        else:
-            waiting = sum(1 for px, py in uncollected_xys if hypot(px - dx, py - dy) <= 0.85)
-            if waiting >= sup.max_uncollected:
-                continue
+        elif sum(1 for px, py in uncollected_xys if hypot(px - dx, py - dy) <= 0.85) >= sup.max_uncollected:
+            continue
         if buffer_pool is not None:
             popped = buffer_pool.pop_for_supply(sup, st["supply_queues"])
             if popped is None:
@@ -202,70 +267,7 @@ def _step_staffed_supplies(
         st["inactive_stock"].discard(idx)
         seed = st["all_stock"][idx]
         st["cleared_pieces"].discard(seed.piece_id)
-        rkind = getattr(sup, "route_kind", "chute")
-        arr_xyz = sup.drop_xyz
-        if sup.chute_top_xyz is not None:
-            cdx, cdy = float(sup.chute_dir_xyz[0]), float(sup.chute_dir_xyz[1])
-            hn = hypot(cdx, cdy) or 1.0
-            tx, ty = -cdy / hn, cdx / hn
-            offsets = chute_slot_lateral_offsets(sup.chute_width_m, sup.chute_slots)
-            lat_slot = offsets[slot_idx] if 0 <= slot_idx < len(offsets) else 0.0
-            slots_xy = resolve_chute_slots_xy(sup)
-            land_x, land_y = slots_xy[slot_idx] if 0 <= slot_idx < len(slots_xy) else (dx, dy)
-            top_x = sup.chute_top_xyz[0] + tx * lat_slot
-            top_y = sup.chute_top_xyz[1] + ty * lat_slot
-            arr_xyz = (land_x, land_y, dz)
-            st["in_flight"].add(idx)
-            st["stock_pos"][idx] = [top_x, top_y, sup.chute_top_xyz[2]]
-            st["flights"].append({
-                "kind": "rollout", "idx": idx, "sup_id": sup.supply_id, "slot_idx": slot_idx,
-                "start_xy": (top_x, top_y),
-                "land_xy": (land_x + st["rng"].uniform(-0.03, 0.03), land_y + st["rng"].uniform(-0.03, 0.03)),
-                "t0": t, "t_land": t + 0.75,
-            })
-        elif rkind in ("over_wall", "over_wall_score"):
-            rel_xyz = sup.release_xyz or (dx - sup.chute_dir_xyz[0] * 1.5, dy - sup.chute_dir_xyz[1] * 1.5, 1.25)
-            tgt = next((tg for tg in scenario.alliance_scoring_targets(sup.alliance) if not sup.target_key or tg.opening_key == sup.target_key), None)
-            hit = bool(rkind == "over_wall_score" and tgt is not None and st["rng"].random() <= getattr(sup, "throw_success", 0.70))
-            if rkind == "over_wall_score":
-                st["human_shots"] = st.get("human_shots", 0) + 1
-            aim = tgt.center_xyz if (hit and tgt is not None) else sup.drop_xyz
-            arr_xyz = aim
-            vel, fl_s, _ = solve_over_barrier_arc(rel_xyz, aim, 2.08)
-            st["in_flight"].add(idx)
-            st["stock_pos"][idx] = list(rel_xyz)
-            if hit and tgt is not None:
-                st["flights"].append({
-                    "kind": "shot", "idx": idx, "robot": None, "alliance": sup.alliance, "opening_key": tgt.opening_key,
-                    "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
-                    "after_score": tgt.resolved_after_score, "muzzle": rel_xyz, "vel": vel, "t0": t,
-                    "t_entry": t + fl_s, "t_beam": t + fl_s + 0.12, "hit": True, "entered": False, "entry_at": None,
-                })
-            else:
-                st["flights"].append({
-                    "kind": "toss", "idx": idx, "muzzle": rel_xyz, "vel": vel, "t0": t, "t_land": t + fl_s,
-                    "land_xy": (aim[0], aim[1]),
-                })
-        else:
-            st["stock_pos"][idx] = [dx + st["rng"].uniform(-0.12, 0.12), dy + st["rng"].uniform(-0.12, 0.12), dz]
-        person_id = _match_kinematic_person(st, sup.alliance)
-        if person_id and getattr(sup, "opening_key", ""):
-            rel = sup.release_xyz or sup.rack_xyz or sup.chute_top_xyz or (dx - sup.chute_dir_xyz[0] * 0.5, dy - sup.chute_dir_xyz[1] * 0.5, dz)
-            outline = (st.get("opening_outlines") or {}).get(sup.opening_key, ())
-            res = emit_human_delivery(
-                piece_id=seed.piece_id, piece_kind=seed.kind, person_id=person_id,
-                release_xyz=rel, arrival_xyz=arr_xyz, opening_key=sup.opening_key,
-                opening_through=getattr(sup, "opening_through", (-1.0, 0.0, 0.0)),
-                t_rel=t, t_cross=t + 0.04, t_arrive=t + 0.14, opening_outline=outline,
-                route_kind=rkind,
-            )
-            st.setdefault("pending_human_events", []).append({**res["crossing_event"], "_cross_xyz": res["cross_xyz"]})
-            st.setdefault("pending_human_deliveries", []).append({**res["delivery"], "_arrive_xyz": arr_xyz})
-            st.setdefault("replay_events", []).append({
-                "kind": "human_delivery", "t": round(t, 3), "piece": seed.piece_id, "person": person_id,
-                "routeId": getattr(sup, "route_id", ""), "routeKind": rkind, "direction": res["direction"],
-                **({"arc": res["ballistic_arc"]} if res["ballistic_arc"] else {}),
-            })
+        _emit_supply_delivery(scenario, st, sup, seed, idx, slot_idx, t)
         st["supply_next"][sup.supply_id] = t + sup.interval_s
         st["piece_visibility_dirty"] = True
 

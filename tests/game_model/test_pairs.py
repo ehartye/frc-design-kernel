@@ -27,6 +27,7 @@ class Pairs(unittest.TestCase):
                                     exactness=Exactness.EXACT))
 
     def test_other_robot_in_a_state_between_two_robots(self):
+        """Catches a regression where other robot in a state between two robots no longer holds."""
         moved = self.state("ach.moved")
         self.size("dim.moved", moved, Blank.NOT_APPLICABLE, Measure.TRAVEL)
         either = (InState(robot=Tested.ACTOR, state=moved, holds=False),
@@ -36,6 +37,7 @@ class Pairs(unittest.TestCase):
             self.state("ach.pin-3", either)
 
     def test_size_from_the_other_robot(self):
+        """Catches a regression where size from the other robot no longer holds."""
         apart = self.state("ach.apart", involves=(self.opp,))
         self.size("dim.apart", apart, Tested.OTHER_ROBOT)  # control: '2 m apart from each other'
         alone = self.state("ach.alone")
@@ -45,6 +47,7 @@ class Pairs(unittest.TestCase):
             self.size("dim.apart-2", apart, Tested.ACTOR)
 
     def test_pair_reference_check(self):
+        """Catches a regression where pair reference check no longer holds."""
         apart = self.state("ach.apart", involves=(self.opp,))
         good = self.size("dim.apart", apart, Tested.OTHER_ROBOT)
         self.assertEqual(validate(plus(self.s, apart, good)), [])  # control
@@ -56,6 +59,7 @@ class Pairs(unittest.TestCase):
         self.assertEqual({p.check for p in validate(plus(self.s, apart, pinned))}, {"pair-reference"})
 
     def test_from_the_robot_in_a_state_size(self):
+        """Catches a regression where from the robot in a state size no longer holds."""
         launch = Achievement(id="ach.launch", label="launch", sources=(self.src,), actor=Actor.ROBOT,
                              test=Observed(nature=Nature.EVENT, judged_by=Judge.OFFICIALS,
                                            involves=(Copy(of=self.s.get("piece.crate"), side=Side.ANY),)))
@@ -64,6 +68,7 @@ class Pairs(unittest.TestCase):
             self.size("dim.bin", self.s.get("thing.bin"), self.robot)
 
     def test_ended_by_messages_name_ended_by(self):
+        """Catches a regression where ended by messages name ended by no longer holds."""
         with self.assertRaisesRegex(FieldError, "field ended_by"):
             self.state("ach.t", involves=(), ended_by=(InState(robot=Tested.ACTOR, state=ThisState(side=Side.OPPONENT),
                                                                holds=True),))

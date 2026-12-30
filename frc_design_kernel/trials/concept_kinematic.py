@@ -279,6 +279,46 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
     return snap
 
 
+def _replan_kinematic_robot(e, scenario, st, dec, claimed, agents, held_counts, act_map, all_held, t, auto_end, match_end, phase_ctrl, enabled, window_fn):
+    if dec and dec.goal_id and dec.action in ("drive_to_stock", "collect"):
+        claimed[e.alliance].discard(dec.goal_id)
+    cool_keys = {k for k, u in st["ai_state"][e.id].cooldowns if t < u}
+    p_goals = {
+        st["ai_dec"][r.id].goal_id
+        for r in scenario.robots
+        if r.id != e.id and r.alliance == e.alliance and st["ai_dec"][r.id] and st["ai_dec"][r.id].goal_id
+    }
+    latched_ids = {r.id for r in scenario.robots if st["latched"][r.id] is not None}
+    p_eg_xys = active_partner_endgame_xys(e.id, e.alliance, scenario.robots, st["meta"], act_map, latched_ids, agents)
+    obs, coords, planned, w_open, meta = build_tactical_observation(
+        e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
+        enabled=enabled, pos=st["pos"][e.id], vel=st["vel"][e.id], yaw=st["yaw"][e.id], odo=st["odo"][e.id],
+        env=st["envelopes"][e.id], held_ids=tuple(st["all_stock"][i].piece_id for i in st["held"][e.id]),
+        latched=st["latched"][e.id] is not None, stock_xyz=st["stock_pos"], all_held_idx=all_held,
+        in_flight_idx=st["in_flight"], claimed=claimed[e.alliance], agents_now=agents,
+        held_counts=held_counts, active_actions=act_map, pin_timers=st["pin_timers"],
+        scores=st["scores"], alliance_signals=st["signals"][e.alliance], window_fn=window_fn,
+        occupied_targets=st["placements"].occupied, inactive_idx=st["inactive_stock"], launch_guards=st["launch_guards"],
+        stock_seeds=st["all_stock"], cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=st["prepared_obs"],
+        store_priority_fn=lambda ok, al: st["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
+        supply_queues=st["supply_queues"], latched_ids=latched_ids, buffer_pool=st.get("buffer_pool"),
+        latched_period=st.get("latched_period", {}).get(e.id), latched_key=st["latched_key"][e.id],
+        partner_endgame_xys=p_eg_xys,
+        prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id),
+        force_graph_route=(st["ai_state"][e.id].stall_count >= 1),
+        forbidden_zones=st["forbidden_zones"], ballistic_cache=st["ballistic_cache"],
+    )
+    st["meta"][e.id] = meta
+    st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
+        e, scenario, st["ai_state"][e.id], obs, st["driver_rt"][e.id], claimed[e.alliance],
+        planned, st["envelopes"][e.id], agents, st["signals"][e.alliance],
+        prev_goal_id=(dec.goal_id if dec else None), prev_path=st["paths"][e.id], force_replan=st["replan"][e.id],
+    )
+    st["ai_dec"][e.id], st["ctx"][e.id] = dec, {"coords": coords, "planned": planned, "window_open": w_open}
+    st["replan"][e.id] = False
+    return dec, d_counts
+
+
 def _step_kinematic_robots(
     scenario: ConceptMatchScenario, st: dict, tracker: TimeBuckets,
     t: float, dt: float, step: int, steps: int, auto_end: float, match_end: float,
@@ -302,50 +342,13 @@ def _step_kinematic_robots(
     held_counts = {e.id: len(st["held"][e.id]) for e in scenario.robots}
     act_map = {e.id: (st["ai_dec"][e.id].action if st["ai_dec"][e.id] else "stop") for e in scenario.robots}
     step_meta: list[tuple[RobotEntry, object, dict, bool, dict]] = []
-    prev_pos = dict(st["pos"])
-    prev_yaw = dict(st["yaw"])
+    prev_pos, prev_yaw = dict(st["pos"]), dict(st["yaw"])
     for e in scenario.robots:
         dec, d_counts = st["ai_dec"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or st["replan"][e.id]:
-            if dec and dec.goal_id and dec.action in ("drive_to_stock", "collect"):
-                claimed[e.alliance].discard(dec.goal_id)
-            cool_keys = {k for k, u in st["ai_state"][e.id].cooldowns if t < u}
-            p_goals = {
-                st["ai_dec"][r.id].goal_id
-                for r in scenario.robots
-                if r.id != e.id and r.alliance == e.alliance and st["ai_dec"][r.id] and st["ai_dec"][r.id].goal_id
-            }
-            latched_ids = {r.id for r in scenario.robots if st["latched"][r.id] is not None}
-            p_eg_xys = active_partner_endgame_xys(e.id, e.alliance, scenario.robots, st["meta"], act_map, latched_ids, agents)
-            obs, coords, planned, w_open, meta = build_tactical_observation(
-                e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
-                enabled=enabled, pos=st["pos"][e.id], vel=st["vel"][e.id], yaw=st["yaw"][e.id], odo=st["odo"][e.id],
-                env=st["envelopes"][e.id], held_ids=tuple(st["all_stock"][i].piece_id for i in st["held"][e.id]),
-                latched=st["latched"][e.id] is not None, stock_xyz=st["stock_pos"], all_held_idx=all_held,
-                in_flight_idx=st["in_flight"], claimed=claimed[e.alliance], agents_now=agents,
-                held_counts=held_counts, active_actions=act_map, pin_timers=st["pin_timers"],
-                scores=st["scores"], alliance_signals=st["signals"][e.alliance], window_fn=window_fn,
-                occupied_targets=st["placements"].occupied, inactive_idx=st["inactive_stock"], launch_guards=st["launch_guards"],
-                stock_seeds=st["all_stock"], cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=st["prepared_obs"],
-                store_priority_fn=lambda ok, al: st["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
-                supply_queues=st["supply_queues"],
-                latched_ids=latched_ids,
-                buffer_pool=st.get("buffer_pool"),
-                latched_period=st.get("latched_period", {}).get(e.id),
-                latched_key=st["latched_key"][e.id],
-                partner_endgame_xys=p_eg_xys,
-                prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id), force_graph_route=(st["ai_state"][e.id].stall_count >= 1),
-                forbidden_zones=st["forbidden_zones"],
-                ballistic_cache=st["ballistic_cache"],
+            dec, d_counts = _replan_kinematic_robot(
+                e, scenario, st, dec, claimed, agents, held_counts, act_map, all_held, t, auto_end, match_end, phase_ctrl, enabled, window_fn,
             )
-            st["meta"][e.id] = meta
-            st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
-                e, scenario, st["ai_state"][e.id], obs, st["driver_rt"][e.id], claimed[e.alliance],
-                planned, st["envelopes"][e.id], agents, st["signals"][e.alliance],
-                prev_goal_id=(dec.goal_id if dec else None), prev_path=st["paths"][e.id], force_replan=st["replan"][e.id],
-            )
-            st["ai_dec"][e.id], st["ctx"][e.id] = dec, {"coords": coords, "planned": planned, "window_open": w_open}
-            st["replan"][e.id] = False
         if dec.goal_id and dec.action in ("drive_to_stock", "collect"):
             claimed[e.alliance].add(dec.goal_id)
         vel_cmd, tgt_yaw, esc = _steer_robot(e, scenario, st, dec, agents, t, enabled)

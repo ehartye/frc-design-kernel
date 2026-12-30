@@ -110,13 +110,13 @@ def _piece_shape_dict(shape_kind: str, center: tuple[float, float, float], dims:
 def _place_packed_payload_solids(
     design: dict, cargo: dict, bay: list[float], dims: list[float], capacity: int,
 ) -> None:
-    from ..measure.cargo_probe import pack_bay_centers
+    from ..geometry.packing import pack_bay_centers_pure
 
     ix0, iy0, iz0, ix1, iy1, iz1 = bay
     inset_bay = [ix0 + 1.5, iy0 + 1.5, iz0, ix1 - 1.5, iy1 - 1.5, iz1]
-    centers = pack_bay_centers([inset_bay], None, {}, {}, cargo)
+    centers = pack_bay_centers_pure([inset_bay], cargo)
     if len(centers) < capacity:
-        full_centers = pack_bay_centers([bay], None, {}, {}, cargo)
+        full_centers = pack_bay_centers_pure([bay], cargo)
         if len(full_centers) > len(centers):
             centers = full_centers
     centers = sorted(centers, key=lambda p: (round(p[2], 3), round(p[0], 3), round(p[1], 3)))[:capacity]
@@ -155,12 +155,12 @@ def stepped_hopper_wall_tops_mm(
     default_top: float,
 ) -> dict[str, float]:
     """Compute stepped firing-sector hopper wall tops (mm) for ranged/turret concepts."""
-    from ..trials.concept_hopper import DEFAULT_PIECE_RADIUS_M, compute_concept_hopper_bounds
-    from ..trials.concept_spec import concept_to_robot_spec
+    from .concept_hopper import DEFAULT_PIECE_RADIUS_M, compute_concept_hopper_bounds
+    from .concept_geometry_spec import concept_to_hopper_spec
 
     picked = _pick_piece(concept.si["storage"]["capacity"], piece_metrics) if piece_metrics is not None else None
     piece_r_m = (0.5 * float(picked[2]["narrowMm"]) / 1000.0) if picked is not None else DEFAULT_PIECE_RADIUS_M
-    bounds = compute_concept_hopper_bounds(concept_to_robot_spec(concept), piece_radius_m=piece_r_m)
+    bounds = compute_concept_hopper_bounds(concept_to_hopper_spec(concept), piece_radius_m=piece_r_m)
     wt = bounds["wallTopsM"]
     min_top = _r(z_floor_top + 30.0)
     return {
@@ -187,8 +187,8 @@ def _face_inset_xy_mm(concept, face: str, inset_m: float = 0.09) -> tuple[float,
 
 
 def _build_launch_ports(concept, piece_metrics) -> list[dict]:
-    from ..trials.concept_hopper import DEFAULT_PIECE_RADIUS_M, compute_concept_hopper_bounds
-    from ..trials.concept_spec import concept_to_robot_spec
+    from .concept_geometry_spec import concept_to_hopper_spec
+    from .concept_hopper import DEFAULT_PIECE_RADIUS_M, compute_concept_hopper_bounds
 
     ranged_outputs = [
         out for out in concept.si.get("outputs", ())
@@ -198,7 +198,7 @@ def _build_launch_ports(concept, piece_metrics) -> list[dict]:
         return []
     picked = _pick_piece(concept.si["storage"]["capacity"], piece_metrics) if piece_metrics is not None else None
     piece_r_m = (0.5 * float(picked[2]["narrowMm"]) / 1000.0) if picked is not None else DEFAULT_PIECE_RADIUS_M
-    bounds = compute_concept_hopper_bounds(concept_to_robot_spec(concept), piece_radius_m=piece_r_m)
+    bounds = compute_concept_hopper_bounds(concept_to_hopper_spec(concept), piece_radius_m=piece_r_m)
     mount = bounds.get("turretMountM")
 
     ports: list[dict] = []

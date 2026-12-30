@@ -266,6 +266,37 @@ def _collect_cargo_failures(
     return failures
 
 
+def _run_passage_and_bay_probes(assembly, cargo, obs_names, obs_shapes, obs_boxes, clipped_entries):
+    ignored_solids, invalid_ignored, per_passage_ignored = _audit_ignored(assembly, cargo["passages"])
+    if cargo.get("launchPorts"):
+        launch_ok, min_launch_clr, launch_ports, launch_failures, extra_unauthorized = cargo_launch.measure_launch_ports(
+            assembly, cargo, obs_names, obs_shapes, obs_boxes, allowed_ignore_roles=ALLOWED_IGNORE_ROLES,
+        )
+        invalid_ignored.extend(extra_unauthorized)
+    else:
+        launch_ok, min_launch_clr, launch_ports, launch_failures = True, None, [], []
+    ignore_audit_ok = len(invalid_ignored) == 0
+    passage_rows = [
+        cargo_probe.probe_passage(
+            passage, cargo,
+            {n: obs_shapes[n] for n in obs_names if n not in per_passage_ignored[passage["name"]]},
+            {n: obs_boxes[n] for n in obs_names if n not in per_passage_ignored[passage["name"]]},
+        )
+        for passage in cargo["passages"]
+    ]
+    min_passage_clr = min((r["minClearanceMm"] for r in passage_rows), default=None)
+    ignored_set = set(ignored_solids)
+    bay_blockages = cargo_probe.scan_bay_blockages(
+        clipped_entries, float(cargo["pieceNarrowMm"]),
+        {n: obs_shapes[n] for n in obs_names if n not in ignored_set},
+        {n: obs_boxes[n] for n in obs_names if n not in ignored_set},
+    )
+    return (
+        ignored_solids, invalid_ignored, ignore_audit_ok, passage_rows, min_passage_clr,
+        bay_blockages, launch_ok, min_launch_clr, launch_ports, launch_failures,
+    )
+
+
 def measure_cargo(assembly, pose=None, absent=()) -> dict:
     """Measure clear cargo bay volume, packing bounds, swept passage clearances, bay blockages, and payload mass."""
     cargo = assembly.data.get("cargo")
@@ -282,12 +313,10 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
     obs_shapes = {n: scene.start[n] for n in obs_names}
     obs_boxes = {n: scene.boxes[n] for n in obs_names}
     env_bounds = _union_boxes(list(obs_boxes.values()))
-
     bay_rows, clipped_entries, bay_violations = _clip_bays(_declared_bays(cargo), env_bounds)
     clipped_boxes = [box for _, box in clipped_entries]
     clear_shape, clear_vol_mm3 = cargo_probe.clear_bays_shape(clipped_boxes, obs_shapes, obs_boxes)
     clear_vol_m3 = clear_vol_mm3 * 1e-9
-
     kepler = KEPLER_FRACTION[cargo["pieceShape"]]
     piece_vol_m3 = float(cargo["pieceVolumeMm3"]) * 1e-9
     packing_factor = float(cargo.get("packingFactor", 0.55))
@@ -295,47 +324,22 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
     theo_max = math.floor(clear_vol_m3 * kepler / piece_vol_m3)
     packed_est = math.floor(clear_vol_m3 * packing_factor / piece_vol_m3)
     packed_grid = cargo_probe.lattice_pack_count(clipped_boxes, clear_shape, obs_shapes, obs_boxes, cargo)
-
     bay_containment = cargo_probe.probe_bay_containment(
         clipped_entries, float(cargo["pieceNarrowMm"]), cargo["passages"], obs_shapes, obs_boxes,
     )
     bay_containment_ok = bool(bay_containment["ok"])
     bay_containment_failures = list(bay_containment["failures"])
-
     bay_env_ok = len(bay_violations) == 0
     capacity_ok = (
-        clear_vol_m3 > 0.0
-        and capacity <= theo_max
-        and capacity <= packed_est
-        and packed_grid >= capacity
-        and bay_env_ok
-        and bay_containment_ok
+        clear_vol_m3 > 0.0 and capacity <= theo_max and capacity <= packed_est
+        and packed_grid >= capacity and bay_env_ok and bay_containment_ok
     )
-
-    ignored_solids, invalid_ignored, per_passage_ignored = _audit_ignored(assembly, cargo["passages"])
-    if cargo.get("launchPorts"):
-        launch_ok, min_launch_clr, launch_ports, launch_failures, extra_unauthorized = cargo_launch.measure_launch_ports(
-            assembly, cargo, obs_names, obs_shapes, obs_boxes, allowed_ignore_roles=ALLOWED_IGNORE_ROLES,
-        )
-        invalid_ignored.extend(extra_unauthorized)
-    else:
-        launch_ok, min_launch_clr, launch_ports, launch_failures = True, None, [], []
-    ignore_audit_ok = len(invalid_ignored) == 0
-
-    passage_rows = []
-    for passage in cargo["passages"]:
-        ignored_set = per_passage_ignored[passage["name"]]
-        p_shapes = {n: obs_shapes[n] for n in obs_names if n not in ignored_set}
-        p_boxes = {n: obs_boxes[n] for n in obs_names if n not in ignored_set}
-        passage_rows.append(cargo_probe.probe_passage(passage, cargo, p_shapes, p_boxes))
-
-    min_passage_clr = min((r["minClearanceMm"] for r in passage_rows), default=None)
-    bay_scan_shapes = {n: obs_shapes[n] for n in obs_names if n not in set(ignored_solids)}
-    bay_scan_boxes = {n: obs_boxes[n] for n in obs_names if n not in set(ignored_solids)}
-    bay_blockages = cargo_probe.scan_bay_blockages(clipped_entries, float(cargo["pieceNarrowMm"]), bay_scan_shapes, bay_scan_boxes)
+    (
+        ignored_solids, invalid_ignored, ignore_audit_ok, passage_rows, min_passage_clr,
+        bay_blockages, launch_ok, min_launch_clr, launch_ports, launch_failures,
+    ) = _run_passage_and_bay_probes(assembly, cargo, obs_names, obs_shapes, obs_boxes, clipped_entries)
     bay_blocked = len(bay_blockages) > 0
     passages_ok = ignore_audit_ok and all(r["ok"] for r in passage_rows) and not bay_blocked
-
     dry_mass, pay_mass, exp_mass, loaded_mass, payload_mass_ok = _payload_mass_summary(assembly, cargo, absent)
     failures = _collect_cargo_failures(
         bay_env_ok=bay_env_ok, bay_violations=bay_violations, bay_containment_failures=bay_containment_failures,
@@ -344,44 +348,25 @@ def measure_cargo(assembly, pose=None, absent=()) -> dict:
         passage_rows=passage_rows, bay_blockages=bay_blockages, payload_mass_ok=payload_mass_ok,
         pay_mass=pay_mass, exp_mass=exp_mass, launch_ok=launch_ok, launch_failures=launch_failures,
     )
-
     return {
-        "pose": stowed_pose,
-        "group": cargo["group"],
-        "capacity": capacity,
-        "pieceShape": cargo["pieceShape"],
-        "pieceNarrowMm": float(cargo["pieceNarrowMm"]),
-        "pieceVolumeM3": round(piece_vol_m3, 8),
-        "packingFactor": packing_factor,
+        "pose": stowed_pose, "group": cargo["group"], "capacity": capacity,
+        "pieceShape": cargo["pieceShape"], "pieceNarrowMm": float(cargo["pieceNarrowMm"]),
+        "pieceVolumeM3": round(piece_vol_m3, 8), "packingFactor": packing_factor,
         "theoreticalPackingFraction": kepler,
         "stowedEnvelopeBoundsMm": [round(v, 3) for v in env_bounds],
-        "bays": bay_rows,
-        "bayEnvelopeOk": bay_env_ok,
-        "bayEnvelopeViolations": bay_violations,
-        "bayContainmentOk": bay_containment_ok,
-        "bayContainmentFailures": bay_containment_failures,
-        "bayContainment": bay_containment["bays"],
-        "clearVolumeM3": round(clear_vol_m3, 6),
-        "theoreticalMaxCount": theo_max,
-        "packedCapacityEstimate": packed_est,
-        "packedGridCount": packed_grid,
-        "capacityOk": capacity_ok,
-        "ignoredSolids": ignored_solids,
-        "invalidIgnoredSolids": invalid_ignored,
-        "ignoreAuditOk": ignore_audit_ok,
-        "passages": passage_rows,
-        "minPassageClearanceMm": min_passage_clr,
-        "passagesOk": passages_ok,
-        "launchClearanceOk": launch_ok,
-        "minLaunchClearanceMm": min_launch_clr,
-        "launchPorts": launch_ports,
-        "launchClearanceFailures": launch_failures,
-        "bayBlocked": bay_blocked,
-        "bayBlockages": bay_blockages,
-        "dryInspectionMassKg": dry_mass,
-        "modeledPayloadMassKg": pay_mass,
-        "expectedFullLoadKg": exp_mass,
-        "loadedOperatingMassKg": loaded_mass,
+        "bays": bay_rows, "bayEnvelopeOk": bay_env_ok, "bayEnvelopeViolations": bay_violations,
+        "bayContainmentOk": bay_containment_ok, "bayContainmentFailures": bay_containment_failures,
+        "bayContainment": bay_containment["bays"], "clearVolumeM3": round(clear_vol_m3, 6),
+        "theoreticalMaxCount": theo_max, "packedCapacityEstimate": packed_est,
+        "packedGridCount": packed_grid, "capacityOk": capacity_ok,
+        "ignoredSolids": ignored_solids, "invalidIgnoredSolids": invalid_ignored,
+        "ignoreAuditOk": ignore_audit_ok, "passages": passage_rows,
+        "minPassageClearanceMm": min_passage_clr, "passagesOk": passages_ok,
+        "launchClearanceOk": launch_ok, "minLaunchClearanceMm": min_launch_clr,
+        "launchPorts": launch_ports, "launchClearanceFailures": launch_failures,
+        "bayBlocked": bay_blocked, "bayBlockages": bay_blockages,
+        "dryInspectionMassKg": dry_mass, "modeledPayloadMassKg": pay_mass,
+        "expectedFullLoadKg": exp_mass, "loadedOperatingMassKg": loaded_mass,
         "payloadMassOk": payload_mass_ok,
         "ok": capacity_ok and passages_ok and launch_ok and payload_mass_ok,
         "failures": failures,

@@ -11,6 +11,7 @@ from .helpers import example
 
 class Quantities(unittest.TestCase):
     def test_exact_arithmetic_in_base_units(self):
+        """Catches a regression where exact arithmetic in base units no longer holds."""
         h = Length(4, "ft") + Length(4, "in")
         self.assertEqual(h.si, Fraction(1651, 1250))
         self.assertEqual(h, Length(52, "in"))
@@ -18,6 +19,7 @@ class Quantities(unittest.TestCase):
         self.assertEqual(Points(60) / Points(3), 20)
 
     def test_kinds_do_not_mix(self):
+        """Catches a regression where kinds do not mix no longer holds."""
         self.assertEqual(Points(4) + Points(1), Points(5))  # control
         with self.assertRaises(TypeError):
             Points(4) + RankingPoints(1)
@@ -25,12 +27,14 @@ class Quantities(unittest.TestCase):
             Length(1) < Mass(1)
 
     def test_text_and_floats_are_refused(self):
+        """Catches a regression where text and floats are refused no longer holds."""
         self.assertEqual(Length(1).si, 1)  # control
         for bad in ("5 in", 1.2, True):
             with self.assertRaises(TypeError):
                 Length(bad)
 
     def test_unknown_unit_and_whole_numbers(self):
+        """Catches a regression where unknown unit and whole numbers no longer holds."""
         self.assertEqual(Count(3).si, 3)  # control
         with self.assertRaises(ValueError):
             Length(1, "furlong")
@@ -38,6 +42,7 @@ class Quantities(unittest.TestCase):
             Count(Fraction(1, 2))
 
     def test_moments_do_not_add(self):
+        """Catches a regression where moments do not add no longer holds."""
         self.assertEqual(Instant(15) - Instant(5), Duration(10))  # control
         self.assertEqual(Instant(15) + Duration(3), Instant(18))
         with self.assertRaises(TypeError):
@@ -71,6 +76,7 @@ class SingleRows(unittest.TestCase):
         return Limit(**base)
 
     def test_wrong_field_type(self):
+        """Catches a regression where wrong field type no longer holds."""
         self.limit()  # control
         with self.assertRaises(FieldError):
             self.limit(most=1)
@@ -78,10 +84,12 @@ class SingleRows(unittest.TestCase):
             self.limit(when=[Stage.WHOLE_MATCH])
 
     def test_measure_takes_one_kind(self):
+        """Catches a regression where measure takes one kind no longer holds."""
         with self.assertRaises(FieldError):
             self.limit(most=Mass(1))
 
     def test_reference_rules(self):
+        """Catches a regression where reference rules no longer holds."""
         self.limit(measure=Measure.EXTENSION, reference=own(self.robot))  # control
         with self.assertRaises(FieldError):
             self.limit(measure=Measure.EXTENSION)
@@ -89,6 +97,7 @@ class SingleRows(unittest.TestCase):
             self.limit(reference=Datum.FIELD_CARPET)
 
     def test_tolerance_is_an_amount_of_the_measure(self):
+        """Catches a regression where tolerance is an amount of the measure no longer holds."""
         self.limit(tolerance=Length(1, "cm"))  # control
         with self.assertRaises(FieldError):
             self.limit(tolerance=Mass(1))
@@ -98,6 +107,7 @@ class SingleRows(unittest.TestCase):
             self.limit(measure=Measure.VERSION, most=Version(2), tolerance=Version(1))
 
     def test_excuses_join_qualities(self):
+        """Catches a regression where excuses join qualities no longer holds."""
         both = Excuse(all_of=(Allowance.MOMENTARY, Allowance.INCONSEQUENTIAL))  # control: 'momentary and inconsequential'
         self.limit(allowance=(both, Allowance.SAFETY))
         with self.assertRaises(FieldError):  # one quality alone is the word itself
@@ -108,6 +118,7 @@ class SingleRows(unittest.TestCase):
             self.limit(allowance=("momentary",))
 
     def test_a_count_leaves_out_pieces_in_a_state(self):
+        """Catches a regression where a count leaves out pieces in a state no longer holds."""
         crate, still, pin = self.s.get("piece.crate"), self.s.get("ach.crate-still-at-start"), self.s.get("ach.pin")
         count = dict(subject=Copy(of=self.s.get("ach.crate-controlled"), side=Side.ANY), measure=Measure.COUNT, most=Count(1),
                      per=(Per.EACH_ROBOT,))
@@ -122,6 +133,7 @@ class SingleRows(unittest.TestCase):
             self.limit(measure=Measure.FREQUENCY, most=Duration(Fraction(1, 5)))
 
     def test_counts_over_time_and_graces_after_a_state(self):
+        """Catches a regression where counts over time and graces after a state no longer holds."""
         surge, surged = self.s.get("ach.surge"), self.s.get("ach.surged-crate")
         band = Band(nominal=Duration(2), least=Blank.NOT_STATED, most=Duration(2), exactness=Exactness.EXACT)
         Dimension(id="dim.t", label="t", sources=(self.src,), of=surge, measure=Measure.GRACE, value=band,
@@ -140,6 +152,7 @@ class SingleRows(unittest.TestCase):
         self.assertEqual(Density(3, "lb/ft3").si, Fraction(3 * 45359237, 10**8) / Length(1, "ft").si ** 3)
 
     def test_other_thresholds_name_what_makes_them_apply(self):
+        """Catches a regression where other thresholds name what makes them apply no longer holds."""
         early, champs = self.s.get("ach.early-start"), self.s.get("event.championship")
         OtherThreshold(at_least=Count(1), if_reached=(early,), events=(champs,))  # control
         OtherThreshold(at_least=Blank.NOT_STATED, if_reached=(), events=(champs,))  # 'may differ there'
@@ -147,6 +160,7 @@ class SingleRows(unittest.TestCase):
             OtherThreshold(at_least=Count(1), if_reached=(), events=())
 
     def test_own_states_are_conditions_not_involves(self):
+        """Catches a regression where own states are conditions not involves no longer holds."""
         surge, crate, bin_ = self.s.get("ach.surge"), self.s.get("piece.crate"), self.s.get("thing.bin")
         ok = InState(robot=Tested.ACTOR, state=surge, holds=False)
 
@@ -178,6 +192,7 @@ class SingleRows(unittest.TestCase):
                                          conditions=conditions))
 
     def test_part_states_are_held_copy_by_copy(self):
+        """Catches a regression where part states are held copy by copy no longer holds."""
         wire, breaker, bin_ = self.s.get("thing.wire"), self.s.get("thing.breaker"), self.s.get("thing.bin")
         maker = self.s.get("ach.maker-wire-smallest-breaker")
         self.limit(subject=wire, measure=Measure.WIRE_GAUGE, most=WireGauge(12), excludes=(maker,))  # control
@@ -199,6 +214,7 @@ class SingleRows(unittest.TestCase):
             req((own(self.s.get("ach.pin")),))
 
     def test_a_piece_state_says_its_place_and_contact(self):
+        """Catches a regression where a piece state says its place and contact no longer holds."""
         crate, start, dock = self.s.get("piece.crate"), self.s.get("zone.start"), self.s.get("zone.dock")
         apart = Touches(robot=Tested.ACTOR, part=crate, things=(own(self.robot),), excludes=(), via=(), within=(),
                         touching=False)
@@ -217,11 +233,13 @@ class SingleRows(unittest.TestCase):
             self.state(Actor.PIECE, involves=(crate, self.s.get("thing.bin")))
 
     def test_a_state_at_any_moment_is_never_undone(self):
+        """Catches a regression where a state at any moment is never undone no longer holds."""
         CheckedAt(at=Instant(20), reached_by=Blank.NOT_APPLICABLE, any_moment=True)  # control
         with self.assertRaisesRegex(FieldError, "never undone"):
             CheckedAt(at=Instant(20), reached_by=Instant(18), any_moment=True)
 
     def test_resistance_between_two_points(self):
+        """Catches a regression where resistance between two points no longer holds."""
         battery, robot = self.s.get("thing.battery"), own(self.s.get("thing.bumpers"))
         self.limit(subject=battery, measure=Measure.RESISTANCE, least=Resistance(1000), most=Unbounded.UNBOUNDED,
                    reference=robot)  # 'between the battery and its own bumpers'
@@ -230,12 +248,14 @@ class SingleRows(unittest.TestCase):
             self.limit(subject=battery, measure=Measure.MASS, most=Mass(5), reference=robot)
 
     def test_bad_id_and_missing_sources(self):
+        """Catches a regression where bad id and missing sources no longer holds."""
         with self.assertRaises(FieldError):
             self.limit(id="Bad Id")
         with self.assertRaises(FieldError):
             self.limit(sources=())
 
     def test_band_order_and_kind(self):
+        """Catches a regression where band order and kind no longer holds."""
         Band(nominal=Length(2), least=Length(1), most=Length(3), exactness=Exactness.NOMINAL)  # control
         with self.assertRaises(FieldError):
             Band(nominal=Length(2), least=Length(3), most=Blank.NOT_STATED, exactness=Exactness.NOMINAL)
@@ -243,12 +263,14 @@ class SingleRows(unittest.TestCase):
             Band(nominal=Length(2), least=Mass(1), most=Blank.NOT_STATED, exactness=Exactness.NOMINAL)
 
     def test_event_is_counted_state_is_checked(self):
+        """Catches a regression where event is counted state is checked no longer holds."""
         bin_open = self.s.get("award.bin-opening")
         with self.assertRaises(FieldError):
             Award(id="award.t", label="t", sources=bin_open.sources, achievement=bin_open.achievement,
                   value=Points(1), during=bin_open.during, assessed=CheckedAt(at=Instant(20), reached_by=Blank.NOT_APPLICABLE), levels=bin_open.levels)
 
     def test_tier_stated_words_exactly_with_other_stated(self):
+        """Catches a regression where tier stated words exactly with other stated no longer holds."""
         minor = self.s.get("pen.minor")
         give = (Sanction(penalty=minor, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT),)
         Tier(when=(), applies_if=(Trigger.OTHER_STATED,), stated="it blocks a shot", combine=Combine.ADD, effects=give)  # control
@@ -258,6 +280,7 @@ class SingleRows(unittest.TestCase):
             Tier(when=(), applies_if=(), stated="words with no OTHER_STATED", combine=Combine.REPLACE, effects=give)
 
     def test_tier_condition_is_about_the_violation(self):
+        """Catches a regression where tier condition is about the violation no longer holds."""
         minor, robot, perch = self.s.get("pen.minor"), self.s.get("thing.robot"), self.s.get("thing.perch")
         give = (Sanction(penalty=minor, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT),)
         on = lambda who, side: Touches(robot=who, part=robot, things=(Copy(of=perch, side=side),), excludes=(), via=(),
@@ -270,6 +293,7 @@ class SingleRows(unittest.TestCase):
             Touches(robot=Tested.ACTOR, part=robot, things=(perch,), excludes=(), via=(), within=(), touching=True)
 
     def test_measured_condition_kind_and_edges(self):
+        """Catches a regression where measured condition kind and edges no longer holds."""
         breaker = self.s.get("thing.breaker")
         over = Measured(subject=breaker, measure=Measure.CURRENT, basis=Basis.STATED_BY_MAKER, per=(Per.EACH_ITEM,),
                         least=Current(20), most=Unbounded.UNBOUNDED,
@@ -286,6 +310,7 @@ class SingleRows(unittest.TestCase):
                      least=Current(20), most=Unbounded.UNBOUNDED, edges=Edges.BREAKS)
 
     def test_state_condition_and_receiver(self):
+        """Catches a regression where state condition and receiver no longer holds."""
         pin, perch, robot = self.s.get("ach.pin"), self.s.get("thing.perch"), self.robot
         self.limit(conditions=(InState(robot=Tested.OTHER_ROBOT, state=pin, holds=True),))  # control
         with self.assertRaises(FieldError):
@@ -304,6 +329,7 @@ class SingleRows(unittest.TestCase):
                  regardless=False)
 
     def test_same_copy_needs_the_place_in_a_demand(self):
+        """Catches a regression where same copy needs the place in a demand no longer holds."""
         dock, robot = self.s.get("zone.dock"), self.robot
         demand = InZone(robot=Tested.ACTOR, part=robot, test=ZoneTest.PARTLY_IN, zones=(Copy(of=dock, side=Side.ANY),))
         same = InZone(robot=Tested.OTHER_ROBOT, part=robot, test=ZoneTest.PARTLY_IN,
@@ -319,6 +345,7 @@ class SingleRows(unittest.TestCase):
             self.limit(conditions=(same,))
 
     def test_other_ways_take_the_measure_kind(self):
+        """Catches a regression where other ways take the measure kind no longer holds."""
         way = Bound(basis=Basis.STATED_BY_MAKER, least=Length(2), most=Length(2), edges=Edges.ALLOWED)
         self.limit(or_meets=(way,))  # control
         with self.assertRaises(FieldError):
@@ -330,6 +357,7 @@ class SingleRows(unittest.TestCase):
             self.limit(per=())
 
     def test_contact_with_anything_but_and_through_pieces(self):
+        """Catches a regression where contact with anything but and through pieces no longer holds."""
         crate, dock = self.s.get("piece.crate"), self.s.get("zone.dock")
         Touches(robot=Tested.ACTOR, part=self.robot, things=(), excludes=(own(dock),), via=(any_copy(crate),),
                 within=(), touching=True)  # control: anything outside the dock, directly or through a crate
@@ -341,6 +369,7 @@ class SingleRows(unittest.TestCase):
         self.assertEqual(inside.within[0].side, Side.OPPONENT)
 
     def test_whose_copy_is_said_at_each_reference(self):
+        """Catches a regression where whose copy is said at each reference no longer holds."""
         dock, field, crate = self.s.get("zone.dock"), self.s.get("thing.field"), self.s.get("piece.crate")
         InZone(robot=Tested.ACTOR, part=self.robot, test=ZoneTest.PARTLY_IN, zones=(own(dock),))  # control
         with self.assertRaisesRegex(FieldError, "say whose"):
@@ -362,6 +391,7 @@ class SingleRows(unittest.TestCase):
                   reference=opponent(dim.reference.of))  # control: the opposing alliance's copy
 
     def test_effects_are_demands_of_their_own(self):
+        """Catches a regression where effects are demands of their own no longer holds."""
         left = self.s.get("ach.crate-left-field")
         Causes(change=opponent(left), within=(), prevents=False)  # control
         with self.assertRaises(FieldError):
@@ -370,6 +400,7 @@ class SingleRows(unittest.TestCase):
             Causes(change=left, within=(), prevents=True)
 
     def test_a_state_may_be_demanded(self):
+        """Catches a regression where a state may be demanded no longer holds."""
         pin = self.s.get("ach.pin")
         base = dict(id="req.t", label="t", sources=(self.src,), actor=self.robot, must=Must.MUST_NOT, involves=(),
                     excludes=(), when=(Stage.WHOLE_MATCH,), conditions=(), judged_by=Judge.OFFICIALS,
@@ -379,11 +410,13 @@ class SingleRows(unittest.TestCase):
             Requirement(demands=(InState(robot=Tested.RECEIVER, state=pin, holds=True),), **base)
 
     def test_measured_condition_cannot_need_a_reference(self):
+        """Catches a regression where measured condition cannot need a reference no longer holds."""
         with self.assertRaises(FieldError):
             Measured(subject=self.robot, measure=Measure.TOP_ABOVE, basis=Basis.MEASURED, per=(Per.EACH_ITEM,),
                      least=Length(1), most=Unbounded.UNBOUNDED, edges=Edges.ALLOWED)
 
     def test_cost_on_rules_and_routes(self):
+        """Catches a regression where cost on rules and routes no longer holds."""
         card, mass = self.s.get("pen.card"), self.s.get("limit.mass")
         t = Tier(when=(), applies_if=(Trigger.LATER_OFFENSE,), stated="", combine=Combine.ADD,
                  effects=(Sanction(penalty=card, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT),))
@@ -402,22 +435,26 @@ class SingleRows(unittest.TestCase):
             Route(pieces=(pin,), **base)  # a robot state is not pieces
 
     def test_grace_is_not_after_the_check(self):
+        """Catches a regression where grace is not after the check no longer holds."""
         CheckedAt(at=Instant(150), reached_by=Instant(18))  # control
         with self.assertRaises(FieldError):
             CheckedAt(at=Instant(18), reached_by=Instant(150))
 
     def test_electrical_kinds(self):
+        """Catches a regression where electrical kinds no longer holds."""
         self.assertEqual(Resistance(3, "kohm"), Resistance(3000))
         self.assertEqual(Capacitance(1, "uF").si, Fraction(1, 10**6))
         with self.assertRaises(TypeError):
             Resistance(1) + Capacitance(1)
 
     def test_wire_gauge_compares_but_does_not_add(self):
+        """Catches a regression where wire gauge compares but does not add no longer holds."""
         self.assertLess(WireGauge(6), WireGauge(12))  # control: 6 AWG is the thicker wire, the smaller number
         with self.assertRaises(TypeError):
             WireGauge(6) + WireGauge(2)
 
     def test_version_compares_but_does_not_add(self):
+        """Catches a regression where version compares but does not add no longer holds."""
         self.assertLess(Version(4, 9), Version(4, 10))  # control: compared number by number
         self.assertEqual(Version(7, 2), Version(7, 2, 0))
         self.assertEqual(Version.from_si(Version(4, 3, 1).si), Version(4, 3, 1))
@@ -429,6 +466,7 @@ class SingleRows(unittest.TestCase):
             Version(4, 1000)
 
     def test_id_number_compares_but_does_not_add(self):
+        """Catches a regression where id number compares but does not add no longer holds."""
         self.assertLess(IdNumber(1100), IdNumber(1110))  # control: a range of ports is a bound
         with self.assertRaises(TypeError):
             IdNumber(1100) + IdNumber(1)
@@ -438,6 +476,7 @@ class SingleRows(unittest.TestCase):
             IdNumber(5) < Count(6)
 
     def test_piece_states(self):
+        """Catches a regression where piece states no longer holds."""
         crate, still = self.s.get("piece.crate"), self.s.get("ach.crate-still-at-start")
         seen = lambda involves: Observed(nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=involves)
         with self.assertRaisesRegex(FieldError, "kinds of piece"):
@@ -496,6 +535,7 @@ class SingleRows(unittest.TestCase):
                   levels=(MatchLevel.QUALIFICATION,))
 
     def test_route_through_an_opening_says_whose(self):
+        """Catches a regression where route through an opening says whose no longer holds."""
         crate, field_ = self.s.get("piece.crate"), self.s.get("thing.field")
         station, driver = self.s.get("zone.station"), self.s.get("thing.driver")
         hatch = Thing(id="thing.hatch", label="hatch", sources=(self.src,), kind=ThingKind.FIXED_STRUCTURE,
@@ -511,6 +551,7 @@ class SingleRows(unittest.TestCase):
             Route(**way, through=(hatch,))
 
     def test_a_group_lists_its_members(self):
+        """Catches a regression where a group lists its members no longer holds."""
         motors, m1 = self.s.get("thing.allowed-motors"), self.s.get("thing.motor-m1")
         self.assertEqual(motors.members, (m1, self.s.get("thing.motor-m2")))  # control: written after its members
         group = dict(id="thing.t", label="anything outside the station", sources=motors.sources,
@@ -526,6 +567,7 @@ class SingleRows(unittest.TestCase):
                  copies=Count(1), top=Blank.NOT_STATED, tape=Blank.NOT_STATED, part_of=(motors,))
 
     def test_a_whole_less_some_parts(self):
+        """Catches a regression where a whole less some parts no longer holds."""
         body, bumpers = self.s.get("thing.robot-less-bumpers"), self.s.get("thing.bumpers")
         self.assertEqual(body.leaves_out, (bumpers,))  # control: the example's robot less its bumpers
         less = dict(id="thing.t", label="robot less its pads", sources=body.sources, kind=ThingKind.ROBOT_PART,
@@ -537,17 +579,20 @@ class SingleRows(unittest.TestCase):
             Thing(**{**less, "part_of": ()}, leaves_out=(bumpers,))
 
     def test_supply_piece_is_a_piece_or_a_group(self):
+        """Catches a regression where supply piece is a piece or a group no longer holds."""
         crates = self.s.get("supply.crates")
         with self.assertRaises(FieldError):
             Supply(id="supply.t", label="t", sources=crates.sources, piece=self.robot, at=crates.at,
                    whose=crates.whose, least=Count(1), most=Count(1), chosen=Choice.FIXED, share_of=())
 
     def test_document_date_may_be_blank_never_text(self):
+        """Catches a regression where document date may be blank never text no longer holds."""
         Document(id="doc.t", label="t", kind=DocKind.MANUAL, version="V0-V10", issued=Blank.NOT_STATED)  # control
         with self.assertRaises(FieldError):
             Document(id="doc.t", label="t", kind=DocKind.MANUAL, version="V0", issued="2000-01-01")
 
     def test_period_end_after_start(self):
+        """Catches a regression where period end after start no longer holds."""
         with self.assertRaises(FieldError):
             Period(id="period.t", label="t", sources=(self.src,), kind=PeriodKind.PHASE, start=Instant(5),
                    end=Instant(5), control=Control.AUTONOMOUS)

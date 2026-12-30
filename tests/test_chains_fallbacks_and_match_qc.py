@@ -58,6 +58,7 @@ def _demo_bot(stowed_h: float = 0.60, cap: int = 8) -> ConceptRobotSpec:
 
 class StagingAndOverheadObstacleTests(unittest.TestCase):
     def test_match_policy_area_resolves_staging_subzone_to_parent(self):
+        """Catches a regression where match policy area resolves staging subzone to parent no longer holds."""
         areas = {"zone.midfield none 1": AreaPolicy(2.0, 28.0, None)}
         self.assertIsNotNone(match_policy_area("zone.midfield-orb-staging none 1", areas))
         self.assertIsNotNone(match_policy_area("zone.midfield-staging none 1", areas))
@@ -66,6 +67,7 @@ class StagingAndOverheadObstacleTests(unittest.TestCase):
         self.assertIsNone(match_policy_area("zone.other-zone none 1", areas))
 
     def test_corridor_graph_blocks_tall_bot_across_suspended_bar_but_allows_low_bot(self):
+        """Catches a regression where corridor graph blocks tall bot across suspended bar but allows low bot no longer holds."""
         bar = PolygonObstacle(
             "thing.suspended-bar blue 1",
             ((2.49, -1.20), (2.53, -1.20), (2.53, 1.20), (2.49, 1.20)),
@@ -91,6 +93,7 @@ class StagingAndOverheadObstacleTests(unittest.TestCase):
         self.assertLess(r_low.distance_m, 2.1)  # passed straight underneath
 
     def test_endgame_dock_pose_keeps_climbing_robot_clear_of_suspended_bar(self):
+        """Catches a regression where endgame dock pose keeps climbing robot clear of suspended bar no longer holds."""
         bar = PolygonObstacle(
             "thing.suspended-bar blue 1",
             ((2.498, -1.21), (2.525, -1.21), (2.525, 1.21), (2.498, 1.21)),
@@ -172,6 +175,7 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         self.assertEqual(dec_area.reason, "congestion_score_fallback")
 
     def test_match_qc_catches_loop_and_alliance_ignored_area_while_allowing_single_specialist(self):
+        """Catches a regression where match qc catches loop and alliance ignored area while allowing single specialist no longer holds."""
         pol_both = load_role_policy(
             {
                 "format": 1,
@@ -275,6 +279,7 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
     def test_hold_resting_and_parked_keeps_placed_piece_from_falling(self):
+        """Catches a regression where hold resting and parked keeps placed piece from falling no longer holds."""
         import mujoco as mj
 
         xml = """<mujoco><option timestep="0.004" gravity="0 0 -9.81"/>
@@ -298,6 +303,7 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         self.assertGreater(float(data.xpos[b1][2]), -5.5)
 
     def test_stall_watchdog_breaks_back_and_forth_oscillation(self):
+        """Catches a regression where stall watchdog breaks back and forth oscillation no longer holds."""
         pol = load_role_policy({
             "format": 1,
             "id": "osc-test",
@@ -324,6 +330,7 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         self.assertEqual(dec2.goal_id, "p-alt")
 
     def test_match_qc_ignores_deliberate_stop_supply_wait(self):
+        """Catches a regression where match qc ignores deliberate stop supply wait no longer holds."""
         bot = _demo_bot()
         pol = load_role_policy({
             "format": 1,
@@ -363,6 +370,7 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
     def test_mujoco_ranged_shot_clears_low_hopper_and_reaches_target_height(self):
+        """Catches a regression where mujoco ranged shot clears low hopper and reaches target height no longer holds."""
         import mujoco as mj
         from xml.etree.ElementTree import Element, SubElement, tostring
         from frc_design_kernel.trials.concept_mujoco import add_concept_bot_xml
@@ -401,6 +409,7 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         self.assertLess(min_x, 4.1, f"ball should travel forward toward target x=3.6, got min_x={min_x}")
 
     def test_hollow_opening_rim_clip_plan_leaves_front_edges_open(self):
+        """Catches a regression where hollow opening rim clip plan leaves front edges open no longer holds."""
         from xml.etree.ElementTree import Element
         from frc_design_kernel.trials.concept_staging import append_hollow_opening_rim_xml
 
@@ -416,6 +425,7 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
     def test_opening_passage_watcher_emits_sensor_strictly_after_entry(self):
+        """Catches a regression where opening passage watcher emits sensor strictly after entry no longer holds."""
         import numpy as np
         from frc_design_kernel.trials.concept_mujoco_ports import OpeningPassageWatcher
 

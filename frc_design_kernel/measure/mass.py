@@ -9,21 +9,11 @@ volume. Weight with no solid (`extraMass`) is a point at the centre of its group
 the robot and are left out. A pose only moves solids rigidly, so each solid's volume, centre and second moments are
 taken from the solid as drawn and moved by its group's placement: no shape is moved or measured again for a pose.
 """
-from dataclasses import dataclass
-
-from ..builder import placement
-from ..errors import DesignError
+from ..builder import mass_summary, placement
+from ..builder.mass_summary import ZERO, Weight, add, totals, weights
 from ..motion import matrix as mx
-from ..source.sourced import span
-from . import scene as scenes
 
 KG_MM2 = 1e-6       # kg mm^2 in kg m^2
-ZERO = (0.0, 0.0, 0.0)
-
-
-def add(*weights):
-    """The sum of (nominal, low, high) weights, end by end."""
-    return tuple(sum(weight[i] for weight in weights) for i in range(3)) if weights else ZERO
 
 
 def weighted_centre(items):
@@ -32,55 +22,6 @@ def weighted_centre(items):
     if total <= 0:
         return None
     return [sum(weight * point[i] for weight, point in items) / total for i in range(3)]
-
-
-@dataclass(frozen=True)
-class Weight:
-    """What one robot group weighs, and how the weight is spread over it. Each weight is (nominal, low, high)."""
-    members: list           # its robot solids present, in source order
-    solids: dict            # {solid: weight} of the solids that carry their own
-    lump: tuple | None      # the group's one lump figure, spread over its solids by volume
-    extra: dict             # {extra mass name: weight}, a point at the centre of the group's volume
-    unweighed: list         # members that no figure covers
-
-    @property
-    def total(self):
-        return add(*self.solids.values(), *([self.lump] if self.lump else []), *self.extra.values())
-
-    def row(self):
-        nominal, low, high = self.total
-        return {"massKg": nominal, "rangeKg": [low, high], "from": "group massKg" if self.lump else "solids", "extra": list(self.extra)}
-
-    def per_solid(self, volume):
-        """{solid: weight} with a lump shared out by volume ({solid: mm3})."""
-        if self.lump is None:
-            return dict(self.solids)
-        whole = sum(volume[name] for name in self.members)
-        return {name: tuple(end * volume[name] / whole for end in self.lump) for name in self.members}
-
-
-def weights(assembly, absent=()):
-    """{group: Weight} for every group with a robot solid present, in source order."""
-    present = set(scenes.present(assembly, absent))
-    extra = {}
-    for entry in assembly.data["extraMass"]:
-        extra.setdefault(entry["group"], {})[entry["name"]] = span(entry["massKg"])
-    found = {}
-    for group, entry in assembly.data["groups"].items():
-        members = [name for name, solid in assembly.solids.items() if solid.group == group and not solid.fixture and name in present]
-        if not members:
-            continue
-        own = {name: (assembly.solids[name].mass_kg, *assembly.solids[name].mass_range_kg) for name in members if assembly.solids[name].mass_kg is not None}
-        lump = span(entry["massKg"]) if "massKg" in entry else None
-        found[group] = Weight(members, own, lump, extra.get(group, {}), [] if lump else [name for name in members if name not in own])
-    return found
-
-
-def totals(found):
-    """{"totalKg", "rangeKg", "groups", "unweighed"} of {group: Weight}: the robot's mass as the manifest and roll-up state it."""
-    nominal, low, high = add(*(weight.total for weight in found.values()))
-    return {"totalKg": nominal, "rangeKg": [low, high], "groups": {group: weight.row() for group, weight in found.items()},
-            "unweighed": sorted(name for weight in found.values() for name in weight.unweighed)}
 
 
 def roll_up(assembly, pose=None, absent=(), places=None):

@@ -10,6 +10,7 @@ from .helpers import example, plus, swap
 
 class CoverageReport(unittest.TestCase):
     def test_statuses(self):
+        """Catches a regression where statuses no longer holds."""
         s = example()
         status = {r.key: r.status for r in report(s)}
         self.assertEqual(status["X105"], "GAP")
@@ -19,6 +20,7 @@ class CoverageReport(unittest.TestCase):
         self.assertEqual({r.key: r.status for r in report(out)}["X105"], "OUTSIDE")
 
     def test_rule_cited_only_by_a_helper_row_is_not_entered(self):
+        """Catches a regression where rule cited only by a helper row is not entered no longer holds."""
         s = example()
         x = s.get("src.x110")
         later = Source(id="src.x198", label="rule X198", key="X198", kind=x.kind, document=x.document, page=1,
@@ -46,12 +48,14 @@ class CoverageReport(unittest.TestCase):
         self.assertFalse(more["X110 (box)"].numbered)  # a note is never counted as a numbered rule
 
     def test_numbered_rules_are_counted_apart(self):
+        """Catches a regression where numbered rules are counted apart no longer holds."""
         from game_model.cli import run
         out = run(["todo", "example"])
         self.assertIn("Numbered rules: ENTERED 21, GAP 1", out)
         self.assertIn("Other sources (sections, tables, figures, glossary, notes): ENTERED 1", out)
 
     def test_manual_rules_without_source(self):
+        """Catches a regression where manual rules without source no longer holds."""
         text = ("<!-- page 1 -->\n\nIntro\n\n**X101 First rule.** Words.\n\n**X999 \\*A rule nobody entered.** Words."
                 "\n\nnot **X998** at a paragraph start\n\nX997 plain, not bold\n")
         self.assertEqual(rule_numbers_in(text), ["X101", "X999"])

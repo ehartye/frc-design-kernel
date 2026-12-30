@@ -43,6 +43,7 @@ def start(crossing=11., direction="REVERSE", actor="BL1"):
 
 class NativeRouteVerdict(unittest.TestCase):
     def test_controlled_opening_time_and_direction(self):
+        """Control: catches a check that fails to detect led opening time and direction."""
         for crossing, direction, status in ((11., "REVERSE", "ALLOWED"), (10., "REVERSE", "VIOLATION"),
                                              (11., "FORWARD", "VIOLATION")):
             with self.subTest(crossing=crossing, direction=direction):
@@ -59,6 +60,7 @@ class NativeRouteVerdict(unittest.TestCase):
                 self.assertEqual(match.end(), ref(running=False).run([*stream, duplicate]))
 
     def test_delivery_requires_a_fresh_arrival_and_an_identified_crossing(self):
+        """Catches a regression where delivery requires a fresh arrival and an identified crossing no longer holds."""
         match = ref().begin()
         initial, crossing, arrival = start()
         match.step(initial)

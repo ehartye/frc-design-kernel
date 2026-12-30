@@ -51,20 +51,24 @@ def find_loop(graph: dict[str, set[str]]) -> list[str] | None:
 
 class PackageLimits(unittest.TestCase):
     def test_module_size(self):
+        """Catches a regression where module size no longer holds."""
         for m in MODULES:
             self.assertLessEqual(len(m.read_text(encoding="utf-8").splitlines()), 600, m.name)
 
     def test_function_size(self):
+        """Catches a regression where function size no longer holds."""
         for m in MODULES:
             for node in ast.walk(ast.parse(m.read_text(encoding="utf-8"))):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     self.assertLessEqual(node.end_lineno - node.lineno + 1, 120, f"{m.name}:{node.name}")
 
     def test_no_circular_imports(self):
+        """Catches a regression where no circular imports no longer holds."""
         self.assertEqual(find_loop({"a": {"b"}, "b": {"a"}}), ["a", "b", "a"])  # control
         self.assertIsNone(find_loop({m.stem: imports_of(m) for m in MODULES}))
 
     def test_no_game_or_season_names(self):
+        """Catches a regression where no game or season names no longer holds."""
         banned = re.compile(r"rapid react|charged up|\bcargo\b|\bhangar\b|charge station|\b20(1|2)\d\b|\btarmac|"
                             r"quintet|coopertition|supercharg|\bdocked\b|\bengaged\b|roborio|\bchute\b|\bportal|"
                             r"noodle|tech foul|yellow card|red card|kickoff|transitively|substation|staging mark|apriltag|"
@@ -102,11 +106,13 @@ class CommandLine(unittest.TestCase):
                               text=True, encoding="utf-8")
 
     def test_start_command(self):
+        """Catches a regression where start command no longer holds."""
         r = self.run_cli("guide")
         self.assertEqual(r.returncode, 0)
         self.assertIn("HOW THE ROW TYPES CONNECT", r.stdout)
 
     def test_check_and_bad_season(self):
+        """Catches a regression where check and bad season no longer holds."""
         self.assertIn("No cross-row problems", self.run_cli("check", "example").stdout)
         with tempfile.TemporaryDirectory() as d:
             bad = Path(d) / "bad.py"
@@ -116,6 +122,7 @@ class CommandLine(unittest.TestCase):
             self.assertIn("line 2", r.stderr)
 
     def test_score_robot_and_snapshot_from_files(self):  # in-process: the entry point is tested above
+        """Catches a regression where score robot and snapshot from files no longer holds."""
         with tempfile.TemporaryDirectory() as d:
             log = Path(d) / "log.json"
             log.write_text(json.dumps({"level": "PLAYOFF", "alliances": [

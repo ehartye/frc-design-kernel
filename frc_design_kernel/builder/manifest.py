@@ -1,8 +1,7 @@
 """The manifest: the record of what was built. The same source always gives the same manifest."""
 from ..kernel import props
-from ..measure import mass
 from ..version import generator
-from . import placement
+from . import mass_summary, placement
 
 SCHEMA = "frc-design-kernel/manifest@1"
 PLACES = 6    # decimal places kept, so tiny arithmetic noise cannot change the file
@@ -74,7 +73,7 @@ def manifest(assembly, pose=None, files=None):
         "pose": pose,
         "files": files or {},
         "robotBoundsMm": overall([row["boundsMm"] for row in robot]),
-        "mass": mass.totals(mass.weights(assembly)),
+        "mass": mass_summary.totals(mass_summary.weights(assembly)),
         "solids": robot,
         "fixtures": solid_rows(assembly, placed, True),
         "groups": group_rows(assembly),

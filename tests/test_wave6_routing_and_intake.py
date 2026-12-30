@@ -30,6 +30,7 @@ SEASONS = Path(__file__).resolve().parents[1] / "seasons"
 class Wave6RoutingAndIntakeTests(unittest.TestCase):
     def test_corridor_sssp_cache_speed_and_blocked_reasons(self):
         # Build a 60-node, ~200-edge grid with a ceiling zone and a height-blocked edge.
+        """Catches a regression where corridor sssp cache speed and blocked reasons no longer holds."""
         nodes = {}
         edges = []
         for ix in range(10):
@@ -70,6 +71,7 @@ class Wave6RoutingAndIntakeTests(unittest.TestCase):
         self.assertIn("height_blocked", pr_blk.blocked_reasons)
 
     def test_port_kind_height_and_per_piece_capacity(self):
+        """Catches a regression where port kind height and per piece capacity no longer holds."""
         coral_only = ConceptRobotSpec(
             id="coral_bot", name="Coral Only",
             frame_x_m=0.72, frame_y_m=0.72, bumper_m=0.08,
@@ -106,6 +108,7 @@ class Wave6RoutingAndIntakeTests(unittest.TestCase):
         self.assertFalse(algae_high.can_hold_piece("piece.algae", ("piece.algae",)))
 
     def test_confirm_s_protects_slow_intake_dwell(self):
+        """Catches a regression where confirm s protects slow intake dwell no longer holds."""
         pol = load_role_policy({
             "format": 1, "label": "slow-in",
             "arbiter": {"decision_interval_s": 0.25, "commitment_s": 0.45, "confirm_s": 1.2, "recovery_s": 1.0, "cooldown_s": 2.0},
@@ -127,6 +130,7 @@ class Wave6RoutingAndIntakeTests(unittest.TestCase):
             self.assertEqual(dec.action, "collect", f"abandoned prematurely at t={t} ({dec.reason})")
 
     def test_staffed_supply_between_snapshots_never_crashes_referee(self):
+        """Catches a regression where staffed supply between snapshots never crashes referee no longer holds."""
         season = read_snapshot(SEASONS / "2024" / "snapshot.json")
         field = season_geometry(season)
         graph = CorridorGraph(
@@ -165,6 +169,7 @@ class Wave6RoutingAndIntakeTests(unittest.TestCase):
         self.assertGreaterEqual(res["summary"]["capturedCounts"]["B1"], 1)
 
     def test_dynamic_field_area_classifier_updates_returned_piece(self):
+        """Catches a regression where dynamic field area classifier updates returned piece no longer holds."""
         season = read_snapshot(SEASONS / "2026" / "snapshot.json")
         field = season_geometry(season)
         classify = build_field_area_classifier(field)

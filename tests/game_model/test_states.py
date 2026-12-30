@@ -32,6 +32,7 @@ class StateConditions(unittest.TestCase):
         return Achievement(id=ident, label="t", sources=self.src, actor=actor, test=test)
 
     def test_piece_state_names_another_state_of_the_same_piece(self):
+        """Catches a regression where piece state names another state of the same piece no longer holds."""
         not_still = InState(robot=Tested.ACTOR, state=self.still, holds=False)
         self.state(Actor.PIECE, seen(Nature.STATE, (self.crate,), (not_still,)))  # control: the same kind
         other = Piece(id="piece.ball", label="ball", sources=self.src, shape=Shape.BALL, firmness=Firmness.RIGID,
@@ -46,6 +47,7 @@ class StateConditions(unittest.TestCase):
                  effects=(Sanction(penalty=self.s.get("pen.minor"), times=Times.ONCE, whom=Whom.VIOLATING_ROBOT),))
 
     def test_measured_count_in_a_state(self):
+        """Catches a regression where measured count in a state no longer holds."""
         loaded = self.s.get("ach.loaded")
         self.assertIsInstance(loaded.test.conditions[0], Measured)  # the example's robot state
         two_on_perch = Measured(subject=self.s.get("ach.on-perch"), measure=Measure.COUNT, basis=Basis.MEASURED,
@@ -56,6 +58,7 @@ class StateConditions(unittest.TestCase):
                                                                        holds=True),)))
 
     def test_touching_an_element_state(self):
+        """Catches a regression where touching an element state no longer holds."""
         high, perch = self.s.get("ach.perch-set-high"), self.s.get("thing.perch")
         on_high = self.s.get("ach.on-high-perch")
         self.assertIs(on_high.test.conditions[0].things[0].of, high)  # control: the example's form
@@ -70,6 +73,7 @@ class StateConditions(unittest.TestCase):
             InState(robot=Tested.ACTOR, state=Copy(of=high, side=Side.OWN), holds=True))))
 
     def test_example_scores_the_setting_once(self):
+        """Catches a regression where example scores the setting once no longer holds."""
         blue = [happened("ach.on-perch", "period.main", robot=1), happened("ach.on-high-perch", "period.main", robot=1)]
         self.assertEqual(score(self.s, log(blue, [])).alliances[BLUE].match_points, Points(10))
 
@@ -83,6 +87,7 @@ class WhenItCounts(unittest.TestCase):
         return r.alliances[BLUE].other_credit, r.alliances[RED].other_credit
 
     def test_both_alliances_in_the_window(self):
+        """Catches a regression where both alliances in the window no longer holds."""
         call = lambda period: happened("ach.call-pressed", period)
         self.assertEqual(self.credit([call("period.call-window")], [call("period.call-window")]),
                          (OtherCredit(1), OtherCredit(1)))

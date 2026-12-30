@@ -47,6 +47,7 @@ def _load_season(year: str):
 
 
 def test_derive_field_bounds_matches_real_season_boundaries():
+    """Catches a regression where derive field bounds matches real season boundaries no longer holds."""
     for yr, exp_x in (("2024", 8.27), ("2025", 8.77), ("2026", 8.27)):
         _, field = _load_season(yr)
         x0, x1, y0, y1 = derive_field_bounds_xy(field)
@@ -55,6 +56,7 @@ def test_derive_field_bounds_matches_real_season_boundaries():
 
 
 def test_2026_traversable_ramps_not_blocking_and_hub_blocks_shortcut():
+    """Catches a regression where 2026 traversable ramps not blocking and hub blocks shortcut no longer holds."""
     _, field = _load_season("2026")
     ramps = extract_traversable_ramps(field)
     assert len(ramps) >= 4
@@ -89,6 +91,7 @@ def test_2026_traversable_ramps_not_blocking_and_hub_blocks_shortcut():
 
 
 def test_2025_season_supplies_four_coral_stations_clear_of_walls_and_twelve_reef_algae():
+    """Catches a regression where 2025 season supplies four coral stations clear of walls and twelve reef algae no longer holds."""
     season, field = _load_season("2025")
     polys = extract_polygon_obstacles(field)
     ext = extract_season_supplies(season, field)
@@ -106,6 +109,7 @@ def test_2025_season_supplies_four_coral_stations_clear_of_walls_and_twelve_reef
 
 def test_2024_onstage_and_2025_deep_cage_initial_assertions_pay_natively():
     # 2024: microphone-*-spotlit initialized False at t=0 so ONSTAGE pays natively.
+    """Catches a regression where 2024 onstage and 2025 deep cage initial assertions pay natively no longer holds."""
     s24, f24 = _load_season("2024")
     init24 = initial_fms_assertions(s24, f24)
     assert any(st["state"] == "ach.microphone-left-spotlit" and st["holds"] is False for st in init24)
@@ -140,6 +144,7 @@ def test_2024_onstage_and_2025_deep_cage_initial_assertions_pay_natively():
 
 
 def test_place_lift_rate_parsed_and_scales_dwell_and_climb_time_not_capped():
+    """Catches a regression where place lift rate parsed and scales dwell and climb time not capped no longer holds."""
     raw = {
         "schema": "frc-design-kernel/concept@1",
         "id": "placer-lift",
@@ -227,16 +232,21 @@ def test_place_lift_rate_parsed_and_scales_dwell_and_climb_time_not_capped():
 
 class Wave7SeasonPhysicsTests(unittest.TestCase):
     def test_bounds(self):
+        """Catches a regression where bounds no longer holds."""
         test_derive_field_bounds_matches_real_season_boundaries()
 
     def test_ramps_and_hub_shortcuts(self):
+        """Catches a regression where ramps and hub shortcuts no longer holds."""
         test_2026_traversable_ramps_not_blocking_and_hub_blocks_shortcut()
 
     def test_2025_supplies(self):
+        """Catches a regression where 2025 supplies no longer holds."""
         test_2025_season_supplies_four_coral_stations_clear_of_walls_and_twelve_reef_algae()
 
     def test_2024_and_2025_endgame_native_pay(self):
+        """Catches a regression where 2024 and 2025 endgame native pay no longer holds."""
         test_2024_onstage_and_2025_deep_cage_initial_assertions_pay_natively()
 
     def test_lift_rate_and_climb_time(self):
+        """Catches a regression where lift rate and climb time no longer holds."""
         test_place_lift_rate_parsed_and_scales_dwell_and_climb_time_not_capped()

@@ -10,7 +10,7 @@ from .quantities import Count, Duration, Instant, OtherCredit, Points, Quantity,
 from .typecheck import FieldError, check_bounds, within
 from .measures import NEEDS_REFERENCE
 from .scoring_docs import (BEGUN_BY_DOC, CONDITIONS_DOC, CREDIT_EVENT_DOC, DECIDED_AT_DOC, DURING_DOC,
-                           EACH_BEYOND_DOC, ENDED_BY_DOC, EVER_IN_DOC, INVOLVES_DOC, PAUSES_DOC, WHEN_DOC)
+                           EACH_BEYOND_DOC, ENDED_BY_DOC, EVER_IN_DOC, INVOLVES_DOC, PAUSES_DOC, WHEN_DOC, _FIELD_DOC_1, _FIELD_DOC_2, _FIELD_DOC_3, _FIELD_DOC_4, _FIELD_DOC_5, _FIELD_DOC_6, _FIELD_DOC_7, _FIELD_DOC_8, _FIELD_DOC_9, _FIELD_DOC_10, _FIELD_DOC_11, _FIELD_DOC_12, _FIELD_DOC_13, _FIELD_DOC_14, _FIELD_DOC_15, _FIELD_DOC_16, _FIELD_DOC_17, _FIELD_DOC_18, _FIELD_DOC_19, _FIELD_DOC_20, _FIELD_DOC_21, _FIELD_DOC_22, _FIELD_DOC_23, _FIELD_DOC_24)
 from .vocab_select import CreditEvent
 from .vocab import (Actor, Basis, Belonging, Blank, Edges, Groups, Judge, MatchLevel, Measure, Nature, Per,
                     Result, Side, Support, Tested, ThingKind, Unbounded, Whose, ZoneTest)
@@ -126,9 +126,7 @@ class Observed(Checked):
     ever_in: tuple[Period, ...] = field(doc=EVER_IN_DOC, default=())
     ended_by: tuple[InState | InZone | Touches | Measured, ...] = field(doc=ENDED_BY_DOC, default=())
     one_alliance: bool = field(
-        doc="True for an alliance state that only one alliance can hold in a match, because it compares them or "
-            "the field picks one ('the alliance that scored more in the opening, or the one the field picks on a "
-            "tie'): `score` refuses a log that lists it for both. False (the default): each alliance may hold it.",
+        doc=_FIELD_DOC_1,
         default=False)
     passage: PiecePassage | Blank = field(
         doc="Required ordered crossings for a piece event. Name its kinds in involves and its places here. "
@@ -136,8 +134,7 @@ class Observed(Checked):
     person_custody: InPersonCustody | Blank = field(doc="Required person custody for this piece state.",
                                                     default=Blank.NOT_APPLICABLE)
     credit_lead: CreditLead | Blank = field(
-        doc="A once-decided alliance state using credited occurrences. A tied tally needs the field system's "
-            "tie-break observation. Blank.NOT_APPLICABLE (the default) for other observations.",
+        doc=_FIELD_DOC_2,
         default=Blank.NOT_APPLICABLE)
 
     def __post_init__(self) -> None:
@@ -188,10 +185,7 @@ class OtherThreshold(Checked):
     """Another threshold for the same achievement, used instead of `at_least` where it applies: once other
     achievements are reached ('8 are enough if the early start was reached'), at some kinds of event ('12 at
     championship events'), or both."""
-    at_least: Count | Points | Blank = field(doc="The threshold where it applies, of the same kind as the one it "
-                                                 "replaces: items for CountAtLeast, match points for PointsAtLeast. "
-                                                 "Blank.NOT_STATED when the sources say only that it differs there "
-                                                 "('may be higher at championship events'): no number can be given there.")
+    at_least: Count | Points | Blank = field(doc=_FIELD_DOC_3)
     if_reached: tuple[Achievement, ...] = field(doc="Achievements that must all be reached for it to apply. Empty: "
                                                     "none needed.")
     events: tuple[EventKind, ...] = field(doc="Kinds of event where it applies (any one). Empty: every event.")
@@ -206,19 +200,12 @@ class OtherThreshold(Checked):
 class CountAtLeast(Checked):
     """The achievement is reached when enough occurrences of other achievements add up."""
     counts: tuple[Achievement | Award, ...] = field(
-        doc="What is counted, added together. An Achievement: every occurrence in the match (a threshold or "
-            "result: 1 once reached). An Award: only the occurrences it pays for, those of its achievement credited "
-            "to its periods ('3 crates in the opening': the opening's award; 'pieces scored while their goal is "
-            "open', where which periods it is open in depends on a state: the awards of every case, each with its "
-            "periods, so the threshold is written once).")
+        doc=_FIELD_DOC_4)
     at_least: Count = field(doc="How many occurrences are needed where no entry of `instead` applies, in items.")
     instead: tuple[OtherThreshold, ...] = field(doc=INSTEAD_DOC, default=())
     whose: Whose = field(doc="Whose occurrences are counted: the alliance's own, or each alliance's.")
     each: bool = field(
-        doc="True when the number applies to each entry of `counts` on its own ('at least 7 crates on each "
-            "shelf': one entry per shelf): the achievement occurs once for every entry that reaches it, so a "
-            "CountAtLeast counting it counts those entries ('on each of 3 shelves': at_least 3) and an Award pays "
-            "per entry. False (the default): the entries are added together.", default=False)
+        doc=_FIELD_DOC_5, default=False)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -304,17 +291,7 @@ class InState(Checked):
     BARE = {"state": lambda x: x.actor is not Actor.ELEMENT}
     robot: Tested = field(doc="Which robot (or person) is tested.")
     state: Achievement | Copy | ThisState = field(
-        doc="The state, an Achievement whose test is Observed: of the tested robot or person itself, or of its "
-            "alliance (bare); of a field element, through Copy when it has a copy per alliance (Copy(gate open, "
-            "OWN): its alliance's gate), bare when SHARED; of one of its parts or its team's equipment (bare), "
-            "holding when any copy is in it (the copy a Limit bounds: a Measured COUNT of the part state per that "
-            "holder). An alliance state of the other alliance through Copy ('while the opponent's set is complete': "
-            "Copy(set complete, OPPONENT)). A robot state that acts on another robot (its involves names Copy(robot, ...)) through Copy: "
-            "a robot of that side is in it, acting on the tested one ('pinned by an opponent': Copy(pinning, "
-            "OPPONENT)); in its own definition, ThisState(side). Inside a state between two robots, such a state "
-            "named bare is held toward the same other robot ('not apart from the robot it pins'). A piece state "
-            "only in another state of the same piece; elsewhere pieces in a state are in Touches.things or a "
-            "Limit's subject. Tested at the moment the row naming it is tested.")
+        doc=_FIELD_DOC_6)
     holds: bool = field(doc="True: the condition holds while the robot is in the state. False: while it is not.")
 
     def __post_init__(self) -> None:
@@ -347,14 +324,9 @@ class InZone(Checked):
     a rule's conditions or demands, in a cost's tier, or in a robot's, person's or piece's state (Observed.conditions)."""
     robot: Tested = field(doc="Whose position is tested: the one that must obey (or is in the state), or the other "
                               "robot involved.")
-    part: Thing | Piece = field(doc="What is tested: the whole robot, a part such as its bumpers, a person's role, "
-                                    "or team equipment (the console); in a piece state's own conditions, the kind of "
-                                    "piece it names.")
+    part: Thing | Piece = field(doc=_FIELD_DOC_7)
     test: ZoneTest = field(doc="How it must relate to the zones.")
-    zones: tuple[Zone | Copy, ...] = field(doc="The zones, at least one, read together as `test` says (PARTLY_IN: "
-                                               "in any of them; ENTIRELY_IN: all inside one of them, so 'in only "
-                                               "one slot' over the slots' zones). Whose copies is seen from the "
-                                               "tested one: Copy(start zone, OWN); a SHARED zone bare.")
+    zones: tuple[Zone | Copy, ...] = field(doc=_FIELD_DOC_8)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -377,44 +349,19 @@ class Touches(Checked):
             for name in ("things", "excludes", "via")}
     robot: Tested = field(doc="Who is tested: the one that must obey (or is in the state), or the other robot "
                               "involved.")
-    part: Thing | Piece = field(doc="What touches: the whole robot, a part such as its bumpers, every part but some "
-                                    "(a Thing with leaves_out: 'the legs only via its bumpers' is the robot less its "
-                                    "bumpers not touching them), a person's role, or team equipment; in a piece "
-                                    "state's own conditions, the kind of piece it names; in a part state's, the part.")
+    part: Thing | Piece = field(doc=_FIELD_DOC_9)
     things: tuple[Thing | Piece | Achievement | Copy | ThisState | Tested, ...] = field(
-        doc="What is touched: touching any of them is enough ('an opponent robot': Copy(robot, OPPONENT); 'crates "
-            "of either alliance': Copy(crate, ANY)); in a state between two robots, Tested.OTHER_ROBOT, the robot "
-            "it acts on ('pinning by contact, directly or through a crate'); with robot=OTHER_ROBOT, Tested.ACTOR, "
-            "the one that must obey, held up or touched by the other ('may not fully support the weight of a "
-            "partner': robot OTHER_ROBOT, things (ACTOR,), support ALL). A piece state (Actor.PIECE) means any piece in that state "
-            "('crates still in their starting place'); a robot state, any robot in it ('a partner that is "
-            "perched': Copy(perched, OWN)); a field element's state, any copy of that element in it ('a perch "
-            "of its alliance that is set high': Copy(perch set high, OWN); one per setting, so points that differ "
-            "by setting are one state each); in a state's own definition, ThisState for others in that same "
-            "state. Empty: anything at all ('may not contact anything'), less `excludes`.")
+        doc=_FIELD_DOC_10)
     excludes: tuple[Thing | Zone | Piece | Achievement | Copy | ThisState, ...] = field(
-        doc="What does not count when touched, with everything part of it or inside it ('anything outside the "
-            "field': things empty, excludes the field; 'except the hatch'; 'outside the area they started in': "
-            "excludes that area; 'other than a partner that is pinned': Copy(pinned, OWN); in a state's own "
-            "only-contacting list, 'another robot that itself qualifies': ThisState). Empty when none.")
+        doc=_FIELD_DOC_11)
     via: tuple[Thing | Piece | Achievement | Copy | ThisState, ...] = field(
-        doc="Contact made through these, one or a chain of them, also counts as the part's own ('directly or "
-            "through a crate': Copy(crate, ANY); 'robots and anything they hold'; 'through a crate it controls': "
-            "that piece state, 'that one of the two robots controls': it and Copy(it, OPPONENT); "
-            "'held up by its perch directly or through a chain of other robots': Copy(robot, OWN); 'through a "
-            "partner that is perched': Copy(that robot state, OWN)). Empty: direct contact only.")
+        doc=_FIELD_DOC_12)
     within: tuple[Zone | Copy, ...] = field(
-        doc="Only contact made inside these zones counts: where the touched thing is touched, not where the tested "
-            "one stands ('contact inside the hatch', 'contact inside the outline of the opponent's frame': "
-            "Copy(that robot-owned zone, OPPONENT); 'crates still in place on the far half': things the piece "
-            "state, within Copy(half, OPPONENT)). Empty: anywhere.")
+        doc=_FIELD_DOC_13)
     touching: bool = field(doc="True: the condition holds while it touches (or, with `support`, is held up by) any "
                                "of them. False: while it touches (is held up by) none of them.")
     support: Support = field(
-        doc="Whether a touch is enough (CONTACT, the default) or the things must bear its weight: SOME 'supported "
-            "by', 'resting on'; ALL 'fully supported by' (`explain Support`). 'Not supported directly or through "
-            "crates by a robot of its alliance': things=(Copy(robot, OWN),), via the crates, SOME, touching False: "
-            "a robot only brushing it does not unscore it.", default=Support.CONTACT)
+        doc=_FIELD_DOC_14, default=Support.CONTACT)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -451,26 +398,13 @@ class Measured(Checked):
     measure: Measure = field(doc="What is measured. Sets the kind of quantity in least and most.")
     basis: Basis = field(doc="Which value: as measured, as its maker states it (a breaker's rating), or as set.")
     per: tuple[Per | Thing | Zone, ...] = field(
-        doc="Whose amount is measured, as in Limit.per: (Per.EACH_ITEM,) for each item of the subject on its own; "
-            "a total for a robot; or the amount within each copy of a Thing or Zone. A Thing or Zone that the Limit's "
-            "own `per` also names is the SAME copy as the one whose amount is bounded: 'a wire on a circuit whose "
-            "breaker is over 20 A' is a Limit per (EACH_ITEM, circuit) with this condition per (circuit,) on the "
-            "breaker. Otherwise the condition holds when it holds anywhere on the robot; so always in a Requirement, "
-            "which has no `per` (pick out a part by what it serves with structure: `patterns serves`). What is "
-            "on a holder is what is part_of it, directly or through parts between; a robot or piece in a state is on "
-            "the copy its state's Touches names, directly or via. In a state's own conditions: the one in the state "
-            "(EACH_ROBOT for a robot's, EACH_ALLIANCE for an alliance's), and a Thing beside it for 'on the same "
-            "copy' ('2 robots held up from one bar': COUNT of that robot state per (EACH_ALLIANCE, bar)). At least one.")
+        doc=_FIELD_DOC_15)
     least: Quantity | Unbounded = field(doc="The smallest value for which the condition holds, or Unbounded.")
     most: Quantity | Unbounded = field(doc="The largest value for which the condition holds, or Unbounded. "
                                            "Equal to least for 'at exactly'.")
     edges: Edges = field(doc="Whether a value exactly at a bound makes the condition hold (ALLOWED) or not (BREAKS).")
     groups: Groups = field(
-        doc="In a state's own conditions, a COUNT that says how many times the state holds: WHOLE (the default) "
-            "once per holder copy in bounds; SETS once per set of `least` counted items, each item in one set "
-            "only; RUNS once per run of `least` neighbouring copies along a line ('3 neighbouring slots holding a "
-            "crate make a chain; a crate counts in one chain only; as many chains as can be made'). `explain "
-            "Groups`.", default=Groups.WHOLE)
+        doc=_FIELD_DOC_16, default=Groups.WHOLE)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -495,8 +429,7 @@ class AnyOf(Checked):
     it holds when any one case holds ('touching the shelf, or held up by a crate that touches it': a Touches and a
     Touches with support). A case needing several facts at once is a state of its own, written first: InState of it."""
     cases: tuple[InState | InZone | Touches | Measured, ...] = field(
-        doc="The alternatives, at least two, each tested as an entry of the list it sits in. Cases that differ "
-            "only in what is touched are one Touches listing them; a count in groups is never a case.")
+        doc=_FIELD_DOC_17)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -519,25 +452,15 @@ class Pause(Checked):
     (InState apart), resumed_by (), mover ACTOR, ends_after_held 3 s. 'Wait 3 s before pinning it again; a re-pin
     within 3 s resumes the count': resumed_by the pin's contact (the begun_by again), ends_after 3 s."""
     on_any: tuple[InState | InZone | Touches | Measured, ...] = field(
-        doc="The count pauses once any of these holds, each tested like Observed.conditions ('once the two robots "
-            "are 2 m apart': InState(ACTOR, apart, True); 'once either robot has moved 2 m': one InState on "
-            "Tested.ACTOR and one on Tested.OTHER_ROBOT). At least one.")
+        doc=_FIELD_DOC_18)
     resumed_by: tuple[InState | InZone | Touches | Measured, ...] = field(
-        doc="What must all hold for the count to resume ('pins that robot again': the pin's contact, as in "
-            "begun_by). Empty: it resumes once none of `on_any` holds ('until both robots are back within 2 m').")
+        doc=_FIELD_DOC_19)
     mover: Tested | Blank = field(
-        doc="Whose own movement must bring the resumption about: Tested.ACTOR ('until the pinning robot moves back "
-            "within 2 m': the other robot closing the gap does not resume it), or, in a state between two robots, "
-            "Tested.OTHER_ROBOT. Blank.NOT_APPLICABLE: anyone's, or no movement at all.")
+        doc=_FIELD_DOC_20)
     ends_after: Duration | Unbounded = field(
-        doc="A pause that lasts longer than this, from its start however `on_any` goes meanwhile, ends the "
-            "occurrence for good, in seconds ('must wait 3 s before pinning it again; a re-pin within 3 s resumes "
-            "it': 3 s); a later one is new. Unbounded: the pause's length never ends it.")
+        doc=_FIELD_DOC_21)
     ends_after_held: Duration | Unbounded = field(
-        doc="The occurrence ends for good once any of `on_any` has held without a break for longer than this, in "
-            "seconds ('ends once the robots have separated for more than 3 s': 3 s): the time the words name is "
-            "the separation's, so when the other robot closes the gap the clock stops while the pause, waiting "
-            "for its mover, stays on. Unbounded (the default): how long on_any holds never ends it.",
+        doc=_FIELD_DOC_22,
         default=Unbounded.UNBOUNDED)
 
     def __post_init__(self) -> None:
@@ -551,18 +474,14 @@ class Award(Named):
     """What one achievement is worth, in which periods and kinds of match. One achievement may have
     several awards, for example a different value in each period."""
     achievement: Achievement = field(doc="What earns it.")
-    value: Points | RankingPoints | OtherCredit = field(doc="What one occurrence earns: match points, ranking "
-                                                            "points, or a credit of a third kind (`explain "
-                                                            "OtherCredit`).")
+    value: Points | RankingPoints | OtherCredit = field(doc=_FIELD_DOC_23)
     during: tuple[Period, ...] = field(doc=DURING_DOC)
     assessed: CountedUntil | CheckedAt = field(doc="When officials count or check it.")
     levels: tuple[MatchLevel, ...] = field(doc="Kinds of match where this award applies. At least one.")
     each_beyond: Count | Blank = field(doc=EACH_BEYOND_DOC, default=Blank.NOT_APPLICABLE)
     credit_event: CreditEvent | Blank = field(doc=CREDIT_EVENT_DOC, default=Blank.NOT_ENTERED)
     competition: str | Blank = field(
-        doc="Awards with the same name compete for one observed passage. An active period wins over grace; "
-            "among grace periods the latest to end wins. Equal priority is undecided. Blank.NOT_APPLICABLE "
-            "(the default): no competition.", default=Blank.NOT_APPLICABLE)
+        doc=_FIELD_DOC_24, default=Blank.NOT_APPLICABLE)
 
     def __post_init__(self) -> None:
         Fact.__post_init__(self)

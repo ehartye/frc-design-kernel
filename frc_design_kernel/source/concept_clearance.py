@@ -7,31 +7,27 @@ from __future__ import annotations
 
 from math import cos, degrees, floor, hypot, radians, sin, tan
 
-from ..trials.concept_hopper import (
+from .concept_geometry_spec import GRAVITY, HopperRobotSpec, concept_to_hopper_spec, face_angle, face_normal
+from .concept_hopper import (
     DEFAULT_PIECE_RADIUS_M,
     TURRET_CLEARANCE_M,
     WHEEL_BASE_Z_M,
     compute_concept_hopper_bounds,
     hopper_slots,
 )
-from ..trials.concept_spec import (
-    GRAVITY,
-    ConceptRobotSpec,
-    concept_to_robot_spec,
-    face_angle,
-    face_normal,
-)
 from .concept import Concept, parse_concept
 
 
-def _coerce_spec(concept_or_spec) -> ConceptRobotSpec:
-    if isinstance(concept_or_spec, ConceptRobotSpec):
+def _coerce_spec(concept_or_spec):
+    if isinstance(concept_or_spec, HopperRobotSpec):
+        return concept_or_spec
+    if hasattr(concept_or_spec, "frame_x_m") and hasattr(concept_or_spec, "output"):
         return concept_or_spec
     if isinstance(concept_or_spec, Concept):
-        return concept_to_robot_spec(concept_or_spec)
+        return concept_to_hopper_spec(concept_or_spec)
     if isinstance(concept_or_spec, dict):
-        return concept_to_robot_spec(parse_concept(concept_or_spec))
-    raise TypeError(f"expected ConceptRobotSpec, Concept, or concept@1 dict, got {type(concept_or_spec).__name__}")
+        return concept_to_hopper_spec(parse_concept(concept_or_spec))
+    raise TypeError(f"expected robot spec, Concept, or concept@1 dict, got {type(concept_or_spec).__name__}")
 
 
 def _aabb_from_box(box: dict) -> tuple[float, float, float, float, float, float]:
@@ -102,7 +98,7 @@ def _obb_aabb_dist_3d(
     return hypot(d_xy, dz)
 
 
-def _robot_structure_boxes(spec: ConceptRobotSpec) -> tuple[list[dict], list[dict]]:
+def _robot_structure_boxes(spec) -> tuple[list[dict], list[dict]]:
     """Return (chassis_and_bumper_boxes, intake_boxes) in floor-referenced meters."""
     fx, fy, bm = float(spec.frame_x_m), float(spec.frame_y_m), float(spec.bumper_m)
     gc = float(getattr(spec, "ground_clearance_m", 0.085))
@@ -202,7 +198,7 @@ def _check_turret_rotation(
 
 
 def _check_launch_arc(
-    spec: ConceptRobotSpec,
+    spec,
     mount: dict,
     yaws_deg: list[float],
     piece_radius_m: float,

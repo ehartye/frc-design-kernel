@@ -57,6 +57,7 @@ class AllowListKinds(unittest.TestCase):
         return [b.how for b in applies(season, row_id) if b.rule.id == rule_id]
 
     def test_each_list_binds_only_its_kind(self):
+        """Catches a regression where each list binds only its kind no longer holds."""
         season = plus(self.s, self.kind_c, self.c1, self.lists)
         self.assertEqual(self.bearing(season, "thing.controller-c1", "req.motor-list"), [])
         self.assertEqual(self.bearing(season, "thing.motor-m1", "req.controller-list"), [])
@@ -67,6 +68,7 @@ class AllowListKinds(unittest.TestCase):
                                       "req.controller-list"), ["APPLIES"])
 
     def test_check_asks_for_the_kind(self):
+        """Catches a regression where check asks for the kind no longer holds."""
         bare = allow_list("req.controller-list", (self.c1,))
         found = [p.row for p in validate(plus(self.s, self.kind_c, self.c1, bare)) if p.check == "allow-list-kind"]
         self.assertEqual(found, ["req.controller-list"])
@@ -77,6 +79,7 @@ class AllowListKinds(unittest.TestCase):
                           if p.check == "allow-list-kind"])  # a part as actor: what it contains
 
     def test_among_only_on_allow_lists(self):
+        """Catches a regression where among only on allow lists no longer holds."""
         with self.assertRaisesRegex(FieldError, "only an allow-list"):
             allow_list("req.x", (self.c1,), among=(self.kind_c,), must=Must.MUST)
         with self.assertRaisesRegex(FieldError, "the robot or the actor"):
@@ -87,12 +90,14 @@ class OthersInThisState(unittest.TestCase):
     """'Touching only its perch, crates and other robots that are themselves on their perch'."""
 
     def test_example_state_says_it(self):
+        """Catches a regression where example state says it no longer holds."""
         perch = example().get("ach.on-perch")
         self.assertIn(ThisState(side=Side.ANY), perch.test.conditions[1].excludes)
         again = season_from_json(season_to_json(example()))  # a release keeps it
         self.assertEqual(again.get("ach.on-perch"), perch)
 
     def test_only_in_a_state_of_its_own(self):
+        """Catches a regression where only in a state of its own no longer holds."""
         s = example()
         robot, field = s.get("thing.robot"), s.get("thing.field")
         state("ach.t", Actor.ROBOT, conditions=(touches(robot, (), (field, ThisState(side=Side.OWN)), False),))
@@ -114,6 +119,7 @@ class DecidedAtAMoment(unittest.TestCase):
         self.inside = InZone(robot=Tested.ACTOR, part=self.driver, test=ZoneTest.ENTIRELY_IN, zones=(own(self.station),))
 
     def test_started_in(self):
+        """Catches a regression where started in no longer holds."""
         started = state("ach.started-in-station", Actor.PERSON, conditions=(self.inside,), decided_at=Instant(0))
         self.assertEqual(started.test.decided_at, Instant(0))
         state("ach.in-station", Actor.PERSON, conditions=(self.inside,))  # control: tested whenever used
@@ -124,12 +130,14 @@ class DecidedAtAMoment(unittest.TestCase):
                 state("ach.t", Actor.PERSON, **{"conditions": (self.inside,), "decided_at": Instant(0), **bad})
 
     def test_place_in_involves_points_to_it(self):
+        """Catches a regression where place in involves points to it no longer holds."""
         with self.assertRaisesRegex(FieldError, "decided_at"):
             state("ach.t", Actor.PERSON, involves=(own(self.station),))
 
 
 class ContactOfPartsAndPeople(unittest.TestCase):
     def test_part_state_with_contact(self):
+        """Catches a regression where part state with contact no longer holds."""
         s = example()
         console = Thing(id="thing.console", label="console", sources=(s.get("src.x116"),), kind=ThingKind.TEAM_EQUIPMENT,
                         belongs=Belonging.EACH_TEAM, copies=Count(1), part_of=())
@@ -139,6 +147,7 @@ class ContactOfPartsAndPeople(unittest.TestCase):
             state("ach.t", Actor.PART, (console,), (touches(s.get("thing.robot"), (own(s.get("thing.driver")),)),))
 
     def test_a_part_state_names_its_own_robot_bare(self):
+        """Catches a regression where a part state names its own robot bare no longer holds."""
         s = example()
         robot, arm = s.get("thing.robot"), part("thing.arm")
         # 'a part that came off its robot': not touching the robot it is part of, the robot bare
@@ -147,6 +156,7 @@ class ContactOfPartsAndPeople(unittest.TestCase):
             state("ach.t", Actor.ROBOT, conditions=(touches(robot, (robot,)),))
 
     def test_a_pair_state_touches_the_robot_it_acts_on(self):
+        """Catches a regression where a pair state touches the robot it acts on no longer holds."""
         s = example()
         pin, robot = s.get("ach.pin"), s.get("thing.robot")
         contact = touches(robot, (Tested.OTHER_ROBOT,))
@@ -164,6 +174,7 @@ class ContactOfPartsAndPeople(unittest.TestCase):
             touches(robot, (Tested.ACTOR,))
 
     def test_that_person_in_a_piece_state(self):
+        """Catches a regression where that person in a piece state no longer holds."""
         s = example()
         crate, driver = s.get("piece.crate"), s.get("thing.driver")
         state("ach.crate-held", Actor.PIECE, (crate,), (touches(crate, (driver,)),))  # 'held by that driver'
@@ -175,6 +186,7 @@ class OwnBoundsForSomeMembers(unittest.TestCase):
     """'Kinds A and B 2100-2110; kind C 80' (no entry is for every kind)."""
 
     def test_own_bounds_only(self):
+        """Catches a regression where own bounds only no longer holds."""
         s = example()
         a, b, c = (part(f"thing.port-{k}") for k in "abc")
         ports = Thing(id="thing.ports", label="ports", sources=(s.get("src.x114"),), kind=ThingKind.GROUPING,
@@ -199,6 +211,7 @@ class OwnBoundsForSomeMembers(unittest.TestCase):
 
 class UnknownWord(unittest.TestCase):
     def test_names_the_words(self):
+        """Catches a regression where names the words no longer holds."""
         with self.assertRaisesRegex(AttributeError, "RIGID, FLEXIBLE, INFLATED"):
             Firmness.FOAM
         self.assertIs(Firmness.FLEXIBLE, Firmness["FLEXIBLE"])  # control

@@ -69,25 +69,30 @@ class SharedPieceStates(unittest.TestCase):
                              whose=Belonging.SHARED, least=Count(4), most=Count(4), chosen=Choice.FIXED, share_of=()))
 
     def test_opponent_view_of_a_side_relative_state(self):
+        """Catches a regression where opponent view of a side relative state no longer holds."""
         no_touch = rule("req.ball-hands-off", (touches(self.robot, (opp(self.scored),)),))
         self.assertEqual(validate(plus(self.s, no_touch)), [])
         Copy(of=self.scored, side=Side.ANY)  # either alliance's view also loads
 
     def test_side_free_shared_state_takes_no_copy(self):  # control: nothing to read from another side
+        """Catches a regression where side free shared state takes no copy no longer holds."""
         with self.assertRaisesRegex(FieldError, "SHARED"):
             Copy(of=self.on_floor, side=Side.OPPONENT)
 
     def test_own_view_is_the_bare_state(self):
+        """Catches a regression where own view is the bare state no longer holds."""
         with self.assertRaisesRegex(FieldError, "bare it is read from the one the row is about"):
             Copy(of=self.scored, side=Side.OWN)
 
     def test_state_built_on_a_side_relative_state_is_side_relative(self):
+        """Catches a regression where state built on a side relative state is side relative no longer holds."""
         not_scored = state("ach.ball-not-scored", Actor.PIECE, (self.ball,),
                            (InState(robot=Tested.ACTOR, state=self.scored, holds=False),))
         descore = rule("req.no-descore", (Causes(change=opp(not_scored), within=(opp(self.inside),), prevents=False),))
         self.assertEqual(validate(plus(self.s, descore)), [])
 
     def test_empty_within(self):
+        """Catches a regression where empty within no longer holds."""
         far = rule("req.far", (touches(self.robot, (self.scored,), within=(opp(self.inside),)),))
         self.assertEqual({p.check for p in validate(plus(self.s, far))}, {"empty-within"})
         right = rule("req.right", (touches(self.robot, (opp(self.scored),), within=(opp(self.inside),)),))
@@ -101,12 +106,14 @@ class ThatRobotItself(unittest.TestCase):
         self.robot, self.crate = self.s.get("thing.robot"), self.s.get("piece.crate")
 
     def test_bare_robot_in_a_piece_state(self):  # the example's "controlled" state names that robot bare
+        """Catches a regression where bare robot in a piece state no longer holds."""
         controlled = self.s.get("ach.crate-controlled")
         self.assertIs(controlled.test.conditions[0].things[0], self.robot)
         state("ach.crate-loose", Actor.PIECE, (self.crate,), (touches(self.crate, (), excludes=(self.robot,),
                                                                         touching=False),))
 
     def test_bare_robot_refused_outside_piece_states(self):
+        """Catches a regression where bare robot refused outside piece states no longer holds."""
         with self.assertRaisesRegex(FieldError, "only for a piece state"):
             state("ach.bumped", Actor.ROBOT, (), (touches(self.robot, (self.robot,)),))
         with self.assertRaisesRegex(FieldError, "only for a piece state"):
@@ -146,6 +153,7 @@ class AllowedNumbersByKind(unittest.TestCase):
         return next(f.status for f in check_robot(season, made) if f.rule == "limit.ports")
 
     def test_each_number_meets_its_own_way(self):
+        """Catches a regression where each number meets its own way no longer holds."""
         self.assertEqual(self.verdict(("thing.port-a", 2200)), "PASS")
         self.assertEqual(self.verdict(("thing.port-a", 2105), ("thing.port-a", 7005)), "PASS")  # two ports, two ways
         self.assertEqual(self.verdict(("thing.port-b", 2200)), "FAIL")  # 2200 is for kind A only
@@ -153,18 +161,21 @@ class AllowedNumbersByKind(unittest.TestCase):
         self.assertEqual(self.verdict(("thing.port-b", 7001)), "PASS")  # control
 
     def test_only_names_members(self):
+        """Catches a regression where only names members no longer holds."""
         with self.assertRaisesRegex(FieldError, "not members"):
             self.limit(only=(self.s.get("thing.battery"),))
 
 
 class Loading(unittest.TestCase):
     def test_rows_in_nested_containers(self):
+        """Catches a regression where rows in nested containers no longer holds."""
         s = example()
         a, b = s.get("thing.bin"), s.get("thing.perch")
         self.assertEqual(rows_in_module({"PARTS": {"x": (a, [b])}}), [a, b])
         self.assertEqual(rows_in_module({"__hidden__": (a,)}), [])  # control
 
     def test_applies_with_a_copy_in_an_element_state(self):
+        """Catches a regression where applies with a copy in an element state no longer holds."""
         s = example()
         full = state("ach.bin-full", Actor.ELEMENT, (s.get("thing.bin"), Copy(of=s.get("piece.crate"), side=Side.ANY)))
         found = applies(plus(s, full), "thing.bin")

@@ -144,6 +144,42 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
     return vel_cmd, tgt_yaw, esc
 
 
+def _replan_3d_robot(e, drv, scenario, ctx, dec, claimed, agents, pos_map, yaw, held_counts, act_map, latched_ids, stock_xyz, stock_bodies, all_held_idx, t, auto_end, match_end, phase_ctrl, enabled, window_fn):
+    if dec and dec.goal_id and dec.action in ("drive_to_stock", "collect"):
+        claimed[e.alliance].discard(dec.goal_id)
+    cool_keys = {k for k, u in ctx["ai_states"][e.id].cooldowns if t < u}
+    p_goals = {ctx["ai_decs"][r.id].goal_id for r in scenario.robots if r.id != e.id and r.alliance == e.alliance and ctx["ai_decs"][r.id] and ctx["ai_decs"][r.id].goal_id}
+    p_eg_xys = active_partner_endgame_xys(e.id, e.alliance, scenario.robots, ctx["meta"], act_map, latched_ids, agents)
+    obs, coords, planned, _, meta = build_tactical_observation(
+        e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
+        enabled=enabled, pos=pos_map[e.id], vel=(agents[e.id].vx_mps, agents[e.id].vy_mps), yaw=yaw,
+        odo=ctx["odo"][e.id], env=ctx["envelopes"][e.id], held_ids=tuple(stock_bodies[b] for b in drv.held),
+        latched=drv.latched_s is not None, stock_xyz=stock_xyz, all_held_idx=all_held_idx,
+        in_flight_idx=set(), claimed=claimed[e.alliance], agents_now=agents, held_counts=held_counts,
+        active_actions=act_map, pin_timers=ctx["pin_timers"], scores=ctx["scores"],
+        alliance_signals=ctx["signals"][e.alliance], window_fn=window_fn,
+        occupied_targets=ctx["placements"].occupied, inactive_idx=ctx["inactive_idx"],
+        launch_guards=ctx["launch_guards"], stock_seeds=ctx["all_stock"],
+        cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=ctx["prepared_obs"],
+        store_priority_fn=lambda ok, al: ctx["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
+        supply_queues=ctx["supply_queues"], climbing_active=(drv.snapped or drv._climbing_active),
+        latched_ids=latched_ids, buffer_pool=ctx.get("buffer_pool"),
+        latched_period=drv.latched_period, latched_key=drv.latched_key,
+        partner_endgame_xys=p_eg_xys,
+        prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id),
+        force_graph_route=(ctx["ai_states"][e.id].stall_count >= 1),
+        forbidden_zones=ctx["forbidden_zones"], ballistic_cache=ctx["ballistic_cache"],
+    )
+    ctx["meta"][e.id], ctx["coords"][e.id] = meta, coords
+    ctx["ai_states"][e.id], dec, ctx["paths"][e.id], d_counts = step_robot_decision(
+        e, scenario, ctx["ai_states"][e.id], obs, ctx["driver_rt"][e.id], claimed[e.alliance],
+        planned, ctx["envelopes"][e.id], agents, ctx["signals"][e.alliance],
+        prev_goal_id=(dec.goal_id if dec else None), prev_path=ctx["paths"][e.id], force_replan=ctx["replan"][e.id],
+    )
+    ctx["ai_decs"][e.id], ctx["replan"][e.id] = dec, False
+    return dec, d_counts
+
+
 def _step_3d_robots(
     mj, model, data, scenario: ConceptMatchScenario, ctx: dict, stock_bodies: dict, stock_bids: list,
     t: float, sample_dt: float, auto_end: float, match_end: float, phase_ctrl: str, enabled: bool, window_fn,
@@ -183,42 +219,10 @@ def _step_3d_robots(
             ctx["sustained_pitch_s"][e.id] += sample_dt
         dec, d_counts = ctx["ai_decs"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or ctx["replan"][e.id]:
-            if dec and dec.goal_id and dec.action in ("drive_to_stock", "collect"):
-                claimed[e.alliance].discard(dec.goal_id)
-            cool_keys = {k for k, u in ctx["ai_states"][e.id].cooldowns if t < u}
-            p_goals = {ctx["ai_decs"][r.id].goal_id for r in scenario.robots if r.id != e.id and r.alliance == e.alliance and ctx["ai_decs"][r.id] and ctx["ai_decs"][r.id].goal_id}
-            p_eg_xys = active_partner_endgame_xys(e.id, e.alliance, scenario.robots, ctx["meta"], act_map, latched_ids, agents)
-            obs, coords, planned, _, meta = build_tactical_observation(
-                e, scenario, t=t, auto_end=auto_end, match_end=match_end, phase_ctrl=phase_ctrl,
-                enabled=enabled, pos=pos_map[e.id], vel=(agents[e.id].vx_mps, agents[e.id].vy_mps), yaw=yaw,
-                odo=ctx["odo"][e.id], env=ctx["envelopes"][e.id], held_ids=tuple(stock_bodies[b] for b in drv.held),
-                latched=drv.latched_s is not None, stock_xyz=stock_xyz, all_held_idx=all_held_idx,
-                in_flight_idx=set(), claimed=claimed[e.alliance], agents_now=agents, held_counts=held_counts,
-                active_actions=act_map, pin_timers=ctx["pin_timers"], scores=ctx["scores"],
-                alliance_signals=ctx["signals"][e.alliance], window_fn=window_fn,
-                occupied_targets=ctx["placements"].occupied, inactive_idx=ctx["inactive_idx"],
-                launch_guards=ctx["launch_guards"], stock_seeds=ctx["all_stock"],
-                cooling_keys=cool_keys, partner_goals=p_goals, prepared_obs=ctx["prepared_obs"],
-                store_priority_fn=lambda ok, al: ctx["fms_tracker"].store_priority_delta(ok, al, phase_ctrl),
-                supply_queues=ctx["supply_queues"],
-                climbing_active=(drv.snapped or drv._climbing_active),
-                latched_ids=latched_ids,
-                buffer_pool=ctx.get("buffer_pool"),
-                latched_period=drv.latched_period,
-                latched_key=drv.latched_key,
-                partner_endgame_xys=p_eg_xys,
-                prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id), force_graph_route=(ctx["ai_states"][e.id].stall_count >= 1),
-                forbidden_zones=ctx["forbidden_zones"],
-                ballistic_cache=ctx["ballistic_cache"],
+            dec, d_counts = _replan_3d_robot(
+                e, drv, scenario, ctx, dec, claimed, agents, pos_map, yaw, held_counts, act_map, latched_ids,
+                stock_xyz, stock_bodies, all_held_idx, t, auto_end, match_end, phase_ctrl, enabled, window_fn,
             )
-            ctx["meta"][e.id] = meta
-            ctx["coords"][e.id] = coords
-            ctx["ai_states"][e.id], dec, ctx["paths"][e.id], d_counts = step_robot_decision(
-                e, scenario, ctx["ai_states"][e.id], obs, ctx["driver_rt"][e.id], claimed[e.alliance],
-                planned, ctx["envelopes"][e.id], agents, ctx["signals"][e.alliance], prev_goal_id=(dec.goal_id if dec else None), prev_path=ctx["paths"][e.id], force_replan=ctx["replan"][e.id],
-            )
-            ctx["ai_decs"][e.id] = dec
-            ctx["replan"][e.id] = False
         if dec.goal_id and dec.action in ("drive_to_stock", "collect"):
             claimed[e.alliance].add(dec.goal_id)
         meta = ctx["meta"].get(e.id, {})
@@ -278,6 +282,32 @@ def _window_state(referee, credit_state: str | None, active_windows: list, auto_
     return False, next((w["start"] - now for w in active_windows if w.get("alliance") == alliance and w.get("eligible", True) and w["start"] > now), None), None
 
 
+def _advance_3d_substeps(mj, model, data, ctx, drivers, stock_bids, watchers, t, substeps, step_dt, pending_events):
+    step_contacts = extract_mujoco_contacts(data, with_normal_z=True) if int(data.ncon) > 0 else None
+    for sub in range(substeps):
+        data.qfrc_applied[:] = 0.0
+        for m_id, (m_vel, m_yaw_rate, m_en, m_spec) in ctx.get("mecanum_cmds", {}).items():
+            mecanum_drive_3d(model, data, m_id, m_vel, m_yaw_rate, spec=m_spec, enabled=m_en)
+        for drv in drivers.values():
+            drv.hold_in_hopper(mj, model, data)
+        hold_resting_and_parked(model, data, ctx, stock_bids)
+        expel_beaching_pieces(model, data, ctx, stock_bids, contacts=step_contacts)
+        mj.mj_step(model, data)
+        t_sub = round(t + (sub + 1) * step_dt, 6)
+        need_beach = sub + 1 < substeps
+        need_self = any(d._recent_releases for d in drivers.values())
+        step_contacts = (
+            extract_mujoco_contacts(data, with_normal_z=need_beach)
+            if (need_beach or need_self) and int(data.ncon) > 0 else None
+        )
+        if need_self and step_contacts is not None:
+            for drv in drivers.values():
+                if drv._recent_releases:
+                    drv.check_self_hits(model, data, t_sub, contacts=step_contacts)
+        for w in watchers.values():
+            pending_events.extend(w.step(t_sub, data, model=model, ctx=ctx))
+
+
 def run_mujoco_concept_match(
     season, field, scenario: ConceptMatchScenario, seconds: float | None = None, step_dt: float = 0.004,
     sample_dt: float = 0.10, *, save_frames: bool = True, verify_replay: bool = False,
@@ -307,9 +337,7 @@ def run_mujoco_concept_match(
     floor_key, init_states = static_geo["floor_key"], list(static_geo["init_states"])
     drivers = ctx["drivers"]
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
-
     window_fn = lambda al, now: _window_state(referee, credit_state, active_windows, auto_end, match_end, al, now)
-
     p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs)
     non_sphere_mask = [bool(p_specs.get(s.kind) and p_specs[s.kind].shape != "ball") for s in all_stock]
     substeps, total_samples, pending_events, pending_states = max(1, round(sample_dt / step_dt)), round(duration_s / sample_dt), [], list(init_states)
@@ -347,30 +375,7 @@ def run_mujoco_concept_match(
             visual_frames.append(build_3d_visual_frame(t, scenario, data, drivers, stock_bids, non_sphere_mask, ctx=ctx, phase_ctrl=phase["control"]))
             ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": ctx["ai_decs"][e.id].action if ctx["ai_decs"][e.id] else "stop", "module": ctx["ai_decs"][e.id].module if ctx["ai_decs"][e.id] else "", "goal": ctx["ai_decs"][e.id].goal_id if ctx["ai_decs"][e.id] else None, "reason": ctx["ai_decs"][e.id].reason if ctx["ai_decs"][e.id] else "", "driver": e.driver.id, "fault": ctx["ai_decs"][e.id].fault_tag if ctx["ai_decs"][e.id] else None, "heldCount": len(drivers[e.id].held), "capacity": e.spec.capacity, "latched": drivers[e.id].latched_s is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in ctx["paths"][e.id]]} for e in scenario.robots}})
         if idx < total_samples:
-            step_contacts = extract_mujoco_contacts(data, with_normal_z=True) if int(data.ncon) > 0 else None
-            for sub in range(substeps):
-                data.qfrc_applied[:] = 0.0
-                for m_id, (m_vel, m_yaw_rate, m_en, m_spec) in ctx.get("mecanum_cmds", {}).items():
-                    mecanum_drive_3d(model, data, m_id, m_vel, m_yaw_rate, spec=m_spec, enabled=m_en)
-                for drv in drivers.values():
-                    drv.hold_in_hopper(mj, model, data)
-                hold_resting_and_parked(model, data, ctx, stock_bids)
-                expel_beaching_pieces(model, data, ctx, stock_bids, contacts=step_contacts)
-                mj.mj_step(model, data)
-                t_sub = round(t + (sub + 1) * step_dt, 6)
-                need_beach = sub + 1 < substeps
-                need_self = any(d._recent_releases for d in drivers.values())
-                step_contacts = (
-                    extract_mujoco_contacts(data, with_normal_z=need_beach)
-                    if (need_beach or need_self) and int(data.ncon) > 0
-                    else None
-                )
-                if need_self and step_contacts is not None:
-                    for drv in drivers.values():
-                        if drv._recent_releases:
-                            drv.check_self_hits(model, data, t_sub, contacts=step_contacts)
-                for w in watchers.values():
-                    pending_events.extend(w.step(t_sub, data, model=model, ctx=ctx))
+            _advance_3d_substeps(mj, model, data, ctx, drivers, stock_bids, watchers, t, substeps, step_dt, pending_events)
 
     live_outcome = referee.end()
     if verify_replay:

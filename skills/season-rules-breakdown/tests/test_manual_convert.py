@@ -99,20 +99,24 @@ class ConversionOutput(unittest.TestCase):
         self.record = json.loads(read(os.path.join(BASE, "conversion.json")))
 
     def test_page_markers_and_heading(self):
+        """Catches a regression where page markers and heading no longer holds."""
         self.assertEqual(re.findall(r"(?m)^<!-- page (\d+) -->$", self.md), ["1", "2"])
         self.assertIn("\n# 1 Introduction\n", self.md)
 
     def test_characters_and_strike(self):
+        """Catches a regression where characters and strike no longer holds."""
         self.assertIn("Size limit is 40½ in. and the ~~old~~ rule applies.", self.md)
         self.assertEqual(self.record["struck_out"], [{"page": 1, "text": "old"}])
 
     def test_box(self):
+        """Catches a regression where box no longer holds."""
         self.assertIn("> **Box**\n>\n> Note: this boxed comment explains the rule.", self.md)
 
     def test_table_spans_and_continuation(self):
         # header cells as printed: the two rows repeated on page 2 are the header band (AUTO/TELEOP are
         # regular weight but repeated); BEACON/PARK are regular weight (tagged TH by the PDF)
         # the page 2 marker stands inside the table, before the first row that begins on page 2
+        """Catches a regression where table spans and continuation no longer holds."""
         self.assertIn('Table 1-1 Sample points\n\n<table>\n'
                       '<tr><th rowspan="2">Award</th><th colspan="2">Points</th></tr>\n'
                       '<tr><th>AUTO</th><th>TELEOP</th></tr>\n<tr><td>BEACON</td><td>2</td><td>3</td></tr>\n'
@@ -123,6 +127,7 @@ class ConversionOutput(unittest.TestCase):
         self.assertEqual(self.md.count("<table>"), 1)
 
     def test_figure(self):
+        """Catches a regression where figure no longer holds."""
         self.assertIn("![Figure 1-1 Robot arm](figures/p2-1.png)\n\n> **Image description:** PENDING", self.md)
         f = self.record["figures"][0]
         self.assertEqual((f["kind"], f["labels"]), ("drawing", ["Arm"]))
@@ -130,12 +135,14 @@ class ConversionOutput(unittest.TestCase):
         self.assertNotIn("Arm\n", self.md)
 
     def test_furniture_and_page_numbers(self):
+        """Catches a regression where furniture and page numbers no longer holds."""
         p1 = self.record["pages"][0]
         self.assertEqual(p1["header_lines"], ["Sample Game Manual"])
         self.assertEqual(p1["printed_number"], "1 of 2")
         self.assertNotIn("Sample Game Manual", self.md)
 
     def test_deterministic(self):
+        """Catches a regression where deterministic no longer holds."""
         other = os.path.join(TMP, "again")
         self.assertEqual(quiet(cli.run_conversion, PDF, other)[0], 0)
         for name in ("manual.md", "conversion.json", os.path.join("figures", "p2-1.png"),
@@ -146,6 +153,7 @@ class ConversionOutput(unittest.TestCase):
 
 class Refusals(unittest.TestCase):
     def test_untagged_pdf_is_refused(self):
+        """Catches a regression where untagged pdf is refused no longer holds."""
         path = os.path.join(TMP, "untagged.pdf")
         with open(path, "wb") as fh:
             fh.write(sample_pdf(tagged=False))
@@ -156,6 +164,7 @@ class Refusals(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(out, "manual.md")))
 
     def test_character_that_lands_nowhere_is_refused(self):
+        """Catches a regression where character that lands nowhere is refused no longer holds."""
         path = os.path.join(TMP, "stray.pdf")
         with open(path, "wb") as fh:
             fh.write(sample_pdf(stray_text=True))
@@ -170,6 +179,7 @@ class Refusals(unittest.TestCase):
 
 class AuditControls(unittest.TestCase):
     def test_complete_conversion_passes(self):
+        """Catches a regression where complete conversion passes no longer holds."""
         out = copy("complete")
         finish_agent_steps(out)
         report = run_audit(out)
@@ -177,12 +187,14 @@ class AuditControls(unittest.TestCase):
         self.assertEqual(quiet(cli.audit_main, [out, PDF])[0], 0)
 
     def test_fresh_conversion_is_pending(self):
+        """Catches a regression where fresh conversion is pending no longer holds."""
         report = run_audit(copy("fresh"))
         self.assertTrue(report.ok(mechanical_only=True))
         self.assertFalse(report.ok())
         self.assertEqual(len(report.pending), 2)
 
     def test_missing_character(self):
+        """Catches a regression where missing character no longer holds."""
         out = copy("missing")
         finish_agent_steps(out)
         md = os.path.join(out, "manual.md")
@@ -190,6 +202,7 @@ class AuditControls(unittest.TestCase):
         self.assertTrue(any(f.startswith("page 1:") for f in run_audit(out).checks["glyphs"]))
 
     def test_extra_character(self):
+        """Catches a regression where extra character no longer holds."""
         out = copy("extra")
         md = os.path.join(out, "manual.md")
         write(md, read(md).replace("End of sample.", "End of the sample."))
@@ -197,12 +210,14 @@ class AuditControls(unittest.TestCase):
         self.assertTrue(any("page 2:" in f and "does not print" in f for f in fails), fails)
 
     def test_page_marker(self):
+        """Catches a regression where page marker no longer holds."""
         out = copy("marker")
         md = os.path.join(out, "manual.md")
         write(md, read(md).replace("<!-- page 2 -->", ""))
         self.assertTrue(run_audit(out).checks["pages"])
 
     def test_footer_number(self):
+        """Catches a regression where footer number no longer holds."""
         out = copy("footer")
         path = os.path.join(out, "conversion.json")
         record = json.loads(read(path))
@@ -211,12 +226,14 @@ class AuditControls(unittest.TestCase):
         self.assertTrue(any("page 2" in f for f in run_audit(out).checks["pages"]))
 
     def test_table_cell_changed(self):
+        """Catches a regression where table cell changed no longer holds."""
         out = copy("cell")
         md = os.path.join(out, "manual.md")
         write(md, read(md).replace("<td>3</td>", "<td>8</td>"))
         self.assertTrue(any("differs from conversion.json" in f for f in run_audit(out).checks["tables"]))
 
     def test_character_outside_its_cell(self):
+        """Catches a regression where character outside its cell no longer holds."""
         out = copy("area")
         path = os.path.join(out, "conversion.json")
         record = json.loads(read(path))
@@ -226,6 +243,7 @@ class AuditControls(unittest.TestCase):
         self.assertTrue(any("lies in 0 cells" in f for f in run_audit(out).checks["tables"]))
 
     def test_merge_crossing_a_drawn_rule(self):
+        """Catches a regression where merge crossing a drawn rule no longer holds."""
         out = copy("rule")
         path = os.path.join(out, "conversion.json")
         record = json.loads(read(path))
@@ -238,6 +256,7 @@ class AuditControls(unittest.TestCase):
         self.assertTrue(any("crossed by a drawn vertical rule" in f for f in run_audit(out).checks["tables"]))
 
     def test_grid_not_closed(self):
+        """Catches a regression where grid not closed no longer holds."""
         out = copy("grid")
         path = os.path.join(out, "conversion.json")
         record = json.loads(read(path))
@@ -246,11 +265,13 @@ class AuditControls(unittest.TestCase):
         self.assertTrue(any("covered 0 times" in f for f in run_audit(out).checks["tables"]))
 
     def test_continuation_not_joined(self):
+        """Catches a regression where continuation not joined no longer holds."""
         tables = [{"id": "t1", "pages": [3], "cols": 2}, {"id": "t2", "pages": [4], "cols": 2}]
         order = [dict(tables[0], adjacent_next=True), dict(tables[1], adjacent_next=False)]
         self.assertTrue(tablecheck.check_joined(tables, order))
 
     def test_table_marked_wrong(self):
+        """Catches a regression where table marked wrong no longer holds."""
         out = copy("wrong")
         finish_agent_steps(out)
         path = os.path.join(out, "audit", "tables.md")
@@ -259,11 +280,13 @@ class AuditControls(unittest.TestCase):
         self.assertTrue(any("row 3 shows 8" in f for f in fails), fails)
 
     def test_figure_file_missing(self):
+        """Catches a regression where figure file missing no longer holds."""
         out = copy("nofile")
         os.remove(os.path.join(out, "figures", "p2-1.png"))
         self.assertTrue(any("missing or empty" in f for f in run_audit(out).checks["figures"]))
 
     def test_image_of_no_figure(self):
+        """Catches a regression where image of no figure no longer holds."""
         out = copy("strayimage")
         shutil.copyfile(os.path.join(out, "figures", "p2-1.png"), os.path.join(out, "figures", "p9-9.png"))
         self.assertTrue(any("p9-9.png is not a figure" in f for f in run_audit(out).checks["figures"]))
@@ -272,18 +295,21 @@ class AuditControls(unittest.TestCase):
         self.assertEqual(run_audit(out).checks["figures"], [])
 
     def test_figure_referenced_twice(self):
+        """Catches a regression where figure referenced twice no longer holds."""
         out = copy("twice")
         md = os.path.join(out, "manual.md")
         write(md, read(md) + "\n![again](figures/p2-1.png)\n")
         self.assertTrue(any("referenced 2 times" in f for f in run_audit(out).checks["figures"]))
 
     def test_placeholder_description(self):
+        """Catches a regression where placeholder description no longer holds."""
         out = copy("placeholder")
         md = os.path.join(out, "manual.md")
         write(md, read(md).replace("**Image description:** PENDING", "**Image description:** TODO"))
         self.assertTrue(any("placeholder" in f for f in run_audit(out).checks["figures"]))
 
     def test_preflight(self):
+        """Catches a regression where preflight no longer holds."""
         saved = dict(preflight.REQUIRED)
         try:
             preflight.REQUIRED["pdfplumber"] = "0.0.1"
@@ -298,6 +324,7 @@ class AuditControls(unittest.TestCase):
 
 class AgentSteps(unittest.TestCase):
     def test_describe_and_embed(self):
+        """Catches a regression where describe and embed no longer holds."""
         out = copy("describe")
         code, text = quiet(describe.describe_main, out)
         self.assertEqual(code, 0)
@@ -312,6 +339,7 @@ class AgentSteps(unittest.TestCase):
         self.assertIn("> **Image description:** A robot arm drawn as two arcs.", read(os.path.join(out, "manual.md")))
 
     def test_verification_survives_reaudit(self):
+        """Catches a regression where verification survives reaudit no longer holds."""
         out = copy("keep")
         finish_agent_steps(out)
         run_audit(out)
@@ -331,6 +359,7 @@ class DescriptionBinding(unittest.TestCase):
         write(os.path.join(out, "figures.json"), json.dumps(data))
 
     def test_reconversion_keeps_description(self):
+        """Catches a regression where reconversion keeps description no longer holds."""
         out = copy("reconvert")
         finish_agent_steps(out)
         self.assertEqual(quiet(cli.run_conversion, PDF, out)[0], 0)
@@ -339,6 +368,7 @@ class DescriptionBinding(unittest.TestCase):
         self.assertTrue(report.ok(), audit.summary(report))
 
     def test_changed_image_is_pending_again(self):
+        """Catches a regression where changed image is pending again no longer holds."""
         out = copy("changed")
         finish_agent_steps(out)
         self.set_sha(out, "0" * 64)                       # described for an earlier image
@@ -354,6 +384,7 @@ class DescriptionBinding(unittest.TestCase):
         self.assertEqual((entry["description"], entry["previous_description"]), ("", DESCRIPTION))
 
     def test_audit_fails_description_bound_to_other_image(self):
+        """Catches a regression where audit fails description bound to other image no longer holds."""
         out = copy("otherimage")
         finish_agent_steps(out)
         self.assertTrue(run_audit(out).ok())               # control: bound to its own image
@@ -362,6 +393,7 @@ class DescriptionBinding(unittest.TestCase):
         self.assertTrue(any("written for a different image" in f for f in fails), fails)
 
     def test_unbound_description_is_not_used(self):
+        """Catches a regression where unbound description is not used no longer holds."""
         out = copy("unbound")
         write(os.path.join(out, "figures.json"), json.dumps({"p2-1": DESCRIPTION}))
         self.assertEqual(quiet(describe.embed_main, out)[0], 1)
@@ -372,6 +404,7 @@ class DescriptionBinding(unittest.TestCase):
         self.assertTrue(any("not bound to its image" in f for f in fails), fails)
 
     def test_hand_edited_description_fails(self):
+        """Catches a regression where hand edited description fails no longer holds."""
         out = copy("handedit")
         finish_agent_steps(out)
         md = os.path.join(out, "manual.md")
@@ -380,6 +413,7 @@ class DescriptionBinding(unittest.TestCase):
         self.assertTrue(any("differs from figures.json" in f for f in fails), fails)
 
     def test_replaced_image_fails(self):
+        """Catches a regression where replaced image fails no longer holds."""
         out = copy("replaced")
         finish_agent_steps(out)
         shutil.copyfile(os.path.join(out, "audit", "tables", "t1-p1.png"), os.path.join(out, "figures", "p2-1.png"))
@@ -387,6 +421,7 @@ class DescriptionBinding(unittest.TestCase):
         self.assertTrue(any("not the image the conversion rendered" in f for f in fails), fails)
 
     def test_invalid_figures_json_stops_conversion(self):
+        """Catches a regression where invalid figures json stops conversion no longer holds."""
         out = copy("badnotes")
         write(os.path.join(out, "figures.json"), json.dumps({"p2-1": {"description": "no binding"}}))
         code, text = quiet(cli.run_conversion, PDF, out)
@@ -397,6 +432,7 @@ class DescriptionBinding(unittest.TestCase):
 
 class Units(unittest.TestCase):
     def test_glyph_text(self):
+        """Catches a regression where glyph text no longer holds."""
         self.assertEqual(glyph_text("", "ABCDEF+Wingdings-Regular"), ("▪", None))
         self.assertEqual(glyph_text("𝐴𝐴", "ABCDEF+CambriaMath"), ("𝐴", None))
         self.assertEqual(glyph_text("•", "ABCDEF+SymbolMT"), ("•", None))
@@ -405,10 +441,12 @@ class Units(unittest.TestCase):
         self.assertIsNotNone(glyph_text("", "X+Roboto")[1])
 
     def test_escape_round_trip(self):
+        """Catches a regression where escape round trip no longer holds."""
         for text in ("*Approved actuators. (~13 mm) kt-6515_Short", "a <b> [c] & d &amp; ~~e", "#1 rule"):
             self.assertEqual(unescape_md(md_escape(text, at_start=True)), text)
 
     def test_heading_levels(self):
+        """Catches a regression where heading levels no longer holds."""
         self.assertEqual([heading_level(t, "H2") for t in ("6 MATCH", "6.5 Rule", "10.6.6 Small", "Contents")],
                          [1, 2, 3, 2])
 

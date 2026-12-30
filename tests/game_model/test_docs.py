@@ -31,10 +31,12 @@ def has_quantity(t) -> bool:
 
 class SelfDocumenting(unittest.TestCase):
     def test_every_type_has_a_meaning(self):
+        """Catches a regression where every type has a meaning no longer holds."""
         for t in (*DOCUMENTED, *WORD_TYPES, *QUANTITY_TYPES):
             self.assertGreater(len(meaning(t)), 10, t.__name__)
 
     def test_every_field_has_a_meaning_and_unit(self):
+        """Catches a regression where every field has a meaning and unit no longer holds."""
         for t in DOCUMENTED:
             for name, tname, unit, doc in field_docs(t):
                 self.assertGreater(len(doc), 10, f"{t.__name__}.{name} has no meaning")
@@ -43,6 +45,7 @@ class SelfDocumenting(unittest.TestCase):
                     self.assertNotEqual(unit, "no unit", f"{t.__name__}.{name} holds a quantity but prints no unit")
 
     def test_control_missing_doc_is_caught(self):
+        """Control: catches a check that fails to detect missing doc is caught."""
         from dataclasses import dataclass, field
 
         @dataclass
@@ -51,18 +54,21 @@ class SelfDocumenting(unittest.TestCase):
         self.assertEqual(field_docs(Undocumented)[0][3], "")
 
     def test_every_word_has_a_meaning(self):
+        """Catches a regression where every word has a meaning no longer holds."""
         for w in WORD_TYPES:
             for m in w:
                 self.assertIsInstance(m.value, str, f"{w.__name__}.{m.name}")
                 self.assertGreater(len(m.value), 8, f"{w.__name__}.{m.name}")
 
     def test_every_quantity_has_a_base_unit(self):
+        """Catches a regression where every quantity has a base unit no longer holds."""
         for q in QUANTITY_TYPES:
             self.assertIn(q.base, q.units)
             self.assertEqual(q.units[q.base], 1)
             self.assertIn(q.base, unit_of(q))
 
     def test_tool_prints_every_type_and_field(self):
+        """Catches a regression where tool prints every type and field no longer holds."""
         for t in (*DOCUMENTED[: len(ROW_TYPES) + len(VALUE_TYPES)], *WORD_TYPES, *QUANTITY_TYPES):
             text = explain_type(t.__name__)
             self.assertIn(t.__name__, text)
@@ -85,6 +91,7 @@ class SelfDocumenting(unittest.TestCase):
         self.assertIn("No type", explain_type("FieldGeometryX"))  # control
 
     def test_unknown_name_suggests(self):
+        """Catches a regression where unknown name suggests no longer holds."""
         self.assertIn("Did you mean", explain_type("Lim"))
 
     def test_old_meanings_never_change(self):
@@ -104,6 +111,7 @@ class SelfDocumenting(unittest.TestCase):
         self.assertEqual(changed_meanings(altered), ["Limit.most"])
 
     def test_cli_learning_commands(self):
+        """Catches a regression where cli learning commands no longer holds."""
         for argv in (["guide"], ["types"], ["explain", "Award.assessed"], ["checks"], ["example"], ["patterns"]):
             self.assertGreater(len(run(argv)), 100, argv)
         fields_view = run(["types", "--fields"])
@@ -112,6 +120,7 @@ class SelfDocumenting(unittest.TestCase):
         self.assertNotIn("Tested: ", run(["types"]))  # control: the plain index lists no words
 
     def test_patterns_put_the_whole_phrase_first(self):
+        """Catches a regression where patterns put the whole phrase first no longer holds."""
         from game_model.patterns import matching
         found = matching(["either", "robot"])
         self.assertIn("either robot", found[0][0].lower())
@@ -119,6 +128,7 @@ class SelfDocumenting(unittest.TestCase):
         self.assertNotIn("either robot", found[-1][0].lower())
 
     def test_patterns_name_real_types_and_words(self):
+        """Catches a regression where patterns name real types and words no longer holds."""
         from game_model.patterns import PATTERNS
         self.assertIn("STATED_BY_MAKER", run(["patterns", "nominal"]))
         self.assertIn("No pattern matches", run(["patterns", "zzzz"]))  # control
@@ -147,6 +157,7 @@ class MethodSkill(unittest.TestCase):
     """The breakdown method ships as skills/<name>/SKILL.md and points at the package's commands."""
 
     def test_skill_shape(self):
+        """Catches a regression where skill shape no longer holds."""
         skills = [p for p in SKILLS.iterdir() if p.is_dir()]
         self.assertTrue(skills)
         self.assertEqual(frontmatter("no frontmatter"), {})  # control
@@ -164,6 +175,7 @@ class MethodSkill(unittest.TestCase):
                     self.assertLessEqual(len(top), 2, p)
 
     def test_skill_points_at_real_commands_and_patterns(self):
+        """Catches a regression where skill points at real commands and patterns no longer holds."""
         from game_model.cli import parser
         from game_model.patterns import matching
         known = set(next(a for a in parser()._actions if a.dest == "cmd").choices)

@@ -25,6 +25,7 @@ class Timing(unittest.TestCase):
         self.touch = self.pushed.test.conditions
 
     def test_dead_at_check(self):
+        """Catches a regression where dead at check no longer holds."""
         self.assertEqual(validate(self.s), [])  # control: ever_in, held to the perch check at 122 s
         dead = swap(self.s, "ach.pushed-on-perch", test=Observed(
             nature=Nature.STATE, judged_by=Judge.OFFICIALS, involves=(), conditions=self.touch, when=(self.closing,)))
@@ -34,6 +35,7 @@ class Timing(unittest.TestCase):
         self.assertEqual(found[0].row, "ach.pushed-on-perch")
 
     def test_ever_in_is_a_state_with_conditions(self):
+        """Catches a regression where ever in is a state with conditions no longer holds."""
         state("ach.t1", self.touch, ever_in=(self.closing,))  # control
         for kw in ({"when": (self.closing,)}, {"decided_at": Instant(100)}):
             with self.assertRaisesRegex(FieldError, "ever_in"):
@@ -44,6 +46,7 @@ class Timing(unittest.TestCase):
             state("ach.t4", self.touch, nature=Nature.EVENT, ever_in=(self.closing,))
 
     def test_ended_by_and_this_state_acting_on_it(self):
+        """Catches a regression where ended by and this state acting on it no longer holds."""
         opp = Copy(of=self.robot, side=Side.OPPONENT)
         pinned = InState(robot=Tested.ACTOR, state=ThisState(side=Side.OPPONENT), holds=True)
         state("ach.t5", involves=(opp,), ended_by=(pinned,))  # control: the example's pin form
@@ -61,6 +64,7 @@ class Timing(unittest.TestCase):
                                                   holds=True),)})
 
     def test_shared_piece_state_naming_that_robot_reads_from_the_other_side(self):
+        """Catches a regression where shared piece state naming that robot reads from the other side no longer holds."""
         src = self.s.get("src.x142")
         ball = Piece(id="piece.ball", label="ball", sources=(src,), shape=Shape.BALL, firmness=Firmness.RIGID,
                      belongs=Belonging.SHARED)
@@ -74,12 +78,14 @@ class Timing(unittest.TestCase):
             Copy(of=loose, side=Side.OPPONENT)
 
     def test_score_lists_ever_in_under_its_window(self):
+        """Catches a regression where score lists ever in under its window no longer holds."""
         s = without_gaps()
         score(s, log([happened("ach.pushed-on-perch", "period.closing", robot=2)], []))  # control
         with self.assertRaisesRegex(LogError, "ever_in"):
             score(s, log([happened("ach.pushed-on-perch", "period.opening", robot=2)], []))
 
     def test_score_reads_a_state_acting_on_it_from_the_other_side(self):
+        """Catches a regression where score reads a state acting on it from the other side no longer holds."""
         main = self.s.get("period.main")
         held = state("ach.held-by-pin", conditions=(InState(robot=Tested.ACTOR, state=Copy(of=self.pin, side=Side.OPPONENT),
                                                             holds=True),))

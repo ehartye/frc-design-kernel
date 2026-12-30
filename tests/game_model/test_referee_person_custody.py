@@ -40,6 +40,7 @@ def held(person, mode="HELD"):
 
 class PersonCustody(unittest.TestCase):
     def test_per_person_limit_separates_split_custody_and_immediate_transfer(self):
+        """Catches a regression where per person limit separates split custody and immediate transfer no longer holds."""
         counts = {"o1": held("BL1"), "o2": held("BL1"), "o3": held("BL2"), "o4": held("RL")}
         match = referee().begin()
         match.step({**yard.full(0, pieces={key: yard.orb() for key in counts}), "people": ROSTER})
@@ -56,6 +57,7 @@ class PersonCustody(unittest.TestCase):
         self.assertEqual(blue["penalties"], [{"penalty": yard.MINOR.id, "count": 1, "robot": None}])
 
     def test_rejects_invented_roster_identity_before_advancing(self):
+        """Catches a regression where rejects invented roster identity before advancing no longer holds."""
         match = referee().begin()
         match.step({**yard.full(0, pieces={"o1": yard.orb()}), "people": ROSTER})
         with self.assertRaisesRegex(RefereeInputError, "not a registered person"):

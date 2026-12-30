@@ -27,11 +27,13 @@ class BegunBy(unittest.TestCase):
         self.apart = InState(robot=Tested.ACTOR, state=self.s.get("ach.pin-apart"), holds=False)
 
     def test_the_example_pin_begins_by_contact_and_runs_without_it(self):
+        """Catches a regression where the example pin begins by contact and runs without it no longer holds."""
         self.assertEqual(self.pin.test.conditions[0].holds, False)  # the pauses hold False; no contact there
         self.assertFalse(any(isinstance(c, Touches) for c in self.pin.test.conditions))
         state("ach.t1", involves=self.opp, begun_by=self.contact, conditions=(self.apart,))  # control
 
     def test_begun_by_only_on_a_state_that_can_begin_again(self):
+        """Catches a regression where begun by only on a state that can begin again no longer holds."""
         with self.assertRaisesRegex(FieldError, "begun_by"):
             state("ach.t2", involves=self.opp, begun_by=self.contact, nature=Nature.EVENT)
         with self.assertRaisesRegex(FieldError, "decided once"):
@@ -44,6 +46,7 @@ class BegunBy(unittest.TestCase):
                   ended_by=self.pin.test.ended_by)
 
     def test_begun_by_is_checked_like_conditions(self):
+        """Catches a regression where begun by is checked like conditions no longer holds."""
         robot = self.s.get("thing.robot")
         bare = Touches(robot=Tested.ACTOR, part=robot, things=(robot,), excludes=(), via=(), within=(), touching=True)
         with self.assertRaisesRegex(FieldError, "field begun_by: .*named bare"):
@@ -69,10 +72,12 @@ class EachBeyond(unittest.TestCase):
         return score(self.season, log([h], [])).alliances[Alliance.BLUE].match_points
 
     def test_pays_once_per_counted_item_past_the_number(self):
+        """Catches a regression where pays once per counted item past the number no longer holds."""
         self.assertEqual(self.points(counted=3), Points(4))
         self.assertEqual(self.points(counted=2), Points(2))  # control: two robots, once
 
     def test_the_log_must_say_how_many_were_counted(self):
+        """Catches a regression where the log must say how many were counted no longer holds."""
         with self.assertRaisesRegex(LogError, "counted"):
             self.points()
         with self.assertRaisesRegex(LogError, "allows"):  # one robot: the state does not hold
@@ -83,6 +88,7 @@ class EachBeyond(unittest.TestCase):
                                        counted=3)], []))
 
     def test_each_beyond_needs_one_count_in_the_state(self):
+        """Catches a regression where each beyond needs one count in the state no longer holds."""
         left = self.s.get("ach.left-start")
         with self.assertRaisesRegex(FieldError, "each_beyond"):
             Award(**{**{f: getattr(self.award, f) for f in Award.__dataclass_fields__}, "achievement": left})
@@ -103,6 +109,7 @@ class AngularSpacing(unittest.TestCase):
                            conditions=(), judged_by=Judge.INSPECTORS, allowance=(), consequences=())
 
     def test_the_nearest_copies_are_checked(self):
+        """Catches a regression where the nearest copies are checked no longer holds."""
         s = plus(self.s, self.number, self.limit)
         claim = lambda deg: Claim(subject="thing.robot-number", measure=Measure.ANGULAR_SPACING,
                                   basis=Basis.MEASURED, value=Angle(deg), when=(), per=("EACH_ROBOT",))
@@ -111,6 +118,7 @@ class AngularSpacing(unittest.TestCase):
         self.assertEqual(status(Fraction(15)), "FAIL")  # control: side by side on one face
 
     def test_an_angle_not_a_length(self):
+        """Catches a regression where an angle not a length no longer holds."""
         from dataclasses import replace
         with self.assertRaisesRegex(FieldError, "takes Angle"):
             replace(self.limit, least=Length(1))
@@ -118,6 +126,7 @@ class AngularSpacing(unittest.TestCase):
 
 class FieldThingsOffRobots(unittest.TestCase):
     def test_a_marking_on_a_robot_is_a_robot_part(self):
+        """Catches a regression where a marking on a robot is a robot part no longer holds."""
         s = example()
         bumpers, field_ = s.get("thing.bumpers"), s.get("thing.field")
         def mark(kind, whole):

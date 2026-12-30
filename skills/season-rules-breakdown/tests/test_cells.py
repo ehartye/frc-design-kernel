@@ -60,6 +60,7 @@ class Premises(unittest.TestCase):
     """The fixture's geometry is what the cases say it is."""
 
     def test_widths(self):
+        """Catches a regression where widths no longer holds."""
         sp, ok = width(" "), width("Ok")
         self.assertGreater(width("3:15") + sp + width("2:50"), width("2:50"))       # own lines: no room
         self.assertLessEqual(width("3:15") + sp + width("2:50"), width("4:40 (first half)"))   # column: room
@@ -74,24 +75,31 @@ class Premises(unittest.TestCase):
 
 class CellBreaks(unittest.TestCase):
     def test_entries_table(self):
+        """Catches a regression where entries table no longer holds."""
         self.assertIn(EXPECTED_ENTRIES, MD)
 
     def test_two_paragraphs_are_two_entries(self):
+        """Catches a regression where two paragraphs are two entries no longer holds."""
         self.assertEqual(breaks(0, 1, 0), [("paragraph", True)])
 
     def test_typed_line_break(self):
+        """Catches a regression where typed line break no longer holds."""
         self.assertEqual(breaks(0, 1, 1), [("line", True)])
 
     def test_control_wrap_reads_as_space(self):
+        """Control: catches a check that fails to detect wrap reads as space."""
         self.assertEqual(breaks(0, 1, 2), [])
 
     def test_undecided_is_joined_and_recorded(self):
+        """Catches a regression where undecided is joined and recorded no longer holds."""
         self.assertEqual(breaks(0, 2, 2), [("undecided", False)])
 
     def test_centred_lines_use_widths(self):
+        """Catches a regression where centred lines use widths no longer holds."""
         self.assertEqual(breaks(0, 1, 3), [("line", True)])
 
     def test_control_right_aligned_lines_do_not(self):
+        """Control: catches a check that fails to detect right aligned lines do not."""
         self.assertEqual(breaks(0, 1, 4), [("undecided", False)])
 
     def test_page_break_inside_a_cell(self):
@@ -103,6 +111,7 @@ class CellBreaks(unittest.TestCase):
         self.assertEqual(len(RECORD["tables"][1]["split_rows_joined"]), 1)
 
     def test_br_reads_as_space(self):
+        """Catches a regression where br reads as space no longer holds."""
         self.assertEqual(cell_text_from_record("Alpha Motor<br>Beta Motor"), "Alpha Motor Beta Motor")
         self.assertEqual(parse_table("<table>\n<tr><td>a<br>b</td></tr>\n</table>")[0][0]["text"], "a b")
         self.assertTrue(RECORD["audit"]["mechanical_checks_passed"], RECORD["audit"])
@@ -110,6 +119,7 @@ class CellBreaks(unittest.TestCase):
 
 class MarkersInTables(unittest.TestCase):
     def test_marker_before_the_first_row_of_its_page(self):
+        """Catches a regression where marker before the first row of its page no longer holds."""
         grid = RECORD["tables"][1]["grid"]
         self.assertEqual(markers_in_table(grid, 1), [(2, 2)])
         doc = parse(MD)
@@ -118,6 +128,7 @@ class MarkersInTables(unittest.TestCase):
         self.assertNotIn("<!-- page", doc.tables[1][1])
 
     def test_pages_without_a_row_start_follow(self):
+        """Catches a regression where pages without a row start follow no longer holds."""
         grid = [[{"pages": [4]}], [{"pages": [4, 5, 6]}], [{"pages": [7]}]]
         self.assertEqual(markers_in_table(grid, 4), [(5, 2), (6, 2), (7, 2)])
         self.assertEqual(markers_in_table(grid[:2], 4), [])
@@ -130,18 +141,21 @@ class MarkersInTables(unittest.TestCase):
         self.assertIn("t2 row 1: begins on page 1 but is written in the section of page 2", fails)
 
     def test_control_marker_on_the_wrong_row_fails(self):
+        """Control: catches a check that fails to detect marker on the wrong row fails."""
         moved = MD.replace("<!-- page 2 -->\n<tr><td>Echo", "<tr><td>Echo").replace(
             "<tr><td>Delta", "<!-- page 2 -->\n<tr><td>Delta")
         fails = audit_of(moved).checks["tables"]
         self.assertTrue(any("must stand before the first row" in f for f in fails), fails)
 
     def test_control_marker_not_between_rows_fails(self):
+        """Control: catches a check that fails to detect marker not between rows fails."""
         moved = MD.replace("<!-- page 2 -->\n<tr><td>Echo", "<tr><td>Echo").replace(
             "PN-300</td></tr>\n</table>", "PN-300</td></tr>\n<!-- page 2 -->\n</table>")
         report = audit_of(moved)
         self.assertTrue(any("between two rows" in f for f in report.checks["format"]), report.checks["format"])
 
     def test_unchanged_copy_passes(self):
+        """Catches a regression where unchanged copy passes no longer holds."""
         report = audit_of(MD)
         self.assertTrue(report.ok(mechanical_only=True), audit.summary(report))
         self.assertEqual(tablecheck.check_page_markers(RECORD["tables"][1], 1, [(2, 2)]), [])
