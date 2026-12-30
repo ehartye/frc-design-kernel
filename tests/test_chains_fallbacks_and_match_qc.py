@@ -121,6 +121,7 @@ class StagingAndOverheadObstacleTests(unittest.TestCase):
 
 class CongestionFallbackAndMatchQcTests(unittest.TestCase):
     def test_stall_watchdog_cools_congested_area_and_triggers_partial_batch_score_fallback(self):
+        """Catch premature single-stall fallback or missed >=2-stall/area-cooldown congestion fallback."""
         pol = load_role_policy(
             {
                 "format": 1,
@@ -151,11 +152,24 @@ class CongestionFallbackAndMatchQcTests(unittest.TestCase):
         st, dec1 = step_role_ai(pol, st, obs1)
         self.assertEqual(dec1.action, "drive_to_stock")
         self.assertEqual(dec1.goal_id, "p-home-1")
-        # Tick 2: stalled for 2.2s at same spot -> watchdog cools p-home-1, stall_count=1 -> partial-batch score fallback!
+        # Negative control: single stall (stall_count=1) without area: cooldown does NOT trigger premature score fallback
         obs2 = WorldObservation(3.2, 0.1, "DRIVER_OPERATED", True, True, 87.8, ("h1", "h2"), 8, False, stock, score_tgt, pose_xy=(6.05, -2.0))
         st, dec2 = step_role_ai(pol, st, obs2)
-        self.assertEqual(dec2.action, "drive_to_score")
-        self.assertEqual(dec2.reason, "congestion_score_fallback")
+        self.assertEqual(st.stall_count, 1)
+        self.assertFalse(any(k.startswith("area:") for k, until in st.cooldowns if obs2.now_s < until))
+        self.assertEqual(dec2.action, "drive_to_stock")
+        self.assertNotEqual(dec2.reason, "congestion_score_fallback")
+        # Tick 3: second stall (stall_count>=2) cools area and triggers partial-batch score fallback
+        obs3 = WorldObservation(5.4, 0.15, "DRIVER_OPERATED", True, True, 85.6, ("h1", "h2"), 8, False, stock, score_tgt, pose_xy=(6.08, -2.0))
+        st, dec3 = step_role_ai(pol, st, obs3)
+        self.assertGreaterEqual(st.stall_count, 2)
+        self.assertEqual(dec3.action, "drive_to_score")
+        self.assertEqual(dec3.reason, "congestion_score_fallback")
+        # Positive control: active area: cooldown triggers fallback even with stall_count == 0
+        st_area = RoleState(cooldowns=(("area:zone.home blue 1", 10.0),))
+        _, dec_area = step_role_ai(pol, st_area, obs1)
+        self.assertEqual(dec_area.action, "drive_to_score")
+        self.assertEqual(dec_area.reason, "congestion_score_fallback")
 
     def test_match_qc_catches_loop_and_alliance_ignored_area_while_allowing_single_specialist(self):
         pol_both = load_role_policy(

@@ -34,6 +34,7 @@ from .corridor_nav import (
 )
 from .driver_profile import DriverRuntime, apply_driver_execution, filter_observation_for_driver
 from .role_ai import match_policy_area, step_role_ai
+from .stock_sweep import compute_sweep_bonus_and_chord, retain_pursuit_candidate
 from .role_types import (
     CorridorOpportunity,
     DefendOpportunity,
@@ -366,6 +367,39 @@ def _append_target_coords(
     return ferry_opp, eg_opp, sel_eg, eg_pose, eg_yaw, bank_opp, sel_bank, bank_yaw
 
 
+def _build_floor_stock_options(
+    entry: RobotEntry, scenario: ConceptMatchScenario, pos: tuple[float, float], yaw: float, env: BotEnvelope,
+    edge_pen, pos_band: bool, cands: Sequence, held_ids: tuple[str, ...], claimed: set[str],
+    partner_goals: Collection[str], cooling_keys: Collection[str], prev_goal_id: str | None, in_band_fn, area_fn,
+) -> tuple[list, dict, dict]:
+    spec, pol = entry.spec, entry.policy
+    area_pts: dict[str, list[tuple[float, float]]] = {}
+    for row in cands:
+        area_pts.setdefault(row[2] or row[4] or "", []).append((row[3][0], row[3][1]))
+    rem_cap = max(0, spec.capacity - len(held_ids))
+    bumper_r = hypot(spec.frame_x_m / 2.0 + spec.bumper_m, spec.frame_y_m / 2.0 + spec.bumper_m)
+    selected = retain_pursuit_candidate(_select_stratified_candidates(cands, pol, cooling_keys), cands, prev_goal_id)
+    stock_opts, coords, planned = [], {}, {}
+    for _, pid, area, p, src_area, inp in selected:
+        xy = (p[0], p[1])
+        resolved_area = area if area is not None else area_fn((p[0], p[1], p[2]), src_area)
+        r, pr = plan_route(scenario.graph, pos, xy, env, edge_pen, pos_band or in_band_fn((xy[0], xy[1], 0.0)), scenario.clearance_margin_m)
+        bonus_m, sweep_xy = compute_sweep_bonus_and_chord(
+            pos, yaw, xy, area_pts.get(area or src_area or "", ()), inp.width_m, scenario.piece_radius_m,
+            bumper_r, rem_cap, scenario.bounds_xy, scenario.graph.solid_polygons, in_band_fn, spec.stowed_height_m,
+        )
+        if sweep_xy is not None and pr.status == "reachable" and hypot(xy[0] - pos[0], xy[1] - pos[1]) <= 2.6:
+            pr = PlannedRoute(pr.status, pr.distance_m, pr.travel_s, (*pr.waypoints, sweep_xy), pr.edge_tags, pr.blocked_reasons)
+        eff_in_s = scenario.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if scenario.rate_limits else inp.seconds_per_piece
+        at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + inp.extension_m + 0.32)
+        stock_opts.append(StockOption(
+            pid, resolved_area, r, at_in, claimed_by_partner=(pid in claimed or pid in partner_goals),
+            score_reserve_s=3.5, service_s=eff_in_s, xy_m=xy, sweep_bonus_m=bonus_m,
+        ))
+        coords[pid], planned[pid] = xy, pr
+    return stock_opts, coords, planned
+
+
 def build_tactical_observation(
     entry: RobotEntry,
     scenario: ConceptMatchScenario,
@@ -420,16 +454,11 @@ def build_tactical_observation(
         w_open=w_open, cooling_keys=cooling_keys,
     )
 
-    stock_opts, coords, planned = [], {}, {}
     station_yaws: dict[str, float] = {}
-    for _, pid, area, p, src_area, inp in _select_stratified_candidates(cands, pol, cooling_keys):
-        xy = (p[0], p[1])
-        resolved_area = area if area is not None else area_fn((p[0], p[1], p[2]), src_area)
-        r, pr = plan_route(scenario.graph, pos, xy, env, edge_pen, pos_band or in_band_fn((xy[0], xy[1], 0.0)), scenario.clearance_margin_m)
-        eff_in_s = scenario.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if scenario.rate_limits else inp.seconds_per_piece
-        at_in = hypot(xy[0] - pos[0], xy[1] - pos[1]) < (spec.frame_x_m / 2.0 + inp.extension_m + 0.32)
-        stock_opts.append(StockOption(pid, resolved_area, r, at_in, claimed_by_partner=(pid in claimed), score_reserve_s=3.5, service_s=eff_in_s, xy_m=xy))
-        coords[pid], planned[pid] = xy, pr
+    stock_opts, coords, planned = _build_floor_stock_options(
+        entry, scenario, pos, yaw, env, edge_pen, pos_band, cands, held_ids, claimed,
+        partner_goals, cooling_keys, prev_goal_id, in_band_fn, area_fn,
+    )
 
     partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
     _append_station_slot_options(

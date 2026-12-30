@@ -129,6 +129,7 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
         me_ag, yaw, ctx["paths"][e.id], des_yaw, cap_v,
         other_ags, t, ctx["stucks"][e.id], ctx["obstacles"], scenario.bounds_xy,
         graph=scenario.graph, env=env, clearance_margin_m=scenario.clearance_margin_m,
+        terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
     )
     ramp_cap = ramp_approach_speed_cap(scenario.graph, pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
     sf = scenario.graph.speed_factor_at(pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
@@ -150,7 +151,10 @@ def _step_3d_robots(
     stock_xyz = [(float(data.xpos[b][0]), float(data.xpos[b][1]), float(data.xpos[b][2])) for b in stock_bids]
     pos_map = {e.id: (float(data.xpos[drivers[e.id].root][0]), float(data.xpos[drivers[e.id].root][1])) for e in scenario.robots}
     update_pin_timers(scenario.robots, pos_map, sample_dt, ctx["pin_timers"])
-    claimed = {"BLUE": set(), "RED": set()}
+    claimed = {
+        al: {d.goal_id for r in scenario.robots if r.alliance == al and (d := ctx["ai_decs"][r.id]) and d.goal_id and d.action in ("drive_to_stock", "collect")}
+        for al in ("BLUE", "RED")
+    }
     agents = {
         e.id: AgentState(
             e.id, pos_map[e.id][0], pos_map[e.id][1], float(data.qvel[drivers[e.id].root_dof]),
@@ -177,6 +181,8 @@ def _step_3d_robots(
             ctx["sustained_pitch_s"][e.id] += sample_dt
         dec, d_counts = ctx["ai_decs"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or ctx["replan"][e.id]:
+            if dec and dec.goal_id and dec.action in ("drive_to_stock", "collect"):
+                claimed[e.alliance].discard(dec.goal_id)
             cool_keys = {k for k, u in ctx["ai_states"][e.id].cooldowns if t < u}
             p_goals = {ctx["ai_decs"][r.id].goal_id for r in scenario.robots if r.id != e.id and r.alliance == e.alliance and ctx["ai_decs"][r.id] and ctx["ai_decs"][r.id].goal_id}
             p_eg_xys = active_partner_endgame_xys(e.id, e.alliance, scenario.robots, ctx["meta"], act_map, latched_ids, agents)
@@ -199,7 +205,7 @@ def _step_3d_robots(
                 latched_period=drv.latched_period,
                 latched_key=drv.latched_key,
                 partner_endgame_xys=p_eg_xys,
-                prev_goal_id=ctx["ai_states"][e.id].goal_anchor_id,
+                prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id),
             )
             ctx["meta"][e.id] = meta
             ctx["coords"][e.id] = coords
@@ -234,7 +240,7 @@ def _step_3d_robots(
         if dec.action == "ferry_release" and ferry_tgt is not None:
             drv.try_ferry(mj, t, sample_dt, model, data, enabled, True, ferry_tgt.ferry_xy, out_p)
         elif dec.action == "bank_release":
-            drv.try_bank(mj, t, sample_dt, model, data, enabled, meta.get("bank_target"), out_p, ctx)
+            drv.try_bank(mj, t, model, data, enabled, True, meta.get("bank_target"), out_p, ctx)
         placed_any |= d_flags["placed"]
         place_events.extend(d_flags["events"])
         place_states.extend(d_flags["states"])

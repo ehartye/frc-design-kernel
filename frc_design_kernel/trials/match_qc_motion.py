@@ -184,7 +184,7 @@ def _analyze_robot_oscillation(pts: list[tuple], events_t: Sequence[float]) -> t
     for k in range(1, len(segs)):
         t1, vx1, vy1, s1, a1, h1, _, _ = segs[k - 1]
         t2, vx2, vy2, s2, a2, h2, m2, xy2 = segs[k]
-        if t2 - t1 > 0.85 or s1 < 0.70 or s2 < 0.70:
+        if t2 - t1 > 0.85 or s1 < 0.45 or s2 < 0.45:
             continue
         if (vx1 * vx2 + vy1 * vy2) / (s1 * s2) < -0.573:
             rev_times.append(t2)
@@ -197,7 +197,7 @@ def _analyze_robot_oscillation(pts: list[tuple], events_t: Sequence[float]) -> t
         t0 = pts[i][0]
         j = i + 1
         path_m = 0.0
-        while j < len(pts) and pts[j][0] - t0 < 4.0:
+        while j < len(pts) and pts[j][0] - t0 <= 4.5:
             if pts[j][0] - pts[j - 1][0] > 1.0:
                 break
             path_m += hypot(pts[j][1][0] - pts[j - 1][1][0], pts[j][1][1] - pts[j - 1][1][1])
@@ -211,7 +211,9 @@ def _analyze_robot_oscillation(pts: list[tuple], events_t: Sequence[float]) -> t
         if path_m > worst_path and net_m <= 0.65:
             worst_path, worst_net = path_m, net_m
         w_rev_times = [rt for rt in rev_times if t0 <= rt <= t1]
-        if path_m >= 3.8 and net_m <= 0.45 and len(w_rev_times) >= 2:
+        if (path_m >= 3.8 and net_m <= 0.45 and len(w_rev_times) >= 2) or (
+            path_m >= 2.4 and net_m <= 0.32 and len(w_rev_times) >= 3
+        ):
             xs = [pts[k][1][0] for k in range(i, j)]
             ys = [pts[k][1][1] for k in range(i, j)]
             osc_win = (t0, t1, path_m, net_m, len(w_rev_times), pts[i][4], pts[i][2], (sum(xs) / len(xs), sum(ys) / len(ys)), w_rev_times)
@@ -225,7 +227,7 @@ def check_path_oscillation(
     captured_times: Mapping[str, Sequence[float]],
     released_times: Mapping[str, Sequence[float]],
 ) -> tuple[list[dict], dict[str, dict]]:
-    """Detect frequent velocity reversals and 4 s back-and-forth pathing thrashing with location/state/timestamp diagnostics."""
+    """Detect frequent velocity reversals and 4.5 s back-and-forth pathing thrashing with location/state/timestamp diagnostics."""
     failures: list[dict] = []
     metrics: dict[str, dict] = {}
     if len(qc_samples) < 8:
@@ -296,3 +298,33 @@ def check_path_oscillation(
                 ),
             })
     return failures, metrics
+
+
+def compute_retrieval_sweep_metrics(
+    scenario,
+    qc_samples: Sequence[Mapping],
+    captured_times: Mapping[str, Sequence[float]] | None = None,
+) -> dict[str, dict]:
+    """Summarize per-robot retrieval exits and mean hopper fill fraction at exit (informational)."""
+    del captured_times
+    out: dict[str, dict] = {}
+    for e in scenario.robots:
+        rid = e.id
+        cap = max(1, int(e.spec.capacity))
+        prev_in_collect = False
+        fills: list[float] = []
+        for s in qc_samples:
+            if not s.get("enabled", False):
+                prev_in_collect = False
+                continue
+            act = str((s.get("actions") or {}).get(rid, ""))
+            in_collect = act in ("drive_to_stock", "collect")
+            if prev_in_collect and not in_collect and act not in ("", "stop"):
+                held = int((s.get("held") or {}).get(rid, 0))
+                fills.append(min(1.0, max(0.0, held / cap)))
+            prev_in_collect = in_collect
+        out[rid] = {
+            "collectExits": len(fills),
+            "meanFillAtExit": round(sum(fills) / len(fills), 3) if fills else 0.0,
+        }
+    return out

@@ -28,6 +28,7 @@ from .role_ai_helpers import (
     has_other_closed_fallback,
     pick_closed_window_patrol,
     pick_stock,
+    should_yield_to_sweep,
     track_decision_anchor,
 )
 from .role_types import (
@@ -216,25 +217,27 @@ def _tick_score(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
         or (target.window_remaining_s is not None and target.window_remaining_s <= need_s + 1.4)
     )
     already_delivering = state.active_module == "score_target" and held > 0 and target.window_open
-    collection_congested = state.stall_count >= 1 or any(k.startswith("area:") for k in cooling)
+    collection_congested = state.stall_count >= 2 or any(k.startswith("area:") for k in cooling)
+    window_imminent = (
+        not target.window_open
+        and when_closed == "defer"
+        and target.next_window_in_s is not None
+        and target.next_window_in_s <= (target.route.travel_s or 0.0) + stage_lead_s
+    )
     if not target.window_open and when_closed == "defer" and not clock_urgent:
-        window_imminent = target.next_window_in_s is not None and target.next_window_in_s <= (target.route.travel_s or 0.0) + stage_lead_s
         if not window_imminent:
             if held < obs.capacity and evaluate_stock(policy, state, obs)[0]:
                 return None
             if has_closed_window_fallback(spec, policy, state, obs, target.next_window_in_s, stage_lead_s, target.route.travel_s or 0.0):
                 return None
     if held < min_batch and not clock_urgent and not win_urgent and not already_delivering:
-        window_imminent = (
-            not target.window_open
-            and when_closed == "defer"
-            and target.next_window_in_s is not None
-            and target.next_window_in_s <= (target.route.travel_s or 0.0) + stage_lead_s
-        )
         if not window_imminent and not (target.window_open and collection_congested and held >= cong_batch):
             eligible_stock, _ = evaluate_stock(policy, state, obs)
             if eligible_stock:
                 return None
+    if held >= min_batch and not clock_urgent and not win_urgent and not already_delivering and not window_imminent and not collection_congested:
+        if should_yield_to_sweep(spec, policy, state, obs):
+            return None
     wake = obs.now_s + policy.decision_interval_s
     nxt = replace(state, active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s, pursuit_id=None, pursuit_area=None, confirm_until_s=None)
     if target.window_open:
@@ -267,7 +270,15 @@ def _tick_ferry(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
     if not closed_window_margin_ok(spec, score_spec, state, obs, solo_gap=solo_gap):
         return None
     min_batch = min(obs.capacity, _pos_int(spec.params.get("min_batch", 1), "ferry_stock.min_batch"))
+    need_s = (target.route.travel_s or 0.0) + target.service_s * held
+    clock_urgent = obs.remaining_s <= need_s + 2.5
     if state.active_module != "ferry_stock" and held < min_batch and not score_congested and evaluate_stock(policy, state, obs)[0]:
+        return None
+    if (
+        state.active_module not in ("ferry_stock", "bank_stock")
+        and held >= min_batch and not clock_urgent and not score_congested
+        and should_yield_to_sweep(spec, policy, state, obs, score_spec=score_spec, check_closed_margin=True)
+    ):
         return None
     wake = obs.now_s + policy.decision_interval_s
     nxt = replace(state, active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s, pursuit_id=None, pursuit_area=None, confirm_until_s=None)
@@ -288,7 +299,7 @@ def _tick_collect(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs:
     wake = obs.now_s + policy.decision_interval_s
     active = next((item for item, _ in eligible if item.target_id == state.pursuit_id), None)
     if active is None:
-        active = pick_stock(policy, eligible, prev_pursuit_id=state.pursuit_id)
+        active = pick_stock(policy, eligible, prev_pursuit_id=state.pursuit_id, pose_xy=obs.pose_xy)
         state = replace(state, pursuit_id=active.target_id, pursuit_area=active.area_id, confirm_until_s=None)
     nxt = replace(state, active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s)
     if active.at_intake:
@@ -309,6 +320,7 @@ def _tick_collect(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs:
         return nxt, RoleDecision(
             active.target_id, "collect", "running", "acquiring_stock", min(wake, due), True, spec.module, alts
         )
+    nxt = replace(nxt, confirm_until_s=None)
     reason = "area_weighted" if policy.retrieval == "area-weighted" else "nearest"
     return nxt, RoleDecision(active.target_id, "drive_to_stock", "running", reason, wake, False, spec.module, alts)
 
@@ -325,7 +337,15 @@ def _tick_bank(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: Wo
     if not closed_window_margin_ok(spec, score_spec, state, obs, solo_gap=solo_gap):
         return None
     min_batch = min(obs.capacity, _pos_int(spec.params.get("min_batch", 1), "bank_stock.min_batch"))
+    need_s = (target.route.travel_s or 0.0) + target.service_s * held
+    clock_urgent = obs.remaining_s <= need_s + 2.5
     if state.active_module != "bank_stock" and held < min_batch and evaluate_stock(policy, state, obs)[0]:
+        return None
+    if (
+        state.active_module not in ("ferry_stock", "bank_stock")
+        and held >= min_batch and not clock_urgent
+        and should_yield_to_sweep(spec, policy, state, obs, score_spec=score_spec, check_closed_margin=True)
+    ):
         return None
     wake = obs.now_s + policy.decision_interval_s
     nxt = replace(state, active_module=spec.module, commit_until_s=obs.now_s + policy.commitment_s, pursuit_id=None, pursuit_area=None, confirm_until_s=None)
@@ -369,6 +389,17 @@ def step_role_ai(policy: RolePolicy, state: RoleState, obs: WorldObservation) ->
         area_stalls=a_stalls,
         stall_count=(0 if captured else state.stall_count),
         last_held_count=len(obs.held),
+        **(
+            {
+                "goal_started_s": obs.now_s,
+                "goal_start_xy": obs.pose_xy,
+                "goal_anchor_s": obs.now_s,
+                "goal_anchor_xy": obs.pose_xy,
+                "confirm_until_s": None,
+            }
+            if captured
+            else {}
+        ),
     )
     wake = obs.now_s + policy.decision_interval_s
     if not obs.enabled or not obs.safe:

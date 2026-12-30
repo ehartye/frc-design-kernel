@@ -79,6 +79,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         me_ag, yaw, st["paths"][rid], des_yaw, cap_v, other_ags,
         t, st["stuck"][rid], st["obstacles"], scenario.bounds_xy,
         graph=scenario.graph, env=st["envelopes"][rid], clearance_margin_m=scenario.clearance_margin_m,
+        terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
     )
     st["replan"][rid] |= esc
     return vel_cmd, tgt_yaw, esc
@@ -283,6 +284,10 @@ def _step_kinematic_robots(
 ) -> None:
     update_pin_timers(scenario.robots, st["pos"], dt, st["pin_timers"])
     all_held, claimed = {idx for lst in st["held"].values() for idx in lst}, {"BLUE": set(), "RED": set()}
+    for r in scenario.robots:
+        d_r = st["ai_dec"][r.id]
+        if d_r and d_r.goal_id and d_r.action in ("drive_to_stock", "collect"):
+            claimed[r.alliance].add(d_r.goal_id)
     agents = {
         e.id: AgentState(
             e.id, st["pos"][e.id][0], st["pos"][e.id][1], st["vel"][e.id][0], st["vel"][e.id][1],
@@ -300,6 +305,8 @@ def _step_kinematic_robots(
     for e in scenario.robots:
         dec, d_counts = st["ai_dec"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or st["replan"][e.id]:
+            if dec and dec.goal_id and dec.action in ("drive_to_stock", "collect"):
+                claimed[e.alliance].discard(dec.goal_id)
             cool_keys = {k for k, u in st["ai_state"][e.id].cooldowns if t < u}
             p_goals = {
                 st["ai_dec"][r.id].goal_id
@@ -325,7 +332,7 @@ def _step_kinematic_robots(
                 latched_period=st.get("latched_period", {}).get(e.id),
                 latched_key=st["latched_key"][e.id],
                 partner_endgame_xys=p_eg_xys,
-                prev_goal_id=st["ai_state"][e.id].goal_anchor_id,
+                prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id),
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(

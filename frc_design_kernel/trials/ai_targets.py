@@ -52,6 +52,7 @@ def follow_waypoints_safe(
     graph: CorridorGraph | None = None,
     env: BotEnvelope | None = None,
     clearance_margin_m: float = 0.02,
+    terminal_deadband_m: float = 0.05,
 ) -> tuple[tuple[float, float], float, float, StuckState, bool]:
     """Steer toward the active waypoint with ramp approach deceleration and solid-polygon escape."""
     if not waypoints:
@@ -59,12 +60,17 @@ def follow_waypoints_safe(
     tx, ty = waypoints[0]
     dx, dy = tx - self_agent.x_m, ty - self_agent.y_m
     dist = hypot(dx, dy)
+    if len(waypoints) == 1 and dist < terminal_deadband_m:
+        return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), dist, StuckState(self_agent.x_m, self_agent.y_m, now_s), False
     if dist < 1e-4:
         return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False
     eff_limit = speed_limit
     if graph is not None:
         eff_limit = min(eff_limit, ramp_approach_speed_cap(graph, (self_agent.x_m, self_agent.y_m), env, margin_m=clearance_margin_m))
-    speed = min(eff_limit, max(0.35, dist * 2.4))
+    if len(waypoints) > 1:
+        speed = min(eff_limit, max(0.85, dist * 2.6))
+    else:
+        speed = min(eff_limit, dist * 2.4 if dist < 0.18 else max(0.30, dist * 2.4))
     polys = graph.solid_polygons if graph is not None else ()
     sv, next_stuck, escaped = steer_around_traffic(
         self_agent, (dx / dist, dy / dist), speed, neighbors, obstacles, bounds_xy, now_s, stuck, solid_polygons=polys,
@@ -125,6 +131,8 @@ def desired_port_yaw(
     endgame_yaw: float | None = None,
     station_yaws: Mapping[str, float] | None = None,
     bank_yaw: float | None = None,
+    *,
+    preferred_intake_face: str | None = None,
 ) -> float | None:
     """Resolve desired chassis yaw aligning intake, fixed output, or endgame docking face."""
     if dec.target_yaw is not None:
@@ -135,11 +143,18 @@ def desired_port_yaw(
         return bank_yaw
     if dec.action in ("drive_to_stock", "collect") and dec.goal_id in coords:
         gx, gy = coords[dec.goal_id]
-        if station_yaws and dec.goal_id in station_yaws and hypot(gx - pos[0], gy - pos[1]) <= 1.25:
+        d_goal = hypot(gx - pos[0], gy - pos[1])
+        if d_goal <= 0.24:
+            return yaw
+        if station_yaws and dec.goal_id in station_yaws and d_goal <= 1.25:
             want_a = station_yaws[dec.goal_id]
         else:
             want_a = atan2(gy - pos[1], gx - pos[0])
-        best_f = min(entry.spec.inputs, key=lambda ip: abs(heading_error(want_a - face_angle(ip.face), yaw)))
+        sticky_face = preferred_intake_face if preferred_intake_face is not None else entry.spec.inputs[0].face
+        best_f = min(
+            entry.spec.inputs,
+            key=lambda ip: abs(heading_error(want_a - face_angle(ip.face), yaw)) - (0.18 if ip.face == sticky_face else 0.0),
+        )
         return heading_error(want_a - face_angle(best_f.face), 0.0)
     if dec.action in ("drive_to_score", "deliver", "stage_for_window") and tgt is not None:
         hy = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(out_p.face), 0.0)
