@@ -7,6 +7,7 @@ from math import degrees
 import random
 from xml.etree.ElementTree import Element, SubElement, tostring
 
+from .concept_drive import append_drivetrain_xml, exclude_drivetrain_contacts
 from .concept_endgame import apply_endgame_rung_collision_masks
 from .concept_field import FmsStoreTracker, PlacementLedger, cached_area_classifier, cached_static_field_geometry, resolve_piece_specs
 from .concept_geometry import add_field_and_stock_xml
@@ -25,7 +26,7 @@ def _vec(values) -> str:
     return " ".join(f"{float(v):.6g}" for v in values)
 
 
-def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) -> None:
+def _append_ports_and_drive(unit, motors, entry: RobotEntry, top_local: float) -> None:
     name, spec = entry.id, entry.spec
     fx, fy = spec.frame_x_m, spec.frame_y_m
     for idx, inp in enumerate(spec.inputs):
@@ -66,17 +67,7 @@ def _append_ports_and_swerve(unit, motors, entry: RobotEntry, top_local: float) 
         SubElement(hook, "geom", type="box", name=f"{name}_hooklip", pos="0.069 0 -0.010", size="0.009 0.14 0.020", mass="0.12", contype="0", conaffinity="0")
         SubElement(motors, "position", name=f"{name}_lift_act", joint=f"{name}_lift", kp="18000", kv="160", ctrllimited="true", ctrlrange=lift_rng, forcelimited="true", forcerange="-4200 4200")
         SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange=_vec((0.0, reach_max)), forcelimited="true", forcerange="-2400 2400")
-    wx, wy = max(0.16, fx / 2.0 - 0.075), max(0.16, fy / 2.0 - 0.075)
-    for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-        p = f"{name}{i}"
-        st_b = SubElement(unit, "body", name=f"{p}module", pos=_vec((sx * wx, sy * wy, 0.0)))
-        SubElement(st_b, "joint", name=f"{p}azimuth", axis="0 0 1", damping="0.04", armature="0.012")
-        SubElement(st_b, "inertial", pos="0 0 0", mass="0.65", diaginertia="0.0005 0.0005 0.0005")
-        wh_b = SubElement(st_b, "body", name=f"{p}tire")
-        SubElement(wh_b, "joint", name=f"{p}spin", axis="0 1 0", damping="0.025", armature="0.008")
-        SubElement(wh_b, "geom", name=f"{p}tire", type="cylinder", euler="90 0 0", size=f"{WHEEL_RADIUS} 0.025", mass="1.1", contype="4", conaffinity="4")
-        SubElement(motors, "position", name=f"{p}angle", joint=f"{p}azimuth", kp="14", kv="0.7", forcelimited="true", forcerange="-6.5 6.5", ctrllimited="true", ctrlrange="-12.57 12.57")
-        SubElement(motors, "motor", name=f"{p}torque", joint=f"{p}spin", ctrlrange="-8.5 8.5", ctrllimited="true")
+    append_drivetrain_xml(unit, motors, entry, WHEEL_RADIUS)
 
 
 def _piece_half_height(pdim) -> float:
@@ -123,7 +114,7 @@ def add_concept_bot_xml(
     piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
     piece_half_height_m: float | None = None,
 ) -> None:
-    """Append 3D chassis, bumpers, hopper, ports, climber, swerve modules and contact exclusions."""
+    """Append 3D chassis, bumpers, hopper, ports, climber, drivetrain modules and contact exclusions."""
     name, spec = entry.id, entry.spec
     fx, fy, bm = spec.frame_x_m, spec.frame_y_m, spec.bumper_m
     unit = SubElement(world, "body", name=name, pos=_vec((entry.start_xy[0], entry.start_xy[1], WHEEL_RADIUS + 0.0005)), euler=_vec((0.0, 0.0, degrees(entry.start_yaw_rad))))
@@ -144,14 +135,11 @@ def add_concept_bot_xml(
         spec, z_offset_m=-(WHEEL_RADIUS + 0.0005), piece_radius_m=piece_radius_m, piece_half_height_m=piece_half_height_m,
     ):
         SubElement(unit, "geom", name=f"{name}_{suf}", type="box", pos=_vec(p_pos), size=_vec(p_size), mass="0.20", contype="0", conaffinity="1")
-    _append_ports_and_swerve(unit, motors, entry, top_local)
+    _append_ports_and_drive(unit, motors, entry, top_local)
     contact_el = xml.find("contact")
     if contact_el is None:
         contact_el = SubElement(xml, "contact")
-    for i in range(4):
-        SubElement(contact_el, "exclude", body1=name, body2=f"{name}{i}tire")
-        for idx in range(len(spec.inputs)):
-            SubElement(contact_el, "exclude", body1=f"{name}_intake{'' if idx == 0 else f'_{idx}'}", body2=f"{name}{i}tire")
+    exclude_drivetrain_contacts(contact_el, entry)
     if spec.output.has_turret:
         SubElement(contact_el, "exclude", body1=name, body2=f"{name}_turret")
     if spec.endgame.enabled:

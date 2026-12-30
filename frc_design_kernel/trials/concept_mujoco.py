@@ -13,6 +13,7 @@ from game_model.referee import Referee
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
 from .ai_targets import desired_port_yaw, follow_waypoints_safe
+from .concept_drive import differential_drive_3d, drive_3d_robot, mecanum_drive_3d, swerve_drive_3d
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
 from .concept_field import resolve_piece_specs
 from .concept_geometry import build_world_viewer_meshes
@@ -66,7 +67,9 @@ __all__ = [
     "add_concept_bot_xml",
     "build_concept_match_xml",
     "compute_concept_hopper_bounds",
+    "differential_drive_3d",
     "extract_viewer_meshes",
+    "mecanum_drive_3d",
     "run_mujoco_concept_match",
     "swerve_drive",
 ]
@@ -74,22 +77,7 @@ __all__ = [
 
 def swerve_drive(model, data, name: str, wanted_xy, yaw_rate: float = 0.0) -> None:
     """Drive one robot's 4 swerve azimuth and wheel-spin actuators in MuJoCo."""
-    import numpy as np
-
-    unit = model.body(name).id
-    local = data.xmat[unit].reshape(3, 3).T @ np.array([float(wanted_xy[0]), float(wanted_xy[1]), 0.0])
-    for i in range(4):
-        prefix = f"{name}{i}"
-        x, y, _ = model.body(f"{prefix}module").pos
-        at = float(data.qpos[model.joint(f"{prefix}azimuth").qposadr[0]])
-        vx, vy = local[0] - yaw_rate * y, local[1] + yaw_rate * x
-        speed = hypot(vx, vy)
-        angle = heading_error(atan2(vy, vx), at) if speed > 0.005 else 0.0
-        if abs(angle) > pi / 2.0:
-            angle, speed = heading_error(angle + pi, 0.0), -speed
-        data.ctrl[model.actuator(f"{prefix}angle").id] = at + angle
-        wheel = model.joint(f"{prefix}spin").dofadr[0]
-        data.ctrl[model.actuator(f"{prefix}torque").id] = float(np.clip(14.0 * (speed * max(0.0, cos(angle)) - data.qvel[wheel] * WHEEL_RADIUS), -8.5, 8.5))
+    swerve_drive_3d(model, data, name, wanted_xy, yaw_rate, wheel_radius=WHEEL_RADIUS)
 
 
 def _is_waiting_at_slot(dec, coords: dict, pos: tuple[float, float]) -> bool:
@@ -121,6 +109,8 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
     out_p = meta.get("output_port") or e.spec.output
     des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"), meta.get("station_yaws"), meta.get("bank_yaw"))
     p_rem = ctx["paths"][e.id]
+    dist_goal = hypot(p_rem[-1][0] - pos_map[e.id][0], p_rem[-1][1] - pos_map[e.id][1]) if p_rem else 0.0
+    ctx.setdefault("drive_hint", {})[e.id] = (des_yaw is not None, dist_goal)
     stop_here = (
         not enabled or dec.action in ("stop", "climb", "unlatch", "stage_for_window", "ferry_release", "bank_release")
         or _is_waiting_at_slot(dec, ctx["coords"].get(e.id, {}), pos_map[e.id])
@@ -226,7 +216,7 @@ def _step_3d_robots(
         tgt = meta.get("score_target") or (al_targets[0] if al_targets else None)
         out_p = meta.get("output_port") or e.spec.output
         vel_cmd, tgt_yaw, esc = _steer_3d_robot(e, scenario, ctx, agents, pos_map, yaw, dec, t, enabled)
-        swerve_drive(model, data, e.id, vel_cmd, max(-e.spec.rot_rad_s, min(e.spec.rot_rad_s, 3.0 * heading_error(tgt_yaw, yaw))))
+        drive_3d_robot(model, data, e.id, e.spec, vel_cmd, tgt_yaw, yaw, ctx, enabled=enabled, wheel_radius=WHEEL_RADIUS)
         drv.set_intake(data, dec.intake_deployed or (scenario.force_illegal_extension and t >= 0.8), enabled)
         ctx["peak_ext"][e.id] = max(ctx["peak_ext"][e.id], float(data.qpos[drv.intake_ports[0][2]]))
         if drv.has_climber:
@@ -349,6 +339,8 @@ def run_mujoco_concept_match(
         if idx < total_samples:
             for sub in range(substeps):
                 data.qfrc_applied[:] = 0.0
+                for m_id, (m_vel, m_yaw_rate, m_en, m_spec) in ctx.get("mecanum_cmds", {}).items():
+                    mecanum_drive_3d(model, data, m_id, m_vel, m_yaw_rate, spec=m_spec, enabled=m_en)
                 for drv in drivers.values():
                     drv.hold_in_hopper(mj, model, data)
                 hold_resting_and_parked(model, data, ctx, stock_bids)
