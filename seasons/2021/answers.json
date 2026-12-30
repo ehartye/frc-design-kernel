@@ -13,6 +13,19 @@
     "game_name": "INFINITE RECHARGE",
     "documents": [
       {
+        "kind": "DRAWING",
+        "edition": "FE-2021 rev D (plus FE-2021-02 rev A, FE-2021-03 rev A)",
+        "issued": "2020-12-04",
+        "location": "https://firstfrc.blob.core.windows.net/frc2021/PlayingField/2021LayoutMarkingDiagram.pdf",
+        "sha256": "7ac6ea44492d940c73ed47aa81448cf20c2ba3f3745f51e2983980b23c8c5b88",
+        "manual": [
+          {
+            "source": "src.fe-2021-sheet-3",
+            "printed": "FE-2021 rev D, sheet 3 of 6"
+          }
+        ]
+      },
+      {
         "kind": "MANUAL",
         "edition": "V0 to V2, per section in the running footers: section 1 V2, sections 2, 4-8, 10-12 V0, sections 3, 9 V1",
         "issued": {
@@ -6306,7 +6319,65 @@
           }
         ],
         "members": [],
-        "sizes": [],
+        "sizes": [
+          {
+            "of": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "roles": [],
+              "part_of": [
+                {
+                  "term": "SHIELD GENERATOR",
+                  "roles": []
+                }
+              ],
+              "copies": {
+                "q": "Count",
+                "si": 1.0,
+                "num": 1,
+                "den": 1,
+                "base": "items",
+                "shown": "items"
+              }
+            },
+            "measure": "HEIGHT",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.009525,
+                "num": 381,
+                "den": 40000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.009525,
+                "num": 381,
+                "den": 40000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.009525,
+                "num": 381,
+                "den": 40000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "manual": [
+              {
+                "page": 22,
+                "lines": "633"
+              }
+            ]
+          }
+        ],
         "manual": [
           {
             "page": 22,

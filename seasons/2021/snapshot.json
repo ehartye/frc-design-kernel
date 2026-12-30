@@ -19,6 +19,116 @@
    "sha256": "9a76f2cb79eb86fc66b9f516994fe1ceb14487b07556a3e1eecba032a248fb80"
   },
   {
+   "type": "Document",
+   "id": "doc.field-layout",
+   "label": "2021 Field Layout and Marking (FE-2021)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-2021 rev D (plus FE-2021-02 rev A, FE-2021-03 rev A)",
+   "issued": {
+    "date": "2020-12-04"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2021/PlayingField/2021LayoutMarkingDiagram.pdf",
+   "sha256": "7ac6ea44492d940c73ed47aa81448cf20c2ba3f3745f51e2983980b23c8c5b88"
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2021-sheet-3",
+   "label": "FE-2021 sheet 3: zones and tape markings",
+   "key": "FE-2021 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 3,
+   "quote": "120.0; 30.0; 60.0; 48.0; 28.0; 55.5; 216.0; 108.0; 2\" Red; 2\" Blue; 2\" White",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2021-sheet-4",
+   "label": "FE-2021 sheet 4: controlled field dimensions",
+   "key": "FE-2021 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 4,
+   "quote": "198.75±1.0; (116.00); (51.06); 21.63; (43.75); (112.88)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2021-sheet-5",
+   "label": "FE-2021 sheet 5: reference layout",
+   "key": "FE-2021 sheet 5",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 5,
+   "quote": "(258.89); (194.62); (122.62); (86.62); (130.35); (206.56); (374.58)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2021-02",
+   "label": "FE-2021-02 rev A: Side Border",
+   "key": "FE-2021-02",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 7,
+   "quote": "FE-00047; FE-00051; FE-00052; FE-2021-02 rev A",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-2021-03",
+   "label": "FE-2021-03 rev A: End Wall",
+   "key": "FE-2021-03",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.field-layout"
+   },
+   "page": 8,
+   "quote": "FE-00004; GE-21200; GE-21300; GE-20329; GE-20330; FE-2021-03 rev A",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
    "type": "Source",
    "id": "src.s1",
    "label": "rule S1",
@@ -5372,6 +5482,9 @@
     },
     {
      "ref": "src.glossary-field"
+    },
+    {
+     "ref": "src.fe-2021-sheet-5"
     }
    ],
    "term": "FIELD",
@@ -5443,6 +5556,9 @@
    "sources": [
     {
      "ref": "src.3.1"
+    },
+    {
+     "ref": "src.fe-2021-02"
     }
    ],
    "term": {
@@ -5482,6 +5598,9 @@
    "sources": [
     {
      "ref": "src.3.1"
+    },
+    {
+     "ref": "src.fe-2021-02"
     }
    ],
    "term": {
@@ -5524,6 +5643,9 @@
     },
     {
      "ref": "src.glossary-alliance-wall"
+    },
+    {
+     "ref": "src.fe-2021-03"
     }
    ],
    "term": "ALLIANCE WALL",
@@ -6363,6 +6485,9 @@
     },
     {
      "ref": "src.glossary-shield-generator"
+    },
+    {
+     "ref": "src.fe-2021-sheet-4"
     }
    ],
    "term": "SHIELD GENERATOR",
@@ -10846,6 +10971,9 @@
     },
     {
      "ref": "src.glossary-initiation-line"
+    },
+    {
+     "ref": "src.fe-2021-sheet-3"
     }
    ],
    "term": "INITIATION LINE",
@@ -10885,6 +11013,9 @@
     },
     {
      "ref": "src.glossary-starting-line"
+    },
+    {
+     "ref": "src.fe-2021-sheet-3"
     }
    ],
    "term": "STARTING LINE",
@@ -10924,6 +11055,9 @@
     },
     {
      "ref": "src.glossary-loading-zone"
+    },
+    {
+     "ref": "src.fe-2021-sheet-3"
     }
    ],
    "term": "LOADING ZONE",
@@ -10963,6 +11097,9 @@
     },
     {
      "ref": "src.glossary-rendezvous-point"
+    },
+    {
+     "ref": "src.fe-2021-sheet-3"
     }
    ],
    "term": "RENDEZVOUS POINT",
@@ -11049,6 +11186,9 @@
     },
     {
      "ref": "src.glossary-sector"
+    },
+    {
+     "ref": "src.fe-2021-sheet-3"
     }
    ],
    "term": "SECTOR",
@@ -11088,6 +11228,9 @@
     },
     {
      "ref": "src.glossary-target-zone"
+    },
+    {
+     "ref": "src.fe-2021-sheet-3"
     }
    ],
    "term": "TARGET ZONE",
@@ -11127,6 +11270,9 @@
     },
     {
      "ref": "src.glossary-trench-run"
+    },
+    {
+     "ref": "src.fe-2021-sheet-3"
     }
    ],
    "term": "TRENCH RUN",
@@ -12248,6 +12394,58 @@
      "si": 2.9083,
      "num": 29083,
      "den": 10000,
+     "base": "m",
+     "shown": "in"
+    },
+    "exactness": {
+     "word": "Exactness",
+     "name": "NOMINAL"
+    }
+   },
+   "reference": {
+    "word": "Blank",
+    "name": "NOT_APPLICABLE"
+   }
+  },
+  {
+   "type": "Dimension",
+   "id": "dim.floor-protection-height",
+   "label": "floor protection height",
+   "sources": [
+    {
+     "ref": "src.3.3.3"
+    }
+   ],
+   "of": {
+    "ref": "thing.floor-protection"
+   },
+   "measure": {
+    "word": "Measure",
+    "name": "HEIGHT"
+   },
+   "value": {
+    "value": "Band",
+    "nominal": {
+     "q": "Length",
+     "si": 0.009525,
+     "num": 381,
+     "den": 40000,
+     "base": "m",
+     "shown": "in"
+    },
+    "least": {
+     "q": "Length",
+     "si": 0.009525,
+     "num": 381,
+     "den": 40000,
+     "base": "m",
+     "shown": "in"
+    },
+    "most": {
+     "q": "Length",
+     "si": 0.009525,
+     "num": 381,
+     "den": 40000,
      "base": "m",
      "shown": "in"
     },

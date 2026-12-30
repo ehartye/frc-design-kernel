@@ -3,6 +3,7 @@
 Written pass by pass (skills/season-rules-breakdown/SKILL.md). Reading log: `# READING:` lines at the rows.
 """
 
+import datetime
 import json
 import re
 import sys
@@ -226,6 +227,30 @@ MANUAL = Document(
     location="https://firstfrc.blob.core.windows.net/frc2021/Manual/2021FRCGameManual.pdf",
     sha256="9a76f2cb79eb86fc66b9f516994fe1ceb14487b07556a3e1eecba032a248fb80",
 )
+
+FIELD_LAYOUT = Document(
+    id="doc.field-layout", label="2021 Field Layout and Marking (FE-2021)", kind=DocKind.DRAWING,
+    version="FE-2021 rev D (plus FE-2021-02 rev A, FE-2021-03 rev A)",
+    issued=datetime.date(2020, 12, 4),
+    location="https://firstfrc.blob.core.windows.net/frc2021/PlayingField/2021LayoutMarkingDiagram.pdf",
+    sha256="7ac6ea44492d940c73ed47aa81448cf20c2ba3f3745f51e2983980b23c8c5b88",
+)
+
+FE_3 = Source(id="src.fe-2021-sheet-3", label="FE-2021 sheet 3: zones and tape markings", key="FE-2021 sheet 3",
+              kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=3, coverage=Coverage.COVERED,
+              quote='120.0; 30.0; 60.0; 48.0; 28.0; 55.5; 216.0; 108.0; 2" Red; 2" Blue; 2" White')
+FE_4 = Source(id="src.fe-2021-sheet-4", label="FE-2021 sheet 4: controlled field dimensions", key="FE-2021 sheet 4",
+              kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=4, coverage=Coverage.COVERED,
+              quote='198.75±1.0; (116.00); (51.06); 21.63; (43.75); (112.88)')
+FE_5 = Source(id="src.fe-2021-sheet-5", label="FE-2021 sheet 5: reference layout", key="FE-2021 sheet 5",
+              kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=5, coverage=Coverage.COVERED,
+              quote='(258.89); (194.62); (122.62); (86.62); (130.35); (206.56); (374.58)')
+FE_02 = Source(id="src.fe-2021-02", label="FE-2021-02 rev A: Side Border", key="FE-2021-02",
+               kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=7, coverage=Coverage.COVERED,
+               quote='FE-00047; FE-00051; FE-00052; FE-2021-02 rev A')
+FE_03 = Source(id="src.fe-2021-03", label="FE-2021-03 rev A: End Wall", key="FE-2021-03",
+               kind=SourceKind.FIGURE, document=FIELD_LAYOUT, page=8, coverage=Coverage.COVERED,
+               quote='FE-00004; GE-21200; GE-21300; GE-20329; GE-20330; FE-2021-03 rev A')
 
 OUT_EVENT_RULES = {
     # READING: S2 entering the FIELD between matches (green lights): event rule.
@@ -598,11 +623,11 @@ EA = Belonging.EACH_ALLIANCE
 ET = Belonging.EACH_TEAM
 ER = Belonging.EACH_ROBOT
 
-T_FIELD = thing("thing.field", "FIELD", (SEC_3_1, gloss("FIELD")), ThingKind.FIELD, SH, term="FIELD")
+T_FIELD = thing("thing.field", "FIELD", (SEC_3_1, gloss("FIELD"), FE_5), ThingKind.FIELD, SH, term="FIELD")
 T_CARPET = thing("thing.carpet", "carpet", (SEC_3_1,), ThingKind.FIXED_STRUCTURE, SH, part_of=(T_FIELD,))
-T_GUARDRAIL = thing("thing.guardrail", "guardrail", (SEC_3_1,), ThingKind.FIXED_STRUCTURE, SH, copies=C(2), part_of=(T_FIELD,))
-T_GATE = thing("thing.gate", "gate", (SEC_3_1,), ThingKind.MOVING_STRUCTURE, SH, copies=C(4), part_of=(T_GUARDRAIL,))
-T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (SEC_3_4_1, gloss("ALLIANCE WALL")),
+T_GUARDRAIL = thing("thing.guardrail", "guardrail", (SEC_3_1, FE_02), ThingKind.FIXED_STRUCTURE, SH, copies=C(2), part_of=(T_FIELD,))
+T_GATE = thing("thing.gate", "gate", (SEC_3_1, FE_02), ThingKind.MOVING_STRUCTURE, SH, copies=C(4), part_of=(T_GUARDRAIL,))
+T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (SEC_3_4_1, gloss("ALLIANCE WALL"), FE_03),
                         ThingKind.FIXED_STRUCTURE, EA, part_of=(T_FIELD,), term="ALLIANCE WALL")
 T_PLAYER_STATION = thing("thing.player-station", "PLAYER STATION", (SEC_3_4_1_1, gloss("PLAYER STATION")),
                          ThingKind.FIXED_STRUCTURE, ET, part_of=(T_ALLIANCE_WALL,), term="PLAYER STATION")
@@ -646,7 +671,7 @@ T_LB_RACK = thing("thing.loading-bay-rack", "LOADING BAY rack", (SEC_3_4_1_2, SR
 T_LB_VISION = thing("thing.loading-bay-vision-target", "LOADING BAY vision target", (SEC_3_7,),
                     ThingKind.SENSING_TARGET, EA, part_of=(T_LOADING_BAY,))
 
-T_SG = thing("thing.shield-generator", "SHIELD GENERATOR", (SEC_3_3, gloss("SHIELD GENERATOR")),
+T_SG = thing("thing.shield-generator", "SHIELD GENERATOR", (SEC_3_3, gloss("SHIELD GENERATOR"), FE_4),
              ThingKind.FIXED_STRUCTURE, SH, part_of=(T_FIELD,), term="SHIELD GENERATOR")
 T_SG_TRUSS = thing("thing.shield-generator-structure", "SHIELD GENERATOR truss structure", (SEC_3_3_1,),
                    ThingKind.FIXED_STRUCTURE, SH, part_of=(T_SG,))
@@ -737,21 +762,21 @@ Z_FIELD = zone("zone.field", "FIELD", (SEC_3_1, gloss("FIELD")), form=ZoneForm.V
 Z_OUTSIDE_FIELD = zone("zone.outside-field", "outside the FIELD", (SRC["S4"], SRC["G7"]), form=ZoneForm.VOLUME, belongs=SH, top=UNB)
 Z_ALLIANCE_STATION = zone("zone.alliance-station", "ALLIANCE STATION", (SEC_3_2, gloss("ALLIANCE STATION")),
                           belongs=EA, top=UNB, tape=Tape.INCLUDED, term="ALLIANCE STATION")
-Z_INIT_LINE = zone("zone.initiation-line", "INITIATION LINE", (SEC_3_2, gloss("INITIATION LINE")),
+Z_INIT_LINE = zone("zone.initiation-line", "INITIATION LINE", (SEC_3_2, gloss("INITIATION LINE"), FE_3),
                    form=ZoneForm.PLANE, belongs=EA, top=UNB, tape=Tape.INCLUDED, term="INITIATION LINE")
-Z_START_LINE = zone("zone.starting-line", "STARTING LINE", (SEC_3_2, gloss("STARTING LINE")),
+Z_START_LINE = zone("zone.starting-line", "STARTING LINE", (SEC_3_2, gloss("STARTING LINE"), FE_3),
                     form=ZoneForm.PLANE, belongs=EA, top=UNB, tape=Tape.INCLUDED, term="STARTING LINE")
-Z_LOADING_ZONE = zone("zone.loading-zone", "LOADING ZONE", (SEC_3_2, gloss("LOADING ZONE")),
+Z_LOADING_ZONE = zone("zone.loading-zone", "LOADING ZONE", (SEC_3_2, gloss("LOADING ZONE"), FE_3),
                       belongs=EA, top=UNB, tape=Tape.INCLUDED, term="LOADING ZONE")
-Z_RENDEZVOUS = zone("zone.rendezvous-point", "RENDEZVOUS POINT", (SEC_3_2, gloss("RENDEZVOUS POINT")),
+Z_RENDEZVOUS = zone("zone.rendezvous-point", "RENDEZVOUS POINT", (SEC_3_2, gloss("RENDEZVOUS POINT"), FE_3),
                     belongs=EA, top=UNB, tape=Tape.INCLUDED, part_of=(T_SG,), term="RENDEZVOUS POINT")
 Z_CARPET_OUTSIDE_RP = zone("zone.carpet-outside-rp", "carpet outside own RENDEZVOUS POINT", (SEC_4_4_4,),
                            belongs=EA, top=L(0, "m"))
-Z_SECTOR = zone("zone.sector", "SECTOR", (SEC_3_2, gloss("SECTOR")),
+Z_SECTOR = zone("zone.sector", "SECTOR", (SEC_3_2, gloss("SECTOR"), FE_3),
                 belongs=EA, top=UNB, tape=Tape.INCLUDED, term="SECTOR")
-Z_TARGET_ZONE = zone("zone.target-zone", "TARGET ZONE", (SEC_3_2, gloss("TARGET ZONE")),
+Z_TARGET_ZONE = zone("zone.target-zone", "TARGET ZONE", (SEC_3_2, gloss("TARGET ZONE"), FE_3),
                      belongs=EA, top=UNB, tape=Tape.INCLUDED, term="TARGET ZONE")
-Z_TRENCH_RUN = zone("zone.trench-run", "TRENCH RUN", (SEC_3_2, gloss("TRENCH RUN")),
+Z_TRENCH_RUN = zone("zone.trench-run", "TRENCH RUN", (SEC_3_2, gloss("TRENCH RUN"), FE_3),
                     belongs=EA, top=UNB, tape=Tape.INCLUDED, term="TRENCH RUN")
 Z_TECH_AREA = zone("zone.technician-area", "TECHNICIAN designated area", (SEC_4_1_3, SRC["H2"], SRC["H5"]),
                    belongs=EA, top=UNB)
@@ -780,6 +805,7 @@ D_GATE_W = dim("dim.gate-width", "gate passthrough width", (SEC_3_1,), T_GATE, M
 D_SG_W = dim("dim.sg-width", "SHIELD GENERATOR width", (SEC_3_3, gloss("SHIELD GENERATOR")), T_SG, Measure.WIDTH, band(L(Fraction(339, 2))))
 D_SG_D = dim("dim.sg-depth", "SHIELD GENERATOR depth", (SEC_3_3, gloss("SHIELD GENERATOR")), T_SG, Measure.DEPTH, band(L(Fraction(723, 4))))
 D_SG_H = dim("dim.sg-height", "SHIELD GENERATOR height", (SEC_3_3, gloss("SHIELD GENERATOR")), T_SG, Measure.HEIGHT, band(L(Fraction(229, 2))))
+D_FLOOR_PROT_TH = dim("dim.floor-protection-height", "floor protection height", (SEC_3_3_3,), T_FLOOR_PROT, Measure.HEIGHT, band(L(Fraction(3, 8))))
 D_SW_W = dim("dim.sw-width", "GENERATOR SWITCH width", (SEC_3_3_2, gloss("GENERATOR SWITCH")), T_GEN_SWITCH, Measure.WIDTH, band(L(90)))
 D_SW_D = dim("dim.sw-depth", "GENERATOR SWITCH depth", (SEC_3_3_2, gloss("GENERATOR SWITCH")), T_GEN_SWITCH, Measure.DEPTH, band(L(Fraction(243, 2))))
 D_SW_H = dim("dim.sw-height", "GENERATOR SWITCH height", (SEC_3_3_2, gloss("GENERATOR SWITCH")), T_GEN_SWITCH, Measure.HEIGHT, band(L(54)))
@@ -860,7 +886,7 @@ S("st.3.3.1-1", "3.3.1", "The SHIELD GENERATOR structure consists of 1 ft. x 1 f
 S("st.3.3.2-1", "3.3.2", "A GENERATOR SWITCH is a 7 ft. 6 in. (~229 cm) wide, 10 ft. 1½ in. deep (~309 cm), and 4 ft. 6 in. (~137 cm) tall assembly ... LEVEL if the RUNG is within 8 degrees of horizontal.",
   "IS", T_GEN_SWITCH, "is", rows=[T_GEN_SWITCH, T_HANDLE, T_RUNG, D_SW_W, D_SW_D, D_SW_H, D_SW_LEVEL, D_SW_STOP, D_RUNG_OD, D_RUNG_START_H])
 S("st.3.3.3-1", "3.3.3", "BOUNDARIES are 3 in. (~8 cm) wide, 1 in. (~3 cm) tall steel barriers ... flooring protection",
-  "IS", T_BOUND_ALLIANCE, "is", rows=[T_FLOOR_PROT, T_BOUND_BLACK, T_BOUND_ALLIANCE])
+  "IS", T_BOUND_ALLIANCE, "is", rows=[T_FLOOR_PROT, T_BOUND_BLACK, T_BOUND_ALLIANCE, D_FLOOR_PROT_TH])
 S("st.3.4.1-1", "3.4.1", "The ALLIANCE WALL is the structure that separates ROBOTS from DRIVERS, COACHES, and HUMAN PLAYERS.",
   "IS", T_ALLIANCE_WALL, "is", rows=[T_ALLIANCE_WALL])
 S("st.3.4.1.1-1", "3.4.1.1", "Each PLAYER STATION is made from a 3 ft. (~91 cm) tall diamond plate base",
@@ -2192,5 +2218,17 @@ for _sec, _snippet in (
     ("9.1", 'The rules listed below explicitly address legal ... There are many reasons for the structure of the ... Another intent of these rules is to have all ene ... Many rules in this section reference Commercial- ... Example 1: A team orders two (2) ROBOT grippers ... Example 2: A team obtains openly available bluep ... Example 3: A team obtains openly available desig ... Example 4: A COTS part that has non-functional l ... Example 5: A team has a COTS single-board proces ... Example 6: A team has a COTS gearbox which has b ... A VENDOR is a legitimate business source for COT ... A. has a Federal Tax Identification number. In c ... B. is not a "wholly owned subsidiary" of a FIRST ... C. must be able to ship any general (i.e., non-F ... D. should maintain sufficient stock or productio ... E. makes their products available to all FIRST R ... The intent of this definition it to be as inclus ... FIRST desires to permit teams to have the broade ... Ideally, chosen VENDORS should have national dis ... A FABRICATED ITEM is any COMPONENT or MECHANISM ... Note that it is possible for an item (typically ... Teams may be asked to provide documentation prov ... Some of these rules make use of English unit req ... Teams should acknowledge the support provided by ... FIRST Robotics Competition can be a full-contact'),
 ):
     S(f"st.{_sec}-bg-1", _sec, _snippet, "IS", "", "section description, lights, examples, or event prose", scope="OUT_NOT_A_RULE")
+
+# Drawing sources (read_from IMAGE: numbers and short labels only, FE-2021 rev D)
+S("st.fe-2021-sheet-3-1", "FE-2021 sheet 3", FE_3.quote, "IS", Z_SECTOR, "drawn zone dimensions",
+  read_from="IMAGE", rows=[Z_INIT_LINE, Z_START_LINE, Z_LOADING_ZONE, Z_RENDEZVOUS, Z_SECTOR, Z_TARGET_ZONE, Z_TRENCH_RUN])
+S("st.fe-2021-sheet-4-1", "FE-2021 sheet 4", FE_4.quote, "IS", T_SG, "drawn controlled placement dimensions",
+  read_from="IMAGE", rows=[T_SG])
+S("st.fe-2021-sheet-5-1", "FE-2021 sheet 5", FE_5.quote, "IS", T_FIELD, "drawn reference layout",
+  read_from="IMAGE", rows=[T_FIELD])
+S("st.fe-2021-02-1", "FE-2021-02", FE_02.quote, "IS", T_GUARDRAIL, "drawn side border and gate assemblies",
+  read_from="IMAGE", rows=[T_GUARDRAIL, T_GATE])
+S("st.fe-2021-03-1", "FE-2021-03", FE_03.quote, "IS", T_ALLIANCE_WALL, "drawn end wall assemblies",
+  read_from="IMAGE", rows=[T_ALLIANCE_WALL])
 
 # ==== END ====

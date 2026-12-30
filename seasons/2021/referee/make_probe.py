@@ -44,7 +44,7 @@ def snapshots():
     yield {
         "t": 0,
         "robots": {
-            f"{side[0]}{i}": robot(side, i, 2.0, float(i - 2))
+            f"{side[0]}{i}": robot(side, i, 6.5, float(i - 2))
             for side in ("RED", "BLUE")
             for i in (1, 2, 3)
         },
