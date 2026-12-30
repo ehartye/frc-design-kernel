@@ -6,6 +6,7 @@ may screen floor coordinates directly. A robot's current envelope selects
 feasible corridors automatically without hardcoding paths per robot variant.
 """
 
+from collections import OrderedDict
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from math import hypot, isfinite
@@ -271,7 +272,8 @@ class CorridorGraph:
                 adj[edge.to_id].append((edge.from_id, edge, dist))
         self._adj = adj
         self._env_cache: dict[tuple[BotEnvelope, float], CompiledEnvelope] = {}
-        self._sssp_cache: dict[tuple, tuple[dict[str, float], dict[str, float], dict[str, tuple[str, str]], frozenset[str]]] = {}
+        self._sssp_static_cache: dict[tuple, tuple[dict[str, float], dict[str, float], dict[str, tuple[str, str]], frozenset[str]]] = {}
+        self._sssp_cache: OrderedDict[tuple, tuple[dict[str, float], dict[str, float], dict[str, tuple[str, str]], frozenset[str]]] = OrderedDict()
         self._anchor_cache: dict[tuple, NavNode | None] = {}
 
     def _compiled(self, env: BotEnvelope, margin_m: float) -> CompiledEnvelope:
@@ -412,14 +414,30 @@ class CorridorGraph:
             dist = hypot(goal_xy[0] - start_xy[0], goal_xy[1] - start_xy[1])
             return PlannedRoute("reachable", dist, dist / env.speed_mps, (goal_xy,), ())
 
-        pen_key = tuple(sorted(edge_penalties_s.items())) if edge_penalties_s else ()
-        sssp_key = (env, float(margin_m), blocked_set, pen_key, start_pt.node_id, len(self.solid_polygons))
-        cached = self._sssp_cache.get(sssp_key)
-        if cached is None:
-            if len(self._sssp_cache) >= 256:
-                self._sssp_cache.clear()
-            cached = solve_single_source(compiled, start_pt.node_id, blocked_set, edge_penalties_s)
-            self._sssp_cache[sssp_key] = cached
+        if edge_penalties_s:
+            adj_map = compiled.adj
+            pen_items = sorted(
+                ((k, float(v)) for k, v in edge_penalties_s.items() if v > 0.0 and k[0] in adj_map),
+            )
+            pen_key = tuple(pen_items)
+        else:
+            pen_key = ()
+        if not pen_key:
+            s_key = (env, float(margin_m), blocked_set, start_pt.node_id, len(self.solid_polygons))
+            cached = self._sssp_static_cache.get(s_key)
+            if cached is None:
+                cached = solve_single_source(compiled, start_pt.node_id, blocked_set, None)
+                self._sssp_static_cache[s_key] = cached
+        else:
+            sssp_key = (env, float(margin_m), blocked_set, pen_key, start_pt.node_id, len(self.solid_polygons))
+            cached = self._sssp_cache.get(sssp_key)
+            if cached is not None:
+                self._sssp_cache.move_to_end(sssp_key)
+            else:
+                if len(self._sssp_cache) >= 1024:
+                    self._sssp_cache.popitem(last=False)
+                cached = solve_single_source(compiled, start_pt.node_id, blocked_set, edge_penalties_s)
+                self._sssp_cache[sssp_key] = cached
         best_time, best_dist, parent, reasons = cached
 
         if goal_pt.node_id not in best_time:

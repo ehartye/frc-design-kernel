@@ -32,6 +32,7 @@ from .corridor_nav import ramp_approach_speed_cap, segment_crosses_blocked_zone
 from .corridor_nav_helpers import advance_waypoints
 from .driver_profile import DriverRuntime
 from .match_qc import evaluate_match_qc
+from .phase_zones import active_forbidden_rules, clamp_velocity_for_forbidden_zones
 from .rest_observer import RosterRestObserver
 from .role_types import RoleState
 from .traffic import AgentState, StuckState
@@ -188,6 +189,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
         "piece_specs": resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs),
         "default_radius": scenario.piece_radius_m, "floor_key": geo["floor_key"],
         "obstacles": obstacles, "launch_guards": geo["launch_guards"],
+        "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
         "fms_tracker": FmsStoreTracker(season, scenario.match_level), "placements": placements,
         "pending_events": [], "pending_states": [], "last_snap_t": -1.0,
         "last_snap_pieces": {},
@@ -333,6 +335,8 @@ def _step_kinematic_robots(
                 latched_key=st["latched_key"][e.id],
                 partner_endgame_xys=p_eg_xys,
                 prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id), force_graph_route=(st["ai_state"][e.id].stall_count >= 1),
+                forbidden_zones=st["forbidden_zones"],
+                ballistic_cache=st["ballistic_cache"],
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
@@ -345,6 +349,10 @@ def _step_kinematic_robots(
         if dec.goal_id and dec.action in ("drive_to_stock", "collect"):
             claimed[e.alliance].add(dec.goal_id)
         vel_cmd, tgt_yaw, esc = _steer_robot(e, scenario, st, dec, agents, t, enabled)
+        active_fz = active_forbidden_rules(st.get("forbidden_zones"), e.alliance, phase_ctrl)
+        if active_fz and enabled:
+            bumper_r = 0.5 * hypot(e.spec.bumper_x_m, e.spec.bumper_y_m)
+            vel_cmd = clamp_velocity_for_forbidden_zones(st["pos"][e.id], vel_cmd, active_fz, bumper_r)
         ramp_cap = ramp_approach_speed_cap(scenario.graph, st["pos"][e.id], st["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
         sf = scenario.graph.speed_factor_at(st["pos"][e.id], st["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
         if st.get("ramps"):

@@ -266,6 +266,7 @@ def init_3d_context(
         "mannequins": extract_human_mannequins(season, field, scenario.robots) if field is not None else [],
         "supply_queues": supply_queues, "supply_next": {s.supply_id: 0.0 for s in scenario.staffed_supplies},
         "bid_to_idx": bid_to_idx, "obstacles": obstacles, "placements": placements, "launch_guards": launch_guards,
+        "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
         "fms_tracker": FmsStoreTracker(season, scenario.match_level), "rng": random.Random(scenario.field_seed),
     }
     init_3d_human_context(season, field, scenario, ctx)

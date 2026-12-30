@@ -275,23 +275,34 @@ class OcpCargoMeasurementTests(unittest.TestCase):
 
     def test_defect_controls_capacity_envelope_bridge_ignore_and_payload_mass(self):
         """Controls proving over-capacity, oversized bay, 115mm overhead bridge, structural ignoreSolids & 1-piece mass fail."""
+        from dataclasses import replace
+
+        def _with_data(base_asm, override_dict: dict):
+            with tempfile.TemporaryDirectory() as folder:
+                p = Path(folder) / "design.json"
+                p.write_text(json.dumps(override_dict), encoding="utf-8")
+                return replace(base_asm, design=kernel.load(p))
+
+        # Shared OCP build for cases with identical solid geometry (1, 2, 5, 7).
+        base_asm = _load_and_build(_cargo_rig_design(bridge_z0=475.0, capacity=12, payload_kg=2.58))
+
         # 1. Over-capacity (45 > packedCapacityEstimate).
-        over_cap = _load_and_build(_cargo_rig_design(bridge_z0=475.0, capacity=45, payload_kg=9.675))
-        res_over = measure_cargo_mod.measure_cargo(over_cap)
+        res_over = measure_cargo_mod.measure_cargo(_with_data(base_asm, _cargo_rig_design(bridge_z0=475.0, capacity=45, payload_kg=9.675)))
         self.assertFalse(res_over["capacityOk"])
         self.assertFalse(res_over["ok"])
 
         # 2. Declared bay exceeding robot stowed envelope.
         bad_bay_dict = _cargo_rig_design()
         bad_bay_dict["cargo"]["bays"][0] = {"name": "inflated", "fromMm": [-900, -900, 0], "toMm": [900, 900, 1200]}
-        res_bay = measure_cargo_mod.measure_cargo(_load_and_build(bad_bay_dict))
+        res_bay = measure_cargo_mod.measure_cargo(_with_data(base_asm, bad_bay_dict))
         self.assertFalse(res_bay["bayEnvelopeOk"])
         self.assertTrue(res_bay["bayEnvelopeViolations"])
         self.assertFalse(res_bay["ok"])
 
         # 3. Undersized 115 mm overhead bridge (275 - 160 = 115 mm < 150.114 mm).
         bridge_dict = _cargo_rig_design(bridge_z0=275.0)
-        res_bridge = measure_cargo_mod.measure_cargo(_load_and_build(bridge_dict))
+        bridge_asm = _load_and_build(bridge_dict)
+        res_bridge = measure_cargo_mod.measure_cargo(bridge_asm)
         self.assertFalse(res_bridge["passagesOk"])
         self.assertLess(res_bridge["minPassageClearanceMm"], 0.0)
         self.assertTrue(res_bridge["bayBlocked"])
@@ -302,15 +313,14 @@ class OcpCargoMeasurementTests(unittest.TestCase):
         # 4. Structural solid in ignoreSolids must hard-fail audit (even if passage otherwise passes).
         bad_ignore = _cargo_rig_design(bridge_z0=275.0)
         bad_ignore["cargo"]["passages"][0]["ignoreSolids"] = ["overhead_bridge"]
-        res_ignore = measure_cargo_mod.measure_cargo(_load_and_build(bad_ignore))
+        res_ignore = measure_cargo_mod.measure_cargo(_with_data(bridge_asm, bad_ignore))
         self.assertFalse(res_ignore["ignoreAuditOk"])
         self.assertEqual(res_ignore["invalidIgnoredSolids"][0]["solid"], "overhead_bridge")
         self.assertFalse(res_ignore["passagesOk"])
         self.assertFalse(res_ignore["ok"])
 
         # 5. Single-piece payload mass (0.215 kg instead of 12 * 0.215 = 2.58 kg) must fail payloadMassOk.
-        one_mass = _cargo_rig_design(bridge_z0=475.0, capacity=12, payload_kg=0.215)
-        res_mass = measure_cargo_mod.measure_cargo(_load_and_build(one_mass))
+        res_mass = measure_cargo_mod.measure_cargo(_with_data(base_asm, _cargo_rig_design(bridge_z0=475.0, capacity=12, payload_kg=0.215)))
         self.assertFalse(res_mass["payloadMassOk"])
         self.assertFalse(res_mass["ok"])
 
@@ -324,8 +334,7 @@ class OcpCargoMeasurementTests(unittest.TestCase):
         self.assertTrue(any("upper wall coverage" in f for f in res_wall["failures"]))
 
         # 7. Discrete-packing shortfall: tall narrow bay has volumetric estimate >= 6 but fits fewer discrete spheres.
-        short_pack = _cargo_rig_design(bridge_z0=475.0, capacity=20, payload_kg=4.30)
-        res_pack = measure_cargo_mod.measure_cargo(_load_and_build(short_pack))
+        res_pack = measure_cargo_mod.measure_cargo(_with_data(base_asm, _cargo_rig_design(bridge_z0=475.0, capacity=20, payload_kg=4.30)))
         self.assertGreaterEqual(res_pack["packedCapacityEstimate"], 20)
         self.assertLess(res_pack["packedGridCount"], 20)
         self.assertFalse(res_pack["capacityOk"])

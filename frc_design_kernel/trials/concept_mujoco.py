@@ -17,6 +17,7 @@ from .concept_drive import differential_drive_3d, drive_3d_robot, mecanum_drive_
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
 from .concept_field import resolve_piece_specs
 from .concept_geometry import build_world_viewer_meshes
+from .concept_mujoco_contacts import expel_beaching_pieces, extract_mujoco_contacts
 from .concept_mujoco_ports import (
     WHEEL_RADIUS,
     ConceptPortDriver,
@@ -25,7 +26,6 @@ from .concept_mujoco_ports import (
     build_3d_snapshot,
     build_3d_stock_list,
     compute_concept_hopper_bounds,
-    expel_beaching_pieces,
     hold_resting_and_parked,
     step_3d_staffed_supplies,
 )
@@ -56,6 +56,7 @@ from .corridor_nav import ramp_approach_speed_cap, segment_crosses_blocked_zone
 from .corridor_nav_helpers import advance_waypoints
 from .match_qc import evaluate_match_qc
 from .mujoco_run import engine as mujoco_engine
+from .phase_zones import active_forbidden_rules, clamp_velocity_for_forbidden_zones
 from .rest_observer import RosterRestObserver
 from .traffic import AgentState, StuckState
 
@@ -89,7 +90,7 @@ def _is_waiting_at_slot(dec, coords: dict, pos: tuple[float, float]) -> bool:
     )
 
 
-def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, agents: dict, pos_map: dict, yaw: float, dec, t: float, enabled: bool) -> tuple[tuple[float, float], float, bool]:
+def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, agents: dict, pos_map: dict, yaw: float, dec, t: float, enabled: bool, phase_ctrl: str = "DRIVER_OPERATED") -> tuple[tuple[float, float], float, bool]:
     env = ctx["envelopes"][e.id]
     zones, polys, margin_m = scenario.graph.ceiling_zones, scenario.graph.solid_polygons, scenario.clearance_margin_m
 
@@ -131,6 +132,9 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
         graph=scenario.graph, env=env, clearance_margin_m=scenario.clearance_margin_m,
         terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
     )
+    active_fz = active_forbidden_rules(ctx.get("forbidden_zones"), e.alliance, phase_ctrl)
+    if active_fz and enabled:
+        vel_cmd = clamp_velocity_for_forbidden_zones(pos_map[e.id], vel_cmd, active_fz, 0.5 * hypot(e.spec.bumper_x_m, e.spec.bumper_y_m))
     ramp_cap = ramp_approach_speed_cap(scenario.graph, pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
     sf = scenario.graph.speed_factor_at(pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
     lim = min(ramp_cap, e.spec.top_speed_mps * sf)
@@ -170,13 +174,11 @@ def _step_3d_robots(
     latched_ids = {r.id for r in scenario.robots if drivers[r.id].latched_s is not None}
     for e in scenario.robots:
         drv, rot = drivers[e.id], data.xmat[drivers[e.id].root].reshape(3, 3)
-        yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
-        prev_xy = ctx["prev_pos"][e.id]
+        yaw, prev_xy = atan2(float(rot[1, 0]), float(rot[0, 0])), ctx["prev_pos"][e.id]
         ctx["odo"][e.id] += hypot(pos_map[e.id][0] - prev_xy[0], pos_map[e.id][1] - prev_xy[1])
         ctx["prev_pos"][e.id] = pos_map[e.id]
         pitch_deg = degrees(atan2(sqrt(float(rot[2, 0]) ** 2 + float(rot[2, 1]) ** 2), max(1e-6, float(rot[2, 2]))))
-        ctx["cur_pitch"][e.id] = pitch_deg
-        ctx["peak_pitch"][e.id] = max(ctx["peak_pitch"][e.id], pitch_deg)
+        ctx["cur_pitch"][e.id], ctx["peak_pitch"][e.id] = pitch_deg, max(ctx["peak_pitch"][e.id], pitch_deg)
         if pitch_deg > 30.0:
             ctx["sustained_pitch_s"][e.id] += sample_dt
         dec, d_counts = ctx["ai_decs"][e.id], {"double_commit": 0, "hesitation": 0}
@@ -206,6 +208,8 @@ def _step_3d_robots(
                 latched_key=drv.latched_key,
                 partner_endgame_xys=p_eg_xys,
                 prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id), force_graph_route=(ctx["ai_states"][e.id].stall_count >= 1),
+                forbidden_zones=ctx["forbidden_zones"],
+                ballistic_cache=ctx["ballistic_cache"],
             )
             ctx["meta"][e.id] = meta
             ctx["coords"][e.id] = coords
@@ -221,7 +225,7 @@ def _step_3d_robots(
         al_targets = scenario.alliance_scoring_targets(e.alliance)
         tgt = meta.get("score_target") or (al_targets[0] if al_targets else None)
         out_p = meta.get("output_port") or e.spec.output
-        vel_cmd, tgt_yaw, esc = _steer_3d_robot(e, scenario, ctx, agents, pos_map, yaw, dec, t, enabled)
+        vel_cmd, tgt_yaw, esc = _steer_3d_robot(e, scenario, ctx, agents, pos_map, yaw, dec, t, enabled, phase_ctrl)
         drive_3d_robot(model, data, e.id, e.spec, vel_cmd, tgt_yaw, yaw, ctx, enabled=enabled, wheel_radius=WHEEL_RADIUS)
         drv.set_intake(data, dec.intake_deployed or (scenario.force_illegal_extension and t >= 0.8), enabled)
         ctx["peak_ext"][e.id] = max(ctx["peak_ext"][e.id], float(data.qpos[drv.intake_ports[0][2]]))
@@ -343,6 +347,7 @@ def run_mujoco_concept_match(
             visual_frames.append(build_3d_visual_frame(t, scenario, data, drivers, stock_bids, non_sphere_mask, ctx=ctx, phase_ctrl=phase["control"]))
             ai_frames.append({"t": round(t, 4), "robots": {e.id: {"action": ctx["ai_decs"][e.id].action if ctx["ai_decs"][e.id] else "stop", "module": ctx["ai_decs"][e.id].module if ctx["ai_decs"][e.id] else "", "goal": ctx["ai_decs"][e.id].goal_id if ctx["ai_decs"][e.id] else None, "reason": ctx["ai_decs"][e.id].reason if ctx["ai_decs"][e.id] else "", "driver": e.driver.id, "fault": ctx["ai_decs"][e.id].fault_tag if ctx["ai_decs"][e.id] else None, "heldCount": len(drivers[e.id].held), "capacity": e.spec.capacity, "latched": drivers[e.id].latched_s is not None, "pathXY": [[round(x, 3), round(y, 3)] for x, y in ctx["paths"][e.id]]} for e in scenario.robots}})
         if idx < total_samples:
+            step_contacts = extract_mujoco_contacts(data, with_normal_z=True) if int(data.ncon) > 0 else None
             for sub in range(substeps):
                 data.qfrc_applied[:] = 0.0
                 for m_id, (m_vel, m_yaw_rate, m_en, m_spec) in ctx.get("mecanum_cmds", {}).items():
@@ -350,11 +355,20 @@ def run_mujoco_concept_match(
                 for drv in drivers.values():
                     drv.hold_in_hopper(mj, model, data)
                 hold_resting_and_parked(model, data, ctx, stock_bids)
-                expel_beaching_pieces(model, data, ctx, stock_bids)
+                expel_beaching_pieces(model, data, ctx, stock_bids, contacts=step_contacts)
                 mj.mj_step(model, data)
                 t_sub = round(t + (sub + 1) * step_dt, 6)
-                for drv in drivers.values():
-                    drv.check_self_hits(model, data, t_sub)
+                need_beach = sub + 1 < substeps
+                need_self = any(d._recent_releases for d in drivers.values())
+                step_contacts = (
+                    extract_mujoco_contacts(data, with_normal_z=need_beach)
+                    if (need_beach or need_self) and int(data.ncon) > 0
+                    else None
+                )
+                if need_self and step_contacts is not None:
+                    for drv in drivers.values():
+                        if drv._recent_releases:
+                            drv.check_self_hits(model, data, t_sub, contacts=step_contacts)
                 for w in watchers.values():
                     pending_events.extend(w.step(t_sub, data, model=model, ctx=ctx))
 

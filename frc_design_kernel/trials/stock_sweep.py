@@ -11,6 +11,7 @@ from math import atan2, cos, hypot, pi, radians, sin
 from typing import Any
 
 from .corridor_cache import seg_crosses_solid_polygons
+from .phase_zones import point_in_forbidden_zone
 
 
 def _heading_error(a: float, b: float) -> float:
@@ -39,6 +40,7 @@ def _clamp_sweep_exit(
     solid_polygons: Sequence[Any],
     passage_band_fn: Callable[[tuple[float, float, float]], bool] | None,
     stowed_h_m: float,
+    forbidden_rules: Sequence = (),
 ) -> tuple[float, float] | None:
     x0, x1, y0, y1 = bounds_xy
     pad = bumper_radius_m + 0.10
@@ -46,6 +48,11 @@ def _clamp_sweep_exit(
     cy = min(y1 - pad, max(y0 + pad, raw_xy[1])) if y1 - pad >= y0 + pad else 0.5 * (y0 + y1)
     dx, dy = cx - seed_xy[0], cy - seed_xy[1]
     if hypot(dx, dy) < 0.30 or (dx * unit_xy[0] + dy * unit_xy[1]) <= 0.20:
+        return None
+    if forbidden_rules and (
+        point_in_forbidden_zone((cx, cy), forbidden_rules, bumper_radius_m, margin_m=0.35)
+        or point_in_forbidden_zone((0.5 * (seed_xy[0] + cx), 0.5 * (seed_xy[1] + cy)), forbidden_rules, bumper_radius_m, margin_m=0.35)
+    ):
         return None
     if solid_polygons and seg_crosses_solid_polygons(
         seed_xy, (cx, cy), solid_polygons, 0.0, max(0.30, stowed_h_m), inflate_m=bumper_radius_m + 0.05,
@@ -71,15 +78,19 @@ def compute_sweep_bonus_and_chord(
     solid_polygons: Sequence[Any] = (),
     passage_band_fn: Callable[[tuple[float, float, float]], bool] | None = None,
     stowed_h_m: float = 0.0,
+    *,
+    forbidden_rules: Sequence = (),
+    max_chord_dist_m: float | None = None,
 ) -> tuple[float, tuple[float, float] | None]:
     """Score a floor piece's forward pile density and optionally project a safe sweep-through exit waypoint."""
     sx, sy = seed_xy
     dx, dy = sx - pos_xy[0], sy - pos_xy[1]
     dist = hypot(dx, dy)
-    if dist > 1e-6:
+    if dist > 0.45:
         ux, uy = dx / dist, dy / dist
         approach_yaw = atan2(uy, ux)
     else:
+        # Use robot heading close to the seed so passing beside a piece never flips the chord 180 deg.
         ux, uy = cos(yaw), sin(yaw)
         approach_yaw = yaw
     nx, ny = -uy, ux
@@ -102,7 +113,7 @@ def compute_sweep_bonus_and_chord(
         min(1.35, 0.28 * len(forward_cone) + 0.10 * cluster_count)
         - 0.18 * (abs(_heading_error(approach_yaw, yaw)) / pi)
     )
-    if remaining_cap < 2 or not forward_cone:
+    if remaining_cap < 2 or not forward_cone or (max_chord_dist_m is not None and dist > max_chord_dist_m):
         return density_bonus_m, None
     max_along = max(a for a, _ in forward_cone)
     mean_lat = sum(lat for _, lat in forward_cone) / len(forward_cone)
@@ -110,6 +121,7 @@ def compute_sweep_bonus_and_chord(
     raw_xy = (sx + ux * ext + nx * mean_lat, sy + uy * ext + ny * mean_lat)
     sweep_xy = _clamp_sweep_exit(
         seed_xy, raw_xy, (ux, uy), bounds_xy, bumper_radius_m, solid_polygons, passage_band_fn, stowed_h_m,
+        forbidden_rules=forbidden_rules,
     )
     return density_bonus_m, sweep_xy
 

@@ -231,25 +231,26 @@ class InstalledCopy(unittest.TestCase):
         copy, with its field folder, passes `geometry --season` from the installed copy, where a copy of it without
         field files ends with status 2. Control: a season that is not installed is refused, naming the installed
         ones."""
+        import tomllib
+
         names = [f.name for f in season_folders() if (f / "snapshot.json").is_file()]
         self.assertTrue(names)
+        pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        declared_pkgs = set(pyproject["tool"]["setuptools"]["packages"])
+        self.assertNotIn("game_model_seasons", declared_pkgs)
         with tempfile.TemporaryDirectory() as d:
-            src, site, elsewhere, packs_src, packs_out, installed_packs = (
-                Path(d) / "src", Path(d) / "site", Path(d) / "elsewhere",
+            site, elsewhere, packs_src, packs_out, installed_packs = (
+                Path(d) / "site", Path(d) / "elsewhere",
                 Path(d) / "packs_src", Path(d) / "packs_out", Path(d) / "installed_packs",
             )
             elsewhere.mkdir()
-            src.mkdir()
-            for name in ("pyproject.toml", "LICENSE", "README.md"):
-                shutil.copy2(ROOT / name, src / name)
+            site.mkdir()
             for top in ("frc_design_kernel", "game_model"):
-                shutil.copytree(ROOT / top, src / top, ignore=shutil.ignore_patterns("__pycache__"))
-            pip = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--target",
-                                  str(site), str(src)], capture_output=True, text=True)
-            self.assertEqual(pip.returncode, 0, pip.stderr)
+                self.assertIn(top, declared_pkgs)
+                shutil.copytree(ROOT / top, site / top, ignore=shutil.ignore_patterns("__pycache__"))
             bare_env = {**os.environ, "PYTHONPATH": str(site), "PYTHONIOENCODING": "utf-8", "FRC_SEASON_PACKS": ""}
 
-            # Control: core wheel alone installs no bundled seasons.
+            # Control: core packages alone expose no bundled seasons.
             bare_list = subprocess.run([sys.executable, "-m", "game_model", "seasons"], cwd=elsewhere,
                                        env=bare_env, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(bare_list.returncode, 0, bare_list.stderr)
@@ -274,27 +275,40 @@ class InstalledCopy(unittest.TestCase):
                 self.assertEqual(inst.returncode, 0, inst.stderr)
 
             env = {**bare_env, "FRC_SEASON_PACKS": str(installed_packs)}
-
-            def cli(*args):
-                return subprocess.run([sys.executable, "-m", "game_model", *args], cwd=elsewhere, env=env,
-                                      capture_output=True, text=True, encoding="utf-8")
-            listed = cli("seasons")
+            check_script = (
+                "import json, subprocess, sys\n"
+                "def cli(*args):\n"
+                "    return subprocess.run([sys.executable, '-m', 'game_model', *args], capture_output=True, text=True, encoding='utf-8')\n"
+                "listed = cli('seasons')\n"
+                "shipped = cli('geometry', '--season', 'yard', '--json')\n"
+                "bare = cli('geometry', '--season', 'yard-bare')\n"
+                f"done = cli('answers', '--season', {names[0]!r}, '--json')\n"
+                "refused = cli('answers', '--season', 'no-such-season', '--json')\n"
+                "print(json.dumps({\n"
+                "  'listed': listed.stdout.split(), 'listed_rc': listed.returncode,\n"
+                "  'shipped_rc': shipped.returncode, 'shipped': json.loads(shipped.stdout),\n"
+                "  'bare_rc': bare.returncode, 'bare_err': bare.stderr.strip(),\n"
+                "  'done_rc': done.returncode, 'done': json.loads(done.stdout),\n"
+                "  'refused_rc': refused.returncode, 'refused_msg': refused.stderr + refused.stdout,\n"
+                "}))\n"
+            )
+            # Run all isolated checks from elsewhere via a single launcher process.
+            run_out = subprocess.run([sys.executable, "-c", check_script], cwd=elsewhere, env=env,
+                                     capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run_out.returncode, 0, run_out.stderr)
+            payload = json.loads(run_out.stdout)
             for expected_name in [*names, "yard", "yard-bare"]:
-                self.assertIn(expected_name, listed.stdout.split(), listed.stderr)
-            shipped = cli("geometry", "--season", "yard", "--json")
-            self.assertEqual(shipped.returncode, 0, shipped.stderr)
-            self.assertTrue(json.loads(shipped.stdout)["passed"])
-            bare = cli("geometry", "--season", "yard-bare")
-            self.assertEqual((bare.returncode, bare.stderr.strip()), (2, "no field geometry for this season yet"))
-            done = cli("answers", "--season", names[0], "--json")
-            self.assertEqual(done.returncode, 0, done.stderr)
-            got = json.loads(done.stdout)
+                self.assertIn(expected_name, payload["listed"])
+            self.assertEqual(payload["shipped_rc"], 0)
+            self.assertTrue(payload["shipped"]["passed"])
+            self.assertEqual((payload["bare_rc"], payload["bare_err"]), (2, "no field geometry for this season yet"))
+            self.assertEqual(payload["done_rc"], 0)
+            got = payload["done"]
             here = answers(read_snapshot(SEASONS / names[0] / "snapshot.json"))
             self.assertEqual(got["identity"], {**here["identity"], "season": names[0]})
             self.assertEqual(differences({**here, "identity": got["identity"]}, got), [])
-            refused = cli("answers", "--season", "no-such-season", "--json")  # control
-            self.assertNotEqual(refused.returncode, 0)
-            self.assertIn(names[0], refused.stderr + refused.stdout)
+            self.assertNotEqual(payload["refused_rc"], 0)  # control
+            self.assertIn(names[0], payload["refused_msg"])
 
 
 if __name__ == "__main__":

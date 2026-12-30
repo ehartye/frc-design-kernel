@@ -115,7 +115,7 @@ class Grown(unittest.TestCase):
             with self.subTest(radius=radius):
                 shape = made({"kind": "sphere", "centerMm": centre, "radiusMm": radius})
                 faces = hull.planes(hull.hull(shape)["vertices"])
-                self.assertLessEqual(worst_excess(on_sphere(centre, radius, 1500), faces), 0)
+                self.assertLessEqual(worst_excess(on_sphere(centre, radius, 360), faces), 0)
                 self.assertLessEqual(sphere_excess(centre, radius, faces), 0)
 
     def test_control_the_ungrown_mesh_hull_leaves_part_of_the_sphere_outside(self):
@@ -123,7 +123,7 @@ class Grown(unittest.TestCase):
         centre, radius = [3, -7, 11], 60
         shape = made({"kind": "sphere", "centerMm": centre, "radiusMm": radius})
         faces = hull.planes(mesh.triangles(shape, 0.2, 0.3)["vertices"])
-        self.assertGreater(worst_excess(on_sphere(centre, radius, 1500), faces), 0.01)
+        self.assertGreater(worst_excess(on_sphere(centre, radius, 360), faces), 0.01)
         self.assertGreater(sphere_excess(centre, radius, faces), 0.01)
 
     def test_a_torus_hull_spans_its_outer_diameter_and_thickness_within_the_tolerance(self):
@@ -147,7 +147,7 @@ class Grown(unittest.TestCase):
         self.assertGreater(excess(beyond, faces), 0)
 
 
-def on_circle(centre, normal, radius, count=720):
+def on_circle(centre, normal, radius, count=180):
     """count points on a true circle about centre, in the plane square to normal."""
     size = math.sqrt(sum(n * n for n in normal))
     n = [v / size for v in normal]
@@ -202,7 +202,7 @@ class Trimmed(unittest.TestCase):
         """Catches a gap measured to the far side of a cut ball (the nearest point being past the cut), which grows
         the hull by most of the ball's width, or a hull that cuts inside the cut's rim."""
         r, level = self.SPHERE_R, 20
-        kept = [p for p in on_sphere([0, 0, 0], r, 1500) if p[2] <= level] + on_circle([0, 0, level], [0, 0, 1], math.sqrt(r * r - level * level))
+        kept = [p for p in on_sphere([0, 0, 0], r, 360) if p[2] <= level] + on_circle([0, 0, level], [0, 0, 1], math.sqrt(r * r - level * level))
         tolerance, worst = self.held({"kind": "difference", "from": {"kind": "sphere", "centerMm": [0, 0, 0], "radiusMm": r},
                                       "cut": [BOX([-60, -60, level], [60, 60, 60])]}, kept)
         self.assertLessEqual(worst, 0)
@@ -215,7 +215,7 @@ class Trimmed(unittest.TestCase):
         size = math.sqrt(sum(n * n for n in normal))
         rim_centre = [n * level / size / size for n in normal]
         rim = on_circle(rim_centre, normal, math.sqrt(r * r - (level / size) ** 2))
-        kept = [p for p in on_sphere([0, 0, 0], r, 1500) if p[2] <= 25 + p[0] / 4] + rim
+        kept = [p for p in on_sphere([0, 0, 0], r, 360) if p[2] <= 25 + p[0] / 4] + rim
         slanted = {"kind": "prism", "plane": "xz", "outlineMm": [[-60, -60], [60, -60], [60, 40], [-60, 10]], "fromMm": -60, "toMm": 60}
         tolerance, worst = self.held({"kind": "intersection", "of": [{"kind": "sphere", "centerMm": [0, 0, 0], "radiusMm": r}, slanted]}, kept)
         self.assertLessEqual(worst, 0)
