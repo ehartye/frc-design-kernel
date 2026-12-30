@@ -14,8 +14,8 @@ import re
 from pathlib import Path
 
 PAGE_MARK = re.compile(r"^<!-- page (\d+) -->\s*$")
-RULE_KEY = re.compile(r"^\*\*([A-Z]{1,2}\d{3})\b")
-"""A numbered rule starts a paragraph in bold with its key ('**G104 \\*Stay light.** ...')."""
+RULE_KEY = re.compile(r"^\*\*([A-Z]{1,2}\d{1,3}(?:-[A-Z])?)(?=[.\s*])")
+"""A numbered rule starts a paragraph in bold with its key ('**G104 \\*Stay light.** ...' or '**G15-A. ...**')."""
 STRUCK = re.compile(r"~~.*?~~|<del>.*?</del>", re.S)
 TAG = re.compile(r"</?(?:sup|sub|th|td|tr|table|br)\b[^>]*>|<img\b[^>]*>", re.I)
 ESCAPE = re.compile(r"\\([\\`*_\[\]<>#~&|])")

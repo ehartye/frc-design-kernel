@@ -40,12 +40,15 @@ def _columns(blocks, j, lo):
             _box(blocks[i - 1])[1] >= top - GAP and _box(blocks[i - 1])[2] <= x + GAP:
         i -= 1
     columns, current, k = [blocks[i:j]], [blocks[j]], j + 1
+    prev_right = max(_box(p)[2] for p in columns[-1])
     while k < len(blocks):
         b = blocks[k]
         if _jump(blocks[k - 1], b) and _box(b)[1] >= top - GAP:
             columns.append(current)
+            prev_right = max(_box(p)[2] for p in columns[-1])
             current = [b]
-        elif _text_block(b) and b.page == blocks[j].page and _box(b)[0] >= _box(current[0])[0] - GAP:
+        elif _text_block(b) and b.page == blocks[j].page and _box(b)[0] > prev_right - GAP and \
+                _box(b)[1] >= _box(current[-1])[1] - GAP:
             current.append(b)
         else:
             break

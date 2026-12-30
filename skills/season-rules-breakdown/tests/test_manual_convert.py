@@ -450,6 +450,70 @@ class Units(unittest.TestCase):
         self.assertEqual([heading_level(t, "H2") for t in ("6 MATCH", "6.5 Rule", "10.6.6 Small", "Contents")],
                          [1, 2, 3, 2])
 
+    def test_row_ranges_ignores_stray_space_in_empty_cell(self):
+        """Catches false vertical-overlap errors when an empty cell carries a high paragraph-mark space."""
+        from types import SimpleNamespace
+        from manualpdf import tablegrid
+        from manualpdf.errors import ConversionError
+
+        def glyph(text, x0, top, x1, bottom, page=1):
+            return SimpleNamespace(text=text, x0=x0, top=top, x1=x1, bottom=bottom, page=page)
+
+        def cell(glyphs):
+            return SimpleNamespace(
+                continuation=False, rowspan=1, figures=[],
+                ink=lambda: [g for g in glyphs if not g.text.isspace()],
+                pages=lambda: sorted({g.page for g in glyphs}),
+                extent=lambda p=None: (
+                    min(g.x0 for g in (([x for x in glyphs if not x.text.isspace()] or glyphs))),
+                    min(g.top for g in (([x for x in glyphs if not x.text.isspace()] or glyphs))),
+                    max(g.x1 for g in (([x for x in glyphs if not x.text.isspace()] or glyphs))),
+                    max(g.bottom for g in (([x for x in glyphs if not x.text.isspace()] or glyphs))),
+                ),
+            )
+
+        r1 = SimpleNamespace(cells=[cell([glyph("A", 10, 100, 30, 110)])], ranges={})
+        r2 = SimpleNamespace(cells=[cell([glyph("B", 10, 115, 30, 125)]), cell([glyph(" ", 50, 102, 55, 112)])], ranges={})
+        tablegrid.row_ranges([r1, r2], {1: [98, 112.5, 127]})
+        self.assertLess(r1.ranges[1][1], r2.ranges[1][1])
+        r_bad = SimpleNamespace(cells=[cell([glyph("C", 10, 105, 30, 115)])], ranges={})
+        with self.assertRaises(ConversionError):  # control: real ink overlap still fails
+            tablegrid.row_ranges([r1, r_bad], {1: []})
+
+    def test_footer_stale_total_note_vs_real_mismatch(self):
+        """Catches false failures on a stale 'of N' footer total while keeping truncated/wrong footers failing."""
+        from manualpdf import furniture
+        stale = [{"page": i, "printed_number": f"{i} of 3", "printed_value": i} for i in range(1, 5)]
+        notes, fails = furniture.check_numbers(stale, 4)
+        self.assertEqual(fails, [])
+        self.assertTrue(any("stale" in n for n in notes), notes)
+        truncated = [{"page": i, "printed_number": f"{i} of 5", "printed_value": i} for i in range(1, 5)]
+        _, t_fails = furniture.check_numbers(truncated, 4)  # control: total > page_count still fails
+        self.assertTrue(t_fails)
+        wrong = [{"page": 1, "printed_number": "1 of 2", "printed_value": 1},
+                 {"page": 2, "printed_number": "7 of 2", "printed_value": 7}]
+        _, w_fails = furniture.check_numbers(wrong, 2)  # control: wrong printed page still fails
+        self.assertTrue(w_fails)
+
+    def test_layout_tables_keeps_wider_centered_line_in_column(self):
+        """Catches centered multi-column runs splitting into overlapping tables when a lower line is wider."""
+        from types import SimpleNamespace
+        from manualpdf import layouttables
+
+        def blk(text, x0, top, x1, bottom):
+            g = SimpleNamespace(text=text, x0=x0, top=top, x1=x1, bottom=bottom, page=1)
+            return SimpleNamespace(kind="para", boxed=False, page=1, last_page=1, glyphs=[g])
+
+        blocks = [
+            blk("left1", 50, 100, 120, 110), blk("left2", 45, 120, 125, 130),
+            blk("mid1", 200, 100, 260, 110), blk("mid2-much-wider", 180, 120, 280, 130),
+            blk("right1", 340, 100, 410, 110), blk("right2", 335, 120, 415, 130),
+        ]
+        out = layouttables.replace(blocks)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(len(out[0].record), 3)
+        self.assertEqual([len(c) for c in out[0].record], [2, 2, 2])
+
 
 if __name__ == "__main__":
     unittest.main()

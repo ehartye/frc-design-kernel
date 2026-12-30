@@ -149,13 +149,26 @@ def column_bounds(rows, xs):
     return xs_out, kinds, pad
 
 
+def _has_ink(cell, page):
+    """True when a cell prints at least one non-space glyph or a figure on `page`."""
+    return any(g.page == page for g in cell.ink()) or any(f.page == page for f in cell.figures)
+
+
+def _row_cells_on_page(cells, page):
+    """Cells to measure a row's vertical extent on `page`: ignore whitespace-only cells when the row
+    has printed content on that page (Word's empty paragraph mark can sit above the row's text)."""
+    on_page = [c for c in cells if page in c.pages()]
+    return [c for c in on_page if _has_ink(c, page)] or on_page
+
+
 def row_bands(rows):
     """Before placing: each row's vertical band per page, from the tops and bottoms of its cells' text
     (the smallest bottom, so that a merged cell centred over several rows does not stretch it)."""
     for row in rows:
         bands = {}
-        for c in _content(row):
-            for page in c.pages():
+        content = _content(row)
+        for page in sorted({p for c in content for p in c.pages()}):
+            for c in _row_cells_on_page(content, page):
                 e = c.extent(page)
                 if e:
                     b = bands.setdefault(page, [e[1], e[3]])
@@ -305,8 +318,8 @@ def row_ranges(rows, ys_by_page):
     for row in rows:
         cells = [c for c in row.cells if not c.continuation and c.rowspan == 1] or \
                 [c for c in row.cells if not c.continuation]
-        for cell in cells:
-            for page in cell.pages():
+        for page in sorted({p for c in cells for p in c.pages()}):
+            for cell in _row_cells_on_page(cells, page):
                 e = cell.extent(page)
                 if e:
                     lo, hi = spans.get((id(row), page), (e[1], e[3]))
