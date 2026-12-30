@@ -230,6 +230,7 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
     auto_s, open_tele_s, closed_tele_s = resolve_phase_windows(season, seconds)
     auto_climb_pts, tele_climb_pts, auto_climb_s, tele_climb_s = _estimate_endgame_budget(scenario, entry)
 
+    col_beh = next((b for b in pol.behaviors if b.module == "collect_stock"), None)
     recirculates = any(t.resolved_after_score == "return" for t in targets)
     acq_s = eff_in_s + 0.38 + (0.30 if len(elig_stock) <= 30 else 0.0)
     moving_fire = bool(out.fires_while_moving and out.kind == "ranged")
@@ -260,11 +261,16 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
     sc_beh = next((b for b in pol.behaviors if b.module == "score_target"), None)
     if prim_cap <= 3:
         batch = min(prim_cap, max(1, int(sc_beh.params.get("min_batch", prim_cap)) if sc_beh else prim_cap))
+    elif col_beh is not None and len(elig_stock) > 20:
+        fill_t = min(prim_cap, int(col_beh.params.get("fill_target", prim_cap)))
+        min_b = int(sc_beh.params.get("min_batch", 6)) if sc_beh else 6
+        batch = min(prim_cap, max(6, min_b, int(round(fill_t * 0.68))))
     else:
         batch = min(prim_cap, max(6, min(int(sc_beh.params.get("min_batch", prim_cap)) if sc_beh else prim_cap, int(prim_cap * 0.85))))
     banks_closed = any(b.module == "bank_stock" for b in pol.behaviors) and bool(scenario.alliance_banking_targets(al))
     if banks_closed:
-        avail_open_s = max(0.0, avail_open_s * 0.68 - 2.0 * eff_rt_s)
+        closed_only_bank = all(bool(b.params.get("only_when_window_closed", True)) for b in pol.behaviors if b.module == "bank_stock")
+        avail_open_s = max(0.0, avail_open_s * 0.85 - eff_rt_s) if closed_only_bank else max(0.0, avail_open_s * 0.68 - 2.0 * eff_rt_s)
     pre_batches = min(0.0 if banks_closed else (0.5 if any(b.module == "ferry_stock" for b in pol.behaviors) else 1.0), closed_tele_s / max(6.0, batch * acq_s + eff_rt_s)) if closed_tele_s > 4.0 else 0.0
     pre_pieces = min(pre_batches * batch, avail_open_s / max(0.15, eff_fire_s) * 0.65)
     raw_tele, open_cycles = _teleop_open_pieces_and_cycles(

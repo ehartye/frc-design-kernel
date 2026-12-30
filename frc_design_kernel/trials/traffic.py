@@ -46,6 +46,7 @@ class StuckState:
     anchor_s: float = 0.0
     escape_until_s: float = 0.0
     escape_dir: tuple[float, float] = (0.0, 0.0)
+    last_escape_s: float = -1e9
 
 
 def _normalize(vx: float, vy: float) -> tuple[float, float]:
@@ -196,6 +197,7 @@ def _trigger_escape(
     bounds_xy: tuple[float, float, float, float],
     now_s: float,
     solid_polygons: Sequence = (),
+    prior_escape_s: float = -1e9,
 ) -> StuckState:
     bx, by = _nearest_blocker_dir(self_agent, desired_dir, neighbors, obstacles, bounds_xy, solid_polygons)
     away = (-bx, -by)
@@ -224,15 +226,17 @@ def _trigger_escape(
         cand_cross = desired_dir[0] * cy - desired_dir[1] * cx
         side_bonus = 0.01 if cand_cross * pref_sgn > 0.0 else 0.0
         clear_flag = 1.0 if clr > 0.0 else 0.0
-        clr_term = min(clr, 0.35) if clr > 0.20 else clr
+        clr_term = min(clr, 1.45)
+        lateral_bonus = 0.28 if (clr >= 0.75 and -0.60 <= fwd_dot <= 0.73) else 0.0
         prog = 0.35 * max(-0.5, fwd_dot) if clr > 0.20 else 0.0
         not_rev = 0.20 if (clr > 0.20 and fwd_dot > -0.90) else 0.0
-        score = (clear_flag, clr_term + prog + not_rev + 0.05 * away_dot + side_bonus)
+        score = (clear_flag, clr_term + lateral_bonus + prog + not_rev + 0.05 * away_dot + side_bonus)
         if score > best_score:
             best_score = score
             best_dir = (cx, cy)
-    until = now_s + 0.70
-    return StuckState(self_agent.x_m, self_agent.y_m, until, until, best_dir)
+    dur = 1.15 if (now_s - prior_escape_s) <= 3.0 else 0.70
+    until = now_s + dur
+    return StuckState(self_agent.x_m, self_agent.y_m, until, until, best_dir, now_s)
 
 
 def steer_around_traffic(
@@ -251,16 +255,16 @@ def steer_around_traffic(
     """Compute deconflicted planar velocity, updated watchdog state and replan flag."""
     dx, dy = _normalize(desired_dir[0], desired_dir[1])
     if desired_speed_mps <= 1e-4 or (dx == 0.0 and dy == 0.0):
-        return (0.0, 0.0), StuckState(self_agent.x_m, self_agent.y_m, now_s, 0.0, (0.0, 0.0)), False
+        return (0.0, 0.0), StuckState(self_agent.x_m, self_agent.y_m, now_s, 0.0, (0.0, 0.0), stuck.last_escape_s), False
 
     if now_s < stuck.escape_until_s:
         spd = min(desired_speed_mps, 1.45)
         return (stuck.escape_dir[0] * spd, stuck.escape_dir[1] * spd), stuck, False
 
     if stuck.anchor_s == 0.0 or hypot(self_agent.x_m - stuck.anchor_x_m, self_agent.y_m - stuck.anchor_y_m) > 0.18:
-        stuck = StuckState(self_agent.x_m, self_agent.y_m, now_s, 0.0, (0.0, 0.0))
+        stuck = StuckState(self_agent.x_m, self_agent.y_m, now_s, 0.0, (0.0, 0.0), stuck.last_escape_s)
     elif desired_speed_mps > 0.20 and now_s - stuck.anchor_s >= 1.15:
-        esc = _trigger_escape(self_agent, (dx, dy), neighbors, obstacles, bounds_xy, now_s, solid_polygons)
+        esc = _trigger_escape(self_agent, (dx, dy), neighbors, obstacles, bounds_xy, now_s, solid_polygons, stuck.last_escape_s)
         spd = min(desired_speed_mps, 1.45)
         return (esc.escape_dir[0] * spd, esc.escape_dir[1] * spd), esc, True
 

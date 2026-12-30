@@ -320,15 +320,28 @@ class CorridorGraph:
             candidates.sort(key=lambda pt: (hypot(pt.x_m - xy[0], pt.y_m - xy[1]), pt.node_id))
             result = candidates[0]
             if env is not None and (blocking or self.solid_polygons):
+                inflate = 0.5 * env.width_m + margin_m
+                z_lo, z_hi = max(0.02, env.clearance_m), env.upright_height_m + margin_m
+                best_clear: NavNode | None = None
+                best_los: NavNode | None = None
                 for pt in candidates:
                     if blocking and segment_crosses_blocked_zone(xy, (pt.x_m, pt.y_m), blocking, env, margin_m=margin_m)[0]:
                         continue
-                    if self.solid_polygons and seg_blocks_shortcut(
-                        xy, (pt.x_m, pt.y_m), self.solid_polygons, max(0.02, env.clearance_m), env.upright_height_m + margin_m, 0.5 * env.width_m + margin_m,
-                    ):
+                    if self.solid_polygons and seg_blocks_shortcut(xy, (pt.x_m, pt.y_m), self.solid_polygons, z_lo, z_hi, inflate):
+                        if best_los is None and not seg_crosses_solid_polygons(xy, (pt.x_m, pt.y_m), self.solid_polygons, z_lo, z_hi, 0.0):
+                            best_los = pt
                         continue
-                    result = pt
+                    best_clear = pt
                     break
+                if best_clear is not None:
+                    result = best_clear
+                    if best_los is not None and self.solid_polygons and seg_crosses_solid_polygons(xy, xy, self.solid_polygons, z_lo, z_hi, inflate):
+                        d_los = hypot(best_los.x_m - xy[0], best_los.y_m - xy[1])
+                        d_clr = hypot(best_clear.x_m - xy[0], best_clear.y_m - xy[1])
+                        if d_clr > max(2.2, 2.0 * d_los):
+                            result = best_los
+                elif best_los is not None:
+                    result = best_los
         if len(self._anchor_cache) >= 4096:
             self._anchor_cache.clear()
         self._anchor_cache[cache_key] = result

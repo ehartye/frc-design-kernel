@@ -205,13 +205,13 @@ def _step_3d_robots(
                 latched_period=drv.latched_period,
                 latched_key=drv.latched_key,
                 partner_endgame_xys=p_eg_xys,
-                prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id),
+                prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id), force_graph_route=(ctx["ai_states"][e.id].stall_count >= 1),
             )
             ctx["meta"][e.id] = meta
             ctx["coords"][e.id] = coords
             ctx["ai_states"][e.id], dec, ctx["paths"][e.id], d_counts = step_robot_decision(
                 e, scenario, ctx["ai_states"][e.id], obs, ctx["driver_rt"][e.id], claimed[e.alliance],
-                planned, ctx["envelopes"][e.id], agents, ctx["signals"][e.alliance],
+                planned, ctx["envelopes"][e.id], agents, ctx["signals"][e.alliance], prev_goal_id=(dec.goal_id if dec else None), prev_path=ctx["paths"][e.id], force_replan=ctx["replan"][e.id],
             )
             ctx["ai_decs"][e.id] = dec
             ctx["replan"][e.id] = False

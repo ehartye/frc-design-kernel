@@ -32,6 +32,7 @@ from .corridor_nav import (
     escape_ceiling_zones,
     segment_crosses_blocked_zone,
 )
+from .corridor_nav_helpers import preserve_forward_path
 from .driver_profile import DriverRuntime, apply_driver_execution, filter_observation_for_driver
 from .role_ai import match_policy_area, step_role_ai
 from .stock_sweep import compute_sweep_bonus_and_chord, retain_pursuit_candidate
@@ -289,6 +290,7 @@ def _append_station_slot_options(
     in_band_fn, claimed: set[str], partner_goals: Collection[str], partner_xys: Sequence[tuple[float, float]],
     supply_queues: Mapping[str, Sequence[int]] | None,
     stock_opts: list, coords: dict, planned: dict, station_yaws: dict[str, float],
+    prev_goal_id: str | None = None,
 ) -> None:
     if not scenario.staffed_supplies:
         return
@@ -298,10 +300,13 @@ def _append_station_slot_options(
         if _compatible_output(entry, tgt) is not None for pk in tgt.piece_kinds
     }
     opp_tag = " red " if entry.alliance == "BLUE" else " blue "
+    bx0, bx1, by0, by1 = scenario.bounds_xy
     active_pts = [
         (seeds[i].kind, stock_xyz[i][0], stock_xyz[i][1])
         for i in range(len(seeds))
         if i not in all_held_idx and i not in in_flight_idx and i not in gone
+        and bx0 <= stock_xyz[i][0] <= bx1 and by0 <= stock_xyz[i][1] <= by1
+        and spec.matching_input(seeds[i].kind, stock_xyz[i][2]) is not None
     ]
     for sup in scenario.staffed_supplies:
         if sup.alliance.upper() != entry.alliance.upper():
@@ -318,9 +323,10 @@ def _append_station_slot_options(
         base_in_s = scenario.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if scenario.rate_limits else inp.seconds_per_piece
         eff_slot_s = base_in_s + (2.2 if sup.chute_top_xyz is not None else sup.interval_s)
         for s_idx, s_xy in enumerate(slots_xy):
-            if any(pk == sup.kind and hypot(px - s_xy[0], py - s_xy[1]) <= 1.95 for pk, px, py in active_pts):
-                continue
             slot_id = f"station:{sup.supply_id}:slot-{s_idx + 1}"
+            suppress_r = 1.50 if prev_goal_id == slot_id else 1.95
+            if any(pk == sup.kind and hypot(px - s_xy[0], py - s_xy[1]) <= suppress_r for pk, px, py in active_pts):
+                continue
             my_d = hypot(pos[0] - s_xy[0], pos[1] - s_xy[1])
             partner_near = any(
                 (d_p := hypot(px - s_xy[0], py - s_xy[1])) <= 0.92 and (d_p < my_d - 0.05 or d_p <= 0.60)
@@ -436,14 +442,14 @@ def build_tactical_observation(
     climbing_active: bool = False, latched_ids: Collection[str] = (),
     buffer_pool=None, latched_period: str | None = None, latched_key: str | None = None,
     partner_endgame_xys: Sequence[tuple[float, float]] = (),
-    prev_goal_id: str | None = None,
+    prev_goal_id: str | None = None, force_graph_route: bool = False,
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
     edge_pen = corridor_congestion(scenario.graph, [a for k, a in agents_now.items() if k != rid])
     in_band_fn = scenario.passage_band_check or (lambda _p: False)
     area_fn = scenario.area_classifier or (lambda _p, src: src)
-    pos_band = in_band_fn((pos[0], pos[1], 0.0))
+    pos_band = in_band_fn((pos[0], pos[1], 0.0)) or force_graph_route
     gone = inactive_idx or set()
     seeds = scenario.stock if stock_seeds is None else stock_seeds
     w_res = window_fn(entry.alliance, t)
@@ -464,7 +470,7 @@ def build_tactical_observation(
     _append_station_slot_options(
         entry, scenario, pos, env, edge_pen, pos_band, phase_ctrl, held_kinds, ferry_tgt,
         seeds, stock_xyz, all_held_idx, in_flight_idx, gone, in_band_fn, claimed,
-        partner_goals, partner_xys, supply_queues, stock_opts, coords, planned, station_yaws,
+        partner_goals, partner_xys, supply_queues, stock_opts, coords, planned, station_yaws, prev_goal_id,
     )
     stock_opts.sort(key=lambda o: (0 if o.route.status == "reachable" else 1, o.route.travel_s if o.route.travel_s is not None else 1e9, o.target_id))
 
@@ -525,6 +531,10 @@ def step_robot_decision(
     env: BotEnvelope,
     agents_now: Mapping[str, AgentState],
     alliance_signals: dict[str, Any],
+    *,
+    prev_goal_id: str | None = None,
+    prev_path: Sequence[tuple[float, float]] = (),
+    force_replan: bool = False,
 ) -> tuple[RoleState, RoleDecision, list[tuple[float, float]], dict[str, int]]:
     """Run driver filtering -> modular arbiter -> driver execution -> waypoint resolution."""
     esc_xy = escape_ceiling_zones(
@@ -546,7 +556,7 @@ def step_robot_decision(
         in_band_fn = scenario.passage_band_check or (lambda _p: False)
         _, pr = plan_route(
             scenario.graph, obs.pose_xy, dec.target_xy, env, edge_pen,
-            in_band_fn((obs.pose_xy[0], obs.pose_xy[1], 0.0)), scenario.clearance_margin_m,
+            in_band_fn((obs.pose_xy[0], obs.pose_xy[1], 0.0)) or state.stall_count >= 1, scenario.clearance_margin_m,
         )
         if pr.status == "reachable" and pr.waypoints:
             waypoints = list(pr.waypoints)
@@ -558,4 +568,5 @@ def step_robot_decision(
         waypoints = list(planned[dec.goal_id].waypoints)
     else:
         waypoints = []
+    waypoints = preserve_forward_path(prev_goal_id, dec.goal_id, prev_path, waypoints, force_replan=force_replan)
     return nxt_state, dec, waypoints, counts
