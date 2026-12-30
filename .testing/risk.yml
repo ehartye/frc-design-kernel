@@ -1,0 +1,126 @@
+# Risk map for frc-design-kernel tests.
+# First matching area wins, so specific areas come before broad ones.
+phase: dev
+consumers: []
+weights:
+  wait: 1
+  agent: 1
+  ci: 1
+  churn: 1
+lanes:
+  edit:
+    runs: affected-files
+    trigger: agent-edit
+  merge:
+    runs: critical+standard
+    trigger: local-pre-push
+  scheduled:
+    runs: all
+    trigger: on-request
+    os:
+      - ubuntu
+      - windows
+  release:
+    runs: all+clean-install
+    trigger: tag
+    os:
+      - ubuntu
+      - windows
+areas:
+  # Structure, ceiling, and neutrality guards.
+  - path: tests/test_size_rules.py
+    tier: critical
+    why: enforces module (<= 600L), function (<= 120L), and no-circular-import ceilings
+  - path: tests/test_neutral.py
+    tier: critical
+    why: prevents personal machine paths from leaking into source, docs, or data
+  - path: tests/game_model/test_package.py
+    tier: critical
+    why: enforces game_model stdlib-only isolation and season neutrality
+  # Contact-force law, trial calibration, and MuJoCo parity.
+  - path: frc_design_kernel/trials/contact.py
+    tier: critical
+    why: contact-force law; silent drift invalidates every planar and 3D trial
+  - path: frc_design_kernel/trials/drives.py
+    tier: critical
+    why: belt/roller/wheel actuation law used by planar and 3D trials
+  - path: frc_design_kernel/trials/planar.py
+    tier: critical
+    why: fixed-step planar solver and calibration baseline
+  - path: frc_design_kernel/trials/mujoco_contact.py
+    tier: critical
+    why: applies the library contact law at MuJoCo contact points
+  - path: frc_design_kernel/trials/mujoco_run.py
+    tier: critical
+    why: runs the optional 3D MuJoCo trial engine
+  - path: frc_design_kernel/trials/record.py
+    tier: critical
+    why: trial pass/fail criterion, ranges, step comparison, and sensitivity math
+  - path: tests/trial_cases.py
+    tier: critical
+    why: shared calibration set including squeeze and standing seating controls
+  # Rules model, referee, and season-neutrality contract.
+  - path: game_model/**
+    tier: critical
+    why: rules model, answers, and live/replay referee; a wrong rule or score breaks every consumer
+  - path: seasons/**
+    tier: critical
+    why: committed season snapshots and field maps verified against answers.json
+  # Geometry and clearance measurement.
+  - path: frc_design_kernel/measure/clearance.py
+    tier: critical
+    why: clearance and interference proofs; a false pass lets colliding parts ship
+  - path: frc_design_kernel/measure/approach.py
+    tier: critical
+    why: seat-bearing and withdrawal checks
+  - path: frc_design_kernel/measure/attachment.py
+    tier: critical
+    why: floating/loose part detection and measured mounts
+  - path: frc_design_kernel/measure/field_geometry.py
+    tier: critical
+    why: extracts canonical field items from CAD
+  - path: frc_design_kernel/measure/field_assets.py
+    tier: critical
+    why: SHA-verified local STEP hydration and cache handling
+  - path: frc_design_kernel/measure/proofs.py
+    tier: critical
+    why: exact geometric shortcuts for straight-slide clearance proofs
+  - path: frc_design_kernel/measure/search.py
+    tier: critical
+    why: adaptive clearance search proving nothing was missed
+  # Match QC, referee parity, and solo audit.
+  - path: frc_design_kernel/trials/match_qc.py
+    tier: standard
+    why: match QA/QC failure diagnostics and per-robot attribution
+  - path: frc_design_kernel/trials/match_qc_motion.py
+    tier: standard
+    why: loop, pitch-stability, and oscillation QC diagnostics
+  - path: frc_design_kernel/trials/solo_audit*.py
+    tier: standard
+    why: solo expectation accounting and 7-invariant audit
+  - path: frc_design_kernel/trials/concept_*.py
+    tier: standard
+    why: conceptual match simulation, stations, geometry, and outcome summarization
+  # Low: examples, docs, and static showcase pages.
+  - path: examples/**
+    tier: low
+    why: invented reference examples
+  - path: .github/pages/**
+    tier: low
+    why: static data model showcase pages
+  - path: "*.md"
+    tier: low
+    why: documentation
+  # Everything else.
+  - path: frc_design_kernel/**
+    tier: standard
+    why: library source
+  - path: js/**
+    tier: standard
+    why: Pyodide referee wrapper parity
+  - path: skills/**
+    tier: standard
+    why: manual conversion skill and docs
+  - path: tests/**
+    tier: standard
+    why: test suite

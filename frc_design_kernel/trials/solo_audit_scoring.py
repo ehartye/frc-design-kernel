@@ -16,13 +16,16 @@ from .role_types import match_policy_area
 def resolve_phase_windows(season, seconds: float) -> tuple[float, float, float]:
     """Return ``(auto_s, open_teleop_s, closed_teleop_s)`` from native season clock or generic defaults."""
     auto_s, match_s, has_shifts = 20.0, float(seconds), False
-    if season is not None:
-        try:
-            phases = answers(season)["clock"]["phases"]
-            auto_s = float(next((p["end"]["si"] for p in phases if p["control"] == "AUTONOMOUS"), 20.0))
-            match_s, has_shifts = float(phases[-1]["end"]["si"]), len(phases) >= 6
-        except Exception:
-            pass
+    if season is not None and hasattr(season, "of_type"):
+        ans = answers(season)
+        phases = (ans.get("clock") or {}).get("phases") or ()
+        if phases:
+            try:
+                auto_s = float(next(((p.get("end") or {}).get("si", 20.0) for p in phases if p.get("control") == "AUTONOMOUS"), 20.0))
+                match_s = float((phases[-1].get("end") or {}).get("si", seconds))
+                has_shifts = len(phases) >= 6
+            except (KeyError, IndexError, TypeError, ValueError):
+                pass
     teleop_s = max(0.0, min(float(seconds), match_s) - auto_s - (3.0 if has_shifts else 0.0))
     return (auto_s, round(0.62 * teleop_s, 1), round(0.38 * teleop_s, 1)) if (has_shifts and teleop_s > 60.0) else (auto_s, round(teleop_s, 1), 0.0)
 
@@ -145,11 +148,11 @@ def _award_entries(season) -> tuple[float, dict[str, str], list[dict[str, Any]]]
 def target_piece_points(season, tgt, spec=None) -> tuple[float, float, str]:
     """Return ``(auto_pts, teleop_pts, source)`` from native ``answers(season)['scoring']`` or priority fallback."""
     fallback = max(1.0, float(getattr(tgt, "priority", 1.0))) if tgt is not None else 1.0
-    if season is None or tgt is None:
+    if season is None or tgt is None or not hasattr(season, "of_type"):
         return fallback, fallback, "fallback"
     try:
         _, p_terms, entries = _award_entries(season)
-    except Exception:
+    except (KeyError, IndexError, TypeError, ValueError):
         return fallback, fallback, "fallback"
 
     key_ids = [

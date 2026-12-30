@@ -493,6 +493,38 @@ class FieldAssetsHydrateTest(unittest.TestCase):
             fresh = {**stale, "colorSchema": field_assets.COLOR_SCHEMA}
             self.assertTrue(field_assets._viewer_cache_matches(fresh, "a" * 64, "b" * 64, 12.0, 0.65, 15.0))
 
+    def test_default_cache_dir_is_neutral_and_env_overrides(self):
+        """Catches a plugin-specific default field-cache path or ignored FRC_FIELD_CACHE override."""
+        expected_default = Path.home() / ".cache" / "frc-design-kernel" / "field-cache"
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(field_assets.CACHE_ENV, None)
+            default_path = field_assets.default_cache_dir()
+            self.assertEqual(default_path, expected_default)
+            self.assertNotIn("agent-frc", str(default_path).lower())
+
+            os.environ[field_assets.CACHE_ENV] = "   "
+            self.assertEqual(field_assets.default_cache_dir(), expected_default)
+
+        # Control: explicit FRC_FIELD_CACHE overrides the neutral default.
+        with tempfile.TemporaryDirectory() as d:
+            custom = Path(d) / "custom-cache"
+            with mock.patch.dict(os.environ, {field_assets.CACHE_ENV: str(custom)}):
+                resolved = field_assets.default_cache_dir()
+                self.assertEqual(resolved, custom)
+                self.assertNotEqual(resolved, expected_default)
+
+    def test_cli_field_assets_help_shows_neutral_default_cache(self):
+        """Catches stale plugin-specific cache paths lingering in field-assets CLI help text."""
+        import re
+        for cmd in ("hydrate", "viewer-cache"):
+            buf = io.StringIO()
+            with redirect_stdout(buf), self.assertRaises(SystemExit) as ctx:
+                cli.main(["field-assets", cmd, "--help"])
+            self.assertEqual(ctx.exception.code, 0)
+            compact = re.sub(r"\s+", "", buf.getvalue())
+            self.assertIn("~/.cache/frc-design-kernel/field-cache", compact)
+            self.assertNotIn("agent-frc", compact.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

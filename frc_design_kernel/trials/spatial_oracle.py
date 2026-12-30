@@ -427,7 +427,7 @@ def _validate_support_ok(placements: PlacementLedger | None, sup_key: str) -> bo
         if placements is not None:
             placements.validate_support(sup_key)
         return True
-    except Exception:
+    except ValueError:
         return False
 
 
