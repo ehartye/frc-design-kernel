@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+from functools import lru_cache
 import json
 import math
 import tempfile
@@ -70,6 +71,7 @@ from game_model.geometry import season_geometry
 ROOT = Path(__file__).resolve().parent.parent
 
 
+@lru_cache(maxsize=None)
 def _load_installed_season(name: str):
     if name not in installed.names():
         return None, None

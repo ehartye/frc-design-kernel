@@ -134,7 +134,7 @@ def min_distance_to_solid_polygons(
         n = len(poly)
         if n < 3:
             continue
-        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
+        ox0, ox1, oy0, oy1 = obs.bbox if (bbox := getattr(obs, "bbox", None)) and bbox != (0.0, 0.0, 0.0, 0.0) else _obs_bbox(obs)
         if best_sq < float("inf"):
             dx = (ox0 - sx1) if ox0 > sx1 else ((sx0 - ox1) if sx0 > ox1 else 0.0)
             dy = (oy0 - sy1) if oy0 > sy1 else ((sy0 - oy1) if sy0 > oy1 else 0.0)
@@ -150,15 +150,39 @@ def min_distance_to_solid_polygons(
                 return 0.0
             cx, cy = c
             dx_p, dy_p = d
-            for d2, vdx, vdy in (
-                _dist_pt_seg_vec_sq(cx, cy, ax, ay, bx, by),
-                _dist_pt_seg_vec_sq(ax, ay, cx, cy, dx_p, dy_p),
-                _dist_pt_seg_vec_sq(bx, by, cx, cy, dx_p, dy_p),
-            ):
+            sx, sy = bx - ax, by - ay
+            l2 = sx * sx + sy * sy
+            if l2 < 1e-12:
+                vx, vy = cx - ax, cy - ay
+            else:
+                t = ((cx - ax) * sx + (cy - ay) * sy) / l2
+                vx, vy = (cx - ax, cy - ay) if t <= 0.0 else ((cx - bx, cy - by) if t >= 1.0 else (cx - (ax + t * sx), cy - (ay + t * sy)))
+            d2 = vx * vx + vy * vy
+            if d2 < best_sq:
+                best_sq, win_dx, win_dy = d2, vx, vy
+            esx, esy = dx_p - cx, dy_p - cy
+            el2 = esx * esx + esy * esy
+            if el2 < 1e-12:
+                vx, vy = ax - cx, ay - cy
+                d2 = vx * vx + vy * vy
                 if d2 < best_sq:
-                    best_sq = d2
-                    win_dx = vdx
-                    win_dy = vdy
+                    best_sq, win_dx, win_dy = d2, vx, vy
+                vx, vy = bx - cx, by - cy
+                d2 = vx * vx + vy * vy
+                if d2 < best_sq:
+                    best_sq, win_dx, win_dy = d2, vx, vy
+            else:
+                inv_el2 = 1.0 / el2
+                ta = ((ax - cx) * esx + (ay - cy) * esy) * inv_el2
+                vx, vy = (ax - cx, ay - cy) if ta <= 0.0 else ((ax - dx_p, ay - dy_p) if ta >= 1.0 else (ax - (cx + ta * esx), ay - (cy + ta * esy)))
+                d2 = vx * vx + vy * vy
+                if d2 < best_sq:
+                    best_sq, win_dx, win_dy = d2, vx, vy
+                tb = ((bx - cx) * esx + (by - cy) * esy) * inv_el2
+                vx, vy = (bx - cx, by - cy) if tb <= 0.0 else ((bx - dx_p, by - dy_p) if tb >= 1.0 else (bx - (cx + tb * esx), by - (cy + tb * esy)))
+                d2 = vx * vx + vy * vy
+                if d2 < best_sq:
+                    best_sq, win_dx, win_dy = d2, vx, vy
     return float("inf") if best_sq == float("inf") else hypot(win_dx, win_dy)
 
 
@@ -186,13 +210,13 @@ def seg_crosses_solid_polygons(
         n = len(poly)
         if n < 3:
             continue
-        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
+        ox0, ox1, oy0, oy1 = obs.bbox if (bbox := getattr(obs, "bbox", None)) and bbox != (0.0, 0.0, 0.0, 0.0) else _obs_bbox(obs)
         if ox1 < sx0 or ox0 > sx1 or oy1 < sy0 or oy0 > sy1:
             continue
         if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
             return True
         for i in range(n):
-            c, d = poly[i], poly[(i + 1) % n]
+            c, d = poly[i], poly[i + 1 if i + 1 < n else 0]
             if _segs_hit(a, b, c, d):
                 return True
             if inflate_m > 1e-6:
@@ -240,14 +264,14 @@ def seg_blocks_shortcut(
         n = len(poly)
         if n < 3:
             continue
-        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
+        ox0, ox1, oy0, oy1 = obs.bbox if (bbox := getattr(obs, "bbox", None)) and bbox != (0.0, 0.0, 0.0, 0.0) else _obs_bbox(obs)
         if ox1 < sx0 or ox0 > sx1 or oy1 < sy0 or oy0 > sy1:
             continue
         if _pt_in_poly(a, poly) or _pt_in_poly(b, poly) or _pt_in_poly((mx, my), poly):
             return True
         d_seg = float("inf")
         for i in range(n):
-            c, d = poly[i], poly[(i + 1) % n]
+            c, d = poly[i], poly[i + 1 if i + 1 < n else 0]
             if _segs_hit(a, b, c, d):
                 return True
             d_seg = min(

@@ -32,6 +32,9 @@ def _missing(vs: list) -> tuple:
 
 def all_of(vs: list) -> V:
     """'And': False when any is False, else undecided when any is, else True (one pass over the answers)."""
+    if len(vs) == 1:
+        v = vs[0]
+        return v if v[0] is not False or v[1] or v[3] else FALSE
     false = none = false_said = false_call = said = called = False
     for holds, asserted, _, call in vs:
         if holds is False:
@@ -49,6 +52,9 @@ def all_of(vs: list) -> V:
 def any_of(vs: list) -> V:
     """'Or': True when any is True (asserted, or a call, only when every true case is), else undecided when any is,
     else False (one pass over the answers)."""
+    if len(vs) == 1:
+        v = vs[0]
+        return v if v[0] is not True or v[1] or v[3] else TRUE
     true = none = said = called = False
     true_said = true_call = True
     for holds, asserted, _, call in vs:

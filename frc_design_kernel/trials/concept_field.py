@@ -506,6 +506,7 @@ def cached_static_field_geometry(
             "obstacles": (),
             "ramps": (),
             "launch_guards": {},
+            "forbidden_zones": {},
             "floor_key": None,
             "init_states": (),
             "boundary_xy": (),
@@ -524,6 +525,7 @@ def cached_static_field_geometry(
     from .concept_collision import prepare_polygon_obstacles
     from .concept_geometry import extract_polygon_obstacles
     from .concept_season_env import derive_field_bounds_xy, extract_traversable_ramps
+    from .phase_zones import extract_phase_forbidden_zones
 
     eff_bounds = derive_field_bounds_xy(field, bounds_xy) if bounds_xy == (-8.0, 8.0, -3.8, 3.8) else bounds_xy
     polygons = extract_polygon_obstacles(field) if use_field_obstacles else ()
@@ -531,6 +533,7 @@ def cached_static_field_geometry(
     obstacles = extract_static_obstacles(field, bounds_xy=eff_bounds) if use_field_obstacles else ()
     ramps = extract_traversable_ramps(field)
     launch_guards = extract_launch_zone_guards(season, field) if season is not None else {}
+    forbidden_zones = extract_phase_forbidden_zones(season, field) if season is not None else {}
     floor_key = floor_support_key(season, field) if season is not None else None
     init_states = tuple(initial_fms_assertions(season, field)) if season is not None else ()
     boundary_xy = tuple((float(p[0]), float(p[1])) for p in getattr(field, "boundary", ()))
@@ -543,6 +546,7 @@ def cached_static_field_geometry(
         "obstacles": obstacles,
         "ramps": ramps,
         "launch_guards": launch_guards,
+        "forbidden_zones": forbidden_zones,
         "floor_key": floor_key,
         "init_states": init_states,
         "boundary_xy": boundary_xy,

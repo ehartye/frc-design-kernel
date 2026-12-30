@@ -50,7 +50,7 @@ class Rules:
                 for key in [k for k in self.open if k[0] == rule.id]:
                     self._close(key, t)  # the rule no longer applies: its violations end
                 continue
-            if isinstance(rule, Requirement) and self._judged(rule, t):
+            if type(rule) is Requirement and self._judged(rule, t):
                 continue
             for who in self._actors(rule, world, t):
                 found, value, fact = self.facts.carried(("rule", rule.id, who.name), lambda: self._broken(rule, who))
@@ -69,9 +69,9 @@ class Rules:
         return out
 
     def _actors(self, rule: Limit | Requirement, world: World, t: float):
-        if isinstance(rule, Limit) and rule.measure is Measure.COUNT and len(rule.per) == 1:
+        if type(rule) is Limit and rule.measure is Measure.COUNT and len(rule.per) == 1:
             role, = rule.per
-            if isinstance(role, Thing) and role.kind is ThingKind.PERSON:
+            if type(role) is Thing and role.kind is ThingKind.PERSON:
                 if world.people is None:
                     self.undecided.add(rule.id, role.id, "actor", unknown("the opening person roster"), t)
                     return
@@ -109,7 +109,7 @@ class Rules:
         if failed:
             return failed[0][1], None, failed[0][0]
         lacking = [(n, v) for n, v in conditions if v.holds is None]
-        if isinstance(rule, Limit):
+        if type(rule) is Limit:
             value, v = self._value(rule, who)
             found = v if value is None else all_of([v, V(breaks(self.ix.bounds[rule.id], value), v.asserted)])
             fact = "measure"
@@ -152,7 +152,7 @@ class Rules:
             return None, unknown(f"the {measure.name} of {subject.id} from {getattr(rule.reference, 'name', rule.reference)}")
         if measure is Measure.COUNT:
             found = self.facts.count(rule.subject, who.alliance, who.name)
-            if isinstance(found, V):
+            if type(found) is V:
                 return None, found
             n, asserted, called, undecided = found
             return (None, undecided) if undecided is not None else (float(n), V(True, asserted, (), called))

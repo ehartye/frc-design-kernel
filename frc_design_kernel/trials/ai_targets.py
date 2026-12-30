@@ -208,7 +208,23 @@ def _pose_ballistic_ok(
     *,
     check_yaw: bool = True,
     vel: Sequence[float] | None = None,
+    ballistic_cache: dict | None = None,
 ) -> bool:
+    cache_key = None
+    if ballistic_cache is not None and vel is None:
+        cache_key = (
+            id(field_obs),
+            entry.id,
+            tgt.resolved_id,
+            out.id,
+            round(float(pose_xy[0]), 3),
+            round(float(pose_xy[1]), 3),
+            round(float(cand_yaw), 3),
+            bool(check_yaw),
+        )
+        hit = ballistic_cache.get(cache_key)
+        if hit is not None:
+            return hit
     muzzle = compute_muzzle_xyz(pose_xy, cand_yaw, entry.spec, out, tgt.center_xyz[:2])
     is_top = tgt.opening_normal is not None and tgt.opening_normal[2] < -0.5
     sigma_m = 0.04 if (is_top and (not tgt.rim_outer_radius_m or tgt.rim_outer_radius_m > scenario.piece_radius_m + 0.12)) else 0.0
@@ -227,7 +243,10 @@ def _pose_ballistic_ok(
         rim_clearance_m=tgt.rim_clearance_m or None,
         check_yaw=check_yaw,
     )
-    return res.feasible
+    ok = res.feasible
+    if cache_key is not None and ballistic_cache is not None:
+        ballistic_cache[cache_key] = ok
+    return ok
 
 
 def _find_solvable_pose(
@@ -243,6 +262,7 @@ def _find_solvable_pose(
     launch_guards: Mapping,
     cooling_keys: Collection[str] = (),
     prepared_obs: Sequence[PreparedObstacle] = (),
+    ballistic_cache: dict | None = None,
 ) -> tuple[tuple[float, float], bool, bool, Route | None, PlannedRoute | None]:
     poses = list(tgt.resolved_poses)
     ordered: list[tuple[float, bool, tuple[float, float], Route, PlannedRoute]] = []
@@ -258,7 +278,7 @@ def _find_solvable_pose(
         if out.kind == "ranged":
             if launch_guards and not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(p, cand_yaw, entry)):
                 continue
-            if not _pose_ballistic_ok(p, cand_yaw, entry, scenario, tgt, out, field_obs):
+            if not _pose_ballistic_ok(p, cand_yaw, entry, scenario, tgt, out, field_obs, ballistic_cache=ballistic_cache):
                 continue
         r_s, pr_s = plan_route(scenario.graph, pos, p, env, w_pen, pos_band, scenario.clearance_margin_m)
         if r_s.status != "reachable":
@@ -293,7 +313,7 @@ def _find_solvable_pose(
             if out.kind == "ranged":
                 if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, cand_yaw, entry)):
                     continue
-                if not _pose_ballistic_ok(cand, cand_yaw, entry, scenario, tgt, out, field_obs):
+                if not _pose_ballistic_ok(cand, cand_yaw, entry, scenario, tgt, out, field_obs, ballistic_cache=ballistic_cache):
                     continue
             r_c, pr_c = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
             if r_c.status == "reachable":
@@ -318,7 +338,7 @@ def _find_solvable_pose(
                 continue
             if not launch_zone_allows(launch_guards, entry.alliance, tgt.opening_key, _bumper_parts_at(cand, cand_yaw, entry)):
                 continue
-            if not _pose_ballistic_ok(cand, cand_yaw, entry, scenario, tgt, out, field_obs):
+            if not _pose_ballistic_ok(cand, cand_yaw, entry, scenario, tgt, out, field_obs, ballistic_cache=ballistic_cache):
                 continue
             r_s, pr_s = plan_route(scenario.graph, pos, cand, env, w_pen, pos_band, scenario.clearance_margin_m)
             if r_s.status == "reachable":
@@ -353,6 +373,7 @@ def _select_scoring_target(
     store_priority_fn=None,
     w_rem: float | None = None,
     prev_goal_id: str | None = None,
+    ballistic_cache: dict | None = None,
 ) -> tuple[ScoreOpportunity | None, ScoringTargetSpec | None, OutputPortSpec | None, tuple[float, float] | None, PlannedRoute | None]:
     targets = scenario.alliance_scoring_targets(entry.alliance)
     best = None
@@ -367,7 +388,7 @@ def _select_scoring_target(
             continue
         pose_xy, ok_pose, is_crowded, r_s, pr_s = _find_solvable_pose(
             entry, scenario, pos, env, edge_pen, pos_band, tgt, out, other_xys, launch_guards,
-            cooling_keys=cooling_keys, prepared_obs=prepared_obs,
+            cooling_keys=cooling_keys, prepared_obs=prepared_obs, ballistic_cache=ballistic_cache,
         )
         if r_s is None or r_s.status != "reachable":
             continue
@@ -411,7 +432,7 @@ def _select_scoring_target(
         at_shoot = (
             in_guard
             and hypot(pos[0] - pose_xy[0], pos[1] - pose_xy[1]) < 0.42
-            and (not ok_pose or _pose_ballistic_ok(pos, aim_yaw, entry, scenario, tgt, out, field_obs, check_yaw=False))
+            and (not ok_pose or _pose_ballistic_ok(pos, aim_yaw, entry, scenario, tgt, out, field_obs, check_yaw=False, ballistic_cache=ballistic_cache))
         )
     svc_s = out.seconds_per_piece
     if out.kind == "place" and out.lift_rate_mps:

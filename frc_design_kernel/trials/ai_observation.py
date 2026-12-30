@@ -34,6 +34,7 @@ from .corridor_nav import (
 )
 from .corridor_nav_helpers import preserve_forward_path
 from .driver_profile import DriverRuntime, apply_driver_execution, filter_observation_for_driver
+from .phase_zones import active_forbidden_rules, point_in_forbidden_zone
 from .role_ai import match_policy_area, step_role_ai
 from .stock_sweep import compute_sweep_bonus_and_chord, retain_pursuit_candidate
 from .role_types import (
@@ -189,6 +190,7 @@ def _collect_stock_candidates(
     area_fn: Callable[[tuple[float, float, float], str], str],
     w_open: bool = True,
     cooling_keys: Collection[str] = (),
+    forbidden_rules: Sequence = (),
 ) -> tuple[list, tuple[str, ...], Any]:
     spec, pol = entry.spec, entry.policy
     allowed_kinds = {
@@ -213,6 +215,7 @@ def _collect_stock_candidates(
     px, py = pos[0], pos[1]
     has_areas = bool(pol.areas)
     cooled = set(cooling_keys)
+    bumper_r = hypot(spec.frame_x_m / 2.0 + spec.bumper_m, spec.frame_y_m / 2.0 + spec.bumper_m)
     for idx, seed in enumerate(seeds):
         if idx in all_held_idx or idx in in_flight_idx or idx in gone:
             continue
@@ -226,6 +229,8 @@ def _collect_stock_candidates(
         if not ok:
             continue
         p = stock_xyz[idx]
+        if forbidden_rules and point_in_forbidden_zone((p[0], p[1]), forbidden_rules, bumper_r, margin_m=0.12):
+            continue
         if in_band_fn((p[0], p[1], p[2])):
             continue
         if skip_ferry_xy is not None and hypot(p[0] - skip_ferry_xy[0], p[1] - skip_ferry_xy[1]) <= 1.90:
@@ -377,6 +382,7 @@ def _build_floor_stock_options(
     entry: RobotEntry, scenario: ConceptMatchScenario, pos: tuple[float, float], yaw: float, env: BotEnvelope,
     edge_pen, pos_band: bool, cands: Sequence, held_ids: tuple[str, ...], claimed: set[str],
     partner_goals: Collection[str], cooling_keys: Collection[str], prev_goal_id: str | None, in_band_fn, area_fn,
+    forbidden_rules: Sequence = (),
 ) -> tuple[list, dict, dict]:
     spec, pol = entry.spec, entry.policy
     area_pts: dict[str, list[tuple[float, float]]] = {}
@@ -393,6 +399,7 @@ def _build_floor_stock_options(
         bonus_m, sweep_xy = compute_sweep_bonus_and_chord(
             pos, yaw, xy, area_pts.get(area or src_area or "", ()), inp.width_m, scenario.piece_radius_m,
             bumper_r, rem_cap, scenario.bounds_xy, scenario.graph.solid_polygons, in_band_fn, spec.stowed_height_m,
+            forbidden_rules=forbidden_rules, max_chord_dist_m=2.6,
         )
         if sweep_xy is not None and pr.status == "reachable" and hypot(xy[0] - pos[0], xy[1] - pos[1]) <= 2.6:
             pr = PlannedRoute(pr.status, pr.distance_m, pr.travel_s, (*pr.waypoints, sweep_xy), pr.edge_tags, pr.blocked_reasons)
@@ -443,9 +450,12 @@ def build_tactical_observation(
     buffer_pool=None, latched_period: str | None = None, latched_key: str | None = None,
     partner_endgame_xys: Sequence[tuple[float, float]] = (),
     prev_goal_id: str | None = None, force_graph_route: bool = False,
+    forbidden_zones: Mapping | None = None,
+    ballistic_cache: dict | None = None,
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
+    active_fzones = active_forbidden_rules(forbidden_zones, entry.alliance, phase_ctrl)
     edge_pen = corridor_congestion(scenario.graph, [a for k, a in agents_now.items() if k != rid])
     in_band_fn = scenario.passage_band_check or (lambda _p: False)
     area_fn = scenario.area_classifier or (lambda _p, src: src)
@@ -457,13 +467,13 @@ def build_tactical_observation(
     w_rem = w_res[2] if len(w_res) >= 3 else None
     cands, held_kinds, ferry_tgt = _collect_stock_candidates(
         entry, scenario, pos, stock_xyz, seeds, held_ids, all_held_idx, in_flight_idx, gone, in_band_fn, area_fn,
-        w_open=w_open, cooling_keys=cooling_keys,
+        w_open=w_open, cooling_keys=cooling_keys, forbidden_rules=active_fzones,
     )
 
     station_yaws: dict[str, float] = {}
     stock_opts, coords, planned = _build_floor_stock_options(
         entry, scenario, pos, yaw, env, edge_pen, pos_band, cands, held_ids, claimed,
-        partner_goals, cooling_keys, prev_goal_id, in_band_fn, area_fn,
+        partner_goals, cooling_keys, prev_goal_id, in_band_fn, area_fn, forbidden_rules=active_fzones,
     )
 
     partner_xys = [(agents_now[r.id].x_m, agents_now[r.id].y_m) for r in scenario.robots if r.id != rid and r.alliance == entry.alliance]
@@ -480,6 +490,7 @@ def build_tactical_observation(
         occupied_targets or {}, other_xys, launch_guards or {}, w_open, w_next,
         cooling_keys=cooling_keys, partner_goal_ids=partner_goals, prepared_obs=prepared_obs,
         store_priority_fn=store_priority_fn, w_rem=w_rem, prev_goal_id=prev_goal_id,
+        ballistic_cache=ballistic_cache,
     )
     if score_opp is not None and sel_pose is not None and pr_s is not None:
         coords[score_opp.target_id], planned[score_opp.target_id] = sel_pose, pr_s

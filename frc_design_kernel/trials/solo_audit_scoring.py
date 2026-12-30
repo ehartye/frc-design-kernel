@@ -89,7 +89,13 @@ def _thing_lookup_tokens(season, thing_id: str) -> tuple[set[str], list[str]]:
     return ids, terms
 
 
+_AWARD_CACHE: dict[int, tuple[object, float, dict[str, str], list[dict[str, Any]]]] = {}
+
+
 def _award_entries(season) -> tuple[float, dict[str, str], list[dict[str, Any]]]:
+    hit = _AWARD_CACHE.get(id(season))
+    if hit is not None and hit[0] is season:
+        return hit[1], hit[2], hit[3]
     ans = answers(season)
     phases = (ans.get("clock") or {}).get("phases") or ()
     auto_end = float(next((p["end"]["si"] for p in phases if p.get("control") == "AUTONOMOUS"), 20.0))
@@ -142,6 +148,9 @@ def _award_entries(season) -> tuple[float, dict[str, str], list[dict[str, Any]]]
             "pos_boost": pos_boost,
             "rows": tuple((aw.get("trace") or {}).get("rows") or ()),
         })
+    if len(_AWARD_CACHE) >= 16:
+        _AWARD_CACHE.clear()
+    _AWARD_CACHE[id(season)] = (season, auto_end, p_terms, entries)
     return auto_end, p_terms, entries
 
 

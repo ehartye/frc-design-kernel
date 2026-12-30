@@ -11,6 +11,7 @@ import random
 
 from .concept_field import PlacementLedger, launch_zone_allows
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
+from .concept_mujoco_contacts import expel_beaching_pieces, extract_mujoco_contacts
 from .concept_mujoco_ferry import eject_ferried_piece
 from .concept_mujoco_watcher import (
     OpeningPassageWatcher,
@@ -214,6 +215,15 @@ class ConceptPortDriver:
         self.captured_log, self.released_log = [], []
         self.self_hit_count, self.self_hit_log, self._recent_releases = 0, [], {}
         self._piece_geom_to_bid = {int(model.body_geomadr[bid]): bid for bid in self.stock}
+        self._max_intake_reach = max(
+            (hypot(0.5 * self.spec.frame_x_m + ip.extension_m, 0.5 * self.spec.frame_y_m + ip.extension_m) + 0.5 * ip.width_m + self.radius + 0.40
+             for ip in self.spec.inputs),
+            default=1.2,
+        )
+        self._hopper_reaction = None
+        self._hopper_zero_t = None
+        self._hopper_z_axis = None
+        self._hopper_slot_vecs = None
         self._self_geom_ids = {
             gid: (model.geom(gid).name or f"geom_{gid}")
             for gid in range(int(model.ngeom))
@@ -286,24 +296,45 @@ class ConceptPortDriver:
             self.dwell.clear()
             return
         origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
+        ox, oy = float(origin[0]), float(origin[1])
+        reach_lim = self._max_intake_reach
         held_kinds = [self.stock_seeds[b].kind for b in self.held if b in self.stock_seeds]
+        kind_can_hold: dict[str, bool] = {}
+        kind_inputs: dict[str, list] = {}
         skip = inactive_bids or set()
         best: tuple[float, int, str, float] | None = None
         for bid, pid in self.stock.items():
             if bid in excluded or bid in self.held or bid in skip:
                 continue
-            p, seed = data.xpos[bid], self.stock_seeds.get(bid)
+            p = data.xpos[bid]
+            if abs(float(p[0]) - ox) > reach_lim or abs(float(p[1]) - oy) > reach_lim:
+                if bid in self.dwell:
+                    del self.dwell[bid]
+                continue
+            seed = self.stock_seeds.get(bid)
             if seed is not None:
-                if not self.spec.can_hold_piece(seed.kind, held_kinds):
+                ok_h = kind_can_hold.get(seed.kind)
+                if ok_h is None:
+                    ok_h = self.spec.can_hold_piece(seed.kind, held_kinds)
+                    kind_can_hold[seed.kind] = ok_h
+                if not ok_h:
                     continue
-                cands = [ip for ip in self.spec.inputs if piece_matches(ip.pieces, seed.kind) and max(0.0, ip.acquire_min_m - 0.06) <= float(p[2]) <= ip.acquire_max_m + 0.06]
+                k_inps = kind_inputs.get(seed.kind)
+                if k_inps is None:
+                    k_inps = [ip for ip in self.spec.inputs if piece_matches(ip.pieces, seed.kind)]
+                    kind_inputs[seed.kind] = k_inps
+                pz = float(p[2])
+                cands = [ip for ip in k_inps if max(0.0, ip.acquire_min_m - 0.06) <= pz <= ip.acquire_max_m + 0.06]
             else:
                 cands = [self.spec.intake] if float(p[2]) <= 0.30 else []
             hit = None
             for inp in cands:
                 nx, ny = face_normal(inp.face)
-                mouth = origin + rot @ [nx * (self.spec.frame_x_m / 2.0 + inp.extension_m), ny * (self.spec.frame_y_m / 2.0 + inp.extension_m), self.radius]
-                dx, dy = float(p[0]) - float(mouth[0]), float(p[1]) - float(mouth[1])
+                rx_m = nx * (self.spec.frame_x_m / 2.0 + inp.extension_m)
+                ry_m = ny * (self.spec.frame_y_m / 2.0 + inp.extension_m)
+                mx = ox + float(rot[0, 0]) * rx_m + float(rot[0, 1]) * ry_m + float(rot[0, 2]) * self.radius
+                my = oy + float(rot[1, 0]) * rx_m + float(rot[1, 1]) * ry_m + float(rot[1, 2]) * self.radius
+                dx, dy = float(p[0]) - mx, float(p[1]) - my
                 fx, fy = float(rot[0, 0]) * nx + float(rot[0, 1]) * ny, float(rot[1, 0]) * nx + float(rot[1, 1]) * ny
                 if abs(-fy * dx + fx * dy) <= 0.5 * inp.width_m + self.radius + 0.06 and abs(fx * dx + fy * dy) <= 0.28 + self.radius:
                     hit = (inp, hypot(dx, dy))
@@ -329,25 +360,43 @@ class ConceptPortDriver:
         self.captured_log.append({"t": round(now, 4), "robot": self.name, "piece": pid})
 
     def hold_in_hopper(self, mj, model, data) -> None:
+        if not self.held and not (self.has_climber and self.latched_s is None and (self._climbing_active or self.snapped)):
+            return
         import numpy as np
 
+        if self._hopper_reaction is None:
+            self._hopper_reaction = np.array([0.0, 0.0, -self.piece_mass * GRAVITY])
+            self._hopper_zero_t = np.zeros(3)
+            self._hopper_z_axis = np.array([0.0, 0.0, 1.0])
+            fallback_z = max(0.16, getattr(self.spec, "ground_clearance_m", 0.085) + 0.06 + self.half_height)
+            self._hopper_slot_vecs = [
+                np.array([sx, sy, sz - WHEEL_RADIUS - 0.0005])
+                for sx, sy, sz in (self.slots if self.slots else ((0.0, 0.0, fallback_z),))
+            ]
         origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
-        base_vel, reaction, zero_t = data.qvel[self.root_dof:self.root_dof + 3], np.array([0.0, 0.0, -self.piece_mass * GRAVITY]), np.zeros(3)
-        root_quat = data.xquat[self.root]
-        fallback_z = max(0.16, getattr(self.spec, "ground_clearance_m", 0.085) + 0.06 + self.half_height)
-        for idx, bid in enumerate(self.held):
-            sx, sy, sz = self.slots[min(idx, len(self.slots) - 1)] if self.slots else (0.0, 0.0, fallback_z)
-            world_pt = origin + rot @ np.array([sx, sy, sz - WHEEL_RADIUS - 0.0005])
-            qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
-            data.qpos[qadr:qadr + 3], data.qpos[qadr + 3:qadr + 7] = world_pt, root_quat
-            data.qvel[dadr:dadr + 3], data.qvel[dadr + 3:dadr + 6] = base_vel, 0.0
-            mj.mj_applyFT(model, data, reaction, zero_t, world_pt, self.root, data.qfrc_applied)
+        reaction, zero_t = self._hopper_reaction, self._hopper_zero_t
+        if self.held:
+            base_vel = data.qvel[self.root_dof:self.root_dof + 3]
+            root_quat = data.xquat[self.root]
+            slot_vecs = self._hopper_slot_vecs
+            last_slot = len(slot_vecs) - 1
+            body_jntadr = model.body_jntadr
+            jnt_qposadr = model.jnt_qposadr
+            jnt_dofadr = model.jnt_dofadr
+            qpos, qvel, qfrc = data.qpos, data.qvel, data.qfrc_applied
+            for idx, bid in enumerate(self.held):
+                world_pt = origin + rot @ slot_vecs[idx if idx < last_slot else last_slot]
+                jnt = body_jntadr[bid]
+                qadr, dadr = jnt_qposadr[jnt], jnt_dofadr[jnt]
+                qpos[qadr:qadr + 3], qpos[qadr + 3:qadr + 7] = world_pt, root_quat
+                qvel[dadr:dadr + 3], qvel[dadr + 3:dadr + 6] = base_vel, 0.0
+                mj.mj_applyFT(model, data, reaction, zero_t, world_pt, self.root, qfrc)
         if self.has_climber and self.latched_s is None:
             if self._climbing_active and not self.snapped:
                 data.qvel[self.root_dof:self.root_dof + 2] *= 0.88
             elif self.snapped:
                 data.qvel[self.root_dof:self.root_dof + 2] *= 0.92
-                err = np.cross(rot[:, 2], np.array([0.0, 0.0, 1.0]))
+                err = np.cross(rot[:, 2], self._hopper_z_axis)
                 ang_v = rot @ data.qvel[self.root_dof + 3:self.root_dof + 6]
                 tau = np.array([1200.0 * float(err[0]) - 110.0 * float(ang_v[0]), 1200.0 * float(err[1]) - 110.0 * float(ang_v[1]), -25.0 * float(ang_v[2])])
                 mj.mj_applyFT(model, data, zero_t, tau, origin, self.root, data.qfrc_applied)
@@ -490,22 +539,31 @@ class ConceptPortDriver:
             return False
         return eject_ferried_piece(mj, now, dt, model, data, self, ferry_xy, out_p, wheel_radius=WHEEL_RADIUS)
 
-    def check_self_hits(self, model, data, t_now: float, window_s: float = 0.35) -> None:
+    def check_self_hits(self, model, data, t_now: float, window_s: float = 0.35, contacts=None) -> None:
         if not self._recent_releases:
             return
         self._recent_releases = {b: v for b, v in self._recent_releases.items() if t_now - v[0] <= window_s}
-        if not self._recent_releases or data.ncon <= 0:
+        if not self._recent_releases or int(data.ncon) <= 0:
             return
-        for c_idx in range(int(data.ncon)):
-            con = data.contact[c_idx]
-            g1, g2 = int(con.geom1), int(con.geom2)
-            p_bid, s_gid = (self._piece_geom_to_bid.get(g1), g2) if g2 in self._self_geom_ids else (self._piece_geom_to_bid.get(g2), g1) if g1 in self._self_geom_ids else (None, -1)
+        if contacts is None:
+            contacts = extract_mujoco_contacts(data, with_normal_z=False)
+        if contacts is None:
+            return
+        g1_list, g2_list, _ = contacts
+        piece_map, self_map = self._piece_geom_to_bid, self._self_geom_ids
+        for g1, g2 in zip(g1_list, g2_list):
+            if g2 in self_map:
+                p_bid, s_gid = piece_map.get(g1), g2
+            elif g1 in self_map:
+                p_bid, s_gid = piece_map.get(g2), g1
+            else:
+                continue
             if p_bid is None or p_bid not in self._recent_releases:
                 continue
             _, log_idx = self._recent_releases.pop(p_bid)
             self.self_hit_count += 1
             self.released_log[log_idx]["shotObstructedBySelf"] = True
-            self.self_hit_log.append({"t": round(t_now, 4), "robot": self.name, "piece": self.stock[p_bid], "geom": self._self_geom_ids[s_gid]})
+            self.self_hit_log.append({"t": round(t_now, 4), "robot": self.name, "piece": self.stock[p_bid], "geom": self_map[s_gid]})
 
     def try_bank(self, mj, now: float, model, data, enabled: bool, ready: bool, bank_target, out_p: OutputPortSpec | None, ctx: dict) -> bool:
         out = out_p or self.spec.output
@@ -518,79 +576,3 @@ class ConceptPortDriver:
 
     def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None, all_targets=(), phase_ctrl: str = "DRIVER_OPERATED") -> None:
         step_3d_climber_driver(self, now, model, data, enabled, climbing, WHEEL_RADIUS, endgame_target, all_targets, phase_ctrl)
-
-
-def _piece_and_bot_geom_maps(model, ctx: dict, stock_bids: list[int]) -> tuple[dict[int, int], dict[int, object]]:
-    cached = ctx.get("_beach_geom_maps")
-    if cached is not None:
-        return cached
-    piece_g2b = {int(model.body_geomadr[bid]): bid for bid in stock_bids}
-    bot_g2drv: dict[int, object] = {}
-    for drv in ctx["drivers"].values():
-        g0 = int(model.body_geomadr[drv.root])
-        gn = int(model.body_geomnum[drv.root])
-        for gid in range(g0, g0 + gn):
-            gname = model.geom(gid).name or ""
-            if "_bumper" in gname or "_side" in gname or gname.endswith("_chassis"):
-                bot_g2drv[gid] = drv
-    cached = (piece_g2b, bot_g2drv)
-    ctx["_beach_geom_maps"] = cached
-    return cached
-
-
-def _in_active_intake_mouth(drv, data, lx: float, ly: float, p_rad: float) -> bool:
-    for inp, act_id, _ in drv.intake_ports:
-        if not (getattr(drv, "intake_active", False) or float(data.ctrl[act_id]) > 0.01):
-            continue
-        nx, ny = face_normal(inp.face)
-        mdx, mdy = lx - nx * (0.5 * drv.spec.frame_x_m + inp.extension_m), ly - ny * (0.5 * drv.spec.frame_y_m + inp.extension_m)
-        if abs(-ny * mdx + nx * mdy) <= 0.5 * inp.width_m + p_rad + 0.08 and abs(nx * mdx + ny * mdy) <= 0.30 + p_rad:
-            return True
-    return False
-
-
-def expel_beaching_pieces(model, data, ctx: dict, stock_bids: list[int]) -> None:
-    """Prevent loose floor pieces from wedging under robot bumpers/chassis and high-centering wheels."""
-    if data.ncon <= 0 or not stock_bids:
-        return
-    piece_g2b, bot_g2drv = _piece_and_bot_geom_maps(model, ctx, stock_bids)
-    handled: set[int] = set()
-    for c_idx in range(data.ncon):
-        con = data.contact[c_idx]
-        g1, g2 = int(con.geom1), int(con.geom2)
-        if g1 in piece_g2b and g2 in bot_g2drv:
-            p_bid, drv = piece_g2b[g1], bot_g2drv[g2]
-        elif g2 in piece_g2b and g1 in bot_g2drv:
-            p_bid, drv = piece_g2b[g2], bot_g2drv[g1]
-        else:
-            continue
-        if p_bid in handled or drv.snapped or drv.latched_s is not None or p_bid in drv.held or p_bid in drv.resting_poses:
-            continue
-        origin, pos = data.xpos[drv.root], data.xpos[p_bid]
-        dx, dy = float(pos[0] - origin[0]), float(pos[1] - origin[1])
-        rot = data.xmat[drv.root].reshape(3, 3)
-        lx = float(rot[0, 0]) * dx + float(rot[1, 0]) * dy
-        ly = float(rot[0, 1]) * dx + float(rot[1, 1]) * dy
-        hx = 0.5 * drv.spec.frame_x_m + drv.spec.bumper_m
-        hy = 0.5 * drv.spec.frame_y_m + drv.spec.bumper_m
-        inside = abs(lx) < hx - 0.012 and abs(ly) < hy - 0.012 and float(pos[2]) < float(origin[2]) + 0.13
-        p_rad = float(model.geom_size[int(model.body_geomadr[p_bid])][0])
-        wedging = abs(float(con.frame[2])) > 0.22 and float(pos[2]) < float(origin[2]) + 0.095
-        if not (inside or (wedging and not _in_active_intake_mouth(drv, data, lx, ly, p_rad))):
-            continue
-        handled.add(p_bid)
-        dist = hypot(dx, dy)
-        ux, uy = (dx / dist, dy / dist) if dist > 1e-4 else (float(rot[0, 0]), float(rot[1, 0]))
-        jadr = int(model.body_jntadr[p_bid])
-        qadr, dadr = int(model.jnt_qposadr[jadr]), int(model.jnt_dofadr[jadr])
-        if inside:
-            data.qpos[qadr] = float(origin[0]) + ux * (max(hx, hy) + p_rad + 0.02)
-            data.qpos[qadr + 1] = float(origin[1]) + uy * (max(hx, hy) + p_rad + 0.02)
-        v_rad = float(data.qvel[dadr]) * ux + float(data.qvel[dadr + 1]) * uy
-        if v_rad < 0.75:
-            data.qvel[dadr] += (0.75 - v_rad) * ux
-            data.qvel[dadr + 1] += (0.75 - v_rad) * uy
-        if float(data.qvel[dadr + 2]) > 0.0:
-            data.qvel[dadr + 2] *= 0.2
-        if float(origin[2]) > WHEEL_RADIUS + 0.004 and float(data.qvel[drv.root_dof + 2]) > 0.0:
-            data.qvel[drv.root_dof + 2] *= 0.25

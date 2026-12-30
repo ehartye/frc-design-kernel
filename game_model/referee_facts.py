@@ -75,6 +75,15 @@ class Facts(CopyCounts, RunningCounts):
             return self.in_state(c, who, grace_at)
         if kind is InPersonCustody:
             return self.in_person_custody(c, who)
+        if kind is Measured:
+            return self.measured(c, who)
+        if kind is AnyOf:
+            if who.copy is None or not self.binds(c, who.copy.places):
+                return any_of([self.condition(x, who, grace_at, excludes) for x in c.cases])
+            return any_of([self.condition(x, who, grace_at, excludes) if self.binds(x, who.copy.places)
+                           else all_of([self.condition(x, who, grace_at, excludes),
+                                        self._reaches_copy(who.name, who.copy.holder, who.kind == "robot")])
+                           for x in c.cases])
         if isinstance(c, AnyOf):
             if who.copy is None or not self.binds(c, who.copy.places):
                 return any_of([self.condition(x, who, grace_at, excludes) for x in c.cases])
@@ -90,7 +99,7 @@ class Facts(CopyCounts, RunningCounts):
             return self.in_state(c, who, grace_at)
         if isinstance(c, Measured):
             return self.measured(c, who)
-        return unknown(f"a {type(c).__name__} (an effect officials judge)")
+        return unknown(f"a {kind.__name__} (an effect officials judge)")
 
     def in_person_custody(self, c: InPersonCustody, who: Who) -> V:
         if who.kind != "piece" or self.world.people is None:
@@ -165,9 +174,10 @@ class Facts(CopyCounts, RunningCounts):
             return unknown(PAIRS)
         scope = who.copy if who.copy is not None and self.binds(c, who.copy.places) else None
         shape, copies = self._footprint(c.part, who), self._zone_copies(c.zones, who, scope)
-        for found in (shape, copies):
-            if isinstance(found, V):
-                return found
+        if type(shape) is V:
+            return shape
+        if type(copies) is V:
+            return copies
         plan, band, point = shape
         test = self._partly if c.test in (ZoneTest.PARTLY_IN, ZoneTest.NOT_IN) else self._entirely
         found = any_of([test(plan, band, point, pieces, tall) for pieces, tall in copies])
@@ -200,7 +210,7 @@ class Facts(CopyCounts, RunningCounts):
     # ---- contact and support
 
     def _part_ok(self, part: object, edge, who: Who, first: bool) -> V:
-        if not first or who.kind != "robot" or (isinstance(part, Thing) and part.kind is ThingKind.ROBOT):
+        if not first or who.kind != "robot" or (type(part) is Thing and part.kind is ThingKind.ROBOT):
             return TRUE
         role = role_of(part)
         left = {role_of(x) for x in getattr(part, "leaves_out", ())}
@@ -264,43 +274,66 @@ class Facts(CopyCounts, RunningCounts):
             return unknown(f"where the touch of {who.name} and {edge.other} is made")
         bound = scope if scope is not None and any(self._binds(z, scope.places) for z in zones) else None
         copies = self._zone_copies(zones, who, bound)
-        if isinstance(copies, V):
+        if type(copies) is V:
             return copies
         return any_of([self._partly(None, None, edge.at, pieces, tall) for pieces, tall in copies])
 
     def _hit(self, things: tuple, excludes: tuple, body: str, who: Who, scope: CopyScope | None = None) -> V:
-        out = negate(any_of([self.match(x, body, who) for x in excludes])) if excludes else TRUE
-        if out.holds is False or not things:
-            return out
-        return all_of([out, any_of([self.match(x, body, who, scope) for x in things])])
+        if excludes:
+            out = negate(any_of([self.match(x, body, who) for x in excludes]))
+            if out.holds is False:
+                return out
+            if not things:
+                return out
+            return all_of([out, any_of([self.match(x, body, who, scope) for x in things])])
+        if not things:
+            return TRUE
+        if len(things) == 1:
+            return self.match(things[0], body, who, scope)
+        return any_of([self.match(x, body, who, scope) for x in things])
 
     def match(self, item: object, body: str, who: Who, scope: CopyScope | None = None) -> V:
         """Whether a body (a robot, a piece or a field thing's key) is what a reference names, seen from `who`."""
-        if isinstance(item, Tested):
+        itype = type(item)
+        if itype is Tested:
             return unknown(PAIRS)
-        if " " not in body:  # a field thing's key names a fixed thing: matching it reads no body
+        has_space = " " in body
+        if not has_space:  # a field thing's key names a fixed thing: matching it reads no body
             self.read(body)
-        robot, piece = self.world.robots.get(body), self.world.pieces.get(body)
-        if isinstance(item, ThisState):
+        if itype is ThisState:
+            robot = self.world.robots.get(body)
             if who.this is None or robot is None:
                 return FALSE if robot is None else unknown(f"others in {who.state}")
             return V(body in who.this and sees(item.side, who.alliance, Belonging.EACH_ALLIANCE, robot.alliance))
-        row, side = unwrap(item), item.side if isinstance(item, Copy) else None
-        if isinstance(row, Thing) and row.kind in (ThingKind.ROBOT, ThingKind.PERSON):
-            if row.kind is ThingKind.PERSON:
+        if itype is Copy:
+            row, side = item.of, item.side
+            rtype = type(row)
+        else:
+            row, side, rtype = item, None, itype
+        if rtype is Thing:
+            rk = row.kind
+            if rk is ThingKind.PERSON:
                 return unknown("facts about people (a snapshot holds none)")
-            if robot is None or body == who.name:
-                return FALSE
-            if side is None:
-                self.robot_read = True  # 'that robot'
-                return V(body == who.robot)
-            return V(sees(side, who.alliance, 1, robot.alliance))
-        if self.ix.is_place(row):
-            return self._place_match(row, side, body, who, scope)
-        if isinstance(row, (Piece, Thing)):
+            if rk is ThingKind.ROBOT:
+                robot = self.world.robots.get(body)
+                if robot is None or body == who.name:
+                    return FALSE
+                if side is None:
+                    self.robot_read = True  # 'that robot'
+                    return V(body == who.robot)
+                return V(sees(side, who.alliance, 1, robot.alliance))
+            if self.ix.is_place(row):
+                return self._place_match(row, side, body, who, scope)
+            piece = self.world.pieces.get(body)
             return V(piece is not None and row.id in self.ix.kinds.get(piece.kind, ())
                      and sees(side, who.alliance, row.belongs, piece.alliance))
-        if isinstance(row, Achievement):
+        if rtype is Zone:
+            return self._place_match(row, side, body, who, scope)
+        if rtype is Piece:
+            piece = self.world.pieces.get(body)
+            return V(piece is not None and row.id in self.ix.kinds.get(piece.kind, ())
+                     and sees(side, who.alliance, row.belongs, piece.alliance))
+        if rtype is Achievement:
             return self._state_match(row, side, body, who, scope)
         return FALSE
 
@@ -308,11 +341,12 @@ class Facts(CopyCounts, RunningCounts):
         if " " in body:
             if scope is not None and self._binds(row, scope.places) and not self._scoped_key(_key(body), scope):
                 return FALSE
-            of, alliance, _ = body.split(" ")[0], body.split(" ")[1], 0
-            al = {"blue": Alliance.BLUE, "red": Alliance.RED}.get(alliance, NA)
+            parts = body.split(" ", 2)
+            of, alliance = parts[0], parts[1]
+            al = Alliance.BLUE if alliance == "blue" else (Alliance.RED if alliance == "red" else NA)
             return V(bool(self.ix.places(row) & self.ix.wholes.get(of, frozenset()))
                      and sees(side, who.alliance, row.belongs, al))
-        if isinstance(row, Zone):
+        if type(row) is Zone:
             self.read(body)
             piece = self.world.pieces.get(body)
             point = piece.at if piece else None
@@ -320,7 +354,7 @@ class Facts(CopyCounts, RunningCounts):
                 return unknown(f"whether robot {body} is inside zone {row.id}")
             bound = scope if scope is not None and self._binds(row, scope.places) else None
             copies = self._zone_copies((row if side is None else Copy(of=row, side=side),), who, bound)
-            return copies if isinstance(copies, V) else any_of(
+            return copies if type(copies) is V else any_of(
                 [self._partly(None, None, point, pieces, tall) for pieces, tall in copies])
         return FALSE
 
@@ -505,18 +539,19 @@ class Facts(CopyCounts, RunningCounts):
         """The count, whether counted items rest on assertions or officials' calls, and any undecided answer.
         Return a V if the items cannot be counted. Piece state counts use the running tally."""
         self.volatile = True  # a count is kept running on its own, not inside another answer
-        if isinstance(subject, Achievement) and subject.actor is Actor.PIECE:
+        if type(subject) is Achievement and subject.actor is Actor.PIECE:
             return self.tally(subject, alliance, robot)
-        row = unwrap(subject)
-        if robot is not None and not isinstance(row, Achievement) and (
-                isinstance(row, Piece) or row.id in self.ix.piece_groups):
+        row = subject.of if type(subject) is Copy else subject
+        rtype = type(row)
+        if robot is not None and rtype is not Achievement and (
+                rtype is Piece or row.id in self.ix.piece_groups):
             if self.holding is None:  # each robot's pieces, by kind, once a snapshot
                 self.holding = {}
                 for p in self.world.pieces.values():
                     self.holding.setdefault(p.holder, []).append(p.kind)
             return sum(1 for k in self.holding.get(robot, ()) if row.id in self.ix.kinds.get(k, ())), False, False, None
         items = self.counted(subject, alliance, robot)
-        if isinstance(items, V):
+        if type(items) is V:
             return items
         if any(v.holds is None for v in items):
             return 0, False, False, all_of([v for v in items if v.holds is None])

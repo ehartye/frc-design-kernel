@@ -35,9 +35,13 @@ class BallisticClearanceResult:
     solution: dict | None
 
 def _normalize_obstacles(field_obstacles: Sequence[Any]) -> tuple[PolygonObstacle, ...]:
+    if not field_obstacles:
+        return ()
+    if type(field_obstacles) is tuple and all(type(o) is PolygonObstacle for o in field_obstacles):
+        return field_obstacles
     out: list[PolygonObstacle] = []
     for i, o in enumerate(field_obstacles):
-        if isinstance(o, PolygonObstacle):
+        if type(o) is PolygonObstacle:
             out.append(o)
         elif hasattr(o, "plan") and hasattr(o, "z0") and hasattr(o, "z1"):
             out.append(PolygonObstacle(str(getattr(o, "key", f"obs_{i}")), tuple((float(p[0]), float(p[1])) for p in o.plan), float(o.z0), float(o.z1)))
@@ -107,7 +111,7 @@ def _trajectory_obstacle_clearance(
     for obs in obstacles:
         if obs.z1 < az0 or obs.z0 > az1:
             continue
-        ox0, ox1, oy0, oy1 = _obs_bbox(obs)
+        ox0, ox1, oy0, oy1 = obs.bbox if type(obs) is PolygonObstacle else _obs_bbox(obs)
         if ox1 < ax0 or ox0 > ax1 or oy1 < ay0 or oy0 > ay1:
             continue
         cdx = (ox0 - cx) if cx < ox0 else ((cx - ox1) if cx > ox1 else 0.0)
