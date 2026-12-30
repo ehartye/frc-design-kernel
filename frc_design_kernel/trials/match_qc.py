@@ -21,6 +21,7 @@ from .match_qc_motion import (
     check_path_oscillation as _check_path_oscillation,
     check_pitch_stability as _check_pitch_stability,
     check_robot_loops as _check_robot_loops,
+    compute_retrieval_sweep_metrics,
 )
 from .role_ai import match_policy_area
 
@@ -308,5 +309,6 @@ def evaluate_match_qc(
         "warnings": warnings,
         "areaCoverage": area_cov,
         "pathOscillation": osc_metrics,
+        "retrievalSweep": compute_retrieval_sweep_metrics(scenario, qc_samples, cap_times),
         "humanPlayers": hp_metrics,
     }

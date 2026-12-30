@@ -199,14 +199,18 @@ def _trigger_escape(
 ) -> StuckState:
     bx, by = _nearest_blocker_dir(self_agent, desired_dir, neighbors, obstacles, bounds_xy, solid_polygons)
     away = (-bx, -by)
+    blk_cross = desired_dir[0] * by - desired_dir[1] * bx
+    pref_sgn = -1.0 if blk_cross >= 0.0 else 1.0
     cands = [
+        _rotate(desired_dir[0], desired_dir[1], 60.0 * pref_sgn),
+        _rotate(desired_dir[0], desired_dir[1], -60.0 * pref_sgn),
+        _rotate(desired_dir[0], desired_dir[1], 90.0 * pref_sgn),
+        _rotate(desired_dir[0], desired_dir[1], -90.0 * pref_sgn),
+        _rotate(desired_dir[0], desired_dir[1], 125.0 * pref_sgn),
+        _rotate(desired_dir[0], desired_dir[1], -125.0 * pref_sgn),
+        _rotate(desired_dir[0], desired_dir[1], 45.0 * pref_sgn),
+        _rotate(desired_dir[0], desired_dir[1], -45.0 * pref_sgn),
         _rotate(desired_dir[0], desired_dir[1], 180.0),
-        _rotate(desired_dir[0], desired_dir[1], 135.0),
-        _rotate(desired_dir[0], desired_dir[1], -135.0),
-        _rotate(desired_dir[0], desired_dir[1], 90.0),
-        _rotate(desired_dir[0], desired_dir[1], -90.0),
-        _rotate(desired_dir[0], desired_dir[1], 45.0),
-        _rotate(desired_dir[0], desired_dir[1], -45.0),
         away,
     ]
     best_score = (-1e9, -1e9)
@@ -215,9 +219,15 @@ def _trigger_escape(
         if cx == 0.0 and cy == 0.0:
             continue
         clr = _probe_clearance(self_agent, (cx, cy), neighbors, obstacles, bounds_xy, solid_polygons)
+        fwd_dot = cx * desired_dir[0] + cy * desired_dir[1]
         away_dot = cx * (-bx) + cy * (-by)
+        cand_cross = desired_dir[0] * cy - desired_dir[1] * cx
+        side_bonus = 0.01 if cand_cross * pref_sgn > 0.0 else 0.0
         clear_flag = 1.0 if clr > 0.0 else 0.0
-        score = (clear_flag, min(clr, 1.5) + 0.25 * away_dot)
+        clr_term = min(clr, 0.35) if clr > 0.20 else clr
+        prog = 0.35 * max(-0.5, fwd_dot) if clr > 0.20 else 0.0
+        not_rev = 0.20 if (clr > 0.20 and fwd_dot > -0.90) else 0.0
+        score = (clear_flag, clr_term + prog + not_rev + 0.05 * away_dot + side_bonus)
         if score > best_score:
             best_score = score
             best_dir = (cx, cy)
