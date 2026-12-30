@@ -79,6 +79,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         me_ag, yaw, st["paths"][rid], des_yaw, cap_v, other_ags,
         t, st["stuck"][rid], st["obstacles"], scenario.bounds_xy,
         graph=scenario.graph, env=st["envelopes"][rid], clearance_margin_m=scenario.clearance_margin_m,
+        terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
     )
     st["replan"][rid] |= esc
     return vel_cmd, tgt_yaw, esc

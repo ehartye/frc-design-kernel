@@ -92,6 +92,9 @@ class DeadbandAndEscapeTests(unittest.TestCase):
         # Terminal stop deadband (< 0.05 m).
         v_stop, _, _, _, _ = follow_waypoints_safe(ag, 0.0, [(0.04, 0.0)], 0.0, 4.0, (), 0.1, st)
         self.assertEqual(v_stop, (0.0, 0.0))
+        # Precision docking override keeps driving inside 0.05 m until terminal_deadband_m.
+        v_dock, _, _, _, _ = follow_waypoints_safe(ag, 0.0, [(0.04, 0.0)], 0.0, 4.0, (), 0.1, st, terminal_deadband_m=0.01)
+        self.assertGreater(hypot(*v_dock), 0.05)
         # Terminal slowdown (< 0.18 m): no 0.35 m/s floor.
         v_slow, _, _, _, _ = follow_waypoints_safe(ag, 0.0, [(0.10, 0.0)], 0.0, 4.0, (), 0.1, st)
         self.assertAlmostEqual(hypot(*v_slow), 0.24, delta=0.02)

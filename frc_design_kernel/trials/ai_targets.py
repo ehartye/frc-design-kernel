@@ -52,6 +52,7 @@ def follow_waypoints_safe(
     graph: CorridorGraph | None = None,
     env: BotEnvelope | None = None,
     clearance_margin_m: float = 0.02,
+    terminal_deadband_m: float = 0.05,
 ) -> tuple[tuple[float, float], float, float, StuckState, bool]:
     """Steer toward the active waypoint with ramp approach deceleration and solid-polygon escape."""
     if not waypoints:
@@ -59,7 +60,7 @@ def follow_waypoints_safe(
     tx, ty = waypoints[0]
     dx, dy = tx - self_agent.x_m, ty - self_agent.y_m
     dist = hypot(dx, dy)
-    if len(waypoints) == 1 and dist < 0.05:
+    if len(waypoints) == 1 and dist < terminal_deadband_m:
         return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), dist, StuckState(self_agent.x_m, self_agent.y_m, now_s), False
     if dist < 1e-4:
         return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False

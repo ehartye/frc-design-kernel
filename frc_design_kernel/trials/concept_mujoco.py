@@ -129,6 +129,7 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
         me_ag, yaw, ctx["paths"][e.id], des_yaw, cap_v,
         other_ags, t, ctx["stucks"][e.id], ctx["obstacles"], scenario.bounds_xy,
         graph=scenario.graph, env=env, clearance_margin_m=scenario.clearance_margin_m,
+        terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
     )
     ramp_cap = ramp_approach_speed_cap(scenario.graph, pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
     sf = scenario.graph.speed_factor_at(pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
