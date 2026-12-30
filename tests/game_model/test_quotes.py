@@ -57,6 +57,7 @@ MD = "\n".join([
 
 class Reader(unittest.TestCase):
     def test_rules_pages_and_markup(self):
+        """Catches a regression where rules pages and markup no longer holds."""
         rules = rule_texts(MD)
         self.assertEqual(sorted(rules), ["X201", "X202", "X203"])
         self.assertEqual(rules["X201"]["text"], "X201 *Stay small. A robot may be at most 11/5 m tall, measured as in "
@@ -70,6 +71,7 @@ class Reader(unittest.TestCase):
         self.assertNotIn("apart", rules["X201"]["text"])  # struck-out words are deleted text
 
     def test_page_text_and_rule_numbers(self):
+        """Catches a regression where page text and rule numbers no longer holds."""
         pages = dict((words[:9], page) for page, words in page_text(MD))
         self.assertEqual(pages["The note:"], 2)  # a box paragraph split by a page marker: the page it starts on
         self.assertNotIn("weighed t", pages)  # control: its second part is not a block of its own
@@ -78,6 +80,7 @@ class Reader(unittest.TestCase):
         self.assertEqual(plain("**a** \\* b <sup>2</sup>"), "a * b 2")
 
     def test_only_the_converted_manual(self):
+        """Catches a regression where only the converted manual no longer holds."""
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "manual.md").write_text(MD, encoding="utf-8")
             (Path(d) / "manual.txt").write_text("X201 *Stay small.", encoding="utf-8")
@@ -88,6 +91,7 @@ class Reader(unittest.TestCase):
                 run(["quotes", str(Path(d) / "manual.txt")])
 
     def test_quotes_command_writes_utf8(self):
+        """Catches a regression where quotes command writes utf8 no longer holds."""
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "manual.md"
             p.write_text(MD.replace("one battery", "one battery ≤ 12 V"), encoding="utf-8")
@@ -110,6 +114,7 @@ TABLE = "\n".join([
 
 class Tables(unittest.TestCase):
     def test_rows_pages_entries_and_merged_cells(self):
+        """Catches a regression where rows pages entries and merged cells no longer holds."""
         wires, glossary = tables(TABLE)
         self.assertEqual((wires["caption"], wires["page"]), ("Table 3-2 Wire sizes", 7))
         rows = wires["rows"]
@@ -125,6 +130,7 @@ class Tables(unittest.TestCase):
         self.assertEqual((glossary["caption"], [r["page"] for r in glossary["rows"]]), ("4 Glossary", [9, 10]))
 
     def test_table_command(self):
+        """Catches a regression where table command no longer holds."""
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "manual.md"
             p.write_text("<!-- page 1 -->\n" + TABLE, encoding="utf-8")

@@ -49,18 +49,7 @@ def _area_accessible(collector, pts: Sequence[tuple[float, float]], scenario) ->
     return any(graph.plan_route(collector.start_xy, pt, env, margin_m=margin).status == "reachable" for pt in pts[::step])
 
 
-def _check_alliance_major_areas(
-    scenario,
-    qc_samples: Sequence[Mapping],
-    stock_seeds: Sequence,
-    captured_ids_by_bot: Mapping[str, Sequence[str]],
-    *,
-    duration_s: float,
-) -> tuple[list[dict], dict]:
-    failures: list[dict] = []
-    coverage: dict[str, dict] = {}
-    if not stock_seeds:
-        return failures, coverage
+def _collect_major_area_points(scenario, stock_seeds: Sequence) -> tuple[dict[str, str], dict[str, list[tuple[float, float]]]]:
     piece_area: dict[str, str] = {}
     area_points: dict[str, list[tuple[float, float]]] = {}
     sups = getattr(scenario, "staffed_supplies", ()) or ()
@@ -82,38 +71,42 @@ def _check_alliance_major_areas(
                 if norm:
                     off_field_keys.add(f"{norm} {side} 1")
     for seed in stock_seeds:
-        if not getattr(seed, "area", ""):
-            continue
-        if sup_prefixes and any(str(seed.piece_id).startswith(p) for p in sup_prefixes):
+        if not getattr(seed, "area", "") or (sup_prefixes and any(str(seed.piece_id).startswith(p) for p in sup_prefixes)):
             continue
         sx, sy, sz = float(seed.at_xyz[0]), float(seed.at_xyz[1]), float(seed.at_xyz[2])
-        if sz < -0.5:
-            continue
-        if has_bounds and (sx < bounds_xy[0] - 0.05 or sx > bounds_xy[1] + 0.05 or sy < bounds_xy[2] - 0.05 or sy > bounds_xy[3] + 0.05):
+        if sz < -0.5 or (has_bounds and (sx < bounds_xy[0] - 0.05 or sx > bounds_xy[1] + 0.05 or sy < bounds_xy[2] - 0.05 or sy > bounds_xy[3] + 0.05)):
             continue
         norm = _normalize_area_base(seed.area)
-        if not norm:
-            continue
         side = seed.area.split(" ")[1] if len(seed.area.split(" ")) >= 2 else "none"
         key = f"{norm} {side} 1"
-        if key in off_field_keys:
-            continue
-        piece_area[seed.piece_id] = key
-        area_points.setdefault(key, []).append((sx, sy))
+        if norm and key not in off_field_keys:
+            piece_area[seed.piece_id] = key
+            area_points.setdefault(key, []).append((sx, sy))
     from .concept_metrics import resolve_chute_slots_xy
 
-    for sup in getattr(scenario, "staffed_supplies", ()) or ():
-        if not getattr(sup, "area", ""):
-            continue
-        norm = _normalize_area_base(sup.area)
-        if not norm:
-            continue
-        side = sup.area.split(" ")[1] if len(sup.area.split(" ")) >= 2 else "none"
+    for sup in sups:
+        norm = _normalize_area_base(sup.area) if getattr(sup, "area", "") else ""
+        side = sup.area.split(" ")[1] if norm and len(sup.area.split(" ")) >= 2 else "none"
         key = f"{norm} {side} 1"
-        if key in area_points:
+        if norm and key in area_points:
             area_points[key].append((float(sup.drop_xyz[0]), float(sup.drop_xyz[1])))
-            for sx, sy in resolve_chute_slots_xy(sup):
-                area_points[key].append((float(sx), float(sy)))
+            area_points[key].extend((float(sx), float(sy)) for sx, sy in resolve_chute_slots_xy(sup))
+    return piece_area, area_points
+
+
+def _check_alliance_major_areas(
+    scenario,
+    qc_samples: Sequence[Mapping],
+    stock_seeds: Sequence,
+    captured_ids_by_bot: Mapping[str, Sequence[str]],
+    *,
+    duration_s: float,
+) -> tuple[list[dict], dict]:
+    failures: list[dict] = []
+    coverage: dict[str, dict] = {}
+    if not stock_seeds:
+        return failures, coverage
+    piece_area, area_points = _collect_major_area_points(scenario, stock_seeds)
 
     for al in ("BLUE", "RED"):
         opp_tag = " red " if al == "BLUE" else " blue "

@@ -116,19 +116,6 @@ def ear_clip_triangulate(plan: Sequence[Sequence[float]]) -> list[tuple[tuple[fl
     return tris
 
 
-def point_in_polygon(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
-    """Return True when ``xy`` lies inside or on the boundary of ``poly``."""
-    x, y = xy
-    inside = False
-    n = len(poly)
-    for i in range(n):
-        x0, y0 = poly[i]
-        x1, y1 = poly[(i + 1) % n]
-        if ((y0 > y) != (y1 > y)) and (x < (x1 - x0) * (y - y0) / (y1 - y0 + 1e-18) + x0):
-            inside = not inside
-    return inside
-
-
 def _closest_point_on_edges(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> tuple[float, float, float]:
     px, py = xy
     best_d2, bx, by = float("inf"), px, py
@@ -387,42 +374,10 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
             SubElement(sb, "geom", name=f"piece_{seed.piece_id}_geom", type="sphere", size=f"{rad:.6g}", mass=f"{mass:.6g}", friction="0.80 0.010 0.014", condim="6")
 
 
-def _item_centroid(item) -> tuple[float, float] | None:
-    if item.kind == GeometryKind.POINT and getattr(item, "at", None) is not None:
-        return float(item.at[0]), float(item.at[1])
-    if item.kind == GeometryKind.SHAPE and getattr(item, "pieces", ()):
-        pts = [pt for piece in item.pieces for pt in piece.plan]
-        if pts:
-            return sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-    return None
-
-
-def _overlapping_rule_zone_ids(field) -> set[str]:
-    """Identify alliance-tagged zones whose BLUE and RED copies share identical XY footprints (e.g. whole-field rule volumes)."""
-    by_of_side: dict[tuple[str, str], list[tuple[float, float]]] = {}
-    for item in getattr(field, "items", ()):
-        if item.kind != GeometryKind.SHAPE or not item.of.startswith("zone.") or not isinstance(item.alliance, Alliance):
-            continue
-        c = _item_centroid(item)
-        if c is not None:
-            by_of_side.setdefault((item.of, item.alliance.name), []).append(c)
-    skip: set[str] = set()
-    zone_ids = {of for of, _ in by_of_side}
-    for of in zone_ids:
-        blues = by_of_side.get((of, "BLUE"))
-        reds = by_of_side.get((of, "RED"))
-        if blues and reds:
-            bx = sum(p[0] for p in blues) / len(blues)
-            by = sum(p[1] for p in blues) / len(blues)
-            rx = sum(p[0] for p in reds) / len(reds)
-            ry = sum(p[1] for p in reds) / len(reds)
-            if hypot(bx - rx, by - ry) < 0.05:
-                skip.add(of)
-    return skip
-
+from ..geometry.polygons import _item_centroid, overlapping_rule_zone_ids, point_in_polygon
 
 def _enclosing_zone_key(field, xy: tuple[float, float]) -> str:
-    skip_zones = _overlapping_rule_zone_ids(field)
+    skip_zones = overlapping_rule_zone_ids(field)
     best_key, best_rank = "", (float("inf"), 2)
     for item in getattr(field, "items", ()):
         if item.kind != GeometryKind.SHAPE or not item.of.startswith("zone.") or item.of in skip_zones:

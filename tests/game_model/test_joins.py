@@ -35,6 +35,7 @@ class AnyOfCases(unittest.TestCase):
                                          conditions=conditions))
 
     def test_cases_of_different_kinds_are_one_state(self):
+        """Catches a regression where cases of different kinds are one state no longer holds."""
         either = AnyOf(cases=(touches(self.crate, (self.floor,)),
                               touches(self.crate, (Copy(of=self.stacked, side=Side.ANY),), Support.SOME)))
         row = self.placed(touches(self.crate, (Copy(of=self.robot, side=Side.OWN),), touching=False), either)
@@ -45,6 +46,7 @@ class AnyOfCases(unittest.TestCase):
             AnyOf(cases=(touches(self.crate, (self.floor,)),))
 
     def test_each_case_is_checked_like_a_condition(self):
+        """Catches a regression where each case is checked like a condition no longer holds."""
         bare = AnyOf(cases=(touches(self.crate, (self.floor,)), touches(self.crate, (self.robot,))))
         self.placed(bare)  # in a piece state the robot bare is 'that robot'
         with self.assertRaisesRegex(FieldError, "named bare"):  # control: in a robot's state it must say whose
@@ -53,6 +55,7 @@ class AnyOfCases(unittest.TestCase):
                 conditions=(AnyOf(cases=(touches(self.robot, (self.floor,)), touches(self.robot, (self.robot,)))),)))
 
     def test_a_rule_with_either_condition_states_its_bound_once(self):
+        """Catches a regression where a rule with either condition states its bound once no longer holds."""
         s = example()
         mass = s.get("limit.mass")
         dock, start = s.get("zone.dock"), s.get("zone.start")
@@ -86,11 +89,13 @@ class AllOfInTiers(unittest.TestCase):
         return cost(self.s, self.rule, set(triggers)).tiers
 
     def test_both_facts_together(self):
+        """Catches a regression where both facts together no longer holds."""
         self.assertEqual(self.tiers(Trigger.REPEATED, Trigger.GAINS_ADVANTAGE), [2])
         self.assertEqual(self.tiers(Trigger.REPEATED), [1])  # control: one fact alone
         self.assertEqual(self.tiers(Trigger.GAINS_ADVANTAGE), [0])  # control: the other alone
 
     def test_an_all_of_needs_two_parts_and_words_when_it_has_words(self):
+        """Catches a regression where an all of needs two parts and words when it has words no longer holds."""
         with self.assertRaisesRegex(FieldError, "at least two different parts"):
             AllOf(parts=(Trigger.REPEATED,))
         with self.assertRaisesRegex(FieldError, "give `stated`"):  # control: words inside an AllOf need `stated`
@@ -102,6 +107,7 @@ class GraceEnd(unittest.TestCase):
     """X119: the surge lasts 8 s or until 3 crates. A grace 'on the end of the 8 s' follows the timed end only."""
 
     def test_a_grace_names_the_end_it_follows(self):
+        """Catches a regression where a grace names the end it follows no longer holds."""
         s = example()
         grace, timed, counted = s.get("dim.surge-grace"), s.get("dim.surge-time"), s.get("dim.surge-crates")
         for end in (timed, counted):
@@ -114,6 +120,7 @@ class GraceEnd(unittest.TestCase):
             replace(timed, id="dim.y", reference=counted)
 
     def test_a_release_keeps_it(self):
+        """Catches a regression where a release keeps it no longer holds."""
         from game_model.serial import season_from_json, season_to_json
         s = example()
         row = replace(s.get("dim.surge-grace"), id="dim.surge-grace-end", reference=s.get("dim.surge-time"))
@@ -123,6 +130,7 @@ class GraceEnd(unittest.TestCase):
 
 class WhoseWeight(unittest.TestCase):
     def test_hanging_is_support_from_above(self):
+        """Catches a regression where hanging is support from above no longer holds."""
         s = example()
         robot, field = s.get("thing.robot"), s.get("thing.field")
         self.assertIs(touches(robot, (field,), Support.HANGING).support, Support.HANGING)
@@ -130,6 +138,7 @@ class WhoseWeight(unittest.TestCase):
             touches(robot, (), Support.HANGING)
 
     def test_the_obeying_robot_holds_up_another(self):
+        """Catches a regression where the obeying robot holds up another no longer holds."""
         s = example()
         robot = s.get("thing.robot")
         held = touches(robot, (A,), Support.ALL, robot=O)

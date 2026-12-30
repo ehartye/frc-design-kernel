@@ -15,6 +15,7 @@ import tests.game_model.referee_yard as yard
 
 class TestWave10SpeedAndSupplies(unittest.TestCase):
     def test_world_changed_ignores_unchanged_pieces_and_preserves_running_parity(self):
+        """Catches a regression where world changed ignores unchanged pieces and preserves running parity no longer holds."""
         season = yard.season()
         field = yard.geometry()
         ref_run = Referee(season, field, running=True).begin()
@@ -42,6 +43,7 @@ class TestWave10SpeedAndSupplies(unittest.TestCase):
         self.assertEqual(ref_run.end(), ref_oracle.end())
 
     def test_enclosing_zone_key_ignores_mirrored_whole_field_rule_volumes_and_prefers_neutral(self):
+        """Catches a regression where enclosing zone key ignores mirrored whole field rule volumes and prefers neutral no longer holds."""
         full_plan = ((-8.0, -4.0), (8.0, -4.0), (8.0, 4.0), (-8.0, 4.0))
         field = SimpleNamespace(
             boundary=full_plan,
@@ -54,6 +56,7 @@ class TestWave10SpeedAndSupplies(unittest.TestCase):
         self.assertEqual(_enclosing_zone_key(field, (0.0, 0.0)), "zone.field none 1")
 
     def test_bare_and_copy_qualified_stock_areas_match_without_allowing_opponent_zones(self):
+        """Catches a regression where bare and copy qualified stock areas match without allowing opponent zones no longer holds."""
         pol = load_role_policy(
             {
                 "format": 1,
@@ -68,6 +71,7 @@ class TestWave10SpeedAndSupplies(unittest.TestCase):
         self.assertIsNone(match_policy_area("zone.field none 1", pol.areas, opp_tag=" red "))
 
     def test_corridor_anchor_cache_reuses_and_returns_nearest_node(self):
+        """Catches a regression where corridor anchor cache reuses and returns nearest node no longer holds."""
         g = CorridorGraph(
             points={"a": NavNode("a", 0.0, 0.0), "b": NavNode("b", 4.0, 0.0)},
             edges=(NavEdge("a", "b"),),

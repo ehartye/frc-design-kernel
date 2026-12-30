@@ -66,6 +66,7 @@ def _make_shooter_spec(
 
 class RimClearanceAndShotAccuracyTests(unittest.TestCase):
     def test_clip_segment_to_poly_trims_partial_backboard_edges(self) -> None:
+        """Catches a regression where clip segment to poly trims partial backboard edges no longer holds."""
         clip_poly = ((2.77, -0.74), (3.66, -0.74), (3.66, 0.74), (2.77, 0.74))
         clipped = _clip_segment_to_poly((3.95, 0.53), (3.34, 0.53), clip_poly)
         self.assertIsNotNone(clipped)
@@ -92,6 +93,7 @@ class RimClearanceAndShotAccuracyTests(unittest.TestCase):
             self.assertLessEqual(pos[0] + size[0], 3.70)
 
     def test_solve_ballistic_lead_rejects_wall_brick_and_uses_full_elevation_band(self) -> None:
+        """Catches a regression where solve ballistic lead rejects wall brick and uses full elevation band no longer holds."""
         fixed_65 = _make_shooter_spec(elev_min_deg=65.0, elev_max_deg=65.0).output
         target_xyz = (3.645, 0.0, 1.829)
         close_sol = solve_ballistic_lead(
@@ -127,6 +129,7 @@ class RimClearanceAndShotAccuracyTests(unittest.TestCase):
         self.assertIsNotNone(steep_sol)
 
     def test_find_solvable_pose_steps_back_from_rim_shadow(self) -> None:
+        """Catches a regression where find solvable pose steps back from rim shadow no longer holds."""
         spec = _make_shooter_spec(elev_min_deg=65.0, elev_max_deg=65.0)
         pol = load_role_policy(
             {
@@ -172,6 +175,7 @@ class RimClearanceAndShotAccuracyTests(unittest.TestCase):
         self.assertGreaterEqual(pose_xy[0], 5.85)
 
     def test_match_qc_flags_unintended_low_accuracy_but_allows_intentional(self) -> None:
+        """Catches a regression where match qc flags unintended low accuracy but allows intentional no longer holds."""
         pol = load_role_policy(
             {
                 "format": 1,

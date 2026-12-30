@@ -22,7 +22,7 @@ Source = "https://github.com/ehartye/frc-design-kernel"
 # Every code package by name (a test checks the list against the folders). Season snapshots and field geometry
 # ship as decoupled season packs installed into share/game_model/seasons or referenced via FRC_SEASON_PACKS,
 # rather than bundled inside the core wheel.
-packages = ["frc_design_kernel", "frc_design_kernel.builder", "frc_design_kernel.kernel", "frc_design_kernel.measure",
+packages = ["frc_design_kernel", "frc_design_kernel.builder", "frc_design_kernel.geometry", "frc_design_kernel.kernel", "frc_design_kernel.measure",
             "frc_design_kernel.motion", "frc_design_kernel.source", "frc_design_kernel.trials", "game_model"]
 
 [tool.setuptools.package-data]

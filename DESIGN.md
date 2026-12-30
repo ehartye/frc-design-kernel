@@ -69,6 +69,11 @@ frc_design_kernel/
   version.py         library version and commit, for information
   motor.py           the DC motor model, shared by the trials and the electrical measure
 
+  geometry/          pure-stdlib 2D polygons, rule zones, obstacle/circuit pathfinding, and bay packing. No CAD/game imports.
+    polygons.py      point-in-polygon, AABB, segment/polygon distance, 3D polyline length, overlapping_rule_zone_ids
+    path2d.py        Obstacle2D, ObstacleMap2D, A* obstacle/ramp/circuit pathfinder from polygons or duck-typed fields
+    packing.py       pure-stdlib 3D bounding-bay piece dimensions and lattice/HCP packing (optional clearance callback)
+
   motion/            the motion vocabulary. Pure arithmetic, no CAD kernel.
     matrix.py        rigid transforms as 3x4 number tables
     ops.py           translation, rotation, gravity-drop, path at fraction t
@@ -86,7 +91,12 @@ frc_design_kernel/
     subsystem.schema.json
     trial.schema.json
     concept.py       read frc-design-kernel/concept@1 with per-quantity units normalized to SI
+    concept_geometry_spec.py  pure-stdlib SI concept geometry helpers shared between source/ and trials/
+    concept_hopper.py  3D open-top hopper bounds, stepped firing-sector panels, turret/climber mounts and slot packing
+    concept_clearance.py  first-class turret, launch-arc and hopper self-clearance check
     concept_lower.py deterministic concept@1 -> starter design@1 blockout
+    concept_lower_cargo.py  payload bay packing and launch-port lowering helpers
+    concept_lower_drive.py  drivetrain lowering helpers
     expand.py        "each" rows and "=..." values turned into plain numbers
     checks.py        cross-references: names exist, no loops, no double mass
     motions.py       drives and motions: motor solids, joints, one cause per motion, no loop of chained starts
@@ -115,6 +125,7 @@ frc_design_kernel/
     custom.py        the escape hatch: load, check and report custom code
     placement.py     who is carried by whom; chained starts and drive commands; transforms per group
     assembly.py      the built design: solids as drawn, placed at a pose or along a motion
+    mass_summary.py  per-group mass Weight/totals/present_names shared by builder manifest and measure.mass
     manifest.py      the manifest
     export.py        write the STEP files and the manifest
 
@@ -143,30 +154,38 @@ frc_design_kernel/
     summary.py       the jobs the measure command asks, and the contacts the design declares
   trials/            the try layer. Reads an Assembly and trial data; writes results. See section 13.
     ai_observation.py      shared tactical observation builder, pin-clock tracker and driver-profile bridge
+    ai_observation_stock.py  stock candidate collection, stratification and station-slot helpers for ai_observation
     ai_targets.py          target, pose, endgame docking and port-heading helpers for tactical AI
+    ai_targets_endgame.py  endgame dock, target and banking selection helpers for ai_targets
     air.py                 drag and Magnus lift on a free piece
     assumptions.py         what the planar engine cannot see, with stable ids
     campaign.py            plan the runs, count the cost, run them, write the record
+    concept_chutes.py      human chute ramp and auto-lock MJCF helpers split from concept_stations
     concept_collision.py   2D SAT rotated-OBB collision resolution and 3D ramp geometry helpers
     concept_drive.py       drivetrain kinematics and 3D MuJoCo geometry/controllers for concept robots
     concept_endgame.py     endgame target discovery, staged climbing progression and clearance-safe port specs
+    concept_endgame_dock.py  partner docking, rung collision masks and servo deltas for concept_endgame
     concept_field.py       field-geometry, piece-dimension, launch-zone, FMS-store and placement helpers
     concept_geometry.py    polygon obstacle collision, triangulation, viewer meshes and supply extraction
-    concept_hopper.py      3D open-top hopper bounds, stepped firing-sector panels, turret/climber mounts and slot packing
+    concept_hopper.py      re-export of source.concept_hopper for trials callers
+    concept_human_poses.py  real-time 3D human transport stepping and 5-tuple mannequin pose emission
     concept_human_routes.py  human delivery routes, two-way off-field banking and Referee emission
     concept_human_routes_qc.py  human-player team-membership and inward-facing QC audit helpers
-    concept_human_transport.py  real-time off-field staged rack placement and human carry/walk transport for MuJoCo
+    concept_human_transport.py  real-time off-field staged rack placement and carry dispatch for MuJoCo
     concept_kinematic.py   Tier 1 fast kinematic concept-match simulator with native Referee parity
     concept_kinematic_ports.py  kinematic concept-match port, flight and staffed-supply stepping helpers
     concept_metrics.py     numeric time-budget tracker, rate limits, staffed supplies and match-outcome summarizer
     concept_mujoco.py      Tier 2 3D MuJoCo concept-match simulator with native Referee parity
     concept_mujoco_ferry.py  3D MuJoCo ferry release helper
-    concept_mujoco_ports.py  Tier 2 MuJoCo port drivers, opening passage watchers and staffed-supply helpers
+    concept_mujoco_human_step.py  3D human context, pending banks and climber-driver stepping for concept_mujoco_watcher
+    concept_mujoco_ports.py  Tier 2 MuJoCo port drivers
     concept_mujoco_setup.py  MJCF XML generation and 3D context setup helpers for concept_mujoco
+    concept_mujoco_snapshot.py  3D stock list, staffed-supply, snapshot and resting-piece helpers for concept_mujoco_ports
     concept_mujoco_watcher.py  3D MuJoCo opening passage watcher and post-score recirculation
     concept_outcome.py     extended match-outcome summarization for ranking points, award lines, climbs and human routes
     concept_season_env.py  field bounds, traversable ramps, obstacle segments, supply staging and initial state helpers
-    concept_spec.py        SI-unit concept robot specs, scenario types, ballistics and time budgets
+    concept_spec.py        SI-unit concept robot specs and concept_to_robot_spec conversion
+    concept_spec_scenario.py  scenario dataclasses, ballistic lead solver and corridor waypoint helpers
     concept_staging.py     supply staging sub-zone packing and hollow top-opening rim XML helpers
     concept_station_physics.py  3D windowed perimeter walls, sloped goal aprons and bounded hollow station interiors
     concept_stations.py    hollow scoring station slides, human chute ramps and rule-counted mannequins
@@ -204,17 +223,23 @@ frc_design_kernel/
     rules.py               conditions and events as data
     scene.py               a trial's case and named solids turned into a runnable scene
     solo_audit.py          solo-study expectation estimator and 7-invariant audit evaluator
+    solo_audit_checks.py   lane-fidelity, climb-docking, route and expectation checks for solo_audit
     solo_audit_scoring.py  point-value, finite-pool and multi-target capacity accounting for solo audits
     spatial_oracle.py      3D ballistic occlusion oracle, pose sampler and scoring-target discovery
     stock_sweep.py         pursuit-target retention, dense-pile sweep-through chords and collection-extension heuristics
     traffic.py             multi-agent traffic steering, corridor yielding and anti-wedge escape
 ```
 
-**Import direction.** `motion`, `motor` and `workers` import nothing from the rest. `source` imports `motion` (to check
-operations). `kernel` imports only OCP and the error type. `builder` imports `source`, `motion` and `kernel`.
-`measure` imports `builder`, `motion`, `motor`, `kernel`, `source` and `workers`; `trials` does too. Nothing imports upward,
-and nothing imports in a circle. `game_model` (section 17) is a second top-level package beside `frc_design_kernel`: it
-imports only the standard library and nothing from `frc_design_kernel`. A test enforces the no-circle rule.
+**Import direction.** `geometry`, `motion`, `kernel`, `motor` and `workers` sit at the base (`geometry` and `motion`
+import only the standard library; `kernel` imports only OCP and the error type). `source` imports `geometry` and
+`motion` (never `builder`, `measure` or `trials`). `builder` imports `source`, `motion` and `kernel` (never `measure`
+or `trials`). `measure` imports `geometry`, `builder`, `motion`, `motor`, `kernel`, `source` and `workers` (never
+`trials`). `trials` may import all lower layers. Nothing imports upward, and nothing imports in a circle.
+Tests enforce both the no-circle rule (`tests/test_size_rules.py`) and the downward layer DAG (`tests/test_layer_dag.py`).
+`game_model` (section 17) is a second top-level package beside `frc_design_kernel`: it imports only the standard
+library and nothing from `frc_design_kernel` (its verbose field docs live in `scoring_docs.py` and `rules_docs.py`,
+with `patterns_parts.py`, `patterns_play_extra.py`, `referee_input.py`, `referee_credit_states.py` and
+`example_season_base.py` keeping every module well under 600 lines).
 
 ## 4. The design source
 

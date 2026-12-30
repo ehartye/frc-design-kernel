@@ -15,6 +15,7 @@ from .statecheck import bare_robot, this_states
 from .typecheck import FieldError, check_measure, hints, problem
 from .vocab import (Actor, Allowance, Basis, Blank, CancelScope, Combine, Datum, Edges, Groups, Judge, MatchLevel, Measure,
                     Must, Per, Side, Stage, Tested, ThingKind, Times, Trigger, Unbounded, Whom, ZoneTest)
+from .rules_docs import _RULE_DOC_1, _RULE_DOC_2, _RULE_DOC_3, _RULE_DOC_4, _RULE_DOC_5, _RULE_DOC_6, _RULE_DOC_7, _RULE_DOC_8, _RULE_DOC_9, _RULE_DOC_10, _RULE_DOC_11, _RULE_DOC_12, _RULE_DOC_13, _RULE_DOC_14, _RULE_DOC_15, _RULE_DOC_16, _RULE_DOC_17, _RULE_DOC_18, _RULE_DOC_19, _RULE_DOC_20, _RULE_DOC_21, _RULE_DOC_22, _RULE_DOC_23, _RULE_DOC_24, _RULE_DOC_25, _RULE_DOC_26, _RULE_DOC_27, _RULE_DOC_28
 from .vocab_docs import SourceKind, Treatment
 
 
@@ -26,15 +27,9 @@ class Causes(Checked):
     'may not prevent the opponent's gate from moving'. In a Requirement's `demands`, or as a tier alternative
     ('if the violation lets it reach its perch')."""
     change: Achievement | Copy = field(
-        doc="The state brought about, an Achievement whose test is Observed: of pieces ('moved from its starting "
-            "place'), of a robot ('damaged or impaired'), or of a field element ('its gate moves', 'a field element "
-            "damaged': Actor.ELEMENT). Whose: Copy(state, OPPONENT) for an opponent's robots, pieces or element; a "
-            "state of SHARED pieces or of a SHARED element bare. An alliance's scoring event or state too ('blocks "
-            "or helps a score': the scoring achievement, Copy(it, OPPONENT) for the opponent's).")
+        doc=_RULE_DOC_1)
     within: tuple[Thing | Zone | Copy, ...] = field(
-        doc="Only changes to things in or at these places, where they are when the change begins, count ('crates "
-            "staged on the opposing side': Copy(start marks, OPPONENT); 'from an opponent's bin'). Empty: "
-            "anywhere.")
+        doc=_RULE_DOC_2)
     prevents: bool = field(doc="False: the demand is about bringing the change about ('may not cause'). True: about "
                                "keeping it from happening ('may not prevent the movement').")
 
@@ -72,10 +67,7 @@ class Bound(Checked):
                                            "or Unbounded.")
     edges: Edges = field(doc="Whether an amount exactly at a bound obeys this way.")
     only: tuple[Thing, ...] = field(
-        doc="For a Limit whose subject is a GROUPING: the members this way is for ('port 2200, for kind A': "
-            "the kind-A port Thing); an item of another member, or the group named as a whole, cannot obey this "
-            "way. The Limit's own bounds are for every member, so they hold an entry the table gives every kind. "
-            "Empty (the default): every member.", default=())
+        doc=_RULE_DOC_3, default=())
 
 
 def check_tested(where: str, conditions: tuple, receiver: bool, same_copy_ok: bool = False) -> None:
@@ -154,16 +146,9 @@ class Deem(Checked):
     award: Award = field(doc="The award treated as earned. It names the achievement and the credit period.")
     whom: Whom = field(doc="Who earns it. A robot achievement given to an alliance is one occurrence for that "
                            "alliance, unless `among` or `at_violation` say which of its robots.")
-    among: Achievement | Blank = field(doc="Only robots of `whom` that reached this achievement, as its award "
-                                           "checks it, are treated as earning the award ('all perched robots at "
-                                           "the end are considered steady'). Robots deemed to reach it by another "
-                                           "Deem of the same violation count as having reached it ('considered "
-                                           "perched, and all perched robots are considered steady'). "
-                                           "Blank.NOT_APPLICABLE when the rule sets no such condition.")
+    among: Achievement | Blank = field(doc=_RULE_DOC_4)
     at_violation: tuple[InZone | Touches | InState, ...] = field(
-        doc="Only robots of `whom` for which all of these hold at the moment of the violation, each tested as "
-            "Tested.RECEIVER ('any robots touching their perch when the violation occurred'). For 'X, and "
-            "any robots that ...', write one Deem per group. Empty when the rule sets no such condition.")
+        doc=_RULE_DOC_5)
     regardless: bool = field(doc="True when the rule says it is earned regardless of eligibility: a Cancel from "
                                  "any rule does not take it away. False: Cancels still apply.")
 
@@ -202,8 +187,7 @@ class AllOf(Checked):
     Trigger.LATER_OFFENSE))). The list's other entries stay alternatives. It is to a tier what Excuse is to an
     allowance; for 'A, or B' inside a list that must all hold, see AnyOf."""
     parts: tuple[Trigger | InZone | Touches | InState | Causes, ...] = field(
-        doc="What must all hold, at least two, each as it would be on its own in applies_if: a Trigger word, or "
-            "a typed fact tested on the violator (Tested.ACTOR) or the other robot involved.")
+        doc=_RULE_DOC_6)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -227,31 +211,14 @@ class Tier(Checked):
     as does a cost given instead ('if not a quick fix, disabled' instead of holding the match) or restating the
     whole cost; a card or disabling on top of a points penalty ADDs, and so does every Deem, Cancel and Waive,
     each in a tier of its own."""
-    when: tuple[Period | Stage, ...] = field(doc="The tier holds only for a violation during one of these periods "
-                                                 "or stages ('if during the match': Stage.WHOLE_MATCH; 'if before "
-                                                 "the match': Stage.MATCH_START; 'during the closing window': that "
-                                                 "period). Empty: whenever the rule applies.")
+    when: tuple[Period | Stage, ...] = field(doc=_RULE_DOC_7)
     applies_if: tuple[Trigger | InZone | Touches | InState | Causes | AllOf, ...] = field(
-        doc="Alternatives: the tier holds when ANY one of them holds ('if continuous or repeated'). Each is a "
-            "Trigger word, or a fact about the violation in the same four kinds a Requirement demands, tested on "
-            "the one that broke the rule (Tested.ACTOR) or the other robot involved: 'if contact with an opponent "
-            "robot' Touches; 'if either robot touches its perch' a Touches per robot; 'if the reach leaves it "
-            "sealing off a goal' InState of that robot state; 'if the violation lets it reach its "
-            "perch' Causes; facts that must hold together ('if strategic and again later') one AllOf. Empty: "
-            "none is needed. An official's choice is `officials_choose`, never a trigger.")
-    stated: str = field(doc="When applies_if has OTHER_STATED: the rule's own words for that condition, copied. "
-                            "Otherwise ''. For people; `cost --holds N` says which tiers' stated words or typed "
-                            "conditions hold (tiers are numbered from 0, in the order `cost` prints them).")
+        doc=_RULE_DOC_8)
+    stated: str = field(doc=_RULE_DOC_9)
     combine: Combine = field(doc="REPLACE for an escalation of the cost; ADD for a cost on top of it.")
-    effects: tuple[Sanction | Deem | Cancel | Waive, ...] = field(doc="Everything this tier costs, each given: "
-                                                                    "'2 majors' is the same Sanction listed twice. "
-                                                                    "At least one.")
+    effects: tuple[Sanction | Deem | Cancel | Waive, ...] = field(doc=_RULE_DOC_10)
     officials_choose: bool = field(
-        doc="True when the sources leave this cost to an official's choice ('may also get a card, at the head "
-            "official's choice'; 'a warning or a card, as the official decides': one tier each): it is given only "
-            "when the official chooses to, besides its times and alternatives holding, which stay typed ('if on "
-            "the perch, the official may give a card': applies_if a Touches, and this True). `cost --holds N` says "
-            "the official chose it. False (the default): given whenever it holds.", default=False)
+        doc=_RULE_DOC_11, default=False)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
@@ -278,60 +245,29 @@ class Limit(Fact):
     BARE = {"subject": lambda x: not isinstance(x, Piece) and not (isinstance(x, Achievement) and x.actor is Actor.PIECE),
             "excludes": lambda x: not isinstance(x, Achievement) or x.actor is Actor.PART}
     subject: Thing | Zone | Piece | Achievement | Copy = field(
-        doc="What is measured or counted: the robot, a part, a role, a group, an action or state the rules define "
-            "(how long a robot may keep another trapped), all named bare (the tested one's own); or pieces, which "
-            "say whose: a kind (Copy(crate, ANY)) or a piece state ('more than 3 opposing crates it blocks': "
-            "Copy(that state, OPPONENT)). A Limit on a part binds every such part a robot has; a robot without "
-            "the part has nothing to measure (to make the part itself required, add a COUNT).")
+        doc=_RULE_DOC_12)
     measure: Measure = field(doc="What is measured. Sets the kind of quantity in least and most.")
     basis: Basis = field(doc="Which value the bounds are on: MEASURED on the item, STATED_BY_MAKER (a rating, a "
                              "'nominal' size or value), or the SETTING the team gives it.")
     per: tuple[Per | Thing | Zone, ...] = field(
-        doc="Whose amount is bounded: each item, the total for a robot, drive team or alliance, or the total for "
-            "each copy of a Thing or Zone, every owner's copies alike ('up to 3 per driver board'). Several: the "
-            "total for each combination ('1 per alliance in each of the two areas', the areas one per alliance: "
-            "EACH_ALLIANCE and the area); (EACH_ITEM, a Thing) is each item, told apart by the copy of that Thing it "
-            "is in ('each wire, in each circuit'). What is on a copy is what is part_of it, directly or through parts "
-            "between (a receiver on a regulator on a channel is on the channel). A GROUPING in `per` means each "
-            "copy of any of its members ('2 per controller', the controllers a GROUPING of kinds: per each "
-            "controller). A Measured condition per the same Thing tests that same copy. At least one; "
-            "(Per.EACH_ITEM,) for sizes.")
+        doc=_RULE_DOC_13)
     least: Quantity | Unbounded = field(doc="The smallest allowed amount, in the measure's unit, or Unbounded.")
     most: Quantity | Unbounded = field(doc="The largest allowed amount, in the measure's unit, or Unbounded.")
     edges: Edges = field(doc="Whether an amount exactly at a bound obeys the limit.")
-    or_meets: tuple[Bound, ...] = field(doc="Other ways to obey this same rule: each item obeys when its value "
-                                            "meets basis, least, most and edges above, OR any one of these ('sold "
-                                            "as 2 1/2 in. or measuring 2 1/4 to 2 3/4 in.'; allowed numbers 2100-2110, "
-                                            "2200 or 7000-7010, each item any one; ways for some members of a "
-                                            "GROUPING only: Bound.only). Empty for most rules.")
+    or_meets: tuple[Bound, ...] = field(doc=_RULE_DOC_14)
     only: tuple[Thing, ...] = field(
-        doc="For a Limit whose subject is a GROUPING bounded item by item: the members its own bounds (least, most) "
-            "are for, as Bound.only is for an `or_meets` way; needed only when no table entry is for every member "
-            "('kinds A and B 2100-2110; kind C 80': own bounds 2100-2110 only A and B, a Bound 80 only C). Empty "
-            "(the default): every member.", default=())
+        doc=_RULE_DOC_15, default=())
     reference: Datum | Thing | Zone | Piece | Copy | Blank = field(
-        doc="What the measure is taken from (for example the frame outline for reach). Whose copy is seen from the "
-            "tested one. Blank.NOT_APPLICABLE for sizes, masses and counts.")
+        doc=_RULE_DOC_16)
     tolerance: Quantity | Blank = field(
-        doc="How far a MEASURED value may lie beyond the bounds and still pass, when the sources say how the bound "
-            "is measured ('sizes in this section are nominal and measured with a tolerance of 1/8 in.'): from least "
-            "minus it to most plus it passes. In the measure's unit; applies to every way whose basis is MEASURED. "
-            "The bounds stay the stated numbers. Blank.NOT_APPLICABLE (the default) when none is stated.",
+        doc=_RULE_DOC_17,
         default=Blank.NOT_APPLICABLE)
     events: tuple[EventKind, ...] = field(doc=EVENTS_DOC, default=())
     excludes: tuple[Thing | Piece | Achievement | Copy, ...] = field(
-        doc="Parts left out of the measurement, such as bumpers or the battery when weighing (named bare: the tested "
-            "one's own), or parts in a part state, copy by copy ('wires the device's maker fitted need not, while "
-            "their breaker is the lowest that works': that part state, bare); for a count of pieces, "
-            "a piece state whose pieces are not counted ('other than scored crates it pushes while placing "
-            "another': that piece state, through Copy when the pieces belong to each alliance). A size that says "
-            "how much may be left out ('the battery, with no more than 12 in. of cable') defines the excluded "
-            "part: a Dimension of it, not a Limit. Empty when none.")
+        doc=_RULE_DOC_18)
     when: tuple[Period | Stage, ...] = field(doc="When the limit applies: periods for game rules, Stage.INSPECTION "
                                                  "for construction rules that state no time. At least one.")
-    conditions: tuple[Condition, ...] = field(doc="Conditions on position, contact or another measured value; all "
-                                                  "must hold for it to apply ('A, or B': one AnyOf). Empty: always "
-                                                  "and anywhere.")
+    conditions: tuple[Condition, ...] = field(doc=_RULE_DOC_19)
     judged_by: Judge = field(doc="Who checks it.")
     allowance: tuple[Allowance | Excuse, ...] = field(doc=ALLOWANCE_DOC)
     consequences: tuple[Tier, ...] = field(doc="What breaking it costs, as tiers. Empty when the rule states no "
@@ -379,45 +315,16 @@ class Requirement(Fact):
                              "equipment. For an allow-list of what a part may contain, that part.")
     must: Must = field(doc="Whether the rule demands, forbids, or allows only the listed things.")
     among: tuple[Thing | Piece, ...] = field(
-        doc="For an allow-list (ONLY_THESE) of a kind of item: the kinds it ranges over, each a Thing for the kind "
-            "the rule names ('only motor kinds M1 and M2 are allowed': a ROBOT_PART Thing 'motor', "
-            "copies Blank.NOT_APPLICABLE; written at that rule). Of those kinds only the items in `involves` are "
-            "allowed, so an item of the kind the season never names is forbidden; items of other kinds are "
-            "neither allowed nor forbidden by it (a list of motors says nothing of controllers). The listed items "
-            "are of the kind by being listed: never part_of it. For an allow-list of Routes, the kinds of piece "
-            "whose moves it ranges over ('a crate may only enter through the hatch': the crate Piece), so a list "
-            "for another kind of piece neither allows nor forbids them. Empty (the default): the list ranges over "
-            "what the actor itself contains or does (a part as actor: its materials; who may act; how every "
-            "piece moves).",
+        doc=_RULE_DOC_20,
         default=())
     involves: tuple[Thing | Zone | Piece | Achievement | Route | Copy, ...] = field(
-        doc="Things, zones, pieces, states (piece states: 'crates still in their starting place') and routes the "
-            "rule is about; for ONLY_THESE, the allowed things or routes ('only drivers of that team': "
-            "Copy(driver, OWN), the role belonging EACH_TEAM). Whose copies is seen from the actor. May be empty.")
+        doc=_RULE_DOC_21)
     excludes: tuple[Thing | Zone | Piece | Achievement | Route | Copy, ...] = field(
-        doc="Things, zones and pieces the rule does not cover, with what is part of them, though `involves` names a "
-            "larger whole ('field elements; items A-C exclude pieces'; 'except the mounting brackets'); pieces or "
-            "parts in a state ('crates it is handing back', 'the fuse of a relay that feeds the pump': that "
-            "piece or part state, through Copy); and Routes whose moves it does not cover ('a loader feeding "
-            "crates to its own robot is an exception'). For ONLY_THESE they come off the allow-list, so they are "
-            "not allowed ('tanks, except white ones'). Kinds of work it allows ('tubing may be cut') stay in the "
-            "quote. Empty when none.")
+        doc=_RULE_DOC_22)
     demands: tuple[InZone | Touches | InState | Causes, ...] = field(
-        doc="The position, contact, state or effect that `must` applies to, all together: MUST 'be fully inside "
-            "the start zone', MUST_NOT 'touch an opponent', MUST_NOT 'be held up by a partner' (InState), MUST_NOT "
-            "'cause staged crates to move' (Causes). MUST_NOT with several demands forbids them together ('may "
-            "not impair an opponent by contact inside its frame': a Causes and a Touches); a list of acts each "
-            "forbidden on its own ('may not: A. ..., B. ..., C. ...') is one Requirement per item. Empty when the "
-            "demand is only in words. While its conditions hold, a MUST_NOT's demands are enough to break it: every "
-            "case they hold in is a violation. So an act only officials tell apart that needs contact ('may not grab or grasp a field "
-            "element', 'may not strike the station wall') has no demand: the contact it needs is in `conditions` and the "
-            "label names the act; as a demand that contact would forbid every touch (`patterns grab`).")
+        doc=_RULE_DOC_23)
     when: tuple[Period | Stage, ...] = field(doc="When the rule applies. At least one period or stage.")
-    conditions: tuple[Condition, ...] = field(doc="Conditions on position, contact or a measured value; all must "
-                                                  "hold for the rule to apply ('A, or B': one AnyOf). Empty: always "
-                                                  "and anywhere. Also what a judged act needs without being enough "
-                                                  "for it ('may not grab a field element': Touches of the field "
-                                                  "elements; whether it grabs is the officials').")
+    conditions: tuple[Condition, ...] = field(doc=_RULE_DOC_24)
     judged_by: Judge = field(doc="Who decides whether it was obeyed.")
     allowance: tuple[Allowance | Excuse, ...] = field(doc=ALLOWANCE_DOC)
     consequences: tuple[Tier, ...] = field(doc="What breaking it costs, as tiers. Empty when the rule states none.")
@@ -477,11 +384,7 @@ class CostOnRules(Fact):
         doc="The rules it adds a cost to ('every build rule': each such Limit and Requirement, listed). Empty: every "
             "Limit and Requirement in the season ('any rule').")
     consequences: tuple[Tier, ...] = field(
-        doc="What breaking one of `rules` also costs, as tiers read among themselves like a rule's own (the last "
-            "REPLACE tier that holds, plus every ADD tier that holds), given on top of that rule's own cost. `cost` "
-            "numbers them after the rule's own tiers. A tier's `when` may be a time the rules do not list "
-            "themselves, when this rule checks them then too ('at match setup': Stage.MATCH_START). At "
-            "least one.")
+        doc=_RULE_DOC_25)
 
     def __post_init__(self) -> None:
         Fact.__post_init__(self)
@@ -502,8 +405,7 @@ class AddsUp(Fact):
     count: Count = field(doc="How many of it one holder receives in one match, in items, before the last of "
                              "them is given as `becomes`: 2 for 'a second card'. At least 2.")
     becomes: Penalty = field(doc="The penalty given instead, from that one on (its effect then applies).")
-    per: Per = field(doc="Whose penalties are counted together: EACH_TEAM (each team's own), or EACH_ALLIANCE (all "
-                         "the teams of an alliance together, when the sources give penalties to the whole alliance).")
+    per: Per = field(doc=_RULE_DOC_26)
     levels: tuple[MatchLevel, ...] = field(doc="Kinds of match where they add up this way. At least one.")
 
     def __post_init__(self) -> None:
@@ -553,18 +455,13 @@ class Dispute(Fact):
     that adds 'deliberately' where the rule text does not is a dispute about the rule's `allowance`). Records which
     was followed and why. The rule for choosing is the same in every season: see `explain Treatment`."""
     about: Fact = field(doc="The row holding the disputed value.")
-    field_name: str = field(doc="The name of the field in that row whose value is disputed: a field of the row "
-                                "itself, never a path ('test' for a value inside an achievement's test; "
-                                "'consequences' for a tier's cost).")
+    field_name: str = field(doc=_RULE_DOC_27)
     followed: Source = field(doc="The source whose value the row holds.")
     overruled: Source = field(doc="The source whose value was not used.")
     overruled_says: str = field(doc="What the overruled source says, as it writes it. For people only.")
     treatment: Treatment = field(doc="Why one source was followed, or that neither governs.")
     overruled_value: object = field(
-        doc="The value the overruled source gives that field, typed as the field itself is (Points(5) for an "
-            "award's value; an Observed for a state's `test` whose definition differs), so that when the dispute is "
-            "UNRESOLVED `score`, `robot` and `cost` work under each reading and report every result. "
-            "Blank.NOT_STATED (the default) when no row can hold its words: then they refuse, as for a Gap.",
+        doc=_RULE_DOC_28,
         default=Blank.NOT_STATED)
 
     def __post_init__(self) -> None:

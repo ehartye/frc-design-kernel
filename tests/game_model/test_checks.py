@@ -25,39 +25,48 @@ class CrossRowChecks(unittest.TestCase):
         self.assertEqual(checks(season), {check})
 
     def test_control_clean_season(self):
+        """Control: catches a check that fails to detect clean season."""
         self.assertEqual(validate(self.s), [])
 
     def test_one_game(self):
+        """Catches a regression where one game no longer holds."""
         self.assertOnly(Season([r for r in self.s if not isinstance(r, Game)]), "one-game")
 
     def test_phases_overlap_and_end(self):
+        """Catches a regression where phases overlap and end no longer holds."""
         self.assertOnly(swap(self.s, "period.main", start=Instant(15)), "phases")
         self.assertOnly(swap(self.s, "game", match_end=Instant(150)), "phases")
 
     def test_control_of_windows(self):
+        """Control: catches a check that fails to detect of windows."""
         self.assertOnly(swap(self.s, "period.closing", control=Control.DRIVER_OPERATED), "control")
 
     def test_grace_moment_before_period(self):
+        """Catches a regression where grace moment before period no longer holds."""
         ok = CheckedAt(at=Instant(122), reached_by=Instant(121))
         self.assertEqual(validate(swap(self.s, "award.on-perch", assessed=ok)), [])  # control
         early = CheckedAt(at=Instant(122), reached_by=Instant(10))
         self.assertOnly(swap(self.s, "award.on-perch", assessed=early), "assessment")
 
     def test_assessment_before_period(self):
+        """Catches a regression where assessment before period no longer holds."""
         self.assertOnly(swap(self.s, "award.on-perch", assessed=CheckedAt(at=Instant(10), reached_by=Blank.NOT_APPLICABLE)), "assessment")
 
     def test_loops_cannot_be_read(self):
+        """Catches a regression where loops cannot be read no longer holds."""
         with self.assertRaisesRegex(SeasonError, "loop"):
             swap(self.s, "ach.early-start", test=CountAtLeast(counts=(self.s.get("ach.full-bin"),),
                                                                at_least=Count(1), instead=(), whose=Whose.OWN))
 
     def test_duplicate(self):
+        """Catches a regression where duplicate no longer holds."""
         dim = self.s.get("dim.crate-side")
         twin = Dimension(id="dim.crate-side-again", label="crate", sources=dim.sources, of=dim.of,
                          measure=dim.measure, value=dim.value, reference=dim.reference)
         self.assertOnly(plus(self.s, twin), "duplicate")
 
     def test_duplicate_through_a_group_of_one(self):
+        """Catches a regression where duplicate through a group of one no longer holds."""
         lim, ctl = self.s.get("limit.controller-firmware"), self.s.get("thing.controller")
         fields_ = {f: getattr(lim, f) for f in Limit.__dataclass_fields__}
 
@@ -70,15 +79,18 @@ class CrossRowChecks(unittest.TestCase):
         self.assertNotIn("duplicate", checks(plus(self.s, other)))  # control: a group of two is another subject
 
     def test_out_of_scope_source_cited(self):
+        """Catches a regression where out of scope source cited no longer holds."""
         self.assertOnly(swap(self.s, "src.x110", coverage=Coverage.OUT_EVENT), "out-of-scope")
 
     def test_source_key_twice(self):
+        """Catches a regression where source key twice no longer holds."""
         x = self.s.get("src.x110")
         again = Source(id="src.again", label="again", key=x.key, kind=x.kind, document=x.document, page=2,
                        quote="other words", coverage=Coverage.COVERED)
         self.assertEqual(checks(plus(self.s, again)), {"source-key"})
 
     def test_location_copies(self):
+        """Catches a regression where location copies no longer holds."""
         perch = self.s.get("thing.perch")
         ok = Location(id="loc.perch", label="perch", sources=perch.sources, of=perch, alliance=Alliance.RED, copy=1,
                       x=Length(1), y=Length(0), z=Blank.NOT_ENTERED, heading=Blank.NOT_APPLICABLE)
@@ -88,12 +100,15 @@ class CrossRowChecks(unittest.TestCase):
         self.assertOnly(plus(self.s, bad), "copies")
 
     def test_cap_scope(self):
+        """Catches a regression where cap scope no longer holds."""
         self.assertOnly(swap(self.s, "cap.bin", per=CapScope.EACH_ROBOT), "cap-scope")
 
     def test_penalty_points(self):
+        """Catches a regression where penalty points no longer holds."""
         self.assertOnly(swap(self.s, "pen.minor", points_to_opponent=Points(0)), "penalty")
 
     def test_dispute_sources(self):
+        """Catches a regression where dispute sources no longer holds."""
         mass = self.s.get("limit.mass")
         a, b = self.s.get("src.x110"), self.s.get("src.x108")
         ok = Dispute(id="dispute.mass", label="mass", sources=(a, b), about=mass, field_name="most", followed=a,
@@ -109,6 +124,7 @@ class CrossRowChecks(unittest.TestCase):
 
     def test_overlapping_limits_both_apply(self):
         # control: a stricter limit inside a zone, on top of a general one (each charged on its own) is fine
+        """Catches a regression where overlapping limits both apply no longer holds."""
         reach = self.like("limit.height", id="limit.reach-anywhere", measure=Measure.EXTENSION, most=Length(1),
                           reference=Copy(of=self.s.get("thing.bumpers"), side=Side.OWN), conditions=())
         none_in_dock = self.like("limit.height", id="limit.reach-in-dock", measure=Measure.EXTENSION, most=Length(0),
@@ -116,15 +132,18 @@ class CrossRowChecks(unittest.TestCase):
         self.assertEqual(validate(plus(self.s, reach, none_in_dock)), [])
 
     def test_limit_conflict(self):
+        """Catches a regression where limit conflict no longer holds."""
         floor = self.like("limit.height", id="limit.height-floor", least=Length(2), most=Unbounded.UNBOUNDED)
         self.assertOnly(plus(self.s, floor), "limit-conflict")
 
     def test_limit_shadowed(self):
         # "1.2 m unless in the dock, then 1.6 m" written without the complement condition on the 1.2 m row
+        """Catches a regression where limit shadowed no longer holds."""
         no_complement = swap(self.s, "limit.height", conditions=())
         self.assertOnly(no_complement, "limit-shadowed")
 
     def test_limits_at_different_kinds_of_event_never_pair(self):
+        """Catches a regression where limits at different kinds of event never pair no longer holds."""
         light = swap(self.s, "limit.mass", events=(self.s.get("event.other"),))
         mass = light.get("limit.mass")
         heavy = Limit(**{**{f: getattr(mass, f) for f in Limit.__dataclass_fields__}, "id": "limit.mass-champs",
@@ -136,6 +155,7 @@ class CrossRowChecks(unittest.TestCase):
 
     def test_second_threshold_on_one_amount_is_no_problem(self):
         # control: "pin over 5 s: minor; a note: a pin over 20 s also earns a card" is two Limits, both charged
+        """Catches a regression where second threshold on one amount is no problem no longer holds."""
         card = self.s.get("pen.card")
         long_pin = self.like("limit.pin-time", id="limit.long-pin", most=Duration(20), consequences=(
             Tier(when=(), applies_if=(), stated="", combine=Combine.REPLACE,
@@ -147,6 +167,7 @@ class CrossRowChecks(unittest.TestCase):
         self.assertOnly(plus(self.s, narrower), "limit-shadowed")
 
     def test_supply_share(self):
+        """Catches a regression where supply share no longer holds."""
         self.assertOnly(swap(self.s, "supply.dock", least=Count(13), most=Count(13)), "supply-share")
         self.assertOnly(swap(self.s, "supply.preload", whose=Belonging.SHARED), "supply-share")
         # "1 of either kind": a share of a group, drawn from a kind's total, when the group lists that kind
@@ -160,6 +181,7 @@ class CrossRowChecks(unittest.TestCase):
             self.assertEqual([p.check for p in validate(s)], found)
 
     def test_tier_combine(self):
+        """Catches a regression where tier combine no longer holds."""
         minor, major = self.s.get("pen.minor"), self.s.get("pen.major")
         warn = Penalty(id="pen.warning", label="verbal warning", sources=minor.sources, points_to_opponent=Points(0),
                        effect=PenaltyEffect.WARNING)
@@ -193,6 +215,7 @@ class CrossRowChecks(unittest.TestCase):
             Tier(when=(), applies_if=(), stated="", combine=R, effects=(cancel,)),)), "tier-combine")
 
     def test_same_copy(self):
+        """Catches a regression where same copy no longer holds."""
         wire = self.s.get("limit.wire-gauge")  # control: the clean season ties the breaker to the wire's circuit
         loose = swap(self.s, wire.id, per=(Per.EACH_ITEM,))
         self.assertOnly(loose, "same-copy")
@@ -202,6 +225,7 @@ class CrossRowChecks(unittest.TestCase):
         self.assertEqual(validate(swap(self.s, wire.id, per=(Per.EACH_ITEM,), conditions=(robot_wide,))), [])
 
     def test_repeated_threshold(self):
+        """Catches a regression where repeated threshold no longer holds."""
         shelves = [self.s.get(f"ach.crate-on-shelf-{k}") for k in (1, 2, 3)]
         src = self.s.get("src.x144")
 
@@ -218,6 +242,7 @@ class CrossRowChecks(unittest.TestCase):
         self.assertEqual(validate(plus(self.s, a, d, bonus(a, d))), [])
 
     def test_repeated_height(self):
+        """Catches a regression where repeated height no longer holds."""
         dock = self.s.get("zone.dock")
         tall = replace(dock, id="zone.tall-dock", top=Length(2), term=Blank.NOT_STATED)  # a term is one row's
 
@@ -230,6 +255,7 @@ class CrossRowChecks(unittest.TestCase):
         self.assertEqual(validate(plus(self.s, tall)), [])  # control: the top alone
 
     def test_every_check_has_a_test(self):
+        """Catches a regression where every check has a test no longer holds."""
         tested = {"limit-conflict", "limit-shadowed", "supply-share", "one-game", "phases", "control", "assessment",
                   "duplicate", "out-of-scope", "source-key", "copies", "cap-scope", "penalty", "dispute",
                   "tier-combine", "same-copy", "repeated-threshold", "repeated-height",
@@ -255,12 +281,14 @@ A = src("src.a")
 
 class Notes(unittest.TestCase):
     def test_empty_holder(self):
+        """Catches a regression where empty holder no longer holds."""
         self.assertEqual(notes(example()), [])  # control: each wire is part_of its circuit
         loose = swap(example(), "thing.wire", part_of=(example().get("thing.robot"),))
         self.assertEqual({(p.check, p.row) for p in notes(loose)}, {("empty-holder", "limit.wire-gauge")})
         self.assertEqual(validate(loose), [])  # a note, never a problem
 
     def test_unkept(self):
+        """Catches a regression where unkept no longer holds."""
         with tempfile.TemporaryDirectory() as d:
             for second, found in (("A", ["src.a"]), ("B", [])):  # 'A' bound again drops src.a; 'B' is the control
                 path = Path(d) / f"s_{second}.py"
@@ -270,6 +298,7 @@ class Notes(unittest.TestCase):
 
 class Loading(unittest.TestCase):
     def test_broken_reference(self):
+        """Catches a regression where broken reference no longer holds."""
         rows = season_to_json(example())
         season_from_json(rows)  # control
         bad = [r for r in rows if r["id"] != "thing.robot"]
@@ -277,11 +306,13 @@ class Loading(unittest.TestCase):
             season_from_json(bad)
 
     def test_unknown_type(self):
+        """Catches a regression where unknown type no longer holds."""
         rows = season_to_json(example()) + [{"type": "Hold", "id": "hold.x"}]
         with self.assertRaisesRegex(SeasonError, "does not know"):
             season_from_json(rows)
 
     def test_two_rows_one_id(self):
+        """Catches a regression where two rows one id no longer holds."""
         s = example()
         src = s.get("src.x110")
         clash = Source(id="src.x110", label="other", key="Z1", kind=src.kind, document=src.document, page=1,
@@ -290,6 +321,7 @@ class Loading(unittest.TestCase):
             Season(list(s) + [clash])
 
     def test_amounts_in_json_are_plain_numbers_and_exact(self):
+        """Catches a regression where amounts in json are plain numbers and exact no longer holds."""
         rows = season_to_json(example())
         side = next(r for r in rows if r["id"] == "dim.crate-side")["value"]["most"]
         self.assertIsInstance(side["si"], float)  # ready for arithmetic in any language
@@ -301,6 +333,7 @@ class Loading(unittest.TestCase):
             season_from_json(rows)
 
     def test_text_for_a_number_in_a_release(self):
+        """Catches a regression where text for a number in a release no longer holds."""
         rows = season_to_json(example())
         for r in rows:
             if r["id"] == "pen.minor":

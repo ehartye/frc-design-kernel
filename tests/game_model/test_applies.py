@@ -17,25 +17,30 @@ class Applies(unittest.TestCase):
         self.s = example()
 
     def test_rule_on_the_thing_itself(self):
+        """Catches a regression where rule on the thing itself no longer holds."""
         self.assertEqual(how(self.s, "thing.battery")["limit.battery-voltage"], "APPLIES")  # control
 
     def test_size_rules_on_the_whole_bind_its_parts(self):
+        """Catches a regression where size rules on the whole bind its parts no longer holds."""
         found = how(self.s, "thing.motor-m1")
         self.assertEqual(found["limit.height"], "APPLIES")        # the robot's height includes the motor
         self.assertEqual(found["limit.motor-count"], "APPLIES")   # a member of the counted group
         self.assertNotIn("req.no-ram", found)                     # how the robot plays is not about its motor
 
     def test_exclusion_is_reported_not_dropped(self):
+        """Catches a regression where exclusion is reported not dropped no longer holds."""
         self.assertEqual(how(self.s, "thing.battery")["limit.mass"], "LEAVES_OUT")
         self.assertEqual(how(self.s, "thing.robot")["limit.mass"], "APPLIES")  # control
 
     def test_rules_on_parts_and_conditions(self):
+        """Catches a regression where rules on parts and conditions no longer holds."""
         self.assertEqual(how(self.s, "thing.robot")["limit.wire-gauge"], "ON_ITS_PARTS")
         dock = how(self.s, "zone.dock")
         self.assertEqual(dock["limit.height-in-dock"], "CONDITION")
         self.assertEqual(dock["req.opening-dock-crates"], "NAMED")
 
     def test_a_kind_of_piece_finds_rules_on_its_states(self):
+        """Catches a regression where a kind of piece finds rules on its states no longer holds."""
         found = how(self.s, "piece.crate")
         self.assertEqual(found["req.no-eject"], "NAMED")              # through the state 'crate left the field'
         self.assertEqual(found["req.leave-starting-crates"], "NAMED")
@@ -43,6 +48,7 @@ class Applies(unittest.TestCase):
 
     def test_an_allow_list_exception_is_not_allowed(self):
         # "only motor kinds M1 and M2, except M2 units of the old housing": the exception comes off the list
+        """Catches a regression where an allow list exception is not allowed no longer holds."""
         m2 = self.s.get("thing.motor-m2")
         old = Thing(id="thing.old-m2", label="M2 in the old housing", sources=m2.sources, kind=ThingKind.ROBOT_PART,
                     belongs=Belonging.EACH_ROBOT, copies=Blank.NOT_APPLICABLE, part_of=(m2,))
@@ -53,6 +59,7 @@ class Applies(unittest.TestCase):
 
     def test_a_whole_less_some_parts(self):
         # "the robot (bumpers excluded) may not be wider than 1 m": binds every part but the bumpers
+        """Catches a regression where a whole less some parts no longer holds."""
         body = self.s.get("thing.robot-less-bumpers")
         width = swap(self.s, "limit.mass", subject=body, excludes=())
         self.assertEqual(how(width, "thing.motor-m1")["limit.mass"], "APPLIES")  # a part of the robot, not left out
@@ -63,6 +70,7 @@ class Applies(unittest.TestCase):
         self.assertEqual(how(width, "thing.robot")["limit.mass"], "ON_ITS_PARTS")  # control: the whole itself
 
     def test_only_things_zones_and_pieces(self):
+        """Catches a regression where only things zones and pieces no longer holds."""
         with self.assertRaises(KeyError):
             applies(self.s, "ach.pin")
 

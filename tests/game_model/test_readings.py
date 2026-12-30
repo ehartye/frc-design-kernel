@@ -23,6 +23,7 @@ class Readings(unittest.TestCase):
                        overruled_value=value)
 
     def test_score_under_each_reading(self):
+        """Catches a regression where score under each reading no longer holds."""
         award = self.s.get("award.bin-main")
         s = plus(self.s, self.dispute(award, "value", award.value + Points(1)))
         two = log([happened("ach.crate-in-bin", "period.main", 2)], [])
@@ -38,6 +39,7 @@ class Readings(unittest.TestCase):
         self.assertNotIn("DISPUTED", same)
 
     def test_untyped_reading_still_refuses(self):
+        """Catches a regression where untyped reading still refuses no longer holds."""
         award = self.s.get("award.bin-main")
         s = plus(self.s, self.dispute(award, "value", Blank.NOT_STATED))
         self.assertEqual(readings(s), [])
@@ -46,6 +48,7 @@ class Readings(unittest.TestCase):
         self.assertTrue(all(not score(x, log([], [])).incomplete for _, x in readings(settled)))  # control
 
     def test_untold_only_where_the_level_has_such_awards(self):
+        """Catches a regression where untold only where the level has such awards no longer holds."""
         full = self.s.get("ach.full-bin")  # its ranking point is given in qualification matches only
         s = plus(self.s, self.dispute(full, "test", Blank.NOT_STATED))
         qual = score(s, log([], []))
@@ -54,6 +57,7 @@ class Readings(unittest.TestCase):
         self.assertNotIn("ranking points", playoff.untold)
 
     def test_overruled_value_is_typed_as_the_field(self):
+        """Catches a regression where overruled value is typed as the field no longer holds."""
         award = self.s.get("award.bin-main")
         with self.assertRaisesRegex(FieldError, "overruled_value"):
             self.dispute(award, "value", Count(4))
@@ -61,6 +65,7 @@ class Readings(unittest.TestCase):
             self.dispute(award, "levels", ())
 
     def test_robot_under_each_reading(self):
+        """Catches a regression where robot under each reading no longer holds."""
         mass = self.s.get("limit.mass")
         s = plus(self.s, self.dispute(mass, "most", mass.most + Mass(5)))
         claim = [Claim(subject="thing.robot", measure=Measure.MASS, basis=Basis.MEASURED, value=mass.most + Mass(2),

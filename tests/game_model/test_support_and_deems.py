@@ -29,11 +29,13 @@ class Support_(unittest.TestCase):
         self.stacked = example().get("ach.crate-stacked")
 
     def test_resting_on_is_support_and_contact_stays_the_default(self):
+        """Catches a regression where resting on is support and contact stays the default no longer holds."""
         rests = self.stacked.test.conditions[0]
         self.assertIs(rests.support, Support.SOME)
         self.assertIs(replace(rests, support=Support.CONTACT).support, Support.CONTACT)  # control: a touch is enough
 
     def test_support_names_what_bears_the_weight(self):
+        """Catches a regression where support names what bears the weight no longer holds."""
         rests = self.stacked.test.conditions[0]
         replace(rests, things=(), touching=False, support=Support.CONTACT)  # control: 'touches nothing' is fine
         with self.assertRaisesRegex(FieldError, "what bears the weight"):
@@ -58,12 +60,14 @@ class HeldPause(unittest.TestCase):
         return [x for x in follow(self.s, t).splitlines() if x.startswith("Occurrences")][0]
 
     def test_the_separation_is_timed_not_the_pause(self):
+        """Catches a regression where the separation is timed not the pause no longer holds."""
         steps = ((0, CONTACT + NOT_MOVED, [A]), (3, APART, [A]), (5, NOT_MOVED, [O]), (9, NOT_MOVED, [A]))
         self.assertEqual(self.follow("ach.pin-held", *steps, end=12), "Occurrences: 1 counted 6.0 s")
         self.assertEqual(self.follow("ach.pin", *steps, end=12),  # control: the pause's own length ends it at 7
                          "Occurrences: 1 counted 3.0 s")
 
     def test_a_long_separation_ends_it(self):
+        """Catches a regression where a long separation ends it no longer holds."""
         steps = ((0, CONTACT + NOT_MOVED, [A]), (3, APART, [A]), (9, CONTACT + NOT_MOVED, [A]))
         self.assertEqual(self.follow("ach.pin-held", *steps, end=11), "Occurrences: 1 counted 3.0 s, 2 counted 2.0 s")
 
@@ -73,6 +77,7 @@ class Deemed(unittest.TestCase):
     perch, deemed by req.perch-protection: Red 6 points."""
 
     def test_a_deemed_award_scores(self):
+        """Catches a regression where a deemed award scores no longer holds."""
         s = without_gaps()
         got = score(s, log([], [line("ach.on-perch", "period.main", 2, "req.perch-protection")]))
         self.assertEqual(got.alliances[Alliance.RED].match_points, Points(6))
@@ -82,6 +87,7 @@ class Deemed(unittest.TestCase):
             score(s, log([], [line("ach.on-perch", "period.opening", 2, "req.perch-protection")]))
 
     def test_a_deemed_occurrence_needs_no_state(self):
+        """Catches a regression where a deemed occurrence needs no state no longer holds."""
         s = without_gaps()
         rule = s.get("req.perch-protection")
         deem = replace(rule.consequences[0].effects[0], award=s.get("award.surged-crate"))
@@ -94,6 +100,7 @@ class Deemed(unittest.TestCase):
 
 class OtherAlliance(unittest.TestCase):
     def test_an_alliance_state_of_the_other_alliance(self):
+        """Catches a regression where an alliance state of the other alliance no longer holds."""
         surge = example().get("ach.surge")
         InState(robot=A, state=Copy(of=surge, side=Side.OPPONENT), holds=True)
         with self.assertRaisesRegex(FieldError, "tested one itself"):  # control: a robot's own state
@@ -105,6 +112,7 @@ class RuleLists(unittest.TestCase):
     however nested (X114's motor rows sit in a tuple)."""
 
     def test_every_rule_of_a_prefix_nested_or_not(self):
+        """Catches a regression where every rule of a prefix nested or not no longer holds."""
         import runpy
         from .helpers import EXAMPLE
         ns = runpy.run_path(str(EXAMPLE))

@@ -18,6 +18,7 @@ class RobotCheck(unittest.TestCase):
         self.s = without_gaps()
 
     def test_tall_concept_all_match(self):
+        """Catches a regression where tall concept all match no longer holds."""
         tall = Claim(subject="thing.robot", measure=Measure.HEIGHT, basis=Basis.MEASURED, value=Length(Fraction(27, 20)), when=())
         f = by_rule(check_robot(self.s, [tall]))
         self.assertEqual(f["limit.height"].status, "FAIL")
@@ -28,6 +29,7 @@ class RobotCheck(unittest.TestCase):
         self.assertEqual(f["req.perch-protection"].status, "NEEDS_JUDGMENT")
 
     def test_control_legal_concept(self):
+        """Control: catches a check that fails to detect legal concept."""
         ok = [Claim(subject="thing.robot", measure=Measure.HEIGHT, basis=Basis.MEASURED, value=Length(1), when=()),
               Claim(subject="thing.robot", measure=Measure.MASS, basis=Basis.MEASURED, value=Mass(40), when=("INSPECTION",),
                     excludes=("thing.battery",))]
@@ -36,6 +38,7 @@ class RobotCheck(unittest.TestCase):
 
     def test_a_limit_on_parts_in_a_state_is_a_robot_rule(self):
         # 'the maker's wire on the lowest breaker may be 14 AWG': a Limit whose subject is a part state
+        """Catches a regression where a limit on parts in a state is a robot rule no longer holds."""
         wire = self.s.get("limit.wire-gauge")
         state = self.s.get("ach.maker-wire-smallest-breaker")
         own = Limit(**{f: getattr(wire, f) for f in wire.__dataclass_fields__} | {
@@ -47,10 +50,12 @@ class RobotCheck(unittest.TestCase):
         self.assertNotIn("ach.maker-wire-smallest-breaker", f)  # control: the state itself is no rule
 
     def test_claim_at_other_times_does_not_apply(self):
+        """Catches a regression where claim at other times does not apply no longer holds."""
         later = Claim(subject="thing.robot", measure=Measure.MASS, basis=Basis.MEASURED, value=Mass(60), when=("MATCH_START",))
         self.assertEqual(by_rule(check_robot(self.s, [later]))["limit.mass"].status, "CANNOT_TELL")
 
     def test_every_robot_rule_once(self):
+        """Catches a regression where every robot rule once no longer holds."""
         f = check_robot(self.s, [])
         self.assertEqual(len(f), len({x.rule for x in f}))
         self.assertEqual({x.rule for x in f}, {"limit.height", "limit.height-in-dock", "limit.mass",
@@ -64,6 +69,7 @@ class RobotCheck(unittest.TestCase):
         self.assertNotIn("req.driver-stays", {x.rule for x in f})  # control: a rule for people
 
     def test_a_rule_met_either_way(self):
+        """Catches a regression where a rule met either way no longer holds."""
         def pad(basis, inches):
             return Claim(subject="thing.bumper-pad", measure=Measure.THICKNESS, basis=basis,
                          value=Length(inches, "in"), when=())
@@ -76,6 +82,7 @@ class RobotCheck(unittest.TestCase):
         self.assertEqual(status(odd, thin), "FAIL")     # control: both ways have claims and both fail
 
     def test_tolerance_widens_the_measured_bounds(self):
+        """Catches a regression where tolerance widens the measured bounds no longer holds."""
         from .helpers import swap
         s = swap(self.s, "limit.height", tolerance=Length(2, "cm"))
         claim = lambda m: [Claim(subject="thing.robot", measure=Measure.HEIGHT, basis=Basis.MEASURED,
@@ -86,6 +93,7 @@ class RobotCheck(unittest.TestCase):
         self.assertEqual(by_rule(check_robot(self.s, claim(121)))["limit.height"].status, "FAIL")  # control
 
     def test_rule_held_only_at_some_events(self):
+        """Catches a regression where rule held only at some events no longer holds."""
         from .helpers import swap
         champs = self.s.get("event.championship")
         s = swap(self.s, "limit.mass", events=(champs,))
@@ -99,6 +107,7 @@ class RobotCheck(unittest.TestCase):
         self.assertIn("only at event.championship", f.detail)
 
     def test_version_or_later(self):
+        """Catches a regression where version or later no longer holds."""
         def fw(*parts):
             return Claim(subject="thing.controller", measure=Measure.VERSION, basis=Basis.MEASURED,
                          value=Version(*parts), when=())
@@ -110,6 +119,7 @@ class RobotCheck(unittest.TestCase):
 
     def test_allowed_numbers_are_ways_to_obey(self):
         # "only ports 1100-1110 or 5000": one Limit, or_meets a Bound per other range
+        """Catches a regression where allowed numbers are ways to obey no longer holds."""
         link = self.s.get("thing.controller")
         rule = Limit(id="limit.ports", label="allowed ports", sources=(self.s.get("src.x114"),), subject=link,
                      measure=Measure.ID_NUMBER, basis=Basis.SETTING, per=(Per.EACH_ITEM,), least=IdNumber(1100),
@@ -131,6 +141,7 @@ class RobotCheck(unittest.TestCase):
 
     def test_claim_measured_another_way_never_meets_the_rule(self):
         # a height above the floor must not be checked against a rule measured from a bar
+        """Catches a regression where claim measured another way never meets the rule no longer holds."""
         bar = self.s.get("thing.perch")
         rule = Limit(id="limit.under-bar", label="t", sources=(self.s.get("src.x108"),),
                      subject=self.s.get("thing.bumpers"), measure=Measure.TOP_ABOVE, basis=Basis.MEASURED,
@@ -146,6 +157,7 @@ class RobotCheck(unittest.TestCase):
         self.assertEqual(by_rule(check_robot(s, [below]))["limit.under-bar"].status, "PASS")  # control
 
     def test_measured_condition_decides_whether_a_rule_applies(self):
+        """Catches a regression where measured condition decides whether a rule applies no longer holds."""
         def wire(gauge, copy="", excludes=("ach.maker-wire-smallest-breaker",)):
             return Claim(subject="thing.wire", measure=Measure.WIRE_GAUGE, basis=Basis.MEASURED,
                          value=WireGauge(gauge), when=(), per=("EACH_ITEM", "thing.circuit"), copy=copy,
@@ -176,6 +188,7 @@ class RobotCheck(unittest.TestCase):
         self.assertIn("ach.maker-wire-smallest-breaker", bare.detail)
 
     def test_maker_stated_value_is_not_the_measured_one(self):
+        """Catches a regression where maker stated value is not the measured one no longer holds."""
         charged = Claim(subject="thing.battery", measure=Measure.VOLTAGE, basis=Basis.MEASURED,
                         value=Voltage(Fraction(127, 10)), when=())
         label = Claim(subject="thing.battery", measure=Measure.VOLTAGE, basis=Basis.STATED_BY_MAKER,
@@ -187,6 +200,7 @@ class RobotCheck(unittest.TestCase):
         self.assertEqual(by_rule(check_robot(self.s, [wrong]))["limit.battery-voltage"].status, "FAIL")  # control
 
     def test_limit_on_a_group(self):
+        """Catches a regression where limit on a group no longer holds."""
         five = Claim(subject="thing.allowed-motors", measure=Measure.COUNT, basis=Basis.MEASURED, value=Count(5),
                      when=("INSPECTION",), per=("EACH_ROBOT",))
         self.assertEqual(by_rule(check_robot(self.s, [five]))["limit.motor-count"].status, "FAIL")
@@ -195,6 +209,7 @@ class RobotCheck(unittest.TestCase):
         self.assertEqual(by_rule(check_robot(self.s, [each]))["limit.motor-count"].status, "CANNOT_TELL")
 
     def test_gap_touched_rule_is_incomplete(self):
+        """Catches a regression where gap touched rule is incomplete no longer holds."""
         s = example()
         gap = Gap(id="gap.mass", label="mass", sources=(s.get("src.x110"),), touches=(s.get("limit.mass"),),
                   missing="mass of a part that comes and goes")
@@ -207,12 +222,14 @@ class Cost(unittest.TestCase):
         self.s = without_gaps()
 
     def test_tiers_replace(self):
+        """Catches a regression where tiers replace no longer holds."""
         height = self.s.get("limit.height")
         self.assertEqual(cost(self.s, height).opponent_points, Points(3))
         self.assertEqual(cost(self.s, height, {Trigger.REPEATED}).opponent_points, Points(7))
         self.assertEqual(cost(self.s, height, {Trigger.REPEATED}).tiers, [1])
 
     def test_add_tier_stacks_only_when_its_stated_condition_holds(self):
+        """Catches a regression where add tier stacks only when its stated condition holds no longer holds."""
         height = self.s.get("limit.height")
         self.assertNotIn("ach.on-perch", " ".join(cost(self.s, height, {Trigger.REPEATED}).lines))  # control
         c = cost(self.s, height, {Trigger.REPEATED}, stated={2})
@@ -222,6 +239,7 @@ class Cost(unittest.TestCase):
 
     def test_a_cost_at_the_officials_choice_is_given_only_when_chosen(self):
         # X118: "may give a warning card to a robot that breaks any rule again" (tier 3, after the rule's own 0-2)
+        """Catches a regression where a cost at the officials choice is given only when chosen no longer holds."""
         height = self.s.get("limit.height")
         self.assertEqual(cost(self.s, height, {Trigger.REPEATED}).tiers, [1])  # repeated, but no card chosen
         chosen = cost(self.s, height, {Trigger.REPEATED}, stated={3})
@@ -230,6 +248,7 @@ class Cost(unittest.TestCase):
         self.assertEqual(cost(self.s, height, stated={3}).tiers, [0])  # control: chosen, but not repeated
 
     def test_repeat_over_time_and_per_item(self):
+        """Catches a regression where repeat over time and per item no longer holds."""
         src, minor = self.s.get("src.x108"), self.s.get("pen.minor")
         robot = self.s.get("thing.robot")
         rule = Requirement(id="req.t", label="t", sources=(src,), actor=robot, must=Must.MUST_NOT, involves=(), excludes=(),
@@ -243,6 +262,7 @@ class Cost(unittest.TestCase):
         self.assertEqual(c.opponent_points, Points(3 * (1 + 3 + 2)))
 
     def test_triggers_are_alternatives_and_times_pick_tiers(self):
+        """Catches a regression where triggers are alternatives and times pick tiers no longer holds."""
         src, minor, major = self.s.get("src.x108"), self.s.get("pen.minor"), self.s.get("pen.major")
         give = lambda p: Sanction(penalty=p, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT)
         main = self.s.get("period.main")
@@ -260,6 +280,7 @@ class Cost(unittest.TestCase):
         self.assertEqual(cost(self.s, rule, {Trigger.REPEATED}).tiers, [])  # control: no time given
 
     def test_typed_tier_conditions_hold_only_when_the_caller_says(self):
+        """Catches a regression where typed tier conditions hold only when the caller says no longer holds."""
         src, minor, major = self.s.get("src.x108"), self.s.get("pen.minor"), self.s.get("pen.major")
         robot = self.s.get("thing.robot")
         give = lambda p: Sanction(penalty=p, times=Times.ONCE, whom=Whom.VIOLATING_ROBOT)
@@ -276,12 +297,14 @@ class Cost(unittest.TestCase):
         self.assertEqual(cost(self.s, rule, {Trigger.EGREGIOUS}).tiers, [0])  # control: a trigger is not it
 
     def test_scoring_effects_are_listed(self):
+        """Catches a regression where scoring effects are listed no longer holds."""
         c = cost(self.s, self.s.get("req.perch-protection"))
         self.assertIn("award.on-perch", " ".join(c.lines))
         self.assertIn("no Cancel takes it away", " ".join(c.lines))
         self.assertIn("at the violation: receiver thing.robot touches thing.perch", " ".join(c.lines))
 
     def test_cancel_says_which_occurrences(self):
+        """Catches a regression where cancel says which occurrences no longer holds."""
         perch = self.s.get("ach.on-perch")
         lines = {}
         for which in CancelScope:
@@ -294,11 +317,13 @@ class Cost(unittest.TestCase):
         self.assertIn("this violation produced", lines[CancelScope.RESULTING])  # control: each reads differently
 
     def test_exclusive_rules_and_waivers_are_named(self):
+        """Catches a regression where exclusive rules and waivers are named no longer holds."""
         self.assertIn("only the costliest", " ".join(cost(self.s, self.s.get("req.no-ram")).lines))
         self.assertNotIn("only the costliest", " ".join(cost(self.s, self.s.get("req.no-forcing")).lines))  # control
         self.assertIn("cost nothing", " ".join(cost(self.s, self.s.get("req.no-forcing")).lines))
 
     def test_further_threshold_on_the_same_amount_is_named(self):
+        """Catches a regression where further threshold on the same amount is named no longer holds."""
         pin = self.s.get("limit.pin-time")
         long_pin = Limit(**{**{f: getattr(pin, f) for f in pin.__dataclass_fields__},
                             "id": "limit.long-pin", "most": Duration(20)})
@@ -309,9 +334,11 @@ class Cost(unittest.TestCase):
         self.assertNotIn("also bounded", " ".join(cost(s, s.get("limit.height")).lines))
 
     def test_rule_without_cost(self):
+        """Catches a regression where rule without cost no longer holds."""
         self.assertEqual(cost(self.s, self.s.get("limit.mass")).tiers, [])
 
     def test_cost_on_rules_adds_to_each_rule(self):
+        """Catches a regression where cost on rules adds to each rule no longer holds."""
         mass, height = self.s.get("limit.mass"), self.s.get("limit.height")
         held = cost(self.s, mass, at=(Stage.MATCH_START,))
         self.assertEqual(held.tiers, [1])  # tier 0 is the any-rule card; 1 and 2 the robot-rule tiers
@@ -328,6 +355,7 @@ class Cost(unittest.TestCase):
                                                    at=(Stage.MATCH_START,)).lines))
 
     def test_items_over_a_count_limit(self):
+        """Catches a regression where items over a count limit no longer holds."""
         crate, src, minor = self.s.get("piece.crate"), self.s.get("src.x108"), self.s.get("pen.minor")
         hold = Limit(id="limit.hold", label="t", sources=(src,), subject=Copy(of=self.s.get("ach.crate-controlled"), side=Side.ANY),
                      measure=Measure.COUNT, basis=Basis.MEASURED, per=(Per.EACH_ROBOT,), least=Unbounded.UNBOUNDED,
@@ -340,6 +368,7 @@ class Cost(unittest.TestCase):
         self.assertEqual(cost(s, hold, items=3, over=1).opponent_points, Points(3))  # control: --over wins
 
     def test_gap_touched_rule_gives_no_number(self):
+        """Catches a regression where gap touched rule gives no number no longer holds."""
         s = example()
         gap = Gap(id="gap.h", label="h", sources=(s.get("src.x108"),), touches=(s.get("limit.height"),),
                   missing="something about height")
@@ -348,6 +377,7 @@ class Cost(unittest.TestCase):
         self.assertEqual(cost(s, s.get("limit.height")).opponent_points, Points(3))  # control
 
     def test_repeated_if_options_all_count(self):
+        """Catches a regression where repeated if options all count no longer holds."""
         from game_model.cli import run
         once = run(["cost", "example", "limit.height", "--if", "REPEATED", "--stated", "2"])
         split = run(["cost", "example", "limit.height", "--if", "REPEATED", "--if", "EGREGIOUS", "--stated", "2"])
