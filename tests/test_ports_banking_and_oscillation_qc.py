@@ -157,10 +157,10 @@ class ClaimedAndOscillationQcTests(unittest.TestCase):
         self.assertEqual(seen["r2"][1], "p_anchor_2")
 
     def test_low_speed_yoyo_caught_and_retrieval_sweep_metrics(self):
-        """Catches 2.5 m / 0.17 m solo depot yo-yos missed by 0.70 m/s threshold and verifies sweep metrics."""
+        """Catches 2.5 m / 0.17 m solo stock-zone yo-yos missed by 0.70 m/s threshold and verifies sweep metrics."""
         spec = _dual_intake_spec(capacity=4)
         scen = _basic_scenario((RobotEntry("r1", "BLUE", 1, spec, _make_policy("collect_stock", "score_target"), (0.0, 0.0), 0.0),))
-        # 4.25 s depot yo-yo: ~0.6 m/s reversals, ~2.55 m path, ~0.0..0.17 m net displacement.
+        # 4.25 s stock-zone yo-yo: ~0.6 m/s reversals, ~2.55 m path, ~0.0..0.17 m net displacement.
         xs = [0.0, 0.17, 0.34, 0.17, 0.0, 0.17, 0.34, 0.17, 0.0, 0.17, 0.34, 0.17, 0.0, 0.17, 0.34, 0.17, 0.0, 0.17]
         yoyo = [
             {"t": 0.25 * k, "enabled": True, "pos": {"r1": (x, 0.0)}, "actions": {"r1": "collect"}, "modules": {"r1": "collect_stock"}, "held": {"r1": 0}}
@@ -271,6 +271,15 @@ class MujocoPortAndBankTests(unittest.TestCase):
         expel_beaching_pieces(model, data, ctx, stock_bids)
         d2 = model.jnt_dofadr[model.body_jntadr[b2]]
         self.assertLessEqual(hypot(float(data.qvel[d2]), float(data.qvel[d2 + 1])), 0.80)
+        # Back intake (idx=1) captures a piece placed at the rear mouth (not only idx=0).
+        data.qpos[j_r:j_r + 3] = [0.0, 0.0, 0.051]
+        data.qpos[j2:j2 + 3] = [-0.60, 0.0, 0.075]
+        data.qvel[:] = 0.0
+        mj.mj_forward(model, data)
+        for step in range(4):
+            drv.try_capture(3.0 + 0.03 * step, 0.03, model, data, True, True, set(), set())
+        self.assertIn(b2, drv.held)
+        self.assertEqual(len(drv.held), 2)
 
 
 if __name__ == "__main__":

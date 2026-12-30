@@ -227,7 +227,7 @@ def check_path_oscillation(
     captured_times: Mapping[str, Sequence[float]],
     released_times: Mapping[str, Sequence[float]],
 ) -> tuple[list[dict], dict[str, dict]]:
-    """Detect frequent velocity reversals and 4 s back-and-forth pathing thrashing with location/state/timestamp diagnostics."""
+    """Detect frequent velocity reversals and 4.5 s back-and-forth pathing thrashing with location/state/timestamp diagnostics."""
     failures: list[dict] = []
     metrics: dict[str, dict] = {}
     if len(qc_samples) < 8:

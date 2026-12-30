@@ -30,6 +30,7 @@ from .concept_spec import (
     face_angle,
     face_normal,
     heading_error,
+    piece_matches,
     solve_ballistic_lead,
 )
 from .spatial_oracle import check_ballistic_clearance
@@ -295,27 +296,27 @@ class ConceptPortDriver:
             if seed is not None:
                 if not self.spec.can_hold_piece(seed.kind, held_kinds):
                     continue
-                inp = self.spec.matching_input(seed.kind, float(p[2]))
-                if inp is None:
-                    continue
+                cands = [ip for ip in self.spec.inputs if piece_matches(ip.pieces, seed.kind) and max(0.0, ip.acquire_min_m - 0.06) <= float(p[2]) <= ip.acquire_max_m + 0.06]
             else:
-                if float(p[2]) > 0.30:
-                    continue
-                inp = self.spec.intake
-            nx, ny = face_normal(inp.face)
-            mouth = origin + rot @ [nx * (self.spec.frame_x_m / 2.0 + inp.extension_m), ny * (self.spec.frame_y_m / 2.0 + inp.extension_m), self.radius]
-            dx, dy = float(p[0]) - float(mouth[0]), float(p[1]) - float(mouth[1])
-            fx, fy = float(rot[0, 0]) * nx + float(rot[0, 1]) * ny, float(rot[1, 0]) * nx + float(rot[1, 1]) * ny
-            if abs(-fy * dx + fx * dy) > 0.5 * inp.width_m + self.radius + 0.06 or abs(fx * dx + fy * dy) > 0.28 + self.radius:
+                cands = [self.spec.intake] if float(p[2]) <= 0.30 else []
+            hit = None
+            for inp in cands:
+                nx, ny = face_normal(inp.face)
+                mouth = origin + rot @ [nx * (self.spec.frame_x_m / 2.0 + inp.extension_m), ny * (self.spec.frame_y_m / 2.0 + inp.extension_m), self.radius]
+                dx, dy = float(p[0]) - float(mouth[0]), float(p[1]) - float(mouth[1])
+                fx, fy = float(rot[0, 0]) * nx + float(rot[0, 1]) * ny, float(rot[1, 0]) * nx + float(rot[1, 1]) * ny
+                if abs(-fy * dx + fx * dy) <= 0.5 * inp.width_m + self.radius + 0.06 and abs(fx * dx + fy * dy) <= 0.28 + self.radius:
+                    hit = (inp, hypot(dx, dy))
+                    break
+            if hit is None:
                 self.dwell.pop(bid, None)
                 continue
+            inp, d_m = hit
             eff_in_s = self.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if self.rate_limits else inp.seconds_per_piece
             dw = self.dwell.get(bid, 0.0) + dt
             self.dwell[bid] = dw
-            if dw >= min(0.08, 0.5 * eff_in_s):
-                d_m = hypot(dx, dy)
-                if best is None or d_m < best[0]:
-                    best = (d_m, bid, pid, eff_in_s)
+            if dw >= min(0.08, 0.5 * eff_in_s) and (best is None or d_m < best[0]):
+                best = (d_m, bid, pid, eff_in_s)
         if best is None or now - self.last_capture_s < best[3] - 1e-6:
             return
         _, bid, pid, _ = best
