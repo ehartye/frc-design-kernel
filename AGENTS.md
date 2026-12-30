@@ -35,7 +35,9 @@ Short rules for people and coding agents who change this library. The reasons ar
   in; reading another format is refused, with the remedy to regenerate it from the season's source. That is a check
   of the data, not a gate on the library's own version. A change to the model regenerates the committed snapshots
   in the same pull request.
-- Consumers install from `main` and do not pin. Do not tell a consumer to pin.
+- Two-tier install contract: robot projects and direct library users install from `main` and never pin.
+  External CLI or distribution wrappers may pin a tested commit SHA for reproducible managed-runtime bootstrap,
+  provided they also run a `main`-HEAD canary CI job to catch upstream breaks early.
 
 ## Tests
 

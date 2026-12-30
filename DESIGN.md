@@ -142,38 +142,72 @@ frc_design_kernel/
     records.py       jobs measured on a bench, each answer kept as its own file or returned
     summary.py       the jobs the measure command asks, and the contacts the design declares
   trials/            the try layer. Reads an Assembly and trial data; writes results. See section 13.
-    inputs.py        a trial's case and its physical inputs with their sources
-    assumptions.py   what the planar engine cannot see, with stable ids
-    plan.py          the cheapest sufficient bracket plan
-    ready.py         plain facts a 3D engine would need settled
-    scene.py         a trial's case and named solids turned into a runnable scene
-    contact.py       round piece against segment or arc; two friction laws
-    drives.py        belts, rollers and wheels: imposed or motor-driven
-    rules.py         conditions and events as data
-    air.py           drag and Magnus lift on a free piece
-    frames.py        the piece's place in a group's own drawing coordinates
-    planar.py        the fixed-step solver for one piece in a plane
-    record.py        criterion, ranges, step comparison, sensitivity, result word, hand-forward
-    fit.py           a trace reduced to one path operation
-    custom.py        custom force laws and criteria through the narrow door
-    campaign.py      plan the runs, count the cost, run them, write the record
-    engines.py       which engine builds and runs a trial; the engine stamp
-    mujoco_scene.py  a trial's case as a MuJoCo model (plain text; no MuJoCo import)
-    convex.py        a hollow or cut shape as its true convex pieces, from how it was built
-    mujoco_parts.py  the piece, moved groups and flaps of that model
-    mujoco_contact.py  the library's own contact law at the points MuJoCo finds
-    mujoco_run.py    run that model and report it like a planar run (the only module that imports MuJoCo)
-    corridor_nav.py  envelope-aware corridor navigation and ceiling/portal screening over field graphs
-    traffic.py       season-neutral multi-agent traffic steering, corridor yielding and anti-wedge escape
-    role_types.py    immutable data types for role policies, observations, peers, corridors and decisions
-    driver_profile.py orthogonal human-driver execution profiles (elite, veteran, rookie, erratic)
-    defense_ai.py    specialized defensive modules (defend_zone, corridor_warden, source_denier, pin_and_release)
-    custom_behavior.py narrow-door AST-checked custom_behaviors/<name>.py loader, stepper and provenance
-    role_ai.py       composable modular role policies with conditional behavior predicates and priority arbiter
-    ai_observation.py shared tactical observation builder, pin-clock tracker and driver-profile bridge
-    concept_spec.py  SI-unit concept robot ports, ballistic lead solver and numeric time budgets
-    concept_kinematic.py  fast kinematic concept-match solver with native Referee replay parity
-    concept_mujoco.py  3D MuJoCo concept-match solver, parameterized ports and viewer mesh extraction
+    ai_observation.py      shared tactical observation builder, pin-clock tracker and driver-profile bridge
+    ai_targets.py          target, pose, endgame docking and port-heading helpers for tactical AI
+    air.py                 drag and Magnus lift on a free piece
+    assumptions.py         what the planar engine cannot see, with stable ids
+    campaign.py            plan the runs, count the cost, run them, write the record
+    concept_collision.py   2D SAT rotated-OBB collision resolution and 3D ramp geometry helpers
+    concept_drive.py       drivetrain kinematics and 3D MuJoCo geometry/controllers for concept robots
+    concept_endgame.py     endgame target discovery, staged climbing progression and clearance-safe port specs
+    concept_field.py       field-geometry, piece-dimension, launch-zone, FMS-store and placement helpers
+    concept_geometry.py    polygon obstacle collision, triangulation, viewer meshes and supply extraction
+    concept_hopper.py      3D open-top hopper bounds, stepped firing-sector panels, turret/climber mounts and slot packing
+    concept_human_routes.py  human delivery routes, two-way off-field banking and Referee emission
+    concept_human_routes_qc.py  human-player team-membership and inward-facing QC audit helpers
+    concept_human_transport.py  real-time off-field staged rack placement and human carry/walk transport for MuJoCo
+    concept_kinematic.py   Tier 1 fast kinematic concept-match simulator with native Referee parity
+    concept_kinematic_ports.py  kinematic concept-match port, flight and staffed-supply stepping helpers
+    concept_metrics.py     numeric time-budget tracker, rate limits, staffed supplies and match-outcome summarizer
+    concept_mujoco.py      Tier 2 3D MuJoCo concept-match simulator with native Referee parity
+    concept_mujoco_ferry.py  3D MuJoCo ferry release helper
+    concept_mujoco_ports.py  Tier 2 MuJoCo port drivers, opening passage watchers and staffed-supply helpers
+    concept_mujoco_setup.py  MJCF XML generation and 3D context setup helpers for concept_mujoco
+    concept_mujoco_watcher.py  3D MuJoCo opening passage watcher and post-score recirculation
+    concept_outcome.py     extended match-outcome summarization for ranking points, award lines, climbs and human routes
+    concept_season_env.py  field bounds, traversable ramps, obstacle segments, supply staging and initial state helpers
+    concept_spec.py        SI-unit concept robot specs, scenario types, ballistics and time budgets
+    concept_staging.py     supply staging sub-zone packing and hollow top-opening rim XML helpers
+    concept_station_physics.py  3D windowed perimeter walls, sloped goal aprons and bounded hollow station interiors
+    concept_stations.py    hollow scoring station slides, human chute ramps and rule-counted mannequins
+    contact.py             round piece against segment or arc; two friction laws
+    convex.py              a hollow or cut shape as its true convex pieces, from how it was built
+    corridor_cache.py      compiled envelope, clearance predicates and Dijkstra cache helpers for CorridorGraph
+    corridor_compiler.py   navigable corridor graph compiler and validator from field geometry
+    corridor_nav.py        envelope-aware corridor navigation and ceiling/portal screening over field graphs
+    corridor_nav_helpers.py  waypoint-advance, smooth-cornering, refusal-diagnosis and loader helpers for corridor_nav
+    custom.py              custom force laws and criteria through the narrow door
+    custom_behavior.py     narrow-door AST-checked custom_behaviors/<name>.py loader, stepper and provenance
+    cycle_isolator.py      solo-cycle stage decomposition and fault isolator
+    defense_ai.py          specialized defensive modules (defend_zone, corridor_warden, source_denier, pin_and_release)
+    driver_profile.py      orthogonal human-driver execution profiles separating role intent from execution faults
+    drives.py              belts, rollers and wheels: imposed or motor-driven
+    engines.py             which engine builds and runs a trial; the engine stamp
+    fit.py                 a trace reduced to one path operation
+    fms_store.py           tracker for native Store-driven field-system alliance states and buttons
+    frames.py              the piece's place in a group's own drawing coordinates
+    inputs.py              a trial's case and its physical inputs with their sources
+    match_qc.py            QA/QC diagnostics for generated conceptual matches
+    match_qc_motion.py     motion-QC loop, pitch-stability and 4 s oscillation diagnostics
+    mujoco_contact.py      the library's own contact law at the points MuJoCo finds
+    mujoco_parts.py        the piece, moved groups and flaps of a MuJoCo scene
+    mujoco_run.py          run a MuJoCo scene and report it like a planar run (the only module that imports MuJoCo)
+    mujoco_scene.py        a trial's case as a MuJoCo model (plain text; no MuJoCo import)
+    plan.py                the cheapest sufficient bracket plan
+    planar.py              the fixed-step solver for one piece in a plane
+    ready.py               plain facts a 3D engine would need settled
+    record.py              criterion, ranges, step comparison, sensitivity, result word, hand-forward
+    rest_observer.py       post-match full-roster rest observer for native CheckedAt.rest_from assessment
+    role_ai.py             composable modular role policies with conditional behavior predicates and priority arbiter
+    role_ai_helpers.py     hysteresis, deadband, stock-selection and stall-watchdog helpers for role_ai
+    role_types.py          immutable data types for role policies, observations, peers, corridors and decisions
+    rules.py               conditions and events as data
+    scene.py               a trial's case and named solids turned into a runnable scene
+    solo_audit.py          solo-study expectation estimator and 7-invariant audit evaluator
+    solo_audit_scoring.py  point-value, finite-pool and multi-target capacity accounting for solo audits
+    spatial_oracle.py      3D ballistic occlusion oracle, pose sampler and scoring-target discovery
+    stock_sweep.py         pursuit-target retention, dense-pile sweep-through chords and collection-extension heuristics
+    traffic.py             multi-agent traffic steering, corridor yielding and anti-wedge escape
 ```
 
 **Import direction.** `motion`, `motor` and `workers` import nothing from the rest. `source` imports `motion` (to check
@@ -762,7 +796,9 @@ pip install git+https://github.com/ehartye/frc-design-kernel
   command again to move to the newest.
 - Each output file carries the version and commit that made it. If two results differ, compare those first.
 - During settling, an update may break a consumer. That is the accepted cost (section 1).
-- Consumers do not pin a commit. A consumer that needs an old behaviour says so here, and the library is changed.
+- Robot projects and direct library users do not pin a commit; they install from `main`. External CLI or distribution
+  wrappers may pin a tested commit SHA for reproducible managed-runtime bootstrap while running a `main`-HEAD canary
+  CI job. A caller that needs an old behaviour says so here, and the library is changed.
 
 ## 9. The size and no-circle rules
 

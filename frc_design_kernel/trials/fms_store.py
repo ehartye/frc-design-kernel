@@ -26,15 +26,17 @@ class FmsStoreTracker:
         self.state_activations: dict[str, tuple[str, str, int]] = {}
         self.window_activations: dict[str, list[tuple[str, str, int, tuple[float, float]]]] = {}
         self.period_windows: dict[str, tuple[float, float]] = {}
-        try:
-            for ph in answers(season).get("clock", {}).get("phases", ()):
-                pid = str(ph.get("id") or "")
+        ans = answers(season)
+        for ph in (ans.get("clock") or {}).get("phases") or ():
+            pid = str(ph.get("id") or "")
+            if not pid:
+                continue
+            try:
                 s0 = float((ph.get("start") or {}).get("si", 0.0))
                 s1 = float((ph.get("end") or {}).get("si", 0.0))
-                if pid:
-                    self.period_windows[pid] = (s0, s1)
-        except Exception:
-            pass
+            except (KeyError, IndexError, TypeError, ValueError):
+                continue
+            self.period_windows[pid] = (s0, s1)
         for st in self.stores:
             for f_ach in st.fills:
                 for inv in getattr(f_ach.test, "involves", ()):

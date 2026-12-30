@@ -1,7 +1,7 @@
 """Local SHA-verified STEP CAD hydration into decimated 3D visual meshes and optional `extracted.json`.
 
 Reads a season's `cad.json`, downloads (or reads `--cad-file`) FIRST's `.zip` or `.step` archive into a
-local cache (`~/.agent-frc/field-cache/<sha256>/<cad.file>`), verifies `cad.sha256` on the extracted STEP
+local cache (`~/.cache/frc-design-kernel/field-cache/<sha256>/<cad.file>`), verifies `cad.sha256` on the extracted STEP
 file before `cadquery-ocp` touches it, and emits `.glb` / `.obj` meshes in the `game_model` field frame.
 """
 
@@ -34,7 +34,7 @@ NOTICE = "Derived locally from publisher STEP CAD; do not commit raw or tessella
 def default_cache_dir() -> Path:
     """Local private cache directory for downloaded STEP archives."""
     env_dir = os.environ.get(CACHE_ENV, "").strip()
-    return Path(env_dir) if env_dir else Path.home() / ".agent-frc" / "field-cache"
+    return Path(env_dir) if env_dir else Path.home() / ".cache" / "frc-design-kernel" / "field-cache"
 
 
 def resolve_map_path(map_path: Path | None, season_name: str | None) -> Path:
