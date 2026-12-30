@@ -208,6 +208,7 @@ class ConceptPortDriver:
         self._snap_rz: float | None = None
         self._snap_lift_u: float = 0.185
         self._climbing_active: bool = False
+        self.intake_active: bool = False
         self.resting_poses: dict[int, tuple[float, float, float]] = {}
         self.captured_log, self.released_log = [], []
         self.self_hit_count, self.self_hit_log, self._recent_releases = 0, [], {}
@@ -245,8 +246,9 @@ class ConceptPortDriver:
             model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
 
     def set_intake(self, data, deployed: bool, enabled: bool) -> None:
-        for idx, (inp, act_id, _) in enumerate(self.intake_ports):
-            data.ctrl[act_id] = inp.extension_m if (deployed and enabled and idx == 0) else 0.0
+        self.intake_active = bool(deployed and enabled)
+        for inp, act_id, _ in self.intake_ports:
+            data.ctrl[act_id] = inp.extension_m if self.intake_active else 0.0
 
     def step_turret(self, data, enabled: bool, target, out_p: OutputPortSpec | None = None) -> None:
         if not self.has_turret or not enabled:
@@ -285,7 +287,7 @@ class ConceptPortDriver:
         origin, rot = data.xpos[self.root], data.xmat[self.root].reshape(3, 3)
         held_kinds = [self.stock_seeds[b].kind for b in self.held if b in self.stock_seeds]
         skip = inactive_bids or set()
-        best: tuple[float, int, str, object] | None = None
+        best: tuple[float, int, str, float] | None = None
         for bid, pid in self.stock.items():
             if bid in excluded or bid in self.held or bid in skip:
                 continue
@@ -307,16 +309,16 @@ class ConceptPortDriver:
             if abs(-fy * dx + fx * dy) > 0.5 * inp.width_m + self.radius + 0.06 or abs(fx * dx + fy * dy) > 0.28 + self.radius:
                 self.dwell.pop(bid, None)
                 continue
-            d_m = hypot(dx, dy)
-            if best is None or d_m < best[0]:
-                best = (d_m, bid, pid, inp)
-        if best is None:
+            eff_in_s = self.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if self.rate_limits else inp.seconds_per_piece
+            dw = self.dwell.get(bid, 0.0) + dt
+            self.dwell[bid] = dw
+            if dw >= min(0.08, 0.5 * eff_in_s):
+                d_m = hypot(dx, dy)
+                if best is None or d_m < best[0]:
+                    best = (d_m, bid, pid, eff_in_s)
+        if best is None or now - self.last_capture_s < best[3] - 1e-6:
             return
-        _, bid, pid, inp = best
-        eff_in_s = self.rate_limits.effective_intake_s(inp.seconds_per_piece)[0] if self.rate_limits else inp.seconds_per_piece
-        self.dwell[bid] = self.dwell.get(bid, 0.0) + dt
-        if now - self.last_capture_s < eff_in_s - 1e-6 or self.dwell[bid] < min(0.08, 0.5 * eff_in_s):
-            return
+        _, bid, pid, _ = best
         self.held.append(bid)
         self.held_since[bid] = now
         self.last_capture_s = now
@@ -535,6 +537,17 @@ def _piece_and_bot_geom_maps(model, ctx: dict, stock_bids: list[int]) -> tuple[d
     return cached
 
 
+def _in_active_intake_mouth(drv, data, lx: float, ly: float, p_rad: float) -> bool:
+    for inp, act_id, _ in drv.intake_ports:
+        if not (getattr(drv, "intake_active", False) or float(data.ctrl[act_id]) > 0.01):
+            continue
+        nx, ny = face_normal(inp.face)
+        mdx, mdy = lx - nx * (0.5 * drv.spec.frame_x_m + inp.extension_m), ly - ny * (0.5 * drv.spec.frame_y_m + inp.extension_m)
+        if abs(-ny * mdx + nx * mdy) <= 0.5 * inp.width_m + p_rad + 0.08 and abs(nx * mdx + ny * mdy) <= 0.30 + p_rad:
+            return True
+    return False
+
+
 def expel_beaching_pieces(model, data, ctx: dict, stock_bids: list[int]) -> None:
     """Prevent loose floor pieces from wedging under robot bumpers/chassis and high-centering wheels."""
     if data.ncon <= 0 or not stock_bids:
@@ -560,8 +573,9 @@ def expel_beaching_pieces(model, data, ctx: dict, stock_bids: list[int]) -> None
         hx = 0.5 * drv.spec.frame_x_m + drv.spec.bumper_m
         hy = 0.5 * drv.spec.frame_y_m + drv.spec.bumper_m
         inside = abs(lx) < hx - 0.012 and abs(ly) < hy - 0.012 and float(pos[2]) < float(origin[2]) + 0.13
+        p_rad = float(model.geom_size[int(model.body_geomadr[p_bid])][0])
         wedging = abs(float(con.frame[2])) > 0.22 and float(pos[2]) < float(origin[2]) + 0.095
-        if not (inside or wedging):
+        if not (inside or (wedging and not _in_active_intake_mouth(drv, data, lx, ly, p_rad))):
             continue
         handled.add(p_bid)
         dist = hypot(dx, dy)
@@ -569,13 +583,12 @@ def expel_beaching_pieces(model, data, ctx: dict, stock_bids: list[int]) -> None
         jadr = int(model.body_jntadr[p_bid])
         qadr, dadr = int(model.jnt_qposadr[jadr]), int(model.jnt_dofadr[jadr])
         if inside:
-            pad = float(model.geom_size[int(model.body_geomadr[p_bid])][0]) + 0.02
-            data.qpos[qadr] = float(origin[0]) + ux * (max(hx, hy) + pad)
-            data.qpos[qadr + 1] = float(origin[1]) + uy * (max(hx, hy) + pad)
+            data.qpos[qadr] = float(origin[0]) + ux * (max(hx, hy) + p_rad + 0.02)
+            data.qpos[qadr + 1] = float(origin[1]) + uy * (max(hx, hy) + p_rad + 0.02)
         v_rad = float(data.qvel[dadr]) * ux + float(data.qvel[dadr + 1]) * uy
-        if v_rad < 2.2:
-            data.qvel[dadr] += (2.2 - v_rad) * ux
-            data.qvel[dadr + 1] += (2.2 - v_rad) * uy
+        if v_rad < 0.75:
+            data.qvel[dadr] += (0.75 - v_rad) * ux
+            data.qvel[dadr + 1] += (0.75 - v_rad) * uy
         if float(data.qvel[dadr + 2]) > 0.0:
             data.qvel[dadr + 2] *= 0.2
         if float(origin[2]) > WHEEL_RADIUS + 0.004 and float(data.qvel[drv.root_dof + 2]) > 0.0:
