@@ -238,12 +238,21 @@ def parse_concept(raw: dict, *, path: Path | None = None, raw_bytes: bytes | Non
     """Validate an in-memory concept dict and normalize all quantities to SI."""
     schema.check(raw, schema.load_schema("concept"))
     drive_raw = raw["drive"]
+    drive_type = drive_raw.get("type", "swerve")
     drive = {
-        "type": drive_raw["type"],
+        "type": drive_type,
         "topSpeed": normalize_quantity(drive_raw["topSpeed"], "speed", "drive.topSpeed", positive=True),
         "accel": normalize_quantity(drive_raw["accel"], "accel", "drive.accel", positive=True),
         "rotation": normalize_quantity(drive_raw["rotation"], "angular_speed", "drive.rotation", positive=True),
     }
+    if "strafeSpeed" in drive_raw:
+        if drive_type not in ("mecanum", "other"):
+            raise DesignError(
+                "drive.strafeSpeed",
+                "only applies to mecanum (or other) drive; differential/tank cannot strafe and swerve is isotropic",
+                'Remove drive.strafeSpeed or set drive.type to "mecanum"',
+            )
+        drive["strafeSpeed"] = normalize_quantity(drive_raw["strafeSpeed"], "speed", "drive.strafeSpeed", positive=True)
     cap = {
         piece: normalize_quantity(q, "count", f"storage.capacity.{piece}", positive=True, integer=True)
         for piece, q in raw["storage"]["capacity"].items()

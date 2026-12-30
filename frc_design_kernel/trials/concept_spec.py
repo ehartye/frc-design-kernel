@@ -144,7 +144,7 @@ class OutputPortSpec:
 
 @dataclass(frozen=True, slots=True)
 class ConceptRobotSpec:
-    """SI-unit concept robot body, swerve mobility, storage and ports."""
+    """SI-unit concept robot body, drivetrain mobility, storage and ports."""
 
     id: str
     name: str
@@ -166,12 +166,18 @@ class ConceptRobotSpec:
     intake_while_scoring: bool = False
     ground_clearance_m: float = 0.0508
     capacity_by_piece: tuple[tuple[str, int], ...] = ()
+    drive_type: str = "swerve"
+    strafe_speed_mps: float | None = None
 
     def __post_init__(self):
         if not self.inputs:
             raise ValueError("ConceptRobotSpec requires at least one input port")
         if not self.outputs:
             raise ValueError("ConceptRobotSpec requires at least one output port")
+        if self.drive_type not in ("swerve", "differential", "tank", "mecanum", "other"):
+            raise ValueError(f"unsupported drive_type: {self.drive_type!r}")
+        if self.strafe_speed_mps is not None:
+            _check_pos(self.strafe_speed_mps, "strafe_speed_mps")
         _check_pos(self.frame_x_m, "frame_x_m")
         _check_pos(self.frame_y_m, "frame_y_m")
         _check_nonneg(self.bumper_m, "bumper_m")
@@ -181,6 +187,19 @@ class ConceptRobotSpec:
         _check_pos(self.accel_mps2, "accel_mps2")
         if self.capacity < 1:
             raise ValueError("capacity must be at least 1")
+
+    @property
+    def canonical_drive_type(self) -> str:
+        return "differential" if self.drive_type == "tank" else self.drive_type
+
+    @property
+    def effective_strafe_speed_mps(self) -> float:
+        dt = self.canonical_drive_type
+        if dt == "differential":
+            return 0.0
+        if dt == "mecanum":
+            return self.strafe_speed_mps if self.strafe_speed_mps is not None else 0.80 * self.top_speed_mps
+        return self.top_speed_mps
 
     @property
     def intake(self) -> IntakePortSpec:
@@ -574,4 +593,6 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
         intake_while_scoring=si["concurrency"]["intakeWhileScoring"],
         ground_clearance_m=gc_m,
         capacity_by_piece=cap_by_piece,
+        drive_type=drive.get("type", "swerve"),
+        strafe_speed_mps=drive["strafeSpeed"].value if "strafeSpeed" in drive else None,
     )

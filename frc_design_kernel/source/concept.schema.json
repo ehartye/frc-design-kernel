@@ -209,22 +209,26 @@
     "drive": {
       "type": "object",
       "required": [
-        "type",
         "topSpeed",
         "accel",
         "rotation"
       ],
       "additionalProperties": false,
-      "description": "Drivetrain architecture and mobility bounds.",
+      "description": "Drivetrain architecture and mobility bounds. type defaults to swerve when omitted.",
       "properties": {
         "type": {
           "enum": [
             "swerve",
+            "differential",
             "tank",
+            "mecanum",
             "other"
           ]
         },
         "topSpeed": {
+          "$ref": "#/$defs/quantity"
+        },
+        "strafeSpeed": {
           "$ref": "#/$defs/quantity"
         },
         "accel": {

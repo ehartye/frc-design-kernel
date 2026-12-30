@@ -16,6 +16,7 @@ from game_model.vocab import Alliance
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
 from .ai_targets import desired_port_yaw, follow_waypoints_safe
 from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
+from .concept_drive import step_drive_kinematic
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
 from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
                             cached_static_field_geometry, resolve_piece_specs)
@@ -48,6 +49,8 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     eg_yaw = meta.get("endgame_yaw")
     coords = st["ctx"].get(rid, {}).get("coords", {})
     des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw, meta.get("station_yaws"), meta.get("bank_yaw"))
+    dist_goal = hypot(st["paths"][rid][-1][0] - pos[0], st["paths"][rid][-1][1] - pos[1]) if st["paths"][rid] else 0.0
+    st.setdefault("drive_hint", {})[rid] = (des_yaw is not None, dist_goal)
     env = st["envelopes"][rid]
     zones, polys, margin_m = scenario.graph.ceiling_zones, scenario.graph.solid_polygons, scenario.clearance_margin_m
     if len(st["paths"][rid]) > 1:
@@ -84,17 +87,17 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
 def _integrate_pose(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, vel_cmd, tgt_yaw: float, dt: float, enabled: bool) -> None:
     rid, spec, pos, yaw = entry.id, entry.spec, st["pos"][entry.id], st["yaw"][entry.id]
     vx, vy = st["vel"][rid]
-    dvx, dvy = vel_cmd[0] - vx, vel_cmd[1] - vy
-    dvn, max_dv = hypot(dvx, dvy), spec.accel_mps2 * dt
-    if dvn > max_dv:
-        dvx, dvy = dvx * (max_dv / dvn), dvy * (max_dv / dvn)
-    nvx, nvy = (vx + dvx, vy + dvy) if enabled else (0.0, 0.0)
+    explicit_yaw, dist_goal = st.get("drive_hint", {}).get(rid, (False, None))
+    nvx, nvy, nyaw = step_drive_kinematic(
+        spec, vx, vy, yaw, vel_cmd, tgt_yaw, dt, enabled,
+        explicit_yaw=explicit_yaw, dist_to_goal=dist_goal,
+    )
     st["vel"][rid] = (nvx, nvy)
     x_lo, x_hi, y_lo, y_hi = scenario.bounds_xy
     nx, ny = _clamp(pos[0] + nvx * dt, x_lo, x_hi), _clamp(pos[1] + nvy * dt, y_lo, y_hi)
     st["odo"][rid] += hypot(nx - pos[0], ny - pos[1])
     st["pos"][rid] = (nx, ny)
-    st["yaw"][rid] = heading_error(yaw + _clamp(heading_error(tgt_yaw, yaw), -spec.rot_rad_s * dt, spec.rot_rad_s * dt), 0.0)
+    st["yaw"][rid] = nyaw
     pitch_deg = 0.0
     if scenario.surface_profile is not None:
         pitch_deg = float(scenario.surface_profile(nx, ny)[1])

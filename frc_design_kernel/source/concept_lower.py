@@ -8,6 +8,7 @@ Pure standard library — no CAD kernel or NumPy.
 """
 from .concept import Concept
 from .concept_lower_cargo import apply_cargo_scaffolding, stepped_hopper_wall_tops_mm
+from .concept_lower_drive import drive_entry_for_type, drivetrain_solids_for_type
 
 MM = 1000.0
 DEFAULT_GROUND_CLEARANCE_MM = 50.8
@@ -86,32 +87,10 @@ def _bumper_solids(hx: float, hy: float, bt: float, z0: float, z1: float,
     return solids, contacts
 
 
-def _drivetrain_solids(hx: float, hy: float, gc: float, profile: dict | None) -> tuple[list[dict], list[dict]]:
-    mod_w = min(90.0, hx * 0.35, hy * 0.35)
+def _drivetrain_solids(hx: float, hy: float, gc: float, profile: dict | None,
+                       drive_type: str = "swerve") -> tuple[list[dict], list[dict]]:
     cx, cy = _chamfer_xy(hx, hy, profile)
-    x_pos = max(mod_w * 0.6, hx - mod_w * 0.7 - 15.0)
-    x_neg = -max(mod_w * 0.6, hx - cx - mod_w * 0.7 - 15.0)
-    y_pos = max(mod_w * 0.6, hy - cy - mod_w * 0.7 - 15.0)
-    corners = (
-        ("module_fl", x_pos, y_pos),
-        ("module_fr", x_pos, -y_pos),
-        ("module_bl", x_neg, y_pos),
-        ("module_br", x_neg, -y_pos),
-    )
-    half = mod_w / 2.0
-    solids, contacts = [], []
-    for name, mx, my in corners:
-        solids.append({
-            "name": name,
-            "group": "drive",
-            "shape": {
-                "kind": "box",
-                "fromMm": [_r(mx - half), _r(my - half), 0.0],
-                "toMm": [_r(mx + half), _r(my + half), _r(gc)],
-            },
-        })
-        contacts.append({"pair": [name, "frame_base"]})
-    return solids, contacts
+    return drivetrain_solids_for_type(drive_type, hx, hy, gc, cx, cy)
 
 
 def _intake_geometry(hx: float, hy: float, rail_top: float, bumper_top: float, stowed_h: float,
@@ -245,24 +224,10 @@ def _build_motors_and_drives(
             "note": basis_note,
         },
     }
-    drive_key = "swerve_drive" if si["drive"]["type"] == "swerve" else "drivetrain"
-    drives = {
-        drive_key: {
-            "motor": "brushless_12v",
-            "motorSolid": "drive_motor",
-            "count": 4,
-            "gear": 6.75,
-            "efficiency": {"value": 0.90, "assumed": [0.85, 0.94]},
-            "radiusMm": 50.8,
-            "movingKg": _sourced_mass(m_nom, m_low, m_high),
-            "statorLimitA": 60.0,
-            "turns": [
-                {"solid": n, "axis": [0.0, 1.0, 0.0]}
-                for n in ("module_fl", "module_fr", "module_bl", "module_br")
-            ],
-            "note": basis_note,
-        },
-    }
+    drive_key, drive_def = drive_entry_for_type(
+        si["drive"].get("type", "swerve"), _sourced_mass(m_nom, m_low, m_high), basis_note,
+    )
+    drives = {drive_key: drive_def}
     face = si["inputs"][0]["face"]
     if has_ext:
         ext_mm = max(abs(deploy_vec[0]), abs(deploy_vec[1]))
@@ -512,7 +477,7 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     solids = [{"name": "frame_base", "group": "structure", "shape": _frame_shape(hx, hy, gc, rail_top, profile)}]
     contacts = []
 
-    dt_solids, dt_contacts = _drivetrain_solids(hx, hy, gc, profile)
+    dt_solids, dt_contacts = _drivetrain_solids(hx, hy, gc, profile, si["drive"].get("type", "swerve"))
     solids.extend(dt_solids)
     contacts.extend(dt_contacts)
 
