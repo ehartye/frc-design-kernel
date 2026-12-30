@@ -38,6 +38,25 @@ def advance_waypoints(
     return wps
 
 
+def preserve_forward_path(
+    prev_goal_id: str | None,
+    new_goal_id: str | None,
+    prev_path: Sequence[tuple[float, float]],
+    new_path: Sequence[tuple[float, float]],
+    *,
+    force_replan: bool = False,
+    tol_m: float = 0.15,
+) -> list[tuple[float, float]]:
+    """Keep ``prev_path`` when a routine replan merely re-prepends an earlier anchor behind the robot."""
+    if force_replan or not prev_goal_id or prev_goal_id != new_goal_id or not prev_path or len(new_path) < 2:
+        return list(new_path)
+    p0 = prev_path[0]
+    for wp in new_path[1:]:
+        if hypot(wp[0] - p0[0], wp[1] - p0[1]) <= tol_m:
+            return list(prev_path)
+    return list(new_path)
+
+
 def diagnose_graph_refusals(
     edges: Sequence,
     ceiling_zones: Sequence,

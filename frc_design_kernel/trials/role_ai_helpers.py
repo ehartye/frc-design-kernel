@@ -66,11 +66,19 @@ def pick_stock(policy: RolePolicy, eligible, *, prev_pursuit_id: str | None = No
             best_lim = next((lim for it, lim in eligible if it.target_id == best.target_id), prev_lim)
             same_prio = policy.retrieval == "nearest" or abs(prev_lim.priority - best_lim.priority) < 1e-6
             if same_prio:
+                stick_m = 0.65
                 if pose_xy is not None and prev_item.xy_m is not None and best.xy_m is not None:
-                    delta = hypot(prev_item.xy_m[0] - pose_xy[0], prev_item.xy_m[1] - pose_xy[1]) - hypot(best.xy_m[0] - pose_xy[0], best.xy_m[1] - pose_xy[1])
+                    vpx, vpy = prev_item.xy_m[0] - pose_xy[0], prev_item.xy_m[1] - pose_xy[1]
+                    vbx, vby = best.xy_m[0] - pose_xy[0], best.xy_m[1] - pose_xy[1]
+                    dp, db = hypot(vpx, vpy), hypot(vbx, vby)
+                    delta = dp - db
+                    if dp > 0.25 and db > 0.25:
+                        cos_dir = (vpx * vbx + vpy * vby) / (dp * db)
+                        if cos_dir < -0.25 and hypot(best.xy_m[0] - prev_item.xy_m[0], best.xy_m[1] - prev_item.xy_m[1]) > 2.0:
+                            stick_m = 1.65
                 else:
                     delta = prev_item.route.distance_m - best.route.distance_m
-                if delta < 0.65:
+                if delta < stick_m:
                     return prev_item
     return best
 
@@ -260,6 +268,12 @@ def apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserva
         cooled, clusters, strikes, a_stalls = record_collect_failure(
             state, gid, state.pursuit_area, fail_xy, obs.now_s, max(2.0, policy.cooldown_s),
         )
+        if (
+            (fail_xy is None or hypot(fail_xy[0] - obs.pose_xy[0], fail_xy[1] - obs.pose_xy[1]) > 0.95)
+            and state.stall_count >= 1
+            and state.pursuit_area
+        ):
+            cooled = (*cooled, (f"area:{state.pursuit_area}", obs.now_s + max(2.5, policy.cooldown_s)))
         return replace(
             cleared, cooldowns=cooled, cluster_exclusions=clusters, gid_strikes=strikes,
             area_stalls=a_stalls, goal_anchor_id=None, goal_anchor_xy=obs.pose_xy,

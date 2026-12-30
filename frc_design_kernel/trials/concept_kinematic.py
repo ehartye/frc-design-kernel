@@ -332,12 +332,13 @@ def _step_kinematic_robots(
                 latched_period=st.get("latched_period", {}).get(e.id),
                 latched_key=st["latched_key"][e.id],
                 partner_endgame_xys=p_eg_xys,
-                prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id),
+                prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id), force_graph_route=(st["ai_state"][e.id].stall_count >= 1),
             )
             st["meta"][e.id] = meta
             st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
                 e, scenario, st["ai_state"][e.id], obs, st["driver_rt"][e.id], claimed[e.alliance],
                 planned, st["envelopes"][e.id], agents, st["signals"][e.alliance],
+                prev_goal_id=(dec.goal_id if dec else None), prev_path=st["paths"][e.id], force_replan=st["replan"][e.id],
             )
             st["ai_dec"][e.id], st["ctx"][e.id] = dec, {"coords": coords, "planned": planned, "window_open": w_open}
             st["replan"][e.id] = False
