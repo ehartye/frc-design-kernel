@@ -22,7 +22,7 @@ from .rules import (AddsUp, AllOf, Bound, Cancel, Causes, CostOnRules, Deem, Dis
 from .ceilings import Cap, Penalty
 from .needed import NotStated
 from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, CreditLead, Observed, OtherThreshold,
-                      Pause, PiecePassage, PointsAtLeast, ThisState)
+                      Pause, PiecePassage, PointsAtLeast, ThisState, WeightedCount)
 from . import statecheck  # noqa: F401  (adds the checks on a state's own definition)
 from .season import Season, load_season_file
 from .sizes import Dimension, Location

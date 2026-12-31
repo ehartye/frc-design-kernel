@@ -8,7 +8,7 @@ from .quantities import Count, OtherCredit, Points, RankingPoints
 from .rules import AddsUp, Deem, Dispute, Gap
 from .ceilings import Cap, Penalty
 from .measures import groups_made
-from .scoring import Achievement, Award, Copy, CountAtLeast, InState, Measured, Observed, PointsAtLeast, counted_by
+from .scoring import Achievement, Award, Copy, CountAtLeast, InState, Measured, Observed, PointsAtLeast, WeightedCount, counted_by
 from .score_lines import LineCeilings
 from .season import Season, references
 from .stores import Store
@@ -355,9 +355,13 @@ class _Scorer(LineCeilings):
         if ach.id in self.occ[a]:
             n = sum(k for _, _, k in self.occ[a][ach.id])
         elif isinstance(t, CountAtLeast):
-            sides = [a] if t.whose is Whose.OWN else [a, self.other(a)]
-            groups = [(x,) for x in t.counts] if t.each else [t.counts]
-            n = sum(all(self._count(side, g) >= self._threshold(side, t) for side in sides) for g in groups)
+            if t.repeats:
+                thr = self._threshold(a, t)
+                n = 0 if thr == float("inf") else max(0, self._count(a, t.counts) // int(thr))
+            else:
+                sides = [a] if t.whose is Whose.OWN else [a, self.other(a)]
+                groups = [(x,) for x in t.counts] if t.each else [t.counts]
+                n = sum(all(self._count(side, g) >= self._threshold(side, t) for side in sides) for g in groups)
         else:
             n = 1 if self.reached(a, ach) else 0
         self.memo[key] = n
@@ -366,13 +370,19 @@ class _Scorer(LineCeilings):
     def _count(self, a: Alliance, items: tuple) -> int:
         """An Award counts its achievement's occurrences credited to its periods; an Achievement, all of them."""
         total = 0
-        for item in items:
-            ach = item.achievement if isinstance(item, Award) else item
-            wanted = {p.id for p in item.during} if isinstance(item, Award) else None
-            if isinstance(ach.test, Observed):
-                total += sum(n for per, _, n in self.occ[a].get(ach.id, []) if wanted is None or per in wanted)
+        for entry in items:
+            weight = entry.weight if isinstance(entry, WeightedCount) else 1
+            item = entry.item if isinstance(entry, WeightedCount) else entry
+            if isinstance(item, Penalty):
+                n = sum(k for pen, _, k in self.pens[a] if pen.id == item.id)
             else:
-                total += self.times(a, ach)
+                ach = item.achievement if isinstance(item, Award) else item
+                wanted = {p.id for p in item.during} if isinstance(item, Award) else None
+                if isinstance(ach.test, Observed):
+                    n = sum(k for per, _, k in self.occ[a].get(ach.id, []) if wanted is None or per in wanted)
+                else:
+                    n = self.times(a, ach)
+            total += weight * n
         return total
 
     def _threshold(self, a: Alliance, t: CountAtLeast | PointsAtLeast) -> int | float:
@@ -403,6 +413,9 @@ class _Scorer(LineCeilings):
         total = sum((self.amount(a, aw) for aw in self.s.of_type(Award) if isinstance(aw.value, Points)), Points(0))
         total = self._cap_total(a, total, Points)
         total += sum((pen.points_to_opponent * n for pen, _, n in self.pens[self.other(a)]), Points(0))
+        deducted = sum((pen.points_deducted * n for pen, _, n in self.pens[a]), Points(0))
+        if deducted.si:
+            total = Points(max(0, total.si - deducted.si))
         if self.disqualified_alliance(a):
             total = Points(0)
         self.memo[key] = total
@@ -435,12 +448,14 @@ class _Scorer(LineCeilings):
         lines = [(aw.id, aw.label, self.amount(a, aw)) for aw in self.s.of_type(Award) if self.paid(a, aw)]
         lines += [(pen.id, f"{pen.label} given to {self.other(a).name}", pen.points_to_opponent * n)
                   for pen, _, n in self.pens[self.other(a)] if pen.points_to_opponent.si]
+        lines += [(pen.id, f"{pen.label} deducted from {a.name}", Points(0) - pen.points_deducted * n)
+                  for pen, _, n in self.pens[a] if pen.points_deducted.si]
         lines += [(cid, f"ceiling: {label}", cut) for cid, (label, cut) in self.cap_lines.get(a, {}).items()]
         reached = [x.id for x in self.s.of_type(Achievement) if not isinstance(x.test, Observed) and self.reached(a, x)]
         notes = [f"robot {r}'s team is disqualified" for r in sorted(r for r in dq if r)]
         notes += self.store_notes[a]
         notes += [f"{_holder(r)} received {n} x {pen.id} ({pen.effect.name})"
-                  for pen, r, n in self.pens[a] if not pen.points_to_opponent.si]
+                  for pen, r, n in self.pens[a] if not pen.points_to_opponent.si and not pen.points_deducted.si]
         if self.log.level is MatchLevel.QUALIFICATION and dq:
             notes.append("disqualified teams get 0 match points and 0 ranking points; the alliance score stands")
         return AllianceScore(a, pts, rp, teams, credit, self.result(a), lines, reached, notes)
@@ -461,7 +476,8 @@ def unscorable(season: Season, bad_ids: set[str]) -> set[str]:
             if isinstance(t, (CountAtLeast, PointsAtLeast)):
                 deps = {x.id for o in t.instead for x in o.if_reached}
                 items = t.sums if isinstance(t, PointsAtLeast) else t.counts
-                deps |= {y for x in items for y in ((x.id, x.achievement.id) if isinstance(x, Award) else (x.id,))}
+                deps |= {y for x in items for raw in (x.item if isinstance(x, WeightedCount) else x,)
+                         for y in ((raw.id, raw.achievement.id) if isinstance(raw, Award) else (raw.id,))}
             elif isinstance(t, Observed):  # the states its definition names: a paid state needs them
                 deps = {x.id for x in references(t) if isinstance(x, Achievement)}
             if ach.id not in bad and deps & bad:

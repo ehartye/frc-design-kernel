@@ -1,6 +1,6 @@
 {
  "format": "game_model snapshot",
- "model_version": 33,
+ "model_version": 34,
  "rows": [
   {
    "type": "Document",
@@ -30716,7 +30716,8 @@
      "word": "Whose",
      "name": "EACH_ALLIANCE"
     },
-    "each": false
+    "each": false,
+    "repeats": false
    }
   },
   {
@@ -30892,7 +30893,8 @@
      "word": "Whose",
      "name": "OWN"
     },
-    "each": false
+    "each": false,
+    "repeats": false
    }
   },
   {
@@ -31042,7 +31044,8 @@
      "word": "Whose",
      "name": "OWN"
     },
-    "each": false
+    "each": false,
+    "repeats": false
    }
   },
   {
@@ -31082,7 +31085,8 @@
      "word": "Whose",
      "name": "OWN"
     },
-    "each": false
+    "each": false,
+    "repeats": false
    }
   },
   {
@@ -31148,7 +31152,8 @@
      "word": "Whose",
      "name": "OWN"
     },
-    "each": true
+    "each": true,
+    "repeats": false
    }
   },
   {
@@ -31242,7 +31247,8 @@
      "word": "Whose",
      "name": "OWN"
     },
-    "each": false
+    "each": false,
+    "repeats": false
    }
   },
   {
@@ -45410,6 +45416,14 @@
    "effect": {
     "word": "PenaltyEffect",
     "name": "POINTS_TO_OPPONENT"
+   },
+   "points_deducted": {
+    "q": "Points",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "match points",
+    "shown": "match points"
    }
   },
   {
@@ -45436,6 +45450,14 @@
    "effect": {
     "word": "PenaltyEffect",
     "name": "POINTS_TO_OPPONENT"
+   },
+   "points_deducted": {
+    "q": "Points",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "match points",
+    "shown": "match points"
    }
   },
   {
@@ -45459,6 +45481,14 @@
    "effect": {
     "word": "PenaltyEffect",
     "name": "WARNING"
+   },
+   "points_deducted": {
+    "q": "Points",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "match points",
+    "shown": "match points"
    }
   },
   {
@@ -45482,6 +45512,14 @@
    "effect": {
     "word": "PenaltyEffect",
     "name": "DISQUALIFIED"
+   },
+   "points_deducted": {
+    "q": "Points",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "match points",
+    "shown": "match points"
    }
   },
   {
@@ -45505,6 +45543,14 @@
    "effect": {
     "word": "PenaltyEffect",
     "name": "DISABLED"
+   },
+   "points_deducted": {
+    "q": "Points",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "match points",
+    "shown": "match points"
    }
   },
   {
@@ -45528,6 +45574,14 @@
    "effect": {
     "word": "PenaltyEffect",
     "name": "WARNING"
+   },
+   "points_deducted": {
+    "q": "Points",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "match points",
+    "shown": "match points"
    }
   },
   {
@@ -45557,6 +45611,14 @@
    "effect": {
     "word": "PenaltyEffect",
     "name": "MATCH_HELD"
+   },
+   "points_deducted": {
+    "q": "Points",
+    "si": 0.0,
+    "num": 0,
+    "den": 1,
+    "base": "match points",
+    "shown": "match points"
    }
   },
   {

@@ -9,7 +9,7 @@ from .ceilings import Cap
 from .field import Game, Period, Piece, Thing, Zone
 from .quantities import Count, Duration, Instant, Length, Quantity
 from .rules import Causes, Limit, Requirement
-from .scoring import Achievement, Award, CountAtLeast, InState, Measured, Observed, unwrap
+from .scoring import Achievement, Award, CountAtLeast, InState, Measured, Observed, WeightedCount, unwrap
 from .season import Season
 from .sizes import Dimension
 from .timeline import _plain_gap, facts
@@ -128,8 +128,9 @@ class Index:
                         if not isinstance(cap.each_copy_of, Blank) for aw in cap.over}
         self.reached_states = {state for state, awards in self.awards.items()
                                if any(aw.credit_event is CreditEvent.REACHED for aw in awards)}
-        self.counted = {x.id for a in season.of_type(Achievement) if isinstance(a.test, CountAtLeast)
-                        for x in a.test.counts if isinstance(x, Achievement)}
+        self.counted = {raw.id for a in season.of_type(Achievement) if isinstance(a.test, CountAtLeast)
+                        for x in a.test.counts for raw in (x.item if isinstance(x, WeightedCount) else x,)
+                        if isinstance(raw, Achievement)}
         self.limits = [x for x in season.of_type(Limit) if match_rule(x)]
         self.requirements = [x for x in season.of_type(Requirement) if match_rule(x)]
         self.zone_items: dict[str, list] = {}

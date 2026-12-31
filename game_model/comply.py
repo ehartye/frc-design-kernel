@@ -405,8 +405,15 @@ def _awards_for(season: Season, ach_id: str) -> str:
 
 def _effect_lines(season: Season, e, n: int) -> list[str]:
     if isinstance(e, Sanction):
+        opp, ded = e.penalty.points_to_opponent * n, e.penalty.points_deducted * n
+        if ded.si > 0 and opp.si == 0:
+            return [f"{n} x {e.penalty.label} ({e.penalty.id}) to {e.whom.name.lower()}: "
+                    f"loses {ded!r}; {e.penalty.effect.value}"]
+        if ded.si > 0:
+            return [f"{n} x {e.penalty.label} ({e.penalty.id}) to {e.whom.name.lower()}: "
+                    f"opponent gets {opp!r}, loses {ded!r}; {e.penalty.effect.value}"]
         return [f"{n} x {e.penalty.label} ({e.penalty.id}) to {e.whom.name.lower()}: "
-                f"opponent gets {e.penalty.points_to_opponent * n!r}; {e.penalty.effect.value}"]
+                f"opponent gets {opp!r}; {e.penalty.effect.value}"]
     if isinstance(e, Deem):
         among = "" if isinstance(e.among, Blank) else f" (those that reached {e.among.id})"
         if e.at_violation:
@@ -482,7 +489,7 @@ def cost(season: Season, row: Limit | Requirement, triggers: set[Trigger] = froz
         for e in tier.effects:
             n = _count(e, items, over, seconds) if isinstance(e, Sanction) else 1
             if isinstance(e, Sanction):
-                total += e.penalty.points_to_opponent * n
+                total += (e.penalty.points_to_opponent + e.penalty.points_deducted) * n
                 if e.times is Times.PER_ITEM_OVER_LIMIT and items and not over and not counted:
                     lines.append("PER_ITEM_OVER_LIMIT counts the items beyond the limit: give --over N")
             lines += [x if origin == row.id else f"{x} (under {origin})" for x in _effect_lines(season, e, n)]

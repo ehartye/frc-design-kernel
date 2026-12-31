@@ -242,9 +242,21 @@ def _caps(s: Season) -> list[Problem]:
 
 
 def _penalties(s: Season) -> list[Problem]:
-    return [Problem("penalty", p.id, "gives only points, so it must give more than 0")
-            for p in s.of_type(Penalty)
-            if p.effect is PenaltyEffect.POINTS_TO_OPPONENT and p.points_to_opponent.si <= 0]
+    out = []
+    for p in s.of_type(Penalty):
+        if p.points_to_opponent.si < 0 or p.points_deducted.si < 0:
+            out.append(Problem("penalty", p.id, "points_to_opponent and points_deducted must be 0 or more"))
+        if p.effect is PenaltyEffect.POINTS_TO_OPPONENT:
+            if p.points_to_opponent.si <= 0:
+                out.append(Problem("penalty", p.id, "gives only points, so it must give more than 0"))
+            if p.points_deducted.si > 0:
+                out.append(Problem("penalty", p.id, "gives only points to the opponent, so points_deducted must be 0"))
+        elif p.effect is PenaltyEffect.POINTS_DEDUCTED:
+            if p.points_deducted.si <= 0:
+                out.append(Problem("penalty", p.id, "only deducts points, so points_deducted must be more than 0"))
+            if p.points_to_opponent.si != 0:
+                out.append(Problem("penalty", p.id, "only deducts points, so points_to_opponent must be 0"))
+    return out
 
 
 def _disputes(s: Season) -> list[Problem]:

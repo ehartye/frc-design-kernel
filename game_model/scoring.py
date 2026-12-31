@@ -12,8 +12,8 @@ from .measures import NEEDS_REFERENCE
 from .scoring_docs import (BEGUN_BY_DOC, CONDITIONS_DOC, CREDIT_EVENT_DOC, DECIDED_AT_DOC, DURING_DOC,
                            EACH_BEYOND_DOC, ENDED_BY_DOC, EVER_IN_DOC, INVOLVES_DOC, PAUSES_DOC, WHEN_DOC, _FIELD_DOC_1, _FIELD_DOC_2, _FIELD_DOC_3, _FIELD_DOC_4, _FIELD_DOC_5, _FIELD_DOC_6, _FIELD_DOC_7, _FIELD_DOC_8, _FIELD_DOC_9, _FIELD_DOC_10, _FIELD_DOC_11, _FIELD_DOC_12, _FIELD_DOC_13, _FIELD_DOC_14, _FIELD_DOC_15, _FIELD_DOC_16, _FIELD_DOC_17, _FIELD_DOC_18, _FIELD_DOC_19, _FIELD_DOC_20, _FIELD_DOC_21, _FIELD_DOC_22, _FIELD_DOC_23, _FIELD_DOC_24)
 from .vocab_select import CreditEvent
-from .vocab import (Actor, Basis, Belonging, Blank, Edges, Groups, Judge, MatchLevel, Measure, Nature, Per,
-                    Result, Side, Support, Tested, ThingKind, Unbounded, Whose, ZoneTest)
+from .vocab import (Actor, Basis, Belonging, Blank, Edges, Groups, Judge, MatchLevel, Measure, Nature, PenaltyEffect,
+                    Per, Result, Side, Support, Tested, ThingKind, Unbounded, Whose, ZoneTest)
 
 
 def has_owner(row: object) -> bool:
@@ -197,20 +197,49 @@ class OtherThreshold(Checked):
 
 
 @record
+class Penalty(Named):
+    """A kind of penalty the rules can give, such as a foul, a card or disabling a robot."""
+    points_to_opponent: Points = field(doc="Match points the opponent receives each time it is given. 0 when none.")
+    effect: PenaltyEffect = field(doc="What else it does.")
+    points_deducted: Points = field(
+        doc="Match points subtracted from the offending alliance's score each time it is given, down to 0. 0 when none.",
+        default=Points(0))
+
+
+@record
+class WeightedCount(Checked):
+    """One counted achievement, award or penalty multiplied by a non-zero whole-number weight."""
+    item: Achievement | Award | Penalty = field(doc="The achievement, award or penalty whose count is weighted.")
+    weight: int = field(doc="Non-zero whole-number multiplier applied to item's count; negative reduces the total.")
+
+    def __post_init__(self) -> None:
+        Checked.__post_init__(self)
+        if self.weight == 0:
+            raise FieldError("WeightedCount.weight must be a non-zero whole number")
+
+
+@record
 class CountAtLeast(Checked):
     """The achievement is reached when enough occurrences of other achievements add up."""
-    counts: tuple[Achievement | Award, ...] = field(
+    counts: tuple[Achievement | Award | WeightedCount, ...] = field(
         doc=_FIELD_DOC_4)
     at_least: Count = field(doc="How many occurrences are needed where no entry of `instead` applies, in items.")
     instead: tuple[OtherThreshold, ...] = field(doc=INSTEAD_DOC, default=())
     whose: Whose = field(doc="Whose occurrences are counted: the alliance's own, or each alliance's.")
     each: bool = field(
         doc=_FIELD_DOC_5, default=False)
+    repeats: bool = field(
+        doc="True when each full multiple of the threshold earns the achievement once by floor division; "
+            "False for a one-time threshold.", default=False)
 
     def __post_init__(self) -> None:
         Checked.__post_init__(self)
         if len(self.counts) < (2 if self.each else 1):
             raise FieldError("CountAtLeast: name at least one achievement or award to count, two with each=True")
+        if not any(not isinstance(x, WeightedCount) or x.weight > 0 for x in self.counts):
+            raise FieldError("CountAtLeast: name at least one positive contributor")
+        if self.repeats and (self.each or self.whose is not Whose.OWN):
+            raise FieldError("CountAtLeast: repeats=True requires each=False and whose=Whose.OWN")
         same_kind(self, Count)
 
 

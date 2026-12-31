@@ -10,7 +10,7 @@ from .needed import PIECE_NEEDS, NEEDS, answering, not_stated, piece_not_stated,
 from .pieces import Route, Supply
 from .quantities import Quantity
 from .rules import Limit, Requirement, Sanction
-from .scoring import Achievement, Award, CountAtLeast, InState, Observed, PiecePassage, PointsAtLeast, unwrap
+from .scoring import Achievement, Award, CountAtLeast, InState, Observed, PiecePassage, PointsAtLeast, WeightedCount, unwrap
 from .season import Season
 from .sizes import Dimension
 from .stores import Store
@@ -143,6 +143,8 @@ def _threshold(a: Achievement) -> dict | None:
         for o in t.instead)}
     if isinstance(t, CountAtLeast):
         out.update(counts=_counted(t.counts), whose=t.whose.name, each=t.each)
+        if t.repeats:
+            out["repeats"] = True
     else:
         out.update(sums=_counted(t.sums))
     return out
@@ -151,8 +153,13 @@ def _threshold(a: Achievement) -> dict | None:
 def _counted(rows: tuple) -> list:
     """What a threshold counts or sums, each once; a counted threshold with its own threshold ('3 full shelves',
     each full at 4)."""
-    entries = ({**value(x), "threshold": _threshold(unwrap(x))}
-               if isinstance(unwrap(x), Achievement) and _threshold(unwrap(x)) else value(x) for x in rows)
+    entries = []
+    for x in rows:
+        raw = unwrap(x.item if isinstance(x, WeightedCount) else x)
+        entry = value(x)
+        if isinstance(raw, Achievement) and _threshold(raw):
+            entry = {**entry, "threshold": _threshold(raw)}
+        entries.append(entry)
     return once((canon(e), e) for e in entries)  # by content: an award paid in two periods is two rows, one count
 
 

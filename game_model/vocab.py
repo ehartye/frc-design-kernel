@@ -347,6 +347,7 @@ class CapScope(Word):
 class PenaltyEffect(Word):
     """What a penalty does beyond any points it gives."""
     POINTS_TO_OPPONENT = "Only gives points to the opponent."
+    POINTS_DEDUCTED = "Only subtracts points from the offending alliance."
     WARNING = ("A recorded warning, such as a spoken warning or a card that counts toward later cards. How "
                "warnings add up within one match ('a second warning card in a match becomes a disqualifying card') "
                "is an AddsUp row; how they carry into later matches is a tournament rule, outside the model. A card "
