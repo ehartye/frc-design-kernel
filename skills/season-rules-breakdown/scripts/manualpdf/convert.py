@@ -4,13 +4,13 @@ import os
 import re
 
 from . import CONVERTER_VERSION, blocks as blockmod, continuation, figures as figmod, furniture, layouttables
-from . import descriptions, markdown, misnest
+from . import descriptions, markdown, misnest, pagelayout
 from . import preflight, tables
 from .errors import ConversionError
 from .glyphs import countable
 from .render import Renderer
 from .source import Source
-from .structure import mc_index, read_structure
+from .structure import is_page_shell_only, mc_index, read_structure
 from .textflow import mark_strikes, plain_text, struck_runs
 
 _FIG_CAPTION = re.compile(r"^Figure\s+\d")
@@ -82,14 +82,15 @@ def _check_glyphs(source):
                               f"figure or header/footer: {text!r} at ({gs[0].x0:.1f}, {gs[0].top:.1f}){more}")
 
 
-def prepare(pdf_path):
+def prepare(pdf_path, source=None, pre_read=None):
     """Reads the PDF and produces the ordered blocks (tables not yet resolved).
 
     Blocks come from the tag tree (which groups content into headings, paragraphs, list items, tables
     and figures) and are put in the order in which the page draws them: Word draws each page in reading
     order, while its tag tree sometimes lists an element late or under the wrong parent."""
-    source = Source(pdf_path)
-    root, structure_repairs = read_structure(source)
+    if source is None:
+        source = Source(pdf_path)
+    root, structure_repairs = pre_read if pre_read is not None else read_structure(source)
     index = mc_index(root)
     struck = []
     for page in source.pages:
@@ -154,7 +155,16 @@ def order_blocks(blocks, ctx):
 
 def build(pdf_path):
     """Everything except writing files: returns (markdown text, record dict, figures, source)."""
-    source, ctx, blocks, figures, floating, repairs, pages, removed, struck = prepare(pdf_path)
+    source = Source(pdf_path)
+    try:
+        root, structure_repairs = read_structure(source)
+        if is_page_shell_only(root):
+            return pagelayout.build(source)
+    except Exception:
+        source.close()
+        raise
+    source, ctx, blocks, figures, floating, repairs, pages, removed, struck = prepare(
+        pdf_path, source=source, pre_read=(root, structure_repairs))
     table_records = []
     for b in blocks:
         if b.kind == "table":

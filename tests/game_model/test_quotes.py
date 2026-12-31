@@ -81,6 +81,33 @@ class Reader(unittest.TestCase):
         short_md = "<!-- page 1 -->\n\n**X9. Short.** One.\n\n**X12-A. Hyphen.** Two.\n\n**X9999. Too long.** No."
         self.assertEqual(rule_numbers_in(short_md), ["X9", "X12-A"])  # 1-2 digits and -A supported; 4 digits ignored
 
+    def test_heading_rule_key_and_control(self):
+        """Catches missed numbered rule headings while refusing plain section titles and unnumbered mentions."""
+        heading_md = "\n".join([
+            "<!-- page 1 -->",
+            "",
+            "## 3.2 Match Rules",
+            "",
+            "### 3.2.5.2 **X19**",
+            "",
+            "Robots must stay inside the lane.",
+            "",
+            "### 3.2.5.3 X20",
+            "",
+            "Teams may not touch the bar (see X99).",
+            "",
+            "### 3.2.5.4 Not a rule",
+            "",
+            "Plain prose referencing X88.",
+        ])
+        self.assertEqual(rule_numbers_in(heading_md), ["X19", "X20"])
+        rules = rule_texts(heading_md)
+        self.assertEqual(rules["X19"]["text"], "3.2.5.2 X19 Robots must stay inside the lane.")
+        self.assertEqual(rules["X20"]["text"], "3.2.5.3 X20 Teams may not touch the bar (see X99).")
+        self.assertNotIn("X99", rules)  # control: inline reference is not a rule
+        self.assertNotIn("X88", rules)  # control: prose mention is not a rule
+        self.assertNotIn("Not a rule", rules["X20"]["text"])  # control: next heading ends rule text
+
     def test_only_the_converted_manual(self):
         """Catches a regression where only the converted manual no longer holds."""
         with tempfile.TemporaryDirectory() as d:
