@@ -10,7 +10,7 @@ from types import SimpleNamespace
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
 
-from manualpdf import furniture, misnest, tablecells, tablecheck, tablegrid  # noqa: E402
+from manualpdf import furniture, glyphs, misnest, tablecells, tablecheck, tablegrid  # noqa: E402
 from manualpdf.errors import ConversionError  # noqa: E402
 from manualpdf.source import Glyph  # noqa: E402
 from manualpdf.structure import MC, Node, mc_index  # noqa: E402
@@ -169,6 +169,21 @@ class TableAndTreeQuirks(unittest.TestCase):
         bad[5]["printed_number"] = "4 of 5"
         _, bad_fails = furniture.check_numbers(bad, 6)
         self.assertTrue(bad_fails)
+
+    def test_symbol_minus_private_use_glyph_maps_to_minus_sign(self):
+        """Catches conversion abort on Symbol font private-use minus glyph while refusing unknown code points."""
+        text, problem = glyphs.glyph_text("\uf02d", "ABCDEE+SymbolMT")
+        self.assertEqual((text, problem), ("−", None))
+        # control: an unmapped private-use glyph in Symbol font must still fail
+        _, bad_problem = glyphs.glyph_text("\uf0ff", "ABCDEE+SymbolMT")
+        self.assertIsNotNone(bad_problem)
+
+    def test_footer_band_captures_artifacts_in_bottom_twelve_percent(self):
+        """Catches missed running footer artifacts sitting between 10% and 12% from the bottom page edge."""
+        page = SimpleNamespace(height=792.0)
+        self.assertEqual(furniture.in_band(page, 700.0, 710.0), "footer")
+        # control: text just above the 12% bottom band remains body content
+        self.assertIsNone(furniture.in_band(page, 685.0, 695.0))
 
 
 if __name__ == "__main__":
