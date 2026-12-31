@@ -20,6 +20,8 @@ def active_sample(sample: Mapping, rid: str, alliance: str, *, is_offensive: boo
         return False
     act = sample.get("actions", {}).get(rid, "")
     if act == "stop":
+        if (sample.get("reasons") or {}).get(rid) in ("scoring_window_closed", "window_closed_hold"):
+            return False
         active_stock = sample.get("active_stock")
         held_map = sample.get("held")
         if active_stock is None or (active_stock <= 0 and (held_map is None or held_map.get(rid, 0) <= 0)):
@@ -221,6 +223,39 @@ def _analyze_robot_oscillation(pts: list[tuple], events_t: Sequence[float]) -> t
     return rev_times, uncommanded, osc_win, worst_path, worst_net
 
 
+def _find_clustered_reversals(
+    uncommanded: Sequence[tuple],
+    window_s: float = 20.0,
+    max_span_m: float = 2.5,
+    min_count: int = 4,
+) -> list[tuple]:
+    """Return the first rolling cluster of ``>= min_count`` reversals inside ``window_s`` and ``max_span_m``."""
+    n = len(uncommanded)
+    if n < min_count:
+        return []
+    for i in range(n):
+        t0 = uncommanded[i][0]
+        win: list[tuple] = []
+        for j in range(i, n):
+            if uncommanded[j][0] - t0 > window_s:
+                break
+            win.append(uncommanded[j])
+        if len(win) < min_count:
+            continue
+        for a in range(len(win)):
+            ax, ay = win[a][1]
+            grp = [
+                u for u in win
+                if abs(u[1][0] - ax) <= max_span_m and abs(u[1][1] - ay) <= max_span_m
+            ]
+            if len(grp) >= min_count:
+                xs = [u[1][0] for u in grp]
+                ys = [u[1][1] for u in grp]
+                if max(xs) - min(xs) <= max_span_m and max(ys) - min(ys) <= max_span_m:
+                    return grp
+    return []
+
+
 def check_path_oscillation(
     scenario,
     qc_samples: Sequence[Mapping],
@@ -252,10 +287,11 @@ def check_path_oscillation(
         if len(pts) < 6:
             continue
         rev_times, uncommanded, osc_win, worst_path, worst_net = _analyze_robot_oscillation(pts, events_t)
+        clustered = _find_clustered_reversals(uncommanded)
         metrics[rid] = {
             "sharpReversals": len(rev_times),
             "uncommandedReversals": len(uncommanded),
-            "oscillationDetected": osc_win is not None or len(uncommanded) >= 5,
+            "oscillationDetected": osc_win is not None or bool(clustered),
             "worst4sPathM": round(worst_path, 2),
             "worst4sNetM": round(worst_net, 2) if worst_path > 0.0 else 0.0,
         }
@@ -278,22 +314,22 @@ def check_path_oscillation(
                     f"({wr} reversals) at ({loc_xy[0]:.2f}, {loc_xy[1]:.2f}) in [{t0:.1f}s, {t1:.1f}s] ({mod or act})."
                 ),
             })
-        elif len(uncommanded) >= 5:
-            cx = sum(u[1][0] for u in uncommanded) / len(uncommanded)
-            cy = sum(u[1][1] for u in uncommanded) / len(uncommanded)
-            ts_list = [round(u[0], 2) for u in uncommanded[:10]]
-            state_lbl = uncommanded[0][2] or uncommanded[0][3] or "unknown"
+        elif clustered:
+            cx = sum(u[1][0] for u in clustered) / len(clustered)
+            cy = sum(u[1][1] for u in clustered) / len(clustered)
+            ts_list = [round(u[0], 2) for u in clustered[:10]]
+            state_lbl = clustered[0][2] or clustered[0][3] or "unknown"
             failures.append({
                 "code": "robot_path_oscillation",
                 "robot": rid,
                 "alliance": al,
                 "locationXy": [round(cx, 2), round(cy, 2)],
-                "module": uncommanded[0][2],
-                "action": uncommanded[0][3],
-                "reversals": len(uncommanded),
+                "module": clustered[0][2],
+                "action": clustered[0][3],
+                "reversals": len(clustered),
                 "timestampsS": ts_list,
                 "detail": (
-                    f"{rid} executed {len(uncommanded)} uncommanded >125 deg moving reversals near "
+                    f"{rid} executed {len(clustered)} clustered uncommanded >125 deg moving reversals near "
                     f"({cx:.2f}, {cy:.2f}) ({state_lbl}) at t={ts_list} without capture/delivery."
                 ),
             })

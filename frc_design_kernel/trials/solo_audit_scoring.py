@@ -319,13 +319,14 @@ def partition_primary_and_secondary_tracks(scenario, entry, targets: Sequence, p
             "primary_targets": tuple(targets), "primary_tgt": tgt, "primary_out": out, "primary_inp": inp,
             "primary_cap": int(spec.capacity), "primary_preload_n": int(pool["preload_n"]),
             "primary_stock": elig_stock, "primary_feed": feed_sups, "primary_direct": direct_sups,
-            "primary_finite_pool": int(pool["finite_pool"]), "secondary_targets": (), "secondary_stock": [],
+            "primary_finite_pool": int(pool["finite_pool"]), "secondary_targets": (), "secondary_stock": [], "secondary_feed": [],
         }
     prim_targets = tuple(t for t in targets if not getattr(t, "piece_kinds", ()) or any(normalize_piece_token(pk) in prim_pks for pk in t.piece_kinds))
     sec_targets = tuple(t for t in targets if t not in prim_targets)
     prim_stock = [s for s in elig_stock if normalize_piece_token(s.kind) in prim_pks]
     sec_stock = [s for s in elig_stock if normalize_piece_token(s.kind) not in prim_pks]
     prim_feed = [s for s in feed_sups if not getattr(s, "kind", "") or normalize_piece_token(s.kind) in prim_pks]
+    sec_feed = [s for s in feed_sups if getattr(s, "kind", "") and normalize_piece_token(s.kind) not in prim_pks]
     prim_direct = [s for s in direct_sups if not getattr(s, "kind", "") or normalize_piece_token(s.kind) in prim_pks]
     if not prim_stock and not prim_feed and elig_stock:
         prim_stock = elig_stock
@@ -341,21 +342,23 @@ def partition_primary_and_secondary_tracks(scenario, entry, targets: Sequence, p
         "primary_targets": prim_targets, "primary_tgt": tgt, "primary_out": out, "primary_inp": inp,
         "primary_cap": prim_cap, "primary_preload_n": prim_preload, "primary_stock": prim_stock,
         "primary_feed": prim_feed, "primary_direct": prim_direct, "primary_finite_pool": prim_finite_pool,
-        "secondary_targets": sec_targets, "secondary_stock": sec_stock,
+        "secondary_targets": sec_targets, "secondary_stock": sec_stock, "secondary_feed": sec_feed,
     }
 
 
 def estimate_secondary_track(
     scenario, entry, sec_targets: Sequence, sec_stock: Sequence, avail_open_s: float,
     prim_cap: int, season, lane_travel_fn,
+    *, sec_feed: Sequence = (), primary_time_used_s: float | None = None,
 ) -> tuple[float, float]:
     """Estimate secondary piece-kind score and deducted open-teleop time for multi-piece robots."""
-    if not sec_targets or not sec_stock or avail_open_s <= 2.0:
+    if not sec_targets or (not sec_stock and not sec_feed) or avail_open_s <= 2.0:
         return 0.0, 0.0
     spec = entry.spec
     sec_tgt = max(sec_targets, key=lambda t: (float(getattr(t, "priority", 1.0)), target_piece_points(season, t, spec)[1]))
     sec_pks = {normalize_piece_token(pk) for pk in (getattr(sec_tgt, "piece_kinds", ()) or ()) if pk}
     tgt_stock = [s for s in sec_stock if not sec_pks or normalize_piece_token(s.kind) in sec_pks] or list(sec_stock)
+    tgt_feed = [s for s in sec_feed if not sec_pks or normalize_piece_token(s.kind) in sec_pks] or list(sec_feed)
     sec_out = _pick_port_for_target(getattr(spec, "outputs", ()), sec_tgt, sec_pks, spec.output, is_output=True)
     sec_inp = _pick_port_for_target(getattr(spec, "inputs", ()), None, sec_pks, spec.intake, is_output=False)
     rl = getattr(scenario, "rate_limits", None)
@@ -364,16 +367,22 @@ def estimate_secondary_track(
     if sec_out.kind == "place" and getattr(sec_out, "lift_rate_mps", None):
         sec_out_s += max(0.0, float(sec_tgt.center_xyz[2]) - float(spec.stowed_height_m)) / float(sec_out.lift_rate_mps)
     sec_acc = min(1.0, (0.5 * (float(sec_out.success_fraction) + float(sec_out.moving_success_fraction)) if sec_out.fires_while_moving else float(sec_out.success_fraction)) * float(getattr(scenario, "accuracy_scale", 1.0)))
-    _, sec_rt_s = lane_travel_fn(scenario, entry, sec_tgt.shoot_xy, tgt_stock, (), tgt=sec_tgt, out=sec_out)
+    _, sec_rt_s = lane_travel_fn(scenario, entry, sec_tgt.shoot_xy, tgt_stock, tgt_feed, tgt=sec_tgt, out=sec_out)
     travel_term = 0.40 * sec_rt_s if int(spec.capacity) > prim_cap else 1.35 * sec_rt_s + 2.0
     sec_cyc_s = travel_term + sec_in_s + 0.25 + sec_out_s + 0.05
-    n_sec = min(len(tgt_stock), int(0.35 * avail_open_s / max(1.5, sec_cyc_s)))
+    sec_budget_s = (
+        max(0.35 * avail_open_s, avail_open_s - float(primary_time_used_s))
+        if primary_time_used_s is not None
+        else 0.35 * avail_open_s
+    )
+    sec_pool = len(tgt_stock) + sum(int(getattr(s, "count", 0)) for s in tgt_feed)
+    n_sec = min(sec_pool, int(sec_budget_s / max(1.5, sec_cyc_s)))
     if getattr(sec_tgt, "max_pieces", None) is not None:
         n_sec = min(n_sec, int(sec_tgt.max_pieces))
     if n_sec <= 0:
         return 0.0, 0.0
     _, sec_tpts, _ = target_piece_points(season, sec_tgt, spec)
-    return round(n_sec * sec_acc * sec_tpts, 1), n_sec * sec_cyc_s
+    return round(n_sec * sec_acc * sec_tpts, 1), min(avail_open_s, n_sec * sec_cyc_s)
 
 
 def allocate_scored_points(targets: Sequence, auto_shots: float, tele_shots: float, eff_acc: float, season, spec) -> tuple[float, float, int | None, float]:

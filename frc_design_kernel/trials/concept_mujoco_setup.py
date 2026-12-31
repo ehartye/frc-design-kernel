@@ -14,7 +14,7 @@ from .concept_geometry import add_field_and_stock_xml
 from .concept_hopper import DEFAULT_PIECE_RADIUS_M, climber_mast_box_m, compute_concept_hopper_bounds, hopper_panel_specs
 from .concept_mujoco_ports import WHEEL_RADIUS, ConceptPortDriver, OpeningPassageWatcher
 from .concept_mujoco_watcher import init_3d_human_context
-from .concept_season_env import hydrate_scoring_target_openings
+from .concept_season_env import hydrate_scoring_target_openings, resolve_prematch_endgame_setup
 from .concept_spec import GRAVITY, ConceptMatchScenario, RobotEntry, TimeBuckets, face_normal
 from .concept_stations import extract_human_mannequins
 from .driver_profile import DriverRuntime
@@ -209,6 +209,7 @@ def prepare_3d_scenario(season, field, scenario: ConceptMatchScenario) -> tuple[
         scenario = replace(scenario, bounds_xy=static_geo["bounds_xy"])
     if field is not None:
         scenario = hydrate_scoring_target_openings(field, scenario, season=season)
+        scenario = resolve_prematch_endgame_setup(scenario, season, field)
     if scenario.area_classifier is None and field is not None:
         known_areas = (
             {a for r in scenario.robots for a in r.policy.areas}
