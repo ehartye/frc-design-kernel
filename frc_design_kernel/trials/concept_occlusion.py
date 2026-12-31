@@ -119,7 +119,7 @@ def solve_unobstructed_ballistic_lead(
     rim_outer_radius_m: float = 0.0,
     rim_clearance_m: float = 0.0,
 ) -> tuple[tuple[float, float, float], float, dict | None] | None:
-    """Solve ballistic launch, trying higher elevation or turret pan if an opponent occludes the arc.
+    """Solve ballistic launch, sweeping higher elevation angles if an opponent occludes the arc.
 
     Returns ``(vel_xyz, flight_s, occlusion_hit)`` where ``occlusion_hit`` is ``None`` when clear,
     or ``None`` when no nominal ballistic solution exists.
@@ -135,8 +135,7 @@ def solve_unobstructed_ballistic_lead(
     if hit is None:
         return vel, fl_s, None
     can_adjust_elev = degrees(float(output.elev_max_rad) - float(output.elev_min_rad)) > 8.0
-    can_pan_turret = bool(output.has_turret and (float(output.turret_max_rad) - float(output.turret_min_rad)) > 1e-6)
-    if can_adjust_elev or can_pan_turret:
+    if can_adjust_elev:
         alt = _try_high_arc_solution(
             muzzle_xyz, target_xyz, output, opponents, chassis_vel_xy,
             piece_radius_m=piece_radius_m, opening_normal=opening_normal,

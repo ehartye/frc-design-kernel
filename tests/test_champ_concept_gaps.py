@@ -117,6 +117,26 @@ def _make_concept_raw(
     }
 
 
+def _box_overlaps(design: dict, tol_mm: float = 0.5) -> list[tuple[str, str, tuple[float, float, float]]]:
+    """Return any pairwise axis-aligned box solid overlaps exceeding ``tol_mm`` on all three axes."""
+    boxes = [
+        (s["name"], s["shape"]["fromMm"], s["shape"]["toMm"])
+        for s in design["solids"]
+        if s.get("shape", {}).get("kind") == "box"
+    ]
+    hits: list[tuple[str, str, tuple[float, float, float]]] = []
+    for i in range(len(boxes)):
+        n1, f1, t1 = boxes[i]
+        for j in range(i + 1, len(boxes)):
+            n2, f2, t2 = boxes[j]
+            ox = min(t1[0], t2[0]) - max(f1[0], f2[0])
+            oy = min(t1[1], t2[1]) - max(f1[1], f2[1])
+            oz = min(t1[2], t2[2]) - max(f1[2], f2[2])
+            if ox > tol_mm and oy > tol_mm and oz > tol_mm:
+                hits.append((n1, n2, (round(ox, 2), round(oy, 2), round(oz, 2))))
+    return hits
+
+
 def _floating_solids(design: dict) -> list[str]:
     """Return any solid names not connected to floor-anchored drive/frame solids via contacts."""
     all_names = {s["name"] for s in design["solids"]}
@@ -169,6 +189,7 @@ class ExpandableStorageAndUnderBumperTests(unittest.TestCase):
         }
         design = lower_concept_to_design(c_fit, piece_metrics=metrics)
         self.assertEqual(_floating_solids(design), [])
+        self.assertEqual(_box_overlaps(design), [])
         self.assertTrue(any(s["name"].startswith("hopper_exp_") for s in design["solids"]))
         self.assertGreaterEqual(design["cargo"]["bays"][0]["toMm"][2], 790.0)
 
@@ -229,6 +250,7 @@ class ExpandableStorageAndUnderBumperTests(unittest.TestCase):
 
         design = lower_concept_to_design(c_under)
         self.assertEqual(_floating_solids(design), [])
+        self.assertEqual(_box_overlaps(design), [])
         roller = next(s for s in design["solids"] if s["name"] == "intake_roller")
         max_x_allowed = 0.5 * 700.0 + 80.0
         self.assertLessEqual(roller["shape"]["toMm"][0], max_x_allowed + 1e-6)
@@ -338,6 +360,30 @@ class ShotBlockerAndOcclusionTests(unittest.TestCase):
         jit_turret = contact_perturbation_rad((0.0, 0.0), 0.45, close_opp, adj_shooter)
         self.assertGreater(jit_fixed, 0.0)
         self.assertAlmostEqual(jit_turret, jit_fixed * 0.35, places=6)
+
+    def test_mujoco_blocker_plate_top_respects_max_height(self):
+        """Catches raised MuJoCo shot_blocker plate top exceeding spec.max_height_m."""
+        from types import SimpleNamespace
+        from xml.etree.ElementTree import Element, SubElement
+        from frc_design_kernel.trials.concept_mujoco_ports import WHEEL_RADIUS
+        from frc_design_kernel.trials.concept_mujoco_setup import add_concept_bot_xml
+
+        c = parse_concept(_make_concept_raw(stowed_h=0.50, max_h=1.10))
+        spec = concept_to_robot_spec(c)
+        pol = self._blocker_policy(goal_xy=[-6.0, 0.0])
+        entry = SimpleNamespace(id="blk", alliance="BLUE", slot=1, spec=spec, policy=pol, start_xy=(0.0, 0.0), start_yaw_rad=0.0)
+        xml = Element("mujoco")
+        world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
+        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=0.075)
+        bm = xml.find(".//body[@name='blk_blocker_mast']")
+        self.assertIsNotNone(bm)
+        jnt = bm.find("joint[@name='blk_blocker_lift']")
+        plate = bm.find("geom[@name='blk_blocker_plate']")
+        bm_z = float(bm.attrib["pos"].split()[2])
+        half_h = float(plate.attrib["size"].split()[2])
+        travel = float(jnt.attrib["range"].split()[1])
+        top_at_max = WHEEL_RADIUS + 0.0005 + bm_z + travel + half_h
+        self.assertLessEqual(top_at_max, spec.max_height_m + 1e-4)
 
 
 if __name__ == "__main__":

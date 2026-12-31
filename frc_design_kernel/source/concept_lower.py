@@ -307,6 +307,7 @@ def _hopper_and_output_geometry(
     *,
     expanded_top_mm: float | None = None,
     expanded_reach_mm: float = 0.0,
+    clear_z_mm: float | None = None,
 ) -> tuple[list[dict], list[dict], list[dict], list[float], list[tuple[float, float, float, float]]]:
     wall_t = 10.0
     floor_t = 10.0
@@ -330,11 +331,14 @@ def _hopper_and_output_geometry(
         hx0, hx1 = _r(-30.0), _r(30.0)
     if hy1 - hy0 < 60.0:
         hy0, hy1 = _r(-30.0), _r(30.0)
-    z_floor_top = _r(rail_top + floor_t)
-    wt = wall_tops_mm or {"front": hopper_top, "back": hopper_top, "left": hopper_top, "right": hopper_top}
+    overhangs_frame = (hx1 > hx - 1.0) or (hx0 < -hx + 1.0) or (hy1 > hy - 1.0) or (hy0 < -hy + 1.0)
+    z_floor_bot = _r(max(rail_top, clear_z_mm)) if (overhangs_frame and clear_z_mm is not None and clear_z_mm < hopper_top - floor_t - 30.0) else rail_top
+    z_floor_top = _r(z_floor_bot + floor_t)
+    raw_wt = wall_tops_mm or {"front": hopper_top, "back": hopper_top, "left": hopper_top, "right": hopper_top}
+    wt = {k: _r(max(z_floor_top + 30.0, float(v))) for k, v in raw_wt.items()}
     solids = [
         {"name": "hopper_floor", "group": "storage", "shape": {
-            "kind": "box", "fromMm": [hx0, hy0, rail_top], "toMm": [hx1, hy1, z_floor_top],
+            "kind": "box", "fromMm": [hx0, hy0, z_floor_bot], "toMm": [hx1, hy1, z_floor_top],
         }},
         {"name": "hopper_wall_front", "group": "storage", "shape": {
             "kind": "box", "fromMm": [_r(hx1 - wall_t), hy0, z_floor_top], "toMm": [hx1, hy1, wt["front"]],
@@ -350,7 +354,6 @@ def _hopper_and_output_geometry(
         }},
     ]
     contacts = [
-        {"pair": ["hopper_floor", "frame_base"]},
         {"pair": ["hopper_wall_front", "hopper_floor"]},
         {"pair": ["hopper_wall_back", "hopper_floor"]},
         {"pair": ["hopper_wall_left", "hopper_floor"]},
@@ -360,6 +363,26 @@ def _hopper_and_output_geometry(
         {"pair": ["hopper_wall_right", "hopper_wall_front"]},
         {"pair": ["hopper_wall_right", "hopper_wall_back"]},
     ]
+    if z_floor_bot > rail_top + 1.0:
+        rx_lo = _r(max(hx0 + 5.0, -hx + cx + 15.0))
+        rx_hi = _r(min(hx1 - 5.0, hx - 15.0))
+        ry_lo = _r(max(hy0 + 5.0, -hy + cy + 15.0))
+        ry_hi = _r(min(hy1 - 5.0, hy - cy - 15.0))
+        riser_w = 18.0
+        for rname, r_y0, r_y1 in (
+            ("hopper_riser_left", _r(ry_hi - riser_w), ry_hi),
+            ("hopper_riser_right", ry_lo, _r(ry_lo + riser_w)),
+        ):
+            solids.append({"name": rname, "group": "storage", "shape": {
+                "kind": "box", "fromMm": [rx_lo, r_y0, rail_top], "toMm": [_r(rx_lo + riser_w), r_y1, z_floor_bot],
+            }})
+            contacts.extend([{"pair": [rname, "frame_base"]}, {"pair": [rname, "hopper_floor"]}])
+        mount_at_z = z_floor_bot
+        mount_member = "hopper_riser_left"
+    else:
+        contacts.append({"pair": ["hopper_floor", "frame_base"]})
+        mount_at_z = rail_top
+        mount_member = "hopper_floor"
     if hopper_top > base_top + 1.0:
         exp_solids, exp_contacts = expansion_collar_solids(hx0, hx1, hy0, hy1, base_top, hopper_top, wall_t, wt)
         solids.extend(exp_solids)
@@ -382,7 +405,7 @@ def _hopper_and_output_geometry(
     contacts.append({"pair": ["sample_piece", "hopper_floor"]})
 
     mounts = [
-        {"group": "storage", "member": "hopper_floor", "on": "frame_base", "atMm": [hcx, hcy, rail_top]},
+        {"group": "storage", "member": mount_member, "on": "frame_base", "atMm": [hcx, hcy, mount_at_z]},
         {"group": "output", "member": "output_carriage", "on": "frame_base",
          "atMm": [_r(0.5 * (bat_x0 + bat_x1)), _r(0.5 * (out_y0 + out_y1)), rail_top]},
     ]
@@ -475,9 +498,10 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     exp_reach_mm = _r(exp_r_q.value * MM) if exp_r_q is not None else 0.0
     hopper_top = _r(max(rail_top + 40.0, stowed_h - 5.0))
     wall_tops_mm = stepped_hopper_wall_tops_mm(concept, piece_metrics, _r(rail_top + 10.0), hopper_top)
+    in_top_mm = max(bumper_top, *(float(s["shape"]["toMm"][2]) for s in in_solids))
     hop_solids, hop_contacts, hop_mounts, hopper_inner_box, hop_occ = _hopper_and_output_geometry(
         hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, si["inputs"][0]["face"], has_ext, wall_tops_mm,
-        expanded_top_mm=exp_top_mm, expanded_reach_mm=exp_reach_mm,
+        expanded_top_mm=exp_top_mm, expanded_reach_mm=exp_reach_mm, clear_z_mm=_r(in_top_mm + 2.0),
     )
     solids.extend(hop_solids)
     contacts.extend(hop_contacts)

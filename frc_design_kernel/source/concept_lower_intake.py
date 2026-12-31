@@ -111,7 +111,7 @@ def expansion_collar_solids(
         return [], []
     rail_h = 12.0
     z_rail_bot = _r(max(stowed_top + 1.0, exp_top - rail_h))
-    post_w = max(wall_t, 12.0)
+    post_w = wall_t
     corners = (
         ("hopper_exp_post_fl", hx1 - post_w, hx1, hy1 - post_w, hy1, "hopper_wall_front"),
         ("hopper_exp_post_fr", hx1 - post_w, hx1, hy0, hy0 + post_w, "hopper_wall_front"),
@@ -133,15 +133,17 @@ def expansion_collar_solids(
         contacts.append({"pair": [name, base_wall]})
     if not solids:
         return [], []
-    collar_defs = (
-        ("hopper_exp_rail_left", [_r(hx0), _r(hy1 - wall_t), z_rail_bot], [_r(hx1), _r(hy1), _r(exp_top)],
-         ["hopper_exp_post_fl", "hopper_exp_post_bl"]),
-        ("hopper_exp_rail_right", [_r(hx0), _r(hy0), z_rail_bot], [_r(hx1), _r(hy0 + wall_t), _r(exp_top)],
-         ["hopper_exp_post_fr", "hopper_exp_post_br"]),
-    )
-    for name, f_mm, t_mm, links in collar_defs:
-        solids.append({"name": name, "group": "storage", "shape": {"kind": "box", "fromMm": f_mm, "toMm": t_mm}})
-        for link in links:
-            if any(s["name"] == link for s in solids):
-                contacts.append({"pair": [name, link]})
+    rx0, rx1 = _r(hx0 + post_w), _r(hx1 - post_w)
+    if rx1 > rx0 + 1.0:
+        collar_defs = (
+            ("hopper_exp_rail_left", [rx0, _r(hy1 - wall_t), z_rail_bot], [rx1, _r(hy1), _r(exp_top)],
+             ["hopper_exp_post_fl", "hopper_exp_post_bl"]),
+            ("hopper_exp_rail_right", [rx0, _r(hy0), z_rail_bot], [rx1, _r(hy0 + wall_t), _r(exp_top)],
+             ["hopper_exp_post_fr", "hopper_exp_post_br"]),
+        )
+        for name, f_mm, t_mm, links in collar_defs:
+            solids.append({"name": name, "group": "storage", "shape": {"kind": "box", "fromMm": f_mm, "toMm": t_mm}})
+            for link in links:
+                if any(s["name"] == link for s in solids):
+                    contacts.append({"pair": [name, link]})
     return solids, contacts

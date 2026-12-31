@@ -118,9 +118,9 @@ def has_other_closed_fallback(score_spec: BehaviorSpec, policy: RolePolicy, obs:
     for b in policy.behaviors:
         if b.priority >= score_spec.priority or b.module in ("collect_stock", "ferry_stock", "bank_stock") or not _condition_met(b.when, obs):
             continue
-        if b.module in ("defend_zone", "pin_and_release", "shot_blocker") and obs.defend_target is not None and obs.defend_target.route.status == "reachable":
+        if b.module in ("defend_zone", "pin_and_release") and obs.defend_target is not None and obs.defend_target.route.status == "reachable":
             return True
-        if b.module == "source_denier" and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
+        if b.module in ("source_denier", "shot_blocker") and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
             return True
         if b.module == "corridor_warden" and any(c.route.status == "reachable" for c in obs.corridors):
             return True
@@ -181,9 +181,9 @@ def has_closed_window_fallback(
             if not closed_window_margin_ok(b, score_spec, state, obs, solo_gap=solo_gap):
                 continue
             return True
-        if b.module in ("defend_zone", "pin_and_release", "shot_blocker") and obs.defend_target is not None and obs.defend_target.route.status == "reachable":
+        if b.module in ("defend_zone", "pin_and_release") and obs.defend_target is not None and obs.defend_target.route.status == "reachable":
             return True
-        if b.module == "source_denier" and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
+        if b.module in ("source_denier", "shot_blocker") and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
             return True
         if b.module == "corridor_warden" and any(c.route.status == "reachable" for c in obs.corridors):
             return True

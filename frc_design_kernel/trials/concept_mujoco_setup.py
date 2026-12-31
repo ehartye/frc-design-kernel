@@ -79,7 +79,7 @@ def _append_ports_and_drive(unit, motors, entry: RobotEntry, top_local: float, c
         SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange=_vec((0.0, reach_max)), forcelimited="true", forcerange="-2400 2400")
     if _entry_has_shot_blocker(entry):
         b_travel = round(max(0.05, spec.max_height_m - spec.stowed_height_m), 4)
-        bm_z = max(0.18, top_local - 0.05)
+        bm_z = max(0.12, top_local - 0.12)
         b_body = SubElement(unit, "body", name=f"{name}_blocker_mast", pos=_vec((0.0, 0.0, bm_z)))
         SubElement(b_body, "joint", name=f"{name}_blocker_lift", type="slide", axis="0 0 1",
                    range=_vec((0.0, b_travel)), damping="45", armature="0.02", limited="true")
