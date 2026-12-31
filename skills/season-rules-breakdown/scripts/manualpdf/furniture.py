@@ -119,9 +119,22 @@ def check_numbers(pages, page_count):
             for n in members:
                 failures.append(f"page {n}: footer prints page number {pages[n - 1]['printed_number']}, "
                                 f"which does not match PDF page {n} and is not part of a consistently offset run")
+    stale_totals = {}
     for p in pages:
         if p["printed_value"] is not None and "of" in (p["printed_number"] or ""):
             total = int(p["printed_number"].split("of")[1])
             if total != page_count:
-                failures.append(f"page {p['page']}: footer says {p['printed_number']} but the PDF has {page_count} pages")
+                if total < page_count and p["printed_value"] == p["page"]:
+                    stale_totals.setdefault(total, []).append(p["page"])
+                else:
+                    failures.append(f"page {p['page']}: footer says {p['printed_number']} but the PDF has {page_count} pages")
+    max_printed = max((p["printed_value"] for p in pages if p["printed_value"] is not None), default=0)
+    last_matches = bool(pages) and pages[-1]["printed_value"] == page_count
+    for total, members in sorted(stale_totals.items()):
+        if max_printed > total and last_matches and not failures:
+            notes.append(f"pages {min(members)}-{max(members)}: footer total {total} is stale "
+                         f"(printed page numbers reach {max_printed}, PDF has {page_count} pages)")
+        else:
+            for n in members:
+                failures.append(f"page {n}: footer says {pages[n - 1]['printed_number']} but the PDF has {page_count} pages")
     return notes, failures

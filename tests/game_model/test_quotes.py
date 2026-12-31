@@ -78,6 +78,8 @@ class Reader(unittest.TestCase):
         self.assertEqual(pages["crate: a "], 5)
         self.assertEqual(rule_numbers_in(MD), ["X201", "X202", "X203"])  # 'see X203' in a glossary line is no rule
         self.assertEqual(plain("**a** \\* b <sup>2</sup>"), "a * b 2")
+        short_md = "<!-- page 1 -->\n\n**X9. Short.** One.\n\n**X12-A. Hyphen.** Two.\n\n**X9999. Too long.** No."
+        self.assertEqual(rule_numbers_in(short_md), ["X9", "X12-A"])  # 1-2 digits and -A supported; 4 digits ignored
 
     def test_only_the_converted_manual(self):
         """Catches a regression where only the converted manual no longer holds."""

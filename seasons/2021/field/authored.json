@@ -1,0 +1,433 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2021,
+  "manuals": [
+   "9a76f2cb79eb86fc66b9f516994fe1ceb14487b07556a3e1eecba032a248fb80"
+  ]
+ },
+ "boundary": [
+  [-7.9864, -4.1021],
+  [7.9864, -4.1021],
+  [7.9864, 4.1021],
+  [-7.9864, 4.1021]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-5", "src.3.1"]},
+   "pieces": [
+    {
+     "plan": [[-7.9864, -4.1021], [7.9864, -4.1021], [7.9864, 4.1021], [-7.9864, 4.1021]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Inside faces of the end walls (±7.9864 m) and Initiation Line tape edge at guardrails (±4.1021 m) from Infinite_Recharge_Field_FE-2021_.step and FE-2021 rev D sheet 5."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[7.9864, -4.572], [11.2776, -4.572], [11.2776, 4.572], [7.9864, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue ALLIANCE STATION behind the Blue ALLIANCE WALL to the carpet edge (+11.2776 m), 30 ft wide (±4.572 m)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-11.2776, -4.572], [-7.9864, -4.572], [-7.9864, 4.572], [-11.2776, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red ALLIANCE STATION behind the Red ALLIANCE WALL to the carpet edge (-11.2776 m), 30 ft wide (±4.572 m)."
+  },
+  {
+   "of": "zone.initiation-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "outline": [[4.8926, -4.1021, 0.0], [4.8926, 4.1021, 0.0], [4.8926, 4.1021, null], [4.8926, -4.1021, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Red INITIATION LINE lies in the Blue SECTOR (section 3.2), Tape_InitiationLine_10 (2 in. wide tape, near edge 120 in. from Blue end wall)."
+  },
+  {
+   "of": "zone.initiation-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "outline": [[-4.8926, -4.1021, 0.0], [-4.8926, 4.1021, 0.0], [-4.8926, 4.1021, null], [-4.8926, -4.1021, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Blue INITIATION LINE lies in the Red SECTOR (section 3.2), Tape_InitiationLine_13 (2 in. wide tape, near edge 120 in. from Red end wall)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "outline": [[8.7073, -4.572, 0.0], [8.7073, 4.572, 0.0], [8.7073, 4.572, null], [8.7073, -4.572, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue STARTING LINE, Tape_StartingLine_19 (2 in. tape, 28 in. behind Blue PLAYER STATION 2)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "outline": [[-8.7073, -4.572, 0.0], [-8.7073, 4.572, 0.0], [-8.7073, 4.572, null], [-8.7073, -4.572, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red STARTING LINE, Tape_StartingLine_5 (2 in. tape, 28 in. behind Red PLAYER STATION 2)."
+  },
+  {
+   "of": "zone.sector",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[4.8926, -4.1021], [7.9864, -4.1021], [7.9864, 4.1021], [4.8926, 4.1021]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue SECTOR (122 in. deep including 2 in. Initiation Line tape, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.sector",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-7.9864, -4.1021], [-4.8926, -4.1021], [-4.8926, 4.1021], [-7.9864, 4.1021]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red SECTOR (122 in. deep including 2 in. Initiation Line tape, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.target-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[7.9864, -2.3158], [7.9864, -1.0966], [7.2244, -1.7062]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red TARGET ZONE (48 in. wide x 30 in. deep triangle in front of Red POWER PORT on Blue ALLIANCE WALL, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.target-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-7.9864, 1.0966], [-7.9864, 2.3158], [-7.2244, 1.7062]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue TARGET ZONE (48 in. wide x 30 in. deep triangle in front of Blue POWER PORT on Red ALLIANCE WALL, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.loading-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[7.9864, 0.7918], [7.9864, 2.3158], [7.2244, 1.5538]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue LOADING ZONE (60 in. wide x 30 in. deep triangle in front of Blue LOADING BAY, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.loading-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-7.9864, -2.3158], [-7.9864, -0.7918], [-7.2244, -1.5538]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red LOADING ZONE (60 in. wide x 30 in. deep triangle in front of Red LOADING BAY, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.trench-run",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-1.5997, 2.6690], [3.8867, 2.6690], [3.8867, 4.0787], [-1.5997, 4.0787]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue TRENCH RUN (216 in. long x 55.5 in. wide along +y guardrail centered on Blue TRENCH, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.trench-run",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-3.8867, -4.0787], [1.5997, -4.0787], [1.5997, -2.6690], [-3.8867, -2.6690]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red TRENCH RUN (216 in. long x 55.5 in. wide along -y guardrail centered on Red TRENCH, FE-2021 sheet 3)."
+  },
+  {
+   "of": "zone.rendezvous-point",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-2.3583, -0.6597], [1.1091, -0.7772], [1.7384, 0.7766], [-1.7290, 2.1550]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue RENDEZVOUS POINT inside SHIELD GENERATOR bounded by GE-20053-blue and GE-20051 black divider."
+  },
+  {
+   "of": "zone.rendezvous-point",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-2021-sheet-3", "src.3.2"]},
+   "pieces": [
+    {
+     "plan": [[-1.7387, -0.7772], [1.7288, -2.1557], [2.3581, 0.6590], [-1.1094, 0.7766]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red RENDEZVOUS POINT inside SHIELD GENERATOR bounded by GE-20053-red and GE-20051 black divider."
+  },
+  {
+   "of": "zone.bottom-port-chute",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.3.4.1.3", "src.s4"]},
+   "pieces": [
+    {
+     "plan": [[7.9864, -2.1380], [8.3000, -2.1380], [8.3000, -1.2744], [7.9864, -1.2744]],
+     "band": [0.4572, null]
+    }
+   ],
+   "note": "Red BOTTOM PORT opening (34 in. wide x 10 in. tall, bottom 18 in. above carpet; season zone has unbounded top)."
+  },
+  {
+   "of": "zone.bottom-port-chute",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.3.4.1.3", "src.s4"]},
+   "pieces": [
+    {
+     "plan": [[-8.3000, 1.2744], [-7.9864, 1.2744], [-7.9864, 2.1380], [-8.3000, 2.1380]],
+     "band": [0.4572, null]
+    }
+   ],
+   "note": "Blue BOTTOM PORT opening (34 in. wide x 10 in. tall, bottom 18 in. above carpet; season zone has unbounded top)."
+  },
+  {
+   "of": "zone.loading-bay-chute",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.3.4.1.2", "src.s4", "src.s6"]},
+   "pieces": [
+    {
+     "plan": [[7.9840, 0.7810], [8.2755, 0.7810], [8.2755, 2.3266], [7.9840, 2.3266]],
+     "band": [0.0762, null]
+    }
+   ],
+   "note": "Blue LOADING BAY Chutes volume (GE-21200_Default_Blue; season zone has unbounded top)."
+  },
+  {
+   "of": "zone.loading-bay-chute",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.3.4.1.2", "src.s4", "src.s6"]},
+   "pieces": [
+    {
+     "plan": [[-8.2755, -2.3266], [-7.9840, -2.3266], [-7.9840, -0.7810], [-8.2755, -0.7810]],
+     "band": [0.0762, null]
+    }
+   ],
+   "note": "Red LOADING BAY Chutes volume (GE-21200_Default_Red; season zone has unbounded top)."
+  }
+ ],
+ "reasons": [
+  {"of": "thing.alliance-wall", "reason": "The wall is represented by its player stations, loading bay, power port, and backboards."},
+  {"of": "thing.player-station-window", "reason": "Included inside each thing.player-station item (FE-00012)."},
+  {"of": "thing.player-station-shelf", "reason": "Included inside each thing.player-station item (FE-00004)."},
+  {"of": "thing.player-station-hook-loop", "reason": "Not modeled as a separate solid in the CAD."},
+  {"of": "thing.player-station-ethernet", "reason": "Not modeled in the CAD."},
+  {"of": "thing.player-station-outlet", "reason": "Not modeled in the CAD."},
+  {"of": "thing.e-stop", "reason": "Not modeled as a separate mapped solid in the CAD."},
+  {"of": "thing.bottom-port", "reason": "Included inside thing.power-port (GE-21300); its opening is zone.bottom-port-chute."},
+  {"of": "thing.outer-port", "reason": "Included inside thing.power-port (GE-21300)."},
+  {"of": "thing.inner-port", "reason": "Included inside thing.power-port (GE-21300)."},
+  {"of": "thing.corral", "reason": "Included inside thing.power-port (GE-21300)."},
+  {"of": "thing.chute-low", "reason": "Included inside thing.loading-bay (GE-21200)."},
+  {"of": "thing.chute-high", "reason": "Included inside thing.loading-bay (GE-21200)."},
+  {"of": "thing.loading-bay-rack", "reason": "Included inside thing.loading-bay (GE-21200)."},
+  {"of": "thing.shield-generator", "reason": "The whole is represented by thing.shield-generator-structure, thing.floor-protection, boundaries, generator switches, and rungs."},
+  {"of": "thing.handle", "reason": "Included inside thing.shield-generator-structure and thing.rung."},
+  {"of": "zone.outside-field", "reason": "Complement of zone.field."},
+  {"of": "zone.carpet-outside-rp", "reason": "Complement of zone.rendezvous-point on the carpet."},
+  {"of": "zone.technician-area", "reason": "Event-designated area outside the field; not drawn in the CAD."},
+  {"of": "zone.bumper-zone", "reason": "Carried by each robot."},
+  {"of": "zone.frame-projection", "reason": "Carried by each robot."}
+ ],
+ "landmarks": [
+  {
+   "of": "thing.power-port",
+   "alliance": "red",
+   "copy": 1,
+   "at": [8.704, -1.706],
+   "cited": ["src.fe-2021-03", "src.3.4.1.3"]
+  },
+  {
+   "of": "thing.power-port",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [-8.704, 1.706],
+   "cited": ["src.fe-2021-03", "src.3.4.1.3"]
+  },
+  {
+   "of": "thing.loading-bay",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [8.130, 1.554],
+   "cited": ["src.fe-2021-03", "src.3.4.1.2"]
+  },
+  {
+   "of": "thing.loading-bay",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-8.130, -1.554],
+   "cited": ["src.fe-2021-03", "src.3.4.1.2"]
+  },
+  {
+   "of": "thing.control-panel",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [1.144, 3.395],
+   "cited": ["src.fe-2021-sheet-3", "src.3.5.1"]
+  },
+  {
+   "of": "thing.control-panel",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-1.144, -3.395],
+   "cited": ["src.fe-2021-sheet-3", "src.3.5.1"]
+  }
+ ],
+ "numbered": [],
+ "nominal_differences": [
+  {
+   "dimension": "dim.guardrail-height",
+   "nominal": 0.4826,
+   "drawn": 0.5081,
+   "drawn_from": "FE-2021-02 Side Border CAD includes the top cap/rail flange reaching 0.5081 m (20.0 in.) above z = 0; manual section 3.1 states 19 in. nominal.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ],
+ "comparisons": [
+  {
+   "dimension": "dim.gate-width",
+   "skip": "Closed gate assembly in CAD spans 1.886–2.064 m along x (0.114 m thick along y); manual 38 in. (0.9652 m) is the clear opening passthrough width when open.",
+   "cited": ["src.3.1", "src.fe-2021-02"]
+  },
+  {
+   "dimension": "dim.sg-width",
+   "skip": "The SHIELD GENERATOR is rotated 22.5 degrees on the field, so its axis-aligned bounding box (5.735 m) measures the rotated diagonal projection rather than its local 4.3053 m width.",
+   "cited": ["src.3.3", "src.fe-2021-sheet-4"]
+  },
+  {
+   "dimension": "dim.sg-depth",
+   "skip": "The SHIELD GENERATOR is rotated 22.5 degrees on the field, so its axis-aligned bounding box (5.889 m) measures the rotated diagonal projection rather than its local 4.5911 m depth.",
+   "cited": ["src.3.3", "src.fe-2021-sheet-4"]
+  },
+  {
+   "dimension": "dim.rp-width",
+   "skip": "Each RENDEZVOUS POINT is rotated 22.5 degrees inside the SHIELD GENERATOR, so its axis-aligned box (2.932 m) measures the rotated projection rather than its local 2.0765 m width.",
+   "cited": ["src.3.2", "src.fe-2021-sheet-3"]
+  },
+  {
+   "dimension": "dim.rp-depth",
+   "skip": "Each RENDEZVOUS POINT is rotated 22.5 degrees inside the SHIELD GENERATOR, so its axis-aligned box (4.097 m) measures the rotated projection rather than its local 3.8291 m depth.",
+   "cited": ["src.3.2", "src.fe-2021-sheet-3"]
+  },
+  {
+   "dimension": "dim.sw-width",
+   "skip": "Only the GE-20010-06 switch beam pair (rotated 22.5 degrees, 1.030 x 2.332 m) is separated from the SHIELD GENERATOR truss; full local assembly width is 2.286 m.",
+   "cited": ["src.3.3.2"]
+  },
+  {
+   "dimension": "dim.sw-depth",
+   "skip": "Only the GE-20010-06 switch beam pair (rotated 22.5 degrees, 1.030 x 2.332 m) is separated from the SHIELD GENERATOR truss; full local assembly depth is 3.0861 m.",
+   "cited": ["src.3.3.2"]
+  },
+  {
+   "dimension": "dim.sw-height",
+   "skip": "Only the GE-20010-06 switch beam pair (0.0762 m tall) is separated from the SHIELD GENERATOR truss; full suspended switch assembly height is 1.3716 m.",
+   "cited": ["src.3.3.2"]
+  },
+  {
+   "dimension": "dim.trench-width",
+   "skip": "CAD trench assembly spans 1.526 m along y including structural overhang beyond the 1.4224 m (56 in.) frame opening.",
+   "cited": ["src.3.5", "src.fe-2021-sheet-3"]
+  },
+  {
+   "dimension": "dim.trench-depth",
+   "skip": "CAD trench structure excludes the two GE-20123 baseplates (0.762 m frame depth along x vs 1.0541 m overall depth with baseplates).",
+   "cited": ["src.3.5", "src.fe-2021-sheet-3"]
+  },
+  {
+   "dimension": "dim.trench-height",
+   "skip": "CAD trench assembly includes the top yellow stack light (1.192 m overall vs 0.9271 m frame height).",
+   "cited": ["src.3.5", "src.fe-2021-sheet-3"]
+  }
+ ],
+ "notes": [
+  "2021 INFINITE RECHARGE field frame: origin at carpet center on carpet top (z = 0), +x toward Blue ALLIANCE WALL, +y left of +x from above, +z up.",
+  "Per section 3.4.1.3, the Red POWER PORT is part of the Blue ALLIANCE WALL (+x) and the Blue POWER PORT is part of the Red ALLIANCE WALL (-x); per section 3.2, each alliance's INITIATION LINE sits in the opponent's SECTOR."
+ ]
+}
