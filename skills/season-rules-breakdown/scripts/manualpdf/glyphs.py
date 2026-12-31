@@ -23,6 +23,7 @@ SYMBOL_GLYPHS = {
     ("wingdings", 0xF0A7): "▪",  # black small square (bullet)
     ("wingdings", 0xF0D8): "➢",  # three-d top-lighted rightwards arrowhead
     ("wingdings", 0xF0FC): "✔",  # heavy check mark
+    ("symbol", 0xF02D): "−",     # minus sign
     ("symbol", 0xF0B7): "•",     # bullet
 }
 

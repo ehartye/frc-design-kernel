@@ -7,7 +7,7 @@ the top HEADER_BAND or bottom FOOTER_BAND of the page. Decorative images are ima
 import re
 
 HEADER_BAND = 0.12
-FOOTER_BAND = 0.10
+FOOTER_BAND = 0.12
 _OF = re.compile(r"(\d+)\s+of\s+(\d+)\s*$")
 _LAST = re.compile(r"(?:^|\s)(\d+|[ivxlcdm]+)\s*$", re.IGNORECASE)
 _ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
