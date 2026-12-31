@@ -3,7 +3,7 @@
 // byte-identical outputs. Each test names the failure it catches and has a control.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { loadGameModel, RefereeError } from "../referee.mjs";
@@ -50,10 +50,10 @@ function throughWrapper(ref, file) {
 }
 
 /** Asserts the wrapper's outputs for a .jsonl file are CPython's, byte for byte; returns them. */
-function assertSameBytes(ref, season, file, field) {
+function assertSameBytes(ref, season, file, field, extraEnv) {
   const got = throughWrapper(ref, file);
-  assert.equal(firstDifference(batch(season, file, field), got.lines), null, `${file}: batch result`);
-  assert.equal(firstDifference(steps(season, file, field), got.replies), null, `${file}: step replies`);
+  assert.equal(firstDifference(batch(season, file, field, extraEnv), got.lines), null, `${file}: batch result`);
+  assert.equal(firstDifference(steps(season, file, field, extraEnv), got.replies), null, `${file}: step replies`);
   return got;
 }
 
@@ -199,5 +199,58 @@ test("committed season streams: the wrapper gives CPython's bytes on each", (t) 
   for (const s of streams) {
     if (!refs.has(s.season)) refs.set(s.season, gm.referee({ season: s.season }));
     assertSameBytes(refs.get(s.season), { name: s.season }, s.file);
+  }
+});
+
+test("rules-only season (no field folder): seasonFiles and the wrapper match CPython, partial field fails", async () => {
+  // Catches seasonFiles or the wrapper crashing with ENOENT when a season has no field/ folder, or silently
+  // accepting a corrupt field/ folder missing one of extracted.json or authored.json. Controls: partial field
+  // folders fail in seasonFiles (ENOENT) and through loadGameModel seasonPacks (GeometryError).
+  const yard = invented("yard");
+  const solo = join(work, "rules-only");
+  mkdirSync(solo, { recursive: true });
+  const snapshot = join(solo, "snapshot.json");
+  copyFileSync(yard.snapshot, snapshot);
+
+  const emptyField = join(solo, "empty-field");
+  mkdirSync(emptyField, { recursive: true });
+  for (const field of [undefined, join(solo, "field"), emptyField]) {
+    const files = seasonFiles({ snapshot, field });
+    assert.equal("field" in files, false);
+  }
+
+  const onlyExtracted = join(solo, "only-extracted");
+  mkdirSync(onlyExtracted, { recursive: true });
+  writeFileSync(join(onlyExtracted, "extracted.json"), "{}");
+  assert.throws(() => seasonFiles({ snapshot, field: onlyExtracted }), { code: "ENOENT" }); // control
+
+  const onlyAuthored = join(solo, "only-authored");
+  mkdirSync(onlyAuthored, { recursive: true });
+  writeFileSync(join(onlyAuthored, "authored.json"), "{}");
+  assert.throws(() => seasonFiles({ snapshot, field: onlyAuthored }), { code: "ENOENT" }); // control
+
+  const files = seasonFiles({ snapshot, field: join(solo, "field") });
+  assertSameBytes(gm.referee(files), snapshot, yard.matches);
+
+  const packsRoot = join(work, "packs");
+  const packDir = join(packsRoot, "rules_only");
+  mkdirSync(packDir, { recursive: true });
+  copyFileSync(yard.snapshot, join(packDir, "snapshot.json"));
+  const packs = await loadGameModel({
+    wheel: kernelWheel,
+    seasonPacks: {
+      rules_only: files,
+      partial_field: { snapshot: files.snapshot, field: { extracted: "{}" } },
+    },
+  });
+  try {
+    assertSameBytes(packs.referee({ season: "rules_only" }), { name: "rules_only" }, yard.matches, undefined, {
+      FRC_SEASON_PACKS: packsRoot,
+    });
+    assert.throws(() => packs.referee({ season: "partial_field" }), {
+      name: "RefereeError", type: "GeometryError", message: /extracted\.json.*authored\.json/,
+    }); // control
+  } finally {
+    packs.close();
   }
 });

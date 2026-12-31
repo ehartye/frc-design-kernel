@@ -10,10 +10,10 @@ export const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 export const PYTHON = process.env.KERNEL_PYTHON || "python";
 const HELPER = join("js", "referee", "test", "cpython.py");
 
-export function python(args) {
+export function python(args, extraEnv) {
   const r = spawnSync(PYTHON, args, {
     cwd: REPO, encoding: "utf8", maxBuffer: 1 << 30,
-    env: { ...process.env, PYTHONIOENCODING: "utf-8", FRC_SEASON_PACKS: join(REPO, "seasons") },
+    env: { ...process.env, PYTHONIOENCODING: "utf-8", FRC_SEASON_PACKS: join(REPO, "seasons"), ...extraEnv },
   });
   if (r.error) throw r.error;
   return r;
@@ -41,16 +41,16 @@ export function writeInvented(dir) {
 const lines = (text) => text.replace(/\r?\n$/, "").split(/\r?\n/);
 
 /** `python -m game_model referee SEASON MATCHES --json`: its lines. `season`: a snapshot file or {name}. */
-export function batch(season, file, field) {
+export function batch(season, file, field, extraEnv) {
   const which = typeof season === "string" ? [season] : ["--season", season.name];
   const args = ["-m", "game_model", "referee", ...which, file, "--json", ...(field ? ["--field", field] : [])];
-  return lines(ok(python(args), "the batch command", [0, 3]));
+  return lines(ok(python(args, extraEnv), "the batch command", [0, 3]));
 }
 
 /** CPython's stepwise replies and end results for the same matches (cpython.py steps). */
-export function steps(season, file, field) {
+export function steps(season, file, field, extraEnv) {
   const which = typeof season === "string" ? season : `--season=${season.name}`;
-  return lines(ok(python([HELPER, "steps", which, field ?? "-", file]), "the CPython stepwise run"));
+  return lines(ok(python([HELPER, "steps", which, field ?? "-", file], extraEnv), "the CPython stepwise run"));
 }
 
 /** CPython's observation schedule for a match before its first snapshot. */
@@ -90,8 +90,16 @@ export function matchLines(file) {
   return readFileSync(file, "utf8").split(breaks).map((x, i) => [i + 1, x]).filter(([, x]) => x.trim());
 }
 
-/** A season folder's files as the wrapper takes them: {snapshot: its text, field: {extracted, authored} texts}. */
+/** A season folder's files as the wrapper takes them: {snapshot: its text}, plus {field: {extracted, authored} texts}
+ * when the field folder holds extracted.json or authored.json. A missing or empty field folder is omitted; a
+ * partial folder (only one of the two files) fails to read the missing file. */
 export function seasonFiles({ snapshot, field }) {
   const text = (f) => readFileSync(f, "utf8");
-  return { snapshot: text(snapshot), field: { extracted: text(join(field, "extracted.json")), authored: text(join(field, "authored.json")) } };
+  const out = { snapshot: text(snapshot) };
+  if (!field) return out;
+  const extracted = join(field, "extracted.json");
+  const authored = join(field, "authored.json");
+  if (!existsSync(extracted) && !existsSync(authored)) return out;
+  out.field = { extracted: text(extracted), authored: text(authored) };
+  return out;
 }
