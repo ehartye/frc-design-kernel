@@ -36,7 +36,7 @@ class Cell:
         the cell prints nothing else."""
         gs = [g for g in self.ink() if page is None or g.page == page] or \
              [g for g in self.glyphs if page is None or g.page == page]
-        boxes = [(g.x0, g.top, g.x1, g.bottom) for g in gs]
+        boxes = [(getattr(g, "ix0", g.x0), g.top, getattr(g, "ix1", g.x1), g.bottom) for g in gs]
         boxes += [tuple(f.bbox) for f in self.figures if page is None or f.page == page]
         if not boxes:
             return None
@@ -143,7 +143,10 @@ def read_rows(tables, ctx):
                         raise ConversionError(k.page, "table", "text directly inside a table row, outside any cell")
                     continue
                 if k.type not in ("TD", "TH"):
-                    raise ConversionError(tr.page, "table", f"unexpected element {k.type} inside a table row")
+                    if any(not g.text.isspace() for mc in k.mcs()
+                           for g in ctx.glyphs_by_mc.get((mc.page, mc.mcid), ())):
+                        raise ConversionError(tr.page, "table", f"unexpected element {k.type} inside a table row")
+                    continue
                 cell = Cell(k)
                 _cell_paras(k, ctx, cell)
                 row.cells.append(cell)
