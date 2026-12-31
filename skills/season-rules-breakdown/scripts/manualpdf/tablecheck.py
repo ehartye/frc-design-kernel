@@ -95,6 +95,7 @@ def _diff(want, got):
 def check_rules(t, source):
     """No drawn rule crosses a merged cell."""
     fails = []
+    snap = tablegrid.RULE_SNAP
     for page_s, region in t["regions"].items():
         page = source.page(int(page_s))
         edges = tablegrid.drawn_edges([page], {page.number: region})
@@ -106,12 +107,12 @@ def check_rules(t, source):
                 x0, top, x1, bottom = c["boxes"][page_s]
                 for s in vr:
                     x = (s.x0 + s.x1) / 2
-                    if x0 + 1.5 < x < x1 - 1.5 and min(bottom, s.bottom) - max(top, s.top) > 0.5 * (bottom - top):
+                    if x0 + snap < x < x1 - snap and min(bottom, s.bottom) - max(top, s.top) > 0.5 * (bottom - top):
                         fails.append(f"{t['id']} page {page_s}: merged cell at row {c['row'] + 1}, column {c['col'] + 1} "
                                      f"is crossed by a drawn vertical rule at x={x:.1f}")
                 for s in hr if c["rowspan"] > 1 else []:
                     y = (s.top + s.bottom) / 2
-                    if top + 1.5 < y < bottom - 1.5 and min(x1, s.x1) - max(x0, s.x0) > 0.5 * (x1 - x0):
+                    if top + snap < y < bottom - snap and min(x1, s.x1) - max(x0, s.x0) > 0.5 * (x1 - x0):
                         fails.append(f"{t['id']} page {page_s}: merged cell at row {c['row'] + 1}, column {c['col'] + 1} "
                                      f"is crossed by a drawn horizontal rule at y={y:.1f}")
     return fails

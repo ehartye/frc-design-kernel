@@ -70,7 +70,7 @@ def detach(root, glyphs_by_mc, shapes_by_mc, index, pages):
                 continue
             if prev_last is not None and kid.type in BLOCK_KIDS and (
                     first.page < prev_last.page or
-                    (first.page > prev_last.page and _foreign_above(first, kid, index, tops))):
+                    (first.page > prev_last.page and _foreign_between(prev_last, first, kid, index, tops))):
                 node.kids.remove(kid)
                 found.append((kid, first))
                 continue
@@ -78,10 +78,27 @@ def detach(root, glyphs_by_mc, shapes_by_mc, index, pages):
     return found
 
 
-def _foreign_above(first, kid, index, tops):
+def _foreign_between(prev_last, first, kid, index, tops):
     scope = _scope(kid)
     for g in tops.get(first.page, ()):
         if g.bottom > first.top + 0.5:
+            continue
+        owner = index.get((g.page, g.mcid))
+        if owner is None or _inside(owner, kid) or _inside(owner, scope):
+            continue
+        return True
+    for p in range(prev_last.page + 1, first.page):
+        for g in tops.get(p, ()):
+            owner = index.get((g.page, g.mcid))
+            if owner is None or _inside(owner, kid) or _inside(owner, scope):
+                continue
+            return True
+    scope_gs = [g for g in tops.get(prev_last.page, ())
+                if (o := index.get((g.page, g.mcid))) is not None
+                and not _inside(o, kid) and _inside(o, scope)]
+    cut = max((g.bottom for g in scope_gs), default=prev_last.bottom)
+    for g in tops.get(prev_last.page, ()):
+        if g.top < cut - 0.5:
             continue
         owner = index.get((g.page, g.mcid))
         if owner is None or _inside(owner, kid) or _inside(owner, scope):

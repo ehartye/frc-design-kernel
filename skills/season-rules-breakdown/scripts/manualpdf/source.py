@@ -11,7 +11,7 @@ from .glyphs import glyph_text, is_math_font
 
 
 class Glyph:
-    __slots__ = ("page", "i", "text", "raw", "problem", "x0", "x1", "top", "bottom", "size", "font",
+    __slots__ = ("page", "i", "text", "raw", "problem", "x0", "x1", "ix0", "ix1", "top", "bottom", "size", "font",
                  "color", "mcid", "tag", "upright", "strike", "owner", "base")
 
     def __init__(self, page, i, c, height):
@@ -24,6 +24,13 @@ class Glyph:
         # baseline, measured from the top of the page (the box from the font's ascent and descent can be
         # far taller than the ink, as in Cambria Math)
         self.base = height - matrix[5] if matrix else self.bottom
+        # for 90-degree rotated text, x0..x1 carries the font's vertical ascent+descent box, so empty
+        # descent below the vertical baseline (matrix[4]) can overhang a drawn column rule
+        if matrix and abs(matrix[0]) < 1e-3 and abs(matrix[3]) < 1e-3 and (abs(matrix[1]) > 0 or abs(matrix[2]) > 0):
+            bx = float(matrix[4])
+            self.ix0, self.ix1 = (min(self.x1, bx), self.x1) if matrix[2] > 0 else (self.x0, max(self.x0, bx))
+        else:
+            self.ix0, self.ix1 = self.x0, self.x1
         self.font = c.get("fontname") or ""
         self.color = colour(c.get("non_stroking_color"))
         self.mcid = c.get("mcid")

@@ -22,7 +22,7 @@ EDGE_WINDOW = 15.0
 OUTER_WINDOW = 40.0
 HR_WINDOW = 10.0
 CLUSTER = 1.5
-RULE_SNAP = 1.5
+RULE_SNAP = 2.0
 
 
 def drawn_edges(pages, regions):
@@ -234,6 +234,7 @@ def place_row(r, row, above, ev, pad, implicit):
     content = _content(row)
     ncont = len(row.cells) - len(content)
     crossed = ev.crossed[r]
+    col_sep = [ev.separated(r, k, 1) for k in range(ncols)] if (implicit and r > 0) else None
     found = []
 
     def go(i, col, used, acc, cost):
@@ -256,6 +257,8 @@ def place_row(r, row, above, ev, pad, implicit):
         ext = content[i].extent()
         for span in range(1, ncols - col + 1):
             if col + span - 1 in crossed and span > 1 and (col + span - 1) > col:
+                break
+            if col_sep is not None and span > 1 and len(set(col_sep[col:col + span])) > 1:
                 break
             c = _fit_cost(ext, bounds[col], bounds[col + span], pad)
             if c is None:
@@ -339,10 +342,10 @@ def row_ranges(rows, ys_by_page):
             if a[1] > nb[0] + TOL:
                 raise ConversionError(page, "table", "two rows of the table overlap vertically")
             mid = (a[1] + nb[0]) / 2
-            b = _pick(ys, a[1], nb[0], mid)
+            b = _pick(ys, a[1] - 0.5, nb[0] + 0.5, mid)
             edges.append(b if b is not None else mid)
         bot = items[-1][1][1]
-        b = _pick(ys, bot, bot + EDGE_WINDOW, bot + 3)
+        b = _pick(ys, bot - 0.5, bot + EDGE_WINDOW, bot + 3)
         edges.append(b if b is not None else bot + TOL)
         for i, (row, _) in enumerate(items):
             row.ranges[page] = [edges[i], edges[i + 1]]

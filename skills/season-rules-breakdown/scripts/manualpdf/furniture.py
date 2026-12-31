@@ -100,7 +100,7 @@ def check_numbers(pages, page_count):
     Explained cases: a page that prints no number (cover, blank) and a run of pages that is numbered
     with one constant offset from the PDF index (front matter numbered separately). Anything else fails."""
     notes, failures = [], []
-    offsets = {}
+    offsets, valid_offsets = {}, set()
     for p in pages:
         if p["printed_value"] is None:
             p["number_check"] = "no page number printed"
@@ -110,10 +110,13 @@ def check_numbers(pages, page_count):
         p["number_check"] = "matches" if off == 0 else f"printed {p['printed_number']} (offset {off})"
     for off, members in sorted(offsets.items()):
         if off == 0:
+            valid_offsets.add(0)
             continue
         lo, hi = min(members), max(members)
-        contiguous = members == list(range(lo, hi + 1))
-        if contiguous and len(members) >= 2:
+        consistent = len(members) >= 2 and all(
+            pages[n - 1]["printed_value"] in (None, n - off) for n in range(lo, hi + 1))
+        if consistent:
+            valid_offsets.add(off)
             notes.append(f"pages {lo}-{hi} are numbered with a constant offset of {off} from the PDF index")
         else:
             for n in members:
@@ -123,13 +126,17 @@ def check_numbers(pages, page_count):
     for p in pages:
         if p["printed_value"] is not None and "of" in (p["printed_number"] or ""):
             total = int(p["printed_number"].split("of")[1])
-            if total != page_count:
-                if total < page_count and p["printed_value"] == p["page"]:
-                    stale_totals.setdefault(total, []).append(p["page"])
-                else:
-                    failures.append(f"page {p['page']}: footer says {p['printed_number']} but the PDF has {page_count} pages")
+            off = p["page"] - p["printed_value"]
+            if total == page_count or (off > 0 and off in valid_offsets and total == page_count - off):
+                continue
+            if total < page_count and off in valid_offsets:
+                stale_totals.setdefault(total, []).append(p["page"])
+            else:
+                failures.append(f"page {p['page']}: footer says {p['printed_number']} but the PDF has {page_count} pages")
     max_printed = max((p["printed_value"] for p in pages if p["printed_value"] is not None), default=0)
-    last_matches = bool(pages) and pages[-1]["printed_value"] == page_count
+    last_off = (pages[-1]["page"] - pages[-1]["printed_value"]) if (
+        pages and pages[-1]["printed_value"] is not None) else None
+    last_matches = last_off is not None and last_off in valid_offsets and pages[-1]["page"] == page_count
     for total, members in sorted(stale_totals.items()):
         if max_printed > total and last_matches and not failures:
             notes.append(f"pages {min(members)}-{max(members)}: footer total {total} is stale "
