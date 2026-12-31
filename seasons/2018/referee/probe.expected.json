@@ -1,0 +1,20 @@
+{
+ "about": "Hand-worked totals of the 2018 FIRST POWER UP scoring probe, from Table 4-1 of the 2018 manual.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": [],
+ "event_credits": [],
+ "worked": {
+  "RED": [
+   {"what": "ENDGAME: 2 CLIMBING robots supported by SCALE in own PLATFORM ZONE", "sum": "2 x 30", "points": 60, "manual": [{"page": 40, "lines": "1358-1360"}]},
+   {"what": "Win (60 > 30)", "ranking_points": 2, "manual": [{"page": 40, "lines": "1363-1364"}]}
+  ],
+  "BLUE": [
+   {"what": "ENDGAME: 1 CLIMBING robot supported by SCALE in own PLATFORM ZONE", "sum": "1 x 30", "points": 30, "manual": [{"page": 40, "lines": "1358-1360"}]},
+   {"what": "Loss (30 < 60)", "ranking_points": 0, "manual": [{"page": 40, "lines": "1363-1364"}]}
+  ]
+ },
+ "match_points": {"RED": 60, "BLUE": 30},
+ "ranking_points": {"RED": 2, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}

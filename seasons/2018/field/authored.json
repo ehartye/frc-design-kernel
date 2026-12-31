@@ -1,0 +1,398 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2018,
+  "manuals": [
+   "e1dac45e5d2277f0e88222330458ebb3fdf2579700444218279e4a56235035c7"
+  ]
+ },
+ "boundary": [
+  [-8.2296, -4.1148],
+  [8.2296, -4.1148],
+  [8.2296, 4.1148],
+  [-8.2296, 4.1148]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-3", "src.sec-3-2"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, -4.1148], [8.2296, -4.1148], [8.2296, 4.1148], [-8.2296, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "54 ft (16.4592 m) by 27 ft (8.2296 m) carpeted field inside the alliance walls and guardrails (FE-00041 sheet 3, section 3.2)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[8.2296, -3.3528], [11.2776, -3.3528], [11.2776, 3.3528], [8.2296, 3.3528]],
+     "band": [0.0, 3.048]
+    }
+   ],
+   "note": "Blue ALLIANCE STATION: 22 ft (264 in = 6.7056 m) wide by 10 ft (120 in = 3.048 m) deep by 10 ft tall behind Blue ALLIANCE WALL (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-11.2776, -3.3528], [-8.2296, -3.3528], [-8.2296, 3.3528], [-11.2776, 3.3528]],
+     "band": [0.0, 3.048]
+    }
+   ],
+   "note": "Red ALLIANCE STATION: 22 ft wide by 10 ft deep by 10 ft tall behind Red ALLIANCE WALL (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.auto-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "outline": [[5.1816, -4.1148, 0.0], [5.1816, 4.1148, 0.0], [5.1816, 4.1148, null], [5.1816, -4.1148, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue AUTO LINE: 10 ft (120 in = 3.048 m) from Blue ALLIANCE WALL to leading edge of 2 in. black tape (x = 5.1816 m, FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.auto-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "outline": [[-5.1816, -4.1148, 0.0], [-5.1816, 4.1148, 0.0], [-5.1816, 4.1148, null], [-5.1816, -4.1148, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red AUTO LINE: 10 ft (120 in = 3.048 m) from Red ALLIANCE WALL to leading edge of 2 in. black tape (x = -5.1816 m, FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "outline": [[8.9916, -4.572, 0.0], [8.9916, 4.572, 0.0], [8.9916, 4.572, null], [8.9916, -4.572, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue STARTING LINE: 30 in. (0.762 m) behind Blue ALLIANCE WALL (x = 8.9916 m, FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "outline": [[-8.9916, -4.572, 0.0], [-8.9916, 4.572, 0.0], [-8.9916, 4.572, null], [-8.9916, -4.572, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red STARTING LINE: 30 in. (0.762 m) behind Red ALLIANCE WALL (x = -8.9916 m, FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.exchange-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[7.3152, -1.524], [8.2296, -1.524], [8.2296, -0.3048], [7.3152, -0.3048]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue EXCHANGE ZONE: 48 in. (1.2192 m) wide by 36 in. (0.9144 m) deep including 2 in. blue tape on -y side of Blue wall (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.exchange-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, 0.3048], [-7.3152, 0.3048], [-7.3152, 1.524], [-8.2296, 1.524]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red EXCHANGE ZONE: 48 in. wide by 36 in. deep including 2 in. red tape on +y side of Red wall (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.null-territory",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-0.9144, 1.69545], [0.9144, 1.69545], [0.9144, 4.1148], [-0.9144, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "NULL TERRITORY (+y side): 95.25 in. (2.41935 m) wide by 72 in. (1.8288 m) deep including 2 in. white tape; alliance assignment randomized per match (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.null-territory",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-0.9144, -4.1148], [0.9144, -4.1148], [0.9144, -1.69545], [-0.9144, -1.69545]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "NULL TERRITORY (-y side): 95.25 in. wide by 72 in. deep including 2 in. white tape; alliance assignment randomized per match (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.platform-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[0.2159, -1.69545], [3.2512, -1.69545], [3.2512, 1.69545], [0.2159, 1.69545]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue PLATFORM ZONE: 11 ft 1-1/2 in. (3.3921 m) wide by 9 ft 11-3/4 in. (3.04165 m) deep between SCALE TOWER/OUTRIGGERS and Blue SWITCH (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.platform-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-3.2512, -1.69545], [-0.2159, -1.69545], [-0.2159, 1.69545], [-3.2512, 1.69545]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red PLATFORM ZONE: 11 ft 1-1/2 in. wide by 9 ft 11-3/4 in. deep between SCALE TOWER/OUTRIGGERS and Red SWITCH (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.portal",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[7.3406, 3.3528], [11.2776, 3.3528], [11.2776, 4.572], [7.3406, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue PORTAL copy 1 (+y corner): 48 in. (1.2192 m) wide by 155 in. (3.937 m) deep (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.portal",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[7.3406, -4.572], [11.2776, -4.572], [11.2776, -3.3528], [7.3406, -3.3528]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue PORTAL copy 2 (-y corner): 48 in. wide by 155 in. deep (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.portal",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-11.2776, 3.3528], [-7.3406, 3.3528], [-7.3406, 4.572], [-11.2776, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red PORTAL copy 1 (+y corner): 48 in. wide by 155 in. deep (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.portal",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-11.2776, -4.572], [-7.3406, -4.572], [-7.3406, -3.3528], [-11.2776, -3.3528]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red PORTAL copy 2 (-y corner): 48 in. wide by 155 in. deep (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.power-cube-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[4.6736, -0.5715], [5.7404, -0.5715], [5.7404, 0.5715], [4.6736, 0.5715]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue POWER CUBE ZONE: 45 in. (1.143 m) wide by 42 in. (1.0668 m) deep in front of Blue SWITCH (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.power-cube-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-4", "src.sec-3-1"]},
+   "pieces": [
+    {
+     "plan": [[-5.7404, -0.5715], [-4.6736, -0.5715], [-4.6736, 0.5715], [-5.7404, 0.5715]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red POWER CUBE ZONE: 45 in. wide by 42 in. deep in front of Red SWITCH (FE-00041 sheet 4)."
+  },
+  {
+   "of": "zone.alliance-half",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-3", "src.a04"]},
+   "pieces": [
+    {
+     "plan": [[0.0, -4.1148], [8.2296, -4.1148], [8.2296, 4.1148], [0.0, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue half of the FIELD (+x side of centerline, A04)."
+  },
+  {
+   "of": "zone.alliance-half",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00041-sheet-3", "src.a04"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, -4.1148], [0.0, -4.1148], [0.0, 4.1148], [-8.2296, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red half of the FIELD (-x side of centerline, A04)."
+  }
+ ],
+ "reasons": [
+  {"of": "thing.scale", "reason": "Union of its mapped part items (thing.tower, thing.rung, thing.outriggers, thing.scale-arm, thing.scale-plate, thing.platform)."},
+  {"of": "thing.switch", "reason": "Union of its mapped part items (thing.fence, thing.switch-plate)."},
+  {"of": "thing.player-station", "reason": "Part of the mapped thing.alliance-wall assembly (FE-00041-03)."},
+  {"of": "thing.player-station-shelf", "reason": "Part of the mapped thing.alliance-wall assembly (FE-00041-03)."},
+  {"of": "thing.hook-and-loop", "reason": "Tape strip on the mapped thing.alliance-wall shelf; not modeled as a separate solid in CAD."},
+  {"of": "thing.power-outlet", "reason": "Electrical outlet on the mapped thing.alliance-wall; not modeled as a separate obstacle."},
+  {"of": "thing.ethernet-cable", "reason": "Flexible cable at the mapped thing.alliance-wall; not modeled in CAD."},
+  {"of": "thing.estop", "reason": "Pushbutton on the mapped thing.alliance-wall; not modeled as a separate obstacle."},
+  {"of": "thing.exchange-lower", "reason": "Opening inside the mapped thing.exchange assembly (GE-18100)."},
+  {"of": "thing.return", "reason": "Upper chute opening inside the mapped thing.exchange assembly (GE-18100)."},
+  {"of": "zone.outside-field", "reason": "Complement of zone.field outside the playing perimeter (S05)."},
+  {"of": "zone.exchange-tunnel", "reason": "Interior chute volume behind the mapped thing.exchange wall (S06)."},
+  {"of": "zone.return-chute", "reason": "Interior chute volume behind the mapped thing.exchange wall (S06)."},
+  {"of": "zone.portal-chute", "reason": "Interior chute volume behind the mapped thing.portal-wall (S06)."},
+  {"of": "zone.technician-area", "reason": "Event-dependent designated area outside ALLIANCE STATION and PORTALS (G03-C)."},
+  {"of": "zone.bumper-zone", "reason": "Robot-carried volume defined relative to each ROBOT standing on a flat floor (R24)."}
+ ],
+ "landmarks": [
+  {
+   "of": "thing.exchange",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [8.5012, -0.8995],
+   "cited": ["src.fe-00041-sheet-4", "src.fe-00041-03"]
+  },
+  {
+   "of": "thing.exchange",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-8.5012, 0.8995],
+   "cited": ["src.fe-00041-sheet-4", "src.fe-00041-03"]
+  }
+ ],
+ "numbered": [],
+ "comparisons": [
+  {
+   "dimension": "dim.gate-width",
+   "skip": "Closed gate assemblies in CAD (FE-00029 + FE-00047) run along x with y-thickness 0.076-0.401 m; manual 38 in. (0.9652 m) is the clear passthrough opening width when open.",
+   "cited": ["src.sec-3-2", "src.fe-00041-02"]
+  },
+  {
+   "dimension": "dim.platform-width",
+   "skip": "CAD PLATFORM assembly (GE-18060-1) spans 3.292 m along y including the two 1 ft 1 in. sloped side ramps; manual 8 ft 8 in. (2.6416 m) is the flat top surface width only.",
+   "cited": ["src.sec-3-3", "src.fe-00041-sheet-3"]
+  },
+  {
+   "dimension": "dim.platform-depth",
+   "skip": "CAD PLATFORM assembly (GE-18060-1) spans 1.375 m along x including the front 1 ft 1 in. sloped ramp; manual 3 ft 5-1/4 in. (1.04775 m) is the flat top surface depth only.",
+   "cited": ["src.sec-3-3", "src.fe-00041-sheet-3"]
+  },
+  {
+   "dimension": "dim.cable-protector-width",
+   "skip": "The multi-piece thing.cable-protector item spans the full 8.242 m field width across all four floor runs; manual 3 in. (0.0762 m) is the cross-sectional width of a single cable cover.",
+   "cited": ["src.sec-3-3", "src.fe-00041-sheet-3"]
+  },
+  {
+   "dimension": "dim.cable-protector-height",
+   "skip": "CAD cable protector item includes the vertical GE-18118 mitered wire protector risers at the guardrails (0.1524 m tall); manual 7/8 in. (0.022225 m) is the floor-run cable cover height.",
+   "cited": ["src.sec-3-3", "src.fe-00041-sheet-3"]
+  }
+ ],
+ "nominal_differences": [
+  {
+   "dimension": "dim.scale-plate-width",
+   "nominal": 0.9144,
+   "drawn": 0.9721,
+   "drawn_from": "GE-18121-1 PLATE assembly in FE-00041 CAD includes outer polycarbonate walls and LED rail flanges spanning 0.9721 m along y vs 3 ft (0.9144 m) nominal plate surface width.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.scale-plate-depth",
+   "nominal": 1.2192,
+   "drawn": 1.245,
+   "drawn_from": "GE-18121-1 PLATE assembly in FE-00041 CAD includes outer polycarbonate walls spanning 1.245 m along x vs 4 ft (1.2192 m) nominal plate surface depth.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.switch-plate-width",
+   "nominal": 0.9144,
+   "drawn": 0.9721,
+   "drawn_from": "GE-18121-1 PLATE assembly in FE-00041 CAD includes outer polycarbonate walls and LED rail flanges spanning 0.9721 m along y vs 3 ft (0.9144 m) nominal plate surface width.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.switch-plate-depth",
+   "nominal": 1.2192,
+   "drawn": 1.245,
+   "drawn_from": "GE-18121-1 PLATE assembly in FE-00041 CAD includes outer polycarbonate walls spanning 1.245 m along x vs 4 ft (1.2192 m) nominal plate surface depth.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.exchange-width",
+   "nominal": 1.2192,
+   "drawn": 1.249,
+   "drawn_from": "GE-18100 EXCHANGE assembly in FE-00041 CAD includes outer wall mounting brackets spanning 1.249 m along y vs 4 ft (1.2192 m) nominal wall width.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ],
+ "notes": [
+  "2018 FIRST POWER UP field frame: origin at carpet center on carpet top (z = 0), +x toward Blue ALLIANCE WALL, +y left of +x from above (Scoring Table side), +z up.",
+  "Blue EXCHANGE (GE-18100 <1>) sits on the +x wall, -y side between Player Stations 1 and 2; Red EXCHANGE (GE-18100 <2>) sits on the -x wall, +y side."
+ ]
+}
