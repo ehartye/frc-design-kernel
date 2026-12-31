@@ -9,6 +9,7 @@ import re
 HEADER_BAND = 0.12
 FOOTER_BAND = 0.12
 _OF = re.compile(r"(\d+)\s+of\s+(\d+)\s*$")
+_SLASH = re.compile(r"\bpage\s+(\d+)\s*/\s*(\d+)\b", re.IGNORECASE)
 _LAST = re.compile(r"(?:^|\s)(\d+|[ivxlcdm]+)\s*$", re.IGNORECASE)
 _ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
 
@@ -50,6 +51,9 @@ def line_texts(glyphs):
 def printed_number(footer_lines):
     """(label, value) of the page number printed in the footer, or (None, None)."""
     for _, text, _ in reversed(footer_lines):
+        m = _SLASH.search(text)
+        if m:
+            return f"{m.group(1)} / {m.group(2)}", int(m.group(1))
         m = _OF.search(text)
         if m:
             return f"{m.group(1)} of {m.group(2)}", int(m.group(1))
@@ -94,11 +98,69 @@ def collect(source, owned_mcs):
     return pages, removed
 
 
+def _printed_total(label):
+    if not label:
+        return None
+    if " / " in label:
+        return int(label.split(" / ", 1)[1])
+    if " of " in label:
+        return int(label.split(" of ", 1)[1])
+    return None
+
+
+def _check_stitched_sections(pages):
+    """Recognizes manuals stitched from multiple sections whose page numbers reset to 1 per section.
+
+    Returns notes when there are at least two contiguous runs starting at 1 (each length >= 2, no skips
+    or repeats, and any printed total equals that section's exact length) covering every numbered page.
+    Returns None otherwise."""
+    numbered = [p for p in pages if p["printed_value"] is not None]
+    if not numbered:
+        return None
+    runs, cur = [], []
+    for p in pages:
+        v = p["printed_value"]
+        if v is None:
+            if cur:
+                runs.append(cur)
+                cur = []
+            continue
+        if v == 1 and cur:
+            runs.append(cur)
+            cur = [p]
+        elif cur and v == cur[-1]["printed_value"] + 1 and p["page"] == cur[-1]["page"] + 1:
+            cur.append(p)
+        elif v == 1:
+            cur = [p]
+        else:
+            return None
+    if cur:
+        runs.append(cur)
+    if len(runs) < 2:
+        return None
+    notes = []
+    for run in runs:
+        if len(run) < 2 or run[0]["printed_value"] != 1:
+            return None
+        totals = {_printed_total(p["printed_number"]) for p in run if _printed_total(p["printed_number"]) is not None}
+        if totals and totals != {len(run)}:
+            return None
+        lo, hi = run[0]["page"], run[-1]["page"]
+        for p in run:
+            p["number_check"] = f"stitched section page {p['printed_value']} of {len(run)}"
+        notes.append(f"pages {lo}-{hi} are numbered 1-{len(run)} as a stitched section of {len(run)} pages")
+    return notes
+
+
 def check_numbers(pages, page_count):
     """Compares each printed page number with the PDF page index. Returns (notes, failures).
 
-    Explained cases: a page that prints no number (cover, blank) and a run of pages that is numbered
-    with one constant offset from the PDF index (front matter numbered separately). Anything else fails."""
+    Explained cases: a page that prints no number (cover, blank), a run of pages numbered with one
+    constant offset from the PDF index (front matter numbered separately), and stitched multi-section
+    manuals whose footers reset to 1 per section. Anything else fails."""
+    stitched = _check_stitched_sections(pages)
+    if stitched is not None:
+        return stitched, []
     notes, failures = [], []
     offsets, valid_offsets = {}, set()
     for p in pages:
@@ -124,8 +186,8 @@ def check_numbers(pages, page_count):
                                 f"which does not match PDF page {n} and is not part of a consistently offset run")
     stale_totals = {}
     for p in pages:
-        if p["printed_value"] is not None and "of" in (p["printed_number"] or ""):
-            total = int(p["printed_number"].split("of")[1])
+        total = _printed_total(p["printed_number"]) if p["printed_value"] is not None else None
+        if total is not None:
             off = p["page"] - p["printed_value"]
             if total == page_count or (off > 0 and off in valid_offsets and total == page_count - off):
                 continue

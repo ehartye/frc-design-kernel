@@ -44,7 +44,7 @@ class Writer:
             if not inline:
                 self.out.append("")
 
-    def text_lines(self, glyphs, prefix="", use_bold=True, inline=False):
+    def text_lines(self, glyphs, prefix="", use_bold=True, inline=False, bold_prefix=0):
         """A paragraph, split into lines at page breaks with a page marker line between them. `inline`:
         the markers before its first line are written without blank lines too (a continued paragraph,
         or a paragraph inside a box)."""
@@ -54,6 +54,8 @@ class Writer:
             md = to_markdown(gs, use_bold)
             if not md:
                 continue
+            if first and bold_prefix and not md.startswith("**"):
+                md = f"**{md[:bold_prefix]}**{md[bold_prefix:]}"
             if first and not inline:
                 self.to_page(page)
             elif page > self.page:
@@ -82,11 +84,11 @@ class Writer:
         follows it directly, the page marker line between the two parts."""
         if block.continues:
             self.unblank()
-            self.text_lines(block.glyphs, inline=True)
+            self.text_lines(block.glyphs, inline=True, bold_prefix=block.bold_prefix)
         else:
             self.to_page(block.page)
             self.blank()
-            self.text_lines(block.glyphs)
+            self.text_lines(block.glyphs, bold_prefix=block.bold_prefix)
         self.blank()
 
     def box(self, blocks):

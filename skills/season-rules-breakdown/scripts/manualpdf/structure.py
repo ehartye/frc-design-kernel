@@ -18,6 +18,12 @@ INLINE = {"Span", "Link", "Reference", "Lbl", "Note", "Quote", "Code", "BibEntry
           "Em", "Strong", "Sub", "Sup"}
 CONTAINERS = {"Document", "Part", "Sect", "Art", "Div", "NonStruct", "Private", "BlockQuote", "Index", "TOC",
               "L", "LI", "LBody", "THead", "TBody", "TFoot"}
+SHELL_TAGS = {"StructTreeRoot", "Document", "Part", "Sect", "Art", "Div"}
+
+
+def is_page_shell_only(root):
+    """True when the tag tree contains only container/page-shell elements and no semantic block tags."""
+    return all(node.type in SHELL_TAGS for node in root.walk())
 
 
 class MC:
@@ -213,6 +219,8 @@ def read_structure(source):
     tagged."""
     reader = _Reader(source)
     top = reader.read()
+    if is_page_shell_only(top):
+        return top, []
     repairs = reader.recover(top)
     repairs += attach_orphans(source, top)
     return top, repairs

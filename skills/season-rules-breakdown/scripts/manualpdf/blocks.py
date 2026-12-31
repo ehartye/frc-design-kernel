@@ -12,7 +12,7 @@ WHITE = {(1.0,), (1.0, 1.0, 1.0), (0.0, 0.0, 0.0, 0.0)}
 
 class Block:
     __slots__ = ("kind", "seq", "glyphs", "level", "boxed", "node", "figure", "tables", "page", "top",
-                 "last_page", "caption", "record", "extra_rows", "continues")
+                 "last_page", "caption", "record", "extra_rows", "continues", "bold_prefix")
 
     def __init__(self, kind, node, seq):
         self.kind, self.node, self.seq = kind, node, seq
@@ -26,6 +26,7 @@ class Block:
         self.record = None
         self.extra_rows = []   # paragraph blocks that are the table's framed last row (tables.framed_row)
         self.continues = False  # continues the paragraph before it over a page break (continuation.py)
+        self.bold_prefix = 0    # leading non-space characters wrapped in bold (page-shell rule keys)
 
     def place(self, page, top, last_page=None):
         self.page, self.top = page, top
