@@ -1,0 +1,7610 @@
+{
+  "format": "game_model answers",
+  "answers_version": 3,
+  "model_version": 33,
+  "identity": {
+    "season": null,
+    "year": 2019,
+    "manuals": [
+      "5fbf42414e55df6afe995df61c288813504c5da157a8dee379ee4f13c3442c6e"
+    ]
+  },
+  "season": {
+    "game_name": "DESTINATION: DEEP SPACE",
+    "documents": [
+      {
+        "kind": "MANUAL",
+        "edition": "Section 10 V14 (other sections print no revision mark)",
+        "issued": {
+          "not_stated": "the document prints no issue date; its sha256 identifies the edition"
+        },
+        "location": "https://firstfrc.blob.core.windows.net/frc2019/Manual/2019FRCGameSeasonManual.pdf",
+        "sha256": "5fbf42414e55df6afe995df61c288813504c5da157a8dee379ee4f13c3442c6e",
+        "trace": {
+          "rows": [
+            "doc.manual"
+          ],
+          "labels": [
+            "2019 FRC Game and Season Manual (DESTINATION: DEEP SPACE)"
+          ],
+          "sources": []
+        },
+        "manual": [
+          {
+            "page": 1,
+            "lines": "cover and Section 10 running footers"
+          }
+        ]
+      }
+    ],
+    "evidence_cutoff": {
+      "not_stated": "the documents the rows were read from print no issue date; each document's sha256 identifies the edition read"
+    }
+  },
+  "clock": {
+    "alliances": {
+      "q": "Count",
+      "si": 2.0,
+      "num": 2,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+    },
+    "robots_per_alliance": {
+      "q": "Count",
+      "si": 3.0,
+      "num": 3,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+    },
+    "teams_per_alliance": {
+      "q": "Count",
+      "si": 4.0,
+      "num": 4,
+      "den": 1,
+      "base": "items",
+      "shown": "items"
+    },
+    "match_end": {
+      "q": "Instant",
+      "si": 150.0,
+      "num": 150,
+      "den": 1,
+      "base": "s",
+      "shown": "s"
+    },
+    "phases": [
+      {
+        "kind": "PHASE",
+        "start": {
+          "q": "Instant",
+          "si": 0.0,
+          "num": 0,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "end": {
+          "q": "Instant",
+          "si": 15.0,
+          "num": 15,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "control": "DRIVER_OPERATED",
+        "trace": {
+          "rows": [
+            "period.sandstorm"
+          ],
+          "labels": [
+            "SANDSTORM PERIOD"
+          ],
+          "sources": [
+            "4.11",
+            "5.2",
+            "Glossary: SANDSTORM PERIOD"
+          ]
+        },
+        "manual": [
+          {
+            "page": 41,
+            "lines": "1308"
+          }
+        ]
+      },
+      {
+        "kind": "PHASE",
+        "start": {
+          "q": "Instant",
+          "si": 15.0,
+          "num": 15,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "end": {
+          "q": "Instant",
+          "si": 150.0,
+          "num": 150,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "control": "DRIVER_OPERATED",
+        "trace": {
+          "rows": [
+            "period.teleop"
+          ],
+          "labels": [
+            "TELEOP"
+          ],
+          "sources": [
+            "4.11",
+            "Glossary: MATCH"
+          ]
+        },
+        "manual": [
+          {
+            "page": 35,
+            "lines": "1151"
+          }
+        ]
+      }
+    ],
+    "windows": [
+      {
+        "kind": "WINDOW",
+        "start": {
+          "q": "Instant",
+          "si": 120.0,
+          "num": 120,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "end": {
+          "q": "Instant",
+          "si": 150.0,
+          "num": 150,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "in_phases": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "trace": {
+          "rows": [
+            "period.last-30s"
+          ],
+          "labels": [
+            "last 30 seconds"
+          ],
+          "sources": [
+            "4.11",
+            "G13"
+          ]
+        },
+        "manual": [
+          {
+            "page": 35,
+            "lines": "1151"
+          }
+        ]
+      },
+      {
+        "kind": "WINDOW",
+        "start": {
+          "q": "Instant",
+          "si": 130.0,
+          "num": 130,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "end": {
+          "q": "Instant",
+          "si": 150.0,
+          "num": 150,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "in_phases": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "trace": {
+          "rows": [
+            "period.last-20s"
+          ],
+          "labels": [
+            "last 20 seconds"
+          ],
+          "sources": [
+            "4.11",
+            "G16"
+          ]
+        },
+        "manual": [
+          {
+            "page": 35,
+            "lines": "1151"
+          }
+        ]
+      },
+      {
+        "kind": "WINDOW",
+        "start": {
+          "q": "Instant",
+          "si": 150.0,
+          "num": 150,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "end": {
+          "q": "Instant",
+          "si": 155.0,
+          "num": 155,
+          "den": 1,
+          "base": "s",
+          "shown": "s"
+        },
+        "in_phases": [],
+        "trace": {
+          "rows": [
+            "period.post-match-5s"
+          ],
+          "labels": [
+            "5 s after timer displays 0"
+          ],
+          "sources": [
+            "5.3"
+          ]
+        },
+        "manual": [
+          {
+            "page": 41,
+            "lines": "1322"
+          }
+        ]
+      }
+    ],
+    "manual": {
+      "alliances": [
+        {
+          "page": 39,
+          "lines": "1228"
+        }
+      ],
+      "robots_per_alliance": [
+        {
+          "page": 39,
+          "lines": "1246"
+        }
+      ],
+      "teams_per_alliance": [
+        {
+          "page": 39,
+          "lines": "1228"
+        }
+      ],
+      "match_end": [
+        {
+          "page": 131,
+          "lines": "4971"
+        }
+      ]
+    }
+  },
+  "limits": {
+    "roles": [
+      {
+        "what": "the robot",
+        "role": "ROBOT",
+        "measure": null,
+        "stage": null,
+        "reference": null,
+        "parts": false,
+        "played_by": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [
+              "ROBOT"
+            ],
+            "part_of": [
+              {
+                "term": "ROBOT",
+                "roles": [
+                  "ROBOT"
+                ]
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "leaves_out": [
+              {
+                "term": "BUMPER",
+                "roles": [
+                  "BUMPERS"
+                ]
+              }
+            ]
+          },
+          {
+            "term": "ROBOT",
+            "roles": [
+              "ROBOT"
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.robot",
+            "thing.robot-excl-bumpers"
+          ],
+          "labels": [
+            "ROBOT",
+            "ROBOT excluding BUMPERS"
+          ],
+          "sources": [
+            "G10",
+            "Glossary: ROBOT",
+            "I1",
+            "R1",
+            "R2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 132,
+            "lines": "4991"
+          }
+        ]
+      },
+      {
+        "what": "the robot's perimeter",
+        "role": "PERIMETER",
+        "measure": null,
+        "stage": null,
+        "reference": null,
+        "parts": false,
+        "played_by": [
+          {
+            "term": "FRAME PERIMETER",
+            "roles": [
+              "PERIMETER"
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.frame-perimeter"
+          ],
+          "labels": [
+            "FRAME PERIMETER"
+          ],
+          "sources": [
+            "Glossary: FRAME PERIMETER",
+            "R1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 67,
+            "lines": "2339"
+          }
+        ]
+      },
+      {
+        "what": "the bumpers",
+        "role": "BUMPERS",
+        "measure": null,
+        "stage": null,
+        "reference": null,
+        "parts": false,
+        "played_by": [
+          {
+            "term": "BUMPER",
+            "roles": [
+              "BUMPERS"
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.bumpers"
+          ],
+          "labels": [
+            "BUMPERS"
+          ],
+          "sources": [
+            "Glossary: BUMPER",
+            "R24"
+          ]
+        },
+        "manual": [
+          {
+            "page": 76,
+            "lines": "2746"
+          }
+        ]
+      },
+      {
+        "what": "the battery",
+        "role": "BATTERY",
+        "measure": null,
+        "stage": null,
+        "reference": null,
+        "parts": false,
+        "played_by": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [
+              "BATTERY"
+            ],
+            "part_of": [
+              {
+                "term": "ROBOT",
+                "roles": [
+                  "ROBOT"
+                ]
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.battery"
+          ],
+          "labels": [
+            "ROBOT battery"
+          ],
+          "sources": [
+            "R39",
+            "R5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 68,
+            "lines": "2381"
+          }
+        ]
+      }
+    ],
+    "envelope": [
+      {
+        "what": "starting perimeter",
+        "role": "PERIMETER",
+        "measure": "PERIMETER",
+        "stage": "MATCH_START",
+        "reference": null,
+        "parts": false,
+        "limits": [
+          {
+            "subject": {
+              "term": "FRAME PERIMETER",
+              "roles": [
+                "PERIMETER"
+              ]
+            },
+            "measure": "PERIMETER",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "unbounded": true
+            },
+            "most": {
+              "q": "Length",
+              "si": 3.048,
+              "num": 381,
+              "den": 125,
+              "base": "m",
+              "shown": "in"
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": null,
+            "tolerance": null,
+            "excludes": [],
+            "when": [
+              "INSPECTION",
+              "MATCH_START"
+            ],
+            "events": [],
+            "conditions": [],
+            "penalties": [
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.r3-perimeter",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "starting FRAME PERIMETER at most 120 in.",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "R3",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 68,
+                "lines": "2359"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "what": "starting height",
+        "role": "ROBOT",
+        "measure": "HEIGHT",
+        "stage": "MATCH_START",
+        "reference": null,
+        "parts": false,
+        "limits": [
+          {
+            "subject": {
+              "term": "ROBOT",
+              "roles": [
+                "ROBOT"
+              ]
+            },
+            "measure": "HEIGHT",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "unbounded": true
+            },
+            "most": {
+              "q": "Length",
+              "si": 1.2192,
+              "num": 762,
+              "den": 625,
+              "base": "m",
+              "shown": "ft"
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": null,
+            "tolerance": null,
+            "excludes": [],
+            "when": [
+              "INSPECTION",
+              "MATCH_START"
+            ],
+            "events": [],
+            "conditions": [],
+            "penalties": [
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.r3-height",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "starting ROBOT height at most 4 ft.",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "R3",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 68,
+                "lines": "2359"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "what": "height in play",
+        "role": "ROBOT",
+        "measure": "HEIGHT",
+        "stage": "WHOLE_MATCH",
+        "reference": null,
+        "parts": false,
+        "not_stated": "No general height limit applies across the whole FIELD during play; G12 caps height at 6 ft. 6 in. only when BUMPERS are fully in either HAB ZONE.",
+        "trace": {
+          "rows": [
+            "notstated.height-in-play"
+          ],
+          "labels": [
+            "general robot height in play not stated"
+          ],
+          "sources": []
+        }
+      },
+      {
+        "what": "extension beyond the perimeter at the start",
+        "role": "ROBOT",
+        "measure": "EXTENSION",
+        "stage": "MATCH_START",
+        "reference": "PERIMETER",
+        "parts": false,
+        "limits": [
+          {
+            "subject": {
+              "term": "ROBOT",
+              "roles": [
+                "ROBOT"
+              ]
+            },
+            "measure": "EXTENSION",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "unbounded": true
+            },
+            "most": {
+              "q": "Length",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "m",
+              "shown": "in"
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": {
+              "term": "FRAME PERIMETER",
+              "roles": [
+                "PERIMETER"
+              ],
+              "side": "OWN"
+            },
+            "tolerance": null,
+            "excludes": [
+              {
+                "term": "BUMPER",
+                "roles": [
+                  "BUMPERS"
+                ]
+              }
+            ],
+            "when": [
+              "INSPECTION",
+              "MATCH_START"
+            ],
+            "events": [],
+            "conditions": [],
+            "penalties": [
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.r2",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "no extension outside FRAME PERIMETER in STARTING CONFIGURATION",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "R2",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 67,
+                "lines": "2349"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "what": "extension beyond the perimeter in play",
+        "role": "ROBOT",
+        "measure": "EXTENSION",
+        "stage": "WHOLE_MATCH",
+        "reference": "PERIMETER",
+        "parts": false,
+        "limits": [
+          {
+            "subject": {
+              "term": "ROBOT",
+              "roles": [
+                "ROBOT"
+              ]
+            },
+            "measure": "EXTENSION",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "unbounded": true
+            },
+            "most": {
+              "q": "Length",
+              "si": 0.762,
+              "num": 381,
+              "den": 500,
+              "base": "m",
+              "shown": "in"
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": {
+              "term": "FRAME PERIMETER",
+              "roles": [
+                "PERIMETER"
+              ],
+              "side": "OWN"
+            },
+            "tolerance": null,
+            "excludes": [],
+            "when": [
+              "WHOLE_MATCH"
+            ],
+            "events": [],
+            "conditions": [],
+            "penalties": [
+              {
+                "term": "FOUL"
+              },
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.g24",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "Don't overextend yourself",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "G24",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 59,
+                "lines": "2028"
+              }
+            ]
+          },
+          {
+            "subject": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "roles": [
+                "ROBOT"
+              ],
+              "part_of": [
+                {
+                  "term": "ROBOT",
+                  "roles": [
+                    "ROBOT"
+                  ]
+                }
+              ],
+              "copies": {
+                "q": "Count",
+                "si": 1.0,
+                "num": 1,
+                "den": 1,
+                "base": "items",
+                "shown": "items"
+              },
+              "leaves_out": [
+                {
+                  "term": "BUMPER",
+                  "roles": [
+                    "BUMPERS"
+                  ]
+                }
+              ]
+            },
+            "measure": "EXTENSION",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "unbounded": true
+            },
+            "most": {
+              "q": "Length",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "m",
+              "shown": "in"
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": {
+              "term": "FRAME PERIMETER",
+              "roles": [
+                "PERIMETER"
+              ],
+              "side": "OWN"
+            },
+            "tolerance": null,
+            "excludes": [],
+            "when": [
+              "WHOLE_MATCH"
+            ],
+            "events": [],
+            "conditions": [
+              {
+                "in_zone": {
+                  "robot": "ACTOR",
+                  "part": {
+                    "term": "BUMPER",
+                    "roles": [
+                      "BUMPERS"
+                    ]
+                  },
+                  "test": "ENTIRELY_IN",
+                  "zones": [
+                    {
+                      "term": {
+                        "not_stated": "the manual prints no name for it"
+                      },
+                      "part_of": [
+                        {
+                          "term": "FIELD"
+                        }
+                      ],
+                      "copies": {
+                        "q": "Count",
+                        "si": 1.0,
+                        "num": 1,
+                        "den": 1,
+                        "base": "items",
+                        "shown": "items"
+                      },
+                      "side": "OPPONENT"
+                    }
+                  ]
+                }
+              }
+            ],
+            "penalties": [
+              {
+                "term": "FOUL"
+              },
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "TECH FOUL"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.g10",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "On defense, rein it in",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "G10",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 55,
+                "lines": "1845"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "what": "bumper top height in play",
+        "role": "BUMPERS",
+        "measure": "TOP_ABOVE",
+        "stage": "WHOLE_MATCH",
+        "reference": null,
+        "parts": true,
+        "limits": [
+          {
+            "subject": {
+              "term": "BUMPER",
+              "roles": [
+                "BUMPERS"
+              ]
+            },
+            "measure": "TOP_ABOVE",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "unbounded": true
+            },
+            "most": {
+              "q": "Length",
+              "si": 0.1905,
+              "num": 381,
+              "den": 2000,
+              "base": "m",
+              "shown": "in"
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "roles": [],
+              "part_of": [
+                {
+                  "term": "FIELD",
+                  "roles": []
+                }
+              ],
+              "copies": {
+                "q": "Count",
+                "si": 1.0,
+                "num": 1,
+                "den": 1,
+                "base": "items",
+                "shown": "items"
+              }
+            },
+            "tolerance": null,
+            "excludes": [],
+            "when": [
+              "INSPECTION",
+              "WHOLE_MATCH"
+            ],
+            "events": [],
+            "conditions": [
+              {
+                "in_state": {
+                  "robot": "ACTOR",
+                  "state": {
+                    "term": {
+                      "not_stated": "the manual prints no name for it"
+                    }
+                  },
+                  "holds": false
+                }
+              },
+              {
+                "in_state": {
+                  "robot": "ACTOR",
+                  "state": {
+                    "term": {
+                      "not_stated": "the manual prints no name for it"
+                    }
+                  },
+                  "holds": false
+                }
+              }
+            ],
+            "penalties": [
+              {
+                "term": "FOUL"
+              },
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.g23-top",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "BUMPERS top at most 7.5 in. above floor",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "G23",
+                "R25",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 59,
+                "lines": "2020"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "what": "bumper bottom height in play",
+        "role": "BUMPERS",
+        "measure": "BOTTOM_ABOVE",
+        "stage": "WHOLE_MATCH",
+        "reference": null,
+        "parts": true,
+        "limits": [
+          {
+            "subject": {
+              "term": "BUMPER",
+              "roles": [
+                "BUMPERS"
+              ]
+            },
+            "measure": "BOTTOM_ABOVE",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "q": "Length",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "m",
+              "shown": "in"
+            },
+            "most": {
+              "unbounded": true
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "roles": [],
+              "part_of": [
+                {
+                  "term": "FIELD",
+                  "roles": []
+                }
+              ],
+              "copies": {
+                "q": "Count",
+                "si": 1.0,
+                "num": 1,
+                "den": 1,
+                "base": "items",
+                "shown": "items"
+              }
+            },
+            "tolerance": null,
+            "excludes": [],
+            "when": [
+              "INSPECTION",
+              "WHOLE_MATCH"
+            ],
+            "events": [],
+            "conditions": [
+              {
+                "in_state": {
+                  "robot": "ACTOR",
+                  "state": {
+                    "term": {
+                      "not_stated": "the manual prints no name for it"
+                    }
+                  },
+                  "holds": false
+                }
+              },
+              {
+                "in_state": {
+                  "robot": "ACTOR",
+                  "state": {
+                    "term": {
+                      "not_stated": "the manual prints no name for it"
+                    }
+                  },
+                  "holds": false
+                }
+              }
+            ],
+            "penalties": [
+              {
+                "term": "FOUL"
+              },
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.g23-bot",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "BUMPERS bottom at least 0 in. above floor",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "G23",
+                "R25",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 59,
+                "lines": "2020"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "what": "robot mass",
+        "role": "ROBOT",
+        "measure": "MASS",
+        "stage": "INSPECTION",
+        "reference": null,
+        "parts": false,
+        "limits": [
+          {
+            "subject": {
+              "term": "ROBOT",
+              "roles": [
+                "ROBOT"
+              ]
+            },
+            "measure": "MASS",
+            "basis": "MEASURED",
+            "per": [
+              "EACH_ROBOT"
+            ],
+            "least": {
+              "unbounded": true
+            },
+            "most": {
+              "q": "Mass",
+              "si": 56.69904625,
+              "num": 45359237,
+              "den": 800000,
+              "base": "kg",
+              "shown": "lb"
+            },
+            "edges": "ALLOWED",
+            "or_meets": [],
+            "reference": null,
+            "tolerance": null,
+            "excludes": [
+              {
+                "term": {
+                  "not_stated": "the manual prints no name for it"
+                },
+                "roles": [
+                  "BATTERY_CONNECTOR"
+                ],
+                "part_of": [
+                  {
+                    "term": {
+                      "not_stated": "the manual prints no name for it"
+                    },
+                    "roles": [
+                      "BATTERY"
+                    ],
+                    "part_of": [
+                      {
+                        "term": "ROBOT",
+                        "roles": [
+                          "ROBOT"
+                        ]
+                      }
+                    ],
+                    "copies": {
+                      "q": "Count",
+                      "si": 1.0,
+                      "num": 1,
+                      "den": 1,
+                      "base": "items",
+                      "shown": "items"
+                    }
+                  }
+                ],
+                "copies": {
+                  "q": "Count",
+                  "si": 1.0,
+                  "num": 1,
+                  "den": 1,
+                  "base": "items",
+                  "shown": "items"
+                }
+              },
+              {
+                "term": {
+                  "not_stated": "the manual prints no name for it"
+                },
+                "roles": [
+                  "BATTERY"
+                ],
+                "part_of": [
+                  {
+                    "term": "ROBOT",
+                    "roles": [
+                      "ROBOT"
+                    ]
+                  }
+                ],
+                "copies": {
+                  "q": "Count",
+                  "si": 1.0,
+                  "num": 1,
+                  "den": 1,
+                  "base": "items",
+                  "shown": "items"
+                }
+              },
+              {
+                "term": "BUMPER",
+                "roles": [
+                  "BUMPERS"
+                ]
+              }
+            ],
+            "when": [
+              "INSPECTION"
+            ],
+            "events": [],
+            "conditions": [],
+            "penalties": [
+              {
+                "term": "RED CARD"
+              },
+              {
+                "term": "YELLOW CARD"
+              }
+            ],
+            "escalates": [],
+            "trace": {
+              "rows": [
+                "limit.r5",
+                "cost.c1",
+                "cost.t1"
+              ],
+              "labels": [
+                "ROBOT weight at most 125 lbs.",
+                "Egregious or exceptional violations",
+                "Egregious or repeated violations of any rule"
+              ],
+              "sources": [
+                "C1",
+                "R5",
+                "T1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 68,
+                "lines": "2381"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mass": [
+      {
+        "subject": {
+          "term": "BUMPER",
+          "roles": [
+            "BUMPERS"
+          ]
+        },
+        "measure": "MASS",
+        "basis": "MEASURED",
+        "per": [
+          "EACH_ROBOT"
+        ],
+        "least": {
+          "unbounded": true
+        },
+        "most": {
+          "q": "Mass",
+          "si": 6.80388555,
+          "num": 136077711,
+          "den": 20000000,
+          "base": "kg",
+          "shown": "lb"
+        },
+        "edges": "ALLOWED",
+        "or_meets": [],
+        "reference": null,
+        "tolerance": null,
+        "excludes": [],
+        "when": [
+          "INSPECTION"
+        ],
+        "events": [],
+        "conditions": [],
+        "penalties": [
+          {
+            "term": "RED CARD"
+          },
+          {
+            "term": "YELLOW CARD"
+          }
+        ],
+        "escalates": [],
+        "trace": {
+          "rows": [
+            "limit.r30",
+            "cost.c1",
+            "cost.t1"
+          ],
+          "labels": [
+            "each set of BUMPERS weighs at most 15 lbs.",
+            "Egregious or exceptional violations",
+            "Egregious or repeated violations of any rule"
+          ],
+          "sources": [
+            "C1",
+            "R30",
+            "T1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 79,
+            "lines": "2818"
+          }
+        ]
+      },
+      {
+        "subject": {
+          "term": "ROBOT",
+          "roles": [
+            "ROBOT"
+          ]
+        },
+        "measure": "MASS",
+        "basis": "MEASURED",
+        "per": [
+          "EACH_ROBOT"
+        ],
+        "least": {
+          "unbounded": true
+        },
+        "most": {
+          "q": "Mass",
+          "si": 56.69904625,
+          "num": 45359237,
+          "den": 800000,
+          "base": "kg",
+          "shown": "lb"
+        },
+        "edges": "ALLOWED",
+        "or_meets": [],
+        "reference": null,
+        "tolerance": null,
+        "excludes": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [
+              "BATTERY_CONNECTOR"
+            ],
+            "part_of": [
+              {
+                "term": {
+                  "not_stated": "the manual prints no name for it"
+                },
+                "roles": [
+                  "BATTERY"
+                ],
+                "part_of": [
+                  {
+                    "term": "ROBOT",
+                    "roles": [
+                      "ROBOT"
+                    ]
+                  }
+                ],
+                "copies": {
+                  "q": "Count",
+                  "si": 1.0,
+                  "num": 1,
+                  "den": 1,
+                  "base": "items",
+                  "shown": "items"
+                }
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [
+              "BATTERY"
+            ],
+            "part_of": [
+              {
+                "term": "ROBOT",
+                "roles": [
+                  "ROBOT"
+                ]
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          },
+          {
+            "term": "BUMPER",
+            "roles": [
+              "BUMPERS"
+            ]
+          }
+        ],
+        "when": [
+          "INSPECTION"
+        ],
+        "events": [],
+        "conditions": [],
+        "penalties": [
+          {
+            "term": "RED CARD"
+          },
+          {
+            "term": "YELLOW CARD"
+          }
+        ],
+        "escalates": [],
+        "trace": {
+          "rows": [
+            "limit.r5",
+            "cost.c1",
+            "cost.t1"
+          ],
+          "labels": [
+            "ROBOT weight at most 125 lbs.",
+            "Egregious or exceptional violations",
+            "Egregious or repeated violations of any rule"
+          ],
+          "sources": [
+            "C1",
+            "R5",
+            "T1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 68,
+            "lines": "2381"
+          }
+        ]
+      },
+      {
+        "subject": {
+          "term": {
+            "not_stated": "the manual prints no name for it"
+          },
+          "roles": [
+            "BATTERY"
+          ],
+          "part_of": [
+            {
+              "term": "ROBOT",
+              "roles": [
+                "ROBOT"
+              ]
+            }
+          ],
+          "copies": {
+            "q": "Count",
+            "si": 1.0,
+            "num": 1,
+            "den": 1,
+            "base": "items",
+            "shown": "items"
+          }
+        },
+        "measure": "MASS",
+        "basis": "STATED_BY_MAKER",
+        "per": [
+          "EACH_ROBOT"
+        ],
+        "least": {
+          "q": "Mass",
+          "si": 4.98951607,
+          "num": 498951607,
+          "den": 100000000,
+          "base": "kg",
+          "shown": "lb"
+        },
+        "most": {
+          "q": "Mass",
+          "si": 6.577089365,
+          "num": 1315417873,
+          "den": 200000000,
+          "base": "kg",
+          "shown": "lb"
+        },
+        "edges": "ALLOWED",
+        "or_meets": [],
+        "reference": null,
+        "tolerance": null,
+        "excludes": [],
+        "when": [
+          "ALWAYS"
+        ],
+        "events": [],
+        "conditions": [],
+        "penalties": [
+          {
+            "term": "RED CARD"
+          },
+          {
+            "term": "YELLOW CARD"
+          }
+        ],
+        "escalates": [],
+        "trace": {
+          "rows": [
+            "limit.r39-mass",
+            "cost.c1",
+            "cost.t1"
+          ],
+          "labels": [
+            "ROBOT battery nominal weight 11 to 14.5 lbs.",
+            "Egregious or exceptional violations",
+            "Egregious or repeated violations of any rule"
+          ],
+          "sources": [
+            "10.7",
+            "C1",
+            "R39",
+            "T1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 85,
+            "lines": "3050"
+          }
+        ]
+      }
+    ],
+    "piece_counts": [
+      {
+        "subject": {
+          "term": "GAME PIECES",
+          "roles": []
+        },
+        "measure": "COUNT",
+        "basis": "MEASURED",
+        "per": [
+          "EACH_ROBOT"
+        ],
+        "least": {
+          "unbounded": true
+        },
+        "most": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "edges": "ALLOWED",
+        "or_meets": [],
+        "reference": null,
+        "tolerance": null,
+        "excludes": [],
+        "when": [
+          "MATCH_START"
+        ],
+        "events": [],
+        "conditions": [],
+        "penalties": [
+          {
+            "term": "DISABLED"
+          },
+          {
+            "term": "RED CARD"
+          },
+          {
+            "term": "YELLOW CARD"
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            }
+          }
+        ],
+        "escalates": [],
+        "trace": {
+          "rows": [
+            "limit.g1-e",
+            "cost.c1",
+            "cost.t1"
+          ],
+          "labels": [
+            "at most 1 preloaded GAME PIECE",
+            "Egregious or exceptional violations",
+            "Egregious or repeated violations of any rule"
+          ],
+          "sources": [
+            "5.1.1",
+            "C1",
+            "G1",
+            "T1"
+          ]
+        },
+        "pieces": [
+          {
+            "term": "CARGO"
+          },
+          {
+            "term": "HATCH PANEL"
+          }
+        ],
+        "manual": [
+          {
+            "page": 53,
+            "lines": "1713"
+          }
+        ]
+      },
+      {
+        "subject": {
+          "term": {
+            "not_stated": "the manual prints no name for it"
+          }
+        },
+        "measure": "COUNT",
+        "basis": "MEASURED",
+        "per": [
+          "EACH_ROBOT"
+        ],
+        "least": {
+          "unbounded": true
+        },
+        "most": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "edges": "ALLOWED",
+        "or_meets": [],
+        "reference": null,
+        "tolerance": null,
+        "excludes": [],
+        "when": [
+          "WHOLE_MATCH"
+        ],
+        "events": [],
+        "conditions": [],
+        "penalties": [
+          {
+            "term": "FOUL"
+          },
+          {
+            "term": "RED CARD"
+          },
+          {
+            "term": "YELLOW CARD"
+          }
+        ],
+        "escalates": [],
+        "trace": {
+          "rows": [
+            "limit.g4",
+            "cost.c1",
+            "cost.t1"
+          ],
+          "labels": [
+            "One GAME PIECE at a time",
+            "Egregious or exceptional violations",
+            "Egregious or repeated violations of any rule"
+          ],
+          "sources": [
+            "C1",
+            "G4",
+            "T1"
+          ]
+        },
+        "pieces": [
+          {
+            "term": "CARGO"
+          },
+          {
+            "term": "HATCH PANEL"
+          }
+        ],
+        "manual": [
+          {
+            "page": 53,
+            "lines": "1777"
+          }
+        ]
+      }
+    ]
+  },
+  "scoring": {
+    "awards": [
+      {
+        "term": "HAB Docking",
+        "achievement": {
+          "term": "HAB Docking",
+          "actor": "ALLIANCE",
+          "kind": "POINTS_THRESHOLD",
+          "states": []
+        },
+        "pieces": [],
+        "targets": [],
+        "passage": null,
+        "periods": [],
+        "value": {
+          "q": "RankingPoints",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "ranking points",
+          "shown": "ranking points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "QUALIFICATION"
+        ],
+        "credit_event": null,
+        "threshold": {
+          "at_least": {
+            "q": "Points",
+            "si": 15.0,
+            "num": 15,
+            "den": 1,
+            "base": "match points",
+            "shown": "match points"
+          },
+          "instead": [],
+          "sums": [
+            {
+              "term": "HAB Climb Bonus: Level 1"
+            },
+            {
+              "term": "HAB Climb Bonus: Level 2"
+            },
+            {
+              "term": "HAB Climb Bonus: Level 3"
+            }
+          ]
+        },
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.hab-docking-rp",
+            "ach.hab-docking"
+          ],
+          "labels": [
+            "HAB Docking",
+            "HAB Docking"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "Tie",
+        "achievement": {
+          "term": "Tie",
+          "actor": "ALLIANCE",
+          "kind": "RESULT",
+          "states": []
+        },
+        "pieces": [],
+        "targets": [],
+        "passage": null,
+        "periods": [],
+        "value": {
+          "q": "RankingPoints",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "ranking points",
+          "shown": "ranking points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "QUALIFICATION"
+        ],
+        "credit_event": null,
+        "threshold": null,
+        "result": "TIE",
+        "trace": {
+          "rows": [
+            "award.tie",
+            "ach.tie"
+          ],
+          "labels": [
+            "Tie",
+            "Tie"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "Win",
+        "achievement": {
+          "term": "Win",
+          "actor": "ALLIANCE",
+          "kind": "RESULT",
+          "states": []
+        },
+        "pieces": [],
+        "targets": [],
+        "passage": null,
+        "periods": [],
+        "value": {
+          "q": "RankingPoints",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "ranking points",
+          "shown": "ranking points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "QUALIFICATION"
+        ],
+        "credit_event": null,
+        "threshold": null,
+        "result": "WIN",
+        "trace": {
+          "rows": [
+            "award.win",
+            "ach.win"
+          ],
+          "labels": [
+            "Win",
+            "Win"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "CARGO",
+        "achievement": {
+          "term": "CARGO",
+          "actor": "ALLIANCE",
+          "kind": "STATE",
+          "states": []
+        },
+        "pieces": [
+          {
+            "term": "CARGO"
+          }
+        ],
+        "targets": [
+          {
+            "term": "BAY",
+            "roles": [],
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          },
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 3.0,
+          "num": 3,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "CHECKED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.cargo",
+            "ach.cargo-scored"
+          ],
+          "labels": [
+            "CARGO",
+            "CARGO scored"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "HATCH PANEL",
+        "achievement": {
+          "term": "HATCH PANEL",
+          "actor": "ALLIANCE",
+          "kind": "STATE",
+          "states": []
+        },
+        "pieces": [
+          {
+            "term": "HATCH PANEL"
+          }
+        ],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": "HATCH",
+            "roles": [],
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          },
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "CHECKED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.hatch-panel",
+            "ach.hatch-panel-scored"
+          ],
+          "labels": [
+            "HATCH PANEL",
+            "HATCH PANEL scored"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "One (1) Complete ROCKET",
+        "achievement": {
+          "term": "One (1) Complete ROCKET",
+          "actor": "ALLIANCE",
+          "kind": "STATE",
+          "states": []
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": "ROCKET",
+            "roles": [],
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "RankingPoints",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "ranking points",
+          "shown": "ranking points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "QUALIFICATION"
+        ],
+        "credit_event": "CHECKED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.complete-rocket-rp",
+            "ach.complete-rocket"
+          ],
+          "labels": [
+            "One (1) Complete ROCKET",
+            "One (1) Complete ROCKET"
+          ],
+          "sources": [
+            "4.11",
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "SANDSTORM Bonus 1",
+        "achievement": {
+          "term": "SANDSTORM Bonus 1",
+          "actor": "ROBOT",
+          "kind": "STATE",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            },
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "part_of": [
+              {
+                "term": "HAB ZONE"
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": "ALLIANCE WALL",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
+            "term": "HAB PLATFORM",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
+            "term": "HAB ZONE",
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 3.0,
+          "num": 3,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "REACHED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.sandstorm-bonus-1",
+            "ach.sandstorm-bonus-1"
+          ],
+          "labels": [
+            "SANDSTORM Bonus 1",
+            "SANDSTORM Bonus 1"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "SANDSTORM Bonus 2",
+        "achievement": {
+          "term": "SANDSTORM Bonus 2",
+          "actor": "ROBOT",
+          "kind": "STATE",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            },
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "part_of": [
+              {
+                "term": "HAB ZONE"
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 2.0,
+              "num": 2,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": "ALLIANCE WALL",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
+            "term": "HAB ZONE",
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 6.0,
+          "num": 6,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "REACHED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.sandstorm-bonus-2",
+            "ach.sandstorm-bonus-2"
+          ],
+          "labels": [
+            "SANDSTORM Bonus 2",
+            "SANDSTORM Bonus 2"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "HAB Climb Bonus: Level 1",
+        "achievement": {
+          "term": "HAB Climb Bonus: Level 1",
+          "actor": "ROBOT",
+          "kind": "STATE",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "part_of": [
+              {
+                "term": "HAB ZONE"
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": "ALLIANCE WALL",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
+            "term": "HAB PLATFORM",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
+            "term": "HAB ZONE",
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 3.0,
+          "num": 3,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "CHECKED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.hab-climb-1",
+            "ach.hab-climb-1"
+          ],
+          "labels": [
+            "HAB Climb Bonus: Level 1",
+            "HAB Climb Bonus: Level 1"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "HAB Climb Bonus: Level 2",
+        "achievement": {
+          "term": "HAB Climb Bonus: Level 2",
+          "actor": "ROBOT",
+          "kind": "STATE",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "part_of": [
+              {
+                "term": "HAB ZONE"
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 2.0,
+              "num": 2,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": "ALLIANCE WALL",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
+            "term": "HAB ZONE",
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 6.0,
+          "num": 6,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "CHECKED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.hab-climb-2",
+            "ach.hab-climb-2"
+          ],
+          "labels": [
+            "HAB Climb Bonus: Level 2",
+            "HAB Climb Bonus: Level 2"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "HAB Climb Bonus: Level 3",
+        "achievement": {
+          "term": "HAB Climb Bonus: Level 3",
+          "actor": "ROBOT",
+          "kind": "STATE",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "HAB PLATFORM",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "part_of": [
+              {
+                "term": "HAB ZONE"
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
+            "side": "OWN"
+          },
+          {
+            "term": "ALLIANCE WALL",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
+            "term": "HAB ZONE",
+            "side": "OWN"
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 12.0,
+          "num": 12,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "CHECKED",
+        "threshold": null,
+        "result": null,
+        "trace": {
+          "rows": [
+            "award.hab-climb-3",
+            "ach.hab-climb-3"
+          ],
+          "labels": [
+            "HAB Climb Bonus: Level 3",
+            "HAB Climb Bonus: Level 3"
+          ],
+          "sources": [
+            "5.3",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      }
+    ]
+  },
+  "supply": {
+    "pieces": [
+      {
+        "term": "CARGO",
+        "shape": "BALL",
+        "firmness": "INFLATED",
+        "belongs": "SHARED",
+        "sizes": [
+          {
+            "of": {
+              "term": "CARGO"
+            },
+            "measure": "DIAMETER",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.3302,
+                "num": 1651,
+                "den": 5000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.3175,
+                "num": 127,
+                "den": 400,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.3429,
+                "num": 3429,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.cargo-diameter"
+              ],
+              "labels": [
+                "CARGO diameter"
+              ],
+              "sources": [
+                "4.9.1",
+                "Glossary: CARGO"
+              ]
+            },
+            "manual": [
+              {
+                "page": 33,
+                "lines": "1077"
+              }
+            ]
+          }
+        ],
+        "mass": {
+          "not_stated": "Section 4.9.1 gives CARGO diameter (13 in. +/- 1/2 in.) and notes wall thickness varies, with no mass stated.",
+          "trace": {
+            "rows": [
+              "notstated.cargo-mass"
+            ],
+            "labels": [
+              "CARGO mass not stated"
+            ],
+            "sources": [
+              "4.9.1"
+            ]
+          }
+        },
+        "trace": {
+          "rows": [
+            "piece.cargo"
+          ],
+          "labels": [
+            "CARGO"
+          ],
+          "sources": [
+            "4.9.1",
+            "Glossary: CARGO"
+          ]
+        },
+        "manual": [
+          {
+            "page": 33,
+            "lines": "1077"
+          }
+        ]
+      },
+      {
+        "term": "HATCH PANEL",
+        "shape": "RING",
+        "firmness": "RIGID",
+        "belongs": "SHARED",
+        "sizes": [
+          {
+            "of": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "roles": [],
+              "part_of": [
+                {
+                  "term": "HATCH PANEL"
+                }
+              ],
+              "copies": {
+                "q": "Count",
+                "si": 1.0,
+                "num": 1,
+                "den": 1,
+                "base": "items",
+                "shown": "items"
+              }
+            },
+            "measure": "DIAMETER",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.1524,
+                "num": 381,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.1524,
+                "num": 381,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.1524,
+                "num": 381,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.hatch-panel-hole-diameter"
+              ],
+              "labels": [
+                "HATCH PANEL hole diameter"
+              ],
+              "sources": [
+                "4.9.2"
+              ]
+            },
+            "manual": [
+              {
+                "page": 34,
+                "lines": "1099"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "HATCH PANEL"
+            },
+            "measure": "DIAMETER",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.4826,
+                "num": 2413,
+                "den": 5000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.4826,
+                "num": 2413,
+                "den": 5000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.4826,
+                "num": 2413,
+                "den": 5000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.hatch-panel-od"
+              ],
+              "labels": [
+                "HATCH PANEL outside diameter"
+              ],
+              "sources": [
+                "4.9.2"
+              ]
+            },
+            "manual": [
+              {
+                "page": 34,
+                "lines": "1099"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "HATCH PANEL"
+            },
+            "measure": "THICKNESS",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.0047625,
+                "num": 381,
+                "den": 80000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.0047625,
+                "num": 381,
+                "den": 80000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.0047625,
+                "num": 381,
+                "den": 80000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.hatch-panel-thickness"
+              ],
+              "labels": [
+                "HATCH PANEL thickness"
+              ],
+              "sources": [
+                "4.9.2",
+                "Glossary: HATCH PANEL"
+              ]
+            },
+            "manual": [
+              {
+                "page": 34,
+                "lines": "1099"
+              }
+            ]
+          }
+        ],
+        "mass": {
+          "not_stated": "Section 4.9.2 gives HATCH PANEL diameters and thickness (3/16 in. polycarbonate toroid) with no mass stated.",
+          "trace": {
+            "rows": [
+              "notstated.hatch-panel-mass"
+            ],
+            "labels": [
+              "HATCH PANEL mass not stated"
+            ],
+            "sources": [
+              "4.9.2"
+            ]
+          }
+        },
+        "trace": {
+          "rows": [
+            "piece.hatch-panel"
+          ],
+          "labels": [
+            "HATCH PANEL"
+          ],
+          "sources": [
+            "4.9.2",
+            "Glossary: HATCH PANEL"
+          ]
+        },
+        "manual": [
+          {
+            "page": 34,
+            "lines": "1099"
+          }
+        ]
+      }
+    ],
+    "supplies": [
+      {
+        "pieces": [
+          {
+            "term": "HATCH PANEL"
+          }
+        ],
+        "at": {
+          "term": "LOADING STATION",
+          "roles": [],
+          "side": "OWN"
+        },
+        "whose": "EACH_ALLIANCE",
+        "least": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "most": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "chosen": "FIXED",
+        "total": false,
+        "preload": false,
+        "share_of": [
+          {
+            "pieces": [
+              {
+                "term": "HATCH PANEL"
+              }
+            ],
+            "at": {
+              "term": "FIELD",
+              "roles": []
+            },
+            "whose": "SHARED"
+          }
+        ],
+        "events": [],
+        "trace": {
+          "rows": [
+            "supply.hatch-loading-station"
+          ],
+          "labels": [
+            "1 HATCH PANEL per LOADING STATION"
+          ],
+          "sources": [
+            "5.1.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1246"
+          }
+        ]
+      },
+      {
+        "pieces": [
+          {
+            "term": "HATCH PANEL"
+          }
+        ],
+        "at": {
+          "term": "FIELD",
+          "roles": []
+        },
+        "whose": "SHARED",
+        "least": {
+          "q": "Count",
+          "si": 48.0,
+          "num": 48,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "most": {
+          "q": "Count",
+          "si": 60.0,
+          "num": 60,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "chosen": "TEAMS_CHOOSE",
+        "total": true,
+        "preload": false,
+        "share_of": [],
+        "events": [],
+        "trace": {
+          "rows": [
+            "supply.hatch-total"
+          ],
+          "labels": [
+            "total HATCH PANELS per MATCH"
+          ],
+          "sources": [
+            "5.1.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1246"
+          }
+        ]
+      },
+      {
+        "pieces": [
+          {
+            "term": "CARGO"
+          }
+        ],
+        "at": {
+          "term": "FIELD",
+          "roles": []
+        },
+        "whose": "SHARED",
+        "least": {
+          "q": "Count",
+          "si": 52.0,
+          "num": 52,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "most": {
+          "q": "Count",
+          "si": 64.0,
+          "num": 64,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "chosen": "TEAMS_CHOOSE",
+        "total": true,
+        "preload": false,
+        "share_of": [],
+        "events": [],
+        "trace": {
+          "rows": [
+            "supply.cargo-total"
+          ],
+          "labels": [
+            "total CARGO per MATCH"
+          ],
+          "sources": [
+            "5.1.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1246"
+          }
+        ]
+      },
+      {
+        "pieces": [
+          {
+            "term": "HATCH PANEL"
+          }
+        ],
+        "at": {
+          "term": "ALLIANCE STATION",
+          "side": "OWN"
+        },
+        "whose": "EACH_ALLIANCE",
+        "least": {
+          "q": "Count",
+          "si": 19.0,
+          "num": 19,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "most": {
+          "q": "Count",
+          "si": 22.0,
+          "num": 22,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "chosen": "TEAMS_CHOOSE",
+        "total": false,
+        "preload": false,
+        "share_of": [
+          {
+            "pieces": [
+              {
+                "term": "HATCH PANEL"
+              }
+            ],
+            "at": {
+              "term": "FIELD",
+              "roles": []
+            },
+            "whose": "SHARED"
+          }
+        ],
+        "events": [],
+        "trace": {
+          "rows": [
+            "supply.hatch-alliance-station"
+          ],
+          "labels": [
+            "19-22 HATCH PANELS in ALLIANCE STATION"
+          ],
+          "sources": [
+            "5.1.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1246"
+          }
+        ]
+      },
+      {
+        "pieces": [
+          {
+            "term": "CARGO"
+          }
+        ],
+        "at": {
+          "term": "ALLIANCE STATION",
+          "side": "OWN"
+        },
+        "whose": "EACH_ALLIANCE",
+        "least": {
+          "q": "Count",
+          "si": 9.0,
+          "num": 9,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "most": {
+          "q": "Count",
+          "si": 12.0,
+          "num": 12,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "chosen": "TEAMS_CHOOSE",
+        "total": false,
+        "preload": false,
+        "share_of": [
+          {
+            "pieces": [
+              {
+                "term": "CARGO"
+              }
+            ],
+            "at": {
+              "term": "FIELD",
+              "roles": []
+            },
+            "whose": "SHARED"
+          }
+        ],
+        "events": [],
+        "trace": {
+          "rows": [
+            "supply.cargo-alliance-station"
+          ],
+          "labels": [
+            "9-12 CARGO in ALLIANCE STATION"
+          ],
+          "sources": [
+            "5.1.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1246"
+          }
+        ]
+      },
+      {
+        "pieces": [
+          {
+            "term": "CARGO"
+          }
+        ],
+        "at": {
+          "term": "DEPOT",
+          "side": "OWN"
+        },
+        "whose": "EACH_ALLIANCE",
+        "least": {
+          "q": "Count",
+          "si": 12.0,
+          "num": 12,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "most": {
+          "q": "Count",
+          "si": 12.0,
+          "num": 12,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "chosen": "FIXED",
+        "total": false,
+        "preload": false,
+        "share_of": [
+          {
+            "pieces": [
+              {
+                "term": "CARGO"
+              }
+            ],
+            "at": {
+              "term": "FIELD",
+              "roles": []
+            },
+            "whose": "SHARED"
+          }
+        ],
+        "events": [],
+        "trace": {
+          "rows": [
+            "supply.cargo-depot"
+          ],
+          "labels": [
+            "6 CARGO per DEPOT"
+          ],
+          "sources": [
+            "5.1.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1246"
+          }
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "pieces": [
+          {
+            "term": "CARGO"
+          },
+          {
+            "term": "HATCH PANEL"
+          }
+        ],
+        "from": {
+          "term": "ALLIANCE STATION",
+          "side": "OWN"
+        },
+        "to": {
+          "term": "FIELD"
+        },
+        "through": [
+          {
+            "term": "LOADING STATION",
+            "roles": [],
+            "side": "OWN"
+          }
+        ],
+        "moved_by": {
+          "term": {
+            "not_stated": "the manual prints no name for it"
+          },
+          "roles": [],
+          "part_of": [],
+          "copies": {
+            "q": "Count",
+            "si": 1.0,
+            "num": 1,
+            "den": 1,
+            "base": "items",
+            "shown": "items"
+          }
+        },
+        "during": [
+          "WHOLE_MATCH"
+        ],
+        "takes": {
+          "not_stated": "the sources state none"
+        },
+        "trace": {
+          "rows": [
+            "route.loading-station"
+          ],
+          "labels": [
+            "enter GAME PIECES through LOADING STATION"
+          ],
+          "sources": [
+            "4.8.1.2",
+            "H7"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1017"
+          }
+        ]
+      }
+    ],
+    "stores": [],
+    "capacities": []
+  },
+  "field": {
+    "size": {
+      "depth": [
+        {
+          "of": {
+            "term": "FIELD",
+            "roles": []
+          },
+          "measure": "DEPTH",
+          "value": {
+            "nominal": {
+              "q": "Length",
+              "si": 16.4592,
+              "num": 10287,
+              "den": 625,
+              "base": "m",
+              "shown": "ft"
+            },
+            "least": {
+              "q": "Length",
+              "si": 16.4592,
+              "num": 10287,
+              "den": 625,
+              "base": "m",
+              "shown": "ft"
+            },
+            "most": {
+              "q": "Length",
+              "si": 16.4592,
+              "num": 10287,
+              "den": 625,
+              "base": "m",
+              "shown": "ft"
+            },
+            "exactness": "NOMINAL"
+          },
+          "reference": null,
+          "trace": {
+            "rows": [
+              "dim.field-depth"
+            ],
+            "labels": [
+              "FIELD length"
+            ],
+            "sources": [
+              "4.1",
+              "Glossary: FIELD"
+            ]
+          },
+          "manual": [
+            {
+              "page": 14,
+              "lines": "611"
+            }
+          ]
+        }
+      ],
+      "width": [
+        {
+          "of": {
+            "term": "FIELD",
+            "roles": []
+          },
+          "measure": "WIDTH",
+          "value": {
+            "nominal": {
+              "q": "Length",
+              "si": 8.2296,
+              "num": 10287,
+              "den": 1250,
+              "base": "m",
+              "shown": "ft"
+            },
+            "least": {
+              "q": "Length",
+              "si": 8.2296,
+              "num": 10287,
+              "den": 1250,
+              "base": "m",
+              "shown": "ft"
+            },
+            "most": {
+              "q": "Length",
+              "si": 8.2296,
+              "num": 10287,
+              "den": 1250,
+              "base": "m",
+              "shown": "ft"
+            },
+            "exactness": "NOMINAL"
+          },
+          "reference": null,
+          "trace": {
+            "rows": [
+              "dim.field-width"
+            ],
+            "labels": [
+              "FIELD width"
+            ],
+            "sources": [
+              "4.1",
+              "Glossary: FIELD"
+            ]
+          },
+          "manual": [
+            {
+              "page": 14,
+              "lines": "611"
+            }
+          ]
+        }
+      ]
+    },
+    "things": [
+      {
+        "term": "CARGO SHIP",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": "CARGO SHIP",
+              "roles": []
+            },
+            "measure": "DEPTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 2.43205,
+                "num": 48641,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 2.43205,
+                "num": 48641,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 2.43205,
+                "num": 48641,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.cargo-ship-length"
+              ],
+              "labels": [
+                "CARGO SHIP length"
+              ],
+              "sources": [
+                "4.4",
+                "Glossary: CARGO SHIP"
+              ]
+            },
+            "manual": [
+              {
+                "page": 23,
+                "lines": "807"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "CARGO SHIP",
+              "roles": []
+            },
+            "measure": "HEIGHT",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 1.2192,
+                "num": 762,
+                "den": 625,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 1.2192,
+                "num": 762,
+                "den": 625,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 1.2192,
+                "num": 762,
+                "den": 625,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.cargo-ship-height"
+              ],
+              "labels": [
+                "CARGO SHIP height"
+              ],
+              "sources": [
+                "4.4",
+                "Glossary: CARGO SHIP"
+              ]
+            },
+            "manual": [
+              {
+                "page": 23,
+                "lines": "807"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "CARGO SHIP",
+              "roles": []
+            },
+            "measure": "WIDTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 1.41605,
+                "num": 28321,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 1.41605,
+                "num": 28321,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 1.41605,
+                "num": 28321,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.cargo-ship-width"
+              ],
+              "labels": [
+                "CARGO SHIP width"
+              ],
+              "sources": [
+                "4.4",
+                "Glossary: CARGO SHIP"
+              ]
+            },
+            "manual": [
+              {
+                "page": 23,
+                "lines": "807"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.cargo-ship"
+          ],
+          "labels": [
+            "CARGO SHIP"
+          ],
+          "sources": [
+            "4.1",
+            "4.4",
+            "Glossary: CARGO SHIP"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": "HAB PLATFORM",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": "HAB PLATFORM",
+              "roles": []
+            },
+            "measure": "DEPTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 2.4257,
+                "num": 24257,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 2.4257,
+                "num": 24257,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 2.4257,
+                "num": 24257,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.hab-depth"
+              ],
+              "labels": [
+                "HAB PLATFORM depth"
+              ],
+              "sources": [
+                "4.1",
+                "Glossary: HAB PLATFORM"
+              ]
+            },
+            "manual": [
+              {
+                "page": 14,
+                "lines": "611"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "HAB PLATFORM",
+              "roles": []
+            },
+            "measure": "WIDTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 3.8227,
+                "num": 38227,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 3.8227,
+                "num": 38227,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 3.8227,
+                "num": 38227,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.hab-width"
+              ],
+              "labels": [
+                "HAB PLATFORM width"
+              ],
+              "sources": [
+                "4.1",
+                "Glossary: HAB PLATFORM"
+              ]
+            },
+            "manual": [
+              {
+                "page": 14,
+                "lines": "611"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.hab-platform"
+          ],
+          "labels": [
+            "HAB PLATFORM"
+          ],
+          "sources": [
+            "4.1",
+            "4.5",
+            "Glossary: HAB PLATFORM"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": "ALLIANCE WALL",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": "ALLIANCE WALL",
+              "roles": []
+            },
+            "measure": "HEIGHT",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 1.9812,
+                "num": 4953,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 1.9812,
+                "num": 4953,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 1.9812,
+                "num": 4953,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.alliance-wall-height"
+              ],
+              "labels": [
+                "ALLIANCE WALL height"
+              ],
+              "sources": [
+                "4.8.1",
+                "Glossary: ALLIANCE WALL"
+              ]
+            },
+            "manual": [
+              {
+                "page": 29,
+                "lines": "953"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.alliance-wall"
+          ],
+          "labels": [
+            "ALLIANCE WALL"
+          ],
+          "sources": [
+            "4.8.1",
+            "Glossary: ALLIANCE WALL"
+          ]
+        },
+        "manual": [
+          {
+            "page": 29,
+            "lines": "953"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "HAB PLATFORM",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hab-level-1"
+          ],
+          "labels": [
+            "HAB PLATFORM Level 1"
+          ],
+          "sources": [
+            "4.5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 27,
+            "lines": "877"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "HAB PLATFORM",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hab-level-3"
+          ],
+          "labels": [
+            "HAB PLATFORM Level 3"
+          ],
+          "sources": [
+            "4.5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 27,
+            "lines": "877"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "GROUPING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "HAB PLATFORM",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "HAB PLATFORM",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 2.0,
+              "num": 2,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hab-level-1-or-2"
+          ],
+          "labels": [
+            "HAB PLATFORM Levels 1 or 2"
+          ],
+          "sources": [
+            "5.1.2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 40,
+            "lines": "1284"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "GROUPING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "HAB PLATFORM",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "HAB PLATFORM",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 2.0,
+              "num": 2,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hab-level-2-or-3"
+          ],
+          "labels": [
+            "HAB PLATFORM Levels 2 or 3"
+          ],
+          "sources": [
+            "5.3"
+          ]
+        },
+        "manual": [
+          {
+            "page": 41,
+            "lines": "1322"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "GROUPING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [],
+            "copies": {
+              "q": "Count",
+              "si": 2.0,
+              "num": 2,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [],
+            "copies": {
+              "q": "Count",
+              "si": 2.0,
+              "num": 2,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.game-piece-holders"
+          ],
+          "labels": [
+            "GAME PIECE holders"
+          ],
+          "sources": [
+            "4.8.2",
+            "G15"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1047"
+          }
+        ]
+      },
+      {
+        "term": "BAY",
+        "kind": "GROUPING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "group": {
+              "term": "BAY",
+              "of": 2
+            },
+            "roles": []
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "group": {
+              "term": "BAY",
+              "of": 2
+            },
+            "roles": []
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.bay"
+          ],
+          "labels": [
+            "BAY"
+          ],
+          "sources": [
+            "4.1",
+            "Glossary: BAY"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": "HATCH",
+        "kind": "GROUPING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "group": {
+              "term": "HATCH",
+              "of": 2
+            },
+            "roles": []
+          },
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "group": {
+              "term": "HATCH",
+              "of": 2
+            },
+            "roles": []
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hatch"
+          ],
+          "labels": [
+            "HATCH"
+          ],
+          "sources": [
+            "4.3",
+            "Glossary: HATCH"
+          ]
+        },
+        "manual": [
+          {
+            "page": 21,
+            "lines": "749"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "GROUPING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [
+          {
+            "term": "CARGO SHIP",
+            "roles": []
+          },
+          {
+            "term": "ROCKET",
+            "roles": []
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.rocket-or-cargo-ship"
+          ],
+          "labels": [
+            "ROCKET or CARGO SHIP"
+          ],
+          "sources": [
+            "G4",
+            "G5",
+            "Table 5-1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 42,
+            "lines": "1342"
+          }
+        ]
+      },
+      {
+        "term": "CARGO SHIP LINE",
+        "kind": "MARKING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.cargo-ship-line"
+          ],
+          "labels": [
+            "CARGO SHIP LINE"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: CARGO SHIP LINE"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": "HAB LINE",
+        "kind": "MARKING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hab-line"
+          ],
+          "labels": [
+            "HAB LINE"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: HAB LINE"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": "SANDSTORM",
+        "kind": "MOVING_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ALLIANCE WALL",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.sandstorm"
+          ],
+          "labels": [
+            "SANDSTORM"
+          ],
+          "sources": [
+            "4.7",
+            "Glossary: SANDSTORM"
+          ]
+        },
+        "manual": [
+          {
+            "page": 28,
+            "lines": "927"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+          "term": "BAY",
+          "of": 2
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 12.0,
+          "num": 12,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ROCKET",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.rocket-bay"
+          ],
+          "labels": [
+            "ROCKET BAY"
+          ],
+          "sources": [
+            "4.1",
+            "4.3",
+            "Glossary: BAY"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+          "term": "HATCH",
+          "of": 2
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 12.0,
+          "num": 12,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ROCKET",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "group": {
+                "term": "HATCH",
+                "of": 2
+              },
+              "roles": []
+            },
+            "measure": "HEIGHT",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.635,
+                "num": 127,
+                "den": 200,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.635,
+                "num": 127,
+                "den": 200,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.635,
+                "num": 127,
+                "den": 200,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.rocket-hatch-height"
+              ],
+              "labels": [
+                "ROCKET HATCH height"
+              ],
+              "sources": [
+                "4.3"
+              ]
+            },
+            "manual": [
+              {
+                "page": 21,
+                "lines": "749"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "group": {
+                "term": "HATCH",
+                "of": 2
+              },
+              "roles": []
+            },
+            "measure": "WIDTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.4191,
+                "num": 4191,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.4191,
+                "num": 4191,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.4191,
+                "num": 4191,
+                "den": 10000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.rocket-hatch-width"
+              ],
+              "labels": [
+                "ROCKET HATCH width"
+              ],
+              "sources": [
+                "4.3"
+              ]
+            },
+            "manual": [
+              {
+                "page": 21,
+                "lines": "749"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.rocket-hatch"
+          ],
+          "labels": [
+            "ROCKET HATCH"
+          ],
+          "sources": [
+            "4.3",
+            "Glossary: HATCH"
+          ]
+        },
+        "manual": [
+          {
+            "page": 21,
+            "lines": "749"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "SENSING_TARGET",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 16.0,
+          "num": 16,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.vision-target"
+          ],
+          "labels": [
+            "Vision Target"
+          ],
+          "sources": [
+            "4.10"
+          ]
+        },
+        "manual": [
+          {
+            "page": 34,
+            "lines": "1117"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hatch-panel-holder"
+          ],
+          "labels": [
+            "HATCH PANEL Holder"
+          ],
+          "sources": [
+            "4.8.2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1047"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.cargo-holder"
+          ],
+          "labels": [
+            "CARGO Holder"
+          ],
+          "sources": [
+            "4.8.2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1047"
+          }
+        ]
+      },
+      {
+        "term": "LOADING STATION",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ALLIANCE WALL",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.loading-station"
+          ],
+          "labels": [
+            "LOADING STATION"
+          ],
+          "sources": [
+            "4.8.1.2",
+            "Glossary: LOADING STATION"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1017"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.depot-rail"
+          ],
+          "labels": [
+            "DEPOT rail"
+          ],
+          "sources": [
+            "4.6"
+          ]
+        },
+        "manual": [
+          {
+            "page": 28,
+            "lines": "911"
+          }
+        ]
+      },
+      {
+        "term": "ROCKET",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": "ROCKET",
+              "roles": []
+            },
+            "measure": "HEIGHT",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 3.1496,
+                "num": 3937,
+                "den": 1250,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 3.1496,
+                "num": 3937,
+                "den": 1250,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 3.1496,
+                "num": 3937,
+                "den": 1250,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.rocket-height"
+              ],
+              "labels": [
+                "ROCKET height"
+              ],
+              "sources": [
+                "4.3",
+                "Glossary: ROCKET"
+              ]
+            },
+            "manual": [
+              {
+                "page": 21,
+                "lines": "749"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.rocket"
+          ],
+          "labels": [
+            "ROCKET"
+          ],
+          "sources": [
+            "4.1",
+            "4.3",
+            "Glossary: ROCKET"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "HAB PLATFORM",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hab-level-2"
+          ],
+          "labels": [
+            "HAB PLATFORM Level 2"
+          ],
+          "sources": [
+            "4.5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 27,
+            "lines": "877"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "LOADING STATION",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.loading-station-hatch"
+          ],
+          "labels": [
+            "LOADING STATION HATCH"
+          ],
+          "sources": [
+            "4.8.1.2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1017"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "LOADING STATION",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.cargo-chute"
+          ],
+          "labels": [
+            "CARGO Chute"
+          ],
+          "sources": [
+            "4.8.1.2",
+            "S5",
+            "S6"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1017"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ROCKET",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.rocket-nosecone"
+          ],
+          "labels": [
+            "ROCKET nosecone"
+          ],
+          "sources": [
+            "4.3"
+          ]
+        },
+        "manual": [
+          {
+            "page": 21,
+            "lines": "749"
+          }
+        ]
+      },
+      {
+        "term": "STARTING LINE",
+        "kind": "MARKING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.starting-line"
+          ],
+          "labels": [
+            "STARTING LINE"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: STARTING LINE"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": "PORT",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 6.0,
+          "num": 6,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ROCKET",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": "PORT",
+              "roles": []
+            },
+            "measure": "DIAMETER",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.4064,
+                "num": 254,
+                "den": 625,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.4064,
+                "num": 254,
+                "den": 625,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.4064,
+                "num": 254,
+                "den": 625,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.port-diameter"
+              ],
+              "labels": [
+                "PORT diameter"
+              ],
+              "sources": [
+                "4.3",
+                "Glossary: PORT"
+              ]
+            },
+            "manual": [
+              {
+                "page": 21,
+                "lines": "749"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.rocket-port"
+          ],
+          "labels": [
+            "PORT"
+          ],
+          "sources": [
+            "4.3",
+            "Glossary: PORT"
+          ]
+        },
+        "manual": [
+          {
+            "page": 21,
+            "lines": "749"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+          "term": "BAY",
+          "of": 2
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 8.0,
+          "num": 8,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "CARGO SHIP",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.cargo-ship-bay"
+          ],
+          "labels": [
+            "CARGO SHIP BAY"
+          ],
+          "sources": [
+            "4.1",
+            "4.4",
+            "Glossary: BAY"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "group": {
+          "term": "HATCH",
+          "of": 2
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 8.0,
+          "num": 8,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "CARGO SHIP",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.cargo-ship-hatch"
+          ],
+          "labels": [
+            "CARGO SHIP HATCH"
+          ],
+          "sources": [
+            "4.4",
+            "Glossary: HATCH"
+          ]
+        },
+        "manual": [
+          {
+            "page": 23,
+            "lines": "807"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_TEAM",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "PLAYER STATION",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.player-station-hook-loop"
+          ],
+          "labels": [
+            "PLAYER STATION hook-and-loop tape"
+          ],
+          "sources": [
+            "4.8.1.1",
+            "G15"
+          ]
+        },
+        "manual": [
+          {
+            "page": 30,
+            "lines": "971"
+          }
+        ]
+      },
+      {
+        "term": "PLAYER STATION",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_TEAM",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ALLIANCE WALL",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.player-station"
+          ],
+          "labels": [
+            "PLAYER STATION"
+          ],
+          "sources": [
+            "4.8.1.1",
+            "Glossary: PLAYER STATION"
+          ]
+        },
+        "manual": [
+          {
+            "page": 30,
+            "lines": "971"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_TEAM",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "PLAYER STATION",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.player-station-window"
+          ],
+          "labels": [
+            "PLAYER STATION plastic window"
+          ],
+          "sources": [
+            "4.8.1.1",
+            "H16"
+          ]
+        },
+        "manual": [
+          {
+            "page": 30,
+            "lines": "971"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_TEAM",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "PLAYER STATION",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.player-station-shelf"
+          ],
+          "labels": [
+            "PLAYER STATION shelf"
+          ],
+          "sources": [
+            "4.8.1.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 30,
+            "lines": "971"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_TEAM",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "PLAYER STATION",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.player-station-ethernet"
+          ],
+          "labels": [
+            "Ethernet cable"
+          ],
+          "sources": [
+            "4.8.1.1",
+            "G15",
+            "R97"
+          ]
+        },
+        "manual": [
+          {
+            "page": 30,
+            "lines": "971"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_TEAM",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "PLAYER STATION",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.player-station-outlet"
+          ],
+          "labels": [
+            "120VAC power outlet"
+          ],
+          "sources": [
+            "4.8.1.1",
+            "G15"
+          ]
+        },
+        "manual": [
+          {
+            "page": 30,
+            "lines": "971"
+          }
+        ]
+      },
+      {
+        "term": "FIELD",
+        "kind": "FIELD",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": "FIELD",
+              "roles": []
+            },
+            "measure": "DEPTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 16.4592,
+                "num": 10287,
+                "den": 625,
+                "base": "m",
+                "shown": "ft"
+              },
+              "least": {
+                "q": "Length",
+                "si": 16.4592,
+                "num": 10287,
+                "den": 625,
+                "base": "m",
+                "shown": "ft"
+              },
+              "most": {
+                "q": "Length",
+                "si": 16.4592,
+                "num": 10287,
+                "den": 625,
+                "base": "m",
+                "shown": "ft"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.field-depth"
+              ],
+              "labels": [
+                "FIELD length"
+              ],
+              "sources": [
+                "4.1",
+                "Glossary: FIELD"
+              ]
+            },
+            "manual": [
+              {
+                "page": 14,
+                "lines": "611"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "FIELD",
+              "roles": []
+            },
+            "measure": "WIDTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 8.2296,
+                "num": 10287,
+                "den": 1250,
+                "base": "m",
+                "shown": "ft"
+              },
+              "least": {
+                "q": "Length",
+                "si": 8.2296,
+                "num": 10287,
+                "den": 1250,
+                "base": "m",
+                "shown": "ft"
+              },
+              "most": {
+                "q": "Length",
+                "si": 8.2296,
+                "num": 10287,
+                "den": 1250,
+                "base": "m",
+                "shown": "ft"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.field-width"
+              ],
+              "labels": [
+                "FIELD width"
+              ],
+              "sources": [
+                "4.1",
+                "Glossary: FIELD"
+              ]
+            },
+            "manual": [
+              {
+                "page": 14,
+                "lines": "611"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.field"
+          ],
+          "labels": [
+            "FIELD"
+          ],
+          "sources": [
+            "4.1",
+            "Glossary: FIELD"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.carpet"
+          ],
+          "labels": [
+            "carpet"
+          ],
+          "sources": [
+            "4.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.cable-protector"
+          ],
+          "labels": [
+            "cable protector"
+          ],
+          "sources": [
+            "4.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": "CENTER LINE",
+        "kind": "MARKING",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.center-line"
+          ],
+          "labels": [
+            "CENTER LINE"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: CENTER LINE"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": "MIDLINE",
+        "kind": "MARKING",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.midline"
+          ],
+          "labels": [
+            "MIDLINE"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: MIDLINE"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "roles": [],
+              "part_of": [
+                {
+                  "term": "FIELD",
+                  "roles": []
+                }
+              ],
+              "copies": {
+                "q": "Count",
+                "si": 2.0,
+                "num": 2,
+                "den": 1,
+                "base": "items",
+                "shown": "items"
+              }
+            },
+            "measure": "HEIGHT",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.4826,
+                "num": 2413,
+                "den": 5000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.4826,
+                "num": 2413,
+                "den": 5000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.4826,
+                "num": 2413,
+                "den": 5000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.guardrail-height"
+              ],
+              "labels": [
+                "guardrail height"
+              ],
+              "sources": [
+                "4.1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 14,
+                "lines": "611"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.guardrail"
+          ],
+          "labels": [
+            "guardrail"
+          ],
+          "sources": [
+            "4.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": "ALIGNMENT LINE",
+        "kind": "MARKING",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 32.0,
+          "num": 32,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.alignment-line"
+          ],
+          "labels": [
+            "ALIGNMENT LINE"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: ALIGNMENT LINE"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "MOVING_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 4.0,
+          "num": 4,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "FIELD",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 2.0,
+              "num": 2,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "members": [],
+        "sizes": [
+          {
+            "of": {
+              "term": {
+                "not_stated": "the manual prints no name for it"
+              },
+              "roles": [],
+              "part_of": [
+                {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  },
+                  "roles": [],
+                  "part_of": [
+                    {
+                      "term": "FIELD",
+                      "roles": []
+                    }
+                  ],
+                  "copies": {
+                    "q": "Count",
+                    "si": 2.0,
+                    "num": 2,
+                    "den": 1,
+                    "base": "items",
+                    "shown": "items"
+                  }
+                }
+              ],
+              "copies": {
+                "q": "Count",
+                "si": 4.0,
+                "num": 4,
+                "den": 1,
+                "base": "items",
+                "shown": "items"
+              }
+            },
+            "measure": "WIDTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.9652,
+                "num": 2413,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.9652,
+                "num": 2413,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.9652,
+                "num": 2413,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.gate-width"
+              ],
+              "labels": [
+                "gate passthrough width"
+              ],
+              "sources": [
+                "4.1"
+              ]
+            },
+            "manual": [
+              {
+                "page": 14,
+                "lines": "611"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "thing.gate"
+          ],
+          "labels": [
+            "gate"
+          ],
+          "sources": [
+            "4.1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      }
+    ],
+    "zones": [
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "PLANE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "FIELD"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.hab-line-plane"
+          ],
+          "labels": [
+            "HAB LINE vertical plane"
+          ],
+          "sources": [
+            "4.2",
+            "G23"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "PLANE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "FIELD"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.cargo-ship-line-plane"
+          ],
+          "labels": [
+            "CARGO SHIP LINE vertical plane"
+          ],
+          "sources": [
+            "4.2",
+            "G3",
+            "G9"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.outside-alliance-station"
+          ],
+          "labels": [
+            "outside the ALLIANCE STATION"
+          ],
+          "sources": [
+            "H6"
+          ]
+        },
+        "manual": [
+          {
+            "page": 62,
+            "lines": "2142"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.technician-area"
+          ],
+          "labels": [
+            "TECHNICIAN designated area"
+          ],
+          "sources": [
+            "5.1.3",
+            "H2",
+            "H6"
+          ]
+        },
+        "manual": [
+          {
+            "page": 41,
+            "lines": "1298"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.outside-technician-area"
+          ],
+          "labels": [
+            "outside the TECHNICIAN designated area"
+          ],
+          "sources": [
+            "H6"
+          ]
+        },
+        "manual": [
+          {
+            "page": 62,
+            "lines": "2142"
+          }
+        ]
+      },
+      {
+        "term": "ALLIANCE STATION",
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": "INCLUDED",
+        "part_of": [],
+        "sizes": [
+          {
+            "of": {
+              "term": "ALLIANCE STATION"
+            },
+            "measure": "DEPTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 3.048,
+                "num": 381,
+                "den": 125,
+                "base": "m",
+                "shown": "ft"
+              },
+              "least": {
+                "q": "Length",
+                "si": 3.048,
+                "num": 381,
+                "den": 125,
+                "base": "m",
+                "shown": "ft"
+              },
+              "most": {
+                "q": "Length",
+                "si": 3.048,
+                "num": 381,
+                "den": 125,
+                "base": "m",
+                "shown": "ft"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.alliance-station-depth"
+              ],
+              "labels": [
+                "ALLIANCE STATION depth"
+              ],
+              "sources": [
+                "4.2",
+                "Glossary: ALLIANCE STATION"
+              ]
+            },
+            "manual": [
+              {
+                "page": 16,
+                "lines": "653"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "ALLIANCE STATION"
+            },
+            "measure": "WIDTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 9.144,
+                "num": 1143,
+                "den": 125,
+                "base": "m",
+                "shown": "ft"
+              },
+              "least": {
+                "q": "Length",
+                "si": 9.144,
+                "num": 1143,
+                "den": 125,
+                "base": "m",
+                "shown": "ft"
+              },
+              "most": {
+                "q": "Length",
+                "si": 9.144,
+                "num": 1143,
+                "den": 125,
+                "base": "m",
+                "shown": "ft"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.alliance-station-width"
+              ],
+              "labels": [
+                "ALLIANCE STATION width"
+              ],
+              "sources": [
+                "4.2",
+                "Glossary: ALLIANCE STATION"
+              ]
+            },
+            "manual": [
+              {
+                "page": 16,
+                "lines": "653"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "zone.alliance-station"
+          ],
+          "labels": [
+            "ALLIANCE STATION"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: ALLIANCE STATION"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "ALLIANCE STATION"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.between-starting-lines"
+          ],
+          "labels": [
+            "between the STARTING LINES"
+          ],
+          "sources": [
+            "5.1.3",
+            "H2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 41,
+            "lines": "1298"
+          }
+        ]
+      },
+      {
+        "term": "HAB ZONE",
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": "INCLUDED",
+        "part_of": [
+          {
+            "term": "FIELD"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.hab-zone"
+          ],
+          "labels": [
+            "HAB ZONE"
+          ],
+          "sources": [
+            "4.2",
+            "Glossary: HAB ZONE"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "FIELD"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.beyond-cargo-ship-line"
+          ],
+          "labels": [
+            "beyond CARGO SHIP LINE"
+          ],
+          "sources": [
+            "G10",
+            "G11",
+            "G9"
+          ]
+        },
+        "manual": [
+          {
+            "page": 54,
+            "lines": "1829"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "HAB ZONE"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.hab-level-1-above"
+          ],
+          "labels": [
+            "above HAB PLATFORM Level 1"
+          ],
+          "sources": [
+            "4.5",
+            "5.3"
+          ]
+        },
+        "manual": [
+          {
+            "page": 27,
+            "lines": "877"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "HAB ZONE"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.hab-level-3-above"
+          ],
+          "labels": [
+            "above HAB PLATFORM Level 3"
+          ],
+          "sources": [
+            "4.5",
+            "5.3"
+          ]
+        },
+        "manual": [
+          {
+            "page": 27,
+            "lines": "877"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "PLANE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.starting-line-plane"
+          ],
+          "labels": [
+            "STARTING LINE vertical planes"
+          ],
+          "sources": [
+            "4.2",
+            "H9"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.cargo-chute"
+          ],
+          "labels": [
+            "CARGO Chute opening"
+          ],
+          "sources": [
+            "4.8.1.2",
+            "S5",
+            "S6"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1017"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "HAB ZONE"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.hab-level-2-above"
+          ],
+          "labels": [
+            "above HAB PLATFORM Level 2"
+          ],
+          "sources": [
+            "4.5",
+            "5.3"
+          ]
+        },
+        "manual": [
+          {
+            "page": 27,
+            "lines": "877"
+          }
+        ]
+      },
+      {
+        "term": "DEPOT",
+        "form": "VOLUME",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "HAB ZONE"
+          }
+        ],
+        "sizes": [
+          {
+            "of": {
+              "term": "DEPOT"
+            },
+            "measure": "DEPTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 1.108075,
+                "num": 44323,
+                "den": 40000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 1.108075,
+                "num": 44323,
+                "den": 40000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 1.108075,
+                "num": 44323,
+                "den": 40000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.depot-depth"
+              ],
+              "labels": [
+                "DEPOT inside depth"
+              ],
+              "sources": [
+                "4.6"
+              ]
+            },
+            "manual": [
+              {
+                "page": 28,
+                "lines": "911"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "DEPOT"
+            },
+            "measure": "WIDTH",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.55245,
+                "num": 11049,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.55245,
+                "num": 11049,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.55245,
+                "num": 11049,
+                "den": 20000,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.depot-width"
+              ],
+              "labels": [
+                "DEPOT inside width"
+              ],
+              "sources": [
+                "4.6"
+              ]
+            },
+            "manual": [
+              {
+                "page": 28,
+                "lines": "911"
+              }
+            ]
+          }
+        ],
+        "trace": {
+          "rows": [
+            "zone.depot"
+          ],
+          "labels": [
+            "DEPOT"
+          ],
+          "sources": [
+            "4.6",
+            "Glossary: DEPOT"
+          ]
+        },
+        "manual": [
+          {
+            "page": 28,
+            "lines": "911"
+          }
+        ]
+      },
+      {
+        "term": "BUMPER ZONE",
+        "form": "VOLUME",
+        "belongs": "EACH_ROBOT",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "q": "Length",
+          "si": 0.1905,
+          "num": 381,
+          "den": 2000,
+          "base": "m",
+          "shown": "in"
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.bumper-zone"
+          ],
+          "labels": [
+            "BUMPER ZONE"
+          ],
+          "sources": [
+            "Glossary: BUMPER ZONE",
+            "R25"
+          ]
+        },
+        "manual": [
+          {
+            "page": 78,
+            "lines": "2768"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "EACH_ROBOT",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.frame-projection"
+          ],
+          "labels": [
+            "vertical projection of FRAME PERIMETER"
+          ],
+          "sources": [
+            "G20",
+            "R2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 67,
+            "lines": "2349"
+          }
+        ]
+      },
+      {
+        "term": "FIELD",
+        "form": "VOLUME",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.field"
+          ],
+          "labels": [
+            "FIELD"
+          ],
+          "sources": [
+            "4.1",
+            "Glossary: FIELD"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "form": "VOLUME",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.outside-field"
+          ],
+          "labels": [
+            "outside the FIELD"
+          ],
+          "sources": [
+            "S5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 48,
+            "lines": "1519"
+          }
+        ]
+      }
+    ],
+    "starting": [
+      {
+        "who": {
+          "term": "ROBOT",
+          "roles": [
+            "ROBOT"
+          ]
+        },
+        "must": "MUST",
+        "demands": [
+          {
+            "in_zone": {
+              "robot": "ACTOR",
+              "part": {
+                "term": "ROBOT",
+                "roles": [
+                  "ROBOT"
+                ]
+              },
+              "test": "PARTLY_IN",
+              "zones": [
+                {
+                  "term": "HAB ZONE",
+                  "side": "OWN"
+                }
+              ]
+            }
+          },
+          {
+            "touches": {
+              "robot": "ACTOR",
+              "part": {
+                "term": "ROBOT",
+                "roles": [
+                  "ROBOT"
+                ]
+              },
+              "things": [
+                {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  },
+                  "roles": [],
+                  "part_of": [],
+                  "copies": {
+                    "q": "Count",
+                    "si": 1.0,
+                    "num": 1,
+                    "den": 1,
+                    "base": "items",
+                    "shown": "items"
+                  },
+                  "side": "OWN"
+                }
+              ],
+              "excludes": [],
+              "via": [],
+              "within": [],
+              "touching": true,
+              "support": "ALL"
+            }
+          }
+        ],
+        "conditions": [],
+        "when": [
+          "MATCH_START"
+        ],
+        "trace": {
+          "rows": [
+            "req.g1-d"
+          ],
+          "labels": [
+            "ROBOT starts on HAB PLATFORM in HAB ZONE"
+          ],
+          "sources": [
+            "5.1.2",
+            "G1"
+          ]
+        },
+        "manual": [
+          {
+            "page": 53,
+            "lines": "1713"
+          }
+        ]
+      }
+    ],
+    "geometry": {
+      "not_stated": "no field geometry for this season yet"
+    }
+  }
+}
