@@ -1,0 +1,21 @@
+{
+ "about": "Hand-worked totals of the 2019 DESTINATION: DEEP SPACE scoring probe, from Table 5-1 of the 2019 manual.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": [],
+ "event_credits": [],
+ "worked": {
+  "RED": [
+   {"what": "1 HATCH PANEL scored", "sum": "1 x 2", "points": 2, "manual": [{"page": 42, "lines": "1379"}]},
+   {"what": "1 CARGO scored", "sum": "1 x 3", "points": 3, "manual": [{"page": 42, "lines": "1380"}]},
+   {"what": "One (1) Complete ROCKET (1 RP) + Win (2 RP)", "ranking_points": 3, "manual": [{"page": 42, "lines": "1385-1387"}]}
+  ],
+  "BLUE": [
+   {"what": "No points scored", "sum": "0", "points": 0, "manual": [{"page": 42, "lines": "1377-1387"}]},
+   {"what": "Loss", "ranking_points": 0, "manual": [{"page": 42, "lines": "1386-1387"}]}
+  ]
+ },
+ "match_points": {"RED": 5, "BLUE": 0},
+ "ranking_points": {"RED": 3, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}

@@ -1,0 +1,168 @@
+{
+ "about": "Scoring cases written from the 2019 DESTINATION: DEEP SPACE manual (Table 5-1, Table 5-2, Section 5.3, G5, G13, G16, Section 12.2.1).",
+ "cases": [
+  {
+   "case": "SANDSTORM Bonus 1 (3) and Bonus 2 (6), HATCH PANELS (2 ea), and CARGO (3 ea)",
+   "manual": [
+    {"page": 42, "lines": "Table 5-1"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.started-hab-1", "period": "period.sandstorm", "robot": 1, "count": 1},
+       {"achievement": "ach.crossed-hab-line-sandstorm", "period": "period.sandstorm", "robot": 1, "count": 1},
+       {"achievement": "ach.sandstorm-bonus-1", "period": "period.sandstorm", "robot": 1, "count": 1},
+       {"achievement": "ach.started-hab-2", "period": "period.sandstorm", "robot": 2, "count": 1},
+       {"achievement": "ach.crossed-hab-line-sandstorm", "period": "period.sandstorm", "robot": 2, "count": 1},
+       {"achievement": "ach.sandstorm-bonus-2", "period": "period.sandstorm", "robot": 2, "count": 1},
+       {"achievement": "ach.hatch-panel-scored", "period": "period.teleop", "robot": null, "count": 4},
+       {"achievement": "ach.cargo-scored", "period": "period.teleop", "robot": null, "count": 5}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 32, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "HAB Climb Levels 1 (3), 2 (6), 3 (12) = 21 pts earns HAB Docking RP (1) plus Win RP (2) = 3 RP",
+   "manual": [
+    {"page": 42, "lines": "Table 5-1"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.crossed-hab-line", "period": "period.sandstorm", "robot": 1, "count": 1},
+       {"achievement": "ach.crossed-hab-line", "period": "period.sandstorm", "robot": 2, "count": 1},
+       {"achievement": "ach.crossed-hab-line", "period": "period.sandstorm", "robot": 3, "count": 1},
+       {"achievement": "ach.hab-climb-1", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.hab-climb-2", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.hab-climb-3", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.crossed-hab-line", "period": "period.sandstorm", "robot": 1, "count": 1},
+       {"achievement": "ach.hab-climb-3", "period": "period.teleop", "robot": 1, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 21, "BLUE": 12},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "Complete ROCKET RP (1) + HAB Docking RP (1) + Win RP (2) = 4 RP max in Qualification",
+   "manual": [
+    {"page": 42, "lines": "Table 5-1"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.hatch-panel-scored", "period": "period.teleop", "robot": null, "count": 6},
+       {"achievement": "ach.cargo-scored", "period": "period.teleop", "robot": null, "count": 6},
+       {"achievement": "ach.complete-rocket", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.crossed-hab-line", "period": "period.sandstorm", "robot": 1, "count": 1},
+       {"achievement": "ach.crossed-hab-line", "period": "period.sandstorm", "robot": 2, "count": 1},
+       {"achievement": "ach.hab-climb-3", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.hab-climb-1", "period": "period.teleop", "robot": 2, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 45, "BLUE": 0},
+   "ranking_points": {"RED": 4, "BLUE": 0}
+  },
+  {
+   "case": "FOUL (3) and TECH FOUL (10) credit points to opponent; Tie awards 1 RP each",
+   "manual": [
+    {"page": 43, "lines": "Table 5-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.hatch-panel-scored", "period": "period.teleop", "robot": null, "count": 5}
+      ],
+      "penalties": [
+       {"penalty": "pen.foul", "count": 1}
+      ]
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.cargo-scored", "period": "period.teleop", "robot": null, "count": 4}
+      ],
+      "penalties": [
+       {"penalty": "pen.tech-foul", "count": 1}
+      ]
+     }
+    ]
+   },
+   "match_points": {"RED": 20, "BLUE": 15},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "G13 Deem awards HAB Climb Level 3 (12 pts) and G16 Deem awards Complete ROCKET RP (1 RP)",
+   "manual": [
+    {"page": 56, "lines": "G13, G16"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.hab-climb-3", "period": "period.teleop", "robot": 1, "count": 1, "deemed_by": "req.g13"},
+       {"achievement": "ach.complete-rocket", "period": "period.teleop", "robot": null, "count": 1, "deemed_by": "req.g16"}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 12, "BLUE": 0},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "Playoff match awards no Ranking Points",
+   "manual": [
+    {"page": 42, "lines": "5.3"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.hatch-panel-scored", "period": "period.teleop", "robot": null, "count": 2},
+       {"achievement": "ach.cargo-scored", "period": "period.teleop", "robot": null, "count": 2}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 10, "BLUE": 0},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  }
+ ]
+}
