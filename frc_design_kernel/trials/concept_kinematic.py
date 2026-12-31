@@ -163,7 +163,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
     buffer_pool = OffFieldBufferPool(bank_targets)
     return {
         "pos": {e.id: e.start_xy for e in scenario.robots}, "vel": {e.id: (0.0, 0.0) for e in scenario.robots},
-        "yaw": {e.id: e.start_yaw_rad for e in scenario.robots}, "envelopes": {e.id: e.spec.to_envelope() for e in scenario.robots},
+        "yaw": {e.id: e.start_yaw_rad for e in scenario.robots}, "envelopes": {e.id: e.spec.to_envelope(held_count=len(held[e.id])) for e in scenario.robots},
         "ai_state": {e.id: RoleState() for e in scenario.robots}, "ai_dec": {e.id: None for e in scenario.robots},
         "paths": {e.id: [] for e in scenario.robots}, "odo": {e.id: 0.0 for e in scenario.robots},
         "stuck": {e.id: StuckState() for e in scenario.robots}, "replan": {e.id: False for e in scenario.robots},
@@ -214,7 +214,7 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
             )[0] if st.get("ramps") else 0.0
         )
         z_off = max(z_off, float(st.get("z_off", {}).get(e.id, 0.0)))
-        rp, bp = _robot_snapshot_parts(st["pos"][e.id], st["yaw"][e.id], z_off, e.spec, st["intake_ext"][e.id], st["lift_ext"][e.id])
+        rp, bp = _robot_snapshot_parts(st["pos"][e.id], st["yaw"][e.id], z_off, e.spec, st["intake_ext"][e.id], st["lift_ext"][e.id], held_count=len(st["held"][e.id]))
         eg_key = st["latched_key"][e.id] or st.get("climb_stage_key", {}).get(e.id) or (scenario.alliance_endgame_targets(e.alliance)[0].key if scenario.alliance_endgame_targets(e.alliance) else None)
         if (st["latched"][e.id] is not None or z_off > 0.06) and eg_key is not None:
             touches = [{"part": "ROBOT", "other": eg_key, "kind": "SUPPORT"}]
@@ -344,6 +344,8 @@ def _step_kinematic_robots(
     step_meta: list[tuple[RobotEntry, object, dict, bool, dict]] = []
     prev_pos, prev_yaw = dict(st["pos"]), dict(st["yaw"])
     for e in scenario.robots:
+        lf_e = st["lift_ext"][e.id]
+        st["envelopes"][e.id] = e.spec.to_envelope(held_count=len(st["held"][e.id]), active_height_m=(e.spec.stowed_height_m + lf_e if lf_e > 0.0 else None))
         dec, d_counts = st["ai_dec"][e.id], {"double_commit": 0, "hesitation": 0}
         if dec is None or t + 1e-9 >= dec.wake_s or not enabled or st["replan"][e.id]:
             dec, d_counts = _replan_kinematic_robot(

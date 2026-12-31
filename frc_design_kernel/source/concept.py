@@ -168,13 +168,24 @@ def _normalize_body(raw_body: dict) -> dict:
     return body
 
 
-def _normalize_input(raw_inp: dict, idx: int) -> dict:
+def _normalize_input(raw_inp: dict, idx: int, bumper_m: float = 0.0) -> dict:
     where = f"inputs[{idx}]"
+    ext_q = normalize_quantity(raw_inp["extension"], "length", f"{where}.extension", nonneg=True)
+    mount = raw_inp.get("mount")
+    if mount is None:
+        mount = "under-bumper" if ext_q.value <= 1e-9 else "over-bumper"
+    if mount == "under-bumper" and (ext_q.value > bumper_m + 1e-6 or ext_q.high > bumper_m + 1e-6):
+        raise DesignError(
+            f"{where}.mount",
+            f'"under-bumper" intake extension ({ext_q.high:.4f} m) exceeds body.bumper ({bumper_m:.4f} m)',
+            'Reduce extension to <= body.bumper or set mount to "over-bumper"',
+        )
     return {
         "id": raw_inp["id"],
         "face": raw_inp["face"],
+        "mount": mount,
         "width": normalize_quantity(raw_inp["width"], "length", f"{where}.width", positive=True),
-        "extension": normalize_quantity(raw_inp["extension"], "length", f"{where}.extension", nonneg=True),
+        "extension": ext_q,
         "pieces": list(raw_inp["pieces"]),
         "headingTolerance": normalize_quantity(raw_inp["headingTolerance"], "angle", f"{where}.headingTolerance", nonneg=True),
         "acquireHeight": normalize_quantity(raw_inp["acquireHeight"], "length", f"{where}.acquireHeight", nonneg=True),
@@ -253,6 +264,11 @@ def parse_concept(raw: dict, *, path: Path | None = None, raw_bytes: bytes | Non
                 'Remove drive.strafeSpeed or set drive.type to "mecanum"',
             )
         drive["strafeSpeed"] = normalize_quantity(drive_raw["strafeSpeed"], "speed", "drive.strafeSpeed", positive=True)
+    body = _normalize_body(raw["body"])
+    bumper_m = body["bumper"].value
+    stowed_h = body["stowedHeight"].value
+    max_h = body["maxHeight"].value
+    max_reach = body["maxReach"].value
     cap = {
         piece: normalize_quantity(q, "count", f"storage.capacity.{piece}", positive=True, integer=True)
         for piece, q in raw["storage"]["capacity"].items()
@@ -261,14 +277,26 @@ def parse_concept(raw: dict, *, path: Path | None = None, raw_bytes: bytes | Non
         "capacity": cap,
         "transferTime": normalize_quantity(raw["storage"]["transferTime"], "time", "storage.transferTime", nonneg=True),
     }
+    if "expandedHeight" in raw["storage"]:
+        exp_h = normalize_quantity(raw["storage"]["expandedHeight"], "length", "storage.expandedHeight", positive=True)
+        if exp_h.value < stowed_h - 1e-6 or exp_h.low < body["stowedHeight"].low - 1e-6:
+            raise DesignError("storage.expandedHeight", "must be at least body.stowedHeight", "Raise expandedHeight or lower stowedHeight")
+        if exp_h.value > max_h + 1e-6 or exp_h.high > body["maxHeight"].high + 1e-6:
+            raise DesignError("storage.expandedHeight", "must not exceed body.maxHeight", "Lower expandedHeight or raise maxHeight")
+        storage["expandedHeight"] = exp_h
+    if "expandedReach" in raw["storage"]:
+        exp_r = normalize_quantity(raw["storage"]["expandedReach"], "length", "storage.expandedReach", nonneg=True)
+        if exp_r.value > max_reach + 1e-6 or exp_r.high > body["maxReach"].high + 1e-6:
+            raise DesignError("storage.expandedReach", "must not exceed body.maxReach", "Lower expandedReach or raise maxReach")
+        storage["expandedReach"] = exp_r
     si = {
         "id": raw["id"],
         "name": raw["name"],
         "basis": raw["basis"],
-        "body": _normalize_body(raw["body"]),
+        "body": body,
         "mass": normalize_quantity(raw["mass"], "mass", "mass", positive=True) if "mass" in raw else None,
         "drive": drive,
-        "inputs": [_normalize_input(inp, i) for i, inp in enumerate(raw["inputs"])],
+        "inputs": [_normalize_input(inp, i, bumper_m) for i, inp in enumerate(raw["inputs"])],
         "storage": storage,
         "outputs": [_normalize_output(out, i) for i, out in enumerate(raw["outputs"])],
         "endgame": None,

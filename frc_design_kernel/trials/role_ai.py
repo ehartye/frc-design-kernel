@@ -18,6 +18,7 @@ from .defense_ai import (
     tick_corridor_warden,
     tick_defend_zone,
     tick_pin_and_release,
+    tick_shot_blocker,
     tick_source_denier,
 )
 from .role_ai_helpers import (
@@ -82,6 +83,7 @@ MODULE_CAPABILITIES: Mapping[str, frozenset[str]] = MappingProxyType({
     "corridor_warden": frozenset({"drive"}),
     "source_denier": frozenset({"drive"}),
     "pin_and_release": frozenset({"drive"}),
+    "shot_blocker": frozenset({"drive"}),
     "endgame_climb": frozenset({"drive", "climber"}),
 })
 
@@ -364,6 +366,7 @@ _TICKERS = {
     "corridor_warden": tick_corridor_warden,
     "source_denier": tick_source_denier,
     "pin_and_release": tick_pin_and_release,
+    "shot_blocker": tick_shot_blocker,
 }
 
 

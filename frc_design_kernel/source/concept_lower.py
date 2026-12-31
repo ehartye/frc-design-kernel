@@ -9,6 +9,7 @@ Pure standard library — no CAD kernel or NumPy.
 from .concept import Concept
 from .concept_lower_cargo import apply_cargo_scaffolding, stepped_hopper_wall_tops_mm
 from .concept_lower_drive import drive_entry_for_type, drivetrain_solids_for_type
+from .concept_lower_intake import expansion_collar_solids, intake_geometry
 
 MM = 1000.0
 DEFAULT_GROUND_CLEARANCE_MM = 50.8
@@ -91,54 +92,6 @@ def _drivetrain_solids(hx: float, hy: float, gc: float, profile: dict | None,
                        drive_type: str = "swerve") -> tuple[list[dict], list[dict]]:
     cx, cy = _chamfer_xy(hx, hy, profile)
     return drivetrain_solids_for_type(drive_type, hx, hy, gc, cx, cy)
-
-
-def _intake_geometry(hx: float, hy: float, rail_top: float, bumper_top: float, stowed_h: float,
-                     inp: dict) -> tuple[list[dict], list[dict], dict, list[float], bool]:
-    face = inp["face"]
-    ext = max(0.0, inp["extension"].value * MM)
-    width = min(inp["width"].value * MM, (2.0 * hy if face in ("front", "back") else 2.0 * hx) - 40.0)
-    width = max(80.0, width)
-    depth = 50.0
-    bar_h = min(45.0, max(20.0, stowed_h - bumper_top - 12.0))
-    z_mount_top = min(stowed_h - bar_h, max(rail_top + 12.0, bumper_top + 10.0))
-    z_bar_top = z_mount_top + bar_h
-    has_ext = ext > 0.0
-    slide = ext if has_ext else 15.0
-    if face == "front":
-        m_from, m_to = [hx - depth - 15.0, -width * 0.35, rail_top], [hx - 15.0, width * 0.35, z_mount_top]
-        b_from, b_to = [hx - depth - 15.0, -width * 0.5, z_mount_top], [hx - 15.0, width * 0.5, z_bar_top]
-        travel = [_r(slide), 0.0, 0.0] if has_ext else [_r(-slide), 0.0, 0.0]
-        mount_at = [_r(hx - depth * 0.5 - 15.0), 0.0, _r(z_mount_top)]
-    elif face == "back":
-        m_from, m_to = [-hx + 15.0, -width * 0.35, rail_top], [-hx + depth + 15.0, width * 0.35, z_mount_top]
-        b_from, b_to = [-hx + 15.0, -width * 0.5, z_mount_top], [-hx + depth + 15.0, width * 0.5, z_bar_top]
-        travel = [_r(-slide), 0.0, 0.0] if has_ext else [_r(slide), 0.0, 0.0]
-        mount_at = [_r(-hx + depth * 0.5 + 15.0), 0.0, _r(z_mount_top)]
-    elif face == "left":
-        m_from, m_to = [-width * 0.35, hy - depth - 15.0, rail_top], [width * 0.35, hy - 15.0, z_mount_top]
-        b_from, b_to = [-width * 0.5, hy - depth - 15.0, z_mount_top], [width * 0.5, hy - 15.0, z_bar_top]
-        travel = [0.0, _r(slide), 0.0] if has_ext else [0.0, _r(-slide), 0.0]
-        mount_at = [0.0, _r(hy - depth * 0.5 - 15.0), _r(z_mount_top)]
-    else:
-        m_from, m_to = [-width * 0.35, -hy + 15.0, rail_top], [width * 0.35, -hy + depth + 15.0, z_mount_top]
-        b_from, b_to = [-width * 0.5, -hy + 15.0, z_mount_top], [width * 0.5, -hy + depth + 15.0, z_bar_top]
-        travel = [0.0, _r(-slide), 0.0] if has_ext else [0.0, _r(slide), 0.0]
-        mount_at = [0.0, _r(-hy + depth * 0.5 + 15.0), _r(z_mount_top)]
-    solids = [
-        {"name": "intake_mount", "group": "structure", "shape": {
-            "kind": "box", "fromMm": [_r(v) for v in m_from], "toMm": [_r(v) for v in m_to],
-        }},
-        {"name": "intake_roller", "group": "intake", "shape": {
-            "kind": "box", "fromMm": [_r(v) for v in b_from], "toMm": [_r(v) for v in b_to],
-        }},
-    ]
-    contacts = [
-        {"pair": ["intake_mount", "frame_base"]},
-        {"pair": ["intake_roller", "intake_mount"]},
-    ]
-    mount = {"group": "intake", "member": "intake_roller", "on": "intake_mount", "atMm": mount_at}
-    return solids, contacts, mount, travel, has_ext
 
 
 def _build_groups(m_nom: float, m_low: float, m_high: float, basis_note: str,
@@ -351,15 +304,28 @@ def _hopper_and_output_geometry(
     hx: float, hy: float, cx: float, cy: float, rail_top: float, stowed_h: float,
     bat_x0: float, bat_x1: float, face: str, has_ext: bool,
     wall_tops_mm: dict[str, float] | None = None,
+    *,
+    expanded_top_mm: float | None = None,
+    expanded_reach_mm: float = 0.0,
 ) -> tuple[list[dict], list[dict], list[dict], list[float], list[tuple[float, float, float, float]]]:
     wall_t = 10.0
     floor_t = 10.0
     in_inset = 75.0 if has_ext else 90.0
-    hopper_top = _r(max(rail_top + floor_t + 30.0, stowed_h - 5.0))
+    base_top = _r(max(rail_top + floor_t + 30.0, stowed_h - 5.0))
+    hopper_top = _r(max(base_top, expanded_top_mm - 5.0)) if expanded_top_mm is not None else base_top
     hx0 = _r(max(bat_x1 + 15.0, -hx + (in_inset if face == "back" else cx + 15.0)))
     hx1 = _r(hx - (in_inset if face == "front" else 15.0))
     hy0 = _r(-hy + (in_inset if face == "right" else cy + 15.0))
     hy1 = _r(hy - (in_inset if face == "left" else cy + 15.0))
+    if expanded_reach_mm > 1e-3:
+        if face == "front":
+            hx1 = _r(hx1 + expanded_reach_mm)
+        elif face == "back":
+            hx0 = _r(hx0 - expanded_reach_mm)
+        elif face == "left":
+            hy1 = _r(hy1 + expanded_reach_mm)
+        elif face == "right":
+            hy0 = _r(hy0 - expanded_reach_mm)
     if hx1 - hx0 < 60.0:
         hx0, hx1 = _r(-30.0), _r(30.0)
     if hy1 - hy0 < 60.0:
@@ -394,6 +360,10 @@ def _hopper_and_output_geometry(
         {"pair": ["hopper_wall_right", "hopper_wall_front"]},
         {"pair": ["hopper_wall_right", "hopper_wall_back"]},
     ]
+    if hopper_top > base_top + 1.0:
+        exp_solids, exp_contacts = expansion_collar_solids(hx0, hx1, hy0, hy1, base_top, hopper_top, wall_t, wt)
+        solids.extend(exp_solids)
+        contacts.extend(exp_contacts)
     out_y0 = 55.0
     out_y1 = _r(min(115.0, hy - (75.0 if face == "left" else cy + 15.0)))
     if out_y1 - out_y0 < 20.0:
@@ -493,16 +463,21 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     }})
     contacts.append({"pair": ["battery_pack", "frame_base"]})
 
-    in_solids, in_contacts, in_mount, deploy_vec, has_ext = _intake_geometry(
-        hx, hy, rail_top, bumper_top, stowed_h, si["inputs"][0],
+    in_solids, in_contacts, in_mount, deploy_vec, has_ext = intake_geometry(
+        hx, hy, gc, rail_top, bumper_top, stowed_h, bt, si["inputs"][0],
     )
     solids.extend(in_solids)
     contacts.extend(in_contacts)
 
+    exp_h_q = si["storage"].get("expandedHeight")
+    exp_r_q = si["storage"].get("expandedReach")
+    exp_top_mm = _r(exp_h_q.value * MM) if exp_h_q is not None else None
+    exp_reach_mm = _r(exp_r_q.value * MM) if exp_r_q is not None else 0.0
     hopper_top = _r(max(rail_top + 40.0, stowed_h - 5.0))
     wall_tops_mm = stepped_hopper_wall_tops_mm(concept, piece_metrics, _r(rail_top + 10.0), hopper_top)
     hop_solids, hop_contacts, hop_mounts, hopper_inner_box, hop_occ = _hopper_and_output_geometry(
         hx, hy, cx, cy, rail_top, stowed_h, bat_x0, bat_x1, si["inputs"][0]["face"], has_ext, wall_tops_mm,
+        expanded_top_mm=exp_top_mm, expanded_reach_mm=exp_reach_mm,
     )
     solids.extend(hop_solids)
     contacts.extend(hop_contacts)
