@@ -12,13 +12,13 @@ from .ceilings import Cap, Penalty
 from .needed import NotStated
 from .referee_types import REFEREE_TYPES
 from .scoring import (Achievement, AnyOf, Award, CheckedAt, Copy, CountAtLeast, CountedUntil, CreditLead, InState, Observed,
-                      OtherThreshold, Pause, PiecePassage, PointsAtLeast, ThisState)
+                      OtherThreshold, Pause, PiecePassage, PointsAtLeast, ThisState, WeightedCount)
 from .season import set_type_order
 from .sizes import Dimension, Location
 from .stores import Store, Use
 from .vocab import Word
 
-MODEL_VERSION = 33
+MODEL_VERSION = 34
 """Bumped when a season row type, value type or field is added or removed. A meaning never changes; it is removed only together with the type,
 field or word it describes, in the same pull request (meanings.json, `meanings`). Versions 2 to 25 each reshaped
 the one before while no season had been released on it. Version 26 added part roles, terms, NotStated, the
@@ -28,6 +28,7 @@ season's field folder beside its rows). Version 28 added ordered piece passages 
 Version 29 added source-defined robot rest windows. Version 30 added alliance states decided by credited events.
 Version 31 added native person custody. Version 32 added observed deliveries.
 Version 33 added upright robot and part height observations.
+Version 34 added weighted and repeating count thresholds and point-deducting penalties.
 A season's snapshot is read only in the model format it was written in
 (snapshots.check_data_format), and regenerated after a change."""
 
@@ -40,7 +41,7 @@ ROW_TYPES: tuple[type, ...] = (
 set_type_order(ROW_TYPES)
 
 VALUE_TYPES: tuple[type, ...] = (
-    Band, Copy, PiecePassage, CreditLead, Observed, Pause, CountAtLeast, PointsAtLeast, OtherThreshold, CountedUntil, CheckedAt,
+    Band, Copy, PiecePassage, CreditLead, Observed, Pause, WeightedCount, CountAtLeast, PointsAtLeast, OtherThreshold, CountedUntil, CheckedAt,
     Use, InZone, Touches, InPersonCustody, ThisState, Measured, InState, AnyOf, Causes, Bound, Excuse, AllOf, Tier, Sanction, Every, Deem, Cancel, Waive,
 )
 """Values that live inside rows and have no id of their own."""
