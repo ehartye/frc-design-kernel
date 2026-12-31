@@ -219,7 +219,12 @@ def filter_observation_for_driver(
         stock = tuple(new_stock)
 
     endgame = obs.endgame_target
-    if profile.endgame_late_s > 0.0 and endgame is not None and not endgame.latched:
+    if (
+        str(obs.phase).upper() == "DRIVER_OPERATED"
+        and profile.endgame_late_s > 0.0
+        and endgame is not None
+        and not endgame.latched
+    ):
         if obs.remaining_s > max(2.0, endgame.climb_s + 2.0) and obs.remaining_s > 16.0 - profile.endgame_late_s:
             endgame = None
 

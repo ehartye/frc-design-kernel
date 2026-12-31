@@ -49,7 +49,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     out_p = meta.get("output_port") or spec.output
     eg_yaw = meta.get("endgame_yaw")
     coords = st["ctx"].get(rid, {}).get("coords", {})
-    des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw, meta.get("station_yaws"), meta.get("bank_yaw"))
+    des_yaw = desired_port_yaw(entry, pos, yaw, dec, coords, tgt, out_p, eg_yaw, meta.get("station_yaws"), meta.get("bank_yaw"), vel_xy=st["vel"].get(rid))
     dist_goal = hypot(st["paths"][rid][-1][0] - pos[0], st["paths"][rid][-1][1] - pos[1]) if st["paths"][rid] else 0.0
     st.setdefault("drive_hint", {})[rid] = (des_yaw is not None, dist_goal)
     env = st["envelopes"][rid]
@@ -357,7 +357,7 @@ def _step_kinematic_robots(
         active_fz = active_forbidden_rules(st.get("forbidden_zones"), e.alliance, phase_ctrl)
         if active_fz and enabled:
             bumper_r = 0.5 * hypot(e.spec.bumper_x_m, e.spec.bumper_y_m)
-            vel_cmd = clamp_velocity_for_forbidden_zones(st["pos"][e.id], vel_cmd, active_fz, bumper_r)
+            vel_cmd = clamp_velocity_for_forbidden_zones(st["pos"][e.id], vel_cmd, active_fz, bumper_r, accel_mps2=e.spec.accel_mps2)
         ramp_cap = ramp_approach_speed_cap(scenario.graph, st["pos"][e.id], st["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
         sf = scenario.graph.speed_factor_at(st["pos"][e.id], st["envelopes"][e.id], margin_m=scenario.clearance_margin_m)
         if st.get("ramps"):

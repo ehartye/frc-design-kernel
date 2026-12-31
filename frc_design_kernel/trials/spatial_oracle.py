@@ -196,7 +196,8 @@ def check_ballistic_clearance(
     def _eval_sol(vel_xyz: tuple[float, float, float], fl_s: float) -> BallisticClearanceResult | None:
         nonlocal best_fail
         shot_yaw = atan2(vel_xyz[1], vel_xyz[0])
-        rel = heading_error(shot_yaw, robot_yaw_rad + face_angle(out_port.face))
+        faces = getattr(out_port, "faces", None) or (out_port.face,)
+        rel = min((heading_error(shot_yaw, robot_yaw_rad + face_angle(f)) for f in faces), key=abs)
         yaw_ok = ((out_port.turret_min_rad - tol) <= rel <= (out_port.turret_max_rad + tol)) if out_port.has_turret else (abs(rel) <= tol)
         if check_yaw and not yaw_ok:
             best_fail = best_fail or BallisticClearanceResult(False, "turret_limit", 0.0, None)
@@ -471,8 +472,11 @@ def discover_scoring_targets_from_field(
     for it in items:
         if getattr(it, "kind", None) != GeometryKind.OPENING or not str(getattr(it, "of", "")).startswith("thing."):
             continue
-        al = it.alliance.name if isinstance(getattr(it, "alliance", None), Alliance) else "NONE"
-        if al not in ("BLUE", "RED") or (center := _item_center_xyz(it)) is None:
+        raw_al = getattr(it, "alliance", None)
+        is_alliance = isinstance(raw_al, Alliance)
+        emit_als = (raw_al.name,) if is_alliance else ("BLUE", "RED")
+        key_al = raw_al.name.lower() if is_alliance else "none"
+        if (center := _item_center_xyz(it)) is None:
             continue
         match = rule_for(it.of)
         if rules:
@@ -494,11 +498,13 @@ def discover_scoring_targets_from_field(
                 mode = "place"
             elif (mode == "ranged" and not has_r) or (mode == "place" and not has_p):
                 continue
-        base = ScoringTargetSpec(al, f"{it.of} {al.lower()} {it.copy}", (round(ox, 3), round(oy, 3), round(max(0.25, oz), 3)), (round(ox, 3), round(oy, 3)), mode=mode, piece_kinds=p_kinds, priority=round(prio, 2))
-        hydrated, _ = _hydrate_one_target_opening(field_geometry, base, 0.075, intuited)
-        poses = sample_feasible_launch_poses(hydrated, ref_bot, field_geometry, graph, allowed_launch_zones=[zp for _, polys in guards.get((al, it.of), ()) for zp in polys], max_poses=4, _ctx=(ctx_r if mode == "ranged" else ctx_p))
-        s_xys = tuple((p[0], p[1]) for p in poses) if poses else ((round(ox + (1.8 if ox < cx else -1.8), 3), round(oy, 3)),)
-        targets.append(replace(hydrated, shoot_xy=s_xys[0], shoot_poses_xy=s_xys))
+        for al in emit_als:
+            base = ScoringTargetSpec(al, f"{it.of} {key_al} {it.copy}", (round(ox, 3), round(oy, 3), round(max(0.25, oz), 3)), (round(ox, 3), round(oy, 3)), mode=mode, piece_kinds=p_kinds, priority=round(prio, 2))
+            hydrated, _ = _hydrate_one_target_opening(field_geometry, base, 0.075, intuited)
+            poses = sample_feasible_launch_poses(hydrated, ref_bot, field_geometry, graph, allowed_launch_zones=[zp for _, polys in guards.get((al, it.of), ()) for zp in polys], max_poses=4, _ctx=(ctx_r if mode == "ranged" else ctx_p))
+            fb_dx = (-1.8 if al == "BLUE" else 1.8) if abs(ox - cx) < 0.25 else (1.8 if ox < cx else -1.8)
+            s_xys = tuple((p[0], p[1]) for p in poses) if poses else ((round(ox + fb_dx, 3), round(oy, 3)),)
+            targets.append(replace(hydrated, shoot_xy=s_xys[0], shoot_poses_xy=s_xys))
     for it in items:
         if getattr(it, "kind", None) != GeometryKind.SHAPE or not str(getattr(it, "of", "")).startswith("thing.") or not rules or it.of in claimed:
             continue

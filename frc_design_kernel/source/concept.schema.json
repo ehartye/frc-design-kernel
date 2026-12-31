@@ -203,6 +203,12 @@
         },
         "frameProfile": {
           "$ref": "#/$defs/frameProfile"
+        },
+        "bellyPackaging": {
+          "enum": [
+            "standard",
+            "between-modules"
+          ]
         }
       }
     },
@@ -320,6 +326,9 @@
         },
         "expandedReach": {
           "$ref": "#/$defs/quantity"
+        },
+        "bumperContainment": {
+          "type": "boolean"
         }
       }
     },
@@ -401,7 +410,6 @@
       "type": "object",
       "required": [
         "id",
-        "face",
         "kind",
         "pieces",
         "secondsPerPiece",
@@ -409,7 +417,7 @@
         "successFraction"
       ],
       "additionalProperties": false,
-      "description": "A scoring or passing output port on a named robot face.",
+      "description": "A scoring or passing output port on a named robot face or pair of faces.",
       "properties": {
         "id": {
           "type": "string",
@@ -417,6 +425,14 @@
         },
         "face": {
           "$ref": "#/$defs/face"
+        },
+        "faces": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/face"
+          }
         },
         "kind": {
           "enum": [

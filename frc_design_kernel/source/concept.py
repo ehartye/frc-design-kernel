@@ -165,6 +165,7 @@ def _normalize_body(raw_body: dict) -> dict:
                 if not (0.0 < frac < 0.5):
                     raise DesignError(f"body.frameProfile.shortSideFractions[{i}]", "must lie strictly between 0 and 0.5", "Use a fraction like 0.1")
         body["frameProfile"] = dict(profile)
+    body["bellyPackaging"] = raw_body.get("bellyPackaging", "standard")
     return body
 
 
@@ -197,9 +198,24 @@ def _normalize_input(raw_inp: dict, idx: int, bumper_m: float = 0.0) -> dict:
 def _normalize_output(raw_out: dict, idx: int) -> dict:
     where = f"outputs[{idx}]"
     kind = raw_out["kind"]
+    raw_faces = raw_out.get("faces")
+    raw_face = raw_out.get("face")
+    if raw_faces is not None:
+        faces = list(raw_faces)
+        if len(set(faces)) != len(faces):
+            raise DesignError(f"{where}.faces", "must list distinct robot faces", 'Remove duplicate entries from "faces"')
+        if raw_face is not None and raw_face != faces[0]:
+            raise DesignError(f"{where}.face", f'"{raw_face}" must match faces[0] ("{faces[0]}")', 'Set "face" equal to faces[0] or omit "face"')
+        face = faces[0]
+    elif raw_face is not None:
+        face = raw_face
+        faces = [raw_face]
+    else:
+        raise DesignError(where, 'must specify "face" or "faces"', 'Add "face" or "faces": ["front", "back"]')
     out = {
         "id": raw_out["id"],
-        "face": raw_out["face"],
+        "face": face,
+        "faces": faces,
         "kind": kind,
         "pieces": list(raw_out["pieces"]),
         "secondsPerPiece": normalize_quantity(raw_out["secondsPerPiece"], "time", f"{where}.secondsPerPiece", positive=True),
@@ -265,6 +281,19 @@ def parse_concept(raw: dict, *, path: Path | None = None, raw_bytes: bytes | Non
             )
         drive["strafeSpeed"] = normalize_quantity(drive_raw["strafeSpeed"], "speed", "drive.strafeSpeed", positive=True)
     body = _normalize_body(raw["body"])
+    if body["bellyPackaging"] == "between-modules":
+        if drive_type != "swerve":
+            raise DesignError(
+                "body.bellyPackaging",
+                '"between-modules" requires drive.type to be "swerve"',
+                'Set drive.type to "swerve" or body.bellyPackaging to "standard"',
+            )
+        if body["frameLength"].value < 0.50 - 1e-9 or body["frameWidth"].value < 0.50 - 1e-9:
+            raise DesignError(
+                "body.bellyPackaging",
+                '"between-modules" requires frameLength >= 0.50 m and frameWidth >= 0.50 m',
+                'Enlarge frameLength and frameWidth to >= 0.50 m or use "standard"',
+            )
     bumper_m = body["bumper"].value
     stowed_h = body["stowedHeight"].value
     max_h = body["maxHeight"].value
@@ -276,6 +305,7 @@ def parse_concept(raw: dict, *, path: Path | None = None, raw_bytes: bytes | Non
     storage = {
         "capacity": cap,
         "transferTime": normalize_quantity(raw["storage"]["transferTime"], "time", "storage.transferTime", nonneg=True),
+        "bumperContainment": bool(raw["storage"].get("bumperContainment", False)),
     }
     if "expandedHeight" in raw["storage"]:
         exp_h = normalize_quantity(raw["storage"]["expandedHeight"], "length", "storage.expandedHeight", positive=True)

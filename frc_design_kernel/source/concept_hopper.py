@@ -5,6 +5,12 @@ from __future__ import annotations
 from math import cos, degrees, floor, hypot, radians, sin, sqrt, tan
 
 from .concept_geometry_spec import GRAVITY, face_angle, face_normal, muzzle_reach_m
+from .concept_packaging import (
+    BELLY_CHANNEL_FLOOR_OFFSET_M,
+    BELLY_TURRET_PIVOT_OFFSET_M,
+    swerve_module_keepouts_m,
+    upper_tray_bounds_m,
+)
 from .concept_hopper_pack import (
     DEFAULT_PIECE_RADIUS_M,
     _grid_axis,
@@ -30,8 +36,14 @@ def turret_mount_spec(spec: object) -> dict | None:
         return None
     fx, fy = float(spec.frame_x_m), float(spec.frame_y_m)
     stowed_h = float(spec.stowed_height_m)
-    top_floor = max(0.24 + WHEEL_BASE_Z_M, stowed_h)
-    pivot_z = min(top_floor - 0.035, max(0.24 + WHEEL_BASE_Z_M, float(out.release_height_m) - 0.05))
+    gc = float(getattr(spec, "ground_clearance_m", 0.0508))
+    if getattr(spec, "belly_packaging", "standard") == "between-modules":
+        min_pivot_z = gc + BELLY_TURRET_PIVOT_OFFSET_M
+        top_floor = max(min_pivot_z + 0.045, stowed_h)
+        pivot_z = min(top_floor - 0.035, max(min_pivot_z, float(out.release_height_m) - 0.04))
+    else:
+        top_floor = max(0.24 + WHEEL_BASE_Z_M, stowed_h)
+        pivot_z = min(top_floor - 0.035, max(0.24 + WHEEL_BASE_Z_M, float(out.release_height_m) - 0.05))
     reach = muzzle_reach_m(spec)
     if out.has_turret:
         px, py = 0.0, 0.0
@@ -197,6 +209,26 @@ def _firing_wall_top_m(
     return round(max(z0 + 0.04, min(z1_full, z_top)), 6)
 
 
+def _hopper_keep_out_box(spec: object, mount: dict | None, z0: float, z1_full: float) -> dict | None:
+    if mount is None:
+        return None
+    px, py, pz = mount["pivotM"]
+    bhx, bhy, bhz = mount["bodyHalfSizeM"]
+    kz0 = max(z0 + 0.05, pz - bhz - 0.005)
+    if spec.output.has_turret:
+        r_s = float(mount["sweepRadiusM"]) + 0.005
+        return {
+            "fromM": [round(px - r_s, 6), round(py - r_s, 6), round(kz0, 6)],
+            "toM": [round(px + r_s, 6), round(py + r_s, 6), round(z1_full, 6)],
+        }
+    onx, _ = face_normal(spec.output.face)
+    rx, ry = (bhx + 0.005, bhy + 0.005) if abs(onx) > 0.5 else (bhy + 0.005, bhx + 0.005)
+    return {
+        "fromM": [round(px - rx, 6), round(py - ry, 6), round(kz0, 6)],
+        "toM": [round(px + rx, 6), round(py + ry, 6), round(z1_full, 6)],
+    }
+
+
 def compute_concept_hopper_bounds(
     spec: object,
     piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
@@ -217,30 +249,22 @@ def compute_concept_hopper_bounds(
     eff_top = max(stowed_h, float(exp_h_raw)) if (expanded and exp_h_raw is not None) else stowed_h
     is_expanded = bool(expanded and (eff_top > stowed_h + 1e-6 or exp_r > 1e-6))
     z1_full = eff_top - 0.008
-    z0 = max(0.12, gc + 0.055)
-    if z0 > z1_full - 0.04:
-        z0 = max(0.06, z1_full - 0.04)
+    belly_pkg = str(getattr(spec, "belly_packaging", "standard"))
+    if belly_pkg == "between-modules":
+        z0 = max(0.04, gc + BELLY_CHANNEL_FLOOR_OFFSET_M)
+        if z0 > z1_full - 0.04:
+            z0 = max(0.04, z1_full - 0.04)
+        corner_keepouts = swerve_module_keepouts_m(fx, fy, gc)
+    else:
+        z0 = max(0.12, gc + 0.055)
+        if z0 > z1_full - 0.04:
+            z0 = max(0.06, z1_full - 0.04)
+        corner_keepouts = []
+    upper_tray = upper_tray_bounds_m(spec, wall_t, z1_full, expanded=expanded)
 
     mount = turret_mount_spec(spec)
     mast = climber_mast_box_m(spec)
-    keep_out = None
-    if mount is not None:
-        px, py, pz = mount["pivotM"]
-        bhx, bhy, bhz = mount["bodyHalfSizeM"]
-        kz0 = max(z0 + 0.05, pz - bhz - 0.005)
-        if spec.output.has_turret:
-            r_s = float(mount["sweepRadiusM"]) + 0.005
-            keep_out = {
-                "fromM": [round(px - r_s, 6), round(py - r_s, 6), round(kz0, 6)],
-                "toM": [round(px + r_s, 6), round(py + r_s, 6), round(z1_full, 6)],
-            }
-        else:
-            onx, _ = face_normal(spec.output.face)
-            rx, ry = (bhx + 0.005, bhy + 0.005) if abs(onx) > 0.5 else (bhy + 0.005, bhx + 0.005)
-            keep_out = {
-                "fromM": [round(px - rx, 6), round(py - ry, 6), round(kz0, 6)],
-                "toM": [round(px + rx, 6), round(py + ry, 6), round(z1_full, 6)],
-            }
+    keep_out = _hopper_keep_out_box(spec, mount, z0, z1_full)
 
     x0, y0, x1, y1 = -hx_in, -hy_in, hx_in, hy_in
     if expanded and exp_r > 1e-6:
@@ -298,6 +322,9 @@ def compute_concept_hopper_bounds(
         "hopperPanelsM": panels,
         "turretMountM": mount,
         "climberMastM": mast,
+        "bellyPackaging": belly_pkg,
+        "cornerKeepOuts": corner_keepouts,
+        "upperTrayBounds": upper_tray,
     }
 
 

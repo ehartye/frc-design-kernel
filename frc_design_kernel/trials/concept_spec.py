@@ -119,9 +119,18 @@ class OutputPortSpec:
     place_height_max_m: float = 1.00
     pieces: tuple[str, ...] = ()
     lift_rate_mps: float | None = None
+    faces: tuple[str, ...] = ()
 
     def __post_init__(self):
         face_normal(self.face)
+        if not self.faces:
+            object.__setattr__(self, "faces", (self.face,))
+        if len(self.faces) not in (1, 2) or len(set(self.faces)) != len(self.faces):
+            raise ValueError(f"output.faces must contain 1 or 2 distinct faces, got {self.faces!r}")
+        for f in self.faces:
+            face_normal(f)
+        if self.faces[0] != self.face:
+            raise ValueError(f"output.face ({self.face!r}) must match output.faces[0] ({self.faces[0]!r})")
         if self.kind not in ("ranged", "place"):
             raise ValueError(f"unsupported output kind: {self.kind!r}")
         _check_pos(self.seconds_per_piece, "output.seconds_per_piece")
@@ -156,6 +165,8 @@ class ConceptRobotSpec:
     expanded_height_m: float = 0.0
     expanded_reach_m: float = 0.0
     stowed_capacity: int = 0
+    belly_packaging: str = "standard"
+    bumper_containment: bool = False
 
     def __post_init__(self):
         if not self.inputs:
@@ -184,6 +195,10 @@ class ConceptRobotSpec:
     @property
     def canonical_drive_type(self) -> str:
         return "differential" if self.drive_type == "tank" else self.drive_type
+
+    @property
+    def is_holonomic(self) -> bool:
+        return self.canonical_drive_type in ("swerve", "mecanum", "other")
 
     @property
     def effective_strafe_speed_mps(self) -> float:
@@ -270,6 +285,55 @@ class ConceptRobotSpec:
 
 
 
+def _output_port_from_si(out: dict, deg2rad: float) -> OutputPortSpec:
+    faces = tuple(out.get("faces") or (out["face"],))
+    if out["kind"] == "ranged":
+        r = out["ranged"]
+        turret = r.get("turret")
+        fwm = r.get("firesWhileMoving")
+        return OutputPortSpec(
+            id=out["id"],
+            face=out["face"],
+            kind="ranged",
+            seconds_per_piece=out["secondsPerPiece"].value,
+            requires_stop=out["requiresStop"],
+            success_fraction=out["successFraction"].value,
+            release_height_m=r["releaseHeight"].value,
+            launch_speed_min_mps=r["launchSpeed"].low,
+            launch_speed_max_mps=r["launchSpeed"].high,
+            elev_min_rad=r["elevation"].low * deg2rad,
+            elev_max_rad=r["elevation"].high * deg2rad,
+            elev_slew_rad_s=(r["elevationSlew"].value if "elevationSlew" in r else 90.0) * deg2rad,
+            aim_tol_rad=r["aimTolerance"].value * deg2rad,
+            has_turret=turret is not None,
+            turret_min_rad=turret.low * deg2rad if turret else 0.0,
+            turret_max_rad=turret.high * deg2rad if turret else 0.0,
+            turret_slew_rad_s=(r["turretSlew"].value if "turretSlew" in r else 360.0) * deg2rad,
+            fires_while_moving=fwm is not None,
+            moving_max_speed_mps=fwm["maxRobotSpeed"].value if fwm else 0.0,
+            moving_success_fraction=fwm["successFraction"].value if fwm else 0.0,
+            pieces=tuple(out.get("pieces") or ()),
+            faces=faces,
+        )
+    p = out["place"]
+    return OutputPortSpec(
+        id=out["id"],
+        face=out["face"],
+        kind="place",
+        seconds_per_piece=out["secondsPerPiece"].value,
+        requires_stop=out["requiresStop"],
+        success_fraction=out["successFraction"].value,
+        stand_off_min_m=p["standOff"].low,
+        stand_off_max_m=p["standOff"].high,
+        place_heading_tol_rad=p["headingTolerance"].value * deg2rad,
+        place_height_min_m=p["releaseHeight"].low,
+        place_height_max_m=p["releaseHeight"].high,
+        pieces=tuple(out.get("pieces") or ()),
+        lift_rate_mps=p["liftRate"].value if "liftRate" in p else None,
+        faces=faces,
+    )
+
+
 def concept_to_robot_spec(concept) -> ConceptRobotSpec:
     """Convert a validated frc-design-kernel/concept@1 Concept into a SI ConceptRobotSpec."""
     si = concept.si
@@ -292,52 +356,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
         )
         for inp in si["inputs"]
     )
-    outputs = []
-    for out in si["outputs"]:
-        if out["kind"] == "ranged":
-            r = out["ranged"]
-            turret = r.get("turret")
-            fwm = r.get("firesWhileMoving")
-            outputs.append(OutputPortSpec(
-                id=out["id"],
-                face=out["face"],
-                kind="ranged",
-                seconds_per_piece=out["secondsPerPiece"].value,
-                requires_stop=out["requiresStop"],
-                success_fraction=out["successFraction"].value,
-                release_height_m=r["releaseHeight"].value,
-                launch_speed_min_mps=r["launchSpeed"].low,
-                launch_speed_max_mps=r["launchSpeed"].high,
-                elev_min_rad=r["elevation"].low * deg2rad,
-                elev_max_rad=r["elevation"].high * deg2rad,
-                elev_slew_rad_s=(r["elevationSlew"].value if "elevationSlew" in r else 90.0) * deg2rad,
-                aim_tol_rad=r["aimTolerance"].value * deg2rad,
-                has_turret=turret is not None,
-                turret_min_rad=turret.low * deg2rad if turret else 0.0,
-                turret_max_rad=turret.high * deg2rad if turret else 0.0,
-                turret_slew_rad_s=(r["turretSlew"].value if "turretSlew" in r else 360.0) * deg2rad,
-                fires_while_moving=fwm is not None,
-                moving_max_speed_mps=fwm["maxRobotSpeed"].value if fwm else 0.0,
-                moving_success_fraction=fwm["successFraction"].value if fwm else 0.0,
-                pieces=tuple(out.get("pieces") or ()),
-            ))
-        else:
-            p = out["place"]
-            outputs.append(OutputPortSpec(
-                id=out["id"],
-                face=out["face"],
-                kind="place",
-                seconds_per_piece=out["secondsPerPiece"].value,
-                requires_stop=out["requiresStop"],
-                success_fraction=out["successFraction"].value,
-                stand_off_min_m=p["standOff"].low,
-                stand_off_max_m=p["standOff"].high,
-                place_heading_tol_rad=p["headingTolerance"].value * deg2rad,
-                place_height_min_m=p["releaseHeight"].low,
-                place_height_max_m=p["releaseHeight"].high,
-                pieces=tuple(out.get("pieces") or ()),
-                lift_rate_mps=p["liftRate"].value if "liftRate" in p else None,
-            ))
+    outputs = [_output_port_from_si(out, deg2rad) for out in si["outputs"]]
     endgame = endgame_port_from_si(si.get("endgame"))
     cap_by_piece = tuple(
         (normalize_piece_token(k), max(0, int(round(q.value))))
@@ -383,4 +402,6 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
         expanded_height_m=exp_h_m,
         expanded_reach_m=exp_r_m,
         stowed_capacity=stowed_cap,
+        belly_packaging=str(body.get("bellyPackaging", "standard")),
+        bumper_containment=bool(si["storage"].get("bumperContainment", False)),
     )
