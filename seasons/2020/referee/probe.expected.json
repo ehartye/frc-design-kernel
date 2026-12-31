@@ -1,0 +1,31 @@
+{
+ "about": "Hand-worked totals of the 2020 INFINITE RECHARGE scoring probe, from Table 4-2 of the 2020 manual.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": ["event.other"],
+ "event_credits": [
+  {"piece": "cell-red-outer-4-1", "at": 4, "credited": ["ach.cell-outer"]},
+  {"piece": "cell-red-inner-5-1", "at": 5, "credited": ["ach.cell-inner"]},
+  {"piece": "cell-red-bottom-6-1", "at": 6, "credited": ["ach.cell-bottom"]},
+  {"piece": "cell-blue-outer-4-1", "at": 4, "credited": ["ach.cell-outer"]},
+  {"piece": "cell-blue-bottom-6-1", "at": 6, "credited": ["ach.cell-bottom"]}
+ ],
+ "worked": {
+  "RED": [
+   {"what": "AUTO POWER CELLS: 2 OUTER, 1 INNER, 1 BOTTOM", "sum": "2 x 4 + 1 x 6 + 1 x 2", "points": 16, "manual": [{"page": 41, "lines": "1532-1534"}]},
+   {"what": "TELEOP POWER CELLS: 3 OUTER, 1 INNER, 2 BOTTOM", "sum": "3 x 2 + 1 x 3 + 2 x 1", "points": 11, "manual": [{"page": 41, "lines": "1532-1534"}]},
+   {"what": "CONTROL PANEL: ROTATION + POSITION", "sum": "10 + 20", "points": 30, "manual": [{"page": 41, "lines": "1535-1536"}]},
+   {"what": "ENDGAME: 2 HANG + LEVEL", "sum": "2 x 25 + 15", "points": 65, "manual": [{"page": 41, "lines": "1537-1539"}]},
+   {"what": "OPERATIONAL (65 >= 65) + ENERGIZED + WIN", "ranking_points": 4, "manual": [{"page": 41, "lines": "1540-1543"}]}
+  ],
+  "BLUE": [
+   {"what": "AUTO POWER CELLS: 1 OUTER, 1 BOTTOM", "sum": "1 x 4 + 1 x 2", "points": 6, "manual": [{"page": 41, "lines": "1532-1533"}]},
+   {"what": "TELEOP POWER CELLS: 2 OUTER, 1 INNER", "sum": "2 x 2 + 1 x 3", "points": 7, "manual": [{"page": 41, "lines": "1533-1534"}]},
+   {"what": "ENDGAME: 1 HANG", "sum": "1 x 25", "points": 25, "manual": [{"page": 41, "lines": "1537"}]},
+   {"what": "Endgame 25 < 65, not ENERGIZED, loss", "ranking_points": 0, "manual": [{"page": 41, "lines": "1540-1543"}]}
+  ]
+ },
+ "match_points": {"RED": 122, "BLUE": 38},
+ "ranking_points": {"RED": 4, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}
