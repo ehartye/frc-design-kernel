@@ -1,0 +1,148 @@
+{
+ "about": "Scoring cases written from the 2018 FIRST POWER UP manual (Table 4-1, Table 4-2, Table 4-3).",
+ "cases": [
+  {
+   "case": "AUTO-RUN (3 robots x 5 = 15, capped at 1 per robot) + AUTO SWITCH ownership (2 + 2*5 = 12, manual p.40 example) + AUTO QUEST (1 RP)",
+   "manual": [
+    {"page": 40, "lines": "1340-1370"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.auto-run", "period": "period.auto", "robot": 1, "count": 2},
+       {"achievement": "ach.auto-run", "period": "period.auto", "robot": 2, "count": 1},
+       {"achievement": "ach.auto-run", "period": "period.auto", "robot": 3, "count": 1},
+       {"achievement": "ach.switch-ownership-est", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.switch-ownership-sec", "period": "period.auto", "robot": null, "count": 5},
+       {"achievement": "ach.switch-owned-auto-end", "period": "period.auto", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 27, "BLUE": 0},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "VAULT POWER CUBES (3 in BOOST = 15) + BOOST Level 3 (10 s doubled SWITCH & SCALE = 40) + normal TELEOP SCALE (1 + 10 = 11) = 66",
+   "manual": [
+    {"page": 40, "lines": "1340-1370"},
+    {"page": 41, "lines": "1385-1405"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.vault-boost-cube", "period": "period.teleop", "robot": null, "count": 3},
+       {"achievement": "ach.boost-3", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.boost-switch", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.boost-scale", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.switch-ownership-sec-boost", "period": "period.teleop", "robot": null, "count": 10},
+       {"achievement": "ach.scale-ownership-sec-boost", "period": "period.teleop", "robot": null, "count": 10},
+       {"achievement": "ach.scale-ownership-est", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.scale-ownership-sec", "period": "period.teleop", "robot": null, "count": 10}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 66, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "ENDGAME with LEVITATE: 3 VAULT cubes (15) + 2 CLIMB (60) + 1 PARK (upgraded to LEVITATE 30 by 3-robot cap) = 105 + FACE THE BOSS (1 RP) + Win (2 RP)",
+   "manual": [
+    {"page": 40, "lines": "1355-1365"},
+    {"page": 41, "lines": "1390-1415"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.vault-levitate-cube", "period": "period.teleop", "robot": null, "count": 3},
+       {"achievement": "ach.levitate", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.climbing", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.climbing", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.parking", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.climbing", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.parking", "period": "period.teleop", "robot": 2, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 105, "BLUE": 35},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "FOUL (5) and TECH FOUL (25) credit points to opponent alliance; Tie awards 1 RP each",
+   "manual": [
+    {"page": 43, "lines": "1435-1445"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.climbing", "period": "period.teleop", "robot": 1, "count": 1}
+      ],
+      "penalties": [
+       {"penalty": "pen.foul", "count": 1},
+       {"penalty": "pen.tech-foul", "count": 1}
+      ]
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 30, "BLUE": 30},
+   "ranking_points": {"RED": 1, "BLUE": 1}
+  },
+  {
+   "case": "PLAYOFF match: 3 CLIMB (90) earns match points with no Ranking Points",
+   "manual": [
+    {"page": 40, "lines": "1338-1365"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "events": [],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.climbing", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.climbing", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.climbing", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 90, "BLUE": 0}
+  }
+ ]
+}
