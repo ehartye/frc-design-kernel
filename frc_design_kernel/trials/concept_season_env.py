@@ -6,13 +6,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from math import atan2, ceil, cos, hypot, pi, sin, sqrt
 
-from game_model.field import Thing
 from game_model.geometry_types import GeometryKind
-from game_model.scoring import Achievement, Award, CreditLead, InState, Observed, unwrap
-from game_model.vocab import Actor, Alliance, Belonging, Judge, Nature
+from game_model.vocab import Alliance
 
 from .concept_human_transport import intuit_after_score_by_opening
 from .concept_metrics import StaffedSupplySpec, chute_slot_lateral_offsets
+from .concept_prematch_states import (
+    initial_fms_assertions as initial_element_and_fms_assertions,
+    resolve_prematch_endgame_setup,
+)
 from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle, muzzle_reach_m
 
 
@@ -344,153 +346,6 @@ def build_parent_grouped_stock(
                 (round(px, 4), round(py, 4), round(pz, 3)),
                 enclosing_zone_fn(field, (px, py)),
             ))
-    return out
-
-
-def _collect_nested_states(cond, out_neg: set[str], out_all: set[str]) -> None:
-    if isinstance(cond, InState):
-        target = getattr(cond, "state", None) or getattr(cond, "row", None)
-        if target is not None:
-            sid = unwrap(target).id
-            out_all.add(sid)
-            if not cond.holds:
-                out_neg.add(sid)
-    for item in getattr(cond, "things", ()) or ():
-        row = unwrap(item)
-        if isinstance(row, Achievement):
-            out_all.add(row.id)
-    for attr in ("conditions", "of", "members", "any_of", "all_of"):
-        for sub in getattr(cond, attr, ()) or ():
-            _collect_nested_states(sub, out_neg, out_all)
-
-
-def _element_holders(field, thing_row) -> list[str]:
-    thing_id = thing_row.id
-    keys: list[str] = []
-    seen: set[str] = set()
-    if field is not None:
-        for it in getattr(field, "items", ()):
-            if it.of != thing_id:
-                continue
-            al = it.alliance.name.lower() if isinstance(it.alliance, Alliance) else "none"
-            key = f"{it.of} {al} {it.copy}"
-            if key not in seen:
-                seen.add(key)
-                keys.append(key)
-    if keys:
-        return sorted(keys)
-    copies = getattr(thing_row, "copies", None)
-    n = int(copies.si) if hasattr(copies, "si") and copies.si else 1
-    belongs = getattr(thing_row, "belongs", None)
-    sides = ("blue", "red") if belongs is Belonging.EACH_ALLIANCE else ("none",)
-    return [f"{thing_id} {al} {c}" for al in sides for c in range(1, max(1, n) + 1)]
-
-
-def _award_points_by_ach(season) -> dict[str, float]:
-    pts: dict[str, float] = {}
-    for aw in season.of_type(Award):
-        val = getattr(aw, "value", None)
-        amt = float(val.si) if hasattr(val, "si") else 0.0
-        ach0 = unwrap(getattr(aw, "achievement", None))
-        if isinstance(ach0, Achievement):
-            pts[ach0.id] = max(pts.get(ach0.id, 0.0), amt)
-    return pts
-
-
-def initial_element_and_fms_assertions(season, field=None) -> list[dict]:
-    """Initialize non-defining FMS/officials alliance and element states needed at t=0."""
-    by_id = {a.id: a for a in season.of_type(Achievement)}
-    direct_neg: set[str] = set()
-    for ach in by_id.values():
-        if isinstance(ach.test, Observed):
-            for cond in ach.test.conditions:
-                _collect_nested_states(cond, direct_neg, set())
-    # Transitive expansion of negated states through defining parent achievements.
-    neg_closure: set[str] = set(direct_neg)
-    frontier = list(direct_neg)
-    while frontier:
-        cur = frontier.pop()
-        ach = by_id.get(cur)
-        if ach is None or not isinstance(ach.test, Observed):
-            continue
-        sub_all: set[str] = set()
-        for cond in ach.test.conditions:
-            _collect_nested_states(cond, sub_all, sub_all)
-        for inv in ach.test.involves:
-            row = unwrap(inv)
-            if isinstance(row, Achievement):
-                sub_all.add(row.id)
-        for sid in sub_all:
-            if sid not in neg_closure:
-                neg_closure.add(sid)
-                frontier.append(sid)
-
-    out: list[dict] = []
-    emitted: set[tuple[str, str]] = set()
-
-    def _add(state_id: str, holder: str, holds: bool) -> None:
-        if (state_id, holder) not in emitted:
-            emitted.add((state_id, holder))
-            out.append({"state": state_id, "holder": holder, "holds": holds})
-
-    # 1. Negated non-defining states (alliance or element).
-    for sid in sorted(neg_closure):
-        ach = by_id.get(sid)
-        if ach is None or not isinstance(ach.test, Observed):
-            continue
-        if ach.test.nature is not Nature.STATE or ach.test.defining:
-            continue
-        if isinstance(ach.test.credit_lead, CreditLead):
-            continue
-        if ach.test.judged_by not in (Judge.FIELD_SYSTEM, Judge.OFFICIALS):
-            continue
-        if ach.actor is Actor.ALLIANCE:
-            for al in ("BLUE", "RED"):
-                _add(sid, al, False)
-        elif ach.actor is Actor.ELEMENT:
-            for inv in ach.test.involves:
-                row = unwrap(inv)
-                if isinstance(row, Thing):
-                    for h in _element_holders(field, row):
-                        _add(sid, h, False)
-
-    # 2. Pre-match decided_at == 0s non-defining ELEMENT states (e.g. selectable field-element configs).
-    if field is not None:
-        award_pts = _award_points_by_ach(season)
-        # Map each state -> max award points of any achievement that requires it.
-        state_val: dict[str, float] = {}
-        for ach in by_id.values():
-            if not isinstance(ach.test, Observed):
-                continue
-            pts = award_pts.get(ach.id, 0.0)
-            if pts <= 0:
-                continue
-            refs: set[str] = set()
-            for cond in ach.test.conditions:
-                _collect_nested_states(cond, set(), refs)
-            for r in refs:
-                state_val[r] = max(state_val.get(r, 0.0), pts)
-        prematch_by_thing: dict[str, list[Achievement]] = {}
-        for ach in by_id.values():
-            if not isinstance(ach.test, Observed) or ach.test.nature is not Nature.STATE or ach.test.defining:
-                continue
-            if ach.actor is not Actor.ELEMENT or ach.test.judged_by not in (Judge.FIELD_SYSTEM, Judge.OFFICIALS):
-                continue
-            dec_at = getattr(ach.test, "decided_at", None)
-            if not (hasattr(dec_at, "si") and float(dec_at.si) == 0.0):
-                continue
-            things = [unwrap(inv) for inv in ach.test.involves if isinstance(unwrap(inv), Thing)]
-            if len(things) == 1:
-                prematch_by_thing.setdefault(things[0].id, (things[0], []))[1].append(ach)
-        for _tid, (thing_row, achs) in sorted(prematch_by_thing.items()):
-            holders = _element_holders(field, thing_row)
-            if not holders:
-                continue
-            ranked = sorted(achs, key=lambda a: (-state_val.get(a.id, 0.0), a.id))
-            winner = ranked[0].id
-            for h in holders:
-                for a in ranked:
-                    _add(a.id, h, a.id == winner)
     return out
 
 

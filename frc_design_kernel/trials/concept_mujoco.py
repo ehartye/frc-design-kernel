@@ -15,7 +15,7 @@ from .ai_observation import build_tactical_observation, step_robot_decision, upd
 from .ai_targets import desired_port_yaw, follow_waypoints_safe
 from .concept_drive import differential_drive_3d, drive_3d_robot, mecanum_drive_3d, swerve_drive_3d
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
-from .concept_field import resolve_piece_specs
+from .concept_field import initial_fms_assertions, resolve_piece_specs
 from .concept_geometry import build_world_viewer_meshes
 from .concept_mujoco_contacts import expel_beaching_pieces, extract_mujoco_contacts
 from .concept_mujoco_ports import (
@@ -339,7 +339,8 @@ def run_mujoco_concept_match(
     match_end = float(phases[-1]["end"]["si"])
     duration_s = max(match_end, float(schedule["horizon"])) if seconds is None else float(seconds)
     rest_obs = RosterRestObserver(season, schedule, is_solo)
-    floor_key, init_states = static_geo["floor_key"], list(static_geo["init_states"])
+    floor_key = static_geo["floor_key"]
+    init_states = list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])
     drivers = ctx["drivers"]
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
     window_fn = lambda al, now: _window_state(referee, credit_state, active_windows, auto_end, match_end, al, now)

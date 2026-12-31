@@ -84,7 +84,7 @@ def _interior_seg(ax: float, ay: float, bx: float, by: float) -> tuple[float, fl
     return (ax, ay, bx, by) if hypot(bx - ax, by - ay) <= 1.0 else (ax + 0.30 * (bx - ax), ay + 0.30 * (by - ay), ax + 0.70 * (bx - ax), ay + 0.70 * (by - ay))
 
 
-def _check_lane_fidelity(scenario, frames: Sequence, bot_id: str, primary_lane: str, field) -> tuple[bool, str]:
+def _check_lane_fidelity(scenario, frames: Sequence, bot_id: str, primary_lane: str, field, entry=None) -> tuple[bool, str]:
     ramp_segs, flat_segs = [], []
     graph = getattr(scenario, "graph", None)
     pts = getattr(graph, "points", {}) if graph is not None else {}
@@ -134,8 +134,17 @@ def _check_lane_fidelity(scenario, frames: Sequence, bot_id: str, primary_lane: 
             ramp_stall_s = 0.0
         prev_t, prev_xy = t, (px, py)
 
+    spec = getattr(entry, "spec", None)
+    is_expandable = (
+        spec is not None
+        and spec.effective_upright_height_m(spec.capacity) > spec.stowed_height_m + 1e-4
+    )
     total_cross = flat_cross + ramp_cross
-    ok = not (primary_is_flat and has_both and ((total_cross >= 2 and ramp_cross / total_cross > 0.50) or max_ramp_stall_s >= 4.0))
+    ok = not (
+        primary_is_flat
+        and has_both
+        and (max_ramp_stall_s >= 4.0 or (not is_expandable and total_cross >= 2 and ramp_cross / total_cross > 0.50))
+    )
     if total_cross == 0:
         return ok, primary_lane
     if primary_is_flat and flat_cross >= ramp_cross:

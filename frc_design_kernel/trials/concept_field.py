@@ -322,11 +322,11 @@ def launch_zone_allows(
     return True
 
 
-def initial_fms_assertions(season, field=None) -> list[dict]:
+def initial_fms_assertions(season, field=None, scenario=None) -> list[dict]:
     """Initialize non-defining FMS/officials alliance and element states needed at t=0."""
-    from .concept_season_env import initial_element_and_fms_assertions
+    from .concept_prematch_states import initial_fms_assertions as _init_prematch
 
-    return initial_element_and_fms_assertions(season, field)
+    return _init_prematch(season, field, scenario=scenario)
 
 
 from .fms_store import FmsStoreTracker  # noqa: F401
@@ -349,7 +349,7 @@ class PlacementLedger:
             if not isinstance(ach.test, Observed) or ach.test.nature is not Nature.STATE or ach.test.defining:
                 continue
             things = [unwrap(x).id for x in ach.test.involves if isinstance(unwrap(x), Thing)]
-            piece_states = [unwrap(x).id for x in ach.test.involves if isinstance(unwrap(x), Achievement)]
+            piece_states = [unwrap(x).id for x in ach.test.involves if isinstance(unwrap(x), (Achievement, Piece))]
             if not things or not piece_states:
                 continue
             if ach.actor is Actor.ELEMENT:

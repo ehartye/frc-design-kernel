@@ -284,6 +284,7 @@ def append_3d_qc_sample(scenario, ctx: dict, pos_map: dict, stock_bids: list[int
         "t": round(t, 3), "enabled": enabled, "pos": dict(pos_map),
         "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
         "actions": {r.id: (ctx["ai_decs"][r.id].action if ctx["ai_decs"][r.id] else "stop") for r in scenario.robots},
+        "reasons": {r.id: (ctx["ai_decs"][r.id].reason if ctx["ai_decs"][r.id] else "") for r in scenario.robots},
         "modules": {r.id: (ctx["ai_decs"][r.id].module if ctx["ai_decs"][r.id] else "") for r in scenario.robots},
         "latched": {r.id: (drivers[r.id].latched_s is not None) for r in scenario.robots},
         "held": {r.id: len(drivers[r.id].held) for r in scenario.robots},

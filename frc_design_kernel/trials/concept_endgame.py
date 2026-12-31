@@ -10,8 +10,10 @@ from game_model.field import Thing
 from game_model.geometry_types import GeometryKind
 from game_model.referee_index import role_of
 from game_model.quantities import Points
-from game_model.scoring import Award, InZone, Observed, Touches, unwrap
+from game_model.scoring import Achievement, Award, InState, InZone, Measured, Observed, Touches, unwrap
 from game_model.vocab import Actor, Alliance, Control, ThingKind, ZoneTest
+
+from .concept_prematch_states import detect_prematch_configurable_things, item_pieces
 
 
 from .concept_endgame_dock import (
@@ -95,7 +97,7 @@ def _shape_item_bounds(item) -> tuple[tuple[float, float, float], tuple[tuple[fl
     pts: list[tuple[float, float]] = []
     z_los: list[float] = []
     z_his: list[float] = []
-    for pc in getattr(item, "pieces", ()) or ():
+    for pc in item_pieces(item):
         if not getattr(pc, "plan", None):
             continue
         for p in pc.plan:
@@ -111,10 +113,10 @@ def _shape_item_bounds(item) -> tuple[tuple[float, float, float], tuple[tuple[fl
     cx, cy, cz = 0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1)
     sx, sy, sz = x1 - x0, y1 - y0, z1 - z0
     is_horiz = max(sx, sy) >= 0.30 and max(sx, sy) > 2.0 * max(0.02, sz)
+    is_hang = (not is_horiz) and z0 >= 0.05 and sz >= 0.25 and max(sx, sy) >= 0.12
     app_poses: tuple[tuple[float, float], ...] = ()
     if sy >= sx:
         ends = ((round(cx, 4), round(y0, 4), round(cz, 4)), (round(cx, 4), round(y1, 4), round(cz, 4)))
-        # Outward fieldward normal perpendicular to the Y bar points toward field center (0, 0).
         nx = -1.0 if cx >= 0.0 else 1.0
         app_xy = (round(cx + nx * 0.55, 4), round(cy, 4))
         if sy >= 0.70:
@@ -129,7 +131,7 @@ def _shape_item_bounds(item) -> tuple[tuple[float, float, float], tuple[tuple[fl
             lo_x, hi_x = x0 + 0.25, x1 - 0.25
             xs_p = (max(lo_x, min(hi_x, cx - 0.34)), cx, max(lo_x, min(hi_x, cx + 0.34)))
             app_poses = tuple(dict.fromkeys((round(xv, 4), app_xy[1]) for xv in xs_p))
-    return (round(cx, 4), round(cy, 4), round(cz, 4)), ends, app_xy, is_horiz, app_poses
+    return (round(cx, 4), round(cy, 4), round(cz, 4)), ends, app_xy, (is_horiz or is_hang), app_poses
 
 
 def _zone_min_z(field, zone_id: str, alliance: Alliance) -> float | None:
@@ -157,11 +159,45 @@ def _excluded_base_top_z(field, thing_ids: set[str], alliance: Alliance) -> floa
             continue
         if isinstance(item.alliance, Alliance) and item.alliance is not alliance:
             continue
-        for pc in getattr(item, "pieces", ()) or ():
+        for pc in item_pieces(item):
             z1 = float(pc.band[1])
             if 0.005 <= z1 <= 0.30:
                 top = max(top, z1)
     return top
+
+
+def _walk_climb_conds(obs, support_ids: set[str], excl_ids: set[str], req_zones: list[str], state_ids: set[str], seen: set[str]) -> None:
+    if not isinstance(obs, Observed):
+        return
+    for cond in obs.conditions:
+        if isinstance(cond, Touches):
+            t_set = support_ids if cond.touching else excl_ids
+            for th in cond.things:
+                row = unwrap(th)
+                if isinstance(row, Thing):
+                    _expand_thing_ids(row, t_set)
+                elif isinstance(row, Achievement) and cond.touching:
+                    state_ids.add(row.id)
+                    if isinstance(row.test, Observed):
+                        for inv in row.test.involves:
+                            _expand_thing_ids(inv, support_ids)
+        elif isinstance(cond, InZone) and cond.test in (ZoneTest.ENTIRELY_IN, ZoneTest.PARTLY_IN):
+            part = unwrap(cond.part)
+            if role_of(part) == "BUMPERS" or (isinstance(part, Thing) and "bumper" in part.id.lower()):
+                for z in cond.zones:
+                    zr = unwrap(z)
+                    if getattr(zr, "id", ""):
+                        req_zones.append(zr.id)
+        elif isinstance(cond, InState) and cond.holds:
+            st = unwrap(getattr(cond, "state", None))
+            if isinstance(st, Achievement) and st.id not in seen:
+                seen.add(st.id)
+                _walk_climb_conds(st.test, support_ids, excl_ids, req_zones, state_ids, seen)
+        elif isinstance(cond, Measured):
+            subj = unwrap(getattr(cond, "subject", None))
+            if isinstance(subj, Achievement) and subj.id not in seen:
+                seen.add(subj.id)
+                _walk_climb_conds(subj.test, support_ids, excl_ids, req_zones, state_ids, seen)
 
 
 def _collect_climb_awards(season) -> list[tuple[Award, Observed, set[str], set[str], list[str], tuple[str, ...], float]]:
@@ -177,21 +213,43 @@ def _collect_climb_awards(season) -> list[tuple[Award, Observed, set[str], set[s
         support_ids: set[str] = set()
         excl_ids: set[str] = set()
         req_zones: list[str] = []
-        for cond in obs.conditions:
-            if isinstance(cond, Touches):
-                t_set = support_ids if cond.touching else excl_ids
-                for th in cond.things:
-                    _expand_thing_ids(th, t_set)
-            elif isinstance(cond, InZone) and cond.test in (ZoneTest.ENTIRELY_IN, ZoneTest.PARTLY_IN):
-                part = unwrap(cond.part)
-                if role_of(part) == "BUMPERS" or (isinstance(part, Thing) and "bumper" in part.id.lower()):
-                    for z in cond.zones:
-                        zr = unwrap(z)
-                        if getattr(zr, "id", ""):
-                            req_zones.append(zr.id)
+        state_ids: set[str] = set()
+        _walk_climb_conds(obs, support_ids, excl_ids, req_zones, state_ids, {ach.id})
         if support_ids:
             climb_awards.append((aw, obs, support_ids, excl_ids, req_zones, _award_periods(aw, obs), float(val.si)))
     return climb_awards
+
+
+def _cluster_rung_stations(rungs: Sequence[tuple], xy_tol_m: float = 0.55) -> list[list[tuple]]:
+    """Group co-located vertical ladder rungs (within ``xy_tol_m``) while keeping parallel copies separate."""
+    stations: list[list[tuple]] = []
+    for row in sorted(rungs, key=lambda r: (r[2][0], r[2][1], r[0], r[1])):
+        cx, cy = row[2][0], row[2][1]
+        placed = False
+        for grp in stations:
+            gx, gy = grp[0][2][0], grp[0][2][1]
+            if hypot(cx - gx, cy - gy) <= xy_tol_m:
+                grp.append(row)
+                placed = True
+                break
+        if not placed:
+            stations.append([row])
+    for grp in stations:
+        grp.sort(key=lambda r: (r[0], r[1]))
+    return stations
+
+
+def _award_allowed_on_station(aw_id: str, rz: float, tid: str, prematch_by_tid: Mapping[str, dict]) -> bool:
+    cfg = prematch_by_tid.get(tid)
+    if not cfg or not cfg["has_distinct_pts"] or cfg["z_low"] is None or cfg["z_high"] is None:
+        return True
+    st_high_pts, st_low_pts = cfg["states"][0], cfg["states"][-1]
+    in_high_pts = aw_id in st_high_pts["award_ids"]
+    in_low_pts = aw_id in st_low_pts["award_ids"]
+    if not (in_high_pts ^ in_low_pts):
+        return True
+    is_high_z = abs(rz - cfg["z_high"]) < abs(rz - cfg["z_low"])
+    return in_low_pts if is_high_z else in_high_pts
 
 
 def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec, ...]]:
@@ -201,6 +259,7 @@ def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec
     climb_awards = _collect_climb_awards(season)
     if not climb_awards:
         return {"BLUE": (), "RED": ()}
+    prematch_by_tid = {c["thing_id"]: c for c in detect_prematch_configurable_things(season, field)}
 
     out: dict[str, tuple[EndgameTargetSpec, ...]] = {}
     for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
@@ -221,68 +280,69 @@ def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec
                 continue
             seen_keys.add(key)
             rungs.append((geom[0][2], key, geom[0], geom[1], geom[2], geom[4]))
-        rungs.sort(key=lambda r: (r[0], r[1]))
         if not rungs:
             out[al_name] = ()
             continue
 
-        merged: dict[int, dict] = {}
-        for aw, _obs, sids, excl_ids, req_zones, periods, pts in climb_awards:
-            req_z: float | None = None
-            for zid in req_zones:
-                mz = _zone_min_z(field, zid, al_enum)
-                if mz is not None:
-                    req_z = mz if req_z is None else max(req_z, mz)
-            base_clear = _excluded_base_top_z(field, excl_ids, al_enum) + 0.024
-            req_bumper_bottom = round(req_z if req_z is not None else max(0.08, base_clear), 4)
-            eligible_idxs = [
-                i for i, row in enumerate(rungs)
-                if row[1].split(" ", 1)[0] in sids and row[0] > req_bumper_bottom + 0.05
-            ]
-            if not eligible_idxs:
-                continue
-            r_idx = eligible_idxs[0]
-            slot = merged.setdefault(r_idx, {
-                "award_ids": [], "periods": [], "points_by_period": {},
-                "req_bumper_bottom": req_bumper_bottom,
-            })
-            if aw.id not in slot["award_ids"]:
-                slot["award_ids"].append(aw.id)
-            for p in periods:
-                if p not in slot["periods"]:
-                    slot["periods"].append(p)
-                slot["points_by_period"][p] = max(float(slot["points_by_period"].get(p, 0.0)), pts)
-            slot["req_bumper_bottom"] = max(slot["req_bumper_bottom"], req_bumper_bottom)
-
+        stations = _cluster_rung_stations(rungs)
         specs: list[EndgameTargetSpec] = []
-        base_reach = round(rungs[0][0], 4)
-        for r_idx in sorted(merged):
-            rz, rkey, target_xyz, ends_xyz, app_xy, app_poses = rungs[r_idx]
-            slot = merged[r_idx]
-            req_bb = float(slot["req_bumper_bottom"])
-            lift_bottom = 0.12 if req_bb <= 0.15 else round(min(rz - 0.30, max(0.12, req_bb - 0.056 + 0.07)), 4)
-            ladder = tuple(rungs[k][1] for k in range(r_idx + 1))
-            if r_idx == 0:
-                step_reach = base_reach
-            else:
-                step_reach = round(max(rungs[k][0] - rungs[k - 1][0] for k in range(1, r_idx + 1)), 4)
-            specs.append(EndgameTargetSpec(
-                alliance=al_name,
-                key=rkey,
-                approach_xy=app_xy,
-                target_xyz=target_xyz,
-                ends_xyz=ends_xyz,
-                approach_poses_xy=app_poses,
-                award_ids=tuple(slot["award_ids"]),
-                periods=tuple(slot["periods"]),
-                points_by_period=dict(slot["points_by_period"]),
-                min_reach_height_m=base_reach,
-                step_reach_m=step_reach,
-                ladder_keys=ladder,
-                required_bumper_bottom_m=req_bb,
-                lift_body_bottom_m=lift_bottom,
-                level_rank=r_idx + 1,
-            ))
+        for station in stations:
+            merged: dict[int, dict] = {}
+            for aw, _obs, sids, excl_ids, req_zones, periods, pts in climb_awards:
+                req_z: float | None = None
+                for zid in req_zones:
+                    mz = _zone_min_z(field, zid, al_enum)
+                    if mz is not None:
+                        req_z = mz if req_z is None else max(req_z, mz)
+                base_clear = _excluded_base_top_z(field, excl_ids, al_enum) + 0.024
+                req_bumper_bottom = round(req_z if req_z is not None else max(0.08, base_clear), 4)
+                eligible_idxs = [
+                    i for i, row in enumerate(station)
+                    if row[1].split(" ", 1)[0] in sids
+                    and row[0] > req_bumper_bottom + 0.05
+                    and _award_allowed_on_station(aw.id, row[0], row[1].split(" ", 1)[0], prematch_by_tid)
+                ]
+                if not eligible_idxs:
+                    continue
+                r_idx = eligible_idxs[0]
+                slot = merged.setdefault(r_idx, {
+                    "award_ids": [], "periods": [], "points_by_period": {},
+                    "req_bumper_bottom": req_bumper_bottom,
+                })
+                if aw.id not in slot["award_ids"]:
+                    slot["award_ids"].append(aw.id)
+                for p in periods:
+                    if p not in slot["periods"]:
+                        slot["periods"].append(p)
+                    slot["points_by_period"][p] = max(float(slot["points_by_period"].get(p, 0.0)), pts)
+                slot["req_bumper_bottom"] = max(slot["req_bumper_bottom"], req_bumper_bottom)
+
+            base_reach = round(station[0][0], 4)
+            for r_idx in sorted(merged):
+                rz, rkey, target_xyz, ends_xyz, app_xy, app_poses = station[r_idx]
+                slot = merged[r_idx]
+                req_bb = float(slot["req_bumper_bottom"])
+                lift_bottom = 0.12 if req_bb <= 0.15 else round(min(rz - 0.30, max(0.12, req_bb - 0.056 + 0.07)), 4)
+                ladder = tuple(station[k][1] for k in range(r_idx + 1))
+                step_reach = base_reach if r_idx == 0 else round(max(station[k][0] - station[k - 1][0] for k in range(1, r_idx + 1)), 4)
+                specs.append(EndgameTargetSpec(
+                    alliance=al_name,
+                    key=rkey,
+                    approach_xy=app_xy,
+                    target_xyz=target_xyz,
+                    ends_xyz=ends_xyz,
+                    approach_poses_xy=app_poses,
+                    award_ids=tuple(slot["award_ids"]),
+                    periods=tuple(slot["periods"]),
+                    points_by_period=dict(slot["points_by_period"]),
+                    min_reach_height_m=base_reach,
+                    step_reach_m=step_reach,
+                    ladder_keys=ladder,
+                    required_bumper_bottom_m=req_bb,
+                    lift_body_bottom_m=lift_bottom,
+                    level_rank=r_idx + 1,
+                ))
+        specs.sort(key=lambda sp: (sp.level_rank, sp.target_xyz[2], sp.key))
         out[al_name] = tuple(specs)
     return out
 

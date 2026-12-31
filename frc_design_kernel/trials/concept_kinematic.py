@@ -19,11 +19,11 @@ from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
 from .concept_drive import step_drive_kinematic
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
 from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
-                            cached_static_field_geometry, resolve_piece_specs)
+                            cached_static_field_geometry, initial_fms_assertions, resolve_piece_specs)
 from .concept_geometry import build_world_viewer_meshes
 from .concept_human_routes import OffFieldBufferPool, build_people_roster
 from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
-from .concept_season_env import hydrate_scoring_target_openings, ramp_surface_at
+from .concept_season_env import hydrate_scoring_target_openings, ramp_surface_at, resolve_prematch_endgame_setup
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
                            heading_error, summarize_match_outcome)
 from .concept_stations import extract_human_mannequins
@@ -396,6 +396,7 @@ def _step_kinematic_robots(
             "window_open": {"BLUE": window_fn("BLUE", t)[0], "RED": window_fn("RED", t)[0]},
             "pos": dict(st["pos"]),
             "actions": {r.id: (st["ai_dec"][r.id].action if st["ai_dec"][r.id] else "stop") for r in scenario.robots},
+            "reasons": {r.id: (st["ai_dec"][r.id].reason if st["ai_dec"][r.id] else "") for r in scenario.robots},
             "modules": {r.id: (st["ai_dec"][r.id].module if st["ai_dec"][r.id] else "") for r in scenario.robots},
             "latched": {r.id: (st["latched"][r.id] is not None) for r in scenario.robots},
             "held": {r.id: len(st["held"][r.id]) for r in scenario.robots},
@@ -448,6 +449,7 @@ def _prepare_kinematic_scenario(season, field, scenario: ConceptMatchScenario) -
         scenario = replace(scenario, bounds_xy=static_geo["bounds_xy"])
     if field is not None:
         scenario = hydrate_scoring_target_openings(field, scenario, season=season)
+        scenario = resolve_prematch_endgame_setup(scenario, season, field)
     if scenario.area_classifier is None and field is not None:
         known_areas = (
             {a for r in scenario.robots for a in r.policy.areas}
@@ -483,7 +485,7 @@ def run_kinematic_concept_match(
     credit_state, active_windows = (lead_states[0] if lead_states else None), []
     tracker = TimeBuckets([e.id for e in scenario.robots])
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
-    init_states = list(static_geo["init_states"])
+    init_states = list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])
 
     def window_fn(alliance: str, now: float):
         if now < auto_end or not credit_state:

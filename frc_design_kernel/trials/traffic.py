@@ -67,6 +67,7 @@ def _choose_tangent(
     ux: float,
     uy: float,
     bounds_xy: tuple[float, float, float, float],
+    dist_m: float = 0.0,
 ) -> tuple[float, float]:
     # Right-hand tangent relative to vector toward neighbor: head-on agents always veer opposite ways
     tx, ty = uy, -ux
@@ -74,6 +75,10 @@ def _choose_tangent(
     if stationary:
         cross = desired_dir[0] * uy - desired_dir[1] * ux
         if cross < -0.12:
+            tx, ty = -tx, -ty
+    if dist_m < 1.25:
+        v_mag = hypot(self_agent.vx_mps, self_agent.vy_mps)
+        if v_mag >= 0.25 and ((self_agent.vx_mps * tx + self_agent.vy_mps * ty) / v_mag) < -0.15:
             tx, ty = -tx, -ty
     x_min, x_max, y_min, y_max = bounds_xy
     margin = max(0.55, self_agent.radius_m + 0.08)
@@ -290,7 +295,7 @@ def steer_around_traffic(
             ) if self_agent.corridor_yield >= 0.4 else (nb.priority > self_agent.priority + 1)
             if must_yield:
                 speed_scale = min(speed_scale, max(0.0, (d - min_sep) / 0.35))
-        tx, ty = _choose_tangent(self_agent, nb, (dx, dy), ux, uy, bounds_xy)
+        tx, ty = _choose_tangent(self_agent, nb, (dx, dy), ux, uy, bounds_xy, dist_m=d)
         w_tan = ((sense_r - d) / (sense_r - min_sep + 0.20)) * (1.65 if fwd > 0.10 else 0.75) * yield_scale
         w_rad = max(0.0, (min_sep + 0.15 - d) / 0.45) * 1.90
         steer_x += w_tan * tx - w_rad * ux

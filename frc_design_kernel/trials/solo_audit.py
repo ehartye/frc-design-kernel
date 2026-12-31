@@ -82,7 +82,8 @@ def _primary_lane_and_travel(
     scenario, entry, score_xy: tuple[float, float], stock_pool: Sequence = (), feed_sups: Sequence = (), *, tgt=None, out=None,
 ) -> tuple[str, float]:
     """Compute fastest corridor tag and round-trip travel time between release point and primary stock."""
-    env = entry.spec.to_envelope()
+    env_out = entry.spec.to_envelope(0)
+    env_in = entry.spec.to_envelope(entry.spec.capacity)
     src_stock = list(stock_pool) if stock_pool else ([] if feed_sups else list(scenario.stock))
     from_sups = False
     pts = [(float(s.at_xyz[0]), float(s.at_xyz[1])) for s in src_stock]
@@ -95,15 +96,15 @@ def _primary_lane_and_travel(
     margin = float(getattr(scenario, "clearance_margin_m", 0.02))
     if from_sups and len(pts) > 1:
         def _sup_eval(pxy: tuple[float, float]):
-            ro, to = _segment_travel_s(scenario.graph, score_xy, pxy, env, margin)
-            ri, ti = _segment_travel_s(scenario.graph, pxy, score_xy, env, margin)
+            ro, to = _segment_travel_s(scenario.graph, score_xy, pxy, env_out, margin)
+            ri, ti = _segment_travel_s(scenario.graph, pxy, score_xy, env_in, margin)
             reach = 0 if (ro.status == "reachable" and ri.status == "reachable") else 1
             return (reach, to + ti, pxy, ro, to, ri, ti)
         _, _, (cx, cy), r_out_lane, one_out, r_in_lane, one_in = min((_sup_eval(p) for p in pts), key=lambda row: (row[0], row[1]))
     else:
         cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-        r_out_lane, one_out = _segment_travel_s(scenario.graph, score_xy, (cx, cy), env, margin)
-        r_in_lane, one_in = _segment_travel_s(scenario.graph, (cx, cy), score_xy, env, margin)
+        r_out_lane, one_out = _segment_travel_s(scenario.graph, score_xy, (cx, cy), env_out, margin)
+        r_in_lane, one_in = _segment_travel_s(scenario.graph, (cx, cy), score_xy, env_in, margin)
     tags = [t for t in (*getattr(r_out_lane, "edge_tags", ()), *getattr(r_in_lane, "edge_tags", ())) if t]
     lane = max(set(tags), key=tags.count) if tags else "direct"
     rel_xy = (
@@ -112,8 +113,8 @@ def _primary_lane_and_travel(
         else score_xy
     )
     if hypot(rel_xy[0] - score_xy[0], rel_xy[1] - score_xy[1]) > 0.25:
-        _, one_out = _segment_travel_s(scenario.graph, rel_xy, (cx, cy), env, margin)
-        _, one_in = _segment_travel_s(scenario.graph, (cx, cy), rel_xy, env, margin)
+        _, one_out = _segment_travel_s(scenario.graph, rel_xy, (cx, cy), env_out, margin)
+        _, one_in = _segment_travel_s(scenario.graph, (cx, cy), rel_xy, env_in, margin)
     return lane, max(1.2 if (out is not None and getattr(out, "fires_while_moving", False)) else 1.6, one_out + one_in)
 
 
@@ -235,11 +236,6 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
         auto_shots = preload_n + min(prim_cap, int(round(auto_extra_cap)), max(0, auto_pool))
 
     avail_open_s = max(0.0, open_tele_s - tele_climb_s)
-    sec_pts_total, sec_time_s = estimate_secondary_track(
-        scenario, entry, trk["secondary_targets"], trk["secondary_stock"], avail_open_s,
-        prim_cap, season, _primary_lane_and_travel,
-    )
-    avail_open_s = max(0.0, avail_open_s - sec_time_s)
     sc_beh = next((b for b in pol.behaviors if b.module == "score_target"), None)
     if prim_cap <= 3:
         batch = min(prim_cap, max(1, int(sc_beh.params.get("min_batch", prim_cap)) if sc_beh else prim_cap))
@@ -249,11 +245,26 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
         batch = min(prim_cap, max(6, min_b, int(round(fill_t * 0.68))))
     else:
         batch = min(prim_cap, max(6, min(int(sc_beh.params.get("min_batch", prim_cap)) if sc_beh else prim_cap, int(prim_cap * 0.85))))
+    prim_time_used_s: float | None = None
+    if (not recirculates) and finite_pool > 0:
+        rem_prim_tele = max(0.0, float(finite_pool) - float(auto_shots))
+        prim_cyc_est = max(2.2 if prim_cap <= 3 else 3.5, eff_rt_s + batch * (acq_s + eff_fire_s))
+        est_prim_t = (rem_prim_tele / max(1, batch)) * prim_cyc_est
+        if est_prim_t < avail_open_s:
+            prim_time_used_s = est_prim_t
+    sec_pts_total, sec_time_s = estimate_secondary_track(
+        scenario, entry, trk["secondary_targets"], trk["secondary_stock"], avail_open_s,
+        prim_cap, season, _primary_lane_and_travel,
+        sec_feed=trk.get("secondary_feed", ()), primary_time_used_s=prim_time_used_s,
+    )
+    avail_open_s = max(0.0, avail_open_s - sec_time_s)
     banks_closed = any(b.module == "bank_stock" for b in pol.behaviors) and bool(scenario.alliance_banking_targets(al))
     if banks_closed:
         closed_only_bank = all(bool(b.params.get("only_when_window_closed", True)) for b in pol.behaviors if b.module == "bank_stock")
         avail_open_s = max(0.0, avail_open_s * 0.85 - eff_rt_s) if closed_only_bank else max(0.0, avail_open_s * 0.68 - 2.0 * eff_rt_s)
-    pre_batches = min(0.0 if banks_closed else (0.5 if any(b.module == "ferry_stock" for b in pol.behaviors) else 1.0), closed_tele_s / max(6.0, batch * acq_s + eff_rt_s)) if closed_tele_s > 4.0 else 0.0
+    has_ferry = any(b.module == "ferry_stock" for b in pol.behaviors)
+    ferry_cap = 1.5 if (has_ferry and len(scenario.robots) == 1) else (0.5 if has_ferry else 1.0)
+    pre_batches = min(0.0 if banks_closed else ferry_cap, closed_tele_s / max(6.0, batch * acq_s + eff_rt_s)) if closed_tele_s > 4.0 else 0.0
     pre_pieces = min(pre_batches * batch, avail_open_s / max(0.15, eff_fire_s) * 0.65)
     raw_tele, open_cycles = _teleop_open_pieces_and_cycles(
         scenario, entry, tgt, out, avail_open_s, pre_pieces, batch,
@@ -313,7 +324,7 @@ def evaluate_solo_expectation(
         f.get("code") in ("robot_path_oscillation", "robot_loop_without_progress") for f in qc_fails
     )
     primary_lane = str(est.get("primaryCorridorTag") or "direct")
-    lane_ok, lane_summary = _check_lane_fidelity(scenario, frames, bot_id, primary_lane, field)
+    lane_ok, lane_summary = _check_lane_fidelity(scenario, frames, bot_id, primary_lane, field, entry=entry)
     climb_ok = _check_climb_docking(scenario, entry, summary, frames, float(est.get("expectedClimbPts", 0.0)), duration_s)
     route_ok = _check_route_exercised(scenario, entry, summary, captured, banked, duration_s)
 
