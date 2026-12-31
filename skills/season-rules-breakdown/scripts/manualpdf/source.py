@@ -26,7 +26,9 @@ class Glyph:
         self.base = height - matrix[5] if matrix else self.bottom
         # for 90-degree rotated text, x0..x1 carries the font's vertical ascent+descent box, so empty
         # descent below the vertical baseline (matrix[4]) can overhang a drawn column rule
-        if matrix and abs(matrix[0]) < 1e-3 and abs(matrix[3]) < 1e-3 and (abs(matrix[1]) > 0 or abs(matrix[2]) > 0):
+        rotated = bool(matrix and abs(matrix[0]) < 1e-3 and abs(matrix[3]) < 1e-3
+                       and (abs(matrix[1]) > 0 or abs(matrix[2]) > 0))
+        if rotated:
             bx = float(matrix[4])
             self.ix0, self.ix1 = (min(self.x1, bx), self.x1) if matrix[2] > 0 else (self.x0, max(self.x0, bx))
         else:
@@ -35,7 +37,7 @@ class Glyph:
         self.color = colour(c.get("non_stroking_color"))
         self.mcid = c.get("mcid")
         self.tag = c.get("tag")
-        self.upright = bool(c.get("upright", True))
+        self.upright = False if rotated else bool(c.get("upright", True))
         self.strike = False
         self.owner = None
 

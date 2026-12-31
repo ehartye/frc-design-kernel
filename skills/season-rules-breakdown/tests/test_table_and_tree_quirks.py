@@ -10,7 +10,7 @@ from types import SimpleNamespace
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
 
-from manualpdf import furniture, glyphs, misnest, tablecells, tablecheck, tablegrid  # noqa: E402
+from manualpdf import furniture, glyphs, misnest, tablecells, tablecheck, tablegrid, textflow  # noqa: E402
 from manualpdf.errors import ConversionError  # noqa: E402
 from manualpdf.source import Glyph  # noqa: E402
 from manualpdf.structure import MC, Node, mc_index  # noqa: E402
@@ -184,6 +184,23 @@ class TableAndTreeQuirks(unittest.TestCase):
         self.assertEqual(furniture.in_band(page, 700.0, 710.0), "footer")
         # control: text just above the 12% bottom band remains body content
         self.assertIsNone(furniture.in_band(page, 685.0, 695.0))
+
+    def test_rotated_glyph_marks_not_upright_and_skips_sup_sub(self):
+        """Catches spurious sup/sub tags on 90-degree rotated header text when pdfplumber leaves upright=True."""
+        cw = Glyph(1, 0, {"text": "A", "x0": 10.0, "x1": 20.0, "top": 100.0, "bottom": 108.0,
+                          "size": 8.0, "upright": True, "matrix": (0.0, -1.0, 1.0, 0.0, 12.0, 692.0)}, 792.0)
+        cw2 = Glyph(1, 1, {"text": "b", "x0": 10.0, "x1": 20.0, "top": 108.0, "bottom": 113.0,
+                           "size": 5.0, "upright": True, "matrix": (0.0, -1.0, 1.0, 0.0, 12.0, 684.0)}, 792.0)
+        self.assertFalse(cw.upright)
+        self.assertFalse(cw2.upright)
+        self.assertEqual(textflow.vertical_positions([cw, cw2]), [textflow.LEVEL, textflow.LEVEL])
+        # control: upright text with a genuine smaller raised glyph still produces SUP
+        up1 = Glyph(1, 2, {"text": "x", "x0": 10.0, "x1": 16.0, "top": 100.0, "bottom": 110.0,
+                           "size": 10.0, "upright": True, "matrix": (1.0, 0.0, 0.0, 1.0, 10.0, 682.0)}, 792.0)
+        up2 = Glyph(1, 3, {"text": "2", "x0": 16.0, "x1": 20.0, "top": 96.0, "bottom": 102.0,
+                           "size": 6.0, "upright": True, "matrix": (1.0, 0.0, 0.0, 1.0, 16.0, 686.0)}, 792.0)
+        self.assertTrue(up1.upright)
+        self.assertEqual(textflow.vertical_positions([up1, up2]), [textflow.LEVEL, textflow.SUP])
 
 
 if __name__ == "__main__":
