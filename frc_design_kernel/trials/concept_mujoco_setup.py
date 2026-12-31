@@ -26,20 +26,30 @@ def _vec(values) -> str:
     return " ".join(f"{float(v):.6g}" for v in values)
 
 
-def _append_ports_and_drive(unit, motors, entry: RobotEntry, top_local: float) -> None:
+def _entry_has_shot_blocker(entry: RobotEntry) -> bool:
+    pol = getattr(entry, "policy", None)
+    behaviors = getattr(pol, "behaviors", ()) or ()
+    return any(b.module == "shot_blocker" for b in behaviors) and entry.spec.max_height_m > entry.spec.stowed_height_m + 0.05
+
+
+def _append_ports_and_drive(unit, motors, entry: RobotEntry, top_local: float, clr_local: float = 0.035) -> None:
     name, spec = entry.id, entry.spec
     fx, fy = spec.frame_x_m, spec.frame_y_m
     for idx, inp in enumerate(spec.inputs):
         nx, ny = face_normal(inp.face)
         in_w = min(inp.width_m, fy - 0.04 if abs(nx) > 0.5 else fx - 0.04)
         suf = "" if idx == 0 else f"_{idx}"
-        ib = SubElement(unit, "body", name=f"{name}_intake{suf}", pos=_vec((nx * (fx / 2.0 - 0.0395), ny * (fy / 2.0 - 0.0395), 0.12)))
+        is_under = getattr(inp, "mount", "over-bumper") == "under-bumper"
+        max_ext = 0.0 if is_under else max(0.01, inp.extension_m)
+        in_z = max(0.03, clr_local) if is_under else 0.12
+        in_col = "0" if is_under else "3"
+        ib = SubElement(unit, "body", name=f"{name}_intake{suf}", pos=_vec((nx * (fx / 2.0 - 0.0395), ny * (fy / 2.0 - 0.0395), in_z)))
         SubElement(ib, "joint", name=f"{name}_intake_ext{suf}", type="slide", axis=_vec((nx, ny, 0.0)),
-                   limited="true", range=_vec((0.0, max(0.01, inp.extension_m))), damping="22", armature="0.02")
+                   limited="true", range=_vec((0.0, max(0.01, max_ext))), damping="22", armature="0.02")
         SubElement(ib, "geom", name=f"{name}_intake_box{suf}", type="capsule", euler=("90 0 0" if abs(nx) > 0.5 else "0 90 0"),
-                   pos="0 0 0.005", size=_vec((0.042, max(0.03, in_w / 2.0 - 0.042))), mass="0.55", contype="3", conaffinity="3")
+                   pos="0 0 0.005", size=_vec((0.042, max(0.03, in_w / 2.0 - 0.042))), mass="0.55", contype=in_col, conaffinity=in_col)
         SubElement(motors, "position", name=f"{name}_intake_act{suf}", joint=f"{name}_intake_ext{suf}",
-                   kp="500", kv="28", ctrllimited="true", ctrlrange=_vec((0.0, max(0.01, inp.extension_m))), forcelimited="true", forcerange="-220 220")
+                   kp="500", kv="28", ctrllimited="true", ctrlrange=_vec((0.0, max(0.01, max_ext))), forcelimited="true", forcerange="-220 220")
     onx, ony = face_normal(spec.output.face)
     shoot_z = min(top_local - 0.035, max(0.24, spec.output.release_height_m - WHEEL_RADIUS - 0.05))
     if spec.output.has_turret:
@@ -67,6 +77,16 @@ def _append_ports_and_drive(unit, motors, entry: RobotEntry, top_local: float) -
         SubElement(hook, "geom", type="box", name=f"{name}_hooklip", pos="0.069 0 -0.010", size="0.009 0.14 0.020", mass="0.12", contype="0", conaffinity="0")
         SubElement(motors, "position", name=f"{name}_lift_act", joint=f"{name}_lift", kp="18000", kv="160", ctrllimited="true", ctrlrange=lift_rng, forcelimited="true", forcerange="-4200 4200")
         SubElement(motors, "position", name=f"{name}_reach_act", joint=f"{name}_reach", kp="9000", kv="90", ctrllimited="true", ctrlrange=_vec((0.0, reach_max)), forcelimited="true", forcerange="-2400 2400")
+    if _entry_has_shot_blocker(entry):
+        b_travel = round(max(0.05, spec.max_height_m - spec.stowed_height_m), 4)
+        bm_z = max(0.12, top_local - 0.12)
+        b_body = SubElement(unit, "body", name=f"{name}_blocker_mast", pos=_vec((0.0, 0.0, bm_z)))
+        SubElement(b_body, "joint", name=f"{name}_blocker_lift", type="slide", axis="0 0 1",
+                   range=_vec((0.0, b_travel)), damping="45", armature="0.02", limited="true")
+        SubElement(b_body, "geom", name=f"{name}_blocker_plate", type="box", pos="0 0 0",
+                   size=_vec((0.03, max(0.18, 0.42 * fy), 0.12)), mass="0.45", contype="0", conaffinity="0")
+        SubElement(motors, "position", name=f"{name}_blocker_act", joint=f"{name}_blocker_lift",
+                   kp="6000", kv="120", ctrllimited="true", ctrlrange=_vec((0.0, b_travel)), forcelimited="true", forcerange="-1800 1800")
     append_drivetrain_xml(unit, motors, entry, WHEEL_RADIUS)
 
 
@@ -135,13 +155,15 @@ def add_concept_bot_xml(
         spec, z_offset_m=-(WHEEL_RADIUS + 0.0005), piece_radius_m=piece_radius_m, piece_half_height_m=piece_half_height_m,
     ):
         SubElement(unit, "geom", name=f"{name}_{suf}", type="box", pos=_vec(p_pos), size=_vec(p_size), mass="0.20", contype="0", conaffinity="1")
-    _append_ports_and_drive(unit, motors, entry, top_local)
+    _append_ports_and_drive(unit, motors, entry, top_local, clr_local)
     contact_el = xml.find("contact")
     if contact_el is None:
         contact_el = SubElement(xml, "contact")
     exclude_drivetrain_contacts(contact_el, entry)
     if spec.output.has_turret:
         SubElement(contact_el, "exclude", body1=name, body2=f"{name}_turret")
+    if _entry_has_shot_blocker(entry):
+        SubElement(contact_el, "exclude", body1=name, body2=f"{name}_blocker_mast")
     if spec.endgame.enabled:
         SubElement(contact_el, "exclude", body1=name, body2=f"{name}_mast")
         SubElement(contact_el, "exclude", body1=name, body2=f"{name}_hook")
@@ -249,7 +271,7 @@ def init_3d_context(
     for drv in drivers.values():
         drv.apply_preloads(model, by_pid, inactive_idx, bid_to_idx)
     ctx = {
-        "drivers": drivers, "envelopes": {e.id: e.spec.to_envelope() for e in scenario.robots},
+        "drivers": drivers, "envelopes": {e.id: e.spec.to_envelope(held_count=len(drivers[e.id].held)) for e in scenario.robots},
         "ai_states": {e.id: RoleState() for e in scenario.robots}, "ai_decs": {e.id: None for e in scenario.robots},
         "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {}, "signals": {"BLUE": {}, "RED": {}},
         "paths": {e.id: [] for e in scenario.robots}, "stucks": {e.id: StuckState() for e in scenario.robots},

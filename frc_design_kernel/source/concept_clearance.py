@@ -13,7 +13,7 @@ from .concept_hopper import (
     TURRET_CLEARANCE_M,
     WHEEL_BASE_Z_M,
     compute_concept_hopper_bounds,
-    hopper_slots,
+    stowed_and_expanded_hopper_slots,
 )
 from .concept import Concept, parse_concept
 
@@ -121,18 +121,31 @@ def _robot_structure_boxes(spec) -> tuple[list[dict], list[dict]]:
             {"name": "bumper_neg_y", "centerM": [0.0, -0.5 * fy - 0.5 * bm, b_cz], "halfSizeM": [0.5 * fx, 0.5 * bm, b_hz]},
         ])
     intake_boxes: list[dict] = []
+    b_z0 = clr_local + WHEEL_BASE_Z_M
+    b_z1 = b_z0 + 0.100
     for idx, inp in enumerate(spec.inputs):
         nx, ny = face_normal(inp.face)
         in_w = min(float(inp.width_m), (fy - 0.04) if abs(nx) > 0.5 else (fx - 0.04))
-        cx = nx * (0.5 * fx - 0.0395)
-        cy = ny * (0.5 * fy - 0.0395)
-        cz = 0.125 + WHEEL_BASE_Z_M
+        is_under = getattr(inp, "mount", "over-bumper") == "under-bumper"
+        if is_under:
+            z_lo = max(0.01, gc)
+            z_hi = max(z_lo + 0.02, b_z1)
+            cz = 0.5 * (z_lo + z_hi)
+            hz_i = min(0.042, 0.5 * (z_hi - z_lo))
+            reach_off = 0.5 * (fx if abs(nx) > 0.5 else fy) + min(bm, float(inp.extension_m)) - 0.025
+            cx, cy = nx * max(0.0, reach_off), ny * max(0.0, reach_off)
+        else:
+            cx = nx * (0.5 * fx - 0.0395)
+            cy = ny * (0.5 * fy - 0.0395)
+            cz = 0.125 + WHEEL_BASE_Z_M
+            hz_i = 0.042
         hx_i, hy_i = (0.042, max(0.042, 0.5 * in_w)) if abs(nx) > 0.5 else (max(0.042, 0.5 * in_w), 0.042)
         suf = "" if idx == 0 else f"_{idx}"
         intake_boxes.append({
             "name": f"intake{suf}",
+            "mount": "under-bumper" if is_under else "over-bumper",
             "centerM": [round(cx, 6), round(cy, 6), round(cz, 6)],
-            "halfSizeM": [round(hx_i, 6), round(hy_i, 6), 0.042],
+            "halfSizeM": [round(hx_i, 6), round(hy_i, 6), round(hz_i, 6)],
         })
     return base_boxes, intake_boxes
 
@@ -255,7 +268,11 @@ def check_concept_launcher_clearance(
     """Verify turret rotation clearance, swept projectile launch clearance, and unobstructed hopper capacity."""
     spec = _coerce_spec(concept_or_spec)
     r = max(0.01, float(piece_radius_m))
-    bounds = compute_concept_hopper_bounds(spec, piece_radius_m=r)
+    is_expandable = bool(
+        (getattr(spec, "expanded_height_m", None) is not None and float(spec.expanded_height_m) > float(spec.stowed_height_m) + 1e-6)
+        or float(getattr(spec, "expanded_reach_m", 0.0) or 0.0) > 1e-6
+    )
+    bounds = compute_concept_hopper_bounds(spec, piece_radius_m=r, expanded=is_expandable)
     panels = list(bounds["hopperPanelsM"]) if hopper_panels_m is None else list(hopper_panels_m)
     mount = bounds["turretMountM"] if turret_mount_m is None else turret_mount_m
     mast = bounds["climberMastM"] if climber_mast_m is None else climber_mast_m
@@ -276,10 +293,19 @@ def check_concept_launcher_clearance(
         rot_ok, min_rot_clr, rot_hits = True, 1.0, []
         launch_ok, min_launch_clr, blocked_ranges, launch_hits = True, 1.0, [], []
 
-    slots = hopper_slots(spec, piece_radius_m=r, piece_radii_m=piece_radii_m)
+    stowed_slots, slots = stowed_and_expanded_hopper_slots(spec, piece_radius_m=r, piece_radii_m=piece_radii_m)
     cap_ok = len(slots) >= int(spec.capacity)
     all_hits = sorted(set(rot_hits) | set(launch_hits))
     failures: list[str] = []
+    if is_expandable:
+        max_h = getattr(spec, "max_height_m", None)
+        max_r = getattr(spec, "max_reach_m", None)
+        exp_h = getattr(spec, "expanded_height_m", None)
+        exp_r = float(getattr(spec, "expanded_reach_m", 0.0) or 0.0)
+        if exp_h is not None and max_h is not None and float(exp_h) > float(max_h) + 1e-6:
+            failures.append(f"expanded hopper height {float(exp_h):.4f} m exceeds max height {float(max_h):.4f} m")
+        if max_r is not None and exp_r > float(max_r) + 1e-6:
+            failures.append(f"expanded hopper reach {exp_r:.4f} m exceeds max reach {float(max_r):.4f} m")
     if not rot_ok:
         failures.append(
             f"turret rotation clearance {min_rot_clr:.4f} m < {TURRET_CLEARANCE_M:.3f} m against {', '.join(rot_hits)}"
@@ -294,7 +320,7 @@ def check_concept_launcher_clearance(
         )
 
     return {
-        "ok": bool(rot_ok and launch_ok and cap_ok),
+        "ok": bool(rot_ok and launch_ok and cap_ok and not failures),
         "applicable": mount is not None,
         "pieceRadiusM": round(r, 6),
         "turretRotationClearOk": rot_ok,
@@ -306,6 +332,8 @@ def check_concept_launcher_clearance(
         "launchObstructingStructures": launch_hits,
         "obstructingStructures": all_hits,
         "unobstructedCapacityOk": cap_ok,
+        "isExpandable": is_expandable,
+        "stowedSlotCount": len(stowed_slots),
         "packedSlotCount": len(slots),
         "requiredCapacity": int(spec.capacity),
         "hopperBoundsM": {

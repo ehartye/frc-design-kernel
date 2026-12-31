@@ -85,7 +85,7 @@ def _policy_routing_needs(pol) -> tuple[bool, bool]:
     has_custom = any(m.startswith("custom:") for m in mod_names)
     return (
         ("corridor_warden" in mod_names) or has_custom,
-        bool(mod_names & {"defend_zone", "source_denier", "pin_and_release", "corridor_warden"}) or has_custom,
+        bool(mod_names & {"defend_zone", "source_denier", "pin_and_release", "corridor_warden", "shot_blocker"}) or has_custom,
     )
 
 

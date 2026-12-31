@@ -210,6 +210,8 @@ def _step_3d_robots(
     latched_ids = {r.id for r in scenario.robots if drivers[r.id].latched_s is not None}
     for e in scenario.robots:
         drv, rot = drivers[e.id], data.xmat[drivers[e.id].root].reshape(3, 3)
+        bl_prev = float(getattr(drv, "blocker_ext_m", 0.0))
+        ctx["envelopes"][e.id] = e.spec.to_envelope(held_count=len(drv.held), active_height_m=(e.spec.stowed_height_m + bl_prev if bl_prev > 0.0 else None))
         yaw, prev_xy = atan2(float(rot[1, 0]), float(rot[0, 0])), ctx["prev_pos"][e.id]
         ctx["odo"][e.id] += hypot(pos_map[e.id][0] - prev_xy[0], pos_map[e.id][1] - prev_xy[1])
         ctx["prev_pos"][e.id] = pos_map[e.id]
@@ -232,6 +234,9 @@ def _step_3d_robots(
         vel_cmd, tgt_yaw, esc = _steer_3d_robot(e, scenario, ctx, agents, pos_map, yaw, dec, t, enabled, phase_ctrl)
         drive_3d_robot(model, data, e.id, e.spec, vel_cmd, tgt_yaw, yaw, ctx, enabled=enabled, wheel_radius=WHEEL_RADIUS)
         drv.set_intake(data, dec.intake_deployed or (scenario.force_illegal_extension and t >= 0.8), enabled)
+        bl_ext = drv.step_blocker(model, data, enabled, dec.action == "block_shot")
+        if bl_ext > 0.0:
+            ctx["peak_height"][e.id] = max(ctx["peak_height"][e.id], e.spec.stowed_height_m + bl_ext)
         ctx["peak_ext"][e.id] = max(ctx["peak_ext"][e.id], float(data.qpos[drv.intake_ports[0][2]]))
         if drv.has_climber:
             ctx["peak_height"][e.id] = max(ctx["peak_height"][e.id], e.spec.stowed_height_m, drv.mast_z + WHEEL_RADIUS + 0.020 + max(0.0, float(data.qpos[drv.lift_jnt])))

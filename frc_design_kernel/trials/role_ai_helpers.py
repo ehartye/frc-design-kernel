@@ -120,7 +120,7 @@ def has_other_closed_fallback(score_spec: BehaviorSpec, policy: RolePolicy, obs:
             continue
         if b.module in ("defend_zone", "pin_and_release") and obs.defend_target is not None and obs.defend_target.route.status == "reachable":
             return True
-        if b.module == "source_denier" and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
+        if b.module in ("source_denier", "shot_blocker") and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
             return True
         if b.module == "corridor_warden" and any(c.route.status == "reachable" for c in obs.corridors):
             return True
@@ -183,7 +183,7 @@ def has_closed_window_fallback(
             return True
         if b.module in ("defend_zone", "pin_and_release") and obs.defend_target is not None and obs.defend_target.route.status == "reachable":
             return True
-        if b.module == "source_denier" and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
+        if b.module in ("source_denier", "shot_blocker") and any(not p.is_partner and p.route.status == "reachable" for p in obs.peers):
             return True
         if b.module == "corridor_warden" and any(c.route.status == "reachable" for c in obs.corridors):
             return True

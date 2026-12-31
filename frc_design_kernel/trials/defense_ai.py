@@ -6,7 +6,7 @@ approach disruption) and ``pin_and_release`` (referee pin-clock pressure cycling
 """
 
 from dataclasses import replace
-from math import hypot
+from math import atan2, hypot
 
 from .role_types import (
     BehaviorSpec,
@@ -239,4 +239,105 @@ def tick_pin_and_release(
         False,
         spec.module,
         target_xy=peer.xy_m,
+    )
+
+
+def tick_shot_blocker(
+    spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: WorldObservation
+) -> tuple[RoleState, RoleDecision] | None:
+    """Position between an opposing shooter and its target line to contest or block ranged arcs."""
+    engage_r = float(spec.params.get("engage_radius_m", 6.5))
+    standoff_m = float(spec.params.get("standoff_m", 1.45))
+    pin_margin = float(spec.params.get("pin_margin_frac", 0.78))
+    ally_r = float(spec.params.get("ally_yield_radius_m", 1.2))
+    opps = [
+        p for p in obs.peers
+        if not p.is_partner and p.route.status == "reachable" and (p.route.distance_m or 99.0) <= engage_r
+    ]
+    if not opps:
+        return None
+    want = spec.params.get("target_robot")
+    if want:
+        matched = [p for p in opps if p.robot_id == want]
+        peer = matched[0] if matched else None
+    else:
+        peer = min(opps, key=lambda p: (0 if p.held_count > 0 else 1, p.route.distance_m or 99.0, p.robot_id))
+    if peer is None:
+        return None
+
+    wake = obs.now_s + policy.decision_interval_s
+    base_state = replace(
+        _clear_defense(state),
+        active_module=spec.module,
+        commit_until_s=obs.now_s + policy.commitment_s,
+        pin_target_id=peer.robot_id,
+    )
+
+    if not peer.in_legal_defend_zone:
+        back_xy = _backoff_point(obs.pose_xy, peer.xy_m, obs.alliance, max(1.6, standoff_m))
+        return base_state, RoleDecision(
+            peer.robot_id, "defend_back_off", "running", "illegal_defense_zone", wake, False, spec.module, target_xy=back_xy
+        )
+
+    pin_limit = peer.pin_limit_s if peer.pin_limit_s > 0.0 else float(spec.params.get("pin_limit_s", 3.0))
+    if obs.now_s < state.pin_backoff_until_s or (pin_limit > 0.0 and peer.pin_elapsed_s >= pin_margin * pin_limit):
+        back_xy = _backoff_point(obs.pose_xy, peer.xy_m, obs.alliance, max(1.6, standoff_m))
+        until = state.pin_backoff_until_s if obs.now_s < state.pin_backoff_until_s else obs.now_s + float(spec.params.get("reset_s", 1.25))
+        nxt = replace(base_state, pin_backoff_until_s=until)
+        return nxt, RoleDecision(
+            peer.robot_id,
+            "defend_back_off",
+            "running",
+            "pin_clock_reset",
+            wake,
+            False,
+            spec.module,
+            target_xy=back_xy,
+            fault_tag="pin-reset",
+        )
+
+    raw_goal = spec.params.get("goal_xy")
+    if isinstance(raw_goal, (list, tuple)) and len(raw_goal) == 2:
+        goal_xy = (float(raw_goal[0]), float(raw_goal[1]))
+    else:
+        side_sign = -1.0 if obs.alliance == "BLUE" else 1.0
+        goal_xy = (side_sign * 6.0, 0.0)
+
+    dx, dy = goal_xy[0] - peer.xy_m[0], goal_xy[1] - peer.xy_m[1]
+    d_goal = hypot(dx, dy)
+    if d_goal < 1e-4:
+        ux, uy = (-1.0 if obs.alliance == "BLUE" else 1.0), 0.0
+    else:
+        ux, uy = dx / d_goal, dy / d_goal
+    step_d = min(standoff_m, max(0.55, d_goal - 0.5)) if d_goal > 0.6 else standoff_m
+    standoff_xy = (peer.xy_m[0] + ux * step_d, peer.xy_m[1] + uy * step_d)
+
+    for ally in obs.peers:
+        if not ally.is_partner:
+            continue
+        if hypot(ally.xy_m[0] - standoff_xy[0], ally.xy_m[1] - standoff_xy[1]) <= ally_r and hypot(*ally.vel_mps) > 0.25:
+            shift_y = -0.9 if standoff_xy[1] >= 0.0 else 0.9
+            return base_state, RoleDecision(
+                peer.robot_id,
+                "drive_to_point",
+                "running",
+                "shot_blocker_yield_ally",
+                wake,
+                False,
+                spec.module,
+                target_xy=(standoff_xy[0], standoff_xy[1] + shift_y),
+            )
+
+    face_yaw = atan2(peer.xy_m[1] - standoff_xy[1], peer.xy_m[0] - standoff_xy[0])
+    return base_state, RoleDecision(
+        peer.robot_id,
+        "block_shot",
+        "running",
+        "shot_block_intercept",
+        wake,
+        False,
+        spec.module,
+        target_xy=standoff_xy,
+        target_yaw=face_yaw,
+        fault_tag="shot-block",
     )

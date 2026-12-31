@@ -77,9 +77,12 @@ class IntakePortSpec:
     acquire_min_m: float = 0.0
     acquire_max_m: float = 0.25
     pieces: tuple[str, ...] = ()
+    mount: str = "over-bumper"
 
     def __post_init__(self):
         face_normal(self.face)
+        if self.mount not in ("over-bumper", "under-bumper"):
+            raise ValueError(f"unsupported intake mount: {self.mount!r}")
         _check_pos(self.width_m, "intake.width_m")
         _check_nonneg(self.extension_m, "intake.extension_m")
         _check_pos(self.seconds_per_piece, "intake.seconds_per_piece")
@@ -150,6 +153,9 @@ class ConceptRobotSpec:
     capacity_by_piece: tuple[tuple[str, int], ...] = ()
     drive_type: str = "swerve"
     strafe_speed_mps: float | None = None
+    expanded_height_m: float = 0.0
+    expanded_reach_m: float = 0.0
+    stowed_capacity: int = 0
 
     def __post_init__(self):
         if not self.inputs:
@@ -164,11 +170,16 @@ class ConceptRobotSpec:
         _check_pos(self.frame_y_m, "frame_y_m")
         _check_nonneg(self.bumper_m, "bumper_m")
         _check_pos(self.stowed_height_m, "stowed_height_m")
+        _check_nonneg(self.expanded_height_m, "expanded_height_m")
+        _check_nonneg(self.expanded_reach_m, "expanded_reach_m")
         _check_pos(self.mass_kg, "mass_kg")
         _check_pos(self.top_speed_mps, "top_speed_mps")
         _check_pos(self.accel_mps2, "accel_mps2")
         if self.capacity < 1:
             raise ValueError("capacity must be at least 1")
+        is_exp = (self.expanded_height_m > self.stowed_height_m + 1e-6) or (self.expanded_reach_m > 1e-6)
+        if not is_exp and self.stowed_capacity <= 0:
+            object.__setattr__(self, "stowed_capacity", self.capacity)
 
     @property
     def canonical_drive_type(self) -> str:
@@ -199,10 +210,27 @@ class ConceptRobotSpec:
     def bumper_y_m(self) -> float:
         return self.frame_y_m + 2.0 * self.bumper_m
 
-    def to_envelope(self, max_grade_deg: float = 20.0) -> BotEnvelope:
+    def effective_upright_height_m(self, held_count: int = 0, active_height_m: float | None = None) -> float:
+        """Current robot upright height accounting for expandable storage and active lift/blocker."""
+        base = (
+            self.stowed_height_m
+            if held_count <= self.stowed_capacity
+            else max(self.stowed_height_m, self.expanded_height_m)
+        )
+        if active_height_m is not None:
+            base = max(base, min(self.max_height_m, float(active_height_m)))
+        return base
+
+    def to_envelope(
+        self,
+        held_count: int = 0,
+        active_height_m: float | None = None,
+        *,
+        max_grade_deg: float = 20.0,
+    ) -> BotEnvelope:
         return BotEnvelope(
             width_m=max(self.bumper_x_m, self.bumper_y_m),
-            upright_height_m=self.stowed_height_m,
+            upright_height_m=self.effective_upright_height_m(held_count, active_height_m),
             clearance_m=self.ground_clearance_m,
             max_grade_deg=max_grade_deg,
             speed_mps=self.top_speed_mps,
@@ -260,6 +288,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
             acquire_min_m=inp["acquireHeight"].low,
             acquire_max_m=inp["acquireHeight"].high,
             pieces=tuple(inp.get("pieces") or ()),
+            mount=str(inp.get("mount", "under-bumper" if inp["extension"].value <= 1e-9 else "over-bumper")),
         )
         for inp in si["inputs"]
     )
@@ -317,6 +346,17 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
     cap_total = max(1, int(round(sum(q.value for q in si["storage"]["capacity"].values()))))
     mass_kg = si["mass"].value if si["mass"] is not None else 45.0
     gc_m = body["groundClearance"].value if "groundClearance" in body else 0.0508
+    exp_h_q = si["storage"].get("expandedHeight")
+    exp_r_q = si["storage"].get("expandedReach")
+    exp_h_m = float(exp_h_q.value) if exp_h_q is not None else 0.0
+    exp_r_m = float(exp_r_q.value) if exp_r_q is not None else 0.0
+    is_exp = (exp_h_m > body["stowedHeight"].value + 1e-6) or (exp_r_m > 1e-6)
+    if is_exp:
+        from ..source.concept_geometry_spec import concept_to_hopper_spec
+        from ..source.concept_hopper import hopper_slots
+        stowed_cap = min(cap_total, len(hopper_slots(concept_to_hopper_spec(concept), expanded=False)))
+    else:
+        stowed_cap = cap_total
     return ConceptRobotSpec(
         id=concept.id,
         name=concept.name,
@@ -340,4 +380,7 @@ def concept_to_robot_spec(concept) -> ConceptRobotSpec:
         capacity_by_piece=cap_by_piece,
         drive_type=drive.get("type", "swerve"),
         strafe_speed_mps=drive["strafeSpeed"].value if "strafeSpeed" in drive else None,
+        expanded_height_m=exp_h_m,
+        expanded_reach_m=exp_r_m,
+        stowed_capacity=stowed_cap,
     )

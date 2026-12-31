@@ -115,7 +115,7 @@ def _bucket_for(enabled: bool, latched: bool, action: str | None) -> str:
         "drive_to_score": "travelLoadedS", "drive_to_ferry": "travelLoadedS", "drive_to_bank": "travelLoadedS",
         "stage_for_window": "windowWaitS", "deliver": "deliverS", "ferry_release": "deliverS", "bank_release": "deliverS",
         "defend_shadow": "defendS", "defend_back_off": "defendS",
-        "hold_corridor": "defendS", "intercept_peer": "defendS",
+        "hold_corridor": "defendS", "intercept_peer": "defendS", "block_shot": "defendS",
     }.get(action or "", "idleOrDisabledS")
 
 

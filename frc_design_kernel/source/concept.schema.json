@@ -287,6 +287,12 @@
         },
         "requiresStop": {
           "type": "boolean"
+        },
+        "mount": {
+          "enum": [
+            "over-bumper",
+            "under-bumper"
+          ]
         }
       }
     },
@@ -307,6 +313,12 @@
           }
         },
         "transferTime": {
+          "$ref": "#/$defs/quantity"
+        },
+        "expandedHeight": {
+          "$ref": "#/$defs/quantity"
+        },
+        "expandedReach": {
           "$ref": "#/$defs/quantity"
         }
       }

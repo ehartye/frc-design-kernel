@@ -23,6 +23,7 @@ type BuiltinModuleName = Literal[
     "corridor_warden",
     "source_denier",
     "pin_and_release",
+    "shot_blocker",
     "endgame_climb",
 ]
 type ModuleName = str
@@ -46,6 +47,7 @@ type RoleAction = Literal[
     "drive_to_point",
     "hold_corridor",
     "intercept_peer",
+    "block_shot",
 ]
 type RoleOutcome = Literal["running", "waiting", "abandoned", "interrupted", "release_observed", "latched"]
 
@@ -69,6 +71,7 @@ VALID_ACTIONS: frozenset[str] = frozenset({
     "drive_to_point",
     "hold_corridor",
     "intercept_peer",
+    "block_shot",
 })
 
 VALID_OUTCOMES: frozenset[str] = frozenset({

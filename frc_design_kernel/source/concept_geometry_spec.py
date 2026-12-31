@@ -40,6 +40,7 @@ class HopperInputSpec:
     face: str
     width_m: float
     extension_m: float
+    mount: str = "over-bumper"
 
 
 @dataclass(frozen=True)
@@ -80,16 +81,34 @@ class HopperRobotSpec:
     inputs: tuple[HopperInputSpec, ...]
     outputs: tuple[HopperOutputSpec, ...]
     endgame: HopperEndgameSpec
+    expanded_height_m: float | None = None
+    expanded_reach_m: float = 0.0
+    max_height_m: float | None = None
+    max_reach_m: float | None = None
 
     @property
     def output(self) -> HopperOutputSpec:
         return self.outputs[0]
+
+    @property
+    def effective_hopper_top_m(self) -> float:
+        if self.expanded_height_m is None:
+            return float(self.stowed_height_m)
+        return max(float(self.stowed_height_m), float(self.expanded_height_m))
+
+    @property
+    def is_expandable(self) -> bool:
+        return (
+            (self.expanded_height_m is not None and float(self.expanded_height_m) > float(self.stowed_height_m) + 1e-6)
+            or float(self.expanded_reach_m) > 1e-6
+        )
 
 
 def concept_to_hopper_spec(concept) -> HopperRobotSpec:
     """Convert a validated Concept into a pure-stdlib HopperRobotSpec."""
     si = concept.si
     body = si["body"]
+    storage = si["storage"]
     deg2rad = pi / 180.0
     inputs = tuple(
         HopperInputSpec(
@@ -97,6 +116,7 @@ def concept_to_hopper_spec(concept) -> HopperRobotSpec:
             face=inp["face"],
             width_m=float(inp["width"].value),
             extension_m=float(inp["extension"].value),
+            mount=str(inp.get("mount", "under-bumper" if float(inp["extension"].value) <= 1e-9 else "over-bumper")),
         )
         for inp in si["inputs"]
     )
@@ -135,8 +155,10 @@ def concept_to_hopper_spec(concept) -> HopperRobotSpec:
         endgame = HopperEndgameSpec(enabled=True, reach_height_m=float(rh.value) if rh is not None else 0.0)
     else:
         endgame = HopperEndgameSpec(enabled=False, reach_height_m=0.0)
-    cap_total = max(1, int(round(sum(q.value for q in si["storage"]["capacity"].values()))))
+    cap_total = max(1, int(round(sum(q.value for q in storage["capacity"].values()))))
     gc_m = float(body["groundClearance"].value) if "groundClearance" in body else 0.0508
+    exp_h_q = storage.get("expandedHeight")
+    exp_r_q = storage.get("expandedReach")
     return HopperRobotSpec(
         frame_x_m=float(body["frameLength"].value),
         frame_y_m=float(body["frameWidth"].value),
@@ -147,4 +169,8 @@ def concept_to_hopper_spec(concept) -> HopperRobotSpec:
         inputs=inputs,
         outputs=tuple(outputs),
         endgame=endgame,
+        expanded_height_m=float(exp_h_q.value) if exp_h_q is not None else None,
+        expanded_reach_m=float(exp_r_q.value) if exp_r_q is not None else 0.0,
+        max_height_m=float(body["maxHeight"].value),
+        max_reach_m=float(body["maxReach"].value),
     )

@@ -14,22 +14,25 @@ from .concept_endgame import (
 )
 from .concept_field import launch_zone_allows
 from .concept_human_routes import emit_human_delivery, solve_over_barrier_arc
+from .concept_occlusion import contact_perturbation_rad, live_opponents_for_shooter, solve_unobstructed_ballistic_lead
 from .concept_season_env import compute_muzzle_xyz
-from .concept_spec import GRAVITY, ConceptMatchScenario, ConceptRobotSpec, RobotEntry, solve_ballistic_lead
+from .concept_spec import GRAVITY, ConceptMatchScenario, ConceptRobotSpec, RobotEntry
 from .spatial_oracle import check_ballistic_clearance
 
 
 def _robot_snapshot_parts(
-    pos_xy: tuple[float, float], yaw: float, z_off: float, spec: ConceptRobotSpec, intake_ext: float, lift_ext: float
+    pos_xy: tuple[float, float], yaw: float, z_off: float, spec: ConceptRobotSpec, intake_ext: float, lift_ext: float,
+    *, held_count: int = 0,
 ) -> tuple[dict, dict]:
     hx, hy = spec.frame_x_m / 2.0 + spec.bumper_m, spec.frame_y_m / 2.0 + spec.bumper_m
-    ex, c, s = max(0.0, intake_ext), cos(yaw), sin(yaw)
+    is_under = getattr(spec.intake, "mount", "over-bumper") == "under-bumper"
+    ex, c, s = (0.0 if is_under else max(0.0, intake_ext)), cos(yaw), sin(yaw)
     px, py = pos_xy
 
     def _xf(corners):
         return [[px + c * cx - s * cy, py + s * cx + c * cy] for cx, cy in corners]
 
-    uh = spec.stowed_height_m + max(0.0, lift_ext)
+    uh = spec.effective_upright_height_m(held_count=held_count, active_height_m=(spec.stowed_height_m + lift_ext if lift_ext > 0.0 else None))
     rp = {"plan": _xf(((-hx, -hy), (hx + ex, -hy), (hx + ex, hy), (-hx, hy))), "band": [z_off, z_off + uh], "upright_height_m": uh}
     bp = {"plan": _xf(((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))), "band": [z_off + 0.056, z_off + 0.156], "upright_height_m": 0.10}
     return rp, bp
@@ -126,7 +129,11 @@ def _advance_flights(st: dict, t: float) -> list[dict]:
                 continue
             elif not fl["hit"] and t >= fl["t_entry"]:
                 y_lo, y_hi = fl.get("return_y_band", (-1.1, 1.1))
-                st["stock_pos"][idx] = [fl["return_x"] + st["rng"].uniform(-0.3, 0.3), st["rng"].uniform(y_lo, y_hi), radius]
+                drop_xy = fl.get("drop_xy")
+                if drop_xy is not None:
+                    st["stock_pos"][idx] = [float(drop_xy[0]), float(drop_xy[1]), radius]
+                else:
+                    st["stock_pos"][idx] = [fl["return_x"] + st["rng"].uniform(-0.3, 0.3), st["rng"].uniform(y_lo, y_hi), radius]
                 st["in_flight"].discard(idx)
                 continue
         elif t >= fl["t_land"]:
@@ -279,7 +286,7 @@ def _step_intake(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         return
     held_kinds = [st["all_stock"][i].kind for i in st["held"][rid]]
     px, py = pos[0], pos[1]
-    max_r = spec.frame_x_m / 2.0 + max((ip.extension_m for ip in spec.inputs), default=0.0) + 0.36
+    max_r = spec.frame_x_m / 2.0 + spec.bumper_m + max((ip.extension_m for ip in spec.inputs), default=0.0) + 0.36
     can_hold_by_kind: dict[str, bool] = {}
     nearby = []
     for idx, seed in enumerate(st["all_stock"]):
@@ -298,7 +305,9 @@ def _step_intake(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         if inp is None:
             continue
         dist = hypot(p[0] - px, p[1] - py)
-        if dist <= spec.frame_x_m / 2.0 + inp.extension_m + 0.36:
+        lip_extra = spec.bumper_m if getattr(inp, "mount", "over-bumper") == "under-bumper" else 0.0
+        axis_half = 0.5 * (spec.frame_x_m if inp.face in ("front", "back") else spec.frame_y_m)
+        if dist <= axis_half + lip_extra + max(0.0, inp.extension_m) + 0.36:
             nearby.append((dist, idx, inp))
     nearby.sort(key=lambda row: row[0])
     if not nearby:
@@ -321,14 +330,15 @@ def _step_intake(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         st["piece_visibility_dirty"] = True
 
 
-def _record_shot_outcome(st: dict, rid: str, muzzle, tgt, out_p, pos, yaw: float, speed: float, scenario: ConceptMatchScenario, entry: RobotEntry) -> bool:
+def _record_shot_outcome(st: dict, rid: str, muzzle, tgt, out_p, pos, yaw: float, speed: float, scenario: ConceptMatchScenario, entry: RobotEntry, *, contact_jitter: float = 0.0) -> bool:
     moving = out_p.fires_while_moving and speed > 0.25
     acc = out_p.moving_success_fraction if moving else out_p.success_fraction
     if moving:
         horiz_d = hypot(tgt.center_xyz[0] - pos[0], tgt.center_xyz[1] - pos[1])
         acc *= 1.0 / (1.0 + (max(0.0, horiz_d - 5.5) / 6.0) ** 2)
-    if entry.driver.aim_jitter_rad > 0.0:
-        acc *= max(0.45, 1.0 - 2.0 * entry.driver.aim_jitter_rad)
+    jitter = entry.driver.aim_jitter_rad + max(0.0, contact_jitter)
+    if jitter > 0.0:
+        acc *= max(0.45, 1.0 - 2.0 * jitter)
     nominal_res = check_ballistic_clearance(
         muzzle, tgt.center_xyz, out_p, piece_radius_m=scenario.piece_radius_m,
         field_obstacles=st.get("polygons", ()),
@@ -388,7 +398,7 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
     out_p = meta.get("output_port") or spec.output
     if not (enabled and dec.action in ("deliver", "ferry_release", "bank_release") and st["held"][rid]):
         st["deliver_dwell"][rid] = 0.0
-        if dec.action != "climb" and st["latched"][rid] is None:
+        if dec.action not in ("climb", "block_shot") and st["latched"][rid] is None:
             st["lift_ext"][rid] = 0.0
         return flags
     eff_out_s = scenario.rate_limits.effective_fire_s(out_p.seconds_per_piece)[0] if scenario.rate_limits else out_p.seconds_per_piece
@@ -452,35 +462,44 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             st["replan"][rid] = True
             shot_i += 1
             continue
-        rp, bp = _robot_snapshot_parts(pos, yaw, 0.0, spec, st["intake_ext"][rid], st["lift_ext"][rid])
+        rp, bp = _robot_snapshot_parts(pos, yaw, 0.0, spec, st["intake_ext"][rid], st["lift_ext"][rid], held_count=len(st["held"][rid]))
         if not launch_zone_allows(st["launch_guards"], entry.alliance, tgt.opening_key, {"ROBOT": rp, "BUMPERS": bp}):
             flags["launch_zone_refusal"] = True
             st["replan"][rid] = True
             break
         muzzle = compute_muzzle_xyz(pos, yaw, spec, out_p, tgt.center_xyz[:2])
-        sol = solve_ballistic_lead(
-            muzzle, tgt.center_xyz, out_p, st["vel"][rid] if out_p.fires_while_moving else None,
-            opening_normal=tgt.opening_normal,
-            rim_outer_radius_m=tgt.rim_outer_radius_m,
-            rim_clearance_m=tgt.rim_clearance_m,
+        opps = live_opponents_for_shooter(entry, scenario, st)
+        sol = solve_unobstructed_ballistic_lead(
+            muzzle, tgt.center_xyz, out_p, opps, st["vel"][rid] if out_p.fires_while_moving else None,
+            piece_radius_m=scenario.piece_radius_m, opening_normal=tgt.opening_normal,
+            rim_outer_radius_m=tgt.rim_outer_radius_m, rim_clearance_m=tgt.rim_clearance_m,
         )
         if sol is None:
             flags["no_solution"] = True
             st["replan"][rid] = True
             break
-        vel, fl_s = sol
+        vel, fl_s, occ_hit = sol
         st["deliver_dwell"][rid] -= eff_out_s
         st["held"][rid].pop(0)
         st["held_since"].pop(idx, None)
         st["in_flight"].add(idx)
         speed = hypot(*st["vel"][rid])
-        is_hit = _record_shot_outcome(st, rid, muzzle, tgt, out_p, pos, yaw, speed, scenario, entry)
+        if occ_hit is not None:
+            is_hit, fl_end = False, occ_hit["t"]
+            ms = st.setdefault("missed_shots", {}).setdefault(rid, {"total": 0, "accuracyRollMiss": 0, "rimOrWallCollision": 0})
+            ms["total"] += 1
+            ms["rimOrWallCollision"] += 1
+            drop_xy = (occ_hit["hit_xyz"][0], occ_hit["hit_xyz"][1])
+        else:
+            c_jit = contact_perturbation_rad(pos, 0.5 * hypot(spec.bumper_x_m, spec.bumper_y_m), opps, out_p)
+            is_hit = _record_shot_outcome(st, rid, muzzle, tgt, out_p, pos, yaw, speed, scenario, entry, contact_jitter=c_jit)
+            fl_end, drop_xy = fl_s, None
         st["flights"].append({
             "kind": "shot", "idx": idx, "robot": rid, "alliance": entry.alliance, "opening_key": tgt.opening_key,
             "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
             "after_score": tgt.resolved_after_score, "muzzle": muzzle, "vel": vel, "t0": t_rel,
-            "t_entry": t_rel + fl_s, "t_beam": t_rel + fl_s + 0.15,
-            "hit": is_hit, "entered": False, "entry_at": None,
+            "t_entry": t_rel + fl_end, "t_beam": t_rel + fl_end + 0.15,
+            "hit": is_hit, "entered": False, "entry_at": None, "drop_xy": drop_xy,
         })
         st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": st["all_stock"][idx].piece_id, "kind": "shot", "target": tgt.resolved_id})
         shot_i += 1
@@ -497,6 +516,9 @@ def _step_ports(
     st["intake_ext"][rid] = spec.intake.extension_m if (dep_in and enabled) else 0.0
     st["peak_ext"][rid] = max(st["peak_ext"][rid], st["intake_ext"][rid])
     _step_intake(entry, scenario, st, dec, all_held, t, dt, enabled, in_band)
+    if dec.action == "block_shot" and enabled:
+        st["lift_ext"][rid] = max(0.0, spec.max_height_m - spec.stowed_height_m)
+        st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
     flags = _step_deliver(entry, scenario, st, dec, t, dt, enabled)
     if spec.endgame.enabled and enabled and dec.action == "unlatch" and st["latched"][rid] is not None:
         for cl in reversed(st.setdefault("climbs", {}).setdefault(rid, [])):

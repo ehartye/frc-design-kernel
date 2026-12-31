@@ -160,7 +160,8 @@ def stepped_hopper_wall_tops_mm(
 
     picked = _pick_piece(concept.si["storage"]["capacity"], piece_metrics) if piece_metrics is not None else None
     piece_r_m = (0.5 * float(picked[2]["narrowMm"]) / 1000.0) if picked is not None else DEFAULT_PIECE_RADIUS_M
-    bounds = compute_concept_hopper_bounds(concept_to_hopper_spec(concept), piece_radius_m=piece_r_m)
+    h_spec = concept_to_hopper_spec(concept)
+    bounds = compute_concept_hopper_bounds(h_spec, piece_radius_m=piece_r_m, expanded=h_spec.is_expandable)
     wt = bounds["wallTopsM"]
     min_top = _r(z_floor_top + 30.0)
     return {
@@ -198,7 +199,8 @@ def _build_launch_ports(concept, piece_metrics) -> list[dict]:
         return []
     picked = _pick_piece(concept.si["storage"]["capacity"], piece_metrics) if piece_metrics is not None else None
     piece_r_m = (0.5 * float(picked[2]["narrowMm"]) / 1000.0) if picked is not None else DEFAULT_PIECE_RADIUS_M
-    bounds = compute_concept_hopper_bounds(concept_to_hopper_spec(concept), piece_radius_m=piece_r_m)
+    h_spec = concept_to_hopper_spec(concept)
+    bounds = compute_concept_hopper_bounds(h_spec, piece_radius_m=piece_r_m, expanded=h_spec.is_expandable)
     mount = bounds.get("turretMountM")
 
     ports: list[dict] = []

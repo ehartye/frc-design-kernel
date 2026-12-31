@@ -99,7 +99,7 @@ class ConceptPortDriver:
         self.self_hit_count, self.self_hit_log, self._recent_releases = 0, [], {}
         self._piece_geom_to_bid = {int(model.body_geomadr[bid]): bid for bid in self.stock}
         self._max_intake_reach = max(
-            (hypot(0.5 * self.spec.frame_x_m + ip.extension_m, 0.5 * self.spec.frame_y_m + ip.extension_m) + 0.5 * ip.width_m + self.radius + 0.40
+            (hypot(0.5 * self.spec.frame_x_m + self.spec.bumper_m + ip.extension_m, 0.5 * self.spec.frame_y_m + self.spec.bumper_m + ip.extension_m) + 0.5 * ip.width_m + self.radius + 0.40
              for ip in self.spec.inputs),
             default=1.2,
         )
@@ -126,6 +126,13 @@ class ConceptPortDriver:
             self.lift_jnt, self.hook_body, self.mast_z = model.joint(f"{self.name}_lift").qposadr[0], model.body(f"{self.name}_hook").id, float(model.body(f"{self.name}_mast").pos[2])
             self.reach_jnt = model.joint(f"{self.name}_reach").qposadr[0]
             self.snap_eq, self.hold_eq = model.equality(f"{self.name}_rung_snap").id, model.equality(f"{self.name}_rung_hold").id
+        _behaviors = getattr(getattr(entry, "policy", None), "behaviors", ()) or ()
+        self.has_blocker = any(b.module == "shot_blocker" for b in _behaviors) and self.spec.max_height_m > self.spec.stowed_height_m + 0.05
+        if self.has_blocker:
+            self.blocker_act = model.actuator(f"{self.name}_blocker_act").id
+            self.blocker_jnt = model.joint(f"{self.name}_blocker_lift").qposadr[0]
+            self.blocker_geom = model.geom(f"{self.name}_blocker_plate").id
+        self.blocker_ext_m: float = 0.0
 
     def apply_preloads(self, model, by_pid: dict[str, int], inactive_idx: set[int], bid_to_idx: dict[int, int]) -> None:
         for pid in self.entry.preload_ids[:self.spec.capacity]:
@@ -142,7 +149,21 @@ class ConceptPortDriver:
     def set_intake(self, data, deployed: bool, enabled: bool) -> None:
         self.intake_active = bool(deployed and enabled)
         for inp, act_id, _ in self.intake_ports:
-            data.ctrl[act_id] = inp.extension_m if self.intake_active else 0.0
+            is_under = getattr(inp, "mount", "over-bumper") == "under-bumper"
+            data.ctrl[act_id] = 0.0 if is_under else (inp.extension_m if self.intake_active else 0.0)
+
+    def step_blocker(self, model, data, enabled: bool, blocking: bool) -> float:
+        """Raise or stow the lightweight vertical blocker plate and toggle projectile collision."""
+        if not self.has_blocker:
+            self.blocker_ext_m = max(0.0, self.spec.max_height_m - self.spec.stowed_height_m) if (enabled and blocking) else 0.0
+            return self.blocker_ext_m
+        target = max(0.0, self.spec.max_height_m - self.spec.stowed_height_m) if (enabled and blocking) else 0.0
+        data.ctrl[self.blocker_act] = target
+        col = 1 if (enabled and blocking) else 0
+        model.geom_contype[self.blocker_geom] = col
+        model.geom_conaffinity[self.blocker_geom] = col
+        self.blocker_ext_m = max(0.0, float(data.qpos[self.blocker_jnt]))
+        return self.blocker_ext_m
 
     def step_turret(self, data, enabled: bool, target, out_p: OutputPortSpec | None = None) -> None:
         if not self.has_turret or not enabled:
@@ -213,8 +234,9 @@ class ConceptPortDriver:
             hit = None
             for inp in cands:
                 nx, ny = face_normal(inp.face)
-                rx_m = nx * (self.spec.frame_x_m / 2.0 + inp.extension_m)
-                ry_m = ny * (self.spec.frame_y_m / 2.0 + inp.extension_m)
+                lip_extra = self.spec.bumper_m if getattr(inp, "mount", "over-bumper") == "under-bumper" else 0.0
+                rx_m = nx * (self.spec.frame_x_m / 2.0 + lip_extra + max(0.0, inp.extension_m))
+                ry_m = ny * (self.spec.frame_y_m / 2.0 + lip_extra + max(0.0, inp.extension_m))
                 mx = ox + float(rot[0, 0]) * rx_m + float(rot[0, 1]) * ry_m + float(rot[0, 2]) * self.radius
                 my = oy + float(rot[1, 0]) * rx_m + float(rot[1, 1]) * ry_m + float(rot[1, 2]) * self.radius
                 dx, dy = float(p[0]) - mx, float(p[1]) - my

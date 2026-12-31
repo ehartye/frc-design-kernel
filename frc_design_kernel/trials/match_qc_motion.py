@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from math import hypot
 
-DEFENSE_MODULES = frozenset({"defend_zone", "corridor_warden", "source_denier", "pin_and_release"})
+DEFENSE_MODULES = frozenset({"defend_zone", "corridor_warden", "source_denier", "pin_and_release", "shot_blocker"})
 
 
 def active_sample(sample: Mapping, rid: str, alliance: str, *, is_offensive: bool = True) -> bool:

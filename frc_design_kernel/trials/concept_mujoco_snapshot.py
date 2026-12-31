@@ -83,15 +83,18 @@ def build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bod
     r_dict, held_owner, drivers = {}, {}, ctx["drivers"]
     for e in scenario.robots:
         drv = drivers[e.id]
-        in_ext = float(data.qpos[drv.intake_ports[0][2]])
+        is_under = getattr(e.spec.intake, "mount", "over-bumper") == "under-bumper"
+        in_ext = 0.0 if is_under else float(data.qpos[drv.intake_ports[0][2]])
         lf_ext = max(0.0, drv.mast_z + WHEEL_RADIUS + 0.020 + max(0.0, float(data.qpos[drv.lift_jnt])) - e.spec.stowed_height_m) if drv.has_climber else 0.0
+        bl_ext = float(getattr(drv, "blocker_ext_m", 0.0))
+        act_ext = max(lf_ext, bl_ext)
         origin, rot = data.xpos[drv.root], data.xmat[drv.root].reshape(3, 3)
         yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
         hx, hy = e.spec.frame_x_m / 2.0 + e.spec.bumper_m, e.spec.frame_y_m / 2.0 + e.spec.bumper_m
         c, s = cos(yaw), sin(yaw)
         px, py, pz = float(origin[0]), float(origin[1]), max(0.0, float(origin[2]) - WHEEL_RADIUS)
         xf = lambda cs: [[px + c * cx - s * cy, py + s * cx + c * cy] for cx, cy in cs]
-        uh = e.spec.stowed_height_m + lf_ext
+        uh = e.spec.effective_upright_height_m(held_count=len(drv.held), active_height_m=(e.spec.stowed_height_m + act_ext if act_ext > 0.0 else None))
         rp = {"plan": xf(((-hx, -hy), (hx + in_ext, -hy), (hx + in_ext, hy), (-hx, hy))), "band": [pz, pz + uh], "upright_height_m": uh}
         bp = {"plan": xf(((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))), "band": [pz + 0.056, pz + 0.156], "upright_height_m": 0.10}
         eg_list = scenario.alliance_endgame_targets(e.alliance)
