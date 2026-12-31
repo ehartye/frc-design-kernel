@@ -1,0 +1,149 @@
+{
+ "about": "Scoring cases written from the 2020 INFINITE RECHARGE manual (Table 4-2 and Table 4-3).",
+ "cases": [
+  {
+   "case": "AUTO initiation line exit (3 robots x 5, capped at 1 per robot) plus AUTO and TELEOP ports",
+   "manual": [
+    {"page": 41, "lines": "1531-1534"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.initiation-line-exit", "period": "period.auto", "robot": 1, "count": 2},
+       {"achievement": "ach.initiation-line-exit", "period": "period.auto", "robot": 2, "count": 1},
+       {"achievement": "ach.initiation-line-exit", "period": "period.auto", "robot": 3, "count": 1},
+       {"achievement": "ach.cell-bottom", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.cell-outer", "period": "period.auto", "robot": null, "count": 2},
+       {"achievement": "ach.cell-inner", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.cell-bottom", "period": "period.teleop", "robot": null, "count": 3},
+       {"achievement": "ach.cell-outer", "period": "period.teleop", "robot": null, "count": 4},
+       {"achievement": "ach.cell-inner", "period": "period.teleop", "robot": null, "count": 2}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 48, "BLUE": 0}
+  },
+  {
+   "case": "CONTROL PANEL ROTATION (10) and POSITION (20) each capped at 1 per alliance",
+   "manual": [
+    {"page": 41, "lines": "1535-1536"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.stage-1-activated", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.rotation-control", "period": "period.teleop", "robot": null, "count": 2},
+       {"achievement": "ach.stage-2-activated", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.position-control", "period": "period.teleop", "robot": null, "count": 2}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 30, "BLUE": 0}
+  },
+  {
+   "case": "ENDGAME: 2 HANG (50) + 1 PARK (5) + LEVEL (15) = 70 vs 1 HANG (25) + 1 PARK (5) = 30",
+   "manual": [
+    {"page": 41, "lines": "1537-1539"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.hanging", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.hanging", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.park", "period": "period.teleop", "robot": 3, "count": 1},
+       {"achievement": "ach.switch-level-range", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.level", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.hanging", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.park", "period": "period.teleop", "robot": 2, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 70, "BLUE": 30}
+  },
+  {
+   "case": "FOUL (3) and TECH FOUL (15) credit points to the opponent alliance",
+   "manual": [
+    {"page": 42, "lines": "1557-1558"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [],
+      "penalties": [
+       {"penalty": "pen.foul", "count": 2},
+       {"penalty": "pen.tech-foul", "count": 1}
+      ]
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": [
+       {"penalty": "pen.foul", "count": 1}
+      ]
+     }
+    ]
+   },
+   "match_points": {"RED": 3, "BLUE": 21}
+  },
+  {
+   "case": "Playoff match: ENERGIZED and OPERATIONAL scores count match points normally",
+   "manual": [
+    {"page": 41, "lines": "1535-1541"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.cell-outer", "period": "period.auto", "robot": null, "count": 3},
+       {"achievement": "ach.hanging", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.hanging", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.switch-level-range", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.level", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.cell-inner", "period": "period.teleop", "robot": null, "count": 5}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 77, "BLUE": 15}
+  }
+ ]
+}

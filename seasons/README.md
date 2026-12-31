@@ -1,6 +1,6 @@
 # Seasons
 
-Six real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
+Seven real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
 every team (the rules, scoring, clock, piece supply, robot limits and field). Each season's snapshot is installed with
 the package as the data package `game_model_seasons`, so `python -m game_model seasons` lists them and every command
 that reads a season takes `--season YEAR`. Projects hold no rules files. This folder is the only place in the
@@ -84,6 +84,7 @@ change a rule, and `todo` then reports what differs.
 
 | Season | Pages | SHA-256 of the PDF | Version as printed (running headers) |
 |---|---|---|---|
+| 2020 | 135 | `8f18b8f3fa258326eb9803190c393ecb4b2d50cbd0c6fa3094a9a5405d48ab7e` | V0 to V9, per section |
 | 2021 | 123 | `9a76f2cb79eb86fc66b9f516994fe1ceb14487b07556a3e1eecba032a248fb80` | V0 to V2, per section |
 | 2022 | 136 | `44edf74d18d561f397eba1eef4a804ef51b6d97eecb0e9113ed1ffe88920ddad` | V0 to V10, per section |
 | 2023 | 142 | `b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8` | V0 to V12, per section |
@@ -115,6 +116,7 @@ drawings, and the season's `Document` rows record the drawings' URL, revision an
 
 | Season | FIRST's source files |
 |---|---|
+| 2020 | [Game manual](https://firstfrc.blob.core.windows.net/frc2020/Manual/2020FRCGameSeasonManual.pdf) · [Layout and Marking, FE-2020 rev C](https://firstfrc.blob.core.windows.net/frc2020/PlayingField/LayoutandMarkingDiagram.pdf) · [Season-specific drawings](https://firstfrc.blob.core.windows.net/frc2020/PlayingField/2020FieldDrawing-SeasonSpecific.pdf) · [Evergreen drawings](https://firstfrc.blob.core.windows.net/frc2020/PlayingField/2020FieldDrawings-Evergreen.pdf) · [Field CAD (Onshape FE-2021 rev D equivalent)](https://cad.onshape.com/documents/64c9a36aa14dd9954d373667/w/923414dccbd21a86b90509b3/e/ab8019f2342c82f78d7c8004) |
 | 2021 | [Game manual](https://firstfrc.blob.core.windows.net/frc2021/Manual/2021FRCGameManual.pdf) · [Layout and Marking, FE-2021 rev D](https://firstfrc.blob.core.windows.net/frc2021/PlayingField/2021LayoutMarkingDiagram.pdf) · [Season-specific drawings](https://firstfrc.blob.core.windows.net/frc2021/PlayingField/2021FieldDrawings-SeasonSpecific.pdf) · [Field CAD (Onshape)](https://cad.onshape.com/documents/64c9a36aa14dd9954d373667/w/923414dccbd21a86b90509b3/e/ab8019f2342c82f78d7c8004) |
 | 2022 | [Game manual](https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf) · [Layout and Marking](https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022LayoutMarkingDiagram.pdf) · [Game-specific drawings](https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/2022FieldDrawings-RAPIDREACTSpecific.pdf) · [Field CAD STEP archive](https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/RAPIDREACT2022Field-STEP.zip) |
 | 2023 | [Game manual](https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf) · [Field drawings, including FE-2023 rev A](https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/2023FieldDrawings.zip) · [Field CAD STEP archive](https://firstfrc.blob.core.windows.net/frc2023/FieldAssets/CHARGEDUP2023Field-STEP.zip) |
