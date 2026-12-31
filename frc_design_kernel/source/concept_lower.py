@@ -10,6 +10,11 @@ from .concept import Concept
 from .concept_lower_cargo import apply_cargo_scaffolding, stepped_hopper_wall_tops_mm
 from .concept_lower_drive import drive_entry_for_type, drivetrain_solids_for_type
 from .concept_lower_intake import expansion_collar_solids, intake_geometry
+from .concept_packaging import (
+    apply_bumper_containment_tray,
+    build_bumper_solids_mm,
+    packaging_rail_top_mm,
+)
 
 MM = 1000.0
 DEFAULT_GROUND_CLEARANCE_MM = 50.8
@@ -51,41 +56,7 @@ def _frame_shape(hx: float, hy: float, z0: float, z1: float, profile: dict | Non
 
 def _bumper_solids(hx: float, hy: float, bt: float, z0: float, z1: float,
                    profile: dict | None) -> tuple[list[dict], list[dict]]:
-    cx, cy = _chamfer_xy(hx, hy, profile)
-    if bt <= 0.0:
-        # Thin internal rub-rail so the "bumper" role is always populated without inflating footprint.
-        solid = {"name": "bumper_guard", "group": "bumper", "shape": {
-            "kind": "box", "fromMm": [_r(hx - 10.0), _r(-hy * 0.4), _r(z0)], "toMm": [_r(hx), _r(hy * 0.4), _r(z1)],
-        }}
-        return [solid], [{"pair": ["bumper_guard", "frame_base"]}]
-    solids = [
-        {"name": "bumper_front", "group": "bumper", "shape": {
-            "kind": "box", "fromMm": [_r(hx), _r(-hy - bt), _r(z0)], "toMm": [_r(hx + bt), _r(hy + bt), _r(z1)],
-        }},
-        {"name": "bumper_back", "group": "bumper", "shape": {
-            "kind": "box", "fromMm": [_r(-hx - bt), _r(-hy + cy), _r(z0)], "toMm": [_r(-hx), _r(hy - cy), _r(z1)],
-        }},
-        {"name": "bumper_left", "group": "bumper", "shape": {
-            "kind": "box", "fromMm": [_r(-hx + cx), _r(hy), _r(z0)], "toMm": [_r(hx), _r(hy + bt), _r(z1)],
-        }},
-        {"name": "bumper_right", "group": "bumper", "shape": {
-            "kind": "box", "fromMm": [_r(-hx + cx), _r(-hy - bt), _r(z0)], "toMm": [_r(hx), _r(-hy), _r(z1)],
-        }},
-    ]
-    contacts = [
-        {"pair": ["bumper_front", "frame_base"]},
-        {"pair": ["bumper_back", "frame_base"]},
-        {"pair": ["bumper_left", "frame_base"]},
-        {"pair": ["bumper_right", "frame_base"]},
-        {"pair": ["bumper_front", "bumper_left"]},
-        {"pair": ["bumper_front", "bumper_right"]},
-    ]
-    if cx == 0.0 and cy == 0.0:
-        contacts.extend([
-            {"pair": ["bumper_back", "bumper_left"]},
-            {"pair": ["bumper_back", "bumper_right"]},
-        ])
-    return solids, contacts
+    return build_bumper_solids_mm(hx, hy, bt, z0, z1, profile)
 
 
 def _drivetrain_solids(hx: float, hy: float, gc: float, profile: dict | None,
@@ -453,10 +424,10 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     hx, hy = frame_x / 2.0, frame_y / 2.0
     bt = _r(body["bumper"].value * MM)
     gc = _r(body["groundClearance"].value * MM) if "groundClearance" in body else DEFAULT_GROUND_CLEARANCE_MM
-    rail_h = min(DEFAULT_RAIL_HEIGHT_MM, max(20.0, (body["stowedHeight"].value * MM - gc) * 0.25))
-    rail_top = _r(gc + rail_h)
     stowed_h = _r(body["stowedHeight"].value * MM)
     max_h = _r(body["maxHeight"].value * MM)
+    belly_pkg = str(body.get("bellyPackaging", "standard"))
+    rail_top = packaging_rail_top_mm(belly_pkg, gc, stowed_h, DEFAULT_RAIL_HEIGHT_MM)
     bumper_top = _r(min(stowed_h - 35.0, gc + 127.0)) if bt > 0.0 else rail_top
     profile = body.get("frameProfile")
     cx, cy = _chamfer_xy(hx, hy, profile)
@@ -466,6 +437,9 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     basis_note = f"Lowered from concept '{concept.id}' ({concept.name})."
     has_cap = any(q.value > 0 for q in si["storage"].get("capacity", {}).values())
     groups = _build_groups(m_nom, m_low, m_high, basis_note, payload_carried_by=("storage" if has_cap else "output"))
+    out_faces = list(si["outputs"][0].get("faces") or (si["outputs"][0]["face"],))
+    if len(out_faces) > 1:
+        groups["output"]["note"] = f"{basis_note} Single connected dual-face carriage ({'/'.join(out_faces)})."
 
     solids = [{"name": "frame_base", "group": "structure", "shape": _frame_shape(hx, hy, gc, rail_top, profile)}]
     contacts = []
@@ -511,6 +485,9 @@ def lower_concept_to_design(concept: Concept, piece_metrics=None) -> dict:
     )
     solids.extend(m_solids)
     contacts.extend(m_contacts)
+
+    if si["storage"].get("bumperContainment"):
+        apply_bumper_containment_tray(solids, contacts, hx, hy, bt, cx, cy, bumper_top, hopper_top)
 
     lift_mm = _r(max(0.0, max_h - stowed_h))
     motors, drives = _build_motors_and_drives(si, m_nom, m_low, m_high, deploy_vec, has_ext, lift_mm, basis_note)

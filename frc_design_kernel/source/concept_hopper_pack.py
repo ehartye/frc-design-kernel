@@ -8,6 +8,7 @@ from __future__ import annotations
 from math import cos, floor, sin, sqrt
 
 from .concept_geometry_spec import face_angle
+from .concept_packaging import point_inside_frame_outline
 
 DEFAULT_PIECE_RADIUS_M = 0.075
 
@@ -99,9 +100,11 @@ def _pack_lattice_slots(
     x_min: float, x_max: float, y_min: float, y_max: float, z_min: float, z_max: float,
     radius: float, d: float, spec: object, mount: dict | None,
     mast: dict | None, capacity: int, *, hcp: bool, half_height: float | None = None,
+    keepouts: list[dict] | tuple[dict, ...] = (), xy_filter=None,
+    seed_slots: list[tuple[float, float, float]] | None = None,
 ) -> list[tuple[float, float, float]]:
     if x_max < x_min - 1e-9 or y_max < y_min - 1e-9 or z_max < z_min - 1e-9:
-        return []
+        return list(seed_slots) if seed_slots else []
     hz = radius if half_height is None else max(0.01, float(half_height))
     is_flat = hz < radius - 1e-6
     dy_step = d * sqrt(3.0) * 0.5 if hcp else d
@@ -113,7 +116,9 @@ def _pack_lattice_slots(
     n_rows0 = max(1, int(floor((y_max - y_min) / dy_step)) + 1)
     y_origin = y_min + 0.5 * max(0.0, (y_max - y_min) - (n_rows0 - 1) * dy_step)
     n_layers = max(1, int(floor((z_max - z_min) / dz_step)) + 1)
-    slots: list[tuple[float, float, float]] = []
+    slots: list[tuple[float, float, float]] = list(seed_slots) if seed_slots else []
+    if len(slots) >= capacity:
+        return slots[:capacity]
     for layer in range(n_layers):
         z = z_min + layer * dz_step
         if z > z_max + 1e-9:
@@ -130,10 +135,14 @@ def _pack_lattice_slots(
                 x = x_origin + col * d + x_shift
                 if x < x_min - 1e-9 or x > x_max + 1e-9:
                     continue
+                if xy_filter is not None and not xy_filter(x, y):
+                    continue
                 pt = (round(x, 6), round(y, 6), round(z, 6))
                 if not _sphere_clears_turret_sweep(pt, radius, spec, mount, half_height=hz):
                     continue
                 if not _sphere_clears_box(pt, radius, mast, half_height=hz):
+                    continue
+                if keepouts and not all(_sphere_clears_box(pt, radius, ko, half_height=hz) for ko in keepouts):
                     continue
                 if is_flat:
                     if any((pt[0] - sx) ** 2 + (pt[1] - sy) ** 2 < d2_min and abs(pt[2] - sz) < dz_min for sx, sy, sz in slots):
@@ -150,14 +159,18 @@ def _pack_hcp_slots(
     x_min: float, x_max: float, y_min: float, y_max: float, z_min: float, z_max: float,
     radius: float, d: float, spec: object, mount: dict | None,
     mast: dict | None, capacity: int, *, half_height: float | None = None,
+    keepouts: list[dict] | tuple[dict, ...] = (), xy_filter=None,
+    seed_slots: list[tuple[float, float, float]] | None = None,
 ) -> list[tuple[float, float, float]]:
     hcp_slots = _pack_lattice_slots(
-        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity, hcp=True, half_height=half_height,
+        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity,
+        hcp=True, half_height=half_height, keepouts=keepouts, xy_filter=xy_filter, seed_slots=seed_slots,
     )
     if len(hcp_slots) >= capacity:
         return hcp_slots
     cubic_slots = _pack_lattice_slots(
-        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity, hcp=False, half_height=half_height,
+        x_min, x_max, y_min, y_max, z_min, z_max, radius, d, spec, mount, mast, capacity,
+        hcp=False, half_height=half_height, keepouts=keepouts, xy_filter=xy_filter, seed_slots=seed_slots,
     )
     return cubic_slots if len(cubic_slots) > len(hcp_slots) else hcp_slots
 
@@ -250,7 +263,29 @@ def pack_slots_in_bounds(
     y_min, y_max = y0 + r, y1 - r
     z_min = z0 + hz
     z_max = min(z1 - hz, top_m - hz - 0.004)
+    keepouts = bounds.get("cornerKeepOuts") or ()
+    upper = bounds.get("upperTrayBounds")
+    if not upper:
+        return _pack_hcp_slots(
+            x_min, x_max, y_min, y_max, z_min, z_max, r, d,
+            spec, bounds["turretMountM"], bounds["climberMastM"], capacity,
+            half_height=hz, keepouts=keepouts,
+        )
+    split_z = float(upper["splitZM"])
+    low_slots = _pack_hcp_slots(
+        x_min, x_max, y_min, y_max, z_min, min(z_max, split_z - hz - 0.002), r, d,
+        spec, bounds["turretMountM"], bounds["climberMastM"], capacity,
+        half_height=hz, keepouts=keepouts,
+    )
+    if len(low_slots) >= capacity:
+        return low_slots
+    ux0, uy0, _ = upper["fromM"]
+    ux1, uy1, uz1 = upper["toM"]
+    out_hx, out_hy = upper.get("outerHalfM", [0.5 * float(spec.frame_x_m), 0.5 * float(spec.frame_y_m)])
+    prof = upper.get("frameProfile")
+    xy_ok = (lambda px, py: point_inside_frame_outline(px, py, float(out_hx), float(out_hy), prof, radius=r)) if prof else None
     return _pack_hcp_slots(
-        x_min, x_max, y_min, y_max, z_min, z_max, r, d,
-        spec, bounds["turretMountM"], bounds["climberMastM"], capacity, half_height=hz,
+        ux0 + r, ux1 - r, uy0 + r, uy1 - r, max(z_min, split_z + hz + 0.002), min(z_max, uz1 - hz),
+        r, d, spec, bounds["turretMountM"], bounds["climberMastM"], capacity,
+        half_height=hz, keepouts=keepouts, xy_filter=xy_ok, seed_slots=low_slots,
     )

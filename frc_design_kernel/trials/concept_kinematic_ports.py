@@ -14,10 +14,8 @@ from .concept_endgame import (
 )
 from .concept_field import launch_zone_allows
 from .concept_human_routes import emit_human_delivery, solve_over_barrier_arc
-from .concept_occlusion import contact_perturbation_rad, live_opponents_for_shooter, solve_unobstructed_ballistic_lead
-from .concept_season_env import compute_muzzle_xyz
+from .concept_lead_aim import record_shot_outcome as _record_shot_outcome, try_release_ranged_shot
 from .concept_spec import GRAVITY, ConceptMatchScenario, ConceptRobotSpec, RobotEntry
-from .spatial_oracle import check_ballistic_clearance
 
 
 def _robot_snapshot_parts(
@@ -330,35 +328,6 @@ def _step_intake(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         st["piece_visibility_dirty"] = True
 
 
-def _record_shot_outcome(st: dict, rid: str, muzzle, tgt, out_p, pos, yaw: float, speed: float, scenario: ConceptMatchScenario, entry: RobotEntry, *, contact_jitter: float = 0.0) -> bool:
-    moving = out_p.fires_while_moving and speed > 0.25
-    acc = out_p.moving_success_fraction if moving else out_p.success_fraction
-    if moving:
-        horiz_d = hypot(tgt.center_xyz[0] - pos[0], tgt.center_xyz[1] - pos[1])
-        acc *= 1.0 / (1.0 + (max(0.0, horiz_d - 5.5) / 6.0) ** 2)
-    jitter = entry.driver.aim_jitter_rad + max(0.0, contact_jitter)
-    if jitter > 0.0:
-        acc *= max(0.45, 1.0 - 2.0 * jitter)
-    nominal_res = check_ballistic_clearance(
-        muzzle, tgt.center_xyz, out_p, piece_radius_m=scenario.piece_radius_m,
-        field_obstacles=st.get("polygons", ()),
-        target_thing_id=tgt.opening_key.split(" ", 1)[0] if tgt.opening_key else None,
-        opening_normal=tgt.opening_normal, rim_outer_radius_m=tgt.rim_outer_radius_m or None,
-        robot_yaw_rad=yaw, dispersion_sigma_m=0.0,
-        chassis_vel_xy=st["vel"][rid] if out_p.fires_while_moving else None,
-        rim_clearance_m=tgt.rim_clearance_m or None, check_yaw=False,
-    )
-    is_hit = nominal_res.feasible and (st["rng"].random() <= min(1.0, acc * scenario.accuracy_scale))
-    if is_hit:
-        op_map = st.setdefault("opening_passages", {})
-        op_map[rid] = op_map.get(rid, 0) + 1
-    else:
-        ms = st.setdefault("missed_shots", {}).setdefault(rid, {"total": 0, "accuracyRollMiss": 0, "rimOrWallCollision": 0})
-        ms["total"] += 1
-        ms["accuracyRollMiss" if nominal_res.feasible else "rimOrWallCollision"] += 1
-    return is_hit
-
-
 def _step_bank_release(entry: RobotEntry, st: dict, idx: int, t_rel: float) -> bool:
     rid = entry.id
     bt = st["meta"].get(rid, {}).get("bank_target")
@@ -467,41 +436,8 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             flags["launch_zone_refusal"] = True
             st["replan"][rid] = True
             break
-        muzzle = compute_muzzle_xyz(pos, yaw, spec, out_p, tgt.center_xyz[:2])
-        opps = live_opponents_for_shooter(entry, scenario, st)
-        sol = solve_unobstructed_ballistic_lead(
-            muzzle, tgt.center_xyz, out_p, opps, st["vel"][rid] if out_p.fires_while_moving else None,
-            piece_radius_m=scenario.piece_radius_m, opening_normal=tgt.opening_normal,
-            rim_outer_radius_m=tgt.rim_outer_radius_m, rim_clearance_m=tgt.rim_clearance_m,
-        )
-        if sol is None:
-            flags["no_solution"] = True
-            st["replan"][rid] = True
+        if not try_release_ranged_shot(entry, scenario, st, tgt, out_p, idx, t_rel, eff_out_s, flags):
             break
-        vel, fl_s, occ_hit = sol
-        st["deliver_dwell"][rid] -= eff_out_s
-        st["held"][rid].pop(0)
-        st["held_since"].pop(idx, None)
-        st["in_flight"].add(idx)
-        speed = hypot(*st["vel"][rid])
-        if occ_hit is not None:
-            is_hit, fl_end = False, occ_hit["t"]
-            ms = st.setdefault("missed_shots", {}).setdefault(rid, {"total": 0, "accuracyRollMiss": 0, "rimOrWallCollision": 0})
-            ms["total"] += 1
-            ms["rimOrWallCollision"] += 1
-            drop_xy = (occ_hit["hit_xyz"][0], occ_hit["hit_xyz"][1])
-        else:
-            c_jit = contact_perturbation_rad(pos, 0.5 * hypot(spec.bumper_x_m, spec.bumper_y_m), opps, out_p)
-            is_hit = _record_shot_outcome(st, rid, muzzle, tgt, out_p, pos, yaw, speed, scenario, entry, contact_jitter=c_jit)
-            fl_end, drop_xy = fl_s, None
-        st["flights"].append({
-            "kind": "shot", "idx": idx, "robot": rid, "alliance": entry.alliance, "opening_key": tgt.opening_key,
-            "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
-            "after_score": tgt.resolved_after_score, "muzzle": muzzle, "vel": vel, "t0": t_rel,
-            "t_entry": t_rel + fl_end, "t_beam": t_rel + fl_end + 0.15,
-            "hit": is_hit, "entered": False, "entry_at": None, "drop_xy": drop_xy,
-        })
-        st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": st["all_stock"][idx].piece_id, "kind": "shot", "target": tgt.resolved_id})
         shot_i += 1
     return flags
 

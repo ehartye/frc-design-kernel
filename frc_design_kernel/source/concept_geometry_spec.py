@@ -58,6 +58,11 @@ class HopperOutputSpec:
     has_turret: bool = False
     turret_min_rad: float = 0.0
     turret_max_rad: float = 0.0
+    faces: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        if not self.faces:
+            object.__setattr__(self, "faces", (self.face,))
 
 
 @dataclass(frozen=True)
@@ -85,6 +90,9 @@ class HopperRobotSpec:
     expanded_reach_m: float = 0.0
     max_height_m: float | None = None
     max_reach_m: float | None = None
+    belly_packaging: str = "standard"
+    bumper_containment: bool = False
+    frame_profile: dict | None = None
 
     @property
     def output(self) -> HopperOutputSpec:
@@ -137,6 +145,7 @@ def concept_to_hopper_spec(concept) -> HopperRobotSpec:
                 has_turret=turret is not None,
                 turret_min_rad=float(turret.low) * deg2rad if turret else 0.0,
                 turret_max_rad=float(turret.high) * deg2rad if turret else 0.0,
+                faces=tuple(out.get("faces") or (out["face"],)),
             ))
         else:
             p = out["place"]
@@ -148,6 +157,7 @@ def concept_to_hopper_spec(concept) -> HopperRobotSpec:
                 launch_speed_min_mps=0.0,
                 elev_min_rad=0.0,
                 elev_max_rad=0.0,
+                faces=tuple(out.get("faces") or (out["face"],)),
             ))
     eg_raw = si.get("endgame")
     if isinstance(eg_raw, dict) and eg_raw:
@@ -173,4 +183,7 @@ def concept_to_hopper_spec(concept) -> HopperRobotSpec:
         expanded_reach_m=float(exp_r_q.value) if exp_r_q is not None else 0.0,
         max_height_m=float(body["maxHeight"].value),
         max_reach_m=float(body["maxReach"].value),
+        belly_packaging=str(body.get("bellyPackaging", "standard")),
+        bumper_containment=bool(storage.get("bumperContainment", False)),
+        frame_profile=dict(body["frameProfile"]) if "frameProfile" in body else None,
     )

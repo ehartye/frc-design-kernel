@@ -108,7 +108,7 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
     al_targets = scenario.alliance_scoring_targets(e.alliance)
     tgt = meta.get("score_target") or (al_targets[0] if al_targets else None)
     out_p = meta.get("output_port") or e.spec.output
-    des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"), meta.get("station_yaws"), meta.get("bank_yaw"))
+    des_yaw = desired_port_yaw(e, pos_map[e.id], yaw, dec, ctx["coords"].get(e.id, {}), tgt, out_p, meta.get("endgame_yaw"), meta.get("station_yaws"), meta.get("bank_yaw"), vel_xy=(agents[e.id].vx_mps, agents[e.id].vy_mps))
     p_rem = ctx["paths"][e.id]
     dist_goal = hypot(p_rem[-1][0] - pos_map[e.id][0], p_rem[-1][1] - pos_map[e.id][1]) if p_rem else 0.0
     ctx.setdefault("drive_hint", {})[e.id] = (des_yaw is not None, dist_goal)
@@ -134,7 +134,7 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
     )
     active_fz = active_forbidden_rules(ctx.get("forbidden_zones"), e.alliance, phase_ctrl)
     if active_fz and enabled:
-        vel_cmd = clamp_velocity_for_forbidden_zones(pos_map[e.id], vel_cmd, active_fz, 0.5 * hypot(e.spec.bumper_x_m, e.spec.bumper_y_m))
+        vel_cmd = clamp_velocity_for_forbidden_zones(pos_map[e.id], vel_cmd, active_fz, 0.5 * hypot(e.spec.bumper_x_m, e.spec.bumper_y_m), accel_mps2=e.spec.accel_mps2)
     ramp_cap = ramp_approach_speed_cap(scenario.graph, pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
     sf = scenario.graph.speed_factor_at(pos_map[e.id], env, margin_m=scenario.clearance_margin_m)
     lim = min(ramp_cap, e.spec.top_speed_mps * sf)

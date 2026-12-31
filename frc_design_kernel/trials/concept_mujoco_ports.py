@@ -11,6 +11,7 @@ import random
 
 from .concept_field import PlacementLedger, launch_zone_allows
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
+from .concept_lead_aim import best_output_face, moving_shot_aligned
 from .concept_mujoco_contacts import expel_beaching_pieces, extract_mujoco_contacts
 from .concept_mujoco_ferry import eject_ferried_piece
 from .concept_mujoco_watcher import (
@@ -189,7 +190,11 @@ class ConceptPortDriver:
                     rim_clearance_m=target.rim_clearance_m,
                 )
                 if sol is not None:
-                    aim_yaw = atan2(float(sol[0][1]), float(sol[0][0]))
+                    vwx, vwy, _ = sol[0]
+                    if out.fires_while_moving and hypot(float(c_vel[0]), float(c_vel[1])) >= 0.15:
+                        aim_yaw = atan2(float(vwy) - float(c_vel[1]), float(vwx) - float(c_vel[0]))
+                    else:
+                        aim_yaw = atan2(float(vwy), float(vwx))
         else:
             aim_yaw = atan2(float(target[1]) - float(origin[1]), float(target[0]) - float(origin[0]))
         rel = heading_error(aim_yaw, yaw + face_angle(out.face))
@@ -359,7 +364,9 @@ class ConceptPortDriver:
             flags["launch_zone_refusal"] = True
             return
         bid = self.held[0]
-        ang = face_angle(out.face) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
+        tgt_bearing = atan2(float(tgt.center_xyz[1]) - float(origin[1]), float(tgt.center_xyz[0]) - float(origin[0]))
+        best_f = best_output_face(out, tgt_bearing, yaw) if not self.has_turret else out.face
+        ang = face_angle(best_f) + (float(data.qpos[self.turret_jnt]) if self.has_turret else 0.0)
         reach = muzzle_reach_m(self.spec)
         muzzle = origin + rot @ np.array([cos(ang) * reach, sin(ang) * reach, max(0.27, out.release_height_m - WHEEL_RADIUS)])
         c_vel = data.qvel[self.root_dof:self.root_dof + 2]
@@ -373,10 +380,15 @@ class ConceptPortDriver:
             flags["no_solution"] = True
             return
         vel, fl_s = np.array(sol[0], dtype=float), sol[1]
-        muzzle_yaw = yaw + ang
-        shot_yaw = atan2(float(vel[1]), float(vel[0]))
-        if abs(heading_error(shot_yaw, muzzle_yaw)) > max(out.aim_tol_rad, 0.14):
-            return
+        if not self.has_turret and out.fires_while_moving:
+            aligned, _, _ = moving_shot_aligned(yaw, out, (float(c_vel[0]), float(c_vel[1])), (float(vel[0]), float(vel[1])))
+            if not aligned:
+                return
+        else:
+            muzzle_yaw = yaw + ang
+            shot_yaw = atan2(float(vel[1]), float(vel[0]))
+            if abs(heading_error(shot_yaw, muzzle_yaw)) > max(out.aim_tol_rad, 0.14):
+                return
         nominal_res = check_ballistic_clearance(
             (float(muzzle[0]), float(muzzle[1]), float(muzzle[2])),
             tgt.center_xyz,

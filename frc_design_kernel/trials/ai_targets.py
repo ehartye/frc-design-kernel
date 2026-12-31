@@ -18,6 +18,7 @@ from .concept_endgame import (
     resolve_endgame_dock_clear as _resolve_endgame_dock_clear,
     target_matches_robot,
 )
+from .concept_lead_aim import best_output_face, lead_aim_azimuth
 from .concept_season_env import compute_muzzle_xyz
 from .concept_spec import (
     ConceptMatchScenario,
@@ -77,6 +78,7 @@ def desired_port_yaw(
     bank_yaw: float | None = None,
     *,
     preferred_intake_face: str | None = None,
+    vel_xy: Sequence[float] | None = None,
 ) -> float | None:
     """Resolve desired chassis yaw aligning intake, fixed output, or endgame docking face."""
     if dec.target_yaw is not None:
@@ -101,14 +103,27 @@ def desired_port_yaw(
         )
         return heading_error(want_a - face_angle(best_f.face), 0.0)
     if dec.action in ("drive_to_score", "deliver", "stage_for_window") and tgt is not None:
-        hy = heading_error(atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0]) - face_angle(out_p.face), 0.0)
+        if (
+            entry.spec.is_holonomic
+            and out_p.kind == "ranged"
+            and out_p.fires_while_moving
+            and not out_p.has_turret
+            and dec.action in ("drive_to_score", "deliver")
+        ):
+            lead_az, best_f = lead_aim_azimuth(pos, yaw, vel_xy, entry.spec, tgt, out_p)
+            return heading_error(lead_az - face_angle(best_f), 0.0)
+        bearing = atan2(tgt.center_xyz[1] - pos[1], tgt.center_xyz[0] - pos[0])
+        best_f = best_output_face(out_p, bearing, yaw)
+        hy = heading_error(bearing - face_angle(best_f), 0.0)
         t_margin = min(abs(out_p.turret_min_rad), abs(out_p.turret_max_rad)) - 0.22
         if not (out_p.has_turret and t_margin > 0.05 and abs(heading_error(hy, yaw)) <= t_margin):
             return hy
     if dec.action in ("drive_to_ferry", "ferry_release") and dec.goal_id in coords:
         fx, fy = coords[dec.goal_id]
         if hypot(fx - pos[0], fy - pos[1]) > 0.20:
-            hy = heading_error(atan2(fy - pos[1], fx - pos[0]) - face_angle(out_p.face), 0.0)
+            bearing = atan2(fy - pos[1], fx - pos[0])
+            best_f = best_output_face(out_p, bearing, yaw)
+            hy = heading_error(bearing - face_angle(best_f), 0.0)
             t_margin = min(abs(out_p.turret_min_rad), abs(out_p.turret_max_rad)) - 0.22
             if not (out_p.has_turret and t_margin > 0.05 and abs(heading_error(hy, yaw)) <= t_margin):
                 return hy
@@ -134,8 +149,10 @@ def _solve_tgt_arc(muzzle, tgt: ScoringTargetSpec, out: OutputPortSpec, vel=None
     )
 
 
-def _aim_yaw_for_port(xy: tuple[float, float], target_xyz: Sequence[float], out: OutputPortSpec) -> float:
-    yaw = heading_error(atan2(float(target_xyz[1]) - xy[1], float(target_xyz[0]) - xy[0]) - face_angle(out.face), 0.0)
+def _aim_yaw_for_port(xy: tuple[float, float], target_xyz: Sequence[float], out: OutputPortSpec, cur_yaw: float = 0.0) -> float:
+    bearing = atan2(float(target_xyz[1]) - xy[1], float(target_xyz[0]) - xy[0])
+    best_f = best_output_face(out, bearing, cur_yaw)
+    yaw = heading_error(bearing - face_angle(best_f), 0.0)
     if out.has_turret and not (out.turret_min_rad <= 0.0 <= out.turret_max_rad):
         yaw = heading_error(yaw - 0.5 * (out.turret_min_rad + out.turret_max_rad), 0.0)
     return yaw

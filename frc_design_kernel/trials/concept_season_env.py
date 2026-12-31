@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from math import atan2, ceil, cos, hypot, pi, sin, sqrt
 
 from game_model.geometry_types import GeometryKind
-from game_model.vocab import Alliance
+from game_model.vocab import Alliance, Blank
 
 from .concept_human_transport import intuit_after_score_by_opening
 from .concept_metrics import StaffedSupplySpec, chute_slot_lateral_offsets
@@ -15,7 +15,7 @@ from .concept_prematch_states import (
     initial_fms_assertions as initial_element_and_fms_assertions,
     resolve_prematch_endgame_setup,
 )
-from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle, muzzle_reach_m
+from .concept_spec import ConceptRobotSpec, OutputPortSpec, StockSeed, face_angle, heading_error, muzzle_reach_m
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,7 +194,13 @@ def compute_muzzle_xyz(
     elif target_xy is not None and not out.fires_while_moving:
         ang = atan2(target_xy[1] - pos[1], target_xy[0] - pos[0])
     else:
-        ang = yaw + face_angle(out.face)
+        faces = getattr(out, "faces", None) or (out.face,)
+        if len(faces) > 1 and target_xy is not None:
+            bearing = atan2(target_xy[1] - pos[1], target_xy[0] - pos[0])
+            best_f = min(faces, key=lambda f: abs(heading_error(bearing - face_angle(f), yaw)))
+        else:
+            best_f = faces[0]
+        ang = yaw + face_angle(best_f)
     reach = muzzle_reach_m(spec)
     return (pos[0] + reach * cos(ang), pos[1] + reach * sin(ang), out.release_height_m)
 
@@ -366,7 +372,11 @@ def _hydrate_one_target_opening(field, tgt, piece_radius_m: float, intuited_afte
     parts = tgt.opening_key.split()
     if not parts:
         return tgt, False
-    al_enum = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
+    al_enum = (
+        Alliance[parts[1].upper()]
+        if len(parts) > 1 and parts[1].upper() in Alliance.__members__
+        else Blank.NOT_APPLICABLE
+    )
     copy = int(parts[2]) if len(parts) > 2 else 1
     try:
         geo = field.item(parts[0], al_enum, copy)

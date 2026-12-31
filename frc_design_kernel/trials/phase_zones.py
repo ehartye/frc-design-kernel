@@ -160,14 +160,17 @@ def clamp_velocity_for_forbidden_zones(
     bumper_radius_m: float = 0.0,
     *,
     margin_m: float = 0.25,
+    accel_mps2: float = 3.5,
 ) -> tuple[float, float]:
     """Soft driver steering guard preventing commanded velocity from driving into active forbidden zones."""
     if not rules:
         return vel_cmd
     px, py = float(pos_xy[0]), float(pos_xy[1])
     vx, vy = float(vel_cmd[0]), float(vel_cmd[1])
+    spd = hypot(vx, vy)
+    eff_margin = max(float(margin_m), (spd * spd) / (2.0 * max(1.5, float(accel_mps2))) + 0.18)
     for test_name, _part_role, polys in rules:
-        pad = (bumper_radius_m + margin_m) if test_name == "PARTLY_IN" else margin_m
+        pad = (bumper_radius_m + eff_margin) if test_name == "PARTLY_IN" else eff_margin
         for plan, (x0, x1, y0, y1), _ in polys:
             if px < x0 - pad - 0.15 or px > x1 + pad + 0.15 or py < y0 - pad - 0.15 or py > y1 + pad + 0.15:
                 continue
