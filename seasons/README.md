@@ -1,6 +1,6 @@
 # Seasons
 
-Nine real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
+Ten real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
 every team (the rules, scoring, clock, piece supply, robot limits and field). Each season's snapshot is installed with
 the package as the data package `game_model_seasons`, so `python -m game_model seasons` lists them and every command
 that reads a season takes `--season YEAR`. Projects hold no rules files. This folder is the only place in the
@@ -84,6 +84,7 @@ change a rule, and `todo` then reports what differs.
 
 | Season | Pages | SHA-256 of the PDF | Version as printed (running headers) |
 |---|---|---|---|
+| 2017 | 135 | `80042839c16f60b405a4b686fb8d4823c79f8558c4565337cac729dee9ca6105` | not printed (isolated marks: p.21 V12, p.49 V6, p.135 V4) |
 | 2018 | 133 | `e1dac45e5d2277f0e88222330458ebb3fdf2579700444218279e4a56235035c7` | V0 to V11, per section |
 | 2019 | 133 | `5fbf42414e55df6afe995df61c288813504c5da157a8dee379ee4f13c3442c6e` | Section 10 V14 (other sections print no revision mark) |
 | 2020 | 135 | `8f18b8f3fa258326eb9803190c393ecb4b2d50cbd0c6fa3094a9a5405d48ab7e` | V0 to V9, per section |
@@ -118,6 +119,7 @@ drawings, and the season's `Document` rows record the drawings' URL, revision an
 
 | Season | FIRST's source files |
 |---|---|
+| 2017 | [Game manual](https://firstfrc.blob.core.windows.net/frc2017/Manual/2017FRCGameSeasonManual.pdf) · *(rules-only; field geometry not yet added)* |
 | 2018 | [Game manual](https://firstfrc.blob.core.windows.net/frc2018/Manual/2018FRCGameSeasonManual.pdf) · [Layout and Marking, FE-00041 rev 1](https://firstfrc.blob.core.windows.net/frc2018/Drawings/LayoutandMarkingDiagram.pdf) · [Season-specific drawings](http://firstfrc.blob.core.windows.net/frc2018/Drawings/FieldDrawings-FIRSTPOWERUPspecific.pdf) · [Evergreen drawings](https://firstfrc.blob.core.windows.net/frc2018/Drawings/FieldDrawings-evergreen.pdf) · [Field CAD (SolidWorks archive)](https://firstfrc.blob.core.windows.net/frc2018/Drawings/2018FIRSTPOWERUP-SolidWorksModels.zip) |
 | 2019 | [Game manual](https://firstfrc.blob.core.windows.net/frc2019/Manual/2019FRCGameSeasonManual.pdf) · [Layout and Marking, FE-00042 rev A](https://firstfrc.blob.core.windows.net/frc2019/DrawingPackages/LayoutandMarkingDiagram.pdf) · [Season-specific drawings](https://firstfrc.blob.core.windows.net/frc2019/DrawingPackages/FieldDrawings-DESTINATIONDEEPSPACEspecific.pdf) · [Evergreen drawings](https://firstfrc.blob.core.windows.net/frc2019/DrawingPackages/FieldDrawings-evergreen.pdf) · *(rules-only; field geometry not yet added)* |
 | 2020 | [Game manual](https://firstfrc.blob.core.windows.net/frc2020/Manual/2020FRCGameSeasonManual.pdf) · [Layout and Marking, FE-2020 rev C](https://firstfrc.blob.core.windows.net/frc2020/PlayingField/LayoutandMarkingDiagram.pdf) · [Season-specific drawings](https://firstfrc.blob.core.windows.net/frc2020/PlayingField/2020FieldDrawing-SeasonSpecific.pdf) · [Evergreen drawings](https://firstfrc.blob.core.windows.net/frc2020/PlayingField/2020FieldDrawings-Evergreen.pdf) · [Field CAD (Onshape FE-2021 rev D equivalent)](https://cad.onshape.com/documents/64c9a36aa14dd9954d373667/w/923414dccbd21a86b90509b3/e/ab8019f2342c82f78d7c8004) |
