@@ -215,12 +215,13 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
 
     col_beh = next((b for b in pol.behaviors if b.module == "collect_stock"), None)
     recirculates = any(t.resolved_after_score == "return" for t in targets)
-    acq_s = eff_in_s + 0.38 + (0.30 if len(elig_stock) <= 30 else 0.0)
+    pile_gap_s = 0.06 if (prim_cap >= 10 and len(elig_stock) > 20) else (0.38 + (0.30 if len(elig_stock) <= 30 else 0.0))
+    acq_s = eff_in_s + pile_gap_s
     moving_fire = bool(out.fires_while_moving and out.kind == "ranged")
     single_moving_fire = bool(moving_fire and prim_cap <= 3)
     shuttle_overhead = (1.0 if single_moving_fire else 2.0) if prim_cap <= 3 else (2.2 if moving_fire else 3.6)
     rt_mult = 1.22 if single_moving_fire else 1.35
-    fire_stall_s = eff_out_s * (0.45 if (single_moving_fire and not out.requires_stop) else 1.0)
+    fire_stall_s = eff_out_s * (0.45 if (moving_fire and not out.requires_stop and (prim_cap <= 3 or out.has_turret)) else 1.0)
     eff_fire_s, eff_rt_s = fire_stall_s + 0.05, rt_mult * rt_travel_s + shuttle_overhead
     auto_rt_s = _auto_round_trip_s(scenario, entry, tgt, out, elig_stock, rt_travel_s)
     eff_auto_rt_s = rt_mult * auto_rt_s + shuttle_overhead

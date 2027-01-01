@@ -235,6 +235,9 @@ def _check_expected_explained(
     tgts = compatible_scoring_targets(entry, scenario)
     recirculates = any(t.resolved_after_score == "return" for t in tgts)
     pool = effective_pool_and_supplies(scenario, entry, alliance)
+    if actual_total > expected_range[1]:
+        total_scored = shots + placed
+        return 0 < total_scored <= captured + int(pool["preload_n"])
     finite_pool = int(pool["finite_pool"])
     if (not recirculates) and finite_pool > 0 and max(captured + int(pool["preload_n"]), shots, placed + banked) >= max(0, finite_pool - 2):
         return True

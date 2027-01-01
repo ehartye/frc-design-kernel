@@ -179,6 +179,7 @@ def try_release_ranged_shot(
     st["flights"].append({
         "kind": "shot", "idx": idx, "robot": rid, "alliance": entry.alliance, "opening_key": tgt.opening_key,
         "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
+        "center_xy": (float(tgt.center_xyz[0]), float(tgt.center_xyz[1])),
         "after_score": tgt.resolved_after_score, "muzzle": muzzle, "vel": vel, "t0": t_rel,
         "t_entry": t_rel + fl_end, "t_beam": t_rel + fl_end + 0.15,
         "hit": is_hit, "entered": False, "entry_at": None, "drop_xy": drop_xy,

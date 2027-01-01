@@ -122,7 +122,7 @@ def _collect_stock_candidates(
         if inp is None:
             continue
         area = area_fn((p[0], p[1], p[2]), seed.area)
-        if has_areas and match_policy_area(area, pol.areas, opp_tag) is None:
+        if has_areas and match_policy_area(area, pol.areas, "" if seed.alliance == entry.alliance else opp_tag) is None:
             continue
         cands.append((hypot(p[0] - px, p[1] - py), seed.piece_id, area, p, seed.area, inp))
     cands.sort(key=lambda r: (1 if r[1] in cooled else 0, r[0], r[1]))

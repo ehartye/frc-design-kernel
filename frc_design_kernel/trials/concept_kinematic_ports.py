@@ -13,6 +13,7 @@ from .concept_endgame import (
     resolve_target_ladder,
 )
 from .concept_field import launch_zone_allows
+from .concept_geometry import push_out_of_polygons_and_boundary
 from .concept_human_routes import emit_human_delivery, solve_over_barrier_arc
 from .concept_lead_aim import record_shot_outcome as _record_shot_outcome, try_release_ranged_shot
 from .concept_spec import GRAVITY, ConceptMatchScenario, ConceptRobotSpec, RobotEntry
@@ -52,11 +53,30 @@ def _finish_piece(fl: dict, idx: int, st: dict, radius: float, t_now: float, out
     else:
         y_lo, y_hi = fl.get("return_y_band", (-1.1, 1.1))
         ret_x = float(fl["return_x"])
-        ex = ret_x + st["rng"].uniform(-0.3, 0.3)
-        ey = st["rng"].uniform(y_lo, y_hi)
-        cur = st["stock_pos"][idx]
-        sx = float(cur[0]) if abs(float(cur[0]) - ex) >= 0.25 else (ret_x + (0.65 if ret_x >= 0.0 else -0.65))
-        sy = max(y_lo, min(y_hi, float(cur[1]) * 0.35))
+        cx, cy = fl.get("center_xy", (0.0, 0.0))
+        if abs(ret_x) <= 0.1 and abs(cx) <= 0.25:
+            cur_q = st.get("return_cursor", 0)
+            st["return_cursor"] = cur_q + 1
+            qx, qy = ((1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0))[cur_q % 4]
+            ex = cx + qx * st["rng"].uniform(1.35, 2.05)
+            ey = cy + qy * st["rng"].uniform(1.15, 1.85)
+            sx = cx + qx * 0.95
+            sy = cy + qy * 0.95
+        else:
+            ex = ret_x + st["rng"].uniform(-0.3, 0.3)
+            ey = st["rng"].uniform(y_lo, y_hi)
+            cur = st["stock_pos"][idx]
+            sx = float(cur[0]) if abs(float(cur[0]) - ex) >= 0.25 else (ret_x + (0.65 if ret_x >= 0.0 else -0.65))
+            sy = max(y_lo, min(y_hi, float(cur[1]) * 0.35))
+        polys = st.get("polygons") or st.get("solid_polygons") or ()
+        boundary = st.get("boundary") or st.get("boundary_xy") or ()
+        if polys or boundary:
+            (ex, ey), _ = push_out_of_polygons_and_boundary(
+                (ex, ey), radius + 0.02, 0.0, 2.0 * radius + 0.05, polys, boundary,
+            )
+            (sx, sy), _ = push_out_of_polygons_and_boundary(
+                (sx, sy), radius + 0.02, 0.0, 2.0 * radius + 0.05, polys, boundary,
+            )
         st["stock_pos"][idx] = [sx, sy, radius]
         st["in_flight"].add(idx)
         roll_fl = {
@@ -193,6 +213,7 @@ def _emit_supply_delivery(scenario, st, sup, seed, idx, slot_idx, t):
             st["flights"].append({
                 "kind": "shot", "idx": idx, "robot": None, "alliance": sup.alliance, "opening_key": tgt.opening_key,
                 "sensor_key": tgt.sensor_key, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m,
+                "center_xy": (float(tgt.center_xyz[0]), float(tgt.center_xyz[1])),
                 "after_score": tgt.resolved_after_score, "muzzle": rel_xyz, "vel": vel, "t0": t,
                 "t_entry": t + fl_s, "t_beam": t + fl_s + 0.12, "hit": True, "entered": False, "entry_at": None,
             })
@@ -426,7 +447,14 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
                 else:
                     if tgt.opening_key:
                         st["pending_events"].append({"key": tgt.opening_key, "at": round(t_rel, 4), "piece": pid, "robot": rid, "direction": "FORWARD", "alliance": entry.alliance})
-                    _finish_piece({"after_score": tgt.resolved_after_score, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m}, idx, st, st["default_radius"], t_rel)
+                    _finish_piece(
+                        {
+                            "after_score": tgt.resolved_after_score, "return_x": tgt.return_x_m,
+                            "return_y_band": tgt.return_y_band_m,
+                            "center_xy": (float(tgt.center_xyz[0]), float(tgt.center_xyz[1])),
+                        },
+                        idx, st, st["default_radius"], t_rel,
+                    )
             else:
                 st["stock_pos"][idx] = [pos[0], pos[1], st["default_radius"]]
             st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": pid, "kind": "place", "target": tgt.resolved_id})

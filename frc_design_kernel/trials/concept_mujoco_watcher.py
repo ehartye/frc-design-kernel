@@ -191,13 +191,23 @@ class OpeningPassageWatcher:
             data.qpos[qadr:qadr + 3] = [0.0, 0.0, -5.0]
             return
         cx, cy = float(self.center[0]), float(self.center[1])
-        sign_x = 1.0 if cx >= 0.0 else -1.0
-        x_exit = self.return_x_m if abs(self.return_x_m) > 0.1 else (cx - sign_x * 0.9)
-        lanes = (-0.45, -0.15, 0.15, 0.45)
-        lane_y = lanes[self._lane_cursor % len(lanes)]
-        self._lane_cursor += 1
-        y_lo, y_hi = self.return_y_band_m
-        y_exit = max(y_lo, min(y_hi, cy + lane_y))
+        if abs(self.return_x_m) <= 0.1 and abs(cx) <= 0.25:
+            qx, qy = ((1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0))[self._lane_cursor % 4]
+            self._lane_cursor += 1
+            x_exit, y_exit = cx + qx * 0.95, cy + qy * 0.95
+            vx = qx * self.rng.uniform(1.8, 2.8)
+            vy = qy * self.rng.uniform(0.9, 1.8)
+        else:
+            sign_x = 1.0 if cx >= 0.0 else -1.0
+            x_exit = self.return_x_m if abs(self.return_x_m) > 0.1 else (cx - sign_x * 0.9)
+            lanes = (-0.45, -0.15, 0.15, 0.45)
+            lane_y = lanes[self._lane_cursor % len(lanes)]
+            self._lane_cursor += 1
+            y_lo, y_hi = self.return_y_band_m
+            y_exit = max(y_lo, min(y_hi, cy + lane_y))
+            vx = (-1.0 if cx >= 0.0 else 1.0) * self.rng.uniform(2.2, 3.3)
+            lane_sign = -1.0 if lane_y < 0.0 else 1.0
+            vy = lane_sign * self.rng.uniform(0.5, 1.3)
         if self.polygons or self.boundary:
             (x_exit, y_exit), _ = push_out_of_polygons_and_boundary(
                 (x_exit, y_exit), self.radius + 0.02, 0.0, 2.0 * self.radius + 0.05, self.polygons, self.boundary,
@@ -206,9 +216,6 @@ class OpeningPassageWatcher:
         model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
         data.qpos[qadr:qadr + 3] = [x_exit, y_exit, z_exit]
         data.qpos[qadr + 3:qadr + 7] = [1.0, 0.0, 0.0, 0.0]
-        vx = (-1.0 if cx >= 0.0 else 1.0) * self.rng.uniform(2.2, 3.3)
-        lane_sign = -1.0 if lane_y < 0.0 else 1.0
-        vy = lane_sign * self.rng.uniform(0.5, 1.3)
         r = max(0.02, self.radius)
         data.qvel[dadr:dadr + 6] = [vx, vy, 0.0, -vy / r, vx / r, 0.0]
 
