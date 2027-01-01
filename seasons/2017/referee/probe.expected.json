@@ -1,0 +1,20 @@
+{
+ "about": "Hand-worked totals of the 2017 FIRST STEAMWORKS scoring probe, from Table 4-1 of the 2017 manual.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": ["event.regular"],
+ "event_credits": [],
+ "worked": {
+  "RED": [
+   {"what": "TELEOP: 2 Ready for Takeoff robots triggering own TOUCHPAD at T=0", "sum": "2 x 50", "points": 100, "manual": [{"page": 44, "lines": "1084"}]},
+   {"what": "Win (100 > 50)", "ranking_points": 2, "manual": [{"page": 44, "lines": "1085"}]}
+  ],
+  "BLUE": [
+   {"what": "TELEOP: 1 Ready for Takeoff robot triggering own TOUCHPAD at T=0", "sum": "1 x 50", "points": 50, "manual": [{"page": 44, "lines": "1084"}]},
+   {"what": "Loss (50 < 100)", "ranking_points": 0, "manual": [{"page": 44, "lines": "1085"}]}
+  ]
+ },
+ "match_points": {"RED": 100, "BLUE": 50},
+ "ranking_points": {"RED": 2, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}
