@@ -213,3 +213,64 @@ def endgame_target_rank(
         travel_s,
         eg.key,
     )
+
+
+def elevated_lift_for_target(spec, eg_tgt) -> float:
+    """Return vertical chassis lift available for co-located ``place`` while latched on ``eg_tgt``."""
+    lift_bot = float(getattr(eg_tgt, "lift_body_bottom_m", 0.0) or 0.0)
+    reach = float(getattr(getattr(spec, "endgame", None), "reach_height_m", 0.0) or 0.0)
+    return max(lift_bot, reach * 0.75)
+
+
+def has_elevated_only_place_port(spec) -> bool:
+    """Return True when any ``place`` port reaches above floor-reachable ``spec.max_height_m + 0.18``."""
+    max_h = float(getattr(spec, "max_height_m", 0.0) or 0.0)
+    return any(
+        getattr(o, "kind", None) == "place" and float(getattr(o, "place_height_max_m", 0.0)) > max_h + 0.18
+        for o in getattr(spec, "outputs", ())
+    )
+
+
+def find_post_climb_place_target(
+    entry,
+    scenario,
+    pos_xy: tuple[float, float],
+    elevated_lift_m: float,
+    placements,
+    held_kind: str | None,
+    compatible_fn,
+):
+    """Return nearest available co-located ``(target, output_port)`` reachable while latched."""
+    rx, ry = float(pos_xy[0]), float(pos_xy[1])
+    occupied = getattr(placements, "occupied", {}) if placements is not None else {}
+    occ_supports = set(getattr(placements, "piece_support", {}).values()) if placements is not None else set()
+    valid_supports = (
+        getattr(placements, "shape_keys", None)
+        if (placements is not None and getattr(placements, "field", None) is not None)
+        else None
+    )
+    best = None
+    for tgt in scenario.alliance_scoring_targets(entry.alliance):
+        if tgt.mode != "place":
+            continue
+        tid = tgt.resolved_id
+        if tgt.max_pieces is not None and occupied.get(tid, 0) >= tgt.max_pieces:
+            continue
+        sup_key = getattr(tgt, "support_key", "")
+        if sup_key:
+            if sup_key in occ_supports:
+                continue
+            if valid_supports is not None and sup_key not in valid_supports:
+                continue
+        out = compatible_fn(entry, tgt, held_kind, elevated_lift_m=elevated_lift_m)
+        if out is None:
+            continue
+        dist = hypot(float(tgt.center_xyz[0]) - rx, float(tgt.center_xyz[1]) - ry)
+        standoff = float(getattr(out, "stand_off_max_m", 0.25))
+        max_reach = max(0.90, float(entry.spec.frame_x_m) * 0.5 + standoff + 0.50)
+        if dist > max_reach:
+            continue
+        key = (dist, -float(tgt.priority), tid)
+        if best is None or key < best[0]:
+            best = (key, tgt, out)
+    return (best[1], best[2]) if best is not None else None

@@ -307,6 +307,7 @@ class WorldObservation:
     auto_remaining_s: float | None = None
     banking_target: BankingOpportunity | None = None
     latched_period: str | None = None
+    reserve_post_climb_piece: bool = False
 
     def draw(self, tag: str = "") -> float:
         """Deterministic uniform float in ``[0.0, 1.0)`` keyed by seed, bot, clock and tag."""

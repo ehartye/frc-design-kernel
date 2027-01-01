@@ -450,6 +450,30 @@ def _collect_supply_things(season: Any) -> set[str]:
     }
 
 
+def _infer_blue_sign(items: Sequence[Any], cx: float) -> float:
+    """Infer whether ``Alliance.BLUE`` lies on the ``-x`` (``-1.0``) or ``+x`` (``+1.0``) side of ``cx``."""
+    prefixes = ("zone.alliance-", "zone.tarmac-", "zone.robot-starting-", "zone.wing")
+    xs: list[float] = []
+    for it in items:
+        if getattr(it, "alliance", None) is not Alliance.BLUE:
+            continue
+        if not str(getattr(it, "of", "")).startswith(prefixes):
+            continue
+        outline = getattr(it, "outline", ())
+        if outline:
+            xs.append(sum(float(p[0]) for p in outline) / len(outline))
+        elif getattr(it, "center", None):
+            xs.append(float(it.center[0]))
+        else:
+            for pc in getattr(it, "pieces", ()):
+                plan = getattr(pc, "plan", ())
+                if plan:
+                    xs.append(sum(float(p[0]) for p in plan) / len(plan))
+    if not xs:
+        return -1.0
+    return -1.0 if (sum(xs) / len(xs)) <= cx else 1.0
+
+
 def discover_scoring_targets_from_field(
     season: Any, field_geometry: Any, bot_spec: ConceptRobotSpec | None = None, graph: CorridorGraph | None = None,
 ) -> list[ScoringTargetSpec]:
@@ -468,6 +492,7 @@ def discover_scoring_targets_from_field(
     placements = PlacementLedger(season, field_geometry) if (season is not None and hasattr(season, "of_type")) else None
     guards = extract_launch_zone_guards(season, field_geometry) if (season is not None and hasattr(season, "of_type")) else {}
     cx = 0.5 * sum(derive_field_bounds_xy(field_geometry)[:2])
+    blue_sign = _infer_blue_sign(items, cx)
     claimed, targets = set(), []
     row_fn = (lambda tid: season.rows.get(tid)) if (season is not None and hasattr(season, "rows")) else (lambda _t: None)
     rule_for = lambda tid: ((*rules[tid], {tid}) if tid in rules else next(((*rules[pid], {pid}) for par in getattr(row_fn(tid), "part_of", ()) or () if (pid := unwrap(par).id) in rules), None))
@@ -505,8 +530,13 @@ def discover_scoring_targets_from_field(
         for al in emit_als:
             base = ScoringTargetSpec(al, f"{it.of} {key_al} {it.copy}", (round(ox, 3), round(oy, 3), round(max(0.25, oz), 3)), (round(ox, 3), round(oy, 3)), mode=mode, piece_kinds=p_kinds, priority=round(prio, 2))
             hydrated, _ = _hydrate_one_target_opening(field_geometry, base, 0.075, intuited)
-            poses = sample_feasible_launch_poses(hydrated, ref_bot, field_geometry, graph, allowed_launch_zones=[zp for _, polys in guards.get((al, it.of), ()) for zp in polys], max_poses=4, _ctx=(ctx_r if mode == "ranged" else ctx_p))
-            fb_dx = (-1.8 if al == "BLUE" else 1.8) if abs(ox - cx) < 0.25 else (1.8 if ox < cx else -1.8)
+            is_central = abs(ox - cx) < 0.5
+            poses = sample_feasible_launch_poses(hydrated, ref_bot, field_geometry, graph, allowed_launch_zones=[zp for _, polys in guards.get((al, it.of), ()) for zp in polys], max_poses=(12 if is_central else 4), _ctx=(ctx_r if mode == "ranged" else ctx_p))
+            al_sign = blue_sign if al == "BLUE" else -blue_sign
+            if poses and is_central:
+                poses.sort(key=lambda p: 0 if (p[0] - cx) * al_sign > 0.1 else (1 if (p[0] - cx) * al_sign >= -0.1 else 2))
+                poses = poses[:4]
+            fb_dx = (1.8 * al_sign) if is_central else (1.8 if ox < cx else -1.8)
             s_xys = tuple((p[0], p[1]) for p in poses) if poses else ((round(ox + fb_dx, 3), round(oy, 3)),)
             targets.append(replace(hydrated, shoot_xy=s_xys[0], shoot_poses_xy=s_xys))
     for it in items:

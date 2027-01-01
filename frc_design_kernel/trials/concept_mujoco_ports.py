@@ -9,6 +9,8 @@ from __future__ import annotations
 from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
+from .ai_targets import _compatible_output
+from .concept_endgame_dock import elevated_lift_for_target, find_post_climb_place_target
 from .concept_field import PlacementLedger, launch_zone_allows
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
 from .concept_lead_aim import best_output_face, moving_shot_aligned
@@ -88,6 +90,7 @@ class ConceptPortDriver:
         self.last_capture_s, self.last_shot_s, self.climb_started_s, self.latched_s, self.snapped = -10.0, -10.0, None, None, False
         self.latched_key: str | None = None
         self.latched_period: str | None = None
+        self._post_climb_latched_s: float | None = None
         self.climb_stage_idx: int = 0
         self.climbs: list[dict] = []
         self._snap_reach: float | None = None
@@ -318,6 +321,7 @@ class ConceptPortDriver:
         tgt: ScoringTargetSpec | None, out_p: OutputPortSpec | None,
         accuracy_scale: float = 1.0, aim_jitter_rad: float = 0.0,
         inactive_idx: set[int] | None = None, bid_to_idx: dict[int, int] | None = None,
+        *, reserve_last_piece: bool = False,
     ) -> dict[str, bool]:
         flags = {"no_solution": False, "launch_zone_refusal": False, "placed": False, "states": [], "events": []}
         out = out_p or self.spec.output
@@ -351,7 +355,62 @@ class ConceptPortDriver:
             self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "kind": "place", "target": tgt.resolved_id})
             flags["placed"] = True
             return flags
+        if reserve_last_piece and len(self.held) <= 1:
+            return flags
         self._try_shoot_target(mj, now, dt, model, data, tgt, out, accuracy_scale, aim_jitter_rad, flags)
+        return flags
+
+    def try_post_climb_place(
+        self, now: float, model, data, enabled: bool, scenario: ConceptMatchScenario,
+        endgame_target=None, accuracy_scale: float = 1.0,
+        inactive_idx: set[int] | None = None, bid_to_idx: dict[int, int] | None = None,
+    ) -> dict:
+        """Attempt one co-located post-climb placement while latched on an endgame station."""
+        flags: dict = {"placed": False, "states": [], "events": []}
+        if not (enabled and self.has_climber and self.latched_s is not None and self.held):
+            return flags
+        if self._post_climb_latched_s == self.latched_s:
+            return flags
+        origin = data.xpos[self.root]
+        rx, ry = float(origin[0]), float(origin[1])
+        elevated = elevated_lift_for_target(self.spec, endgame_target)
+        held_bid = self.held[0]
+        held_kind = self.stock_seeds[held_bid].kind if held_bid in self.stock_seeds else None
+        found = find_post_climb_place_target(
+            self.entry, scenario, (rx, ry), elevated, self.placements, held_kind, _compatible_output,
+        )
+        if found is None:
+            return flags
+        pc_tgt, pc_out = found
+        if now - float(self.latched_s) + 1e-9 < float(pc_out.seconds_per_piece) + 0.6:
+            return flags
+        self._post_climb_latched_s = self.latched_s
+        bid = self.held.pop(0)
+        self.held_since.pop(bid, None)
+        qadr, dadr = model.jnt_qposadr[model.body_jntadr[bid]], model.jnt_dofadr[model.body_jntadr[bid]]
+        gid = model.body_geomadr[bid]
+        hit = self.rng.random() <= min(1.0, float(pc_out.success_fraction) * float(accuracy_scale))
+        if hit:
+            data.qpos[qadr:qadr + 3] = list(pc_tgt.center_xyz)
+            data.qvel[dadr:dadr + 6] = 0.0
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
+            if pc_tgt.resolved_after_score == "rest":
+                self.resting_poses[bid] = (float(pc_tgt.center_xyz[0]), float(pc_tgt.center_xyz[1]), float(pc_tgt.center_xyz[2]))
+                if self.placements is not None and pc_tgt.support_key:
+                    flags["states"].extend(self.placements.record_placement(pc_tgt.resolved_id, self.entry.alliance, self.stock[bid], pc_tgt.support_key))
+                if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
+                    inactive_idx.add(bid_to_idx[bid])
+            elif pc_tgt.opening_key:
+                flags["events"].append({"key": pc_tgt.opening_key, "at": round(now, 4), "piece": self.stock[bid], "robot": self.name, "direction": "FORWARD"})
+                if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
+                    inactive_idx.add(bid_to_idx[bid])
+            flags["placed"] = True
+        else:
+            data.qpos[qadr:qadr + 3] = [rx, ry, self.radius]
+            data.qvel[dadr:dadr + 6] = 0.0
+            model.geom_contype[gid] = model.geom_conaffinity[gid] = 1
+        self.last_shot_s = now
+        self.released_log.append({"t": round(now, 4), "robot": self.name, "piece": self.stock[bid], "kind": "place", "target": pc_tgt.resolved_id, "postClimb": True})
         return flags
 
     def _try_shoot_target(self, mj, now: float, dt: float, model, data, tgt: ScoringTargetSpec, out: OutputPortSpec, accuracy_scale: float, aim_jitter_rad: float, flags: dict[str, bool]) -> None:
@@ -491,6 +550,7 @@ class ConceptPortDriver:
         return eject_banked_piece(mj, now, model, data, self, bank_target, out, ctx)
 
     def unlatch(self, now: float, model, data) -> None:
+        self._post_climb_latched_s = None
         unlatch_3d_climber_driver(self, now, model, data, WHEEL_RADIUS)
 
     def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None, all_targets=(), phase_ctrl: str = "DRIVER_OPERATED") -> None:

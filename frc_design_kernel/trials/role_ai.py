@@ -198,6 +198,8 @@ def _tick_score(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
     held = len(obs.held)
     if held == 0 or target is None or target.route.status != "reachable":
         return None
+    if held <= 1 and obs.reserve_post_climb_piece:
+        return None
     cooling = {tid for tid, until in state.cooldowns if obs.now_s < until}
     if f"target:{target.target_id}" in cooling and not target.ready:
         has_ferry = (
@@ -260,6 +262,8 @@ def _tick_ferry(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: W
     target = obs.ferry_target
     held = len(obs.held)
     if held == 0 or target is None or target.route.status != "reachable":
+        return None
+    if held <= 1 and obs.reserve_post_climb_piece:
         return None
     cooling = {tid for tid, until in state.cooldowns if obs.now_s < until}
     score_congested = obs.score_target is not None and f"target:{obs.score_target.target_id}" in cooling
@@ -331,6 +335,8 @@ def _tick_bank(spec: BehaviorSpec, policy: RolePolicy, state: RoleState, obs: Wo
     target = obs.banking_target
     held = len(obs.held)
     if held == 0 or target is None or target.route.status != "reachable" or target.stored_count >= target.capacity:
+        return None
+    if held <= 1 and obs.reserve_post_climb_piece:
         return None
     if bool(spec.params.get("only_when_window_closed", True)) and obs.score_target and obs.score_target.window_open:
         return None

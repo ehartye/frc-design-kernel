@@ -43,17 +43,21 @@ def point_inside_frame_outline(
     return (rx / cx + ry / cy) >= 1.0 - 1e-9
 
 
-def swerve_module_keepouts_m(frame_x_m: float, frame_y_m: float, gc_m: float) -> list[dict]:
+def swerve_module_keepouts_m(
+    frame_x_m: float, frame_y_m: float, gc_m: float, profile: dict | None = None,
+) -> list[dict]:
     """Return 4 corner swerve-module keep-out AABBs (``0.145 x 0.145 m`` up to ``gc + 0.115 m``)."""
     hx, hy = 0.5 * float(frame_x_m), 0.5 * float(frame_y_m)
+    cx, cy = chamfer_xy_m(hx, hy, profile)
     sz = SWERVE_MODULE_SIZE_M
+    hy_rear = max(sz, hy - cy) if (cx > 0.0 and cy > 0.0) else hy
     z0 = max(0.0, float(gc_m))
     z1 = z0 + SWERVE_MODULE_HEIGHT_M
     return [
         {"name": "swerve_keepout_fl", "fromM": [round(hx - sz, 6), round(hy - sz, 6), round(z0, 6)], "toM": [round(hx, 6), round(hy, 6), round(z1, 6)]},
         {"name": "swerve_keepout_fr", "fromM": [round(hx - sz, 6), round(-hy, 6), round(z0, 6)], "toM": [round(hx, 6), round(-hy + sz, 6), round(z1, 6)]},
-        {"name": "swerve_keepout_bl", "fromM": [round(-hx, 6), round(hy - sz, 6), round(z0, 6)], "toM": [round(-hx + sz, 6), round(hy, 6), round(z1, 6)]},
-        {"name": "swerve_keepout_br", "fromM": [round(-hx, 6), round(-hy, 6), round(z0, 6)], "toM": [round(-hx + sz, 6), round(-hy + sz, 6), round(z1, 6)]},
+        {"name": "swerve_keepout_bl", "fromM": [round(-hx, 6), round(hy_rear - sz, 6), round(z0, 6)], "toM": [round(-hx + sz, 6), round(hy_rear, 6), round(z1, 6)]},
+        {"name": "swerve_keepout_br", "fromM": [round(-hx, 6), round(-hy_rear, 6), round(z0, 6)], "toM": [round(-hx + sz, 6), round(-hy_rear + sz, 6), round(z1, 6)]},
     ]
 
 
