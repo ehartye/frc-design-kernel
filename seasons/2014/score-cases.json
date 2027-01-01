@@ -1,0 +1,161 @@
+{
+ "about": "Scoring cases written from the 2014 AERIAL ASSIST manual (Table 3-1, Table 3-2, Section 3.1.4, Section 5.3.3).",
+ "cases": [
+  {
+   "case": "AUTO Mobility (5 each x2) + AUTO LOW GOAL (1+5=6) + AUTO & HOT HIGH GOAL (10+5+5=20) = 36",
+   "manual": [
+    {"page": 24, "lines": "3.1.4, Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.mobility", "period": "period.auto", "robot": 1, "count": 1},
+       {"achievement": "ach.mobility", "period": "period.auto", "robot": 2, "count": 1},
+       {"achievement": "ach.low-goal-scored", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.auto-goal-bonus", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.high-goal-scored", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.auto-goal-bonus", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.auto-hot-goal-bonus", "period": "period.auto", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 36, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "TELEOP cycles: 1-ASSIST LOW (1+0=1), 2-ASSIST HIGH (10+10=20), 3-ASSIST HIGH (10+30=40) = 61",
+   "manual": [
+    {"page": 25, "lines": "Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.low-goal-scored", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.assist-1", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.high-goal-scored", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.assist-2", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.high-goal-scored", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.assist-3", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 61, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "TRUSS (10) + CATCH (10) + 3-ASSIST LOW GOAL (1+30=31) = 51",
+   "manual": [
+    {"page": 24, "lines": "3.1.4, Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.truss-score", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.catch", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.low-goal-scored", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.assist-3", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 51, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "FOUL (20 to opponent) and TECHNICAL FOUL (50 to opponent); Tie gives 1 QP each",
+   "manual": [
+    {"page": 21, "lines": "Table 3-1"},
+    {"page": 91, "lines": "5.3.3"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.truss-score", "period": "period.teleop", "robot": null, "count": 3}
+      ],
+      "penalties": [
+       {"penalty": "pen.foul", "count": 1}
+      ]
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [],
+      "penalties": [
+       {"penalty": "pen.tech-foul", "count": 1}
+      ]
+     }
+    ]
+   },
+   "match_points": {"RED": 80, "BLUE": 20},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "Qualification Tie awards 1 QP to each alliance",
+   "manual": [
+    {"page": 91, "lines": "5.3.3"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.high-goal-scored", "period": "period.teleop", "robot": null, "count": 2}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.truss-score", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.catch", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 20, "BLUE": 20},
+   "ranking_points": {"RED": 1, "BLUE": 1}
+  },
+  {
+   "case": "Playoff match awards 0 Qualification Points",
+   "manual": [
+    {"page": 94, "lines": "5.4.4"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.high-goal-scored", "period": "period.teleop", "robot": null, "count": 2}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 20, "BLUE": 0},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  }
+ ]
+}
