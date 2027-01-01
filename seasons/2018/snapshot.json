@@ -5498,6 +5498,300 @@
   },
   {
    "type": "Thing",
+   "id": "thing.vault-force",
+   "label": "VAULT FORCE column",
+   "sources": [
+    {
+     "ref": "src.sec-3-6"
+    },
+    {
+     "ref": "src.sec-4-3"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.vault"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.vault-boost",
+   "label": "VAULT BOOST column",
+   "sources": [
+    {
+     "ref": "src.sec-3-6"
+    },
+    {
+     "ref": "src.sec-4-3"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.vault"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.vault-levitate",
+   "label": "VAULT LEVITATE column",
+   "sources": [
+    {
+     "ref": "src.sec-3-6"
+    },
+    {
+     "ref": "src.sec-4-3"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.vault"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.switch-est",
+   "label": "SWITCH OWNERSHIP established",
+   "sources": [
+    {
+     "ref": "src.sec-4-2"
+    },
+    {
+     "ref": "src.table-4-1"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.switch"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.switch-sec",
+   "label": "SWITCH OWNERSHIP per second",
+   "sources": [
+    {
+     "ref": "src.sec-4-2"
+    },
+    {
+     "ref": "src.table-4-1"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "EACH_ALLIANCE"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.switch"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.scale-est",
+   "label": "SCALE OWNERSHIP established",
+   "sources": [
+    {
+     "ref": "src.sec-4-2"
+    },
+    {
+     "ref": "src.table-4-1"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.scale"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
+   "id": "thing.scale-sec",
+   "label": "SCALE OWNERSHIP per second",
+   "sources": [
+    {
+     "ref": "src.sec-4-2"
+    },
+    {
+     "ref": "src.table-4-1"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.scale"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
    "id": "thing.portal-wall",
    "label": "PORTAL wall",
    "sources": [
@@ -11668,7 +11962,7 @@
      {
       "value": "Copy",
       "of": {
-       "ref": "thing.vault"
+       "ref": "thing.vault-force"
       },
       "side": {
        "word": "Side",
@@ -11742,7 +12036,7 @@
      {
       "value": "Copy",
       "of": {
-       "ref": "thing.vault"
+       "ref": "thing.vault-boost"
       },
       "side": {
        "word": "Side",
@@ -11816,7 +12110,7 @@
      {
       "value": "Copy",
       "of": {
-       "ref": "thing.vault"
+       "ref": "thing.vault-levitate"
       },
       "side": {
        "word": "Side",
@@ -12764,7 +13058,7 @@
      {
       "value": "Copy",
       "of": {
-       "ref": "thing.switch"
+       "ref": "thing.switch-est"
       },
       "side": {
        "word": "Side",
@@ -12849,7 +13143,7 @@
      {
       "value": "Copy",
       "of": {
-       "ref": "thing.switch"
+       "ref": "thing.switch-est"
       },
       "side": {
        "word": "Side",
@@ -12932,7 +13226,7 @@
      {
       "value": "Copy",
       "of": {
-       "ref": "thing.switch"
+       "ref": "thing.switch-sec"
       },
       "side": {
        "word": "Side",
@@ -13017,7 +13311,7 @@
      {
       "value": "Copy",
       "of": {
-       "ref": "thing.switch"
+       "ref": "thing.switch-sec"
       },
       "side": {
        "word": "Side",
@@ -13098,7 +13392,7 @@
     },
     "involves": [
      {
-      "ref": "thing.scale"
+      "ref": "thing.scale-est"
      }
     ],
     "conditions": [
@@ -13176,7 +13470,7 @@
     },
     "involves": [
      {
-      "ref": "thing.scale"
+      "ref": "thing.scale-est"
      }
     ],
     "conditions": [
@@ -13252,7 +13546,7 @@
     },
     "involves": [
      {
-      "ref": "thing.scale"
+      "ref": "thing.scale-sec"
      }
     ],
     "conditions": [
@@ -13330,7 +13624,7 @@
     },
     "involves": [
      {
-      "ref": "thing.scale"
+      "ref": "thing.scale-sec"
      }
     ],
     "conditions": [

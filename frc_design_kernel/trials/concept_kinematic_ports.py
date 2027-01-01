@@ -7,6 +7,7 @@ from math import cos, hypot, sin
 
 from .ai_targets import _compatible_output
 from .concept_endgame import (
+    _target_z,
     compute_climb_stage_progress,
     effective_climb_duration_s,
     normalize_climb_period,
@@ -384,7 +385,7 @@ def _step_bank_release(entry: RobotEntry, st: dict, idx: int, t_rel: float) -> b
     return True
 
 
-def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec, t: float, dt: float, enabled: bool) -> dict[str, bool]:
+def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, dec, t: float, dt: float, enabled: bool, phase_ctrl: str = "DRIVER_OPERATED") -> dict[str, bool]:
     flags = {"no_solution": False, "launch_zone_refusal": False}
     rid, spec, pos, yaw = entry.id, entry.spec, st["pos"][entry.id], st["yaw"][entry.id]
     meta = st["meta"].get(rid, {})
@@ -431,9 +432,13 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
                 break
             lift_s = (max(0.0, tgt.center_xyz[2] - spec.stowed_height_m) / out_p.lift_rate_mps) if out_p.lift_rate_mps else 0.0
             req_place_s = eff_out_s + lift_s
+            goal_ext = min(max(0.0, spec.max_height_m - spec.stowed_height_m), max(0.0, tgt.center_xyz[2] - spec.stowed_height_m))
             if st["deliver_dwell"][rid] + 1e-9 < req_place_s:
+                if goal_ext > 0.0 and req_place_s > 0.0:
+                    st["lift_ext"][rid] = goal_ext * min(1.0, st["deliver_dwell"][rid] / req_place_s)
+                    st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
                 break
-            st["lift_ext"][rid] = min(max(0.0, spec.max_height_m - spec.stowed_height_m), max(0.0, tgt.center_xyz[2] - spec.stowed_height_m))
+            st["lift_ext"][rid] = goal_ext
             st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
             st["deliver_dwell"][rid] -= req_place_s
             st["held"][rid].pop(0)
@@ -449,14 +454,11 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
                 else:
                     if tgt.opening_key:
                         st["pending_events"].append({"key": tgt.opening_key, "at": round(t_rel, 4), "piece": pid, "robot": rid, "direction": "FORWARD", "alliance": entry.alliance})
-                    _finish_piece(
-                        {
-                            "after_score": tgt.resolved_after_score, "return_x": tgt.return_x_m,
-                            "return_y_band": tgt.return_y_band_m,
-                            "center_xy": (float(tgt.center_xyz[0]), float(tgt.center_xyz[1])),
-                        },
-                        idx, st, st["default_radius"], t_rel,
-                    )
+                    _finish_piece({"after_score": tgt.resolved_after_score, "return_x": tgt.return_x_m, "return_y_band": tgt.return_y_band_m, "center_xy": (float(tgt.center_xyz[0]), float(tgt.center_xyz[1]))}, idx, st, st["default_radius"], t_rel)
+                if (bt := st.get("balance_tracker")) is not None:
+                    b_ev, b_st = bt.record_piece_placed(tgt.support_key or tgt.opening_key, entry.alliance, pid, rid, t_rel, phase_ctrl)
+                    st["pending_events"].extend(b_ev)
+                    st["pending_states"].extend(b_st)
             else:
                 st["stock_pos"][idx] = [pos[0], pos[1], st["default_radius"]]
             st["released"][rid].append({"t": round(t_rel, 4), "robot": rid, "piece": pid, "kind": "place", "target": tgt.resolved_id})
@@ -533,7 +535,7 @@ def _step_ports(
     if dec.action == "block_shot" and enabled:
         st["lift_ext"][rid] = max(0.0, spec.max_height_m - spec.stowed_height_m)
         st["peak_height"][rid] = max(st["peak_height"][rid], spec.stowed_height_m + st["lift_ext"][rid])
-    flags = _step_deliver(entry, scenario, st, dec, t, dt, enabled)
+    flags = _step_deliver(entry, scenario, st, dec, t, dt, enabled, phase_ctrl=phase_ctrl)
     if spec.endgame.enabled and enabled and dec.action == "unlatch" and st["latched"][rid] is not None:
         for cl in reversed(st.setdefault("climbs", {}).setdefault(rid, [])):
             if cl.get("unlatchedAtS") is None:
@@ -551,8 +553,10 @@ def _step_ports(
         st["piece_visibility_dirty"] = True
         st["replan"][rid] = True
     elif spec.endgame.enabled and enabled and dec.action == "climb" and st["latched"][rid] is None:
-        st["climb_start"][rid] = t if st["climb_start"][rid] is None else st["climb_start"][rid]
         eg = st["meta"].get(rid, {}).get("endgame_target")
+        if eg is not None and _target_z(eg) <= 0.30:
+            return flags
+        st["climb_start"][rid] = t if st["climb_start"][rid] is None else st["climb_start"][rid]
         if eg is not None:
             keys, _, rung_zs, hoist_zs = resolve_target_ladder(
                 eg, scenario.alliance_endgame_targets(entry.alliance), spec.endgame, spec.max_height_m,

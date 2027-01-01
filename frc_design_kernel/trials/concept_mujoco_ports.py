@@ -10,6 +10,7 @@ from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
 from .ai_targets import _compatible_output
+from .concept_endgame import _target_z
 from .concept_endgame_dock import elevated_lift_for_target, find_post_climb_place_target
 from .concept_field import PlacementLedger, launch_zone_allows
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
@@ -321,7 +322,7 @@ class ConceptPortDriver:
         tgt: ScoringTargetSpec | None, out_p: OutputPortSpec | None,
         accuracy_scale: float = 1.0, aim_jitter_rad: float = 0.0,
         inactive_idx: set[int] | None = None, bid_to_idx: dict[int, int] | None = None,
-        *, reserve_last_piece: bool = False,
+        *, reserve_last_piece: bool = False, balance_tracker=None, phase_ctrl: str = "DRIVER_OPERATED",
     ) -> dict[str, bool]:
         flags = {"no_solution": False, "launch_zone_refusal": False, "placed": False, "states": [], "events": []}
         out = out_p or self.spec.output
@@ -349,6 +350,12 @@ class ConceptPortDriver:
                     inactive_idx.add(bid_to_idx[bid])
             elif tgt.opening_key:
                 flags["events"].append({"key": tgt.opening_key, "at": round(now, 4), "piece": self.stock[bid], "robot": self.name, "direction": "FORWARD"})
+                if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
+                    inactive_idx.add(bid_to_idx[bid])
+            if balance_tracker is not None:
+                b_ev, b_st = balance_tracker.record_piece_placed(tgt.support_key or tgt.opening_key, self.entry.alliance, self.stock[bid], self.name, now, phase_ctrl)
+                flags["events"].extend(b_ev)
+                flags["states"].extend(b_st)
                 if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
                     inactive_idx.add(bid_to_idx[bid])
             self.last_shot_s = now
@@ -554,4 +561,6 @@ class ConceptPortDriver:
         unlatch_3d_climber_driver(self, now, model, data, WHEEL_RADIUS)
 
     def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None, all_targets=(), phase_ctrl: str = "DRIVER_OPERATED") -> None:
+        if endgame_target is not None and _target_z(endgame_target) <= 0.30:
+            return
         step_3d_climber_driver(self, now, model, data, enabled, climbing, WHEEL_RADIUS, endgame_target, all_targets, phase_ctrl)

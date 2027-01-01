@@ -46,7 +46,7 @@ def check_robot_loops(
             continue
         events_t = sorted([*captured_times.get(rid, ()), *released_times.get(rid, ())])
         pts = [
-            (float(s["t"]), s["pos"][rid], str(s.get("actions", {}).get(rid, "")), str(s.get("modules", {}).get(rid, "")))
+            (float(s["t"]), s["pos"][rid], str(s.get("actions", {}).get(rid, "")), str(s.get("modules", {}).get(rid, "")), float((s.get("liftExtM") or {}).get(rid, 0.0)))
             for s in qc_samples
             if rid in s.get("pos", {}) and active_sample(s, rid, al, is_offensive=True)
         ]
@@ -101,6 +101,7 @@ def check_robot_loops(
             j = i + 1
             min_x = max_x = pts[i][1][0]
             min_y = max_y = pts[i][1][1]
+            min_lift = max_lift = pts[i][4]
             act_counts: dict[str, int] = {pts[i][2]: 1}
             while j < n and pts[j][0] - t0 < 7.0:
                 if pts[j][0] - pts[j - 1][0] > 1.5:
@@ -108,6 +109,7 @@ def check_robot_loops(
                 px, py = pts[j][1]
                 min_x, max_x = min(min_x, px), max(max_x, px)
                 min_y, max_y = min(min_y, py), max(max_y, py)
+                min_lift, max_lift = min(min_lift, pts[j][4]), max(max_lift, pts[j][4])
                 act_counts[pts[j][2]] = act_counts.get(pts[j][2], 0) + 1
                 j += 1
             dt_win = pts[j - 1][0] - t0
@@ -117,6 +119,8 @@ def check_robot_loops(
             if span_m < 0.40:
                 cx, cy = 0.5 * (min_x + max_x), 0.5 * (min_y + max_y)
                 top_act = max(act_counts.items(), key=lambda kv: kv[1])[0] or "stationary"
+                if top_act == "deliver" and (max_lift - min_lift) >= 0.25:
+                    continue
                 failures.append({
                     "code": "robot_loop_without_progress",
                     "robot": rid,

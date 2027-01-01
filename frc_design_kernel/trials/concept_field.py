@@ -169,7 +169,7 @@ def extract_static_obstacles(
     for item in getattr(field, "items", ()):
         if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing."):
             continue
-        if item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of:
+        if item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of or "cable-protector" in item.of:
             continue
         for piece in item.pieces:
             z0, z1 = float(piece.band[0]), float(piece.band[1])

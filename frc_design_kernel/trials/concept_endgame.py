@@ -82,6 +82,27 @@ def _expand_thing_ids(row, seen: set[str] | None = None) -> set[str]:
     return out
 
 
+def _expand_descendants(season, seed_ids: set[str]) -> set[str]:
+    """Expand ``Thing`` IDs downward across transitive ``part_of`` descendants in ``season``."""
+    if season is None or not seed_ids or not hasattr(season, "of_type"):
+        return set(seed_ids)
+    children: dict[str, list[str]] = {}
+    for th in season.of_type(Thing):
+        for par in getattr(th, "part_of", ()) or ():
+            pu = unwrap(par)
+            if isinstance(pu, Thing):
+                children.setdefault(pu.id, []).append(th.id)
+    out = set(seed_ids)
+    stack = list(seed_ids)
+    while stack:
+        cur = stack.pop()
+        for ch in children.get(cur, ()):
+            if ch not in out:
+                out.add(ch)
+                stack.append(ch)
+    return out
+
+
 def _award_periods(aw: Award, obs: Observed) -> tuple[str, ...]:
     found: list[str] = []
     for p in tuple(getattr(aw, "during", ()) or ()) + tuple(getattr(obs, "when", ()) or ()):
@@ -306,17 +327,20 @@ def _build_ladder_chain_spec(
 
 def _merge_station_awards(
     field, al_enum: Alliance, station: list[tuple], climb_awards: list[tuple], prematch_by_tid: Mapping[str, dict],
+    season=None,
 ) -> dict[int, dict]:
     merged: dict[int, dict] = {}
     for aw, _obs, sids, excl_ids, req_zones, periods, pts in climb_awards:
+        exp_sids = _expand_descendants(season, sids)
+        exp_excl = _expand_descendants(season, excl_ids)
         req_z: float | None = None
         for zid in req_zones:
             mz = _zone_min_z(field, zid, al_enum)
             if mz is not None:
                 req_z = mz if req_z is None else max(req_z, mz)
-        base_clear = _excluded_base_top_z(field, excl_ids, al_enum) + 0.024
+        base_clear = _excluded_base_top_z(field, exp_excl, al_enum) + 0.024
         req_bumper_bottom = round(req_z if req_z is not None else max(0.08, base_clear), 4)
-        allowed_sids = sids - excl_ids
+        allowed_sids = exp_sids - exp_excl
         eligible_idxs = [
             i for i, row in enumerate(station)
             if row[1].split(" ", 1)[0] in allowed_sids
@@ -334,13 +358,69 @@ def _merge_station_awards(
             slot["award_ids"].append(aw.id)
         if pts >= slot["best_pts"]:
             slot["best_pts"] = pts
-            slot["excl_ids"] = set(excl_ids)
+            slot["excl_ids"] = set(exp_excl)
         for p in periods:
             if p not in slot["periods"]:
                 slot["periods"].append(p)
             slot["points_by_period"][p] = max(float(slot["points_by_period"].get(p, 0.0)), pts)
         slot["req_bumper_bottom"] = max(slot["req_bumper_bottom"], req_bumper_bottom)
     return merged
+
+
+def _pt_in_poly_xy(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
+    x, y, inside, n = float(xy[0]), float(xy[1]), False, len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]
+        x1, y1 = poly[(i + 1) % n]
+        if ((y0 > y) != (y1 > y)) and (x < (x1 - x0) * (y - y0) / (y1 - y0 + 1e-18) + x0):
+            inside = not inside
+    return inside
+
+
+def discover_park_platforms(season, field) -> dict[str, tuple[dict, ...]]:
+    """Extract low elevated floor-platform SHAPE solids (``0.01 < z_top <= 0.30 m``) for park awards."""
+    if season is None or field is None:
+        return {"BLUE": (), "RED": ()}
+    climb_awards = _collect_climb_awards(season)
+    if not climb_awards:
+        return {"BLUE": (), "RED": ()}
+    out: dict[str, list[dict]] = {"BLUE": [], "RED": []}
+    for aw, _obs, sids, excl_ids, _req_zones, periods, pts in climb_awards:
+        allowed = _expand_descendants(season, sids) - _expand_descendants(season, excl_ids)
+        for item in getattr(field, "items", ()) or ():
+            if item.kind != GeometryKind.SHAPE or item.of not in allowed:
+                continue
+            al_list = (item.alliance.name,) if isinstance(item.alliance, Alliance) else ("BLUE", "RED")
+            side = item.alliance.name.lower() if isinstance(item.alliance, Alliance) else "none"
+            key = f"{item.of} {side} {item.copy}"
+            for pc in item_pieces(item):
+                z_top = float(pc.band[1])
+                plan = tuple((float(p[0]), float(p[1])) for p in getattr(pc, "plan", ()))
+                if not (0.01 < z_top <= 0.30) or len(plan) < 3:
+                    continue
+                xs, ys = [p[0] for p in plan], [p[1] for p in plan]
+                center_xy = (round(0.5 * (min(xs) + max(xs)), 4), round(0.5 * (min(ys) + max(ys)), 4))
+                for al_name in al_list:
+                    if not any(d["key"] == key for d in out[al_name]):
+                        out[al_name].append({
+                            "key": key, "z_top": round(z_top, 4), "plan": plan,
+                            "center_xy": center_xy, "award_id": aw.id, "points": pts, "periods": periods,
+                        })
+    for al_name in ("BLUE", "RED"):
+        out[al_name].sort(key=lambda d: (-d["points"], d["key"]))
+    return {"BLUE": tuple(out["BLUE"]), "RED": tuple(out["RED"])}
+
+
+def park_platform_touch_for_pose(
+    park_platforms: Mapping[str, Sequence[dict]] | None, alliance: str, pos_xy: tuple[float, float], pz: float,
+) -> str | None:
+    """Return matching park platform key when an unlatched robot rests near/on it."""
+    if not park_platforms:
+        return None
+    for plat in park_platforms.get(str(alliance).upper(), ()):
+        if pz <= float(plat["z_top"]) + 0.15 and _pt_in_poly_xy(pos_xy, plat["plan"]):
+            return str(plat["key"])
+    return None
 
 
 def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec, ...]]:
@@ -353,7 +433,7 @@ def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec
     prematch_by_tid = {c["thing_id"]: c for c in detect_prematch_configurable_things(season, field)}
 
     out: dict[str, tuple[EndgameTargetSpec, ...]] = {}
-    all_support_ids = {tid for _, _, sids, _, _, _, _ in climb_awards for tid in sids}
+    all_support_ids = set().union(*(_expand_descendants(season, sids) for _, _, sids, _, _, _, _ in climb_awards))
     for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
         rungs: list[tuple[float, str, tuple[float, float, float], tuple, tuple[float, float], tuple[tuple[float, float], ...]]] = []
         seen_keys: set[str] = set()
@@ -373,7 +453,7 @@ def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec
             continue
         specs: list[EndgameTargetSpec] = []
         for station in _cluster_rung_stations(rungs):
-            merged = _merge_station_awards(field, al_enum, station, climb_awards, prematch_by_tid)
+            merged = _merge_station_awards(field, al_enum, station, climb_awards, prematch_by_tid, season=season)
             for r_idx in sorted(merged):
                 specs.append(_build_ladder_chain_spec(al_name, station, r_idx, merged[r_idx], rungs))
         specs.sort(key=lambda sp: (sp.level_rank, sp.target_xyz[2], sp.key))

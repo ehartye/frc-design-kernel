@@ -1380,8 +1380,24 @@
         ],
         "targets": [
           {
-            "term": "VAULT",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "VAULT",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
           }
         ],
@@ -1449,8 +1465,24 @@
         ],
         "targets": [
           {
-            "term": "VAULT",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "VAULT",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
           }
         ],
@@ -1518,8 +1550,24 @@
         ],
         "targets": [
           {
-            "term": "VAULT",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "VAULT",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
           }
         ],
@@ -1549,6 +1597,188 @@
           "q": "Points",
           "si": 5.0,
           "num": 5,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "SENSED",
+        "threshold": null,
+        "result": null,
+        "manual": [
+          {
+            "page": 13,
+            "lines": "515"
+          }
+        ]
+      },
+      {
+        "term": "SCALE",
+        "achievement": {
+          "term": {
+            "not_stated": "the manual prints no name for it"
+          },
+          "actor": "ALLIANCE",
+          "kind": "EVENT",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": false
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "SCALE",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "SENSED",
+        "threshold": null,
+        "result": null,
+        "manual": [
+          {
+            "page": 13,
+            "lines": "515"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "achievement": {
+          "term": {
+            "not_stated": "the manual prints no name for it"
+          },
+          "actor": "ALLIANCE",
+          "kind": "EVENT",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": false
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "SCALE",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 0.0,
+              "num": 0,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 2.0,
+          "num": 2,
           "den": 1,
           "base": "match points",
           "shown": "match points"
@@ -1593,8 +1823,24 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SWITCH",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "SWITCH",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
           }
         ],
@@ -1670,8 +1916,24 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SWITCH",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "SWITCH",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
           }
         ],
@@ -1745,8 +2007,24 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SCALE",
-            "roles": []
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "SCALE",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
           }
         ],
         "passage": null,
@@ -1755,16 +2033,16 @@
             "kind": "PHASE",
             "start": {
               "q": "Instant",
-              "si": 0.0,
-              "num": 0,
+              "si": 15.0,
+              "num": 15,
               "den": 1,
               "base": "s",
               "shown": "s"
             },
             "end": {
               "q": "Instant",
-              "si": 15.0,
-              "num": 15,
+              "si": 150.0,
+              "num": 150,
               "den": 1,
               "base": "s",
               "shown": "s"
@@ -1773,8 +2051,8 @@
         ],
         "value": {
           "q": "Points",
-          "si": 2.0,
-          "num": 2,
+          "si": 1.0,
+          "num": 1,
           "den": 1,
           "base": "match points",
           "shown": "match points"
@@ -1821,8 +2099,24 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SCALE",
-            "roles": []
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "SCALE",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
           }
         ],
         "passage": null,
@@ -1831,16 +2125,16 @@
             "kind": "PHASE",
             "start": {
               "q": "Instant",
-              "si": 0.0,
-              "num": 0,
+              "si": 15.0,
+              "num": 15,
               "den": 1,
               "base": "s",
               "shown": "s"
             },
             "end": {
               "q": "Instant",
-              "si": 15.0,
-              "num": 15,
+              "si": 150.0,
+              "num": 150,
               "den": 1,
               "base": "s",
               "shown": "s"
@@ -1849,8 +2143,8 @@
         ],
         "value": {
           "q": "Points",
-          "si": 2.0,
-          "num": 2,
+          "si": 1.0,
+          "num": 1,
           "den": 1,
           "base": "match points",
           "shown": "match points"
@@ -1895,8 +2189,24 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SWITCH",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "SWITCH",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
           }
         ],
@@ -1972,159 +2282,25 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SWITCH",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "SWITCH",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
-          }
-        ],
-        "passage": null,
-        "periods": [
-          {
-            "kind": "PHASE",
-            "start": {
-              "q": "Instant",
-              "si": 15.0,
-              "num": 15,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            },
-            "end": {
-              "q": "Instant",
-              "si": 150.0,
-              "num": 150,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            }
-          }
-        ],
-        "value": {
-          "q": "Points",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "match points",
-          "shown": "match points"
-        },
-        "each_beyond": null,
-        "levels": [
-          "PLAYOFF",
-          "QUALIFICATION"
-        ],
-        "credit_event": "SENSED",
-        "threshold": null,
-        "result": null,
-        "manual": [
-          {
-            "page": 13,
-            "lines": "515"
-          }
-        ]
-      },
-      {
-        "term": "SCALE",
-        "achievement": {
-          "term": {
-            "not_stated": "the manual prints no name for it"
-          },
-          "actor": "ALLIANCE",
-          "kind": "EVENT",
-          "states": [
-            {
-              "in_state": {
-                "robot": "ACTOR",
-                "state": {
-                  "term": {
-                    "not_stated": "the manual prints no name for it"
-                  }
-                },
-                "holds": false
-              }
-            }
-          ]
-        },
-        "pieces": [],
-        "targets": [
-          {
-            "term": "SCALE",
-            "roles": []
-          }
-        ],
-        "passage": null,
-        "periods": [
-          {
-            "kind": "PHASE",
-            "start": {
-              "q": "Instant",
-              "si": 15.0,
-              "num": 15,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            },
-            "end": {
-              "q": "Instant",
-              "si": 150.0,
-              "num": 150,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            }
-          }
-        ],
-        "value": {
-          "q": "Points",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "match points",
-          "shown": "match points"
-        },
-        "each_beyond": null,
-        "levels": [
-          "PLAYOFF",
-          "QUALIFICATION"
-        ],
-        "credit_event": "SENSED",
-        "threshold": null,
-        "result": null,
-        "manual": [
-          {
-            "page": 13,
-            "lines": "515"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "achievement": {
-          "term": {
-            "not_stated": "the manual prints no name for it"
-          },
-          "actor": "ALLIANCE",
-          "kind": "EVENT",
-          "states": [
-            {
-              "in_state": {
-                "robot": "ACTOR",
-                "state": {
-                  "term": {
-                    "not_stated": "the manual prints no name for it"
-                  }
-                },
-                "holds": false
-              }
-            }
-          ]
-        },
-        "pieces": [],
-        "targets": [
-          {
-            "term": "SCALE",
-            "roles": []
           }
         ],
         "passage": null,
@@ -2199,8 +2375,208 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SWITCH",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "SCALE",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "SENSED",
+        "threshold": null,
+        "result": null,
+        "manual": [
+          {
+            "page": 13,
+            "lines": "515"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "achievement": {
+          "term": {
+            "not_stated": "the manual prints no name for it"
+          },
+          "actor": "ALLIANCE",
+          "kind": "EVENT",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "SCALE",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            }
+          }
+        ],
+        "passage": null,
+        "periods": [
+          {
+            "kind": "PHASE",
+            "start": {
+              "q": "Instant",
+              "si": 15.0,
+              "num": 15,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            },
+            "end": {
+              "q": "Instant",
+              "si": 150.0,
+              "num": 150,
+              "den": 1,
+              "base": "s",
+              "shown": "s"
+            }
+          }
+        ],
+        "value": {
+          "q": "Points",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "match points",
+          "shown": "match points"
+        },
+        "each_beyond": null,
+        "levels": [
+          "PLAYOFF",
+          "QUALIFICATION"
+        ],
+        "credit_event": "SENSED",
+        "threshold": null,
+        "result": null,
+        "manual": [
+          {
+            "page": 13,
+            "lines": "515"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "achievement": {
+          "term": {
+            "not_stated": "the manual prints no name for it"
+          },
+          "actor": "ALLIANCE",
+          "kind": "EVENT",
+          "states": [
+            {
+              "in_state": {
+                "robot": "ACTOR",
+                "state": {
+                  "term": {
+                    "not_stated": "the manual prints no name for it"
+                  }
+                },
+                "holds": true
+              }
+            }
+          ]
+        },
+        "pieces": [],
+        "targets": [
+          {
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
+            "roles": [],
+            "part_of": [
+              {
+                "term": "SWITCH",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
           }
         ],
@@ -2276,161 +2652,25 @@
         "pieces": [],
         "targets": [
           {
-            "term": "SWITCH",
+            "term": {
+              "not_stated": "the manual prints no name for it"
+            },
             "roles": [],
+            "part_of": [
+              {
+                "term": "SWITCH",
+                "roles": []
+              }
+            ],
+            "copies": {
+              "q": "Count",
+              "si": 1.0,
+              "num": 1,
+              "den": 1,
+              "base": "items",
+              "shown": "items"
+            },
             "side": "OWN"
-          }
-        ],
-        "passage": null,
-        "periods": [
-          {
-            "kind": "PHASE",
-            "start": {
-              "q": "Instant",
-              "si": 15.0,
-              "num": 15,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            },
-            "end": {
-              "q": "Instant",
-              "si": 150.0,
-              "num": 150,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            }
-          }
-        ],
-        "value": {
-          "q": "Points",
-          "si": 2.0,
-          "num": 2,
-          "den": 1,
-          "base": "match points",
-          "shown": "match points"
-        },
-        "each_beyond": null,
-        "levels": [
-          "PLAYOFF",
-          "QUALIFICATION"
-        ],
-        "credit_event": "SENSED",
-        "threshold": null,
-        "result": null,
-        "manual": [
-          {
-            "page": 13,
-            "lines": "515"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "achievement": {
-          "term": {
-            "not_stated": "the manual prints no name for it"
-          },
-          "actor": "ALLIANCE",
-          "kind": "EVENT",
-          "states": [
-            {
-              "in_state": {
-                "robot": "ACTOR",
-                "state": {
-                  "term": {
-                    "not_stated": "the manual prints no name for it"
-                  }
-                },
-                "holds": true
-              }
-            }
-          ]
-        },
-        "pieces": [],
-        "targets": [
-          {
-            "term": "SCALE",
-            "roles": []
-          }
-        ],
-        "passage": null,
-        "periods": [
-          {
-            "kind": "PHASE",
-            "start": {
-              "q": "Instant",
-              "si": 15.0,
-              "num": 15,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            },
-            "end": {
-              "q": "Instant",
-              "si": 150.0,
-              "num": 150,
-              "den": 1,
-              "base": "s",
-              "shown": "s"
-            }
-          }
-        ],
-        "value": {
-          "q": "Points",
-          "si": 2.0,
-          "num": 2,
-          "den": 1,
-          "base": "match points",
-          "shown": "match points"
-        },
-        "each_beyond": null,
-        "levels": [
-          "PLAYOFF",
-          "QUALIFICATION"
-        ],
-        "credit_event": "SENSED",
-        "threshold": null,
-        "result": null,
-        "manual": [
-          {
-            "page": 13,
-            "lines": "515"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "achievement": {
-          "term": {
-            "not_stated": "the manual prints no name for it"
-          },
-          "actor": "ALLIANCE",
-          "kind": "EVENT",
-          "states": [
-            {
-              "in_state": {
-                "robot": "ACTOR",
-                "state": {
-                  "term": {
-                    "not_stated": "the manual prints no name for it"
-                  }
-                },
-                "holds": true
-              }
-            }
-          ]
-        },
-        "pieces": [],
-        "targets": [
-          {
-            "term": "SCALE",
-            "roles": []
           }
         ],
         "passage": null,
@@ -4451,6 +4691,72 @@
         ]
       },
       {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "SWITCH",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1300-1335"
+          },
+          {
+            "page": 40,
+            "lines": "1340-1370"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "SWITCH",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1300-1335"
+          },
+          {
+            "page": 40,
+            "lines": "1340-1370"
+          }
+        ]
+      },
+      {
         "term": "FENCE",
         "kind": "FIXED_STRUCTURE",
         "belongs": "EACH_ALLIANCE",
@@ -4598,6 +4904,105 @@
           {
             "page": 13,
             "lines": "515"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "VAULT",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "manual": [
+          {
+            "page": 28,
+            "lines": "940-960"
+          },
+          {
+            "page": 41,
+            "lines": "1380-1410"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "VAULT",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "manual": [
+          {
+            "page": 28,
+            "lines": "940-960"
+          },
+          {
+            "page": 41,
+            "lines": "1380-1410"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "VAULT",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "manual": [
+          {
+            "page": 28,
+            "lines": "940-960"
+          },
+          {
+            "page": 41,
+            "lines": "1380-1410"
           }
         ]
       },
@@ -5531,6 +5936,72 @@
           {
             "page": 13,
             "lines": "515"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "SCALE",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1300-1335"
+          },
+          {
+            "page": 40,
+            "lines": "1340-1370"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "SCALE",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "manual": [
+          {
+            "page": 39,
+            "lines": "1300-1335"
+          },
+          {
+            "page": 40,
+            "lines": "1340-1370"
           }
         ]
       },

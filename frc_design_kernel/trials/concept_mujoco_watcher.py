@@ -304,6 +304,7 @@ def append_3d_qc_sample(scenario, ctx: dict, pos_map: dict, stock_bids: list[int
         "modules": {r.id: (ctx["ai_decs"][r.id].module if ctx["ai_decs"][r.id] else "") for r in scenario.robots},
         "latched": {r.id: (drivers[r.id].latched_s is not None) for r in scenario.robots},
         "held": {r.id: len(drivers[r.id].held) for r in scenario.robots},
+        "liftExtM": {r.id: round(max(0.0, float(drivers[r.id].lift_ext_m if hasattr(drivers[r.id], "lift_ext_m") else 0.0)), 3) for r in scenario.robots},
         "pitchDeg": {r.id: round(float(ctx.get("cur_pitch", {}).get(r.id, 0.0)), 2) for r in scenario.robots},
         "active_stock": active_free,
     })

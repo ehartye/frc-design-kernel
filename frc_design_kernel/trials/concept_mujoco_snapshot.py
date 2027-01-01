@@ -10,6 +10,7 @@ from dataclasses import replace
 from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
+from .concept_endgame import park_platform_touch_for_pose
 from .concept_field import PlacementLedger, launch_zone_allows, piece_belongs_each_alliance
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
 from .concept_mujoco_contacts import expel_beaching_pieces, extract_mujoco_contacts
@@ -109,8 +110,11 @@ def build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bod
         bp = {"plan": xf(((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))), "band": [pz + 0.056, pz + 0.156], "upright_height_m": 0.10}
         eg_list = scenario.alliance_endgame_targets(e.alliance)
         eg_key = drv.latched_key or (eg_list[0].key if eg_list else None)
-        if (drv.latched_s is not None or (pz > 0.06 and drv.snapped)) and eg_key is not None:
+        park_key = park_platform_touch_for_pose(ctx.get("park_platforms"), e.alliance, (px, py), pz) if drv.latched_s is None else None
+        if (drv.latched_s is not None or (pz > 0.06 and drv.snapped)) and eg_key is not None and park_key is None:
             touches = [{"part": "ROBOT", "other": eg_key, "kind": "SUPPORT"}]
+        elif park_key is not None:
+            touches = [{"part": "ROBOT", "other": park_key, "kind": "SUPPORT"}]
         elif floor_key is not None and pz < 0.06:
             touches = [{"part": "ROBOT", "other": floor_key, "kind": "SUPPORT"}]
         else:

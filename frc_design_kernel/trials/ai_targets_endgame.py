@@ -67,14 +67,34 @@ def _select_endgame_target(
     phase: str = "TELEOP",
     latched_period: str | None = None,
     latched_key: str | None = None,
+    park_platforms: Mapping[str, Sequence[dict]] | None = None,
 ) -> tuple[EndgameOpportunity | None, EndgameTargetSpec | None, tuple[float, float] | None, float | None, PlannedRoute | None]:
-    if not entry.spec.endgame.enabled:
-        return None, None, None, None, None
     all_targets = scenario.alliance_endgame_targets(entry.alliance)
-    if latched and latched_key:
-        targets = tuple(t for t in all_targets if t.key == latched_key) or all_targets
+    if entry.spec.endgame.enabled:
+        if latched and latched_key:
+            targets = tuple(t for t in all_targets if t.key == latched_key) or all_targets
+        else:
+            targets = tuple(t for t in all_targets if target_matches_robot(t, entry.spec.endgame, phase, entry.spec.max_height_m))
     else:
-        targets = tuple(t for t in all_targets if target_matches_robot(t, entry.spec.endgame, phase, entry.spec.max_height_m))
+        targets = ()
+    if not targets and park_platforms:
+        plats = park_platforms.get(entry.alliance.upper(), ())
+        if plats:
+            pl = plats[0]
+            px, py = float(pl["center_xy"][0]), float(pl["center_xy"][1])
+            r_p, pr_p = plan_route(scenario.graph, pos, (px, py), env, edge_pen, pos_band, scenario.clearance_margin_m)
+            if r_p.status == "reachable":
+                eg_p = EndgameTargetSpec(
+                    alliance=entry.alliance.upper(), key=str(pl["key"]), approach_xy=(px, py),
+                    target_xyz=(px, py, float(pl["z_top"])), award_ids=(str(pl["award_id"]),),
+                    periods=tuple(pl["periods"]), points_by_period={p: float(pl["points"]) for p in pl["periods"]},
+                )
+                ready_p = hypot(pos[0] - px, pos[1] - py) <= 0.35
+                opp_p = EndgameOpportunity(eg_p.key, r_p, ready_p, False, 0.0, periods=eg_p.periods, points=float(pl["points"]), level_rank=0)
+                return opp_p, eg_p, (px, py), 0.0, pr_p
+        return None, None, None, None, None
+    if not targets:
+        return None, None, None, None, None
     best_clear = None
     best_fallback = None
     pref_key = entry.spec.endgame.target_key

@@ -15,9 +15,9 @@ from game_model.vocab import Measure
 class FmsStoreTracker:
     """Generic tracker for native ``Store``-driven field-system alliance states (e.g. store bank, windowed bonus, timed boost)."""
 
-    def __init__(self, season, match_level: str = "QUALIFICATION"):
+    def __init__(self, season, match_level: str = "QUALIFICATION", excluded_store_ids: frozenset[str] | set[str] = frozenset()):
         self.match_level = str(match_level or "QUALIFICATION").upper()
-        self.stores = list(season.of_type(Store))
+        self.stores = [st for st in season.of_type(Store) if st.id not in excluded_store_ids]
         self.fill_places: dict[str, Store] = {}
         self.state_for_store: dict[str, str] = {}
         self.state_duration: dict[str, float] = {}

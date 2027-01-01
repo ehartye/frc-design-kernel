@@ -169,12 +169,15 @@ def resolve_endgame_dock_clear(pose_xy: tuple[float, float], eg: EndgameTargetSp
     if (eg.ends_xyz is None or hypot(raw_xy[0] - anchor_xy[0], raw_xy[1] - anchor_xy[1]) <= hx + 0.30) and dock_corridor_clear(raw_xy, dock_yaw, anchor_xy, eg, spec, prepared_obs, overlap_fn):
         return raw_xy, dock_yaw, True
     anchors = [anchor_xy] + ([(ax + t * dx, ay + t * dy) for t in (0.50, 0.35, 0.65, 0.25, 0.75)] if eg.ends_xyz is not None else [])
-    for anc in anchors:
-        for i in range(15):
-            d = hx + 0.02 + i * 0.02
-            cand = (anc[0] + ux * d, anc[1] + uy * d)
-            if dock_corridor_clear(cand, dock_yaw, anc, eg, spec, prepared_obs, overlap_fn):
-                return cand, dock_yaw, True
+    for sgn in (1.0, -1.0):
+        dux, duy = ux * sgn, uy * sgn
+        dyaw = atan2(-duy, -dux)
+        for anc in anchors:
+            for i in range(15):
+                d = hx + 0.02 + i * 0.02
+                cand = (anc[0] + dux * d, anc[1] + duy * d)
+                if dock_corridor_clear(cand, dyaw, anc, eg, spec, prepared_obs, overlap_fn):
+                    return cand, dyaw, True
     return (anchor_xy[0] + ux * (hx + 0.14), anchor_xy[1] + uy * (hx + 0.14)), dock_yaw, False
 
 

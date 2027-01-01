@@ -147,7 +147,7 @@ def extract_polygon_obstacles(field) -> tuple[PolygonObstacle, ...]:
     for item in getattr(field, "items", ()):
         if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing."):
             continue
-        if item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of:
+        if item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of or "cable-protector" in item.of:
             continue
         side = item.alliance.name.lower() if isinstance(item.alliance, Alliance) else "none"
         key = f"{item.of} {side} {item.copy}"
@@ -320,7 +320,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
         robot_only_pieces |= detect_and_append_sloped_aprons(asset, world, field, boundary)
     if getattr(scenario, "use_field_obstacles", True):
         for idx, item in enumerate(getattr(field, "items", ())):
-            if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing.") or item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of:
+            if item.kind != GeometryKind.SHAPE or not item.of.startswith("thing.") or item.of.endswith("carpet") or "tape" in item.of or "mark" in item.of or "cable-protector" in item.of:
                 continue
             for p_idx, piece in enumerate(item.pieces):
                 z0, z1 = float(piece.band[0]), float(piece.band[1])
