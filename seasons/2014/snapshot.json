@@ -19,6 +19,97 @@
    "sha256": "b7b8fcf4df25b416d643ec7ab1b08ebcb3ec71a53c8b88256338435f28bdb088"
   },
   {
+   "type": "Document",
+   "id": "doc.fe-00037",
+   "label": "2014 - Arena Layout and Marking (FE-00037 Rev B)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-00037 Rev B",
+   "issued": {
+    "date": "2014-02-18"
+   },
+   "location": "https://web.archive.org/web/20140910152420id_/http://www.usfirst.org/sites/default/files/uploadedFiles/Robotics_Programs/FRC/Game_and_Season__Info/2014/fe-00037_RevB.pdf",
+   "sha256": "9bee914a083188e802f7108d792b1e5159562f2c575bab0fc8cfae7b725d9c30"
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00037-sheet-2",
+   "label": "FE-00037 sheet 2",
+   "key": "FE-00037 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00037"
+   },
+   "page": 2,
+   "quote": "FE-00037-01 (2) Drivers Station; FE-00037-02 (2) Guardrail Assembly; GE-14000 (1) Truss Assembly; GE-14020 (2) Top Goal Assembly; GE-14046 (4) ge-14045.asm; GE-14056 (4) Vertical Reflector; GE-14063 (2) Pedestal",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00037-sheet-3",
+   "label": "FE-00037 sheet 3",
+   "key": "FE-00037 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00037"
+   },
+   "page": 3,
+   "quote": "648.0+4.0/-.0; (318.0)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00037-sheet-4",
+   "label": "FE-00037 sheet 4",
+   "key": "FE-00037 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00037"
+   },
+   "page": 4,
+   "quote": "138.00±.25; 37.00±.25; 82.75±.25; 29.00±.25; 28.00±.25; 7.00±.25; 32.50±.25; 296.0±1.0; 62.0±.5; 74.0±.5; 9.12; 23.50; 8.00; 32.00; 37.50; 68.00",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00037-sheet-5",
+   "label": "FE-00037 sheet 5",
+   "key": "FE-00037 sheet 5",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00037"
+   },
+   "page": 5,
+   "quote": "216.0; 2X 400.0; 2X 196.0; 2X 30.0; 4X 79.0; 2X 81.0; 4X 154.0; 4X 30.0; (4X 62.8); 8.0",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
    "type": "Source",
    "id": "src.g1",
    "label": "rule G1",
@@ -4056,6 +4147,9 @@
     },
     {
      "ref": "src.6.1"
+    },
+    {
+     "ref": "src.fe-00037-sheet-4"
     }
    ],
    "term": "HIGH GOAL",
@@ -4095,6 +4189,9 @@
     },
     {
      "ref": "src.6.1"
+    },
+    {
+     "ref": "src.fe-00037-sheet-4"
     }
    ],
    "term": "LOW GOAL",
@@ -4176,6 +4273,9 @@
     },
     {
      "ref": "src.6.1"
+    },
+    {
+     "ref": "src.fe-00037-sheet-4"
     }
    ],
    "term": "VISION TARGET",
@@ -4246,6 +4346,9 @@
     },
     {
      "ref": "src.g10"
+    },
+    {
+     "ref": "src.fe-00037-sheet-2"
     }
    ],
    "term": {
@@ -7328,12 +7431,12 @@
    "sources": [
     {
      "ref": "src.2.2.2"
+    },
+    {
+     "ref": "src.fe-00037-sheet-5"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "blue ZONE",
    "form": {
     "word": "ZoneForm",
     "name": "PLANE"
@@ -7367,12 +7470,12 @@
    "sources": [
     {
      "ref": "src.2.2.2"
+    },
+    {
+     "ref": "src.fe-00037-sheet-5"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "white ZONE",
    "form": {
     "word": "ZoneForm",
     "name": "PLANE"
@@ -7406,12 +7509,12 @@
    "sources": [
     {
      "ref": "src.2.2.2"
+    },
+    {
+     "ref": "src.fe-00037-sheet-5"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "red ZONE",
    "form": {
     "word": "ZoneForm",
     "name": "PLANE"
@@ -7487,6 +7590,9 @@
     },
     {
      "ref": "src.6.1"
+    },
+    {
+     "ref": "src.fe-00037-sheet-5"
     }
    ],
    "term": "GOALIE ZONE",
@@ -7604,6 +7710,9 @@
     },
     {
      "ref": "src.6.1"
+    },
+    {
+     "ref": "src.fe-00037-sheet-5"
     }
    ],
    "term": "HUMAN PLAYER AREA",
@@ -7724,10 +7833,7 @@
      "ref": "src.3.1.4"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "TRUSS Scoring Plane",
    "form": {
     "word": "ZoneForm",
     "name": "PLANE"
@@ -7808,10 +7914,7 @@
      "ref": "src.3.1.4"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "HIGH GOAL Openings",
    "form": {
     "word": "ZoneForm",
     "name": "PLANE"
@@ -8211,6 +8314,9 @@
    "sources": [
     {
      "ref": "src.2.2.1"
+    },
+    {
+     "ref": "src.fe-00037-sheet-3"
     }
    ],
    "of": {
@@ -8263,6 +8369,9 @@
    "sources": [
     {
      "ref": "src.2.2.5"
+    },
+    {
+     "ref": "src.fe-00037-sheet-4"
     }
    ],
    "of": {
@@ -8315,6 +8424,9 @@
    "sources": [
     {
      "ref": "src.2.2.5"
+    },
+    {
+     "ref": "src.fe-00037-sheet-4"
     }
    ],
    "of": {

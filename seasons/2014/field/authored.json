@@ -1,0 +1,523 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2014,
+  "manuals": [
+   "b7b8fcf4df25b416d643ec7ab1b08ebcb3ec71a53c8b88256338435f28bdb088"
+  ]
+ },
+ "boundary": [
+  [-8.253, -3.759],
+  [8.253, -3.759],
+  [8.253, 3.759],
+  [-8.253, 3.759]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.1", "src.fe-00037-sheet-3", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.253, -3.759], [8.253, -3.759], [8.253, 3.759], [-8.253, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Playing field volume between inner ALLIANCE WALL faces (x = +-8.253 m, FE-00037 sheet 3: 648.0+4.0/-.0 in.) and inner GUARDRAIL faces (y = +-3.759 m, 296.0 in.)."
+  },
+  {
+   "of": "zone.blue",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.258, -3.759], [-2.753, -3.759], [-2.753, 3.759], [-8.258, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue ZONE floor area including 4 in. / 2 in. boundary tape (TAPE_ZONE_END [1.14]; FE-00037 sheet 5: 216.0 in. nominal, 1/3 of field length)."
+  },
+  {
+   "of": "zone.white",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-2.753, -3.759], [2.753, -3.759], [2.753, 3.759], [-2.753, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "White ZONE floor area including 4 in. / 2 in. boundary tape (TAPE_ZONE_MIDDLE; FE-00037 sheet 5: 216.0 in. nominal, 1/3 of field length)."
+  },
+  {
+   "of": "zone.red",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[2.753, -3.759], [8.258, -3.759], [8.258, 3.759], [2.753, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red ZONE floor area including 4 in. / 2 in. boundary tape (TAPE_ZONE_END [1.13]; FE-00037 sheet 5: 216.0 in. nominal, 1/3 of field length)."
+  },
+  {
+   "of": "zone.alliance-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.258, -3.759], [-2.753, -3.759], [-2.753, 3.759], [-8.258, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue's own ZONE (same region as zone.blue, TAPE_ZONE_END [1.14])."
+  },
+  {
+   "of": "zone.alliance-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[2.753, -3.759], [8.258, -3.759], [8.258, 3.759], [2.753, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red's own ZONE (same region as zone.red, TAPE_ZONE_END [1.13])."
+  },
+  {
+   "of": "zone.goalie-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.6.1", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[7.300, -2.710], [8.253, -2.710], [8.253, 2.710], [7.300, 2.710]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue GOALIE ZONE in front of Blue ALLIANCE WALL, bounded by FE-00037-04 [1.10] black tape (far edge x = 7.300 m) and Red's LOW GOALs."
+  },
+  {
+   "of": "zone.goalie-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.6.1", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.253, -2.710], [-7.300, -2.710], [-7.300, 2.710], [-8.253, 2.710]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red GOALIE ZONE in front of Red ALLIANCE WALL, bounded by FE-00037-04 [1.9] black tape (far edge x = -7.300 m) and Blue's LOW GOALs."
+  },
+  {
+   "of": "zone.safety-zone",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.1", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.253, 3.962], [8.253, 3.962], [8.253, 4.013], [-8.253, 4.013]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "SAFETY ZONE copy 1 (+y Scoring Table side): 2 in. (0.0508 m) wide, 8 in. (0.2032 m) outside GUARDRAIL inner plane y = 3.759 m, infinitely tall (Section 2.2.1)."
+  },
+  {
+   "of": "zone.safety-zone",
+   "alliance": "none",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.1", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.253, -4.013], [8.253, -4.013], [8.253, -3.962], [-8.253, -3.962]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "SAFETY ZONE copy 2 (-y side): 2 in. (0.0508 m) wide, 8 in. (0.2032 m) outside GUARDRAIL inner plane y = -3.759 m, infinitely tall (Section 2.2.1)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.6", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[8.253, -5.080], [11.261, -5.080], [11.261, 5.080], [8.253, 5.080]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue ALLIANCE STATION behind Blue ALLIANCE WALL to back white tape FE-00037-07 [1.37] (x = 11.261 m) and +-5.080 m (FE-00037 sheet 5: 400.0 in. wide)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.6", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-11.294, -5.080], [-8.253, -5.080], [-8.253, 5.080], [-11.294, 5.080]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red ALLIANCE STATION behind Red ALLIANCE WALL to back white tape FE-00037-07 [1.36] (x = -11.294 m) and +-5.080 m (FE-00037 sheet 5: 400.0 in. wide)."
+  },
+  {
+   "of": "zone.human-player-area",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.7", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-4.708, 4.317], [-0.796, 4.317], [-0.796, 5.080], [-4.708, 5.080]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue HUMAN PLAYER AREA copy 1 (+y side, along Blue ZONE): HP_AS_ZONE [1.34] (FE-00037 sheet 5: 154.0 in. by 30.0 in.)."
+  },
+  {
+   "of": "zone.human-player-area",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.7", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-4.705, -5.080], [-0.794, -5.080], [-0.794, -4.318], [-4.705, -4.318]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue HUMAN PLAYER AREA copy 2 (-y side, along Blue ZONE): HP_AS_ZONE [1.32] (FE-00037 sheet 5: 154.0 in. by 30.0 in.)."
+  },
+  {
+   "of": "zone.human-player-area",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.7", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[0.794, 4.318], [4.705, 4.318], [4.705, 5.080], [0.794, 5.080]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red HUMAN PLAYER AREA copy 1 (+y side, along Red ZONE): HP_AS_ZONE [1.35] (FE-00037 sheet 5: 154.0 in. by 30.0 in.)."
+  },
+  {
+   "of": "zone.human-player-area",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.7", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[0.796, -5.080], [4.708, -5.080], [4.708, -4.318], [0.796, -4.318]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red HUMAN PLAYER AREA copy 2 (-y side, along Red ZONE): HP_AS_ZONE [1.33] (FE-00037 sheet 5: 154.0 in. by 30.0 in.)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.6", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[9.069, -5.080], [9.120, -5.080], [9.120, 5.080], [9.069, 5.080]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue STARTING LINE white 2 in. tape FE-00037-07 [1.11] behind Blue ALLIANCE WALL (FE-00037 sheet 5: 30.0 in. behind wall)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.6", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-9.120, -5.080], [-9.069, -5.080], [-9.069, 5.080], [-9.120, 5.080]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red STARTING LINE white 2 in. tape FE-00037-07 [1.12] behind Red ALLIANCE WALL (FE-00037 sheet 5: 30.0 in. behind wall)."
+  },
+  {
+   "of": "zone.truss-scoring-plane",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.3.1.4", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [-0.016, -3.759, 1.886],
+    [-0.016, 3.759, 1.886],
+    [-0.016, 3.759, null],
+    [-0.016, -3.759, null]
+   ],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Vertical scoring plane above the TRUSS (top at z = 1.886 m from GE-14001, between TRUSS POLES at y = +-3.759 m; top unbounded per zone row)."
+  },
+  {
+   "of": "zone.high-goal-opening",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [8.253, 0.1524, 2.10185],
+    [8.253, 3.6576, 2.10185],
+    [8.253, 3.6576, null],
+    [8.253, 0.1524, null]
+   ],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red HIGH GOAL opening copy 1 (+y side): 138.00 in. wide, bottom 82.75 in. (2.10185 m) above carpet (FE-00037 sheet 4; finite drawn height is 37.00 in. to z = 3.04165 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.high-goal-opening",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [8.253, -3.6576, 2.10185],
+    [8.253, -0.1524, 2.10185],
+    [8.253, -0.1524, null],
+    [8.253, -3.6576, null]
+   ],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red HIGH GOAL opening copy 2 (-y side): 138.00 in. wide, bottom 82.75 in. (2.10185 m) above carpet (FE-00037 sheet 4; finite drawn height is 37.00 in. to z = 3.04165 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.high-goal-opening",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [-8.253, 0.1524, 2.10185],
+    [-8.253, 3.6576, 2.10185],
+    [-8.253, 3.6576, null],
+    [-8.253, 0.1524, null]
+   ],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue HIGH GOAL opening copy 1 (+y side): 138.00 in. wide, bottom 82.75 in. (2.10185 m) above carpet (FE-00037 sheet 4; finite drawn height is 37.00 in. to z = 3.04165 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.high-goal-opening",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [-8.253, -3.6576, 2.10185],
+    [-8.253, -0.1524, 2.10185],
+    [-8.253, -0.1524, null],
+    [-8.253, -3.6576, null]
+   ],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue HIGH GOAL opening copy 2 (-y side): 138.00 in. wide, bottom 82.75 in. (2.10185 m) above carpet (FE-00037 sheet 4; finite drawn height is 37.00 in. to z = 3.04165 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.low-goal-opening",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [7.351, 2.864, 0.1778],
+    [7.351, 3.600, 0.1778],
+    [7.351, 3.600, null],
+    [7.351, 2.864, null]
+   ],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red LOW GOAL opening copy 1 (+y side): 29.00 in. (0.7366 m) wide, bottom 7.00 in. (0.1778 m) above carpet (FE-00037 sheet 4 Detail C; finite drawn height is 28.00 in. to z = 0.889 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.low-goal-opening",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [7.351, -3.600, 0.1778],
+    [7.351, -2.864, 0.1778],
+    [7.351, -2.864, null],
+    [7.351, -3.600, null]
+   ],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red LOW GOAL opening copy 2 (-y side): 29.00 in. (0.7366 m) wide, bottom 7.00 in. (0.1778 m) above carpet (FE-00037 sheet 4 Detail C; finite drawn height is 28.00 in. to z = 0.889 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.low-goal-opening",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [-7.351, 2.864, 0.1778],
+    [-7.351, 3.600, 0.1778],
+    [-7.351, 3.600, null],
+    [-7.351, 2.864, null]
+   ],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue LOW GOAL opening copy 1 (+y side): 29.00 in. (0.7366 m) wide, bottom 7.00 in. (0.1778 m) above carpet (FE-00037 sheet 4 Detail C; finite drawn height is 28.00 in. to z = 0.889 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.low-goal-opening",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.2.2.3", "src.fe-00037-sheet-4"]},
+   "outline": [
+    [-7.351, -3.600, 0.1778],
+    [-7.351, -2.864, 0.1778],
+    [-7.351, -2.864, null],
+    [-7.351, -3.600, null]
+   ],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue LOW GOAL opening copy 2 (-y side): 29.00 in. (0.7366 m) wide, bottom 7.00 in. (0.1778 m) above carpet (FE-00037 sheet 4 Detail C; finite drawn height is 28.00 in. to z = 0.889 m, upper corner null to match Zone.top=UNBOUNDED)."
+  },
+  {
+   "of": "zone.hp-barrier-gap",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.1", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.253, 3.759], [8.253, 3.759], [8.253, 4.318], [-8.253, 4.318]],
+     "band": [0.0, null]
+    },
+    {
+     "plan": [[-8.253, -4.318], [8.253, -4.318], [8.253, -3.759], [-8.253, -3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Space between GUARDRAIL inner plane (+-3.759 m) and outer HUMAN PLAYER BARRIER (+-4.318 m) along both sides."
+  },
+  {
+   "of": "zone.white-own-half",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-2.753, -3.759], [-0.016, -3.759], [-0.016, 3.759], [-2.753, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Half of white ZONE between the TRUSS (x = -0.016 m) and Blue's ZONE line (x = -2.753 m)."
+  },
+  {
+   "of": "zone.white-own-half",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.2", "src.fe-00037-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-0.016, -3.759], [2.753, -3.759], [2.753, 3.759], [-0.016, 3.759]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Half of white ZONE between the TRUSS (x = -0.016 m) and Red's ZONE line (x = 2.753 m)."
+  }
+ ],
+ "reasons": [
+  {
+   "of": "zone.outside-field",
+   "reason": "Complement of zone.field."
+  },
+  {
+   "of": "zone.ball-staging-line",
+   "reason": "Same region as zone.white-own-half (white ZONE between TRUSS and own ZONE LINE)."
+  },
+  {
+   "of": "zone.own-end",
+   "reason": "Own DRIVERS' half of zone.field (from the TRUSS to own ALLIANCE WALL); union of zone.white-own-half and that end's colored zone."
+  },
+  {
+   "of": "zone.player-station",
+   "reason": "Per-team station inside zone.alliance-station; not fixed to a single alliance copy."
+  }
+ ],
+ "landmarks": [
+  {
+   "of": "thing.pedestal",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [11.032, 0.0, 0.385],
+   "cited": ["src.fe-00037-sheet-3"]
+  },
+  {
+   "of": "thing.pedestal",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-11.066, 0.0, 0.385],
+   "cited": ["src.fe-00037-sheet-3"]
+  },
+  {
+   "of": "thing.vision-target",
+   "alliance": "blue",
+   "copy": 3,
+   "at": [-8.253, 2.753, 1.343],
+   "heading": 0.0,
+   "cited": ["src.fe-00037-sheet-4"]
+  },
+  {
+   "of": "thing.vision-target",
+   "alliance": "red",
+   "copy": 3,
+   "at": [8.253, 2.753, 1.343],
+   "heading": 180.0,
+   "cited": ["src.fe-00037-sheet-4"]
+  }
+ ],
+ "numbered": [],
+ "comparisons": [
+  {
+   "dimension": "dim.truss-bottom",
+   "items": [{"of": "thing.truss", "alliance": "none", "copy": 1}],
+   "pieces": [2],
+   "tolerance": 0.0127,
+   "cited": ["src.fe-00037-sheet-4"]
+  },
+  {
+   "dimension": "dim.truss-top",
+   "items": [{"of": "thing.truss", "alliance": "none", "copy": 1}],
+   "pieces": [2],
+   "tolerance": 0.0127,
+   "cited": ["src.fe-00037-sheet-4"]
+  },
+  {
+   "dimension": "dim.field-depth",
+   "skip": "FE-00037 sheet 3 controls the inner ALLIANCE WALL span as 648.0+4.0/-.0 in. (16.459 to 16.561 m); CAD inner faces measure 16.506 m (47 mm above nominal 54 ft, within drawing tolerance).",
+   "cited": ["src.fe-00037-sheet-3"]
+  }
+ ],
+ "nominal_differences": []
+}

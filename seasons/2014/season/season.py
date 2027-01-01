@@ -6,6 +6,7 @@ Written pass by pass (skills/season-rules-breakdown/SKILL.md). Reading log: `# R
 import json
 import re
 import sys
+from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
@@ -296,6 +297,36 @@ MANUAL = Document(
     sha256="b7b8fcf4df25b416d643ec7ab1b08ebcb3ec71a53c8b88256338435f28bdb088",
 )
 
+DOC_DRAWING = Document(
+    id="doc.fe-00037",
+    label="2014 - Arena Layout and Marking (FE-00037 Rev B)",
+    kind=DocKind.DRAWING,
+    version="FE-00037 Rev B",
+    issued=date(2014, 2, 18),
+    location="https://web.archive.org/web/20140910152420id_/http://www.usfirst.org/sites/default/files/uploadedFiles/Robotics_Programs/FRC/Game_and_Season__Info/2014/fe-00037_RevB.pdf",
+    sha256="9bee914a083188e802f7108d792b1e5159562f2c575bab0fc8cfae7b725d9c30",
+)
+FE_2 = Source(
+    id="src.fe-00037-sheet-2", label="FE-00037 sheet 2", key="FE-00037 sheet 2",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=2, coverage=Coverage.COVERED,
+    quote="FE-00037-01 (2) Drivers Station; FE-00037-02 (2) Guardrail Assembly; GE-14000 (1) Truss Assembly; GE-14020 (2) Top Goal Assembly; GE-14046 (4) ge-14045.asm; GE-14056 (4) Vertical Reflector; GE-14063 (2) Pedestal",
+)
+FE_3 = Source(
+    id="src.fe-00037-sheet-3", label="FE-00037 sheet 3", key="FE-00037 sheet 3",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=3, coverage=Coverage.COVERED,
+    quote="648.0+4.0/-.0; (318.0)",
+)
+FE_4 = Source(
+    id="src.fe-00037-sheet-4", label="FE-00037 sheet 4", key="FE-00037 sheet 4",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=4, coverage=Coverage.COVERED,
+    quote="138.00±.25; 37.00±.25; 82.75±.25; 29.00±.25; 28.00±.25; 7.00±.25; 32.50±.25; 296.0±1.0; 62.0±.5; 74.0±.5; 9.12; 23.50; 8.00; 32.00; 37.50; 68.00",
+)
+FE_5 = Source(
+    id="src.fe-00037-sheet-5", label="FE-00037 sheet 5", key="FE-00037 sheet 5",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=5, coverage=Coverage.COVERED,
+    quote="216.0; 2X 400.0; 2X 196.0; 2X 30.0; 4X 79.0; 2X 81.0; 4X 154.0; 4X 30.0; (4X 62.8); 8.0",
+)
+
 OUT_EVENT_RULES = {
     # READING: G1 entering the FIELD only when LED strings are green (between matches): event rule.
     "G1": "entering the FIELD between matches when LEDs turn green",
@@ -563,37 +594,37 @@ TRUSS = thing("thing.truss", "TRUSS", (SRC["2.2.5"], SRC["6.1"]),
               ThingKind.FIXED_STRUCTURE, part_of=(FIELD,), term="TRUSS")
 TRUSS_POLE = thing("thing.truss-pole", "TRUSS POLE", (SRC["2.2.5"], SRC["6.1"]),
                    ThingKind.FIXED_STRUCTURE, copies=C(2), part_of=(TRUSS,), term="TRUSS POLE")
-HIGH_GOAL = thing("thing.high-goal", "HIGH GOAL", (SRC["2.2.3"], SRC["6.1"]),
+HIGH_GOAL = thing("thing.high-goal", "HIGH GOAL", (SRC["2.2.3"], SRC["6.1"], FE_4),
                   ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(2),
                   part_of=(FIELD,), term="HIGH GOAL")
-LOW_GOAL = thing("thing.low-goal", "LOW GOAL", (SRC["2.2.3"], SRC["6.1"]),
+LOW_GOAL = thing("thing.low-goal", "LOW GOAL", (SRC["2.2.3"], SRC["6.1"], FE_4),
                  ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(2),
                  part_of=(FIELD,), term="LOW GOAL")
 GOAL_GROUP = thing("thing.goal", "GOAL", (SRC["2.2.3"], SRC["6.1"]),
                    ThingKind.GROUPING, belongs=Belonging.EACH_ALLIANCE, members=(HIGH_GOAL, LOW_GOAL), term="GOAL")
-VISION_TARGET = thing("thing.vision-target", "VISION TARGET", (SRC["2.2.4"], SRC["6.1"]),
+VISION_TARGET = thing("thing.vision-target", "VISION TARGET", (SRC["2.2.4"], SRC["6.1"], FE_4),
                       ThingKind.SENSING_TARGET, belongs=Belonging.EACH_ALLIANCE, copies=C(4), term="VISION TARGET")
 PEDESTAL = thing("thing.pedestal", "PEDESTAL", (SRC["2.2.6"], SRC["6.1"]),
                  ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(1), term="PEDESTAL")
-FIELD_ELEMENTS = thing("thing.field-elements", "FIELD elements", (SRC["2.2.1"], SRC["G10"]),
+FIELD_ELEMENTS = thing("thing.field-elements", "FIELD elements", (SRC["2.2.1"], SRC["G10"], FE_2),
                        ThingKind.GROUPING, members=(CARPET, ALLIANCE_WALL, GUARDRAIL, TRUSS, HIGH_GOAL, LOW_GOAL),
                        term=NS)
 
 # Zones
 ZONE_FIELD = zone("zone.field", "FIELD", (SRC["2.2.1"],), form=ZoneForm.VOLUME, belongs=Belonging.SHARED, term="FIELD")
-ZONE_BLUE = zone("zone.blue", "Blue ZONE", (SRC["2.2.2"],), form=ZoneForm.PLANE, belongs=Belonging.SHARED, term=NS)
-ZONE_WHITE = zone("zone.white", "white ZONE", (SRC["2.2.2"],), form=ZoneForm.PLANE, belongs=Belonging.SHARED, term=NS)
-ZONE_RED = zone("zone.red", "Red ZONE", (SRC["2.2.2"],), form=ZoneForm.PLANE, belongs=Belonging.SHARED, term=NS)
+ZONE_BLUE = zone("zone.blue", "Blue ZONE", (SRC["2.2.2"], FE_5), form=ZoneForm.PLANE, belongs=Belonging.SHARED, term="blue ZONE")
+ZONE_WHITE = zone("zone.white", "white ZONE", (SRC["2.2.2"], FE_5), form=ZoneForm.PLANE, belongs=Belonging.SHARED, term="white ZONE")
+ZONE_RED = zone("zone.red", "Red ZONE", (SRC["2.2.2"], FE_5), form=ZoneForm.PLANE, belongs=Belonging.SHARED, term="red ZONE")
 # READING: Each alliance's own ZONE (red for Red, blue for Blue) and own GOALIE ZONE.
 ZONE_OWN = zone("zone.alliance-zone", "ZONE", (SRC["2.2.2"], SRC["6.1"]), form=ZoneForm.PLANE,
                 belongs=Belonging.EACH_ALLIANCE, term="ZONE")
-ZONE_GOALIE = zone("zone.goalie-zone", "GOALIE ZONE", (SRC["2.2.2"], SRC["6.1"]), form=ZoneForm.PLANE,
+ZONE_GOALIE = zone("zone.goalie-zone", "GOALIE ZONE", (SRC["2.2.2"], SRC["6.1"], FE_5), form=ZoneForm.PLANE,
                    belongs=Belonging.EACH_ALLIANCE, term="GOALIE ZONE")
 ZONE_SAFETY = zone("zone.safety-zone", "SAFETY ZONE", (SRC["2.2.1"], SRC["6.1"]), form=ZoneForm.VOLUME,
                    belongs=Belonging.SHARED, copies=C(2), term="SAFETY ZONE")
 ZONE_ALLIANCE_STATION = zone("zone.alliance-station", "ALLIANCE STATION", (SRC["2.2.6"], SRC["6.1"]),
                              form=ZoneForm.VOLUME, belongs=Belonging.EACH_ALLIANCE, term="ALLIANCE STATION")
-ZONE_HP_AREA = zone("zone.human-player-area", "HUMAN PLAYER AREA", (SRC["2.2.7"], SRC["6.1"]),
+ZONE_HP_AREA = zone("zone.human-player-area", "HUMAN PLAYER AREA", (SRC["2.2.7"], SRC["6.1"], FE_5),
                     form=ZoneForm.PLANE, belongs=Belonging.EACH_ALLIANCE, copies=C(2), term="HUMAN PLAYER AREA")
 ZONE_PLAYER_STATION = zone("zone.player-station", "PLAYER STATION", (SRC["2.2.8"], SRC["6.1"]),
                            form=ZoneForm.PLANE, belongs=Belonging.EACH_TEAM, copies=C(1),
@@ -601,11 +632,11 @@ ZONE_PLAYER_STATION = zone("zone.player-station", "PLAYER STATION", (SRC["2.2.8"
 ZONE_STARTING_LINE = zone("zone.starting-line", "STARTING LINE", (SRC["2.2.6"], SRC["6.1"]),
                           form=ZoneForm.PLANE, belongs=Belonging.EACH_ALLIANCE, term="STARTING LINE")
 ZONE_TRUSS_PLANE = zone("zone.truss-scoring-plane", "TRUSS scoring plane", (SRC["3.1.4"],),
-                        form=ZoneForm.PLANE, belongs=Belonging.SHARED, term=NS)
+                        form=ZoneForm.PLANE, belongs=Belonging.SHARED, term="TRUSS Scoring Plane")
 ZONE_LOW_GOAL_OPENING = zone("zone.low-goal-opening", "LOW GOAL opening", (SRC["2.2.3"], SRC["G26-1"]),
                              form=ZoneForm.PLANE, belongs=Belonging.EACH_ALLIANCE, copies=C(2), term=NS)
 ZONE_HIGH_GOAL_OPENING = zone("zone.high-goal-opening", "HIGH GOAL opening", (SRC["2.2.3"], SRC["3.1.4"]),
-                              form=ZoneForm.PLANE, belongs=Belonging.EACH_ALLIANCE, copies=C(2), term=NS)
+                              form=ZoneForm.PLANE, belongs=Belonging.EACH_ALLIANCE, copies=C(2), term="HIGH GOAL Openings")
 ZONE_BEYOND_GUARDRAIL = zone("zone.outside-field", "outside the FIELD", (SRC["G21"],),
                              form=ZoneForm.VOLUME, belongs=Belonging.SHARED, term=NS)
 ZONE_HP_GAP = zone("zone.hp-barrier-gap", "space between HUMAN PLAYER BARRIER and GUARDRAIL", (SRC["G40"],),
@@ -637,11 +668,11 @@ BALL = Piece(id="piece.ball", label="BALL", sources=(SRC["2.2.9"], SRC["6.1"]),
 # Dimensions of Field and Ball
 DIM_FIELD_WIDTH = dim("dim.field-width", "FIELD width", (SRC["2.2.1"],), FIELD, Measure.WIDTH,
                       band(L(Fraction(24 * 12 + 8, 1), "in")))
-DIM_FIELD_DEPTH = dim("dim.field-depth", "FIELD length", (SRC["2.2.1"],), FIELD, Measure.DEPTH,
+DIM_FIELD_DEPTH = dim("dim.field-depth", "FIELD length", (SRC["2.2.1"], FE_3), FIELD, Measure.DEPTH,
                       band(L(54, "ft")))
-DIM_TRUSS_BOTTOM = dim("dim.truss-bottom", "TRUSS bottom height", (SRC["2.2.5"],), TRUSS, Measure.BOTTOM_ABOVE,
+DIM_TRUSS_BOTTOM = dim("dim.truss-bottom", "TRUSS bottom height", (SRC["2.2.5"], FE_4), TRUSS, Measure.BOTTOM_ABOVE,
                        band(L(Fraction(5 * 12 + 2, 1), "in")), reference=Datum.FIELD_CARPET)
-DIM_TRUSS_TOP = dim("dim.truss-top", "TRUSS top height", (SRC["2.2.5"],), TRUSS, Measure.TOP_ABOVE,
+DIM_TRUSS_TOP = dim("dim.truss-top", "TRUSS top height", (SRC["2.2.5"], FE_4), TRUSS, Measure.TOP_ABOVE,
                     band(L(Fraction(6 * 12 + 2, 1), "in")), reference=Datum.FIELD_CARPET)
 DIM_BALL_DIA = dim("dim.ball-diameter", "BALL diameter", (SRC["2.2.9"],), BALL, Measure.DIAMETER,
                    band(L(2, "ft"), exact=Exactness.APPROXIMATE))
@@ -1956,3 +1987,15 @@ for _sec_key, _bg_quote in (
     S(f"st.{_sec_key}-bg", _sec_key, _bg_quote, "IS", "",
       f"descriptive and background paragraphs in Section {_sec_key}", scope="OUT_NOT_A_RULE",
       consequence={"kind": "NONE", "words": ""})
+
+# Drawing sources (read_from IMAGE: numbers and short BOM labels only, FE-00037 Rev B)
+S("st.fe-00037-sheet-2-1", "FE-00037 sheet 2", FE_2.quote, "IS", FIELD_ELEMENTS,
+  "drawn field assembly BOM labels", read_from="IMAGE", rows=[FIELD_ELEMENTS])
+S("st.fe-00037-sheet-3-1", "FE-00037 sheet 3", FE_3.quote, "IS", FIELD,
+  "drawn field overall length and truss reference", read_from="IMAGE", rows=[DIM_FIELD_DEPTH])
+S("st.fe-00037-sheet-4-1", "FE-00037 sheet 4", FE_4.quote, "IS", TRUSS,
+  "drawn high goal, low goal, truss, and vision target dimensions", read_from="IMAGE",
+  rows=[HIGH_GOAL, LOW_GOAL, VISION_TARGET, DIM_TRUSS_BOTTOM, DIM_TRUSS_TOP])
+S("st.fe-00037-sheet-5-1", "FE-00037 sheet 5", FE_5.quote, "IS", ZONE_BLUE,
+  "drawn field tape layout and zone dimensions", read_from="IMAGE",
+  rows=[ZONE_BLUE, ZONE_WHITE, ZONE_RED, ZONE_GOALIE, ZONE_HP_AREA])
