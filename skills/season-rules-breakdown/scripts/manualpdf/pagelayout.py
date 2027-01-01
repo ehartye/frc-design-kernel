@@ -10,7 +10,7 @@ import re
 import statistics
 from collections import Counter
 
-from . import CONVERTER_VERSION, figures as figmod, furniture, markdown, preflight, tablecheck
+from . import CONVERTER_VERSION, figures as figmod, furniture, layoutsplit, markdown, preflight, tablecheck
 from .blocks import WHITE, Block
 from .errors import ConversionError
 from .glyphs import countable, is_bold_font
@@ -212,7 +212,10 @@ def _extract_table_record(pdf_table, page, tid):
            for g in page.glyphs):
         return None
     grid_cells = _build_grid_cells(raw_cells, x_edges, y_edges, page.number)
-    if grid_cells is None or not _assign_cell_glyphs(grid_cells, region, page):
+    if grid_cells is None:
+        return None
+    grid_cells = layoutsplit.split_unruled_cells(grid_cells, x_edges, page)
+    if not _assign_cell_glyphs(grid_cells, region, page):
         return None
     rows = [[] for _ in range(nrows)]
     for c in sorted(grid_cells, key=lambda c: (c["row"], c["col"])):
