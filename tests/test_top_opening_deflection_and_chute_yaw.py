@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from importlib.util import find_spec
 from math import cos, hypot, pi, sin
 from types import SimpleNamespace
 import unittest
@@ -113,6 +114,9 @@ def _make_mjcf_model(field, stock, *, solid_cap: bool = False, flat_collar: bool
     return mujoco.MjModel.from_xml_string(tostring(xml, encoding="unicode"))
 
 
+HAVE_MUJOCO = find_spec("mujoco") is not None
+
+
 class MultiPanelTopOpeningTests(unittest.TestCase):
     def test_classify_top_opening_piece_cases(self) -> None:
         """Catches misclassifying quadrant rim panels, throat webbing, or elevated collars as solid flat prisms."""
@@ -134,6 +138,7 @@ class MultiPanelTopOpeningTests(unittest.TestCase):
         kind_s, _ = classify_top_opening_piece(_rect_plan(4.0, 5.0, 1.0, 2.0), 0.0, 1.0, top_ops)
         self.assertEqual(kind_s, "solid")
 
+    @unittest.skipUnless(HAVE_MUJOCO, "mujoco not installed")
     def test_center_drop_passes_watcher_and_collar_ball_rolls_off(self) -> None:
         """Catches multi-panel top openings blocking center drops or elevated collars stranding missed balls."""
         import mujoco
