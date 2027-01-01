@@ -535,6 +535,7 @@ S("st.3.1.2.4-ev", "3.1.2.4", "FIRST may alter each scoring value at the FIRST C
 # PASS 5: Things, Zones, Pieces, Dimensions, Supplies, Routes, NotStated
 # =====================================================================================================================
 FIELD = thing("thing.field", "FIELD", (S2_1, FE_5), ThingKind.FIELD, term="FIELD")
+CARPET = thing("thing.carpet", "Carpet", (S2_1, FE_2), ThingKind.FIXED_STRUCTURE, part_of=(FIELD,), term=NS)
 GUARDRAIL = thing("thing.guardrail", "GUARDRAIL", (S2_1_1, FE_2), ThingKind.FIXED_STRUCTURE, part_of=(FIELD,), term="GUARDRAIL")
 ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S2_1_2, FE_2), ThingKind.FIXED_STRUCTURE,
                       belongs=Belonging.EACH_ALLIANCE, part_of=(FIELD,), term="ALLIANCE WALL")
@@ -1554,7 +1555,7 @@ COST_EGREGIOUS = CostOnRules(
 # =====================================================================================================================
 _SECTION_ROWS = {
     "1.1": [Z_ALLIANCE_SIDE],
-    "2.1": [FIELD, Z_FIELD, Z_ALLIANCE_SIDE, D_FIELD_W, D_FIELD_D],
+    "2.1": [FIELD, CARPET, Z_FIELD, Z_ALLIANCE_SIDE, D_FIELD_W, D_FIELD_D],
     "2.1.1": [GUARDRAIL],
     "2.1.2": [ALLIANCE_WALL, D_WALL_H],
     "2.1.3": [SCORING_PLATFORM, PLATFORM_RAMP, BACKSTOP, D_PLAT_W, D_PLAT_D, D_PLAT_H, D_BACKSTOP_H, *RC_LEVEL_ZONES],
@@ -1723,7 +1724,7 @@ S("st.5.5.4-bg", "5.5.4",
 
 # Drawing sources (read_from IMAGE: numbers and short BOM labels only, FE-00038 Rev 1)
 S("st.fe-00038-sheet-2-1", "FE-00038 sheet 2", FE_2.quote, "IS", GUARDRAIL,
-  "drawn field assembly BOM labels", read_from="IMAGE", rows=[GUARDRAIL, ALLIANCE_WALL])
+  "drawn field assembly BOM labels", read_from="IMAGE", rows=[CARPET, GUARDRAIL, ALLIANCE_WALL])
 S("st.fe-00038-sheet-5-1", "FE-00038 sheet 5", FE_5.quote, "IS", FIELD,
   "drawn field overall, step, and platform layout dimensions", read_from="IMAGE",
   rows=[FIELD, SCORING_PLATFORM])
@@ -1742,7 +1743,7 @@ ALL_ROWS = [
     GAME, P_AUTO, P_TELEOP, W_BEFORE_FINAL_20, EV_OTHER, EV_CHAMP,
     PEN_FOUL, PEN_YELLOW, PEN_RED, PEN_DISABLED, PEN_MATCH_HELD, PEN_BARRED,
     ADDS_YELLOW_QUAL, ADDS_YELLOW_PLAYOFF,
-    FIELD, GUARDRAIL, ALLIANCE_WALL, PLAYER_STATION, HP_STATION, TOTE_CHUTE, CHUTE_DOOR,
+    FIELD, CARPET, GUARDRAIL, ALLIANCE_WALL, PLAYER_STATION, HP_STATION, TOTE_CHUTE, CHUTE_DOOR,
     LITTER_CHUTE, SCORING_PLATFORM, PLATFORM_RAMP, BACKSTOP, STEP, LANDMARK, STARTING_LINE, LITTER_BIN,
     Z_FIELD, Z_ALLIANCE_SIDE, Z_AUTO, Z_LANDFILL, Z_STAGING, Z_STEP, Z_ALLIANCE_STATION, Z_HP_ZONE,
     Z_OUTSIDE_FIELD, Z_BEHIND_STARTING, *RC_LEVEL_ZONES,

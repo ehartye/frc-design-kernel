@@ -5852,6 +5852,47 @@
         ]
       },
       {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.carpet"
+          ],
+          "labels": [
+            "Carpet"
+          ],
+          "sources": [
+            "2.1",
+            "FE-00038 sheet 2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 7,
+            "lines": "172"
+          }
+        ]
+      },
+      {
         "term": "STEP",
         "kind": "FIXED_STRUCTURE",
         "belongs": "SHARED",

@@ -3611,6 +3611,48 @@
   },
   {
    "type": "Thing",
+   "id": "thing.carpet",
+   "label": "Carpet",
+   "sources": [
+    {
+     "ref": "src.2.1"
+    },
+    {
+     "ref": "src.fe-00038-sheet-2"
+    }
+   ],
+   "term": {
+    "word": "Blank",
+    "name": "NOT_STATED"
+   },
+   "kind": {
+    "word": "ThingKind",
+    "name": "FIXED_STRUCTURE"
+   },
+   "belongs": {
+    "word": "Belonging",
+    "name": "SHARED"
+   },
+   "copies": {
+    "q": "Count",
+    "si": 1.0,
+    "num": 1,
+    "den": 1,
+    "base": "items",
+    "shown": "items"
+   },
+   "part_of": [
+    {
+     "ref": "thing.field"
+    }
+   ],
+   "members": [],
+   "leaves_out": [],
+   "roles": [],
+   "ordered_by": []
+  },
+  {
+   "type": "Thing",
    "id": "thing.guardrail",
    "label": "GUARDRAIL",
    "sources": [

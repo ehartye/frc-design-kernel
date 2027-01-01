@@ -11,7 +11,7 @@
   "limits": [
    "Exported 2015-01-02 by Autodesk Inventor 2015 (ST-DEVELOPER v15.6, AP214), before FE-00038 Rev 1 (2015-01-12).",
    "STEP length unit is CONVERSION_BASED_UNIT('__CONSTANT UNIT inch') over SI_UNIT(.MILLI.,.METRE.); OCCT reads all coordinates in millimetres.",
-   "Carpet halves (FE-00038-03, FE-00038-04), zone tape strips (FE-00038-05..09, FE-00038-11..12), 4 small platform end ramps (GE-15030), and staged game pieces (ALLIANCE_STATION_GP*, LANDFILL_GP*, STEP_GP_ASM, RECYCLING_BIN_ASM, YELLOW_TOTEASM_ASM) are left unmapped.",
+   "Zone tape strips (FE-00038-05..09, FE-00038-11..12), 4 small platform end ramps (GE-15030), and staged game pieces (ALLIANCE_STATION_GP*, LANDFILL_GP*, STEP_GP_ASM, RECYCLING_BIN_ASM, YELLOW_TOTEASM_ASM) are left unmapped.",
    "28 empty face/shell parts (FE-00027/FE-00031 in guardrail gates, GE-15035 inside angle walls, GE-15021-01/02 backstop brackets) are skipped by the CAD reader."
   ]
  },
@@ -35,6 +35,20 @@
   "thing.chute-door is extracted in its drawn 'closed' configuration."
  ],
  "items": [
+  {
+   "of": "thing.carpet",
+   "alliance": "none",
+   "copy": 1,
+   "shape": {
+    "parts": [
+     "FRC_FieldModel_2015/FE-00038-03 [1.1]",
+     "FRC_FieldModel_2015/FE-00038-03 [1.2]",
+     "FRC_FieldModel_2015/FE-00038-04 [1.3]",
+     "FRC_FieldModel_2015/FE-00038-04 [1.4]"
+    ]
+   },
+   "note": "Four carpet strips (FE-00038-03 Red [1.1]..[1.2], FE-00038-04 Blue [1.3]..[1.4]); top face at z = 0.0 mm."
+  },
   {
    "of": "thing.guardrail",
    "alliance": "none",
