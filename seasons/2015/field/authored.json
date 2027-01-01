@@ -1,0 +1,423 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2015,
+  "manuals": [
+   "fb0f1666040aba8353339674f240f81f1fbbe2ca1f565ea08aaf5a403eec9786"
+  ]
+ },
+ "boundary": [
+  [-8.215, -4.115],
+  [8.215, -4.115],
+  [8.215, 4.115],
+  [-8.215, 4.115]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1", "src.fe-00038-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-8.215, -4.115], [8.215, -4.115], [8.215, 4.115], [-8.215, 4.115]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Playing field volume between inner ALLIANCE WALL faces (x = +-8.215 m, FE-00038 sheet 5: 646.88+3.00/-.00 in.) and inner GUARDRAIL faces (y = +-4.115 m, 324.00+3.00/-.00 in.)."
+  },
+  {
+   "of": "zone.step",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.4", "src.fe-00038-sheet-5"]},
+   "pieces": [
+    {
+     "plan": [[-0.318, -4.089], [0.318, -4.089], [0.318, 4.089], [-0.318, 4.089]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "STEP volume bisecting the FIELD (GE-15014_ASM, 25 in. wide x 322 in. long, unbounded top)."
+  },
+  {
+   "of": "zone.auto",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[3.135, -4.115], [5.015, -4.115], [5.015, 4.115], [3.135, 4.115]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue AUTO ZONE excluding 2 in. navy tape (FE-00038-07 [1.48]..[1.49], 37.00 in. each side of Landmark at x = 4.075 m)."
+  },
+  {
+   "of": "zone.auto",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-5.015, -4.115], [-3.135, -4.115], [-3.135, 4.115], [-5.015, 4.115]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red AUTO ZONE excluding 2 in. burgundy tape (FE-00038-06 [1.46]..[1.47], 37.00 in. each side of Landmark at x = -4.075 m)."
+  },
+  {
+   "of": "zone.landfill",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[0.318, -4.115], [1.613, -4.115], [1.613, 4.115], [0.318, 4.115]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue LANDFILL ZONE excluding STEP (x = 0.318 m) and 2 in. white tape FE-00038-05 [1.39] (near edge x = 1.613 m; FE-00038 sheet 6: 51.00±.50 in. from STEP)."
+  },
+  {
+   "of": "zone.landfill",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-1.613, -4.115], [-0.318, -4.115], [-0.318, 4.115], [-1.613, 4.115]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red LANDFILL ZONE excluding STEP (x = -0.318 m) and 2 in. white tape FE-00038-05 [1.38] (near edge x = -1.613 m; FE-00038 sheet 6: 51.00±.50 in. from STEP)."
+  },
+  {
+   "of": "zone.staging",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[6.793, 1.448], [7.326, 1.448], [7.326, 2.667], [6.793, 2.667]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue STAGING ZONE copy 1 (+y side), tape included (FE-00038-09 [1.45]; sheet 6: 21.00±.50 x 48.00±.50 in.)."
+  },
+  {
+   "of": "zone.staging",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[6.793, -0.610], [7.326, -0.610], [7.326, 0.610], [6.793, 0.610]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue STAGING ZONE copy 2 (center), tape included (FE-00038-09 [1.43]; sheet 6: 21.00±.50 x 48.00±.50 in.)."
+  },
+  {
+   "of": "zone.staging",
+   "alliance": "blue",
+   "copy": 3,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[6.793, -2.667], [7.326, -2.667], [7.326, -1.448], [6.793, -1.448]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue STAGING ZONE copy 3 (-y side), tape included (FE-00038-09 [1.44]; sheet 6: 21.00±.50 x 48.00±.50 in.)."
+  },
+  {
+   "of": "zone.staging",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-7.326, 1.448], [-6.793, 1.448], [-6.793, 2.667], [-7.326, 2.667]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red STAGING ZONE copy 1 (+y side), tape included (FE-00038-08 [1.42]; sheet 6: 21.00±.50 x 48.00±.50 in.)."
+  },
+  {
+   "of": "zone.staging",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-7.326, -0.610], [-6.793, -0.610], [-6.793, 0.610], [-7.326, 0.610]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red STAGING ZONE copy 2 (center), tape included (FE-00038-08 [1.40]; sheet 6: 21.00±.50 x 48.00±.50 in.)."
+  },
+  {
+   "of": "zone.staging",
+   "alliance": "red",
+   "copy": 3,
+   "kind": "shape",
+   "source": {"cited": ["src.2.1.5", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-7.326, -2.667], [-6.793, -2.667], [-6.793, -1.448], [-7.326, -1.448]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red STAGING ZONE copy 3 (-y side), tape included (FE-00038-08 [1.41]; sheet 6: 21.00±.50 x 48.00±.50 in.)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[8.215, -4.572], [10.973, -4.572], [10.973, 4.572], [8.215, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue ALLIANCE STATION behind Blue ALLIANCE WALL to rear carpet edge (x = 10.973 m) and y = +-4.572 m."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-10.973, -4.572], [-8.215, -4.572], [-8.215, 4.572], [-10.973, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red ALLIANCE STATION behind Red ALLIANCE WALL to rear carpet edge (x = -10.973 m) and y = +-4.572 m."
+  },
+  {
+   "of": "zone.human-player-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.3", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[6.466, 2.832], [8.976, 2.832], [8.976, 4.572], [6.466, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue HUMAN PLAYER ZONE copy 1 (+y corner), bounded by FE-00038-11 [1.59], FE-00038-12 [1.60], STARTING LINE (x = 8.976 m), and carpet edge."
+  },
+  {
+   "of": "zone.human-player-zone",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.3", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[6.466, -4.572], [8.976, -4.572], [8.976, -2.832], [6.466, -2.832]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue HUMAN PLAYER ZONE copy 2 (-y corner), bounded by FE-00038-11 [1.56], FE-00038-12 [1.61], STARTING LINE (x = 8.976 m), and carpet edge."
+  },
+  {
+   "of": "zone.human-player-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.3", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-8.976, 2.832], [-6.466, 2.832], [-6.466, 4.572], [-8.976, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red HUMAN PLAYER ZONE copy 1 (+y corner), bounded by FE-00038-11 [1.58], FE-00038-12 [1.63], STARTING LINE (x = -8.976 m), and carpet edge."
+  },
+  {
+   "of": "zone.human-player-zone",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2.3", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-8.976, -4.572], [-6.466, -4.572], [-6.466, -2.832], [-8.976, -2.832]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red HUMAN PLAYER ZONE copy 2 (-y corner), bounded by FE-00038-11 [1.57], FE-00038-12 [1.62], STARTING LINE (x = -8.976 m), and carpet edge."
+  },
+  {
+   "of": "zone.behind-starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[9.027, -4.572], [10.973, -4.572], [10.973, 4.572], [9.027, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Area behind Blue STARTING LINE (far edge x = 9.027 m, FE-00038-10 [1.50]) to rear carpet edge (x = 10.973 m)."
+  },
+  {
+   "of": "zone.behind-starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.2.2", "src.fe-00038-sheet-6"]},
+   "pieces": [
+    {
+     "plan": [[-10.973, -4.572], [-9.027, -4.572], [-9.027, 4.572], [-10.973, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Area behind Red STARTING LINE (far edge x = -9.027 m, FE-00038-10 [1.51]) to rear carpet edge (x = -10.973 m)."
+  }
+ ],
+ "reasons": [
+  {
+   "of": "zone.outside-field",
+   "reason": "Complement of zone.field."
+  },
+  {
+   "of": "zone.alliance-side",
+   "reason": "One alliance's half of zone.field on its side of the STEP (union of zone.landfill, zone.auto, platforms, and staging area)."
+  },
+  {
+   "of": "thing.player-station",
+   "reason": "Per-team station (Belonging.EACH_TEAM) inside thing.alliance-wall; not fixed to a single alliance copy."
+  },
+  {
+   "of": "zone.rc-level-1",
+   "reason": "Vertical scoring level band measured above a Recycling Container's height above its Scoring Platform."
+  },
+  {
+   "of": "zone.rc-level-2",
+   "reason": "Vertical scoring level band measured above a Recycling Container's height above its Scoring Platform."
+  },
+  {
+   "of": "zone.rc-level-3",
+   "reason": "Vertical scoring level band measured above a Recycling Container's height above its Scoring Platform."
+  },
+  {
+   "of": "zone.rc-level-4",
+   "reason": "Vertical scoring level band measured above a Recycling Container's height above its Scoring Platform."
+  },
+  {
+   "of": "zone.rc-level-5",
+   "reason": "Vertical scoring level band measured above a Recycling Container's height above its Scoring Platform."
+  },
+  {
+   "of": "zone.rc-level-6",
+   "reason": "Vertical scoring level band measured above a Recycling Container's height above its Scoring Platform."
+  }
+ ],
+ "landmarks": [
+  {
+   "of": "thing.scoring-platform",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [5.496, 1.763, 0.025],
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "of": "thing.scoring-platform",
+   "alliance": "blue",
+   "copy": 2,
+   "at": [2.655, -1.763, 0.025],
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "of": "thing.scoring-platform",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-2.655, 1.763, 0.025],
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "of": "thing.scoring-platform",
+   "alliance": "red",
+   "copy": 2,
+   "at": [-5.496, -1.763, 0.025],
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "of": "thing.landmark",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [4.075, 0.0, 0.001],
+   "cited": ["src.fe-00038-sheet-6"]
+  },
+  {
+   "of": "thing.landmark",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-4.075, 0.0, 0.001],
+   "cited": ["src.fe-00038-sheet-6"]
+  }
+ ],
+ "numbered": [],
+ "comparisons": [
+  {
+   "dimension": "dim.field-depth",
+   "skip": "FE-00038 sheet 5 controls the inner ALLIANCE WALL span as 646.88+3.00/-.00 in. (16.431 to 16.507 m); boundary matches the drawing minimum (16.430 m), 29 mm below the manual's nominal 54 ft. (16.459 m).",
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "dimension": "dim.platform-width",
+   "along": "x",
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "dimension": "dim.platform-depth",
+   "along": "y",
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "dimension": "dim.step-width",
+   "along": "x",
+   "cited": ["src.fe-00038-sheet-5"]
+  },
+  {
+   "dimension": "dim.starting-line-dist",
+   "skip": "thing.player-station is EACH_TEAM and not placed as a single item; FE-00038 sheet 6 controls the STARTING LINE offset as 30.00±.50 in. (0.762 m) behind the ALLIANCE WALL, matching FE-00038-10 (0.761 m from inner wall face) and the overruled Glossary value (30 in.).",
+   "cited": ["src.fe-00038-sheet-6"]
+  }
+ ],
+ "nominal_differences": [
+  {
+   "dimension": "dim.platform-width",
+   "nominal": 0.508,
+   "drawn": 0.5588,
+   "drawn_from": "GE-15019_ASM/GE-15020_ASM deck frame (0.559 m wide including the 1 in. side lips); top HDPE surface GE-15026/GE-15027 is 0.508 m (20.0 in.)",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.platform-depth",
+   "nominal": 4.7498,
+   "drawn": 4.613,
+   "drawn_from": "GE-15019_ASM/GE-15020_ASM flat deck (4.613 m long) excluding the small end ramp GE-15030; overall platform with end ramp measures 4.764 m (187.6 in.)",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ]
+}

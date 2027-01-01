@@ -3,6 +3,7 @@
 Written pass by pass (skills/season-rules-breakdown/SKILL.md). Reading log: `# READING:` lines at the rows.
 """
 
+from datetime import date
 from fractions import Fraction
 import json
 import sys
@@ -192,6 +193,36 @@ DOC = Document(
     issued=NS,
     location="https://firstfrc.blob.core.windows.net/frcarchive/2015/2015-game-manual.pdf",
     sha256="fb0f1666040aba8353339674f240f81f1fbbe2ca1f565ea08aaf5a403eec9786",
+)
+
+DOC_DRAWING = Document(
+    id="doc.fe-00038",
+    label="2015 FRC Field Assembly (FE-00038 Rev 1)",
+    kind=DocKind.DRAWING,
+    version="FE-00038 Rev 1",
+    issued=date(2015, 1, 12),
+    location="https://firstfrc.blob.core.windows.net/frcarchive/2015/2015-layout-markings.pdf",
+    sha256="a552a54e1e7903c76d738a239d3b55775dda71d797936e53997f6769728195bc",
+)
+FE_2 = Source(
+    id="src.fe-00038-sheet-2", label="FE-00038 sheet 2", key="FE-00038 sheet 2",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=2, coverage=Coverage.COVERED,
+    quote="FE-00038-01 (2) Driver's Station End Panel; FE-00038-02 (2) Guardrail; FE-00038-03 (2) 2015 Carpet, Red; FE-00038-04 (2) 2015 Carpet, Blue; FE-00038-10 (2) Driver's Station Starting Line; FE-00038-13 (2) Landmark Tape, Red, Blue; GE-15000 (2) Angle Wall Assembly; GE-15001 (2) Angle Wall Assembly; GE-15014 (7) Step Assembly; GE-15017 (2) Chute Plastic, Red; GE-15018 (2) Chute Plastic, Blue; GE-15021 (4) Backstop Bracket; GE-15022 (4) Backstop Base; GE-15023 (4) Backstop; GE-15025 (4) Scoring Platform Assembly; GE-15040 (2) Litter Bin",
+)
+FE_5 = Source(
+    id="src.fe-00038-sheet-5", label="FE-00038 sheet 5", key="FE-00038 sheet 5",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=5, coverage=Coverage.COVERED,
+    quote="646.88+3.00/-.00; 324.00+3.00/-.00; 163.00±1.00; 39.00±.50; 189.29±1.00; 12.50±.50",
+)
+FE_6 = Source(
+    id="src.fe-00038-sheet-6", label="FE-00038 sheet 6", key="FE-00038 sheet 6",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=6, coverage=Coverage.COVERED,
+    quote="2X 102.81; 2X 30.00±.50; 2X 37.00; 2X 51.00±.50; 2X 163.00; 6X 21.00±.50; 6X 48.00±.50; 4X 33.00±.50; 6X 107.00±.50; 2X 4.00",
+)
+FE_7 = Source(
+    id="src.fe-00038-sheet-7", label="FE-00038 sheet 7", key="FE-00038 sheet 7",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=7, coverage=Coverage.COVERED,
+    quote="21.50±.25; 59.17±.25; 33.75±.25; 18.50±.25; 12.25±.25; 30.75±.25; 112.0°±2.0°; 1.500",
 )
 
 
@@ -503,21 +534,22 @@ S("st.3.1.2.4-ev", "3.1.2.4", "FIRST may alter each scoring value at the FIRST C
 # =====================================================================================================================
 # PASS 5: Things, Zones, Pieces, Dimensions, Supplies, Routes, NotStated
 # =====================================================================================================================
-FIELD = thing("thing.field", "FIELD", (S2_1,), ThingKind.FIELD, term="FIELD")
-GUARDRAIL = thing("thing.guardrail", "GUARDRAIL", (S2_1_1,), ThingKind.FIXED_STRUCTURE, part_of=(FIELD,), term="GUARDRAIL")
-ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S2_1_2,), ThingKind.FIXED_STRUCTURE,
+FIELD = thing("thing.field", "FIELD", (S2_1, FE_5), ThingKind.FIELD, term="FIELD")
+CARPET = thing("thing.carpet", "Carpet", (S2_1, FE_2), ThingKind.FIXED_STRUCTURE, part_of=(FIELD,), term=NS)
+GUARDRAIL = thing("thing.guardrail", "GUARDRAIL", (S2_1_1, FE_2), ThingKind.FIXED_STRUCTURE, part_of=(FIELD,), term="GUARDRAIL")
+ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (S2_1_2, FE_2), ThingKind.FIXED_STRUCTURE,
                       belongs=Belonging.EACH_ALLIANCE, part_of=(FIELD,), term="ALLIANCE WALL")
 PLAYER_STATION = thing("thing.player-station", "PLAYER STATION", (S2_2_1,), ThingKind.FIXED_STRUCTURE,
                        belongs=Belonging.EACH_TEAM, part_of=(ALLIANCE_WALL,), term="PLAYER STATION")
-HP_STATION = thing("thing.human-player-station", "HUMAN PLAYER STATION", (S2_2_2,), ThingKind.FIXED_STRUCTURE,
+HP_STATION = thing("thing.human-player-station", "HUMAN PLAYER STATION", (S2_2_2, FE_7), ThingKind.FIXED_STRUCTURE,
                    belongs=Belonging.EACH_ALLIANCE, copies=C(2), part_of=(ALLIANCE_WALL,), term="HUMAN PLAYER STATION")
-TOTE_CHUTE = thing("thing.tote-chute", "TOTE CHUTE", (S2_2_2,), ThingKind.FIXED_STRUCTURE,
+TOTE_CHUTE = thing("thing.tote-chute", "TOTE CHUTE", (S2_2_2, FE_7), ThingKind.FIXED_STRUCTURE,
                    belongs=Belonging.EACH_ALLIANCE, copies=C(2), part_of=(HP_STATION,), term="TOTE CHUTE")
 CHUTE_DOOR = thing("thing.chute-door", "CHUTE DOOR", (S2_2_2,), ThingKind.MOVING_STRUCTURE,
                    belongs=Belonging.EACH_ALLIANCE, copies=C(2), part_of=(HP_STATION,), term="CHUTE DOOR")
-LITTER_CHUTE = thing("thing.litter-chute", "LITTER CHUTE", (S2_2_2,), ThingKind.FIXED_STRUCTURE,
+LITTER_CHUTE = thing("thing.litter-chute", "LITTER CHUTE", (S2_2_2, FE_7), ThingKind.FIXED_STRUCTURE,
                      belongs=Belonging.EACH_ALLIANCE, copies=C(2), part_of=(HP_STATION,), term="LITTER CHUTE")
-SCORING_PLATFORM = thing("thing.scoring-platform", "SCORING PLATFORM", (S2_1_3,), ThingKind.FIXED_STRUCTURE,
+SCORING_PLATFORM = thing("thing.scoring-platform", "SCORING PLATFORM", (S2_1_3, FE_5), ThingKind.FIXED_STRUCTURE,
                          belongs=Belonging.EACH_ALLIANCE, copies=C(2), part_of=(FIELD,), term="SCORING PLATFORM")
 PLATFORM_RAMP = thing("thing.platform-ramp", "Platform Ramp", (S2_1_3,), ThingKind.FIXED_STRUCTURE,
                       belongs=Belonging.EACH_ALLIANCE, copies=C(4), part_of=(FIELD,), term=NS)
@@ -532,16 +564,16 @@ LITTER_BIN = thing("thing.litter-bin", "Bin", (S2_3_3,), ThingKind.FIXED_STRUCTU
                    belongs=Belonging.EACH_ALLIANCE, term=NS)
 
 # Zones
-Z_FIELD = zone("zone.field", "FIELD volume", (S2_1,), term=NS)
+Z_FIELD = zone("zone.field", "FIELD volume", (S2_1,), term="FIELD")
 Z_ALLIANCE_SIDE = zone("zone.alliance-side", "ALLIANCE side of FIELD", (S1_1, S2_1),
                        belongs=Belonging.EACH_ALLIANCE, part_of=(Z_FIELD,), term=NS)
 Z_AUTO = zone("zone.auto", "AUTO ZONE", (S2_1_5,), belongs=Belonging.EACH_ALLIANCE,
               part_of=(Z_ALLIANCE_SIDE,), term="AUTO ZONE")
 Z_LANDFILL = zone("zone.landfill", "LANDFILL ZONE", (S2_1_5,), belongs=Belonging.EACH_ALLIANCE,
                   part_of=(Z_ALLIANCE_SIDE,), term="LANDFILL ZONE")
-Z_STAGING = zone("zone.staging", "STAGING ZONE", (S2_1_5,), belongs=Belonging.EACH_ALLIANCE, copies=C(3),
+Z_STAGING = zone("zone.staging", "STAGING ZONE", (S2_1_5, FE_6), belongs=Belonging.EACH_ALLIANCE, copies=C(3),
                  tape=Tape.INCLUDED, part_of=(Z_ALLIANCE_SIDE,), term="STAGING ZONE")
-Z_STEP = zone("zone.step", "STEP volume", (S2_1_4,), part_of=(Z_FIELD,), term=NS)
+Z_STEP = zone("zone.step", "STEP volume", (S2_1_4,), part_of=(Z_FIELD,), term="STEP")
 Z_ALLIANCE_STATION = zone("zone.alliance-station", "ALLIANCE STATION", (S2_2,),
                           belongs=Belonging.EACH_ALLIANCE, term="ALLIANCE STATION")
 Z_HP_ZONE = zone("zone.human-player-zone", "HUMAN PLAYER ZONE", (S2_2_3,),
@@ -1523,7 +1555,7 @@ COST_EGREGIOUS = CostOnRules(
 # =====================================================================================================================
 _SECTION_ROWS = {
     "1.1": [Z_ALLIANCE_SIDE],
-    "2.1": [FIELD, Z_FIELD, Z_ALLIANCE_SIDE, D_FIELD_W, D_FIELD_D],
+    "2.1": [FIELD, CARPET, Z_FIELD, Z_ALLIANCE_SIDE, D_FIELD_W, D_FIELD_D],
     "2.1.1": [GUARDRAIL],
     "2.1.2": [ALLIANCE_WALL, D_WALL_H],
     "2.1.3": [SCORING_PLATFORM, PLATFORM_RAMP, BACKSTOP, D_PLAT_W, D_PLAT_D, D_PLAT_H, D_BACKSTOP_H, *RC_LEVEL_ZONES],
@@ -1690,8 +1722,20 @@ S("st.5.5.4-bg", "5.5.4",
   "Time YELLOW or RED CARD earned: MATCH to which CARD is applied:",
   "IS", PEN_YELLOW, "describe card display and event carryover", scope="OUT_NOT_A_RULE", consequence={"kind": "NONE", "words": ""})
 
+# Drawing sources (read_from IMAGE: numbers and short BOM labels only, FE-00038 Rev 1)
+S("st.fe-00038-sheet-2-1", "FE-00038 sheet 2", FE_2.quote, "IS", GUARDRAIL,
+  "drawn field assembly BOM labels", read_from="IMAGE", rows=[CARPET, GUARDRAIL, ALLIANCE_WALL])
+S("st.fe-00038-sheet-5-1", "FE-00038 sheet 5", FE_5.quote, "IS", FIELD,
+  "drawn field overall, step, and platform layout dimensions", read_from="IMAGE",
+  rows=[FIELD, SCORING_PLATFORM])
+S("st.fe-00038-sheet-6-1", "FE-00038 sheet 6", FE_6.quote, "IS", Z_STAGING,
+  "drawn field tape, zone, and landmark dimensions", read_from="IMAGE", rows=[Z_STAGING])
+S("st.fe-00038-sheet-7-1", "FE-00038 sheet 7", FE_7.quote, "IS", HP_STATION,
+  "drawn human player station chute dimensions", read_from="IMAGE",
+  rows=[HP_STATION, TOTE_CHUTE, LITTER_CHUTE])
+
 ALL_ROWS = [
-    DOC, *RULES.values(),
+    DOC, DOC_DRAWING, FE_2, FE_5, FE_6, FE_7, *RULES.values(),
     S1_1, S2_1, S2_1_1, S2_1_2, S2_1_3, S2_1_4, S2_1_5, S2_1_6, S2_2, S2_2_1, S2_2_2, S2_2_3,
     S2_3_1, S2_3_2, S2_3_3, S3_1_1, S3_1_2, S3_1_2_1, S3_1_2_2, S3_1_2_3, S3_1_2_4, S3_1_3,
     S4_1_BUMPERS, S5_3_3, S5_5_4, S_GLOS_STARTING, S_TABLE_3_1, S_TABLE_3_2,
@@ -1699,7 +1743,7 @@ ALL_ROWS = [
     GAME, P_AUTO, P_TELEOP, W_BEFORE_FINAL_20, EV_OTHER, EV_CHAMP,
     PEN_FOUL, PEN_YELLOW, PEN_RED, PEN_DISABLED, PEN_MATCH_HELD, PEN_BARRED,
     ADDS_YELLOW_QUAL, ADDS_YELLOW_PLAYOFF,
-    FIELD, GUARDRAIL, ALLIANCE_WALL, PLAYER_STATION, HP_STATION, TOTE_CHUTE, CHUTE_DOOR,
+    FIELD, CARPET, GUARDRAIL, ALLIANCE_WALL, PLAYER_STATION, HP_STATION, TOTE_CHUTE, CHUTE_DOOR,
     LITTER_CHUTE, SCORING_PLATFORM, PLATFORM_RAMP, BACKSTOP, STEP, LANDMARK, STARTING_LINE, LITTER_BIN,
     Z_FIELD, Z_ALLIANCE_SIDE, Z_AUTO, Z_LANDFILL, Z_STAGING, Z_STEP, Z_ALLIANCE_STATION, Z_HP_ZONE,
     Z_OUTSIDE_FIELD, Z_BEHIND_STARTING, *RC_LEVEL_ZONES,
