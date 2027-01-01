@@ -1,0 +1,23 @@
+{
+ "about": "Hand-worked totals of the 2014 AERIAL ASSIST scoring probe, from Section 3.1.4, Table 3-2, and Section 5.3.3 of the 2014 manual.",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": [],
+ "event_credits": [],
+ "worked": {
+  "RED": [
+   {"what": "1 HIGH GOAL scored in AUTO (10 base + 5 AUTO + 5 HOT)", "sum": "1 x 10 + 1 x 5 + 1 x 5", "points": 20, "manual": [{"page": 25, "lines": "Table 3-2"}]},
+   {"what": "1 TRUSS score in TELEOP", "sum": "1 x 10", "points": 10, "manual": [{"page": 24, "lines": "3.1.4"}]},
+   {"what": "1 CATCH in TELEOP", "sum": "1 x 10", "points": 10, "manual": [{"page": 24, "lines": "3.1.4"}]},
+   {"what": "1 HIGH GOAL scored in TELEOP with 3 ASSISTS (10 base + 30 assist bonus)", "sum": "1 x 10 + 1 x 30", "points": 40, "manual": [{"page": 25, "lines": "Table 3-2"}]},
+   {"what": "Win Qualification Points", "ranking_points": 2, "manual": [{"page": 91, "lines": "5.3.3"}]}
+  ],
+  "BLUE": [
+   {"what": "No points scored", "sum": "0", "points": 0, "manual": [{"page": 24, "lines": "3.1.4"}]},
+   {"what": "Loss", "ranking_points": 0, "manual": [{"page": 91, "lines": "5.3.3"}]}
+  ]
+ },
+ "match_points": {"RED": 80, "BLUE": 0},
+ "ranking_points": {"RED": 2, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}
