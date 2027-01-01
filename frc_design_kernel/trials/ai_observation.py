@@ -19,6 +19,7 @@ from .ai_targets import (
     _select_scoring_target,
     plan_route,
 )
+from .concept_endgame_dock import has_elevated_only_place_port
 from .concept_metrics import resolve_chute_slots_xy
 from .concept_spec import (
     ConceptMatchScenario,
@@ -198,6 +199,19 @@ def _build_tactical_peer_and_corridor_obs(
     return peers, defend_opp, corridors
 
 
+def _should_reserve_post_climb_piece(
+    spec, pol, eg_opp, latched: bool, phase_ctrl: str, rem_match_s: float, sel_out,
+) -> bool:
+    if not (spec.endgame.enabled and has_elevated_only_place_port(spec) and eg_opp is not None and not latched):
+        return False
+    eg_beh = next((b for b in pol.behaviors if b.module == "endgame_climb"), None)
+    if eg_beh is None or phase_ctrl not in ("TELEOP", "DRIVER_OPERATED"):
+        return False
+    eg_cfg_p = str(eg_beh.params.get("period", "TELEOP")).strip().upper()
+    eg_start_s = float(eg_beh.params.get("start_remaining_s", 16.0))
+    return eg_cfg_p in ("TELEOP", "BOTH") and rem_match_s <= eg_start_s + 4.0 and (sel_out is None or sel_out.kind == "ranged")
+
+
 def build_tactical_observation(
     entry: RobotEntry,
     scenario: ConceptMatchScenario,
@@ -296,18 +310,21 @@ def build_tactical_observation(
 
     opp_a = "RED" if entry.alliance == "BLUE" else "BLUE"
     auto_rem = max(0.0, auto_end - t) if phase_ctrl == "AUTONOMOUS" else None
+    rem_match_s = max(0.0, match_end - t)
+    reserve_pc = _should_reserve_post_climb_piece(spec, pol, eg_opp, latched, phase_ctrl, rem_match_s, sel_out)
     obs = WorldObservation(
-        t, odo, phase_ctrl, enabled, True, max(0.0, match_end - t), held_ids, spec.capacity, False,
+        t, odo, phase_ctrl, enabled, True, rem_match_s, held_ids, spec.capacity, False,
         tuple(stock_opts), score_opp, ferry_opp, defend_opp, eg_opp, (), len(cands),
         scores.get(entry.alliance, 0.0) - scores.get(opp_a, 0.0),
         self_id=rid, alliance=entry.alliance, pose_xy=pos, vel_xy=vel, yaw_rad=yaw,
         peers=tuple(peers), corridors=corridors,
         alliance_signals=MappingProxyType(dict(alliance_signals)), seed=scenario.field_seed,
         auto_remaining_s=auto_rem, banking_target=bank_opp, latched_period=latched_period,
+        reserve_post_climb_piece=reserve_pc,
     )
     meta = {"score_target": sel_tgt, "output_port": sel_out, "score_pose": sel_pose, "endgame_target": sel_eg,
             "endgame_pose": eg_pose, "endgame_yaw": eg_yaw, "station_yaws": station_yaws,
-            "bank_target": sel_bank, "bank_yaw": bank_yaw}
+            "bank_target": sel_bank, "bank_yaw": bank_yaw, "reserve_post_climb_piece": reserve_pc}
     return obs, coords, planned, w_open, meta
 
 

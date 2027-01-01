@@ -51,12 +51,20 @@ def _bumper_parts_at(pos: tuple[float, float], yaw: float, entry: RobotEntry) ->
     return {"ROBOT": {"plan": plan}, "BUMPERS": {"plan": plan}}
 
 
-def _compatible_output(entry: RobotEntry, tgt: ScoringTargetSpec, held_kind: str | None = None) -> OutputPortSpec | None:
+def _compatible_output(
+    entry: RobotEntry,
+    tgt: ScoringTargetSpec,
+    held_kind: str | None = None,
+    elevated_lift_m: float = 0.0,
+) -> OutputPortSpec | None:
     for out in entry.spec.outputs:
         if out.kind != tgt.mode:
             continue
-        if out.kind == "place" and not (out.place_height_min_m - 0.03 <= tgt.center_xyz[2] <= out.place_height_max_m + 0.03):
-            continue
+        if out.kind == "place":
+            if not (out.place_height_min_m - 0.03 <= tgt.center_xyz[2] <= out.place_height_max_m + 0.03):
+                continue
+            if tgt.center_xyz[2] > entry.spec.max_height_m + max(0.0, float(elevated_lift_m)) + 0.18:
+                continue
         if tgt.piece_kinds and out.pieces and not any(piece_matches(out.pieces, pk) for pk in tgt.piece_kinds):
             continue
         if held_kind is not None and not piece_matches(out.pieces, held_kind):

@@ -5,6 +5,7 @@ Extracted from ``concept_kinematic.py`` to keep both modules concise and acyclic
 
 from math import cos, hypot, sin
 
+from .ai_targets import _compatible_output
 from .concept_endgame import (
     compute_climb_stage_progress,
     effective_climb_duration_s,
@@ -12,6 +13,7 @@ from .concept_endgame import (
     resolve_award_id_for_climb,
     resolve_target_ladder,
 )
+from .concept_endgame_dock import elevated_lift_for_target, find_post_climb_place_target
 from .concept_field import launch_zone_allows
 from .concept_geometry import push_out_of_polygons_and_boundary
 from .concept_human_routes import emit_human_delivery, solve_over_barrier_arc
@@ -461,6 +463,8 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             st["replan"][rid] = True
             shot_i += 1
             continue
+        if meta.get("reserve_post_climb_piece") and len(st["held"][rid]) <= 1:
+            break
         rp, bp = _robot_snapshot_parts(pos, yaw, 0.0, spec, st["intake_ext"][rid], st["lift_ext"][rid], held_count=len(st["held"][rid]))
         if not launch_zone_allows(st["launch_guards"], entry.alliance, tgt.opening_key, {"ROBOT": rp, "BUMPERS": bp}):
             flags["launch_zone_refusal"] = True
@@ -470,6 +474,50 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             break
         shot_i += 1
     return flags
+
+
+def _step_post_climb_place(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, t: float, enabled: bool) -> None:
+    rid, spec = entry.id, entry.spec
+    latched_t = st["latched"][rid]
+    if not (enabled and spec.endgame.enabled and latched_t is not None and st["held"][rid]):
+        return
+    pc_map = st.setdefault("post_climb_placed", {})
+    if pc_map.get(rid) == latched_t:
+        return
+    eg_tgt = st["meta"].get(rid, {}).get("endgame_target")
+    elevated = elevated_lift_for_target(spec, eg_tgt)
+    held_idx = st["held"][rid][0]
+    found = find_post_climb_place_target(
+        entry, scenario, st["pos"][rid], elevated, st.get("placements"),
+        st["all_stock"][held_idx].kind, _compatible_output,
+    )
+    if found is None:
+        return
+    pc_tgt, pc_out = found
+    if t - float(latched_t) + 1e-9 < float(pc_out.seconds_per_piece) + 0.6:
+        return
+    pc_map[rid] = latched_t
+    idx = st["held"][rid].pop(0)
+    st["held_since"].pop(idx, None)
+    pid = st["all_stock"][idx].piece_id
+    hit = st["rng"].random() <= min(1.0, float(pc_out.success_fraction) * float(scenario.accuracy_scale))
+    if hit:
+        st["scores"][entry.alliance] += 1.0
+        if pc_tgt.resolved_after_score == "rest":
+            st["stock_pos"][idx] = [float(pc_tgt.center_xyz[0]), float(pc_tgt.center_xyz[1]), float(pc_tgt.center_xyz[2])]
+            st["inactive_stock"].add(idx)
+            st["pending_states"].extend(st["placements"].record_placement(pc_tgt.resolved_id, entry.alliance, pid, pc_tgt.support_key))
+        else:
+            if pc_tgt.opening_key:
+                st["pending_events"].append({"key": pc_tgt.opening_key, "at": round(t, 4), "piece": pid, "robot": rid, "direction": "FORWARD", "alliance": entry.alliance})
+            _finish_piece(
+                {"after_score": pc_tgt.resolved_after_score, "return_x": pc_tgt.return_x_m, "return_y_band": pc_tgt.return_y_band_m, "center_xy": (float(pc_tgt.center_xyz[0]), float(pc_tgt.center_xyz[1]))},
+                idx, st, st["default_radius"], t,
+            )
+    else:
+        st["stock_pos"][idx] = [st["pos"][rid][0], st["pos"][rid][1], st["default_radius"]]
+    st["released"][rid].append({"t": round(t, 4), "robot": rid, "piece": pid, "kind": "place", "target": pc_tgt.resolved_id, "postClimb": True})
+    st["piece_visibility_dirty"] = True
 
 
 def _step_ports(
@@ -493,6 +541,7 @@ def _step_ports(
                 break
         st["latched"][rid] = None
         st["latched_key"][rid] = None
+        st.setdefault("post_climb_placed", {})[rid] = None
         st.setdefault("latched_period", {})[rid] = None
         st["climb_start"][rid] = None
         st.setdefault("climb_stage_idx", {})[rid] = 0
@@ -537,4 +586,5 @@ def _step_ports(
                 "unlatchedAtS": None,
                 "awardId": resolve_award_id_for_climb(eg, cur_period),
             })
+    _step_post_climb_place(entry, scenario, st, t, enabled)
     return flags

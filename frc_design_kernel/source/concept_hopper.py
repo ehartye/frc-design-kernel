@@ -254,7 +254,7 @@ def compute_concept_hopper_bounds(
         z0 = max(0.04, gc + BELLY_CHANNEL_FLOOR_OFFSET_M)
         if z0 > z1_full - 0.04:
             z0 = max(0.04, z1_full - 0.04)
-        corner_keepouts = swerve_module_keepouts_m(fx, fy, gc)
+        corner_keepouts = swerve_module_keepouts_m(fx, fy, gc, profile=getattr(spec, "frame_profile", None))
     else:
         z0 = max(0.12, gc + 0.055)
         if z0 > z1_full - 0.04:

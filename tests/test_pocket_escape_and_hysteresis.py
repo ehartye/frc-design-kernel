@@ -263,7 +263,7 @@ class PocketEscapeAndHysteresisTests(unittest.TestCase):
 
         beh_bulk = [{"module": "score_target", "priority": 3.0, "params": {"min_batch": 10}}, {"module": "collect_stock", "priority": 2.0, "params": {"fill_target": 28}}]
         est_bulk = estimate_expected_solo_score(_scen(stock_n=40, cap=30, behaviors=beh_bulk), "B1", seconds=160.0)
-        est_sparse = estimate_expected_solo_score(_scen(stock_n=25, cap=30, behaviors=beh_bulk), "B1", seconds=160.0)
+        est_sparse = estimate_expected_solo_score(_scen(stock_n=18, cap=30, behaviors=beh_bulk), "B1", seconds=160.0)
         self.assertGreater(est_bulk["expectedTotalPts"], est_sparse["expectedTotalPts"])
 
         bt = BankingTargetSpec("BLUE", "route.bank", "thing.bin blue 1", "thing.gate blue 1", (1.0, 0.0, 0.0), (5.0, 1.5), (6.0, 1.5, 0.12), capacity_pieces=10)

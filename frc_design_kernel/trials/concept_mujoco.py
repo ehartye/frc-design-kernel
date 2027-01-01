@@ -249,6 +249,7 @@ def _step_3d_robots(
         d_flags = drv.try_deliver(
             mj, t, sample_dt, model, data, enabled, dec.action == "deliver", tgt, out_p,
             scenario.accuracy_scale, e.driver.aim_jitter_rad, ctx["inactive_idx"], ctx["bid_to_idx"],
+            reserve_last_piece=bool(meta.get("reserve_post_climb_piece")),
         )
         if dec.action == "ferry_release" and ferry_tgt is not None:
             drv.try_ferry(mj, t, sample_dt, model, data, enabled, True, ferry_tgt.ferry_xy, out_p)
@@ -265,6 +266,13 @@ def _step_3d_robots(
             ctx["replan"][e.id] = True
         else:
             drv.step_climber(t, model, data, enabled, dec.action == "climb", endgame_target=meta.get("endgame_target"), all_targets=scenario.alliance_endgame_targets(e.alliance), phase_ctrl=phase_ctrl)
+            pc_flags = drv.try_post_climb_place(
+                t, model, data, enabled, scenario, endgame_target=meta.get("endgame_target"),
+                accuracy_scale=scenario.accuracy_scale, inactive_idx=ctx["inactive_idx"], bid_to_idx=ctx["bid_to_idx"],
+            )
+            placed_any |= pc_flags["placed"]
+            place_events.extend(pc_flags["events"])
+            place_states.extend(pc_flags["states"])
         ctx["tracker"].step(
             e.id, sample_dt, enabled, drv.latched_s is not None, dec.action, escaped=esc,
             double_commit=d_counts["double_commit"], hesitation=d_counts["hesitation"],
