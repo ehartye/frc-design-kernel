@@ -13,6 +13,28 @@
     "game_name": "DESTINATION: DEEP SPACE",
     "documents": [
       {
+        "kind": "DRAWING",
+        "edition": "FE-00042 rev A (plus FE-00042-02, FE-00042-03 rev A)",
+        "issued": "2019-01-08",
+        "location": "https://firstfrc.blob.core.windows.net/frc2019/DrawingPackages/LayoutandMarkingDiagram.pdf",
+        "sha256": "2cd33aa51c5cf0354adaf44ddfa8d9c32a0e87e84dc89578399cced0dcf6968c",
+        "trace": {
+          "rows": [
+            "doc.fe-00042"
+          ],
+          "labels": [
+            "2019 Field Layout and Marking (FE-00042 rev A)"
+          ],
+          "sources": []
+        },
+        "manual": [
+          {
+            "source": "src.fe-00042-sheet-3",
+            "printed": "FE-00042 rev A, sheet 3 of 5"
+          }
+        ]
+      },
+      {
         "kind": "MANUAL",
         "edition": "Section 10 V14 (other sections print no revision mark)",
         "issued": {
@@ -2356,25 +2378,6 @@
         "pieces": [],
         "targets": [
           {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "part_of": [
-              {
-                "term": "HAB ZONE"
-              }
-            ],
-            "copies": {
-              "q": "Count",
-              "si": 1.0,
-              "num": 1,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            },
-            "side": "OWN"
-          },
-          {
             "term": "ALLIANCE WALL",
             "roles": [],
             "side": "OWN"
@@ -2386,6 +2389,10 @@
           },
           {
             "term": "HAB ZONE",
+            "side": "OWN"
+          },
+          {
+            "term": "Level 1",
             "side": "OWN"
           }
         ],
@@ -2608,25 +2615,6 @@
         "pieces": [],
         "targets": [
           {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "part_of": [
-              {
-                "term": "HAB ZONE"
-              }
-            ],
-            "copies": {
-              "q": "Count",
-              "si": 1.0,
-              "num": 1,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            },
-            "side": "OWN"
-          },
-          {
             "term": "ALLIANCE WALL",
             "roles": [],
             "side": "OWN"
@@ -2638,6 +2626,10 @@
           },
           {
             "term": "HAB ZONE",
+            "side": "OWN"
+          },
+          {
+            "term": "Level 1",
             "side": "OWN"
           }
         ],
@@ -2849,52 +2841,21 @@
         "pieces": [],
         "targets": [
           {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "roles": [],
-            "part_of": [
-              {
-                "term": "HAB PLATFORM",
-                "roles": []
-              }
-            ],
-            "copies": {
-              "q": "Count",
-              "si": 1.0,
-              "num": 1,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            },
-            "side": "OWN"
-          },
-          {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "part_of": [
-              {
-                "term": "HAB ZONE"
-              }
-            ],
-            "copies": {
-              "q": "Count",
-              "si": 1.0,
-              "num": 1,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            },
-            "side": "OWN"
-          },
-          {
             "term": "ALLIANCE WALL",
             "roles": [],
             "side": "OWN"
           },
           {
+            "term": "Level 3",
+            "roles": [],
+            "side": "OWN"
+          },
+          {
             "term": "HAB ZONE",
+            "side": "OWN"
+          },
+          {
+            "term": "Level 3",
             "side": "OWN"
           }
         ],
@@ -3991,6 +3952,7 @@
           "sources": [
             "4.1",
             "4.4",
+            "FE-00042 sheet 5",
             "Glossary: CARGO SHIP"
           ]
         },
@@ -4231,6 +4193,7 @@
           ],
           "sources": [
             "4.8.1",
+            "FE-00042-03",
             "Glossary: ALLIANCE WALL"
           ]
         },
@@ -4242,9 +4205,7 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
+        "term": "Level 1",
         "kind": "FIXED_STRUCTURE",
         "belongs": "EACH_ALLIANCE",
         "copies": {
@@ -4282,9 +4243,7 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
+        "term": "Level 3",
         "kind": "FIXED_STRUCTURE",
         "belongs": "EACH_ALLIANCE",
         "copies": {
@@ -4350,32 +4309,16 @@
             ],
             "copies": {
               "q": "Count",
-              "si": 1.0,
-              "num": 1,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            }
-          },
-          {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "roles": [],
-            "part_of": [
-              {
-                "term": "HAB PLATFORM",
-                "roles": []
-              }
-            ],
-            "copies": {
-              "q": "Count",
               "si": 2.0,
               "num": 2,
               "den": 1,
               "base": "items",
               "shown": "items"
             }
+          },
+          {
+            "term": "Level 1",
+            "roles": []
           }
         ],
         "sizes": [],
@@ -4426,32 +4369,16 @@
             ],
             "copies": {
               "q": "Count",
-              "si": 1.0,
-              "num": 1,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            }
-          },
-          {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "roles": [],
-            "part_of": [
-              {
-                "term": "HAB PLATFORM",
-                "roles": []
-              }
-            ],
-            "copies": {
-              "q": "Count",
               "si": 2.0,
               "num": 2,
               "den": 1,
               "base": "items",
               "shown": "items"
             }
+          },
+          {
+            "term": "Level 3",
+            "roles": []
           }
         ],
         "sizes": [],
@@ -4470,73 +4397,6 @@
           {
             "page": 41,
             "lines": "1322"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "kind": "GROUPING",
-        "belongs": "EACH_ALLIANCE",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "part_of": [],
-        "members": [
-          {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "roles": [],
-            "part_of": [],
-            "copies": {
-              "q": "Count",
-              "si": 2.0,
-              "num": 2,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            }
-          },
-          {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "roles": [],
-            "part_of": [],
-            "copies": {
-              "q": "Count",
-              "si": 2.0,
-              "num": 2,
-              "den": 1,
-              "base": "items",
-              "shown": "items"
-            }
-          }
-        ],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "thing.game-piece-holders"
-          ],
-          "labels": [
-            "GAME PIECE holders"
-          ],
-          "sources": [
-            "4.8.2",
-            "G15"
-          ]
-        },
-        "manual": [
-          {
-            "page": 32,
-            "lines": "1047"
           }
         ]
       },
@@ -4647,6 +4507,51 @@
           {
             "page": 21,
             "lines": "749"
+          }
+        ]
+      },
+      {
+        "term": {
+          "not_stated": "the manual prints no name for it"
+        },
+        "kind": "GROUPING",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [
+          {
+            "term": "CARGO Holder",
+            "roles": []
+          },
+          {
+            "term": "HATCH PANEL Holder",
+            "roles": []
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.game-piece-holders"
+          ],
+          "labels": [
+            "GAME PIECE holders"
+          ],
+          "sources": [
+            "4.8.2",
+            "G15"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1047"
           }
         ]
       },
@@ -5062,44 +4967,7 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "kind": "FIXED_STRUCTURE",
-        "belongs": "EACH_ALLIANCE",
-        "copies": {
-          "q": "Count",
-          "si": 2.0,
-          "num": 2,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "part_of": [],
-        "members": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "thing.hatch-panel-holder"
-          ],
-          "labels": [
-            "HATCH PANEL Holder"
-          ],
-          "sources": [
-            "4.8.2"
-          ]
-        },
-        "manual": [
-          {
-            "page": 32,
-            "lines": "1047"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
+        "term": "CARGO Holder",
         "kind": "FIXED_STRUCTURE",
         "belongs": "EACH_ALLIANCE",
         "copies": {
@@ -5119,6 +4987,39 @@
           ],
           "labels": [
             "CARGO Holder"
+          ],
+          "sources": [
+            "4.8.2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 32,
+            "lines": "1047"
+          }
+        ]
+      },
+      {
+        "term": "HATCH PANEL Holder",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.hatch-panel-holder"
+          ],
+          "labels": [
+            "HATCH PANEL Holder"
           ],
           "sources": [
             "4.8.2"
@@ -5294,6 +5195,7 @@
           "sources": [
             "4.1",
             "4.3",
+            "FE-00042 sheet 5",
             "Glossary: ROCKET"
           ]
         },
@@ -6075,7 +5977,46 @@
           ],
           "sources": [
             "4.1",
+            "FE-00042 sheet 3",
             "Glossary: FIELD"
+          ]
+        },
+        "manual": [
+          {
+            "page": 14,
+            "lines": "611"
+          }
+        ]
+      },
+      {
+        "term": "Cable Protector",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "FIELD",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.cable-protector"
+          ],
+          "labels": [
+            "cable protector"
+          ],
+          "sources": [
+            "4.1"
           ]
         },
         "manual": [
@@ -6113,46 +6054,6 @@
           ],
           "labels": [
             "carpet"
-          ],
-          "sources": [
-            "4.1"
-          ]
-        },
-        "manual": [
-          {
-            "page": 14,
-            "lines": "611"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "kind": "FIXED_STRUCTURE",
-        "belongs": "SHARED",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "part_of": [
-          {
-            "term": "FIELD",
-            "roles": []
-          }
-        ],
-        "members": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "thing.cable-protector"
-          ],
-          "labels": [
-            "cable protector"
           ],
           "sources": [
             "4.1"
@@ -6342,7 +6243,8 @@
             "guardrail"
           ],
           "sources": [
-            "4.1"
+            "4.1",
+            "FE-00042-02"
           ]
         },
         "manual": [
@@ -6522,7 +6424,8 @@
             "gate"
           ],
           "sources": [
-            "4.1"
+            "4.1",
+            "FE-00042-02"
           ]
         },
         "manual": [
@@ -6535,52 +6438,7 @@
     ],
     "zones": [
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "form": "PLANE",
-        "belongs": "EACH_ALLIANCE",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "top": {
-          "unbounded": true
-        },
-        "tape": null,
-        "part_of": [
-          {
-            "term": "FIELD"
-          }
-        ],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "zone.hab-line-plane"
-          ],
-          "labels": [
-            "HAB LINE vertical plane"
-          ],
-          "sources": [
-            "4.2",
-            "G23"
-          ]
-        },
-        "manual": [
-          {
-            "page": 16,
-            "lines": "653"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
+        "term": "CARGO SHIP LINE",
         "form": "PLANE",
         "belongs": "EACH_ALLIANCE",
         "copies": {
@@ -6612,6 +6470,47 @@
             "4.2",
             "G3",
             "G9"
+          ]
+        },
+        "manual": [
+          {
+            "page": 16,
+            "lines": "653"
+          }
+        ]
+      },
+      {
+        "term": "HAB LINE",
+        "form": "PLANE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": null,
+        "part_of": [
+          {
+            "term": "FIELD"
+          }
+        ],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.hab-line-plane"
+          ],
+          "labels": [
+            "HAB LINE vertical plane"
+          ],
+          "sources": [
+            "4.2",
+            "G23"
           ]
         },
         "manual": [
@@ -6869,6 +6768,7 @@
           ],
           "sources": [
             "4.2",
+            "FE-00042 sheet 4",
             "Glossary: ALLIANCE STATION"
           ]
         },
@@ -7008,9 +6908,7 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
+        "term": "Level 1",
         "form": "VOLUME",
         "belongs": "EACH_ALLIANCE",
         "copies": {
@@ -7051,9 +6949,7 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
+        "term": "Level 3",
         "form": "VOLUME",
         "belongs": "EACH_ALLIANCE",
         "copies": {
@@ -7602,9 +7498,6 @@
           }
         ]
       }
-    ],
-    "geometry": {
-      "not_stated": "no field geometry for this season yet"
-    }
+    ]
   }
 }

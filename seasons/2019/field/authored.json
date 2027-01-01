@@ -1,0 +1,477 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2019,
+  "manuals": [
+   "5fbf42414e55df6afe995df61c288813504c5da157a8dee379ee4f13c3442c6e"
+  ]
+ },
+ "boundary": [
+  [-8.2296, -4.1148],
+  [8.2296, -4.1148],
+  [8.2296, 4.1148],
+  [-8.2296, 4.1148]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.4.1"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, -4.1148], [8.2296, -4.1148], [8.2296, 4.1148], [-8.2296, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "54 ft (16.4592 m) by 27 ft (8.2296 m) carpeted field inside the alliance walls and guardrails (FE-00042 sheet 3, section 4.1)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.4.2"]},
+   "pieces": [
+    {
+     "plan": [[8.2296, -4.572], [11.2776, -4.572], [11.2776, 4.572], [8.2296, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue ALLIANCE STATION: 30 ft (9.144 m) wide by 10 ft (3.048 m) deep behind Blue ALLIANCE WALL, including tape (section 4.2, FE-00042 sheet 3)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.4.2"]},
+   "pieces": [
+    {
+     "plan": [[-11.2776, -4.572], [-8.2296, -4.572], [-8.2296, 4.572], [-11.2776, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red ALLIANCE STATION: 30 ft (9.144 m) wide by 10 ft (3.048 m) deep behind Red ALLIANCE WALL, including tape (section 4.2, FE-00042 sheet 3)."
+  },
+  {
+   "of": "zone.starting-line-plane",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.4.2"]},
+   "outline": [[8.2296, 2.8067, 0.0], [11.2776, 2.8067, 0.0], [11.2776, 2.8067, null], [8.2296, 2.8067, null]],
+   "through": [0.0, -1.0, 0.0],
+   "note": "Blue +y STARTING LINE vertical plane (white tape centered at y = 2.8067 m, FE-00042 sheet 3)."
+  },
+  {
+   "of": "zone.starting-line-plane",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.4.2"]},
+   "outline": [[8.2296, -2.8067, 0.0], [11.2776, -2.8067, 0.0], [11.2776, -2.8067, null], [8.2296, -2.8067, null]],
+   "through": [0.0, 1.0, 0.0],
+   "note": "Blue -y STARTING LINE vertical plane (white tape centered at y = -2.8067 m, FE-00042 sheet 3)."
+  },
+  {
+   "of": "zone.starting-line-plane",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.4.2"]},
+   "outline": [[-11.2776, 2.8067, 0.0], [-8.2296, 2.8067, 0.0], [-8.2296, 2.8067, null], [-11.2776, 2.8067, null]],
+   "through": [0.0, -1.0, 0.0],
+   "note": "Red +y STARTING LINE vertical plane (white tape centered at y = 2.8067 m, FE-00042 sheet 3)."
+  },
+  {
+   "of": "zone.starting-line-plane",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.4.2"]},
+   "outline": [[-11.2776, -2.8067, 0.0], [-8.2296, -2.8067, 0.0], [-8.2296, -2.8067, null], [-11.2776, -2.8067, null]],
+   "through": [0.0, 1.0, 0.0],
+   "note": "Red -y STARTING LINE vertical plane (white tape centered at y = -2.8067 m, FE-00042 sheet 3)."
+  },
+  {
+   "of": "zone.between-starting-lines",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.5.1.3"]},
+   "pieces": [
+    {
+     "plan": [[8.2296, -2.8067], [11.2776, -2.8067], [11.2776, 2.8067], [8.2296, 2.8067]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue ALLIANCE STATION volume between the two STARTING LINES."
+  },
+  {
+   "of": "zone.between-starting-lines",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-3", "src.5.1.3"]},
+   "pieces": [
+    {
+     "plan": [[-11.2776, -2.8067], [-8.2296, -2.8067], [-8.2296, 2.8067], [-11.2776, 2.8067]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red ALLIANCE STATION volume between the two STARTING LINES."
+  },
+  {
+   "of": "zone.hab-line-plane",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.4.2"]},
+   "outline": [[5.8128, -4.1148, 0.0], [5.8128, 4.1148, 0.0], [5.8128, 4.1148, null], [5.8128, -4.1148, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue HAB LINE vertical plane at far edge of 2 in. blue tape (x = 5.8128 m, Tape_BlueFullWidth-1 [1.10], FE-00042 sheet 4)."
+  },
+  {
+   "of": "zone.hab-line-plane",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.4.2"]},
+   "outline": [[-5.8128, -4.1148, 0.0], [-5.8128, 4.1148, 0.0], [-5.8128, 4.1148, null], [-5.8128, -4.1148, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red HAB LINE vertical plane at far edge of 2 in. red tape (x = -5.8128 m, Tape_RedFullWidth-1 [1.88], FE-00042 sheet 4)."
+  },
+  {
+   "of": "zone.hab-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.4.2"]},
+   "pieces": [
+    {
+     "plan": [[5.8128, -4.1148], [8.2296, -4.1148], [8.2296, 4.1148], [5.8128, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue HAB ZONE including HAB LINE (x = 5.8128..8.2296 m, full field width, FE-00042 sheet 4)."
+  },
+  {
+   "of": "zone.hab-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.4.2"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, -4.1148], [-5.8128, -4.1148], [-5.8128, 4.1148], [-8.2296, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red HAB ZONE including HAB LINE (x = -8.2296..-5.8128 m, full field width, FE-00042 sheet 4)."
+  },
+  {
+   "of": "zone.hab-level-1-above",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[5.8382, -1.912], [7.0406, -1.912], [7.0406, 1.912], [5.8382, 1.912]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Volume above Blue HAB PLATFORM Level 1 deck and ramps (GE-19062-1)."
+  },
+  {
+   "of": "zone.hab-level-1-above",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[-7.0406, -1.912], [-5.8382, -1.912], [-5.8382, 1.912], [-7.0406, 1.912]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Volume above Red HAB PLATFORM Level 1 deck and ramps (GE-19062-1)."
+  },
+  {
+   "of": "zone.hab-level-2-above",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[7.039, 0.6096], [8.2582, 0.6096], [8.2582, 1.6256], [7.039, 1.6256]],
+     "band": [0.2286, null]
+    }
+   ],
+   "note": "Volume above Blue +y HAB PLATFORM Level 2 deck (3 ft 4 in x 4 ft, top at 9 in = 0.2286 m)."
+  },
+  {
+   "of": "zone.hab-level-2-above",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[7.039, -1.6256], [8.2582, -1.6256], [8.2582, -0.6096], [7.039, -0.6096]],
+     "band": [0.2286, null]
+    }
+   ],
+   "note": "Volume above Blue -y HAB PLATFORM Level 2 deck (3 ft 4 in x 4 ft, top at 9 in = 0.2286 m)."
+  },
+  {
+   "of": "zone.hab-level-2-above",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[-8.2582, 0.6096], [-7.039, 0.6096], [-7.039, 1.6256], [-8.2582, 1.6256]],
+     "band": [0.2286, null]
+    }
+   ],
+   "note": "Volume above Red +y HAB PLATFORM Level 2 deck (3 ft 4 in x 4 ft, top at 9 in = 0.2286 m)."
+  },
+  {
+   "of": "zone.hab-level-2-above",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[-8.2582, -1.6256], [-7.039, -1.6256], [-7.039, -0.6096], [-8.2582, -0.6096]],
+     "band": [0.2286, null]
+    }
+   ],
+   "note": "Volume above Red -y HAB PLATFORM Level 2 deck (3 ft 4 in x 4 ft, top at 9 in = 0.2286 m)."
+  },
+  {
+   "of": "zone.hab-level-3-above",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[7.039, -0.6096], [8.2582, -0.6096], [8.2582, 0.6096], [7.039, 0.6096]],
+     "band": [0.5588, null]
+    }
+   ],
+   "note": "Volume above Blue HAB PLATFORM Level 3 deck (4 ft x 4 ft, top at 22 in = 0.5588 m)."
+  },
+  {
+   "of": "zone.hab-level-3-above",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.5", "src.5.3"]},
+   "pieces": [
+    {
+     "plan": [[-8.2582, -0.6096], [-7.039, -0.6096], [-7.039, 0.6096], [-8.2582, 0.6096]],
+     "band": [0.5588, null]
+    }
+   ],
+   "note": "Volume above Red HAB PLATFORM Level 3 deck (4 ft x 4 ft, top at 22 in = 0.5588 m)."
+  },
+  {
+   "of": "zone.depot",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.6", "src.fe-00042-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[7.121525, 1.6256], [8.2296, 1.6256], [8.2296, 2.17805], [7.121525, 2.17805]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue +y DEPOT inside volume: 21.75 in. (0.55245 m) wide by 43.625 in. (1.108075 m) deep (section 4.6)."
+  },
+  {
+   "of": "zone.depot",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.4.6", "src.fe-00042-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[7.121525, -2.17805], [8.2296, -2.17805], [8.2296, -1.6256], [7.121525, -1.6256]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue -y DEPOT inside volume: 21.75 in. (0.55245 m) wide by 43.625 in. (1.108075 m) deep (section 4.6)."
+  },
+  {
+   "of": "zone.depot",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.4.6", "src.fe-00042-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, 1.6256], [-7.121525, 1.6256], [-7.121525, 2.17805], [-8.2296, 2.17805]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red +y DEPOT inside volume: 21.75 in. (0.55245 m) wide by 43.625 in. (1.108075 m) deep (section 4.6)."
+  },
+  {
+   "of": "zone.depot",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "shape",
+   "source": {"cited": ["src.4.6", "src.fe-00042-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, -2.17805], [-7.121525, -2.17805], [-7.121525, -1.6256], [-8.2296, -1.6256]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red -y DEPOT inside volume: 21.75 in. (0.55245 m) wide by 43.625 in. (1.108075 m) deep (section 4.6)."
+  },
+  {
+   "of": "zone.cargo-ship-line-plane",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.4.2"]},
+   "outline": [[0.2286, -4.1148, 0.0], [0.2286, 4.1148, 0.0], [0.2286, 4.1148, null], [0.2286, -4.1148, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Blue CARGO SHIP LINE vertical plane: 9.00 in. (0.2286 m) from CENTER LINE (FE-00042 sheet 4)."
+  },
+  {
+   "of": "zone.cargo-ship-line-plane",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.4.2"]},
+   "outline": [[-0.2286, -4.1148, 0.0], [-0.2286, 4.1148, 0.0], [-0.2286, 4.1148, null], [-0.2286, -4.1148, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Red CARGO SHIP LINE vertical plane: 9.00 in. (0.2286 m) from CENTER LINE (FE-00042 sheet 4)."
+  },
+  {
+   "of": "zone.beyond-cargo-ship-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.g9"]},
+   "pieces": [
+    {
+     "plan": [[0.2286, -4.1148], [8.2296, -4.1148], [8.2296, 4.1148], [0.2286, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Region beyond Blue's CARGO SHIP LINE (x >= 0.2286 m, tested as opponent's zone for Red defenders in G9/G10/G11)."
+  },
+  {
+   "of": "zone.beyond-cargo-ship-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.fe-00042-sheet-4", "src.g9"]},
+   "pieces": [
+    {
+     "plan": [[-8.2296, -4.1148], [-0.2286, -4.1148], [-0.2286, 4.1148], [-8.2296, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Region beyond Red's CARGO SHIP LINE (x <= -0.2286 m, tested as opponent's zone for Blue defenders in G9/G10/G11)."
+  }
+ ],
+ "reasons": [
+  {"of": "thing.hab-platform", "reason": "Union of its mapped part items (thing.hab-level-1, thing.hab-level-2, thing.hab-level-3, thing.depot-rail)."},
+  {"of": "thing.player-station", "reason": "Part of the mapped thing.alliance-wall assembly (FE-00042-03)."},
+  {"of": "thing.player-station-window", "reason": "Part of the mapped thing.alliance-wall assembly (FE-00042-03)."},
+  {"of": "thing.player-station-shelf", "reason": "Part of the mapped thing.alliance-wall assembly (FE-00042-03)."},
+  {"of": "thing.player-station-hook-loop", "reason": "Tape strip on the mapped thing.alliance-wall shelf; not modeled as a separate solid obstacle in CAD."},
+  {"of": "thing.player-station-ethernet", "reason": "Flexible cable at the mapped thing.alliance-wall; not modeled in CAD."},
+  {"of": "thing.player-station-outlet", "reason": "Electrical outlet on the mapped thing.alliance-wall; not modeled as a separate obstacle."},
+  {"of": "thing.rocket-bay", "reason": "Interior scoring bay volume inside the mapped thing.rocket assembly (GE-19121)."},
+  {"of": "thing.rocket-hatch", "reason": "Cutout opening inside the mapped thing.rocket assembly (GE-19121)."},
+  {"of": "thing.rocket-port", "reason": "Circular port opening inside the mapped thing.rocket assembly (GE-19121)."},
+  {"of": "thing.cargo-ship-bay", "reason": "Interior scoring bay volume inside the mapped thing.cargo-ship assembly (GE-19070)."},
+  {"of": "thing.cargo-ship-hatch", "reason": "Cutout opening inside the mapped thing.cargo-ship assembly (GE-19070)."},
+  {"of": "thing.loading-station-hatch", "reason": "Cutout opening inside the mapped thing.loading-station assembly (GE-19130/GE-19155)."},
+  {"of": "thing.cargo-chute", "reason": "Interior chute opening inside the mapped thing.loading-station assembly (GE-19130/GE-19155)."},
+  {"of": "zone.outside-field", "reason": "Complement of zone.field outside the playing perimeter (S5)."},
+  {"of": "zone.cargo-chute", "reason": "Interior chute volume behind the mapped thing.loading-station wall (S5, S6)."},
+  {"of": "zone.outside-alliance-station", "reason": "Complement of zone.alliance-station (H6)."},
+  {"of": "zone.technician-area", "reason": "Event-dependent designated area outside the ALLIANCE STATION (H2, H6)."},
+  {"of": "zone.outside-technician-area", "reason": "Complement of zone.technician-area (H6)."},
+  {"of": "zone.bumper-zone", "reason": "Robot-carried volume defined relative to each ROBOT standing on a flat floor (R25)."},
+  {"of": "zone.frame-projection", "reason": "Robot-carried vertical projection of the FRAME PERIMETER (R2, G20)."}
+ ],
+ "landmarks": [
+  {
+   "of": "thing.cable-protector",
+   "alliance": "none",
+   "copy": 1,
+   "at": [0.0, 2.2493],
+   "cited": ["src.fe-00042-sheet-3"]
+  },
+  {
+   "of": "thing.hab-level-3",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [7.6486, 0.0],
+   "cited": ["src.fe-00042-sheet-4"]
+  },
+  {
+   "of": "thing.hab-level-3",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-7.6486, 0.0],
+   "cited": ["src.fe-00042-sheet-4"]
+  }
+ ],
+ "numbered": [],
+ "comparisons": [
+  {
+   "dimension": "dim.gate-width",
+   "skip": "Closed gate assemblies in CAD (FE-00029 + FE-00047) run along x with y-thickness 0.0894 m; manual 38 in. (0.9652 m) is the clear passthrough opening width when open.",
+   "cited": ["src.4.1", "src.fe-00042-02"]
+  },
+  {
+   "dimension": "dim.rocket-height",
+   "skip": "thing.rocket (z = 0.000-2.435 m) and thing.rocket-nosecone (GE-19202, z = 2.388-3.157 m) are extracted as separate items; together they span 3.157 m vs 124 in. (3.1496 m), 7 mm apart.",
+   "cited": ["src.4.3", "src.fe-00042-sheet-5"]
+  }
+ ],
+ "nominal_differences": [
+  {
+   "dimension": "dim.guardrail-height",
+   "nominal": 0.4826,
+   "drawn": 0.5129,
+   "drawn_from": "FE-00042-02 side border assembly includes outrigger and trip-guard brackets rising to 0.5129 m vs 19 in. (0.4826 m) nominal polycarbonate rail height.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.hab-width",
+   "nominal": 3.8227,
+   "drawn": 3.683,
+   "drawn_from": "Extracted plan of GE-19062-1 (HAB Level 1) measures the flat deck region (3.683 m wide) inside the 15-degree sloped lower ramp lips that extend to 3.824 m (vs 150.5 in. = 3.8227 m manual overall width).",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.hab-depth",
+   "nominal": 2.4257,
+   "drawn": 2.349,
+   "drawn_from": "Extracted plan of GE-19062-1 (HAB Level 1) measures the flat deck region forward of Level 2/3 (2.349 m total depth) inside the 15-degree sloped lower front ramp lip extending to 2.420 m (vs 95.5 in. = 2.4257 m manual overall depth).",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ],
+ "notes": [
+  "2019 DESTINATION: DEEP SPACE field frame: origin at carpet center on carpet top (z = 0), +x toward Blue ALLIANCE WALL, +y left of +x from above (Scoring Table side, where GE-19227 Cable Protector sits), +z up.",
+  "Copy 1 of paired field elements (ROCKETS, LOADING STATIONS, DEPOT rails, HAB Level 2, holders, guardrails) is the +y side (Scoring Table side); copy 2 is the -y side. Gate copies 1-4 run (+y,+x), (+y,-x), (-y,+x), (-y,-x)."
+ ]
+}

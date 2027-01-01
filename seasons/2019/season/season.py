@@ -207,6 +207,41 @@ MANUAL = Document(
     sha256="5fbf42414e55df6afe995df61c288813504c5da157a8dee379ee4f13c3442c6e",
 )
 
+DOC_DRAWING = Document(
+    id="doc.fe-00042",
+    label="2019 Field Layout and Marking (FE-00042 rev A)",
+    kind=DocKind.DRAWING,
+    version="FE-00042 rev A (plus FE-00042-02, FE-00042-03 rev A)",
+    issued=datetime.date(2019, 1, 8),
+    location="https://firstfrc.blob.core.windows.net/frc2019/DrawingPackages/LayoutandMarkingDiagram.pdf",
+    sha256="2cd33aa51c5cf0354adaf44ddfa8d9c32a0e87e84dc89578399cced0dcf6968c",
+)
+FE_3 = Source(
+    id="src.fe-00042-sheet-3", label="FE-00042 sheet 3", key="FE-00042 sheet 3",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=3, coverage=Coverage.COVERED,
+    quote="(94.3), 18.0",
+)
+FE_4 = Source(
+    id="src.fe-00042-sheet-4", label="FE-00042 sheet 4", key="FE-00042 sheet 4",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=4, coverage=Coverage.COVERED,
+    quote="(229.13), (220.25), (201.13), (95.28), (75.68), (68.00), 9.00, 96.00, (133.13), (27.44), 36.13, 69.56, (48.28), (166.57), (172.25), (181.28), (212.80)",
+)
+FE_5 = Source(
+    id="src.fe-00042-sheet-5", label="FE-00042 sheet 5", key="FE-00042 sheet 5",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=5, coverage=Coverage.COVERED,
+    quote="(2X 27.00), (2X 11.82), (29.85), 20.45, (21.75), (10.88), (2x 40.50), (2x 21.75), (2X 25.72), (18.35)",
+)
+FE_02 = Source(
+    id="src.fe-00042-02", label="FE-00042-02", key="FE-00042-02",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=6, coverage=Coverage.COVERED,
+    quote="FE-00042-02 Side Border: FE-00029 Field Gate, Assembly (2), FE-00047 Gate Plastic Assembly (2)",
+)
+FE_03 = Source(
+    id="src.fe-00042-03", label="FE-00042-03", key="FE-00042-03",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=7, coverage=Coverage.COVERED,
+    quote="FE-00042-03 End Wall: FE-00001 Drivers Station Support (2), GE-19130 Feeder Station Assembly (1), GE-19155 Loading Station Assembly, Left (1)",
+)
+
 OUT_EVENT_RULES = {
     # READING: S2 entering the FIELD between matches (green lights): event rule.
     "S2": "entering the FIELD between matches",
@@ -529,13 +564,13 @@ EA = Belonging.EACH_ALLIANCE
 ET = Belonging.EACH_TEAM
 ER = Belonging.EACH_ROBOT
 
-T_FIELD = thing("thing.field", "FIELD", (SEC_4_1, gloss("FIELD")), ThingKind.FIELD, SH, term="FIELD")
+T_FIELD = thing("thing.field", "FIELD", (SEC_4_1, gloss("FIELD"), FE_3), ThingKind.FIELD, SH, term="FIELD")
 T_CARPET = thing("thing.carpet", "carpet", (SEC_4_1,), ThingKind.FIXED_STRUCTURE, SH, part_of=(T_FIELD,))
-T_GUARDRAIL = thing("thing.guardrail", "guardrail", (SEC_4_1,), ThingKind.FIXED_STRUCTURE, SH, copies=C(2), part_of=(T_FIELD,))
-T_GATE = thing("thing.gate", "gate", (SEC_4_1,), ThingKind.MOVING_STRUCTURE, SH, copies=C(4), part_of=(T_GUARDRAIL,))
-T_CABLE_PROT = thing("thing.cable-protector", "cable protector", (SEC_4_1,), ThingKind.FIXED_STRUCTURE, SH, part_of=(T_FIELD,))
+T_GUARDRAIL = thing("thing.guardrail", "guardrail", (SEC_4_1, FE_02), ThingKind.FIXED_STRUCTURE, SH, copies=C(2), part_of=(T_FIELD,))
+T_GATE = thing("thing.gate", "gate", (SEC_4_1, FE_02), ThingKind.MOVING_STRUCTURE, SH, copies=C(4), part_of=(T_GUARDRAIL,))
+T_CABLE_PROT = thing("thing.cable-protector", "cable protector", (SEC_4_1,), ThingKind.FIXED_STRUCTURE, SH, part_of=(T_FIELD,), term="Cable Protector")
 
-T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (SEC_4_8_1, gloss("ALLIANCE WALL")),
+T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", (SEC_4_8_1, gloss("ALLIANCE WALL"), FE_03),
                         ThingKind.FIXED_STRUCTURE, EA, part_of=(T_FIELD,), term="ALLIANCE WALL")
 T_PLAYER_STATION = thing("thing.player-station", "PLAYER STATION", (SEC_4_8_1_1, gloss("PLAYER STATION")),
                          ThingKind.FIXED_STRUCTURE, ET, part_of=(T_ALLIANCE_WALL,), term="PLAYER STATION")
@@ -558,14 +593,14 @@ T_LS_HATCH = thing("thing.loading-station-hatch", "LOADING STATION HATCH", (SEC_
 T_LS_CHUTE = thing("thing.cargo-chute", "CARGO Chute", (SEC_4_8_1_2, SRC["S5"], SRC["S6"]),
                    ThingKind.FIXED_STRUCTURE, EA, copies=C(2), part_of=(T_LOADING_STATION,))
 T_HP_HOLDER = thing("thing.hatch-panel-holder", "HATCH PANEL Holder", (SEC_4_8_2,),
-                    ThingKind.FIXED_STRUCTURE, EA, copies=C(2))
+                    ThingKind.FIXED_STRUCTURE, EA, copies=C(2), term="HATCH PANEL Holder")
 T_CARGO_HOLDER = thing("thing.cargo-holder", "CARGO Holder", (SEC_4_8_2,),
-                       ThingKind.FIXED_STRUCTURE, EA, copies=C(2))
+                       ThingKind.FIXED_STRUCTURE, EA, copies=C(2), term="CARGO Holder")
 T_GP_HOLDERS = thing("thing.game-piece-holders", "GAME PIECE holders", (SEC_4_8_2, SRC["G15"]),
                      ThingKind.GROUPING, EA, members=(T_HP_HOLDER, T_CARGO_HOLDER))
 
 # Field scoring structures: ROCKETS, CARGO SHIPS, HAB PLATFORM, DEPOT rails
-T_ROCKET = thing("thing.rocket", "ROCKET", (SEC_4_1, SEC_4_3, gloss("ROCKET")),
+T_ROCKET = thing("thing.rocket", "ROCKET", (SEC_4_1, SEC_4_3, gloss("ROCKET"), FE_5),
                  ThingKind.FIXED_STRUCTURE, EA, copies=C(2), part_of=(T_FIELD,), term="ROCKET")
 T_ROCKET_NOSECONE = thing("thing.rocket-nosecone", "ROCKET nosecone", (SEC_4_3,),
                           ThingKind.FIXED_STRUCTURE, EA, copies=C(2), part_of=(T_ROCKET,))
@@ -576,7 +611,7 @@ T_ROCKET_HATCH = thing("thing.rocket-hatch", "ROCKET HATCH", (SEC_4_3, gloss("HA
 T_ROCKET_PORT = thing("thing.rocket-port", "PORT", (SEC_4_3, gloss("PORT")),
                       ThingKind.FIXED_STRUCTURE, EA, copies=C(6), part_of=(T_ROCKET,), term="PORT")
 
-T_CARGO_SHIP = thing("thing.cargo-ship", "CARGO SHIP", (SEC_4_1, SEC_4_4, gloss("CARGO SHIP")),
+T_CARGO_SHIP = thing("thing.cargo-ship", "CARGO SHIP", (SEC_4_1, SEC_4_4, gloss("CARGO SHIP"), FE_5),
                      ThingKind.FIXED_STRUCTURE, EA, copies=C(1), part_of=(T_FIELD,), term="CARGO SHIP")
 T_CS_BAY = thing("thing.cargo-ship-bay", "CARGO SHIP BAY", (SEC_4_1, SEC_4_4, gloss("BAY")),
                  ThingKind.FIXED_STRUCTURE, EA, copies=C(8), part_of=(T_CARGO_SHIP,))
@@ -592,11 +627,11 @@ T_SCORING_STRUCT = thing("thing.rocket-or-cargo-ship", "ROCKET or CARGO SHIP", (
 T_HAB = thing("thing.hab-platform", "HAB PLATFORM", (SEC_4_1, SEC_4_5, gloss("HAB PLATFORM")),
               ThingKind.FIXED_STRUCTURE, EA, part_of=(T_FIELD,), term="HAB PLATFORM")
 T_HAB_L1 = thing("thing.hab-level-1", "HAB PLATFORM Level 1", (SEC_4_5,),
-                 ThingKind.FIXED_STRUCTURE, EA, part_of=(T_HAB,))
+                 ThingKind.FIXED_STRUCTURE, EA, part_of=(T_HAB,), term="Level 1")
 T_HAB_L2 = thing("thing.hab-level-2", "HAB PLATFORM Level 2", (SEC_4_5,),
                  ThingKind.FIXED_STRUCTURE, EA, copies=C(2), part_of=(T_HAB,))
 T_HAB_L3 = thing("thing.hab-level-3", "HAB PLATFORM Level 3", (SEC_4_5,),
-                 ThingKind.FIXED_STRUCTURE, EA, part_of=(T_HAB,))
+                 ThingKind.FIXED_STRUCTURE, EA, part_of=(T_HAB,), term="Level 3")
 T_HAB_L1_L2 = thing("thing.hab-level-1-or-2", "HAB PLATFORM Levels 1 or 2", (SEC_5_1_2,),
                     ThingKind.GROUPING, EA, members=(T_HAB_L1, T_HAB_L2))
 T_HAB_L2_L3 = thing("thing.hab-level-2-or-3", "HAB PLATFORM Levels 2 or 3", (SEC_5_3,),
@@ -626,7 +661,7 @@ Z_FIELD = zone("zone.field", "FIELD", (SEC_4_1, gloss("FIELD")), ZoneForm.VOLUME
 Z_OUTSIDE_FIELD = zone("zone.outside-field", "outside the FIELD", (SRC["S5"],), ZoneForm.VOLUME, SH, top=UNB)
 Z_CARGO_CHUTE = zone("zone.cargo-chute", "CARGO Chute opening", (SEC_4_8_1_2, SRC["S5"], SRC["S6"]),
                      ZoneForm.VOLUME, EA, copies=C(2), top=UNB)
-Z_ALLIANCE_STATION = zone("zone.alliance-station", "ALLIANCE STATION", (SEC_4_2, gloss("ALLIANCE STATION")),
+Z_ALLIANCE_STATION = zone("zone.alliance-station", "ALLIANCE STATION", (SEC_4_2, gloss("ALLIANCE STATION"), FE_4),
                           ZoneForm.VOLUME, EA, top=UNB, tape=Tape.INCLUDED, term="ALLIANCE STATION")
 Z_OUTSIDE_AS = zone("zone.outside-alliance-station", "outside the ALLIANCE STATION", (SRC["H6"],),
                     ZoneForm.VOLUME, EA, top=UNB)
@@ -641,17 +676,17 @@ Z_BETWEEN_START = zone("zone.between-starting-lines", "between the STARTING LINE
 Z_HAB_ZONE = zone("zone.hab-zone", "HAB ZONE", (SEC_4_2, gloss("HAB ZONE")),
                   ZoneForm.VOLUME, EA, top=UNB, tape=Tape.INCLUDED, part_of=(Z_FIELD,), term="HAB ZONE")
 Z_HAB_LINE_PLANE = zone("zone.hab-line-plane", "HAB LINE vertical plane", (SEC_4_2, SRC["G23"]),
-                        ZoneForm.PLANE, EA, top=UNB, part_of=(Z_FIELD,))
+                        ZoneForm.PLANE, EA, top=UNB, part_of=(Z_FIELD,), term="HAB LINE")
 Z_HAB_L1_ABOVE = zone("zone.hab-level-1-above", "above HAB PLATFORM Level 1", (SEC_4_5, SEC_5_3),
-                      ZoneForm.VOLUME, EA, top=UNB, part_of=(Z_HAB_ZONE,))
+                      ZoneForm.VOLUME, EA, top=UNB, part_of=(Z_HAB_ZONE,), term="Level 1")
 Z_HAB_L2_ABOVE = zone("zone.hab-level-2-above", "above HAB PLATFORM Level 2", (SEC_4_5, SEC_5_3),
                       ZoneForm.VOLUME, EA, copies=C(2), top=UNB, part_of=(Z_HAB_ZONE,))
 Z_HAB_L3_ABOVE = zone("zone.hab-level-3-above", "above HAB PLATFORM Level 3", (SEC_4_5, SEC_5_3),
-                      ZoneForm.VOLUME, EA, top=UNB, part_of=(Z_HAB_ZONE,))
+                      ZoneForm.VOLUME, EA, top=UNB, part_of=(Z_HAB_ZONE,), term="Level 3")
 Z_DEPOT = zone("zone.depot", "DEPOT", (SEC_4_6, gloss("DEPOT")),
                ZoneForm.VOLUME, EA, copies=C(2), top=UNB, part_of=(Z_HAB_ZONE,), term="DEPOT")
 Z_CS_LINE_PLANE = zone("zone.cargo-ship-line-plane", "CARGO SHIP LINE vertical plane", (SEC_4_2, SRC["G3"], SRC["G9"]),
-                       ZoneForm.PLANE, EA, top=UNB, part_of=(Z_FIELD,))
+                       ZoneForm.PLANE, EA, top=UNB, part_of=(Z_FIELD,), term="CARGO SHIP LINE")
 Z_BEYOND_CS_LINE = zone("zone.beyond-cargo-ship-line", "beyond CARGO SHIP LINE", (SRC["G9"], SRC["G10"], SRC["G11"]),
                         ZoneForm.VOLUME, EA, top=UNB, part_of=(Z_FIELD,))
 
@@ -2142,3 +2177,15 @@ S("st.4.8.1.2-bg", "4.8.1.2",
   "In addition to the two (2) minutes ... Safety is paramount at all times ... Event staff have the final ... "
   "Veterans of the FIRST",
   "IS", "", "descriptive and background paragraphs in sections 4.8.1.2-6", scope="OUT_NOT_A_RULE")
+
+# Drawing sources (read_from IMAGE: numbers and short labels only, FE-00042 rev A)
+S("st.fe-00042-sheet-3-1", "FE-00042 sheet 3", FE_3.quote, "IS", T_FIELD, "drawn field tape layout dimensions",
+  read_from="IMAGE", rows=[T_FIELD])
+S("st.fe-00042-sheet-4-1", "FE-00042 sheet 4", FE_4.quote, "IS", Z_ALLIANCE_STATION, "drawn zone and structure placement dimensions",
+  read_from="IMAGE", rows=[Z_ALLIANCE_STATION])
+S("st.fe-00042-sheet-5-1", "FE-00042 sheet 5", FE_5.quote, "IS", T_ROCKET, "drawn alignment tape and target dimensions",
+  read_from="IMAGE", rows=[T_ROCKET, T_CARGO_SHIP])
+S("st.fe-00042-02-1", "FE-00042-02", FE_02.quote, "IS", T_GUARDRAIL, "drawn side border and gate assemblies",
+  read_from="IMAGE", rows=[T_GUARDRAIL, T_GATE])
+S("st.fe-00042-03-1", "FE-00042-03", FE_03.quote, "IS", T_ALLIANCE_WALL, "drawn end wall and loading station assemblies",
+  read_from="IMAGE", rows=[T_ALLIANCE_WALL])
