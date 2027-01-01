@@ -1,0 +1,134 @@
+{
+ "about": "Scoring cases written from the 2017 FIRST STEAMWORKS manual (Section 4.3, Table 4-1, Table 4-2).",
+ "cases": [
+  {
+   "case": "Fractional kPa carryover (manual p.43 example: 17 AUTO Low + 3 TELEOP Low = 54 ninths = 6 kPa = 6 pts) + 3 AUTO mobility (15) + 1 AUTO rotor (60) + 1 TELEOP rotor (40) + 1 Ready for Takeoff (50) = 171",
+   "manual": [
+    {"page": 43, "lines": "1063-1067"},
+    {"page": 44, "lines": "1071-1085"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.regular"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.auto-fuel-low", "period": "period.auto", "robot": null, "count": 17},
+       {"achievement": "ach.teleop-fuel-low", "period": "period.teleop", "robot": null, "count": 3},
+       {"achievement": "ach.auto-mobility", "period": "period.auto", "robot": 1, "count": 2},
+       {"achievement": "ach.auto-mobility", "period": "period.auto", "robot": 2, "count": 1},
+       {"achievement": "ach.auto-mobility", "period": "period.auto", "robot": 3, "count": 1},
+       {"achievement": "ach.rotor-turning", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.rotor-turning", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.ready-for-takeoff", "period": "period.teleop", "robot": 1, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 171, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "Fractional kPa remainder truncation (manual p.43 example: 14 TELEOP Low + 5 TELEOP High = 29 ninths = 3 kPa = 3 pts) + 4 rotors (1 AUTO + 3 TELEOP = 180) = 183 + 4-rotor RP (1) + Win RP (2) = 3 RP",
+   "manual": [
+    {"page": 43, "lines": "1063-1067"},
+    {"page": 44, "lines": "1071-1085"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.regular"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.teleop-fuel-low", "period": "period.teleop", "robot": null, "count": 14},
+       {"achievement": "ach.teleop-fuel-high", "period": "period.teleop", "robot": null, "count": 5},
+       {"achievement": "ach.rotor-turning", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.rotor-turning", "period": "period.teleop", "robot": null, "count": 3}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 183, "BLUE": 0},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "40 kPa pressure threshold in Qualification (40 AUTO High = 40 kPa = 40 pts) earns 1 pressure RP + 2 win RP = 3 RP",
+   "manual": [
+    {"page": 44, "lines": "1071-1087"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.regular"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.auto-fuel-high", "period": "period.auto", "robot": null, "count": 40}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 40, "BLUE": 0},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "Playoff match: 39 AUTO High + 3 TELEOP High = 40 kPa (40 + 20 bonus = 60) + 4 TELEOP rotors (160 + 100 bonus = 260) + 3 Ready for Takeoff (150) = 470, no RP",
+   "manual": [
+    {"page": 44, "lines": "1071-1087"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "events": ["event.regular"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.auto-fuel-high", "period": "period.auto", "robot": null, "count": 39},
+       {"achievement": "ach.teleop-fuel-high", "period": "period.teleop", "robot": null, "count": 3},
+       {"achievement": "ach.rotor-turning", "period": "period.teleop", "robot": null, "count": 4},
+       {"achievement": "ach.ready-for-takeoff", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.ready-for-takeoff", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.ready-for-takeoff", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 470, "BLUE": 0}
+  },
+  {
+   "case": "FOUL (5) and TECH FOUL (25) credit 30 points to opponent alliance; Tie awards 1 RP each",
+   "manual": [
+    {"page": 45, "lines": "1103-1113"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.regular"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.auto-fuel-high", "period": "period.auto", "robot": null, "count": 30}
+      ],
+      "penalties": [
+       {"penalty": "pen.foul", "count": 1},
+       {"penalty": "pen.tech-foul", "count": 1}
+      ]
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 30, "BLUE": 30},
+   "ranking_points": {"RED": 1, "BLUE": 1}
+  }
+ ]
+}
