@@ -19,13 +19,15 @@ from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
 from .concept_drive import step_drive_kinematic
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
 from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
-                            cached_static_field_geometry, initial_fms_assertions, resolve_piece_specs)
+                            cached_static_field_geometry, initial_fms_assertions,
+                            piece_belongs_each_alliance, resolve_piece_specs)
 from .concept_geometry import build_world_viewer_meshes
 from .concept_human_routes import OffFieldBufferPool, build_people_roster
 from .concept_kinematic_ports import (_advance_flights, _robot_snapshot_parts, _step_ports, _step_staffed_supplies)
 from .concept_season_env import hydrate_scoring_target_openings, ramp_surface_at, resolve_prematch_endgame_setup
 from .concept_spec import (ConceptMatchScenario, RobotEntry, StockSeed, TimeBuckets,
                            heading_error, summarize_match_outcome)
+from .concept_spec_scenario import snapshot_piece_dict
 from .concept_stations import extract_human_mannequins
 from .corridor_cache import seg_blocks_shortcut
 from .corridor_nav import ramp_approach_speed_cap, segment_crosses_blocked_zone
@@ -119,9 +121,10 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
     supply_queues: dict[str, list[int]] = {}
     for sup in scenario.staffed_supplies:
         q = []
+        sup_al = sup.alliance.upper() if piece_belongs_each_alliance(season, sup.kind) and sup.alliance.upper() in ("BLUE", "RED") else None
         for k in range(max(0, sup.count)):
             idx = len(all_stock)
-            all_stock.append(StockSeed(f"{sup.supply_id}-{k + 1}", sup.kind, sup.drop_xyz, sup.area))
+            all_stock.append(StockSeed(f"{sup.supply_id}-{k + 1}", sup.kind, sup.drop_xyz, sup.area, alliance=sup_al))
             inactive_stock.add(idx)
             q.append(idx)
         supply_queues[sup.supply_id] = q
@@ -133,6 +136,8 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
         for pid in e.preload_ids[:e.spec.capacity]:
             if pid in by_pid:
                 idx = by_pid[pid]
+                if all_stock[idx].alliance is None and piece_belongs_each_alliance(season, all_stock[idx].kind):
+                    all_stock[idx] = replace(all_stock[idx], alliance=e.alliance.upper())
                 held[e.id].append(idx)
                 held_since[idx] = -10.0
                 inactive_stock.discard(idx)
@@ -231,24 +236,28 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
     arr_ov = st.get("arrival_piece_overrides") or {}
     for i, s in enumerate(st["all_stock"]):
         if s.piece_id in cross_ov:
-            val = {"kind": s.kind, "at": [round(float(v), 6) for v in cross_ov[s.piece_id]]}
+            val = snapshot_piece_dict(s, [round(float(v), 6) for v in cross_ov[s.piece_id]])
             cur_pieces[s.piece_id] = val
             forced_pieces[s.piece_id] = val
             continue
         if s.piece_id in arr_ov:
-            val = {"kind": s.kind, "at": [round(float(v), 4) for v in arr_ov[s.piece_id]]}
+            val = snapshot_piece_dict(s, [round(float(v), 4) for v in arr_ov[s.piece_id]])
             cur_pieces[s.piece_id] = val
             forced_pieces[s.piece_id] = val
             continue
         if i in st["inactive_stock"]:
             if s.piece_id in st["placements"].piece_support:
-                cur_pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i]),
-                                          "touches": [{"other": st["placements"].piece_support[s.piece_id], "kind": "SUPPORT"}]}
+                cur_pieces[s.piece_id] = snapshot_piece_dict(
+                    s, list(st["stock_pos"][i]),
+                    touches=[{"other": st["placements"].piece_support[s.piece_id], "kind": "SUPPORT"}],
+                )
             continue
         if s.piece_id in held_owner:
-            cur_pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i]), "holder": held_owner[s.piece_id], "borne_by": held_owner[s.piece_id]}
+            cur_pieces[s.piece_id] = snapshot_piece_dict(
+                s, list(st["stock_pos"][i]), holder=held_owner[s.piece_id], borne_by=held_owner[s.piece_id],
+            )
         else:
-            cur_pieces[s.piece_id] = {"kind": s.kind, "at": list(st["stock_pos"][i])}
+            cur_pieces[s.piece_id] = snapshot_piece_dict(s, list(st["stock_pos"][i]))
     if first:
         pieces: dict[str, dict | None] = dict(cur_pieces)
         for pid in st["cleared_pieces"]:

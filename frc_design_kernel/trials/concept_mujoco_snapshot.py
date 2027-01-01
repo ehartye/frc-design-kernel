@@ -6,10 +6,11 @@ Lazily imports NumPy only inside runtime methods.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
-from .concept_field import PlacementLedger, launch_zone_allows
+from .concept_field import PlacementLedger, launch_zone_allows, piece_belongs_each_alliance
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
 from .concept_mujoco_contacts import expel_beaching_pieces, extract_mujoco_contacts
 from .concept_mujoco_ferry import eject_ferried_piece
@@ -34,6 +35,7 @@ from .concept_spec import (
     piece_matches,
     solve_ballistic_lead,
 )
+from .concept_spec_scenario import snapshot_piece_dict
 from .spatial_oracle import check_ballistic_clearance
 
 WHEEL_RADIUS = 0.0508
@@ -45,7 +47,7 @@ def _hopper_slots(
     return hopper_slots(spec, piece_radius_m=piece_radius_m, piece_half_height_m=piece_half_height_m)
 
 
-def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed], set[int], dict[str, list[int]]]:
+def build_3d_stock_list(scenario: ConceptMatchScenario, *, season=None) -> tuple[list[StockSeed], set[int], dict[str, list[int]]]:
     """Merge initial stock and staffed-supply reserve pieces for MJCF model creation."""
     from .concept_stations import compute_rack_slot_xyz
 
@@ -54,6 +56,7 @@ def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed]
     supply_queues: dict[str, list[int]] = {}
     for sup in scenario.staffed_supplies:
         q: list[int] = []
+        sup_al = sup.alliance.upper() if piece_belongs_each_alliance(season, sup.kind) and sup.alliance.upper() in ("BLUE", "RED") else None
         for k in range(max(0, sup.count)):
             idx = len(all_stock)
             at_xyz = (
@@ -61,10 +64,17 @@ def build_3d_stock_list(scenario: ConceptMatchScenario) -> tuple[list[StockSeed]
                 if sup.rack_xyz is not None
                 else (0.0, 0.0, -5.0 - 0.15 * k)
             )
-            all_stock.append(StockSeed(f"{sup.supply_id}-{k + 1}", sup.kind, at_xyz, sup.area))
+            all_stock.append(StockSeed(f"{sup.supply_id}-{k + 1}", sup.kind, at_xyz, sup.area, alliance=sup_al))
             inactive_idx.add(idx)
             q.append(idx)
         supply_queues[sup.supply_id] = q
+    if season is not None:
+        by_pid = {s.piece_id: i for i, s in enumerate(all_stock)}
+        for e in scenario.robots:
+            for pid in e.preload_ids[:e.spec.capacity]:
+                idx = by_pid.get(pid)
+                if idx is not None and all_stock[idx].alliance is None and piece_belongs_each_alliance(season, all_stock[idx].kind):
+                    all_stock[idx] = replace(all_stock[idx], alliance=e.alliance.upper())
     return all_stock, inactive_idx, supply_queues
 
 
@@ -113,19 +123,25 @@ def build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bod
     cross_ov, arr_ov = ctx.get("crossing_piece_overrides") or {}, ctx.get("arrival_piece_overrides") or {}
     for i, (s, bid) in enumerate(zip(ctx["all_stock"], stock_bids)):
         if s.piece_id in cross_ov:
-            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 6) for v in cross_ov[s.piece_id]]}
+            pieces[s.piece_id] = snapshot_piece_dict(s, [round(float(v), 6) for v in cross_ov[s.piece_id]])
             continue
         if s.piece_id in arr_ov:
-            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in arr_ov[s.piece_id]]}
+            pieces[s.piece_id] = snapshot_piece_dict(s, [round(float(v), 4) for v in arr_ov[s.piece_id]])
             continue
         if i in ctx["inactive_idx"]:
             if s.piece_id in placed_sup:
-                pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]], "touches": [{"other": placed_sup[s.piece_id], "kind": "SUPPORT"}]}
+                pieces[s.piece_id] = snapshot_piece_dict(
+                    s, [round(float(v), 4) for v in data.xpos[bid]],
+                    touches=[{"other": placed_sup[s.piece_id], "kind": "SUPPORT"}],
+                )
             continue
         if s.piece_id in held_owner:
-            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]], "holder": held_owner[s.piece_id], "borne_by": held_owner[s.piece_id]}
+            pieces[s.piece_id] = snapshot_piece_dict(
+                s, [round(float(v), 4) for v in data.xpos[bid]],
+                holder=held_owner[s.piece_id], borne_by=held_owner[s.piece_id],
+            )
         else:
-            pieces[s.piece_id] = {"kind": s.kind, "at": [round(float(v), 4) for v in data.xpos[bid]]}
+            pieces[s.piece_id] = snapshot_piece_dict(s, [round(float(v), 4) for v in data.xpos[bid]])
     snap: dict = {"t": round(t_now, 9), "robots": r_dict, "pieces": pieces}
     if events:
         snap["events"] = events

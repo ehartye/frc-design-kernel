@@ -493,9 +493,11 @@ def extract_season_supplies(
         matched = child_points.get(at.id) or (find_staging_subzone_items(at, sup, items_by_of) if isinstance(at, Zone) else []) or items_by_of.get(at.id) or []
         if not matched and isinstance(at, Zone):
             matched = [it for k, lst in items_by_of.items() if k.startswith(f"{at.id}-") for it in lst if it.kind == GeometryKind.SHAPE]
+        piece_row = season.rows.get(pid) if getattr(season, "rows", None) else None
+        owned_piece = isinstance(piece_row, Piece) and piece_row.belongs is Belonging.EACH_ALLIANCE
         if not matched and at.id in child_shapes:
             count_per = int(sup.least.si or sup.most.si) if hasattr(sup.least, "si") else 6
-            stock.extend(build_parent_grouped_stock(sup.id, pid, count_per, child_shapes[at.id], field, _enclosing_zone_key))
+            stock.extend(build_parent_grouped_stock(sup.id, pid, count_per, child_shapes[at.id], field, _enclosing_zone_key, owned_piece=owned_piece))
             continue
         if not matched:
             continue
@@ -521,9 +523,10 @@ def extract_season_supplies(
                 stack_n = occupied_xy.get(bucket, 0)
                 occupied_xy[bucket] = stack_n + 1
                 z = 0.08 + 0.18 * stack_n
-                stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{idx + 1}", pid, (round(c[0], 4), round(c[1], 4), round(z, 3)), _enclosing_zone_key(field, c)))
+                al_tag = it.alliance.name if (owned_piece and isinstance(it.alliance, Alliance)) else None
+                stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{idx + 1}", pid, (round(c[0], 4), round(c[1], 4), round(z, 3)), _enclosing_zone_key(field, c), alliance=al_tag))
         else:
-            pack_zone_stock(season, matched, sup, pid, count_per, max_zone_pieces, field, stock, warnings, _enclosing_zone_key)
+            pack_zone_stock(season, matched, sup, pid, count_per, max_zone_pieces, field, stock, warnings, _enclosing_zone_key, owned_piece=owned_piece)
     banking_targets = ()
     if route_modes is not None:
         extra_sups, extra_bank = extract_season_human_routes(season, field, route_modes=route_modes, polygons=polygons, boundary=boundary)

@@ -192,6 +192,8 @@ def pack_zone_stock(
     stock: list[StockSeed],
     warnings: list[dict],
     enclosing_zone_fn: Callable[[object, tuple[float, float]], str],
+    *,
+    owned_piece: bool = False,
 ) -> None:
     """Pack staged supply pieces inside matched zone polygon(s), respecting piece diameter and dividers."""
     shapes = []
@@ -248,6 +250,7 @@ def pack_zone_stock(
                     pid,
                     (round(px, 4), round(py, 4), z),
                     enc_area,
+                    alliance=(side_tag.upper() if owned_piece and side_tag in ("blue", "red") else None),
                 ))
 
 
