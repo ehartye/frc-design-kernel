@@ -40,6 +40,28 @@ class StockSeed:
     kind: str
     at_xyz: tuple[float, float, float]
     area: str
+    alliance: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.alliance is None:
+            return
+        norm = str(self.alliance).strip().upper()
+        if norm in ("", "NONE"):
+            object.__setattr__(self, "alliance", None)
+        elif norm in ("BLUE", "RED"):
+            object.__setattr__(self, "alliance", norm)
+        else:
+            raise ValueError(f"StockSeed.alliance must be 'BLUE', 'RED', or None, got {self.alliance!r}")
+
+
+def snapshot_piece_dict(seed: StockSeed, at: list[float], **extra) -> dict:
+    """Build a Referee ``PieceFacts`` dict, omitting ``alliance`` when unowned (``None``)."""
+    out: dict = {"kind": seed.kind, "at": at}
+    if seed.alliance is not None:
+        out["alliance"] = seed.alliance
+    if extra:
+        out.update(extra)
+    return out
 
 
 @dataclass(frozen=True, slots=True)

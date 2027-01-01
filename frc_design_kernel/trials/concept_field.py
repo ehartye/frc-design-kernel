@@ -52,6 +52,15 @@ def _band_si(band: Mapping | None) -> float | None:
     return lo_v if (lo_v is not None and lo_v > 0) else (hi_v if (hi_v is not None and hi_v > 0) else None)
 
 
+def piece_belongs_each_alliance(season, piece_kind: str) -> bool:
+    """Return True when ``piece_kind`` is a native Piece owned separately by each alliance."""
+    rows = getattr(season, "rows", None)
+    if not rows:
+        return False
+    row = rows.get(piece_kind)
+    return isinstance(row, Piece) and row.belongs is Belonging.EACH_ALLIANCE
+
+
 def resolve_piece_specs(
     season,
     default_radius_m: float = 0.075,

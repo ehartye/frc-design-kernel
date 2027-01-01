@@ -320,7 +320,7 @@ def run_mujoco_concept_match(
     """Run a Tier-2 Native 3D MuJoCo concept match verified against native ``game_model.Referee``."""
     scenario, static_geo = prepare_3d_scenario(season, field, scenario)
     mj, t0, is_solo = mujoco_engine(), time.monotonic(), len(scenario.robots) == 1
-    all_stock, inactive_idx, supply_queues = build_3d_stock_list(scenario)
+    all_stock, inactive_idx, supply_queues = build_3d_stock_list(scenario, season=season)
     model = mj.MjModel.from_xml_string(build_concept_match_xml(field, scenario, step_dt, season=season, all_stock=all_stock))
     data = mj.MjData(model)
     ctx, stock_bodies, stock_bids, watchers = init_3d_context(

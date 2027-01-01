@@ -310,6 +310,8 @@ def build_parent_grouped_stock(
     child_items: Sequence,
     field,
     enclosing_zone_fn,
+    *,
+    owned_piece: bool = False,
 ) -> list[StockSeed]:
     """Stage pieces around perimeter faces of parent-grouped field structures at elevated child bands."""
     by_al: dict[str, list] = {}
@@ -351,6 +353,7 @@ def build_parent_grouped_stock(
                 f"st-{base}-{side_tag}-{k + 1}", pid,
                 (round(px, 4), round(py, 4), round(pz, 3)),
                 enclosing_zone_fn(field, (px, py)),
+                alliance=(al if owned_piece and al in ("BLUE", "RED") else None),
             ))
     return out
 

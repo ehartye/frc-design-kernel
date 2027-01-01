@@ -10,7 +10,7 @@ from math import hypot, sqrt
 import random
 
 from game_model.geometry_types import GeometryKind
-from game_model.vocab import Alliance
+from game_model.vocab import Alliance, Blank
 
 from .concept_endgame import effective_climb_duration_s, normalize_climb_period, resolve_award_id_for_climb, resolve_target_ladder, rung_servo_delta
 from .concept_geometry import push_out_of_polygons_and_boundary
@@ -57,8 +57,17 @@ class OpeningPassageWatcher:
         self.pending_recirc: dict[int, float] = {}
         self.pending_leave: dict[int, float] = {}
         parts = opening_key.split()
-        al_enum = Alliance[parts[1].upper()] if len(parts) > 1 and parts[1].upper() in Alliance.__members__ else None
-        geo = field.item(parts[0], al_enum, int(parts[2]) if len(parts) > 2 else 1)
+        al_enum = (
+            Alliance[parts[1].upper()]
+            if len(parts) > 1 and parts[1].upper() in Alliance.__members__
+            else Blank.NOT_APPLICABLE
+        )
+        copy_idx = int(parts[2]) if len(parts) > 2 else 1
+        geo = field.item(parts[0], al_enum, copy_idx)
+        if geo is None and al_enum is not Blank.NOT_APPLICABLE:
+            geo = field.item(parts[0], Blank.NOT_APPLICABLE, copy_idx)
+        if geo is None:
+            raise ValueError(f"OpeningPassageWatcher: opening {opening_key!r} not found in field geometry")
         self.outline = np.array(geo.outline, dtype=float)
         self.center = np.mean(self.outline, axis=0)
         raw_n = np.array(geo.through, dtype=float)
