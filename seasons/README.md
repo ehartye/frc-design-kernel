@@ -1,6 +1,6 @@
 # Seasons
 
-Twelve real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
+Thirteen real seasons written in the rules model (`game_model`). They are the kernel's season data: what is the same for
 every team (the rules, scoring, clock, piece supply, robot limits and field). Each season's snapshot is installed with
 the package as the data package `game_model_seasons`, so `python -m game_model seasons` lists them and every command
 that reads a season takes `--season YEAR`. Projects hold no rules files. This folder is the only place in the
@@ -85,6 +85,7 @@ change a rule, and `todo` then reports what differs.
 | Season | Pages | SHA-256 of the PDF | Version as printed (running headers) |
 |---|---|---|---|
 | 2014 | 111 | `b7b8fcf4df25b416d643ec7ab1b08ebcb3ec71a53c8b88256338435f28bdb088` | not printed (per-section Revision History tables; latest 4/08/2014 in Section 5.7) |
+| 2015 | 65 | `fb0f1666040aba8353339674f240f81f1fbbe2ca1f565ea08aaf5a403eec9786` | not printed |
 | 2016 | 114 | `1e32a87d7094908eea56a3bcd966feb2a1f9fd752d94b4dbc2a13dd8ec132ec9` | Section 1 V1, Section 2 V12, Section 3 V12, Section 4 V17, Section 5 V13, Section 6 V4 |
 | 2017 | 135 | `80042839c16f60b405a4b686fb8d4823c79f8558c4565337cac729dee9ca6105` | not printed (isolated marks: p.21 V12, p.49 V6, p.135 V4) |
 | 2018 | 133 | `e1dac45e5d2277f0e88222330458ebb3fdf2579700444218279e4a56235035c7` | V0 to V11, per section |
@@ -122,6 +123,7 @@ drawings, and the season's `Document` rows record the drawings' URL, revision an
 | Season | FIRST's source files |
 |---|---|
 | 2014 | [Game manual](https://firstfrc.blob.core.windows.net/frcarchive/2014/2014-game-manual.pdf) · *(rules-only; field geometry not yet added)* |
+| 2015 | [Game manual](https://firstfrc.blob.core.windows.net/frcarchive/2015/2015-game-manual.pdf) · *(rules-only; field geometry not yet added)* |
 | 2016 | [Game manual](https://firstfrc.blob.core.windows.net/frc2016manuals/GameManual/FRC-2016-game-manual.pdf) · *(rules-only; field geometry not yet added)* |
 | 2017 | [Game manual](https://firstfrc.blob.core.windows.net/frc2017/Manual/2017FRCGameSeasonManual.pdf) · *(rules-only; field geometry not yet added)* |
 | 2018 | [Game manual](https://firstfrc.blob.core.windows.net/frc2018/Manual/2018FRCGameSeasonManual.pdf) · [Layout and Marking, FE-00041 rev 1](https://firstfrc.blob.core.windows.net/frc2018/Drawings/LayoutandMarkingDiagram.pdf) · [Season-specific drawings](http://firstfrc.blob.core.windows.net/frc2018/Drawings/FieldDrawings-FIRSTPOWERUPspecific.pdf) · [Evergreen drawings](https://firstfrc.blob.core.windows.net/frc2018/Drawings/FieldDrawings-evergreen.pdf) · [Field CAD (SolidWorks archive)](https://firstfrc.blob.core.windows.net/frc2018/Drawings/2018FIRSTPOWERUP-SolidWorksModels.zip) |

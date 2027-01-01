@@ -1,0 +1,558 @@
+{
+ "G1": {
+  "page": 24,
+  "text": "G1 ROBOTS whose operation or design is dangerous or unsafe are not permitted. VIOLATION: If before the MATCH, the offending ROBOT will not be allowed to participate in the MATCH. If during the MATCH, the offending ROBOT will be DISABLED. Examples include, but are not limited to: A. Uncontrolled motion that cannot be stopped by the DRIVE TEAM B. ROBOTS arms “flailing” off the FIELD C. ROBOTS dragging their battery D. ROBOTS that consistently extend outside the FIELD"
+ },
+ "G2": {
+  "page": 24,
+  "text": "G2 DRIVE TEAMS may only enter the FIELD if the PLAYER STATION LED strings are green, unless explicitly instructed by FIELD staff. VIOLATION: YELLOW CARD"
+ },
+ "G3": {
+  "page": 24,
+  "text": "G3 DRIVE TEAMS may not climb over or step on game elements or the STEP. DRIVE TEAMS may only enter or exit the FIELD through open gates. VIOLATION: If egregious or repeated, YELLOW CARD"
+ },
+ "G4": {
+  "page": 24,
+  "text": "G4 DRIVE TEAMS may not extend any body part into the FIELD during the MATCH. VIOLATION: FOUL. If egregious or repeated, RED CARD Examples of egregious violations include, but are not limited to, walking onto the FIELD during a MATCH or intentionally reaching into the FIELD and grabbing a TOTE or ROBOT during a MATCH."
+ },
+ "G5": {
+  "page": 25,
+  "text": "G5 Only one ALLIANCE member may be in each HUMAN PLAYER ZONE (i.e. touching the carpet in a HUMAN PLAYER ZONE), in contact with elements of that HUMAN PLAYER STATION (i.e. elements depicted in Figure 2-12), or in the HUMAN PLAYER ZONE and in contact with the the elements of that HUMAN PLAYER STATION, at a time. VIOLATION: FOUL. Additional FOUL for each TOTE entered onto the FIELD while in violation of this rule. The intent of G5 is to ensure that one ALLIANCE member does not work the elements of the HUMAN PLAYER STATION while another ALLIANCE member feeds TOTES or LITTER into their respective CHUTES. TOTES, even if in the HUMAN PLAYER ZONE, are not elements of the HUMAN PLAYER STATION, and therefore not affected by G5 (i.e. two people can be in contact with the same TOTE simultaneously)."
+ },
+ "G6": {
+  "page": 25,
+  "text": "G6 A single ALLIANCE member may not be in contact with both a TOTE and the CHUTE DOOR simultaneously, directly or through the use of any object (except for via normal operation of the CHUTE or CHUTE DOOR). VIOLATION: FOUL. For details on the operation of the CHUTE DOOR, please watch the Field Tour videos on the FRC YouTube channel. G6-1 DRIVE TEAMS may not use any object to prop the CHUTE DOOR open. VIOLATION: FOUL and YELLOW CARD. If egregious or repeated, RED CARD. G6-2 The CHUTE DOOR may only be operated by a DRIVER or HUMAN PLAYER. VIOLATION: RED CARD."
+ },
+ "G7": {
+  "page": 25,
+  "text": "G7 When placed on the FIELD for a MATCH, each ROBOT must be: A. i n compliance with all ROBOT rules, i.e. it has passed Inspection. For exceptions regarding Practice MATCHES, see Section 5.2 – Practice MATCHES. B. f ully supported by the floor, SCORING PLATFORM, and/or SCORING PLATFORM ramps on their ALLIANCE’S side of the FIELD, and C. completely outside of their AUTO ZONE and LANDFILL ZONE. VIOLATION: If fix is a quick remedy, the MATCH won’t start until all requirements are met. If it is not a quick remedy the offending ROBOT will be DISABLED and at the discretion of the Head REFEREE must be re-Inspected. If a ROBOT is DISABLED prior to the start of the MATCH, the DRIVE TEAM may not remove the ROBOT from the FIELD without the permission of the Head REFEREE."
+ },
+ "G8": {
+  "page": 25,
+  "text": "G8 DRIVE TEAMS may not leave items other than their ROBOT on the FIELD. VIOLATION: The MATCH will not start until the situation is corrected"
+ },
+ "G9": {
+  "page": 25,
+  "text": "G9 DRIVE TEAMS may only bring hand tools, including battery-operated hand tools, onto the FIELD to configure or disassemble their ROBOTS. VIOLATION: At the discretion of the Head REFEREE, the DRIVE TEAM will be reminded of the requirements of this rule. However, if egregious or repeated, YELLOW CARD."
+ },
+ "G10": {
+  "page": 25,
+  "text": "G10 DRIVE TEAMS may not cause significant or repeated delays to the start of a MATCH. VIOLATION: The offending ROBOT will be DISABLED DRIVE TEAMS are expected to stage their ROBOTS for a MATCH safely and swiftly. As a guideline, ROBOTS should be configurable in fewer than sixty (60) seconds. DRIVE TEAM efforts that either intentionally or unintentionally delay the start of a MATCH are not allowed. Examples of such delays include, but are not limited to: A. prolonged use of alignment devices such as templates, tape measures, laser pointers, etc. to precisely place and/or align the ROBOT B. late arrival to the FIELD C. being indecisive about where/how to position a ROBOT or Yellow TOTE D. failing to exit the FIELD once the green lights in the ALLIANCE STATIONS have turned off (indicating MATCH ready) E. charging pneumatic systems, or any other ROBOT maintenance, once on the FIELD F. prolonged assembly/disassembly of a ROBOT to transform it from its TRANSPORT CONFIGURATION"
+ },
+ "G11": {
+  "page": 26,
+  "text": "G11 DRIVE TEAMS may not cause significant or repeated delays to FIELD reset at the conclusion of the MATCH. VIOLATION: YELLOW CARD DRIVE TEAMS are expected to remove ROBOTS from the FIELD after the MATCH safely and swiftly. As a guideline, ROBOTS should be configurable in fewer than sixty (60) seconds. DRIVE TEAM efforts that either intentionally or unintentionally delay the FIELD reset process are not allowed. Examples of such delays include, but are not limited to: A. prolonged assembly/disassembly of a ROBOT to transform it to its TRANSPORT CONFIGURATION B. taking an excessive amount of time to exit the field after a MATCH is complete"
+ },
+ "G12": {
+  "page": 26,
+  "text": "G12 DRIVE TEAMS must be in the ALLIANCE STATION and behind the STARTING LINE prior to the start of the MATCH. VIOLATION: MATCH will not start until the situation is corrected"
+ },
+ "G13": {
+  "page": 26,
+  "text": "G13 DRIVE TEAMS may not rearrange TOTES or LITTER prior to the start of the MATCH, with the exception of Yellow TOTE place- ment per Section 3.1.4: MATCH Logistics. VIOLATION: MATCH will not start until the situation is corrected"
+ },
+ "G14": {
+  "page": 26,
+  "text": "G14 ROBOTS will not be re-enabled after the conclusion of the MATCH, nor will Teams be permitted to tether to the ROBOT except in exceptional circumstances (e.g. during TIMEOUTS, after Opening Ceremonies, etc.) and with express permission from the FTA or a Referee. VIOLATION: RED CARD Tethering includes any wired connection used to electrically energize and/or control elements on the ROBOT."
+ },
+ "G15": {
+  "page": 26,
+  "text": "G15 All Teams must be civil towards their own Team members, other Teams, competition personnel, FIELD staff, and event attendees while at an FRC event. VIOLATION: Behavior will be discussed with Team or individual. If egregious or repeated, YELLOW or RED CARD. Examples of incivility include, but are not limited to, use of offensive language or bullying behavior."
+ },
+ "G16": {
+  "page": 26,
+  "text": "G16 The following actions are prohibited with regards to interaction with FIELD elements (items A-D exclude TOTES, RECYCLING CONTAINERS, and LITTER): A. grabbing B. grasping C. grappling D. attaching to E. becoming entangled F. hanging from G. damaging (exception: unintentional damage to LITTER) H. tying I. removing or repositioning LITTER tape VIOLATION: FOUL. If the Head REFEREE determines that further damage is likely to occur, offending ROBOT will be DISABLED. Corrective action (such as eliminating sharp edges, removing the damaging MECHANISM, and/or re-Inspection) may be required before the ROBOT will be allowed to compete in subsequent MATCHES. Driving over LITTER leading to LITTER damage is not a violation of this rule, provided that, in the judgement of the Referee, the LITTER damage was not the objective of the action.Examples of prohibited interaction with FIELD elements include: A. use of hook-and-loop fastener to attach a ROBOT to the carpet B. humans or ROBOTS tying or weaving LITTER into a knot C. a strategy involving the removal of cable ties from TOTES or RECYCLING CONTAINERS"
+ },
+ "G17": {
+  "page": 27,
+  "text": "G17 ROBOTS may not push or react against the white horizontal surface of the STEP. Incidental reaction while interacting with TOTES or RECYCLING CONTAINERS is an exception to this rule. VIOLATION: FOUL. If repeated, offending ROBOT will be DISABLED."
+ },
+ "G18": {
+  "page": 27,
+  "text": "G18 ROBOTS may not contact any portion of an object where that portion is beyond the STEP. Momentary contact as a result of ROBOT to ROBOT interaction, direct or indirect (e.g. via a RECYCLING CONTAINER), over the STEP is an exception to this rule. If a ROBOT becomes inoperable or “stuck” while some portion of the ROBOT is extending beyond the STEP, the ROBOT will not receive multiple FOULS. VIOLATION: FOUL. If egregious or strategic, RED CARD. Figure 3-8: Extension beyond the STEP Examples In Figure 3-8 ROBOT A is not in violation of G18 because its MECHANISM is entirely within the STEP, which is a shared zone for both ALLIANCES. For ROBOT B, there is also no violation because, even though it has extended onto the Blue ALLIANCE side of the FIELD, the ROBOT is not contacting anything on that side. ROBOT C is in contact with Blue ROBOT D over the STEP which results in no violation as the STEP is a shared zone. ROBOT E has extended from the Blue onto the Red side of the FIELD and contacted a TOTE, which results in a violation of G18. ROBOT F is in contact with a portion of the TOTE that is not beyond the STEP, which results in no violation. ROBOT G is in contact with a potion of a TOTE that is beyond the STEP, which results in a violation of G18."
+ },
+ "G19": {
+  "page": 27,
+  "text": "G19 During AUTO, DRIVE TEAMS must remain behind the STARTING LINE and may not contact the OPERATOR CONSOLE, unless for personal or equipment safety. VIOLATION: FOUL. If contact with the OPERATOR CONSOLE, YELLOW CARD."
+ },
+ "G20": {
+  "page": 27,
+  "text": "G20 During AUTO, any control devices worn or held by the DRIVERS and/or HUMAN PLAYERS must be disconnected from the OPERATOR CONSOLE. VIOLATION: FOUL"
+ },
+ "G21": {
+  "page": 27,
+  "text": "G21 During AUTO, DRIVE TEAMS must not directly or indirectly interact with ROBOTS or OPERATOR CONSOLES. VIOLATION: FOUL and YELLOW CARD FIRST salutes the creative and innovative ways in which Teams have interacted with their ROBOTS during AUTO in previous seasons, making the AUTO period more of a hybrid period due to indirect interaction with the OPERATOR CONSOLE. The RECYCLE RUSH AUTO Period, however, is meant to be truly autonomous and ROBOT or OPERATOR CONSOLE interaction (such as through webcam or Kinect™) are prohibited."
+ },
+ "G22": {
+  "page": 27,
+  "text": "G22 ROBOT height must not exceed 6 ft. 6 in. during the MATCH. VIOLATION: FOUL. If strategic, offending ROBOT will be DISABLED. For reference, the height restriction matches the height of the ALLIANCE WALL. However, it is expected that ROBOTS that are on a SCORING PLATFORM may actually be slightly taller than the ALLIANCE WALL due to the elevation of the SCORING PLATFORM. This is permitted and not a violation of G22. An example of a strategic violation of G22 would be intentionally extending above the height restriction in an effort to complete a scoring action."
+ },
+ "G23": {
+  "page": 27,
+  "text": "G23 ROBOTS may not cause TOTES, RECYCLING CONTAINERS, and/or LITTER to completely leave the FIELD. VIOLATION: FOUL for each item. If egregious, offending ROBOT will be DISABLED."
+ },
+ "G24": {
+  "page": 28,
+  "text": "G24 ROBOTS may not cause TOTES, RECYCLING CONTAINERS, and/or LITTER to completely transfer from their side of the FIELD, or from the STEP, onto the opposite side of the FIELD. VIOLATION: FOUL for each item. If egregious or strategic, RED CARD and offending ROBOT will be DISABLED."
+ },
+ "G25": {
+  "page": 28,
+  "text": "G25 ROBOTS may not intentionally detach or leave parts on the FIELD. VIOLATION: RED CARD G25 is not intended to penalize ROBOTS that encounter accidental breakage (e.g. a failed MECHANISM that falls off), as those actions are not intentional."
+ },
+ "G26": {
+  "page": 28,
+  "text": "G26 Strategies aimed at the destruction or inhibition of ROBOTS via attachment, damage, tipping, or entanglements are not allowed. VIOLATION: FOUL and YELLOW CARD. If egregious, RED CARD."
+ },
+ "G27": {
+  "page": 28,
+  "text": "G27 ROBOTS and anything they control (except for LITTER in the LITTER CHUTE and TOTES in the TOTE CHUTE), may not contact anything outside the FIELD. VIOLATION: Offending ROBOT will be DISABLED. Please be conscious of REFEREES and FIELD staff working around the ARENA who may be in close proximity to your ROBOT."
+ },
+ "G28": {
+  "page": 28,
+  "text": "G28 DRIVE TEAMS must wear their designated buttons in a clearly visible location at all times while in the ARENA. During a Playoff MATCH, the ALLIANCE CAPTAIN must clearly display the designated ALLIANCE CAPTAIN identifier (e.g. hat or armband). VIOLATION: MATCH will not start until the situation is corrected. Those not displaying identification will be asked to leave the ARENA."
+ },
+ "G29": {
+  "page": 28,
+  "text": "G29 Only the DRIVE TEAMS for the current MATCH are allowed in their respective ALLIANCE STATIONS. VIOLATION: MATCH will not start until the situation is corrected. Those not displaying identification will be asked to leave the ARENA."
+ },
+ "G30": {
+  "page": 28,
+  "text": "G30 DRIVE TEAM members must remain fully within the ALLIANCE STATION for the duration of the MATCH, unless for personal safety. VIOLATION: FOUL. If strategic, RED CARD for the entire ALLIANCE. An example of a strategic violation of this rule is taking a FOUL for a net points gain, such as leaving the ALLIANCE STATION to introduce Yellow TOTES into the AUTO ZONE."
+ },
+ "G31": {
+  "page": 28,
+  "text": "G31 COACHES may not touch TOTES or LITTER, unless for personal safety. VIOLATION: FOUL"
+ },
+ "G32": {
+  "page": 28,
+  "text": "G32 During a MATCH, the ROBOT shall be operated solely by the DRIVERS and/or HUMAN PLAYERS of that Team. VIOLATION: Offending ROBOT will be DISABLED. Exceptions may be made before a MATCH for major conflicts, e.g. religious holidays, major testing, transportation issues, etc."
+ },
+ "G33": {
+  "page": 28,
+  "text": "G33 LITTER may be introduced onto the FIELD only during TELEOP and only in the following ways: A. through the LITTER CHUTE, or B. over the ALLIANCE WALL prior to the last twenty (20) seconds of the MATCH. VIOLATION: FOUL per LITTER."
+ },
+ "G34": {
+  "page": 28,
+  "text": "G34 TOTES may only be introduced to the FIELD through the TOTE CHUTE. VIOLATION: FOUL per TOTE."
+ },
+ "R1": {
+  "page": 31,
+  "text": "R1 A Team must submit their ROBOT for Inspection. The ROBOT must be built by the FRC Team to perform specific tasks when competing in RECYCLE RUSH. The ROBOT must include all of the basic systems required to be an active participant in the game – power, communications, control, and movement. The ROBOT implementation must obviously follow a design approach intended to play RECYCLE RUSHSM (e.g. a box of unassembled parts placed on the FIELD, or a ROBOT designed to play a different game does not satisfy this definition). R1 requires that the ROBOT a Team uses in competition was built by that Team, but isn’t intended to prohibit assistance from other Teams (e.g. fabricating elements, supporting construction, writing software, developing game strategy, contributing COMPONENTS and/or MECHANISMS, etc.)."
+ },
+ "R2": {
+  "page": 31,
+  "text": "R2 Team numbers must be displayed on the ROBOT and meet Figure 4-1: Team number display the following criteria: A. consist of numerals at least 3.5 in. high, at least 0.5 in. in stroke width, and be black in color with a white background extending at least 1 in. from the edges of the numbering, B. be positioned around the ROBOT such that an observer walking around the perimeter of the ROBOT can unambiguously tell the Team’s number from any point of view. The intent is that the Team’s number is clearly visible and unambiguous so that Judges, Referees, Announcers, and other Teams can easily identify competing ROBOTS. Consider the numbers as the license plates for your ROBOT. If an observer has to follow a tether to idenitfy the ROBOT’s team number, that is considered not clearly visible and does not meet the requirements of R2. Note: Impact font, size 362pt., shown in Figure 4-1, meets the stroke and height requirements for all digits."
+ },
+ "R3": {
+  "page": 32,
+  "text": "R3 The ROBOT must satisfy the following size constraints: A. during a MATCH, the ROBOT height may not exceed 78 in. B. the ROBOT must be able to be arranged into a TRANSPORT CONFIGURATION with dimensions which do not exceed 28 in. wide, 42 in. long, and 78 in. tall. Size constraints specified in part A may be met with either hardware or software. Size constraints specified in part B may be met with additional aids such as bungee cords, minor disassembly, etc., provided transition from/to the TRANSPORT CONFIGURATION does not risk violation of other rules, particularly G10 and G11. Teams should think carefully about how they will transfer their ROBOTS from place to place during the events. Many FIRST Robotics Competitions take place in venues with standard sized doors. Be sure to consider the size of the ROBOT on its cart to make sure it will fit through doors. Also consider the size of the ROBOT to ensure that it will fit into a shipping crate, bag, vehicle, etc.FRC event scales are 36 in. x 36 in. square. If your ROBOT cannot be self-supporting on a 36 in. x 36 in. square, ensure you have a way of supporting the ROBOT on the 36 in. x 36 in. scale."
+ },
+ "R4": {
+  "page": 32,
+  "text": "R4 The ROBOT weight may not exceed 120 lbs. When determining weight, the basic ROBOT structure and all elements of all additional MECHANISMS that might be used in different configurations of the ROBOT shall be weighed together. Unlike in recent FRC seasons, this 120 lb weight limit includes any optional bumpers on the ROBOT. For the purposes of determining compliance with the weight limitations, the ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair (including no more than 12 in. of cable per leg, the associated cable lugs, connecting bolts, and insulation) are excluded."
+ },
+ "R5": {
+  "page": 32,
+  "text": "R5 Traction devices may not have surface features such as metal, sandpaper, hard plastic studs, cleats, hook-loop fasteners or similar attachments. Traction devices include all parts of the ROBOT that are designed to transmit any propulsive and/or braking forces between the ROBOT and FIELD carpet."
+ },
+ "R6": {
+  "page": 32,
+  "text": "R6 ROBOTS must allow removal of LITTER, RECYCLING CONTAINERS, and TOTES from the ROBOT and the ROBOT from FIELD elements while DISABLED and powered off. ROBOTS will not be re-enabled after the MATCH, so Teams must be sure that LITTER, RECYCLING CONTAINERS, TOTES and ROBOTS can be quickly, simply, and safely removed."
+ },
+ "R7": {
+  "page": 32,
+  "text": "R7 Protrusions from the ROBOT and exposed surfaces on the ROBOT shall not pose hazards to the ARENA elements (including the LITTER, RECYCLING CONTAINERS and TOTES) or people. If the ROBOT includes protrusions that form the “leading edge” of the ROBOT as it drives and have a surface area of less than 1 in.2, it will invite detailed Inspection. For example, forklifts, lifting arms, or grapplers may be carefully Inspected for these hazards."
+ },
+ "R8": {
+  "page": 33,
+  "text": "R8 ROBOT parts shall not be made from hazardous materials, be unsafe, cause an unsafe condition, or interfere with the operation of other ROBOTS. Examples of items that will violate R8 include (but are not limited to): A. Shields, curtains, or any other devices or materials designed or used to obstruct or limit the vision of any DRIVERS and/or COACHES and/ or interfere with their ability to safely control their ROBOT B. Speakers, sirens, air horns, or other audio devices that generate sound at a level sufficient to be a distraction C. Any devices or decorations specifically intended to jam or interfere with the remote sensing capabilities of another ROBOT, including vision systems, acoustic range finders, sonars, infrared proximity detectors, etc. (e.g. including imagery on your ROBOT that, to a reasonably astute observer, mimics the Vision Guides) D. Exposed lasers other than Class I. E. Flammable gasses F. Any device intended to produce flames or pyrotechnics G. Hydraulic fluids or hydraulic items H. Switches or contacts containing liquid mercury I. Circuitry used to create voltages in excess of 24V J. Any ballast not secured sufficiently, including loose ballast e.g. sand, ball bearings, etc., such that it may become loose during a MATCH. Teams should provide MSD Sheets for any materials they use that might be considered questionable during ROBOT Inspection."
+ },
+ "R9": {
+  "page": 33,
+  "text": "R9 The total cost of all items on the ROBOT shall not exceed $4000 USD. All costs are to be determined as explained in Section 4.4: Budget Constraints. Exceptions are as follows: A. individual COTS items that are less than $1 USD each and B. KOP items Teams should be prepared to disclose to Inspectors the cost of any non-KOP item and the total cost of the ROBOT.There is no quantity limit on KOP items in regards to R9. If the item is a KOP item, it does not require an associated cost on the BOM.Per T11, Teams must be prepared to display a Bill of Materials (BOM) to Inspectors during Inspection. The BOM may be displayed in either printed or electronic form.Individual COMPONENTS or MECHANISMS, not excluded in R9, that are retrieved from previous ROBOTS and used on 2015 ROBOTS must have their undepreciated cost included in the 2015 BOM and applied to the overall cost assessment."
+ },
+ "R10": {
+  "page": 33,
+  "text": "R10 No individual, non-KOP item shall have a value that exceeds $400 USD. The total cost of COMPONENTS purchased in bulk may exceed $400 USD as long as the cost of an individual COMPONENT does not exceed $400 USD. If a COTS item is part of a modular system that can be assembled in several possible configurations, then each individual module must fit within the price constraints defined in R10. If the modules are designed to assemble into a single configuration, and the assembly is functional in only that configuration, then the total cost of the complete assembly including all modules must fit within the price constraints defined in R10. In summary, if a VENDOR sells a system or a kit, a team must use the entire system/kit Fair Market Value and not the value of its COMPONENT pieces.EXAMPLE 1: VENDOR A sells a gearbox that can be used with a number of different gear sets, and can mate with two different motors they sell. A team purchases the gearbox, a gear set, and a motor (which are not offered together as an assembly or kit), then assembles them together. Each part is treated separately for the purpose of BOM costing, since the purchased pieces can each be used in various configurations.EXAMPLE 2: VENDOR B sells a robotic arm assembly that the team wants to use. However, it costs $700 USD, so they cannot use it. The VENDOR sells the “hand”, “wrist”, and “arm” as separate assemblies, for $200 USD each. A team wishes to purchase the three items separately, then reassemble them. This would not be legal, as they are really buying and using the entire assembly, which has a Fair Market Value of $700 USD.EXAMPLE 3: VENDOR C sells a set of wheels or wheel modules that are often used in groups of four. The wheels or modules can be used in other quantities or configurations. A team purchases four and uses them in the most common configuration. Each part is treated separately for the purpose of BOM costing, since the purchased pieces can be used in various configurations."
+ },
+ "R11": {
+  "page": 34,
+  "text": "R11 The BOM cost of each non-KOP item must be calculated based on the unit fair market value for the material and/or labor, except for labor provided by Team members (including sponsor employees who are members of the team), members of other Teams, event provided Machine Shops and shipping. EXAMPLE 1: A Team orders a custom bracket made by a company to the Team’s specification. The company’s material cost and normally charged labor rate apply.EXAMPLE 2: A Team receives a donated sensor. The company would normally sell this item for $52 USD, which is therefore its fair market value.EXAMPLE 3: Special price discounts from National Instruments and other FRC Suppliers are being offered to all FIRST Teams. The discounted purchase price of items from these sources may be used in the additional parts accounting calculations. EXAMPLE 4: A Team purchases steel bar stock for $10 USD and has it machined by a local machine shop. The machine shop is not considered a team Sponsor, but donates two (2) hours of expended labor anyway. The Team must include the estimated normal cost of the labor as if it were paid to the machine shop, and add it to the $10 USD. EXAMPLE 5: A Team purchases steel bar stock for $10 USD and has it machined by a local machine shop that is a recognized Sponsor of the Team. If the machinists are considered members of the Team, their labor costs do not apply. The total applicable cost for the part would be $10 USD.It is in the best interests of the Teams and FIRST to form relationships with as many organizations as possible. Teams are encouraged to be expansive in recruiting and including organizations in their team, as that exposes more people and organizations to FIRST. Recognizing supporting companies as Sponsors of, and members in, the Team is encouraged, even if the involvement of the Sponsor is solely through the donation of fabrication labor.EXAMPLE 6: A Team purchases steel bar stock for $10 USD and has it machined by another Team. The total applicable cost for the part would be $10 USD.EXAMPLE 7: A Team purchases a 4 by 4 ft sheet of aluminum, but only uses a piece 10 by 10 in. on their ROBOT. The Team identifies a source that sells aluminum sheet in 1 by 1 ft pieces. The Team may cost their part on the basis of a 1 by 1 ft piece, even though they cut the piece from a larger bulk purchase. They do not have to account for the entire 4 by 4 ft bulk purchase item."
+ },
+ "R12": {
+  "page": 34,
+  "text": "R12 Physical ROBOT elements created before Kickoff are not permitted. Exceptions are: A. OPERATOR CONSOLE, B. battery assemblies per R4, C. FABRICATED items consisting of one COTS electrical device (e.g. a motor or motor controller), connectors, and any materials used to secure and insulate those connectors Please note that this means that FABRICATED ITEMS from ROBOTS entered in previous FIRST competitions may not be used on ROBOTS in the 2015 FRC (other than those allowed per R12-C). Before the formal start of the FRC Build Season, Teams are encouraged to think as much as they please about their ROBOTS. They may develop prototypes, create proof-of-concept models, and conduct design exercises. Teams may gather all the raw stock materials and COTS COMPONENTS they want. EXAMPLE 1: A Team designs and builds a two-speed shifting transmission during the fall as a training exercise. After Kickoff, they utilize all the design principles they learned in the fall to design their ROBOT. To optimize the transmission design for their ROBOT, they improve the transmission gear ratios and reduce the size, and build two new transmissions, and place them on the ROBOT. All parts of this process are permitted activities. EXAMPLE 2: A Team re-uses a 2015-legal motor from a previous Robot which has had connectors added to the wires. This is permitted, per exception C, because the motor is a COTS electrical COMPONENT."
+ },
+ "R13": {
+  "page": 35,
+  "text": "R13 Software and mechanical/electrical designs created before Kickoff are only permitted if the source files (complete information sufficient to produce the design) are available publicly prior to Kickoff. EXAMPLE 1: A Team realizes that the transmission designed and built in the fall perfectly fits their need for a transmission to drive the ROBOT arm. They build an exact copy of the transmission from the original design plans, and bolt it to the ROBOT. This would be prohibited, as the transmission – although made during the competition season – was built from detailed designs developed prior to Kickoff. EXAMPLE 2: A Team developed an omni-directional drive system for the 2011 competition. Over the summer of 2011 they refined and improved the control software (written in C) to add more precision and capabilities. They decided to use a similar system for the 2015 competition. They copied large sections of unmodified code over into the control software of the new ROBOT (also written in C). This would be a violation of the schedule constraint, and would not be allowed.EXAMPLE 3: The same Team decides to use LabVIEW as their software environment for 2015. Following Kickoff, they use the previously-developed C code as a reference for the algorithms and calculations required to implement their omni-directional control solution. Because they developed new LabVIEW code as they ported over their algorithms, this would be permitted.EXAMPLE 4: A different Team develops a similar solution during the fall, and plans to use the developed software on their competition ROBOT. After completing the software, they post it in a generally accessible public forum and make the code available to all Teams. Because they have made their software publicly available before Kickoff, they can use it on their ROBOT.EXAMPLE 5: A Team develops a transmission during the fall. After completing the project, they publish the CAD files on a generally accessible public forum and make them available to all Teams. Because they have made the design publicly available before Kickoff, they can use the design to create an identical transmission, fabricated after Kickoff, for use on their 2015 ROBOT."
+ },
+ "R14": {
+  "page": 35,
+  "text": "R14 All ROBOT elements, with the exception of the WITHHOLDING ALLOWANCE per R17 and COTS items, (including items intended for use during the competition in alternative configurations of the ROBOT) must be bagged and sealed, by 11:59PM local time on Stop Build Day, February 17, 2015 (refer to the 2015 Administrative Manual Section 5: Robot Packaging and Transporting for more details)."
+ },
+ "R15": {
+  "page": 35,
+  "text": "R15 Teams must stay “hands-off” their bagged ROBOT elements during the following time periods: A. between Stop Build Day and their first event, B. during the period(s) between their events, and C. outside of Pit hours while attending events. Modifying parts at night offsite (e.g. pits have closed and you bring a MECHANISM back to the hotel to fix it) is a violation of R15-C. Additional time is allowed as follows: D. After Kickoff, there are no restrictions on when software may be developed. E. On days a team is not attending an event, they may continue development of any items permitted per R17, including items listed as exempt from R17, but must do so without interfacing with the ROBOT. F. Teams attending 2-day events may access their ROBOTS per the rules defined in the 2015 Administrative Manual Section 5.6: ROBOT Access Period - for Teams Attending District Events. G. ROBOTS may be exhibited per 2015 Administrative Manual Section 5.5.3: Robot Displays."
+ },
+ "R16": {
+  "page": 35,
+  "text": "R16 Lubricants may be used only to reduce friction within the ROBOT. Lubricants may not contaminate the ARENA or other ROBOTS."
+ },
+ "R17": {
+  "page": 35,
+  "text": "R17 At an Event, Teams may have access to a static set of FABRICATED ITEMS, not bagged per R14, known as the WITHHOLDING ALLOWANCE, that shall not exceed 30 lbs. to be used to repair and/or upgrade their ROBOT. With permission from another Team, Teams may also have access to FABRICATED ITEMS that are part of that other Team’s WITHHOLDING ALLOWANCE to repair and/or upgrade their ROBOT. The WITHHOLDING ALLOWANCE may only be brought into the Venue when the Team initially loads in at the Event. Items made at an Event do not count towards this weight limit. This means teams may not store FABRICATED ITEMS outside the pits to be brought to the event at a later time. This set may be changed between events (i.e. a Team may leave a different set of items out of the bag and/or fabricate new items to bring to their next event) provided the total weight of FABRICATED ITEMS brought to the next event does not exceed thirty (30) lbs. For Teams attending 2-Day Events, these FABRICATED ITEMS may be used during the Robot Access Period and/or brought to the Event, but the total weight may not exceed 30 lbs. FABRICATED ITEMS constructed during the Robot Access Period and bagged with the ROBOT are exempt from this limit. EXAMPLE 1: A team creates 10 lbs of FABRICATED ITEMS after Stop Build Day. During their first Robot Access Period before their first event, they install these items on the ROBOT and bag them with the ROBOT. The team may bring up to 20 lbs. of FABRICATED ITEMS (which may be items removed from the ROBOT before bagging at the end of the Robot Access Period) with them to the event.EXAMPLE 2: A team creates 30 lbs of FABRICATED ITEMS after Stop Build Day. During their first Robot Access Period before their first event, they install these items on the ROBOT and bag them with the ROBOT. The team may not bring any FABRICATED ITEMS (including any initially bagged on Stop Build Day and removed during the Robot Access Period) with them to the event. Items exempt from this limit are: A. the OPERATOR CONSOLE, B. any ROBOT battery assemblies (as described in R4)."
+ },
+ "R18": {
+  "page": 37,
+  "text": "R18 The only motors and actuators permitted on 2015 FRC ROBOTS include the following: Motor NameTable 4-1: Legal MotorsMax Qty Allowed Motor Name Part Numbers Available Max Qty Allowed CIM FR801-001 M4-R0062-12 AM802-001A 217-2000 PM25R-44F-1005 PM25R-45F-1004 PM25R-45F-1003 PMR25R-45F-1003 PMR25R-44F-1005 6 BaneBots Motors M7-RS775-18 / RS775WC-8514 M7-RS775-12 / RS775PH-6221 M5-RS550-12 / RS550VC-7527 M5-RS550-12-B / RS550VC-7527L unlimited AndyMark 9015 am-0912 unlimited Denso Throttle Control AE235100-0160 unlimited VEX BAG and/or mini-CIM 217-3351 217-3371 unlimited AndyMark PG am-2161 (alt. PN am-2765) am-2194 (alt. PN am-2766) unlimited Automotive Window Motors Automotive Door Motors Automotive Windshield Wiper Motors Automotive Seat Motors Various unlimited Bosch Motor 6004 RA3 353-01 unlimited Snow Blower Motor am-2235 unlimited Electrical solenoid actuators, no greater than 1 in. stroke and rated electrical input power no greater than 10 watts (W) continuous duty at 12 volts (VDC) unlimited Hard drive motors or fans that are included in the 2015 Kickoff Kit, 2015 FIRST Choice, are a part of a legal motor controller (including manufacturer provided accessories), or COTS computing device unlimited PWM COTS servos with a maximum power rating of 4W each at 6VDC Per the Servo Industry, Servo Max Power Rating = (Stall Torque) X (No Load Speed) unlimited This is the total number of each motor a Team may use on their ROBOT, not the quantity per part number. For example, each team may use up to six (6) CIM motors on their ROBOT, regardless of the quantity or combination of each individual part number used. Given the extensive amount of motors allowed on the ROBOT, Teams are encouraged to consider the total power available from the ROBOT battery during the design and build of the ROBOT. Drawing large amounts of current from many motors at the same time could lead to drops in ROBOT battery voltage that may result in tripping the main breaker or trigger the brownout protection of the roboRIO. For more information about the roboRIO brownout protection and measuring current draw using the PDP, see RoboRIO Brownout and Understanding Current Draw."
+ },
+ "R19": {
+  "page": 37,
+  "text": "R19 The integral mechanical and electrical system of any motor may not be modified. Motors, servos, and electric solenoids used on the ROBOT shall not be modified in any way, except as follows: A. The mounting brackets and/or output shaft/interface may be modified to facilitate the physical connection of the motor to the ROBOT and actuated part. B. The electrical input leads may be trimmed to length as necessary. C. The locking pins on the window motors (P/N: 262100-3030 and 262100-3040) may be removed. D. The connector housings on window, door, windshield wiper or seat motors and Bosch motors (P/N: 6004 RA3 353-01) may be modified to facilitate lead connections. The intent of this rule is to allow teams to modify mounting tabs and the like, not to gain a weight reduction by potentially compromising the structural integrity of any motor. The integral mechanical and electrical system of the motor is not to be modified. NOTE that for the previous KOP Window motors and the Bosch motor, the gearbox is considered integral to the motor, thus the motor may not be used without the gearbox."
+ },
+ "R20": {
+  "page": 38,
+  "text": "R20 The only legal source of electrical energy for the ROBOT during the competition, the ROBOT battery, must be a non-spillable sealed lead acid (SLA) battery with the following specifications: A. Nominal voltage: 12V B. Nominal capacity at 20 hour discharge rate: minimum 17Ah, maximum 18.2Ah C. Shape: Rectangular D. Nominal Dimensions:7.1 in x 3in. x 6.6 in (+/- .1 in. for each dimension) E. Nominal weight: 11lbs to 14.5 lbs F. Terminals: Nut and bolt style EXAMPLES of batteries which meet this criteria include: Enersys (P/N: NP18-12, NP18-12B, NP18-12BFR)MK Battery (P/N: ES17-12)Battery Mart (P/N: SLA-12V18)Sigma (P/N: SP12-18)Universal Battery (P/N: UB12180)Power Patrol (P/N: SLA1116)Werker Battery (P/N: WKA12-18NB)Power Sonic (P/N: PS-12180NB)Yuasa (P/N: NP18-12B)Panasonic (P/N: LC-RD-1217)Interstate Batteries (P/N: BSL1116)Teams should be aware that they may be asked to provide documentation of the specifications of any battery not listed above.Batteries should be charged in accordance with manufacturer’s specification. The battery charger output should not exceed 6 amps and they must have the corresponding Anderson connector installed. (Please see the FIRST Safety Manual for additional information.) Additionally, batteries integral to and part of a COTS computing device or self-contained camera are also permitted (e.g. laptop batteries, GoPro style camera, etc.), provided they’re only used to power the COTS computing device and any peripheral COTS USB input devices connected to the COTS computing device and they are securely fastened to the ROBOT."
+ },
+ "R21": {
+  "page": 38,
+  "text": "R21 No batteries other than those allowed per R20 are allowed on the ROBOT, whether or not they are being used to supply power. This means teams may not use additional batteries as extra weight on their ROBOTS, for example."
+ },
+ "R22": {
+  "page": 38,
+  "text": "R22 The ROBOT battery must be secured such that it will not dislodge should the ROBOT be turned over or placed in any arbitrary orientation."
+ },
+ "R23": {
+  "page": 38,
+  "text": "R23 Each electrical terminal on the ROBOT battery, main breaker, and their connection (lugs, stripped wire ends, etc.) to the wire must be fully insulated at all times."
+ },
+ "R24": {
+  "page": 38,
+  "text": "R24 Non-electrical sources of energy used by the ROBOT, (i.e., stored at the start of a MATCH), shall come only from the following sources: A. compressed air stored in the pneumatic system that has been charged in compliance with R68 and R69, B. a change in the altitude of the ROBOT center of gravity, C. storage achieved by deformation of ROBOT parts, D. closed-loop COTS pneumatic (gas) shocks, and E. air-filled (pneumatic) wheels."
+ },
+ "R25": {
+  "page": 39,
+  "text": "R25 The one (1) ROBOT battery, single pair of Anderson Power Products (or APP) 2-pole SB type connectors, the one (1) main 120-amp (120A) circuit breaker (Cooper Bussman P/N: CB185-120), and the one (1) Cross The Road Electronics Power Distribution Panel (PDP, P/N: am-2856, 217-4244) shall be connected with 6 AWG wire or larger as shown in Figure 4-2. Figure 4-2: Main Power Distribution “SB type” refers to SB type only (e.g. SB-50, SB-120, etc.), not SBS or any other part type beginning with SB. All batteries supplied by FIRST (such as Spare Parts and international batteries) will have a Red or Pink SB50 connector installed which may not be removed.The pink connectors included in the 2015 KOP mate with the Red SB50 connector."
+ },
+ "R26": {
+  "page": 39,
+  "text": "R26 All circuits, with the exceptions of those listed in R31 and R33, must connect to, and have power sourced solely by, a single protected 12VDC WAGO connector pair (i.e. the Load Terminals, as shown in Figure 4-2) not the M6 cap screws."
+ },
+ "R27": {
+  "page": 39,
+  "text": "R27 All wiring and electrical devices, including all Control System COMPONENTS, shall be electrically isolated from the ROBOT frame. The ROBOT frame must not be used to carry electrical current. R27 is checked by observing a >10kΩ resistance between either the (+) or (-) post within the APP connector that is attached to the PDP and any point on the ROBOT.The Victor-SP and Talon-SRX motor controller cases are electrically isolated. They may be mounted directly to ROBOT frame components.The Axis 206 camera has a grounded enclosure. Under R27 (and for their protection), it is required that they be electrically isolated from the ROBOT frame when installed on the ROBOT."
+ },
+ "R28": {
+  "page": 39,
+  "text": "R28 The 120A circuit breaker must be quickly accessible from the exterior of the ROBOT. This is the only 120A circuit breaker allowed on the ROBOT. It is recommended that the 120A circuit breaker location be clearly and obviously labeled so it can be easily found by FIELD staff during a MATCH."
+ },
+ "R29": {
+  "page": 39,
+  "text": "R29 The PDP and all circuit breakers must be easily visible for Inspection."
+ },
+ "R30": {
+  "page": 39,
+  "text": "R30 Any active electrical item not explicitly listed in R18 or R55 is considered a CUSTOM CIRCUIT. CUSTOM CIRCUITS may not produce voltages exceeding 24V."
+ },
+ "R31": {
+  "page": 40,
+  "text": "R31 The roboRIO power input must be connected to the dedicated supply terminals on the PDP shown in Figure 4-3. No other electrical load may be connected to these terminals. Figure 4-3: roboRIO Power Connections"
+ },
+ "R32": {
+  "page": 40,
+  "text": "R32 The Wireless Bridge power must be supplied by the 5V 2A (“Radio”) output of a Cross the Road Electronics Voltage Regulator Module (VRM) (P/N: am-2857, 217-4245) and must be the only load connected to those terminals. Figure 4-4: Radio Power Connection"
+ },
+ "R33": {
+  "page": 40,
+  "text": "R33 The VRM supplying power to the Wireless Bridge per R32 must be connected to the designated supply terminals at the end of the PDP, and not the main WAGO connectors along the sides of the PDP as shown in Figure 4-5. With the exception of a single Cross the Road Electronics Pneumatics Control Module (PCM, P/N: am-2858), no other electrical load may be connected to these PDP terminals. Figure 4-5: VRM/PCM Power Connection Please reference Wiring the 2015 FRC Control System for Wireless Bridge wiring information."
+ },
+ "R34": {
+  "page": 40,
+  "text": "R34 Only one wire may be connected to each WAGO connector on the PDP. If multi-point distribution of circuit power is needed (e.g. to provide power to multiple PCMs and/or VRMs from one 20A circuit), then all incoming wires may be appropriately spliced into the main lead, and only one lead inserted into the WAGO connector to connect the circuit."
+ },
+ "R35": {
+  "page": 41,
+  "text": "R35 The only circuit breakers permitted for use in the PDP are: A. Snap Action VB3-A Series, terminal style F57 B. Snap Action MX5-A40"
+ },
+ "R36": {
+  "page": 41,
+  "text": "R36 The fuses in the PDP may only be replaced with functionally identical fuses (mini automotive blade fuses with values matching those printed on the PDP)"
+ },
+ "R37": {
+  "page": 41,
+  "text": "R37 Each branch circuit must be protected by one and only one circuit breaker on the PDP per Table 4-2. No other electrical load can be connected to the breaker supplying this circuit. Table 4-2: Branch Circuit Protection Branch Circuit Circuit Breaker Value Quantity Allowed Per Breaker Motor Controller Up to 40A 1 CUSTOM CIRCUIT Up to 40A 1 Fans permitted per Table 4-1 and not already part of COTS computing devices Up to 20A no limit Relay Module Up to 20A 1 PCM – with compressor 20A 1 Additional VRM (non-radio)/Additional PCM (non-compressor) 20A 3 total R37 does not prohibit the use of smaller value fuses and/or breakers within CUSTOM CIRCUITS for additional protection."
+ },
+ "R38": {
+  "page": 41,
+  "text": "R38 All circuits shall be wired with appropriately sized insulated wire: Table 4-3: Legal Wire Size Application Minimum Wire Size 31 – 40A protected circuit 12 AWG (2.052mm) 21 – 30A protected circuit 14 AWG (1.628mm) 6 – 20A protected circuit 18 AWG (1.024mm) Between the PDP dedicated terminals and the VRM or PCM 18 AWG (1.024mm) Compressor outputs from the PCM 18 AWG (1.024mm) Between the PDP and the roboRIO 22 AWG (0.645mm) VRM 2A circuits 22 AWG (0.645mm) ≤5A protected circuit 22 AWG (0.645mm) roboRIO PWM port outputs 26 AWG (0.404mm) SIGNAL LEVEL circuits (i.e. circuits which draw ≤1A continuous and have a source incapable of delivering >1A, including but not limited to roboRIO non-PWM outputs, CAN signals, PCM Solenoid outputs, VRM 500mA outputs and Arduino outputs) 28 AWG (0.321mm) Wires that are recommended by the device manufacturer or originally attached to legal devices are considered part of the device and by default legal. Such wires are exempt from R38."
+ },
+ "R39": {
+  "page": 42,
+  "text": "R39 Branch circuits may include intermediate elements such as COTS connectors, splices, COTS flexible/rolling/sliding contacts, and COTS slip rings, as long as the entire electrical pathway is via appropriately gauged/rated elements."
+ },
+ "R40": {
+  "page": 42,
+  "text": "R40 All non-SIGNAL LEVEL wiring with a constant polarity (i.e., except for outputs of relay modules, motor controllers, or sensors) shall be color-coded along their entire length (from the manufacturer) as follows: A. Red, yellow, white, brown, or black-with-stripe on the positive (e.g. +24VDC, +12VDC, +5VDC, etc.) connections B. Black or blue for the common or negative side (-) of the connections. Wires that are originally attached to legal devices are considered part of the device and by default legal. Such wires are exempt from R40."
+ },
+ "R41": {
+  "page": 42,
+  "text": "R41 With the exception of fans or hard drive motors permitted in R18, each actuator must be controlled by a power regulating device. The only power regulating devices for actuators permitted on the ROBOT include: A. Motor Controllers A. Jaguar Motor Controller (P/N: MDL-BDC, MDL-BDC24, and 217-3367) B. Talon Motor Controller (P/N: CTRE_Talon, CTRE_Talon_SR, and am-2195) C. Talon SRX Motor Controller (P/N: 217-8080), equipped with firmware version 0.28 or newer if using via PWM. See R59 if using via CAN. D. Victor 884 Motor Controller (P/N: VICTOR-884-12/12) E. Victor 888 Motor Controller (P/N: 217-2769) F. Victor SP Motor Controller (P/N: 217-9090) B. Relay Modules A. Spike H-Bridge Relay (P/N: 217-0220 and SPIKE-RELAY-H) C. Pneumatics controllers A. Pneumatics Control Module (P/N: am-2858, 217-4243)"
+ },
+ "R42": {
+  "page": 42,
+  "text": "R42 Each power regulating device may control electrical loads per Table 4-4. Unless otherwise noted, each power regulating device may control one and only one electrical load. Table 4-4: Legal Power Regulating Device Use Electrical Load Motor Controller Relay Module Pneumatics Controller CIM AndyMark 9015 Banebots VEX BAG/MiniCIM Yes No No Automotive Window/Door/Windshield Wiper/Seat Motors AndyMark PG Bosch Motor Snow-Blower Motor Denso Throttle Control Yes Up to 2 per controller Yes No Compressor No Yes Yes Pneumatic Solenoid Valves No Yes* Yes (1 per channel) Electric Solenoids No Yes* Yes (1 per channel) CUSTOM CIRCUITS Yes Yes* Yes (1 per channel) *Multiple low-load, pneumatic solenoid valves, electric solenoids or CUSTOM CIRCUITS may be connected to a single relay module. This would allow one (1) relay module to drive multiple pneumatic actions or multiple CUSTOM CIRCUITS. No other electrical load can be connected to a relay module used in this manner."
+ },
+ "R43": {
+  "page": 42,
+  "text": "R43 Servos must be directly connected to the PWM ports on the roboRIO, or through an approved MXP per R58. They may not be connected to motor controllers or relay modules."
+ },
+ "R44": {
+  "page": 42,
+  "text": "R44 CUSTOM CIRCUITS shall not directly alter the power pathways between the ROBOT battery, PDP, motor controllers, relays, motors and actuators (per R18), pneumatic solenoid valves, or other elements of the ROBOT control system (items explicitly mentioned in R55). Custom high impedance voltage monitoring or low impedance current monitoring circuitry connected to the ROBOT’S electrical system is acceptable, if the effect on the ROBOT outputs is inconsequential."
+ },
+ "R45": {
+  "page": 43,
+  "text": "R45 ROBOTS must be controlled via one (1) programmable National Instruments roboRIO (P/N: am3000), with image version FRC_2015_v23. There are no rules that prohibit co-processors, provided commands originate from the roboRIO to configure, enable, and specify all operating points for all power regulating devices. This includes motor controllers legally wired to the CAN-bus."
+ },
+ "R46": {
+  "page": 43,
+  "text": "R46 One (1) D-Link Wireless Bridge (P/N: DAP-1522), hardware revision B, that has been configured with the appropriate encryption key for your team number at each event, is the only permitted device for communicating to and from the ROBOT during the MATCH. Hardware revision A, distributed in 2011 and 2012, is not legal for 2015."
+ },
+ "R47": {
+  "page": 43,
+  "text": "R47 The DAP-1522 Wireless Bridge must be connected to the roboRIO Ethernet port (either directly or via a CAT5 Ethernet pigtail)."
+ },
+ "R48": {
+  "page": 43,
+  "text": "R48 Ethernet-connected COTS devices or CUSTOM CIRCUITS may connect to any remaining Ethernet port on the DAP-1522 Wireless Bridge but must not transmit or receive UDP packets using ports 1100-1200 with the exception of ports 1130 and 1140."
+ },
+ "R49": {
+  "page": 43,
+  "text": "R49 Communication between the ROBOT and the OPERATOR CONSOLE is restricted as follows: A. Network Ports: 1. TCP 1180: Camera data from the roboRIO to the Driver Station (DS) when the camera is connected the roboRIO via USB, bi-directional. 2. TCP 1735: SmartDashboard, bi-directional 3. UDP 1130: Dashboard-to-ROBOT control data, uni-directional 4. UDP 1140: ROBOT-to-Dashboard status data, uni-directional 5. HTTP 80: Camera connected via switch on the ROBOT, bi-directional 6. HTTP 443: Camera connected via switch on the ROBOT, bi-directional 7. UDP/TCP 554: Real-Time Streaming Protocol for h.264 camera streaming, bi-directional 8. UDP/TCP 5800-5810: Team Use, bi-directionalTeams may use these ports as they wish if they do not employ them as outlined above (i.e. TCP 1180 can be used to pass data back and forth between the ROBOT and the DS if the Team chooses not to use the camera on USB). B. Bandwidth: no more than 7 Mbits/second. The FMS Whitepaper has more details on how to check and optimize bandwidth usage. Note that while FIRST makes every effort to provide a wireless environment that allows teams access to a full 7Mbits/second data rate (with about 100Kbit used for ROBOT control and status), at some events wireless conditions may not accommodate this."
+ },
+ "R50": {
+  "page": 43,
+  "text": "R50 The roboRIO, Driver Station software, and Wireless Bridge must be configured to correspond to the correct Team number, per the procedures defined in Getting Started with the FRC Control System."
+ },
+ "R51": {
+  "page": 43,
+  "text": "R51 All signals must originate from the OPERATOR CONSOLE and be transmitted to the ROBOT via the ARENA Ethernet network."
+ },
+ "R52": {
+  "page": 43,
+  "text": "R52 No form of wireless communication shall be used to communicate to, from, or within the ROBOT, except those required per R46 and R51 (e.g. radio modems from previous FIRST competitions and Bluetooth devices are not permitted on the ROBOT during competition)."
+ },
+ "R53": {
+  "page": 44,
+  "text": "R53 The Wireless Bridge must be mounted on the ROBOT such that the diagnostic lights are visible to ARENA personnel. Teams are encouraged to mount the wireless bridge away from noise generating devices such as motors, PCM(s), and VRM(s)."
+ },
+ "R54": {
+  "page": 44,
+  "text": "R54 ROBOTS must use at least one (1), but no more than two (2) diagnostic ROBOT Signal Lights (RSL) (P/N: 855PB-B12ME522). Any RSL must be: A. mounted on the ROBOT such that it is easily visible while standing three (3) ft in front of the ROBOT, B. connected to the “RSL” supply terminals on the roboRIO, C. wired for solid light operation, by placing a jumper between the “La” and “Lb” terminals on the light per Figure 4-6. Please see Wiring the 2015 FRC Control System and the item bulletin for connection details. Figure 4-6: Jumper on RSL"
+ },
+ "R55": {
+  "page": 44,
+  "text": "R55 The Driver Station software, roboRIO, Power Distribution Panel, Pneumatics Control Modules, Voltage Regulator Modules, RSL, 120A breaker, motor controllers, relay modules, Wireless Bridge, and batteries shall not be tampered with, modified, or adjusted in any way (tampering includes drilling, cutting, machining, rewiring, disassembling, etc.), with the following exceptions: Please note that the Driver Station application is a separate application from the Dashboard. The Driver Station software may not be modified, while teams are expected to customize their Dashboard code. A. User programmable code in the roboRIO may be customized. B. Motor controllers may be calibrated as described in owner’s manuals. C. Fans may be attached to motor controllers and may be powered from the power input terminals. D. If powering the compressor, the fuse on a Spike H-Bridge Relay may be replaced with a 20A Snap-Action circuit breaker. E. Wires, cables, and signal lines may be connected via the standard connection points provided on the devices. F. Fasteners (including adhesives) may be used to attach the device to the OPERATOR CONSOLE or ROBOT or to secure cables to the device. G. Thermal interface material may be used to improve heat conduction. H. Labeling may be applied to indicate device purpose, connectivity, functional performance, etc. I. Jumpers may be changed from their default location. J. Limit switch jumpers may be removed from a Jaguar motor controller and a custom limit switch circuit may be substituted. K. Device firmware may be updated. L. Integral wires on the Victor SP or Talon SRX may be cut, stripped, and/or connectorized. M. Devices may be repaired, provided the performance and specifications of the device after the repair are identical to those before the repair. Please note that while repairs are permitted per the FRC Game Manual, the allowance is independent of any manufacturer’s warranty. Teams make repairs at their own risk and should assume that any warranty or RMA options are forfeited. Be aware that diagnosing and repairing COMPONENTS such as these can be difficult."
+ },
+ "R56": {
+  "page": 44,
+  "text": "R56 Neither 12VDC power nor relay module or motor controller outputs may be directly connected to the roboRIO (with the exception of the designated 12VDC input)."
+ },
+ "R57": {
+  "page": 45,
+  "text": "R57 Every relay module, servo, and PWM motor controller shall be connected to a corresponding port (relays to Relay ports, servos and PWM controllers to PWM ports) on the roboRIO or via a legal MXP connection (per R58). They shall not be controlled by signals from any other source."
+ },
+ "R58": {
+  "page": 45,
+  "text": "R58 If a motor or servo is controlled via the MXP, it (or its power regulating device) must be connected by one of the following methods: A. directly to any PWM pins, B. via a network of PASSIVE CONDUCTORS used to extend the PWM pins, or C. via one approved ACTIVE DEVICE: a. Kauai Labs navX MXPb. RCAL MXP Daughterboardc. Rev Robotics RIOduino The “network of PASSIVE CONDUCTORS” only applies to the pins being used for PWM output to motors or servos. This means that connecting an ACTIVE DEVICE, such as a sensor to one MXP pin does not prevent other MXP pins from being used in accordance with R58-B."
+ },
+ "R59": {
+  "page": 45,
+  "text": "R59 Each Jaguar or Talon SRX must be controlled with signal inputs sourced from the roboRIO and passed via either a PWM (wired per R57) or CAN-bus (either directly or daisy-chained via another CAN-bus device) signal, but both may not be wired simultaneously on the same device. If the CAN-bus configuration is used, the firmware on the device must be updated to at least the following versions: A. Grey Jaguars – v109 B. Black Jaguars – v109 C. Talon SRX – v1.01. As long as the CAN bus is wired legally so that the heartbeat from the roboRIO is maintained, all closed loop control features of the Jaguar or Talon SRX motor controller may be used. (That is, commands originating from the roboRIO to configure, enable, and specify an operating point for all Jaguar or Talon SRX closed loop modes fit the intent of R45.)"
+ },
+ "R60": {
+  "page": 45,
+  "text": "R60 Each PCM must be controlled with signal inputs sourced from the roboRIO and passed via a CAN-bus connection from the roboRIO (either directly or daisy-chained via another CAN-bus device). The firmware on each PCM must be updated to at least version 1.62."
+ },
+ "R61": {
+  "page": 45,
+  "text": "R61 The PDP CAN interface must be connected to the CAN-bus on the roboRIO (either directly or daisy-chained via another CAN-bus device). The firmware on the PDP must be updated to at least version 1.37. For documentation on how to wire the CAN-bus connections of the PDP see Wiring the 2015 FRC Control System."
+ },
+ "R62": {
+  "page": 45,
+  "text": "R62 The CAN-bus must be connected to the roboRIO CAN port. A. Additional switches, sensor modules, CUSTOM CIRCUITS, third-party modules, etc. may also be placed on the CAN-bus. B. No device that interferes with, alters, or blocks communications among the roboRIO and the Jaguars, PDP, PCMs, and/or Talon-SRXs on the bus will be permitted. Only one wire should be inserted into each Weidmuller CAN connector terminal. For documentation on how to wire the CAN-bus connections of the roboRIO, PCM, PDP and CAN motor controllers, see Wiring the 2015 FRC Control System. A noise filter may be wired across motor leads or PWM leads. Such filters will not be considered CUSTOM CIRCUITS and will not be considered a violation of R44 or R62. Acceptable signal filters must be fully insulated and must be one of the following: A. A one microfarad (1 µF) or less, non-polarized, capacitor may be applied across the power leads of any motor on your ROBOT (as close to the actual motor leads as reasonably possible). B. A resistor may be used as a shunt load for the PWM control signal feeding a servo."
+ },
+ "R63": {
+  "page": 46,
+  "text": "R63 To satisfy multiple constraints associated with safety, consistency, Inspection, and constructive innovation, no pneumatic parts other than those explicitly permitted in Section 4.10: Pneumatic System may be used on the ROBOT."
+ },
+ "R64": {
+  "page": 46,
+  "text": "R64 All pneumatic items must be COTS pneumatic devices rated by their manufacturers for working pressure of at least 125psi (with the exception of R66-D)."
+ },
+ "R65": {
+  "page": 46,
+  "text": "R65 All pneumatic COMPONENTS must be used in their original, unaltered condition. Exceptions are as follows: A. tubing may be cut, B. wiring for pneumatic devices may be modified to interface with the control system, C. assembling and connecting pneumatic COMPONENTS using the pre-existing threads, mounting brackets, quick-connect fittings, etc., D. removing the mounting pin from a pneumatic cylinder, provided the cylinder itself is not modified, E. labeling applied to indicate device purpose, connectivity, functional performance, etc. Do not, for example, paint, file, machine, or abrasively remove any part of a pneumatic COMPONENT – this would cause the part to become a prohibited item. Consider pneumatic COMPONENTS sacred."
+ },
+ "R66": {
+  "page": 46,
+  "text": "R66 The only pneumatic system items permitted on 2015 FRC ROBOTS include the items listed below. A. Items available in the KOP (except as noted in I), B. Pneumatic pressure vent plug valves functionally equivalent to those provided in the KOP, Parker valves PV609-2 or MV709-2 are recommended. C. Solenoid valves with a maximum 1/8 in. NPT port diameter, D. Solenoid valves that are rated for a maximum rated pressure that is less than 125 psi rating mandated above are permitted, however if employed, an additional pressure relief valve must be added to the low pressure side of the main regulator. The additional relief valve must be set to a lower pressure than the maximum pressure rating for the solenoid valve, E. Additional pneumatic tubing, with a maximum 0.160 in. inside diameter, functionally equivalent to that provided in the KOP, F. Pressure transducers, pressure gauges, passive flow control valves (specifically “needle valves”), manifolds, and connecting fittings, G. Pressure regulators with a maximum outlet pressure of no more than 60 psi, H. Pneumatic cylinders, I. Pneumatic storage tanks (with the exception of White Clippard tanks P/N: AVT-PP-41), and J. Compressors compliant with R68. The following devices are not considered pneumatic devices and are not subject to pneumatic rules (though they must satisfy all other rules): A. a device that creates a vacuum B. closed-loop COTS pneumatic (gas) shocks C. air-filled (pneumatic) wheels"
+ },
+ "R67": {
+  "page": 47,
+  "text": "R67 If pneumatic COMPONENTS are used, the following items are required as part of the pneumatic circuit and must be used in accordance with this section, as illustrated in Figure 4-7. A. Compressor B. Pressure relief valve connected via legal rigid fittings (e.g. brass, nylon, etc.) C. Nason pressure switch, P/N SM-2B-115R/443 D. At least one pressure vent plug E. “Stored” pressure gauge (upstream from Primary Regulator) F. “Working” pressure gauge (downstream from Primary Regulator) G. “Working” pressure regulator Figure 4-7: Pneumatic System Setup"
+ },
+ "R68": {
+  "page": 47,
+  "text": "R68 Compressed air on the ROBOT must be provided by one and only one compressor. Compressor specifications may not exceed nominal 12VDC, 1.05 cfm flow rate."
+ },
+ "R69": {
+  "page": 47,
+  "text": "R69 The compressor (permitted per R68) may be located off-board, however the compressor must still be controlled and powered by the ROBOT. The compressor may be mounted on the ROBOT, or it may be left off the ROBOT and used to pre-charge compressed air in storage tanks on the ROBOTThe intent of this rule is to permit teams to take advantage of the weight savings associated with keeping the compressor off-board. However, using the compressor off-board of the ROBOT does NOT permit non-compliance with any other applicable rules."
+ },
+ "R70": {
+  "page": 47,
+  "text": "R70 “Stored” air pressure on the ROBOT must be no greater than 120 psi. No stored air pressure intended for the ROBOT may be located off-board the ROBOT."
+ },
+ "R71": {
+  "page": 47,
+  "text": "R71 “Working” air pressure on the ROBOT must be no greater than 60 psi and must be provided through one primary adjustable, relieving, pressure regulator. Norgren regulator P/N: R07-100-RNEA or Monnier P/N: 101-3002-1 recommended."
+ },
+ "R72": {
+  "page": 47,
+  "text": "R72 Only the compressor, relief valve (P/N: 16-004-011), pressure switch, pressure vent plug, pressure gauge, storage tanks, tubing, pressure transducers, and connecting fittings may be in the high-pressure pneumatic circuit upstream from the regulator."
+ },
+ "R73": {
+  "page": 47,
+  "text": "R73 Pressure gauges must be placed in easily visible locations upstream and downstream of the regulator to display the “stored” and “working” pressures."
+ },
+ "R74": {
+  "page": 48,
+  "text": "R74 If the compressor is not included on the ROBOT (under the provisions of Rule R68), the “Working” Pressure Regulator, ”Stored” Pressure Gauge, and pressure switch may be located on-board (Figure 4-7) or off-board (Figure 4-8) (but must be together), provided all other pneumatic rules are satisfied. Figure 4-8: Off-Board Compressor with On-Board Regulator and Gauge"
+ },
+ "R75": {
+  "page": 48,
+  "text": "R75 If the regulator is kept off-board the ROBOT with the compressor, then only low-pressure (60 psi or less) “working” air can be stored on the ROBOT. The “working” pressure gauge must be installed on-board the ROBOT at all times (Figure 4-8). Figure 4-9: Off-Board Compressor, Regulator, and Gauge with Additional On-Board Gauge"
+ },
+ "R76": {
+  "page": 48,
+  "text": "R76 The relief valve must be attached directly to the compressor or attached by legal hard fittings (e.g. brass, nylon, etc.) connected to the compressor output port. If using an off-board compressor, an additional relief valve must be included on the ROBOT. If necessary, Teams are required to adjust the relief valve to release air at 125 psi. The valve may or may not have been calibrated prior to being supplied to Teams."
+ },
+ "R77": {
+  "page": 49,
+  "text": "R77 The pressure switch requirements are: A. It must be Nason P/N: SM-2B-115R/443 B. It must be connected to the high-pressure side of the pneumatic circuit (i.e. prior to the pressure regulator) to sense the “stored” pressure of the circuit. C. The two wires from the pressure switch must be connected directly the pressure switch input of the PCM controlling the compressor or, if controlled using the roboRIO and a Spike relay, to the roboRIO. D. If connected to the roboRIO, the roboRIO must be programmed to sense the state of the switch and operate the relay module that powers the compressor to prevent over-pressuring the system."
+ },
+ "R78": {
+  "page": 49,
+  "text": "R78 Any pressure vent plug must be: A. connected to the pneumatic circuit such that, when manually operated, it will vent to the atmosphere to relieve all stored pressure in a reasonable amount of time, and B. placed on the ROBOT so that it is visible and easily accessible. If the compressor is not used on the ROBOT, then an additional pressure vent plug must be connected to the high-pressure portion of the pneumatic circuit off-board the ROBOT with the compressor (see R68)."
+ },
+ "R79": {
+  "page": 49,
+  "text": "R79 The outputs from multiple valves may not be plumbed together."
+ },
+ "R80": {
+  "page": 49,
+  "text": "R80 The Driver Station software provided on the National Instruments website is the only application permitted to specify and communicate the operating mode (i.e. Autonomous/TELEOP) and operating state (Enable/Disable) to the ROBOT. The Driver Station software must be revision 08021500 or newer. Teams are permitted to use a portable computing device of their choice (laptop computer, PDAs, etc.) to host the Driver Station software while participating in competition MATCHES."
+ },
+ "R81": {
+  "page": 49,
+  "text": "R81 The OPERATOR CONSOLE must include a graphic display to present the Driver Station diagnostic information. It must be positioned within the OPERATOR CONSOLE so that the screen display can be clearly seen during Inspection and in a MATCH."
+ },
+ "R82": {
+  "page": 49,
+  "text": "R82 Devices hosting the Driver Station software may only interface with the Field Management System (FMS) via the Ethernet cable provided at the PLAYER STATION (e.g. not through a switch). Teams may connect the FIELD Ethernet cable to their Driver Station device directly, via an Ethernet pigtail, or with a single-port Ethernet converter (e.g. docking station, USB-Ethernet converter, Thunderbolt-Ethernet converter, etc.).The Ethernet port on the OPERATOR CONSOLE must be easily and quickly accessible. Teams are strongly encouraged to use pigtails on the Ethernet port used to connect to the FMS. Such pigtails will reduce wear and tear on the device’s port and, with proper strain relief employed, will protect the port from accidental damage."
+ },
+ "R83": {
+  "page": 49,
+  "text": "R83 The OPERATOR CONSOLE must not exceed 60 in. long by 14 in. deep (excluding any items that are held or worn by the DRIVERS during the MATCH). There is a 54 in. long by 2 in. wide strip of hook-and-loop tape (“loop” side) along the center of the PLAYER STATION support shelf that may be used to secure the OPERATOR CONSOLE to the shelf. See SECTION 2.2.1: PLAYER STATIONS for details."
+ },
+ "R84": {
+  "page": 49,
+  "text": "R84 Other than the system provided by the ARENA, no other form of wireless communications shall be used to communicate to, from, or within the OPERATOR CONSOLE. Examples of prohibited wireless systems include, but are not limited to, active wireless network cards and Bluetooth devices. For the case of FRC, a motion sensing input device (e.g. Microsoft Kinect) is not considered wireless communication and is allowed."
+ },
+ "T1": {
+  "page": 55,
+  "text": "T1 Safety is paramount at all times during the Tournament. Event staff have the final decision authority for all safety-related issues within the venue. All event attendees must wear safety glasses and closed-toed shoes while in the ARENA."
+ },
+ "T2": {
+  "page": 55,
+  "text": "T2 Wireless ROBOT control is only permitted on the FIELD or Practice Field. ROBOTS must be operated by tether when outside the FIELD or Practice Field."
+ },
+ "T3": {
+  "page": 55,
+  "text": "T3 If operating wirelessly on the Practice Field, ROBOTS must use the provided Practice Field radio for communication."
+ },
+ "T4": {
+  "page": 55,
+  "text": "T4 Teams may not set up their own 802.11a/b/g/n/ac (2.4GHz or 5GHz) wireless communication (e.g. access points or ad-hoc networks) in the venue. A wireless hot spot created by a cellular device is considered an access point."
+ },
+ "T5": {
+  "page": 55,
+  "text": "T5 No Team or Team member shall interfere or attempt to interfere with any other Team’s or FIRST’s wireless communication. Except as expressly allowed for purposes of communicating with the Team’s own ROBOT on the FIELD or a Practice Field, no Team or Team member shall connect or attempt to connect to any other Team’s or FIRST’s wireless network. VIOLATION: Up to and including removal of the Team from the event. Legal action may also be pursued based on applicable law. Teams are encouraged to report suspected wireless security vulnerabilities to the FIRST Technical Advisor (FTA) if at the event or to FIRST via the Wireless Security Feedback Form."
+ },
+ "T6": {
+  "page": 56,
+  "text": "T6 While transferring the ROBOT throughout the event (e.g. between the Team’s Pit, Practice Field, ARENA, Inspection Station, etc.), the ROBOT must not exceed a volume that is 28 in. wide x 42 in. long x 78 in. tall (the TRANSPORT CONFIGURATION). The intent of T6 and the TRANSPORT CONFIGURATION is to make sure that the absence of footprint size restrictions for a ROBOT in the 2015 season does not result in large, unwieldy ROBOTS being pushed through crowded pits. ROBOT parts occasionally transported outside of the TRANSPORT CONFIGURATION will be overlooked, e.g. a battery, cable ties, Ethernet cords, etc.Teams may have more than one TRANSPORT CONFIGURATION for their ROBOT. T6-1 The OPERATOR CONSOLE must be used in the PLAYER STATION to which the Team is assigned, as indicated on the Team sign. VIOLATION: The MATCH will not start until the situation is corrected. If during a MATCH and repeated or egregious, YELLOW CARD. One intent of T6-1 is to prevent unsafe situations where long tethers to OPERATOR CONSOLE devices increase tripping hazards as the operator moves about the ALLIANCE STATION. In the interest of avoiding nuisance penalties associated with an operator stepping outside of a prescribed area, we prefer to offer a general guideline as to what it means to use the OPERATOR CONSOLE in the PLAYER STATION. Provided the operator is within close proximity of their PLAYER STATION, there will be no repercussions. However, if an operator is located more than approximately 1/2 PLAYER STATION width away from their own PLAYER STATION, that would be considered a violation of T6-1."
+ },
+ "T7": {
+  "page": 56,
+  "text": "T7 Each registered FRC team may enter only one (1) ROBOT (or ‘Robot’, which to a reasonably astute observer, is a Robot built to play RECYCLE RUSH) into the 2015 FIRST Robotics Competition. This rule does not prohibit teams from bringing in FIRST LEGO League or FIRST Tech Challenge robots for the purposes of awards presentations or pit displays."
+ },
+ "T8": {
+  "page": 56,
+  "text": "T8 A Team is only permitted to participate in a Qualification or Playoff MATCH and receive Match Points if their ROBOT has passed an initial, complete Inspection. VIOLATION: If prior to the start of the MATCH, the Team is not eligible to participate in the MATCH. If after the start of the MATCH, the entire ALLIANCE receives a RED CARD for that MATCH. Please take note of this rule. It is important that FRC Teams ensure their ALLIANCE partners have passed Inspection. Allowing a partner that has not passed Inspection to play puts the ALLIANCE at risk of DISQUALIFICATION. Teams should check with their ALLIANCE partners early, and help them pass Inspection before competing.Sending DRIVE TEAM members to the ARENA without the ROBOT is considered participating in a MATCH."
+ },
+ "T9": {
+  "page": 56,
+  "text": "T9 At the time of Inspection, the ROBOT must be presented with all MECHANISMS (including all COMPONENTS of each MECHANISM), configurations, and decorations that will be used on the ROBOT during the competition event. It is acceptable, however, for a ROBOT to play MATCHES with a subset of the MECHANISMS that were present during Inspection. Only MECHANISMS that were present during the Inspection may be added, removed or reconfigured between MATCHES. If MECHANISMS are changed between MATCHES the reconfigured ROBOT must still meet all Inspection criteria."
+ },
+ "T10": {
+  "page": 56,
+  "text": "T10 If a ROBOT is modified after it has passed its most recent Inspection, other than modifications listed in A through F, that ROBOT must be re-Inspected before the ROBOT is eligible to participate in a MATCH. If any of the exceptions listed below result in a significant change to the ROBOT’S size, weight, legality, or safety, the ROBOT must be re-Inspected. When in doubt, the Team should ask to be re-Inspected. A. Addition, relocation, or removal of fasteners (e.g. cable ties, tape, and rivets) B. Addition, relocation, or removal of labeling or marking C. Revision of ROBOT code D. A replacement of a COTS component with an identical COTS component E. A replacement of a MECHANISM with an identical MECHANISM (size, weight, material) F. Additions, removals, or reconfiguration of ROBOT with a subset of MECHANISMS already Inspected per T9 EXAMPLE 1: Team A’s ROBOT has passed Inspection, but burns out a motor controller during a MATCH. Team A replaces it with an identical motor controller. Team A does not have to get their ROBOT re-Inspected per exception D in rule T10.EXAMPLE 2: Team B would like to add weight to their ROBOT to lower their center of gravity. Team B adds a large amount of fasteners to their ROBOT as ballast. Team B must get their ROBOT re-Inspected because they have significantly changed their weight per T10.EXAMPLE 3: Team C’s numbers are beginning to fall off their ROBOT. They use a few pieces of clear tape to secure the numbers. Team C does not have to get their ROBOT re-Inspected per exception A in rule T10. EXAMPLE 4: Team D has decided to move their motor controller to a different location on their ROBOT, and must use a different length wire to make the proper connections. Team D must get their ROBOT re-Inspected because rewiring is not an exception in T10.EXAMPLE 5: Team E decides to relocate their battery on their ROBOT to change their center of gravity. Team E must be re-Inspected as the relocation of COMPONENTS or MECHANISMS is not an exception in T10.EXAMPLE 6: Team F realizes they can gain necessary functionality by building a new MECHANISM at an event and adding it to their ROBOT. Their ROBOT must be re-Inspected.If an observation is made that another Team’s ROBOT may be in violation of the ROBOT rules, please approach FIRST officials to review the matter in question. This is an area where Gracious Professionalism is very important."
+ },
+ "T11": {
+  "page": 57,
+  "text": "T11 The ROBOT Bill of Materials (BOM), listing all items on the ROBOT except those listed in R9-A and -B, and their relevant costs per Section 4.4: Budget Constraints, must be presented at the time of Inspection. Teams are encouraged to use the BOM Template posted on the FIRST website. Please note that while BOMs must be shown to Inspectors, Teams are not required to submit their BOMs to the Inspectors."
+ },
+ "T12": {
+  "page": 57,
+  "text": "T12 During the event, from load-in on the first day to load-out on the final day, Teams may only produce FABRICATED ITEMS in the pit areas or provided machine shops, as defined in the Administrative Manual, Section 4.8: The Pit, and per R17 in Section 4.6: Material Utilization."
+ },
+ "T13": {
+  "page": 57,
+  "text": "T13 For the safety of all those involved, Inspections must take place with the ROBOT powered off, pneumatics unpressurized, and springs or other stored energy devices in their lowest potential energy states (e.g. battery removed). Power and air pressure should only be enabled on the ROBOT during those portions of the Inspection process where it is absolutely required to validate certain system functionality and compliance with specific rules (firmware check, etc.). Inspectors may allow the ROBOT to be powered up beyond the parameters above if both criteria below are met. A. The ROBOT design requires power or a charged stored energy device in order to confirm that the ROBOT meets volume requirements, and B. The Team has included safety interlocks that mitigate unexpected release of such stored energy."
+ },
+ "T14": {
+  "page": 57,
+  "text": "T14 If a DRIVE TEAM needs clarification on a ruling or score, one (1) pre-college student from that DRIVE TEAM should address the Head REFEREE after the FIELD Reset signal (e.g. PLAYER STATION LED strings turn green). A DRIVE TEAM member signals their desire to speak with the Head REFEREE by standing in the corresponding Red or Blue Question Box, which are located on the floor near each end of the scoring table. Depending on timing, the Head REFEREE may postpone any requested discussion until the end of the subsequent MATCH."
+ },
+ "T15": {
+  "page": 58,
+  "text": "T15 If, in the judgment of the Head REFEREE, an “ARENA fault” occurs that affects the outcome of the MATCH and any team on the affected ALLIANCE(S) in that MATCH desires a replay, the MATCH will be replayed. NOTE that an ARENA fault that does not affect MATCH outcome in the judgment of the Head REFEREE does not lead to a MATCH replay. Examples include, but are not limited to: A. A piece of FIELD plastic falls into the FIELD in the last 5 seconds of a MATCH, far away from any human or ROBOT activity, and in such a way that it does not affect match outcome B. Delay in the playing of an ARENA sound C. Mismatch between the timer on the Audience Screen and the FIELD Timer"
+ },
+ "T16": {
+  "page": 59,
+  "text": "T16 If an ALLIANCE wishes to call a TIMEOUT, they must submit their TIMEOUT coupon to the Head REFEREE within two (2) minutes of the FIELD reset signal preceding their MATCH. If there is no preceding MATCH, the TIMEOUT coupon must be submitted no later than two (2) minutes before the scheduled MATCH time Figure 5-4: TIMEOUT Timeline"
+ },
+ "T17": {
+  "page": 59,
+  "text": "T17 There are no cascading TIMEOUTS. If an ALLIANCE calls a TIMEOUT during a FIELD TIMEOUT, the FIELD TIMEOUT will immediately expire and the ALLIANCE’S TIMEOUT will begin. If an ALLIANCE wishes to call a TIMEOUT during a FIELD TIMEOUT, it must still do so within two (2) minutes of the FIELD reset signal preceding their MATCH, per Rule T16."
+ },
+ "T18": {
+  "page": 59,
+  "text": "T18 TIMEOUTS are not transferable between ALLIANCES. While TIMEOUTS are not transferable between ALLIANCES, meaning an ALLIANCE cannot hand their designated TIMEOUT coupon to another ALLIANCE to use, an ALLIANCE may use their own coupon for any purpose they wish."
+ },
+ "T19": {
+  "page": 59,
+  "text": "T19 If during a TIMEOUT an ALLIANCE CAPTAIN determines that they need to call up a BACKUP TEAM, they must submit their BACKUP TEAM coupon to the Head REFEREE while there are still at least two (2) minutes remaining on the ARENA Timer. After that point, they will not be allowed to utilize the BACKUP TEAM.Alternatively, an ALLIANCE CAPTAIN may choose to call up a BACKUP TEAM without using their TIMEOUT by informing the Head REFEREE directly within two (2) minutes of the Head REFEREE issuing the FIELD reset signal preceding their MATCH. If there is no preceding MATCH, the BACKUP TEAM coupon must be submitted no later than two (2) minutes before the scheduled MATCH time. In the case where the ALLIANCE CAPTAIN’S ROBOT is replaced by a BACKUP TEAM, the ALLIANCE CAPTAIN is allowed in the ALLIANCE STATION as a thirteenth ALLIANCE member so they can serve in an advisory role to their ALLIANCE. The Head REFEREE will not accept the BACKUP TEAM coupon unless it lists the number of the Team whose ROBOT is being replaced, and is initialed by the ALLIANCE CAPTAIN. Once a BACKUP TEAM coupon is submitted and accepted by the Head REFEREE, the BACKUP TEAM coupon may not be withdrawn by the ALLIANCE."
+ },
+ "T20": {
+  "page": 59,
+  "text": "T20 An ALLIANCE may request neither a TIMEOUT nor a BACKUP TEAM after a Playoff MATCH is stopped by the Head REFEREE (e.g. due to an ARENA fault or a safety issue). The sole exception is if the replay is due to an ARENA fault that rendered a ROBOT inoperable. If a Playoff MATCH is replayed per T20 the Head REFEREE has the option of calling a FIELD TIMEOUT."
+ },
+ "T21": {
+  "page": 60,
+  "text": "T21 The only equipment, provided it does not jam or interfere with the remote sensing capabilities of another Team, including vision systems, acoustic range finders, sonars, infrared proximity detectors, etc. (e.g. including imagery that, to a reasonably astute observer, mimics the Vision Guides), that may be brought in to the ALLIANCE STATION are as follows: A. the OPERATOR CONSOLE, B. non-powered signaling devices, C. reasonable decorative items, D. special clothing and/or equipment required due to a disability E. devices used solely for the purpose of planning or tracking strategy provided they meet all of the following conditions: 1. do not connect or attach to the OPERATOR CONSOLE 2. do not connect or attach to the FIELD or ARENA 3. do not connect or attach to another ALLIANCE member 4. do not communicate with anything or anyone outside of the ARENA. 5. do not include any form of enabled wireless electronic communication (e.g. radios, walkie-talkies, cell phones, Bluetooth communications, Wi-Fi, etc.) 6. do not in any way affect the outcome of a MATCH, other than by allowing PLAYERS to plan or track strategy for the purposes of communication of that strategy to other ALLIANCE members.."
+ }
+}
