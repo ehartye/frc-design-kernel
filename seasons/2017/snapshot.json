@@ -8768,7 +8768,7 @@
    "term": "GEAR",
    "shape": {
     "word": "Shape",
-    "name": "OTHER"
+    "name": "CYLINDER"
    },
    "firmness": {
     "word": "Firmness",
@@ -10562,7 +10562,7 @@
    },
    "measure": {
     "word": "Measure",
-    "name": "THICKNESS"
+    "name": "HEIGHT"
    },
    "value": {
     "value": "Band",

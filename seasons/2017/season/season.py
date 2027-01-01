@@ -622,13 +622,13 @@ D_AS_D = dim("dim.alliance-station-depth", "ALLIANCE STATION depth", [SEC_3_1], 
 
 # Game Pieces: FUEL & GEAR (Section 3.12, Section 4.2)
 PC_FUEL = Piece(id="piece.fuel", label="FUEL", sources=(SEC_3_12_1,), term="FUEL", shape=Shape.BALL, firmness=Firmness.RIGID, belongs=Belonging.SHARED)
-PC_GEAR = Piece(id="piece.gear", label="GEAR", sources=(SEC_3_12_2,), term="GEAR", shape=Shape.OTHER, firmness=Firmness.RIGID, belongs=Belonging.SHARED)
+PC_GEAR = Piece(id="piece.gear", label="GEAR", sources=(SEC_3_12_2,), term="GEAR", shape=Shape.CYLINDER, firmness=Firmness.RIGID, belongs=Belonging.SHARED)
 T_GAME_PIECE = thing("thing.game-piece", "GAME PIECE", [SEC_3_12_1, SEC_3_12_2], ThingKind.GROUPING, members=[PC_FUEL, PC_GEAR], term="GAME PIECE")
 
 D_FUEL_DIA = dim("dim.fuel-diameter", "FUEL diameter", [SEC_3_12_1], PC_FUEL, Measure.DIAMETER, band(L(5)))
 D_FUEL_M = dim("dim.fuel-mass", "FUEL mass", [SEC_3_12_1], PC_FUEL, Measure.MASS, band(M(Fraction(13, 5), "oz")))
 D_GEAR_DIA = dim("dim.gear-diameter", "GEAR diameter", [SEC_3_12_2], PC_GEAR, Measure.DIAMETER, band(L(11)))
-D_GEAR_T = dim("dim.gear-thickness", "GEAR thickness", [SEC_3_12_2], PC_GEAR, Measure.THICKNESS, band(L(2)))
+D_GEAR_T = dim("dim.gear-thickness", "GEAR thickness", [SEC_3_12_2], PC_GEAR, Measure.HEIGHT, band(L(2)))
 D_GEAR_M = dim("dim.gear-mass", "GEAR mass", [SEC_3_12_2], PC_GEAR, Measure.MASS, band(M(Fraction(92, 5), "oz")))
 
 # READING: FUEL total = 6*10 (preload pool) + 2*20 (loading lanes) + 5*(100 +/- 4) (hoppers) = 580 to 620 (600 nominal).

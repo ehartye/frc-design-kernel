@@ -2462,7 +2462,7 @@
       },
       {
         "term": "GEAR",
-        "shape": "OTHER",
+        "shape": "CYLINDER",
         "firmness": "RIGID",
         "belongs": "SHARED",
         "sizes": [
@@ -2521,6 +2521,57 @@
             "of": {
               "term": "GEAR"
             },
+            "measure": "HEIGHT",
+            "value": {
+              "nominal": {
+                "q": "Length",
+                "si": 0.0508,
+                "num": 127,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "least": {
+                "q": "Length",
+                "si": 0.0508,
+                "num": 127,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "most": {
+                "q": "Length",
+                "si": 0.0508,
+                "num": 127,
+                "den": 2500,
+                "base": "m",
+                "shown": "in"
+              },
+              "exactness": "NOMINAL"
+            },
+            "reference": null,
+            "trace": {
+              "rows": [
+                "dim.gear-thickness"
+              ],
+              "labels": [
+                "GEAR thickness"
+              ],
+              "sources": [
+                "3.12.2"
+              ]
+            },
+            "manual": [
+              {
+                "page": 15,
+                "lines": "447"
+              }
+            ]
+          },
+          {
+            "of": {
+              "term": "GEAR"
+            },
             "measure": "MASS",
             "value": {
               "nominal": {
@@ -2556,57 +2607,6 @@
               ],
               "labels": [
                 "GEAR mass"
-              ],
-              "sources": [
-                "3.12.2"
-              ]
-            },
-            "manual": [
-              {
-                "page": 15,
-                "lines": "447"
-              }
-            ]
-          },
-          {
-            "of": {
-              "term": "GEAR"
-            },
-            "measure": "THICKNESS",
-            "value": {
-              "nominal": {
-                "q": "Length",
-                "si": 0.0508,
-                "num": 127,
-                "den": 2500,
-                "base": "m",
-                "shown": "in"
-              },
-              "least": {
-                "q": "Length",
-                "si": 0.0508,
-                "num": 127,
-                "den": 2500,
-                "base": "m",
-                "shown": "in"
-              },
-              "most": {
-                "q": "Length",
-                "si": 0.0508,
-                "num": 127,
-                "den": 2500,
-                "base": "m",
-                "shown": "in"
-              },
-              "exactness": "NOMINAL"
-            },
-            "reference": null,
-            "trace": {
-              "rows": [
-                "dim.gear-thickness"
-              ],
-              "labels": [
-                "GEAR thickness"
               ],
               "sources": [
                 "3.12.2"
