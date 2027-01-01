@@ -1,0 +1,22 @@
+{
+ "about": "Hand-worked totals of the 2016 FIRST STRONGHOLD scoring probe, from Table 3-1 and Sections 3.1.4 and 5.3.3 of the 2016 manual (V12).",
+ "stream": "probe.jsonl",
+ "level": "QUALIFICATION",
+ "events": ["event.other"],
+ "event_credits": [],
+ "worked": {
+  "RED": [
+   {"what": "2 BOULDERS in High TOWER GOAL (AUTO)", "sum": "2 x 10", "points": 20, "manual": [{"page": 33, "lines": "Table 3-1"}]},
+   {"what": "8 BOULDERS in High TOWER GOAL (TELEOP)", "sum": "8 x 5", "points": 40, "manual": [{"page": 33, "lines": "Table 3-1"}]},
+   {"what": "3 ROBOTS CHALLENGING the TOWER", "sum": "3 x 5", "points": 15, "manual": [{"page": 33, "lines": "Table 3-1"}]},
+   {"what": "TOWER WEAKENED (10 boulders) + 3 ROBOTS = CAPTURE (1 RP) + Win (2 RP)", "ranking_points": 3, "manual": [{"page": 31, "lines": "3.1.4"}, {"page": 87, "lines": "5.3.3"}]}
+  ],
+  "BLUE": [
+   {"what": "1 BOULDER in Low TOWER GOAL (TELEOP)", "sum": "1 x 2", "points": 2, "manual": [{"page": 33, "lines": "Table 3-1"}]},
+   {"what": "Loss", "ranking_points": 0, "manual": [{"page": 87, "lines": "5.3.3"}]}
+  ]
+ },
+ "match_points": {"RED": 75, "BLUE": 2},
+ "ranking_points": {"RED": 3, "BLUE": 0},
+ "result": {"RED": "WIN", "BLUE": "LOSS"}
+}
