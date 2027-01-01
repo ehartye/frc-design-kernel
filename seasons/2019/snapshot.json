@@ -19,6 +19,116 @@
    "sha256": "5fbf42414e55df6afe995df61c288813504c5da157a8dee379ee4f13c3442c6e"
   },
   {
+   "type": "Document",
+   "id": "doc.fe-00042",
+   "label": "2019 Field Layout and Marking (FE-00042 rev A)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-00042 rev A (plus FE-00042-02, FE-00042-03 rev A)",
+   "issued": {
+    "date": "2019-01-08"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2019/DrawingPackages/LayoutandMarkingDiagram.pdf",
+   "sha256": "2cd33aa51c5cf0354adaf44ddfa8d9c32a0e87e84dc89578399cced0dcf6968c"
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00042-sheet-3",
+   "label": "FE-00042 sheet 3",
+   "key": "FE-00042 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00042"
+   },
+   "page": 3,
+   "quote": "(94.3), 18.0",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00042-sheet-4",
+   "label": "FE-00042 sheet 4",
+   "key": "FE-00042 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00042"
+   },
+   "page": 4,
+   "quote": "(229.13), (220.25), (201.13), (95.28), (75.68), (68.00), 9.00, 96.00, (133.13), (27.44), 36.13, 69.56, (48.28), (166.57), (172.25), (181.28), (212.80)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00042-sheet-5",
+   "label": "FE-00042 sheet 5",
+   "key": "FE-00042 sheet 5",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00042"
+   },
+   "page": 5,
+   "quote": "(2X 27.00), (2X 11.82), (29.85), 20.45, (21.75), (10.88), (2x 40.50), (2x 21.75), (2X 25.72), (18.35)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00042-02",
+   "label": "FE-00042-02",
+   "key": "FE-00042-02",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00042"
+   },
+   "page": 6,
+   "quote": "FE-00042-02 Side Border: FE-00029 Field Gate, Assembly (2), FE-00047 Gate Plastic Assembly (2)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00042-03",
+   "label": "FE-00042-03",
+   "key": "FE-00042-03",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00042"
+   },
+   "page": 7,
+   "quote": "FE-00042-03 End Wall: FE-00001 Drivers Station Support (2), GE-19130 Feeder Station Assembly (1), GE-19155 Loading Station Assembly, Left (1)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
    "type": "Source",
    "id": "src.s1",
    "label": "rule S1",
@@ -5039,6 +5149,9 @@
     },
     {
      "ref": "src.glossary-field"
+    },
+    {
+     "ref": "src.fe-00042-sheet-3"
     }
    ],
    "term": "FIELD",
@@ -5110,6 +5223,9 @@
    "sources": [
     {
      "ref": "src.4.1"
+    },
+    {
+     "ref": "src.fe-00042-02"
     }
    ],
    "term": {
@@ -5149,6 +5265,9 @@
    "sources": [
     {
      "ref": "src.4.1"
+    },
+    {
+     "ref": "src.fe-00042-02"
     }
    ],
    "term": {
@@ -5190,10 +5309,7 @@
      "ref": "src.4.1"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "Cable Protector",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -5230,6 +5346,9 @@
     },
     {
      "ref": "src.glossary-alliance-wall"
+    },
+    {
+     "ref": "src.fe-00042-03"
     }
    ],
    "term": "ALLIANCE WALL",
@@ -5679,10 +5798,7 @@
      "ref": "src.4.8.2"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "HATCH PANEL Holder",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -5714,10 +5830,7 @@
      "ref": "src.4.8.2"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "CARGO Holder",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -5798,6 +5911,9 @@
     },
     {
      "ref": "src.glossary-rocket"
+    },
+    {
+     "ref": "src.fe-00042-sheet-5"
     }
    ],
    "term": "ROCKET",
@@ -6005,6 +6121,9 @@
     },
     {
      "ref": "src.glossary-cargo-ship"
+    },
+    {
+     "ref": "src.fe-00042-sheet-5"
     }
    ],
    "term": "CARGO SHIP",
@@ -6304,10 +6423,7 @@
      "ref": "src.4.5"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "Level 1",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -6382,10 +6498,7 @@
      "ref": "src.4.5"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "Level 3",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -11204,6 +11317,9 @@
     },
     {
      "ref": "src.glossary-alliance-station"
+    },
+    {
+     "ref": "src.fe-00042-sheet-4"
     }
    ],
    "term": "ALLIANCE STATION",
@@ -11499,10 +11615,7 @@
      "ref": "src.g23"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "HAB LINE",
    "form": {
     "word": "ZoneForm",
     "name": "PLANE"
@@ -11545,10 +11658,7 @@
      "ref": "src.5.3"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "Level 1",
    "form": {
     "word": "ZoneForm",
     "name": "VOLUME"
@@ -11637,10 +11747,7 @@
      "ref": "src.5.3"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "Level 3",
    "form": {
     "word": "ZoneForm",
     "name": "VOLUME"
@@ -11729,10 +11836,7 @@
      "ref": "src.g9"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "CARGO SHIP LINE",
    "form": {
     "word": "ZoneForm",
     "name": "PLANE"
