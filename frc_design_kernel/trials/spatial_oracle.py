@@ -102,7 +102,8 @@ def _trajectory_obstacle_clearance(
     if not obstacles:
         return float("inf")
     min_clr, min_clr_sq, t_xy = float("inf"), float("inf"), (target_xyz[0], target_xyz[1])
-    base_tid = target_thing_id.removesuffix("-opening") if target_thing_id else ""
+    base_tid = target_thing_id.split(" ", 1)[0].removesuffix("-opening") if target_thing_id else ""
+    top_entry = opening_normal is not None and opening_normal[2] < -0.5
     front_entry = opening_normal is not None and opening_normal[2] >= -0.5 and hypot(float(opening_normal[0]), float(opening_normal[1])) > 0.35
     pxs, pys, pzs = [p[0] for p in pts], [p[1] for p in pts], [p[2] for p in pts]
     ax0, ax1, ay0, ay1, az0, az1 = min(pxs) - 0.5, max(pxs) + 0.5, min(pys) - 0.5, max(pys) + 0.5, min(pzs) - 0.5, max(pzs) + 0.5
@@ -123,7 +124,10 @@ def _trajectory_obstacle_clearance(
         oz0, oz1 = obs.z0, obs.z1
         key_owns = bool(target_thing_id and (obs.key == target_thing_id or obs.key == base_tid or obs.key.startswith(base_tid + " ")))
         in_plan = _pt_in_poly(t_xy, obs.plan)
-        owns = (in_plan or (key_owns and oz0 >= target_xyz[2] - 0.25)) and (not front_entry or oz0 >= target_xyz[2] - 0.25 or oz1 >= target_xyz[2])
+        owns = (
+            in_plan
+            or (key_owns and (oz0 >= target_xyz[2] - 0.25 or (top_entry and target_xyz[2] - 0.15 <= oz1 <= target_xyz[2] + 0.25)))
+        ) and (not front_entry or oz0 >= target_xyz[2] - 0.25 or oz1 >= target_xyz[2])
         for k in range(n_seg):
             p0, p1 = pts[k], pts[k + 1]
             if min_clr_sq < float("inf"):

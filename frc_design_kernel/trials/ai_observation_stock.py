@@ -95,6 +95,8 @@ def _collect_stock_candidates(
     for idx, seed in enumerate(seeds):
         if idx in all_held_idx or idx in in_flight_idx or idx in gone:
             continue
+        if seed.alliance is not None and seed.alliance != entry.alliance:
+            continue
         ok = kind_ok.get(seed.kind)
         if ok is None:
             ok = (
@@ -186,6 +188,7 @@ def _append_station_slot_options(
         (seeds[i].kind, stock_xyz[i][0], stock_xyz[i][1])
         for i in range(len(seeds))
         if i not in all_held_idx and i not in in_flight_idx and i not in gone
+        and (seeds[i].alliance is None or seeds[i].alliance == entry.alliance)
         and bx0 <= stock_xyz[i][0] <= bx1 and by0 <= stock_xyz[i][1] <= by1
         and spec.matching_input(seeds[i].kind, stock_xyz[i][2]) is not None
     ]

@@ -222,6 +222,8 @@ class ConceptPortDriver:
                 continue
             seed = self.stock_seeds.get(bid)
             if seed is not None:
+                if seed.alliance is not None and seed.alliance != self.entry.alliance:
+                    continue
                 ok_h = kind_can_hold.get(seed.kind)
                 if ok_h is None:
                     ok_h = self.spec.can_hold_piece(seed.kind, held_kinds)

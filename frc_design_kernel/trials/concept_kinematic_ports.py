@@ -290,6 +290,8 @@ def _step_intake(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
     for idx, seed in enumerate(st["all_stock"]):
         if idx in all_held or idx in st["in_flight"] or idx in st["inactive_stock"]:
             continue
+        if seed.alliance is not None and seed.alliance != entry.alliance:
+            continue
         p = st["stock_pos"][idx]
         if abs(p[0] - px) > max_r or abs(p[1] - py) > max_r:
             continue

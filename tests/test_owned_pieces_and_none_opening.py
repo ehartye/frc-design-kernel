@@ -4,17 +4,22 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import date
+from math import cos, pi, sin
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from game_model.base import Coverage, DocKind, Document, Source, SourceKind
-from game_model.field import Piece
+from game_model.field import Piece, Thing
 from game_model.geometry_types import GeometryKind
+from game_model.pieces import Supply
 from game_model.vocab import Alliance, Belonging, Blank, Firmness, Shape
 
+from frc_design_kernel.trials.ai_observation_stock import _collect_stock_candidates
 from frc_design_kernel.trials.concept_field import PlacementLedger, piece_belongs_each_alliance
+from frc_design_kernel.trials.concept_geometry import PolygonObstacle, extract_season_supplies
 from frc_design_kernel.trials.concept_kinematic import _build_snapshot, _init_state
+from frc_design_kernel.trials.concept_kinematic_ports import _step_intake
 from frc_design_kernel.trials.concept_mujoco_snapshot import build_3d_snapshot, build_3d_stock_list
 from frc_design_kernel.trials.concept_mujoco_watcher import OpeningPassageWatcher
 from frc_design_kernel.trials.role_ai import load_role_policy
@@ -29,6 +34,7 @@ from frc_design_kernel.trials.concept_spec import (
     StockSeed,
 )
 from frc_design_kernel.trials.concept_spec_scenario import snapshot_piece_dict
+from frc_design_kernel.trials.spatial_oracle import _trajectory_obstacle_clearance, check_ballistic_clearance
 
 
 def _make_robot_spec() -> ConceptRobotSpec:
@@ -291,6 +297,123 @@ class OpeningPassageWatcherNoneAllianceTests(unittest.TestCase):
         with self.assertRaises(ValueError) as ctx:
             OpeningPassageWatcher(field, "thing.missing-goal none 1", "", 0.09)
         self.assertIn("thing.missing-goal none 1", str(ctx.exception))
+
+
+class TopFunnelAndOwnedRingTests(unittest.TestCase):
+    """Tests for multi-panel top-entry funnels, shared-ring ownership tagging, and opponent pickup guards."""
+
+    def test_multi_panel_top_entry_funnel_allows_lob_and_blocks_side_hit(self) -> None:
+        """Catches top-entry funnel rims rejecting descending lobs or failing to block low side-wall hits."""
+        target = (0.0, 0.0, 2.6)
+        r_in, r_out = 0.60, 0.66
+        # 8 hollow wall panels spanning oz0 = target_z - 0.8 to oz1 = target_z, none enclosing (0, 0).
+        panels = []
+        for k in range(8):
+            a0 = 2.0 * pi * k / 8.0
+            a1 = 2.0 * pi * (k + 1) / 8.0
+            plan = (
+                (r_in * cos(a0), r_in * sin(a0)),
+                (r_out * cos(a0), r_out * sin(a0)),
+                (r_out * cos(a1), r_out * sin(a1)),
+                (r_in * cos(a1), r_in * sin(a1)),
+            )
+            panels.append(PolygonObstacle("thing.funnel none 1", plan, target[2] - 0.8, target[2]))
+        out_port = OutputPortSpec(
+            "out", "front", "ranged", 0.2, release_height_m=0.8, launch_speed_min_mps=4.0, launch_speed_max_mps=12.0,
+            elev_min_rad=0.6, elev_max_rad=1.4, aim_tol_rad=0.25,
+        )
+        res = check_ballistic_clearance(
+            (-3.2, 0.0, 0.8), target, out_port, piece_radius_m=0.10, field_obstacles=tuple(panels),
+            target_thing_id="thing.funnel-opening none 1", opening_normal=(0.0, 0.0, -1.0),
+            rim_outer_radius_m=r_out, dispersion_sigma_m=0.05, check_yaw=False,
+        )
+        self.assertTrue(res.feasible, msg=f"Expected descending lob into funnel to pass, got {res}")
+        # Failing control: low flat trajectory striking side wall below rim must return 0.0 clearance.
+        flat_pts = [(-1.5 + 0.05 * i, 0.0, 2.1) for i in range(31)]
+        clr = _trajectory_obstacle_clearance(
+            flat_pts, tuple(panels), target, 0.10, "thing.funnel-opening none 1", r_out, None, (0.0, 0.0, -1.0),
+        )
+        self.assertEqual(clr, 0.0)
+
+    def test_shared_each_alliance_ring_tags_antisymmetric_ownership(self) -> None:
+        """Catches EACH_ALLIANCE shared rings losing alliance tags or failing 180-degree antisymmetry."""
+        def _run_extract(belongs: Belonging, sup_whose: Belonging):
+            piece = _make_piece_row("piece.orb", belongs)
+            place = SimpleNamespace(id="place.ring", part_of=())
+            sup = SimpleNamespace(
+                id="sup.ring-12", piece=piece, at=place, whose=sup_whose, chosen=None,
+                least=SimpleNamespace(si=6), most=SimpleNamespace(si=6),
+            )
+            def _of_type(cls):
+                if cls is Supply:
+                    return (sup,)
+                if cls is Thing:
+                    return ()
+                return ()
+            season = SimpleNamespace(rows={"piece.orb": piece}, of_type=_of_type)
+            items = [
+                SimpleNamespace(
+                    of="place.ring", kind=GeometryKind.POINT, alliance=Blank.NOT_APPLICABLE,
+                    at=(3.0 * cos(2.0 * pi * i / 12.0), 3.0 * sin(2.0 * pi * i / 12.0), 0.1),
+                )
+                for i in range(12)
+            ]
+            field = SimpleNamespace(boundary=(), items=tuple(items))
+            with patch("frc_design_kernel.trials.concept_geometry.extract_polygon_obstacles", return_value=()):
+                return extract_season_supplies(season, field)["stock"]
+
+        owned_stock = _run_extract(Belonging.EACH_ALLIANCE, Belonging.EACH_ALLIANCE)
+        self.assertEqual(len(owned_stock), 12)
+        self.assertEqual([s.piece_id for s in owned_stock], [f"st-ring-12-{i + 1}" for i in range(12)])
+        self.assertEqual(sum(1 for s in owned_stock if s.alliance == "BLUE"), 6)
+        self.assertEqual(sum(1 for s in owned_stock if s.alliance == "RED"), 6)
+        for i in range(6):
+            self.assertNotEqual(owned_stock[i].alliance, owned_stock[i + 6].alliance)
+        # Failing control: SHARED piece keeps alliance=None on every ring seed.
+        shared_stock = _run_extract(Belonging.SHARED, Belonging.SHARED)
+        self.assertEqual(len(shared_stock), 12)
+        self.assertTrue(all(s.alliance is None for s in shared_stock))
+
+    def test_opponent_owned_floor_pieces_rejected_by_stock_and_intake(self) -> None:
+        """Catches robots targeting or intaking opponent-owned floor pieces."""
+        stock = (
+            StockSeed("own-blue", "piece.orb", (0.2, 0.0, 0.1), "", alliance="BLUE"),
+            StockSeed("shared-none", "piece.orb", (0.3, 0.0, 0.1), ""),
+            StockSeed("opp-red", "piece.orb", (0.1, 0.0, 0.1), "", alliance="RED"),
+        )
+        spec = replace(
+            _make_robot_spec(),
+            capacity=3,
+            inputs=(IntakePortSpec("in", "front", 0.50, 0.15, 0.5, 0.05),),
+        )
+        entry = RobotEntry(
+            id="B1", alliance="BLUE", slot=1, spec=spec,
+            policy=load_role_policy(
+                {"format": 1, "id": "p", "name": "P", "behaviors": [{"id": "score", "module": "score_target", "priority": 10}]},
+                native_areas=frozenset(),
+            ),
+            start_xy=(0.0, 0.0), start_yaw_rad=0.0,
+        )
+        scen = ConceptMatchScenario(
+            id="scen-opp", title="Opponent guard", scope="unit", robots=(entry,), stock=stock,
+            piece_radius_m=0.09, piece_mass_kg=0.25, graph=CorridorGraph(points={}, edges=()), scoring_targets={},
+        )
+        xyz = [s.at_xyz for s in stock]
+        cands, _, _ = _collect_stock_candidates(
+            entry, scen, (0.0, 0.0), xyz, stock, (), set(), set(), set(), lambda _p: False, lambda _p, a: a,
+        )
+        cand_ids = {row[1] for row in cands}
+        self.assertEqual(cand_ids, {"own-blue", "shared-none"})
+        self.assertNotIn("opp-red", cand_ids)
+        st = {
+            "pos": {"B1": (0.0, 0.0)}, "held": {"B1": []}, "intake_dwell": {"B1": 0.0},
+            "all_stock": stock, "stock_pos": [list(p) for p in xyz], "in_flight": set(),
+            "inactive_stock": set(), "held_since": {}, "captured": {"B1": []}, "piece_visibility_dirty": False,
+        }
+        _step_intake(entry, scen, st, SimpleNamespace(action="collect"), set(), 0.1, 0.5, True, False)
+        picked_ids = {stock[i].piece_id for i in st["held"]["B1"]}
+        self.assertEqual(picked_ids, {"own-blue", "shared-none"})
+        self.assertNotIn("opp-red", picked_ids)
 
 
 if __name__ == "__main__":
