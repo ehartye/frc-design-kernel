@@ -62,6 +62,23 @@ def step_3d_human_transport(
         _dispatch_staffed_carries(scenario, model, data, ctx, stock_bids, t, phase_ctrl, carries, returns, rack_poses)
 
 
+def _field_inward_unit(px: float, py: float, bounds_xy: Sequence[float]) -> tuple[float, float]:
+    x_lo, x_hi, y_lo, y_hi = bounds_xy
+    tx_f = max(x_lo + 0.6, min(x_hi - 0.6, px))
+    ty_f = max(y_lo + 0.6, min(y_hi - 0.6, py))
+    if hypot(tx_f - px, ty_f - py) < 1e-4:
+        tx_f, ty_f = 0.0, 0.0
+    dn = hypot(tx_f - px, ty_f - py) or 1.0
+    return (tx_f - px) / dn, (ty_f - py) / dn
+
+
+def _ensure_inward_yaw(px: float, py: float, yaw: float, bounds_xy: Sequence[float], min_dot: float = 0.45) -> float:
+    fx, fy = _field_inward_unit(px, py, bounds_xy)
+    if cos(yaw) * fx + sin(yaw) * fy < min_dot:
+        return atan2(fy, fx)
+    return yaw
+
+
 def compute_human_frame_poses(
     mannequins: Sequence[dict], scenario, ctx: dict, t: float, phase_ctrl: str,
 ) -> dict[str, list[float]]:
@@ -69,6 +86,7 @@ def compute_human_frame_poses(
     poses: dict[str, list[float]] = {}
     if not mannequins:
         return poses
+    bounds_xy = getattr(scenario, "bounds_xy", (-8.0, 8.0, -4.0, 4.0))
     sups_by_al: dict[str, list[StaffedSupplySpec]] = {}
     for sup in getattr(scenario, "staffed_supplies", ()) or ():
         sups_by_al.setdefault(sup.alliance.upper(), []).append(sup)
@@ -103,7 +121,7 @@ def compute_human_frame_poses(
             in_x, in_y = (dx_in / d_in, dy_in / d_in) if d_in > 1e-4 else (cos(hyaw), sin(hyaw))
             cdx, cdy = float(matched_sup.chute_dir_xyz[0]), float(matched_sup.chute_dir_xyz[1])
             hn = hypot(cdx, cdy)
-            ux, uy = ((cdx / hn, cdy / hn) if (cdx * in_x + cdy * in_y) >= 0.0 else (-cdx / hn, -cdy / hn)) if hn > 1e-4 else (in_x, in_y)
+            ux, uy = ((cdx / hn, cdy / hn) if (cdx * in_x + cdy * in_y) >= 0.0 else (-cdx / hn, -cdy / hn)) if hn > 0.20 else (in_x, in_y)
             chute_yaw = atan2(uy, ux)
             active_c = next((c for c in carries if c["sup_id"] == matched_sup.supply_id and c["worker"] == w_idx), None)
             if active_c is not None:
@@ -113,12 +131,14 @@ def compute_human_frame_poses(
                 z_anim = hz - 0.18 if rkind == "floor_feed" else (hz + 0.08 * sin(u * 3.14159) if "over_wall" in rkind else hz)
                 dp_x, dp_y = p1[0] - p0[0], p1[1] - p0[1]
                 yaw = chute_yaw if (u >= 0.72 or "over_wall" in rkind or hypot(dp_x, dp_y) < 0.25 or (dp_x * in_x + dp_y * in_y) <= 0.0) else atan2(dp_y, dp_x)
+                yaw = _ensure_inward_yaw(x, y, yaw, bounds_xy)
                 poses[mid] = [round(x, 3), round(y, 3), round(z_anim, 3), round(yaw, 3), 1]
                 continue
             ret = returns.get((matched_sup.supply_id, w_idx))
             if ret is not None and ret["t0"] <= t <= ret["t1"]:
                 u, p0, p1 = (t - ret["t0"]) / max(1e-6, ret["t1"] - ret["t0"]), ret["p0"], ret["p1"]
-                poses[mid] = [round(p0[0] + (p1[0] - p0[0]) * u, 3), round(p0[1] + (p1[1] - p0[1]) * u, 3), round(hz, 3), round(chute_yaw, 3), 0]
+                rx_now, ry_now = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
+                poses[mid] = [round(rx_now, 3), round(ry_now, 3), round(hz, 3), round(_ensure_inward_yaw(rx_now, ry_now, chute_yaw, bounds_xy), 3), 0]
                 continue
             rx, ry = (matched_sup.rack_xyz[0], matched_sup.rack_xyz[1]) if matched_sup.rack_xyz else (hx, hy)
             tx, ty = -uy, ux
@@ -127,11 +147,15 @@ def compute_human_frame_poses(
             if matched_sup.blocked_in_auto and phase_ctrl == "AUTONOMOUS":
                 # Stand legally behind native off-field starting line during AUTO.
                 hold_x = float(getattr(matched_sup, "auto_hold_x_m", 0.0) or m.get("autoHoldX", 0.0) or 0.0)
-                if hold_x > 0.0:
-                    sgn = 1.0 if wx >= 0.0 else -1.0
-                    if abs(wx) < hold_x:
-                        wx = sgn * hold_x
-            poses[mid] = [round(wx, 3), round(wy, 3), round(hz, 3), round(chute_yaw, 3), 0]
+                if hold_x > 0.0 and abs(wx) < hold_x:
+                    in_fx, in_fy = _field_inward_unit(wx, wy, bounds_xy)
+                    if abs(in_fx) > 0.15:
+                        step = (hold_x - abs(wx)) / abs(in_fx)
+                        wx -= in_fx * step
+                        wy -= in_fy * step
+                    else:
+                        wx = (1.0 if wx >= 0.0 else -1.0) * hold_x
+            poses[mid] = [round(wx, 3), round(wy, 3), round(hz, 3), round(_ensure_inward_yaw(wx, wy, chute_yaw, bounds_xy), 3), 0]
             continue
 
         # Secondary off-field station Human Player (e.g. low-tray clear + button press)

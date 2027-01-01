@@ -19,7 +19,10 @@ from .concept_hopper import compute_concept_hopper_bounds, hopper_panel_specs
 from .concept_metrics import StaffedSupplySpec
 from .concept_spec import StockSeed
 from .concept_staging import (
+    append_base_pocket_deflectors_xml,
     append_hollow_opening_rim_xml,
+    append_sloped_collar_xml,
+    classify_top_opening_piece,
     collect_top_openings,
     find_staging_subzone_items,
     pack_zone_stock,
@@ -330,17 +333,18 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                 if (max(xs) - min(xs)) > 12.0 and (max(ys) - min(ys)) > 5.0:
                     continue
                 ct = "6" if (idx, p_idx) in robot_only_pieces else "7"
-                matched_opening = next(
-                    ((oc, outline) for oc, outline in top_openings if point_in_polygon((oc[0], oc[1]), plan) and z1 >= oc[2] - 0.15 and z0 <= oc[2] + 0.05),
-                    None,
-                )
-                if matched_opening is not None:
-                    oc_pt, outline = matched_opening
+                op_kind, matched_op = classify_top_opening_piece(plan, z0, z1, top_openings)
+                if op_kind == "throat":
+                    ct = "6"
+                elif op_kind == "rim" and matched_op is not None:
                     append_hollow_opening_rim_xml(
-                        world, idx, p_idx, outline, z0, z1, wall_thick=0.055,
-                        clip_plan=(plan if z1 > oc_pt[2] + 0.15 else None),
+                        world, idx, p_idx, matched_op[1], z0, z1, wall_thick=0.055, clip_plan=plan,
                     )
-                elif is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
+                    continue
+                elif op_kind == "collar" and matched_op is not None:
+                    ct = "6"
+                    append_sloped_collar_xml(asset, world, idx, p_idx, plan, z1, matched_op[0], ear_clip_triangulate)
+                if is_traversable_ramp_piece(item.of, plan, z0, z1, boundary):
                     m_name = f"ramp_{idx}_{p_idx}"
                     SubElement(asset, "mesh", name=m_name, vertex=build_ramp_mjcf_vertices(plan, z0, z1))
                     SubElement(world, "geom", name=f"field_{idx}_{p_idx}", type="mesh", mesh=m_name, friction="0.95 0.005 0.001", contype="7", conaffinity="7")
@@ -357,6 +361,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                         verts = f"{a[0]:.5f} {a[1]:.5f} {z0:.5f} {b[0]:.5f} {b[1]:.5f} {z0:.5f} {c[0]:.5f} {c[1]:.5f} {z0:.5f} {a[0]:.5f} {a[1]:.5f} {z1:.5f} {b[0]:.5f} {b[1]:.5f} {z1:.5f} {c[0]:.5f} {c[1]:.5f} {z1:.5f}"
                         SubElement(asset, "mesh", name=m_name, vertex=verts)
                         SubElement(world, "geom", name=f"field_{idx}_{p_idx}_{t_idx}", type="mesh", mesh=m_name, contype=ct, conaffinity=ct)
+        append_base_pocket_deflectors_xml(asset, world, field, top_openings)
 
     for seed in (scenario.stock if all_stock is None else all_stock):
         pdim = piece_specs.get(seed.kind)
