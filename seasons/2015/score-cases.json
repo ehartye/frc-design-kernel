@@ -1,0 +1,232 @@
+{
+ "about": "Scoring cases written from the 2015 RECYCLE RUSH manual (Table 1-1/3-1, Table 1-2/3-2, Section 3.1.2, Section 3.1.3, Section 5.5.4).",
+ "cases": [
+  {
+   "case": "AUTO full sets: ROBOT SET (4) + STACKED TOTE SET (20) + CONTAINER SET (8) = 32; BLUE gets ROBOT SET (4) + TOTE SET (6) = 10",
+   "manual": [
+    {"page": 19, "lines": "3.1.2.1"},
+    {"page": 23, "lines": "Table 3-1"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.robot-in-auto", "period": "period.auto", "robot": 1, "count": 1},
+       {"achievement": "ach.robot-in-auto", "period": "period.auto", "robot": 2, "count": 1},
+       {"achievement": "ach.robot-in-auto", "period": "period.auto", "robot": 3, "count": 1},
+       {"achievement": "ach.robot-set", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.stacked-tote-set", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.container-set", "period": "period.auto", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.robot-in-auto", "period": "period.auto", "robot": 1, "count": 1},
+       {"achievement": "ach.robot-set", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.tote-set", "period": "period.auto", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 32, "BLUE": 10},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "TOTE SET (6) and STACKED TOTE SET (20) both logged: cap keeps higher value (20)",
+   "manual": [
+    {"page": 19, "lines": "3.1.2.1"},
+    {"page": 23, "lines": "Table 3-1"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.tote-set", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.stacked-tote-set", "period": "period.auto", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 20, "BLUE": 0},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "TELEOP scoring: 6 Gray TOTEs (12) + RC Level 3 (12) + LITTER in RC (6) + 2 Landfill LITTER (2) + 3 Unprocessed LITTER (12) + COOPERTITION STACK (40 ea)",
+   "manual": [
+    {"page": 20, "lines": "3.1.2.2"},
+    {"page": 21, "lines": "3.1.2.3"},
+    {"page": 23, "lines": "Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.gray-tote-scored", "period": "period.teleop", "robot": null, "count": 6},
+       {"achievement": "ach.rc-level-3", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.rc-with-litter", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.litter-in-landfill", "period": "period.teleop", "robot": null, "count": 2},
+       {"achievement": "ach.unprocessed-litter", "period": "period.teleop", "robot": null, "count": 3},
+       {"achievement": "ach.coopertition-stack", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.coopertition-stack", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 84, "BLUE": 40},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "COOPERTITION SET (20) upgraded to COOPERTITION STACK (40) in Qualification; cap keeps 40 each",
+   "manual": [
+    {"page": 20, "lines": "3.1.2.2"},
+    {"page": 23, "lines": "Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.coopertition-set", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.coopertition-stack", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.coopertition-set", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.coopertition-stack", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 40, "BLUE": 40},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "COOPERTITION earns 0 points in Playoff MATCHES",
+   "manual": [
+    {"page": 23, "lines": "Table 3-2 footnote"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.gray-tote-scored", "period": "period.teleop", "robot": null, "count": 5},
+       {"achievement": "ach.coopertition-stack", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.coopertition-set", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 10, "BLUE": 0},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "FOUL normal deduction: -6 from offending alliance, 0 to opponent (20 - 6 = 14)",
+   "manual": [
+    {"page": 23, "lines": "3.1.3"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.stacked-tote-set", "period": "period.auto", "robot": null, "count": 1}
+      ],
+      "penalties": [
+       {"penalty": "pen.foul", "robot": 1, "count": 1}
+      ]
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 14, "BLUE": 0},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "FOUL floor-at-zero clamping: 4 - 12 clamps to 0 (never negative)",
+   "manual": [
+    {"page": 23, "lines": "3.1.3"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.robot-in-auto", "period": "period.auto", "robot": 1, "count": 1},
+       {"achievement": "ach.robot-set", "period": "period.auto", "robot": null, "count": 1}
+      ],
+      "penalties": [
+       {"penalty": "pen.foul", "robot": 1, "count": 2}
+      ]
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 0, "BLUE": 0},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "Two YELLOW CARDs to one team convert to RED CARD disqualification in Playoff (alliance 0, LOSS)",
+   "manual": [
+    {"page": 58, "lines": "5.5.4"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.gray-tote-scored", "period": "period.teleop", "robot": null, "count": 4}
+      ],
+      "penalties": [
+       {"penalty": "pen.yellow-card", "robot": 1, "count": 2}
+      ]
+     },
+     {
+      "alliance": "BLUE",
+      "happened": [
+       {"achievement": "ach.gray-tote-scored", "period": "period.teleop", "robot": null, "count": 1}
+      ],
+      "penalties": []
+     }
+    ]
+   },
+   "match_points": {"RED": 0, "BLUE": 2},
+   "ranking_points": {"RED": 0, "BLUE": 0},
+   "result": {"RED": "LOSS", "BLUE": "WIN"}
+  }
+ ]
+}

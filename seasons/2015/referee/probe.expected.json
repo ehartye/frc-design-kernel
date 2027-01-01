@@ -1,0 +1,17 @@
+{
+  "stream": "probe.jsonl",
+  "level": "QUALIFICATION",
+  "events": [],
+  "match_points": {
+    "RED": 20,
+    "BLUE": 5
+  },
+  "ranking_points": {
+    "RED": 0,
+    "BLUE": 0
+  },
+  "result": {
+    "RED": "WIN",
+    "BLUE": "LOSS"
+  }
+}
