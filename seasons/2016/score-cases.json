@@ -1,0 +1,168 @@
+{
+ "about": "Scoring cases written from the 2016 FIRST STRONGHOLD manual (Table 3-1, Table 3-2, Sections 3.1.3, 3.1.4, 3.3, 5.3.3, G13, G28).",
+ "cases": [
+  {
+   "case": "AUTO reach/cross/goals, TELEOP cross/goals, CHALLENGE, and SCALE in Qualification",
+   "manual": [
+    {"page": 33, "lines": "Table 3-1"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.defense-reached", "period": "period.auto", "robot": 1, "count": 1},
+       {"achievement": "ach.defense-crossed", "period": "period.auto", "robot": 2, "count": 1, "copy": 1},
+       {"achievement": "ach.auto-boulder-low", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.auto-boulder-high", "period": "period.auto", "robot": null, "count": 1},
+       {"achievement": "ach.defense-crossed", "period": "period.teleop", "robot": 1, "count": 1, "copy": 1},
+       {"achievement": "ach.teleop-boulder-low", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.teleop-boulder-high", "period": "period.teleop", "robot": null, "count": 1},
+       {"achievement": "ach.challenge", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 2, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 59, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "10 boulders + 0 tech fouls weakens TOWER (Section 3.1.4 V12) and earns CAPTURE RP",
+   "manual": [
+    {"page": 31, "lines": "3.1.4"},
+    {"page": 33, "lines": "Table 3-1, Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.teleop-boulder-high", "period": "period.teleop", "robot": null, "count": 10},
+       {"achievement": "ach.challenge", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 85, "BLUE": 0},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "10 boulders + 1 tech foul does NOT weaken TOWER (TECH FOUL raises opponent TOWER STRENGTH by 1)",
+   "manual": [
+    {"page": 31, "lines": "3.1.4"},
+    {"page": 33, "lines": "Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.teleop-boulder-high", "period": "period.teleop", "robot": null, "count": 10},
+       {"achievement": "ach.challenge", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": [
+       {"penalty": "pen.tech-foul", "count": 1}
+      ]
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 85, "BLUE": 5},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  },
+  {
+   "case": "11 boulders + 1 tech foul weakens TOWER and earns CAPTURE RP (opponent still gets +5 pts)",
+   "manual": [
+    {"page": 31, "lines": "3.1.4"},
+    {"page": 33, "lines": "Table 3-2"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.teleop-boulder-high", "period": "period.teleop", "robot": null, "count": 11},
+       {"achievement": "ach.challenge", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": [
+       {"penalty": "pen.tech-foul", "count": 1}
+      ]
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 90, "BLUE": 5},
+   "ranking_points": {"RED": 3, "BLUE": 0}
+  },
+  {
+   "case": "BREACH (20 pts) and CAPTURE (25 pts) in Playoff match award match points and 0 RP",
+   "manual": [
+    {"page": 33, "lines": "Table 3-1"},
+    {"page": 91, "lines": "5.4.4"}
+   ],
+   "log": {
+    "level": "PLAYOFF",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.defense-damaged", "period": "period.teleop", "robot": null, "count": 4},
+       {"achievement": "ach.teleop-boulder-high", "period": "period.teleop", "robot": null, "count": 10},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 1, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 2, "count": 1},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 3, "count": 1}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 140, "BLUE": 0},
+   "ranking_points": {"RED": 0, "BLUE": 0}
+  },
+  {
+   "case": "G13 Deem awards AUTO crossing (10 pts) and G28 Deem awards SCALE (15 pts)",
+   "manual": [
+    {"page": 37, "lines": "G13"},
+    {"page": 41, "lines": "G28"}
+   ],
+   "log": {
+    "level": "QUALIFICATION",
+    "events": ["event.other"],
+    "alliances": [
+     {
+      "alliance": "RED",
+      "happened": [
+       {"achievement": "ach.defense-crossed", "period": "period.auto", "robot": 1, "count": 1, "copy": 1, "deemed_by": "req.g13"},
+       {"achievement": "ach.scale", "period": "period.teleop", "robot": 2, "count": 1, "deemed_by": "req.g28"}
+      ],
+      "penalties": []
+     },
+     {"alliance": "BLUE", "happened": [], "penalties": []}
+    ]
+   },
+   "match_points": {"RED": 25, "BLUE": 0},
+   "ranking_points": {"RED": 2, "BLUE": 0}
+  }
+ ]
+}
