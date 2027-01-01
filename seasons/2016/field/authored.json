@@ -1,0 +1,439 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2016,
+  "manuals": [
+   "1e32a87d7094908eea56a3bcd966feb2a1f9fd752d94b4dbc2a13dd8ec132ec9"
+  ]
+ },
+ "boundary": [
+  [-8.2578, -4.0604],
+  [8.2578, -4.0604],
+  [8.2578, 4.0604],
+  [-8.2578, 4.0604]
+ ],
+ "items": [
+  {
+   "of": "thing.low-goal",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [7.756, 0.208, 0.1524],
+    [8.108, 0.412, 0.1524],
+    [8.108, 0.412, 0.762],
+    [7.756, 0.208, 0.762]
+   ],
+   "through": [0.5, -0.866, 0.0],
+   "note": "Blue Low GOAL copy 1 (+y angled tower face): 16 in. wide by 24 in. tall, bottom 6 in. (0.1524 m) above carpet (Section 2.2.3.1)."
+  },
+  {
+   "of": "thing.low-goal",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [7.745, -0.946, 0.1524],
+    [8.097, -0.742, 0.1524],
+    [8.097, -0.742, 0.762],
+    [7.745, -0.946, 0.762]
+   ],
+   "through": [0.5, 0.866, 0.0],
+   "note": "Blue Low GOAL copy 2 (-y angled tower face): 16 in. wide by 24 in. tall, bottom 6 in. (0.1524 m) above carpet (Section 2.2.3.1)."
+  },
+  {
+   "of": "thing.low-goal",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [-8.108, -0.412, 0.1524],
+    [-7.756, -0.208, 0.1524],
+    [-7.756, -0.208, 0.762],
+    [-8.108, -0.412, 0.762]
+   ],
+   "through": [-0.5, 0.866, 0.0],
+   "note": "Red Low GOAL copy 1 (-y angled tower face): 16 in. wide by 24 in. tall, bottom 6 in. (0.1524 m) above carpet (Section 2.2.3.1)."
+  },
+  {
+   "of": "thing.low-goal",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [-8.097, 0.742, 0.1524],
+    [-7.745, 0.946, 0.1524],
+    [-7.745, 0.946, 0.762],
+    [-8.097, 0.742, 0.762]
+   ],
+   "through": [-0.5, -0.866, 0.0],
+   "note": "Red Low GOAL copy 2 (+y angled tower face): 16 in. wide by 24 in. tall, bottom 6 in. (0.1524 m) above carpet (Section 2.2.3.1)."
+  },
+  {
+   "of": "thing.high-goal",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [7.592, -0.467, 2.159],
+    [7.592, -0.060, 2.159],
+    [7.592, -0.060, 2.7686],
+    [7.592, -0.467, 2.7686]
+   ],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Blue High GOAL copy 1 (front tower face): 16 in. wide by 24 in. tall, bottom 7 ft 1 in. (2.159 m) above carpet (Section 2.2.3.1, GE-16004-02 top edge)."
+  },
+  {
+   "of": "thing.high-goal",
+   "alliance": "blue",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [7.756, 0.208, 2.159],
+    [8.108, 0.412, 2.159],
+    [8.108, 0.412, 2.7686],
+    [7.756, 0.208, 2.7686]
+   ],
+   "through": [0.5, -0.866, 0.0],
+   "note": "Blue High GOAL copy 2 (+y angled tower face): 16 in. wide by 24 in. tall, bottom 7 ft 1 in. (2.159 m) above carpet (Section 2.2.3.1, GE-16004-02 top edge)."
+  },
+  {
+   "of": "thing.high-goal",
+   "alliance": "blue",
+   "copy": 3,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [7.745, -0.946, 2.159],
+    [8.097, -0.742, 2.159],
+    [8.097, -0.742, 2.7686],
+    [7.745, -0.946, 2.7686]
+   ],
+   "through": [0.5, 0.866, 0.0],
+   "note": "Blue High GOAL copy 3 (-y angled tower face): 16 in. wide by 24 in. tall, bottom 7 ft 1 in. (2.159 m) above carpet (Section 2.2.3.1, GE-16004-02 top edge)."
+  },
+  {
+   "of": "thing.high-goal",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [-7.592, 0.060, 2.159],
+    [-7.592, 0.467, 2.159],
+    [-7.592, 0.467, 2.7686],
+    [-7.592, 0.060, 2.7686]
+   ],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Red High GOAL copy 1 (front tower face): 16 in. wide by 24 in. tall, bottom 7 ft 1 in. (2.159 m) above carpet (Section 2.2.3.1, GE-16004-02 top edge)."
+  },
+  {
+   "of": "thing.high-goal",
+   "alliance": "red",
+   "copy": 2,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [-8.108, -0.412, 2.159],
+    [-7.756, -0.208, 2.159],
+    [-7.756, -0.208, 2.7686],
+    [-8.108, -0.412, 2.7686]
+   ],
+   "through": [-0.5, 0.866, 0.0],
+   "note": "Red High GOAL copy 2 (-y angled tower face): 16 in. wide by 24 in. tall, bottom 7 ft 1 in. (2.159 m) above carpet (Section 2.2.3.1, GE-16004-02 top edge)."
+  },
+  {
+   "of": "thing.high-goal",
+   "alliance": "red",
+   "copy": 3,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "outline": [
+    [-8.097, 0.742, 2.159],
+    [-7.745, 0.946, 2.159],
+    [-7.745, 0.946, 2.7686],
+    [-8.097, 0.742, 2.7686]
+   ],
+   "through": [-0.5, -0.866, 0.0],
+   "note": "Red High GOAL copy 3 (+y angled tower face): 16 in. wide by 24 in. tall, bottom 7 ft 1 in. (2.159 m) above carpet (Section 2.2.3.1, GE-16004-02 top edge)."
+  },
+  {
+   "of": "zone.courtyard",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[3.389, -2.702], [8.2578, -2.702], [8.2578, 4.0604], [3.389, 4.0604]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue COURTYARD: between Blue CASTLE WALL, GUARDRAIL, SECRET PASSAGE berm, and Blue OUTER WORKS platforms (Section 2.1)."
+  },
+  {
+   "of": "zone.courtyard",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-8.2578, -4.0604], [-3.384, -4.0604], [-3.384, 2.702], [-8.2578, 2.702]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red COURTYARD: between Red CASTLE WALL, GUARDRAIL, SECRET PASSAGE berm, and Red OUTER WORKS platforms (Section 2.1)."
+  },
+  {
+   "of": "zone.neutral-zone",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-0.955, -4.0604], [0.955, -4.0604], [0.955, 4.0604], [-0.955, 4.0604]],
+     "band": [0.0, null]
+    },
+    {
+     "plan": [[0.955, -2.702], [2.189, -2.702], [2.189, 4.0604], [0.955, 4.0604]],
+     "band": [0.0, null]
+    },
+    {
+     "plan": [[-2.184, -4.0604], [-0.955, -4.0604], [-0.955, 2.702], [-2.184, 2.702]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "NEUTRAL ZONE between the two OUTER WORKS, GUARDRAILS, and SECRET PASSAGE berms (Section 2.1)."
+  },
+  {
+   "of": "zone.outer-works",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[2.189, -2.702], [3.389, -2.702], [3.389, 4.0604], [2.189, 4.0604]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue OUTER WORKS volume bounded by bottom edges of Blue PLATFORM ramps, GUARDRAIL, and SECRET PASSAGE berm (Section 2.1)."
+  },
+  {
+   "of": "zone.outer-works",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-3.384, -4.0604], [-2.184, -4.0604], [-2.184, 2.702], [-3.384, 2.702]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red OUTER WORKS volume bounded by bottom edges of Red PLATFORM ramps, GUARDRAIL, and SECRET PASSAGE berm (Section 2.1)."
+  },
+  {
+   "of": "zone.secret-passage",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[0.955, -4.0604], [8.2578, -4.0604], [8.2578, -2.702], [0.955, -2.702]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue SECRET PASSAGE (including berm GE-16086_BLUE, excluding GUARDRAIL and CASTLE WALL, Section 2.1)."
+  },
+  {
+   "of": "zone.secret-passage",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-8.2578, 2.702], [-0.955, 2.702], [-0.955, 4.0604], [-8.2578, 4.0604]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red SECRET PASSAGE (including berm GE-16086_RED, excluding GUARDRAIL and CASTLE WALL, Section 2.1)."
+  },
+  {
+   "of": "zone.castle",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[8.2578, -4.0604], [11.2776, -4.0604], [11.2776, 4.0604], [8.2578, 4.0604]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue CASTLE behind Blue CASTLE WALL, including STARTING LINE tape (FE-00039-03/04, Section 2.1)."
+  },
+  {
+   "of": "zone.castle",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-11.2776, -4.0604], [-8.2578, -4.0604], [-8.2578, 4.0604], [-11.2776, 4.0604]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red CASTLE behind Red CASTLE WALL, including STARTING LINE tape (FE-00039-03/04, Section 2.1)."
+  },
+  {
+   "of": "zone.spy-box",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[6.429, 4.143], [8.258, 4.143], [8.258, 5.184], [6.429, 5.184]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red SPY BOX adjacent to the opposing (Blue) CASTLE (+y corner), including 2 in. white tape FE-00039-02 (Section 2.1, FE-00039 sheet 3: 72.00±.50 x 24.00±.50 in.)."
+  },
+  {
+   "of": "zone.spy-box",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-8.258, -5.184], [-6.429, -5.184], [-6.429, -4.143], [-8.258, -4.143]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue SPY BOX adjacent to the opposing (Red) CASTLE (-y corner), including 2 in. white tape FE-00039-02 (Section 2.1, FE-00039 sheet 3: 72.00±.50 x 24.00±.50 in.)."
+  },
+  {
+   "of": "zone.below-low-goal-top",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[0.0, -4.0604], [8.2578, -4.0604], [8.2578, 4.0604], [0.0, 4.0604]],
+     "band": [0.0, 0.762]
+    }
+   ],
+   "note": "Blue half volume at or below Low GOAL top (30 in. = 0.762 m above carpet, Section 2.2.3.1)."
+  },
+  {
+   "of": "zone.below-low-goal-top",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.2.3.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-8.2578, -4.0604], [0.0, -4.0604], [0.0, 4.0604], [-8.2578, 4.0604]],
+     "band": [0.0, 0.762]
+    }
+   ],
+   "note": "Red half volume at or below Low GOAL top (30 in. = 0.762 m above carpet, Section 2.2.3.1)."
+  },
+  {
+   "of": "zone.above-midline",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-2.1", "src.fe-00039-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-0.0254, -4.0604], [0.0254, -4.0604], [0.0254, 4.0604], [-0.0254, 4.0604]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Volume directly above the 2 in. white MIDLINE tape (FE-00039-01, x = 0.000 m, Section 2.1)."
+  }
+ ],
+ "reasons": [
+  {"of": "thing.outer-works", "reason": "Union of its mapped part items (thing.platform, thing.shield, thing.low-bar, thing.defense)."},
+  {"of": "thing.player-station", "reason": "Part of the mapped thing.castle-wall assembly (three player stations per alliance)."},
+  {"of": "thing.embrasure", "reason": "Two 1 ft x 1 ft cutout openings inside the mapped thing.hp-station panel (GE-16120)."},
+  {"of": "zone.bumper-zone", "reason": "Robot-carried volume defined relative to each ROBOT standing on a flat floor (R22)."},
+  {"of": "zone.outside-field", "reason": "Complement of the field outside the playing perimeter (G3)."}
+ ],
+ "landmarks": [
+  {
+   "of": "thing.low-bar",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [2.789, 3.394],
+   "cited": ["src.fe-00039-sheet-2", "src.fe-00039-sheet-3"]
+  },
+  {
+   "of": "thing.low-bar",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-2.784, -3.394],
+   "cited": ["src.fe-00039-sheet-2", "src.fe-00039-sheet-3"]
+  },
+  {
+   "of": "thing.hp-station",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [8.275, -3.370],
+   "cited": ["src.fe-00039-sheet-2", "src.fe-00039-sheet-3"]
+  },
+  {
+   "of": "thing.hp-station",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-8.275, 3.370],
+   "cited": ["src.fe-00039-sheet-2", "src.fe-00039-sheet-3"]
+  },
+  {
+   "of": "thing.tower",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [7.867, -0.269],
+   "cited": ["src.fe-00039-sheet-2", "src.fe-00039-sheet-3"]
+  },
+  {
+   "of": "thing.tower",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-7.867, 0.269],
+   "cited": ["src.fe-00039-sheet-2", "src.fe-00039-sheet-3"]
+  }
+ ],
+ "numbered": [],
+ "comparisons": [],
+ "nominal_differences": [
+  {
+   "dimension": "dim.field-depth",
+   "nominal": 16.4846,
+   "drawn": 16.5156,
+   "drawn_from": "FE-00039 rev A sheet 3 prints overall inside field length as 650.22 +3.00/-.00 in. (16.5156 m, matching the CAD Castle Wall spacing of +/-8.2578 m), vs 54 ft 1 in. (649 in. = 16.4846 m) nominal in Section 2.2.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ],
+ "notes": [
+  "2016 FIRST STRONGHOLD field frame: origin at carpet center on carpet top (z = 0), +x toward Blue CASTLE WALL, +y left of +x from above (Blue Low Bar side), +z up.",
+  "Copy 1 of OUTER WORKS elements (platform, shield, low-bar) is the alliance's Low Bar side (Blue +y, Red -y); Positions 2-5 run across the field toward the SECRET PASSAGE berm.",
+  "FE-00039 rev A draws one sample defense arrangement: Blue Pos 1 Low Bar, Pos 2 Sally Port, Pos 3 Ramparts, Pos 4 Portcullis, Pos 5 Rough Terrain; Red Pos 1 Low Bar, Pos 2 Cheval de Frise, Pos 3 Moat, Pos 4 Drawbridge, Pos 5 Rock Wall.",
+  "SPY BOX tape (FE-00039-02) adjacent to Blue CASTLE (+y corner) is Red's SPY BOX, and adjacent to Red CASTLE (-y corner) is Blue's SPY BOX, per Section 2.1."
+ ]
+}
