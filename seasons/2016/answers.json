@@ -13,6 +13,28 @@
     "game_name": "FIRST STRONGHOLD",
     "documents": [
       {
+        "kind": "DRAWING",
+        "edition": "FE-00039 rev A",
+        "issued": "2016-03-01",
+        "location": "https://firstfrc.blob.core.windows.net/frc2016manuals/2016FieldAssembly.pdf",
+        "sha256": "ab5e406198dbae70d487267b5b03f252044f14ccb8679788c9b51214002e089e",
+        "trace": {
+          "rows": [
+            "doc.fe-00039"
+          ],
+          "labels": [
+            "2016 FRC Field Assembly (FE-00039 rev A)"
+          ],
+          "sources": []
+        },
+        "manual": [
+          {
+            "source": "src.fe-00039-sheet-2",
+            "printed": "FE-00039 rev A, sheet 2 of 4"
+          }
+        ]
+      },
+      {
         "kind": "MANUAL",
         "edition": "Section 1 V1, Section 2 V12, Section 3 V12, Section 4 V17, Section 5 V13, Section 6 V4",
         "issued": {

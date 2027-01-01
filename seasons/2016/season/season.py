@@ -3,6 +3,7 @@
 Written pass by pass (skills/season-rules-breakdown/SKILL.md). Reading log: `# READING:` lines at the rows.
 """
 
+from datetime import date
 from fractions import Fraction
 import json
 import sys
@@ -233,6 +234,31 @@ DOC_MANUAL = Document(
     issued=NS,
     location="https://firstfrc.blob.core.windows.net/frc2016manuals/GameManual/FRC-2016-game-manual.pdf",
     sha256="1e32a87d7094908eea56a3bcd966feb2a1f9fd752d94b4dbc2a13dd8ec132ec9",
+)
+
+DOC_DRAWING = Document(
+    id="doc.fe-00039",
+    label="2016 FRC Field Assembly (FE-00039 rev A)",
+    kind=DocKind.DRAWING,
+    version="FE-00039 rev A",
+    issued=date(2016, 3, 1),
+    location="https://firstfrc.blob.core.windows.net/frc2016manuals/2016FieldAssembly.pdf",
+    sha256="ab5e406198dbae70d487267b5b03f252044f14ccb8679788c9b51214002e089e",
+)
+FE_2 = Source(
+    id="src.fe-00039-sheet-2", label="FE-00039 sheet 2", key="FE-00039 sheet 2",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=2, coverage=Coverage.COVERED,
+    quote="FE-00039-01 (3) Midline; FE-00039-02 (2) spy box; FE-00039-03 (2) starting line; FE-00039-04 (2) starting line 2; FE-00039-05 (2) alignment line; GE-16002 (1) 2016 field border assembly; GE-16085 (2) berm assembly; GE-16148 (1) Outer Works 1; GE-16149 (1) Outer Works 2; GE-16180 (6) boulder",
+)
+FE_3 = Source(
+    id="src.fe-00039-sheet-3", label="FE-00039 sheet 3", key="FE-00039 sheet 3",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=3, coverage=Coverage.COVERED,
+    quote="650.22+3.00/-.00, 319.72+3.00/-.00, 30.00±.50, 132.00±.50, 191.50±1.00, 12.00±.50, 24.00±.50, 72.00±.50, 45.50±.50, 22.75±.50, 1.25",
+)
+FE_4 = Source(
+    id="src.fe-00039-sheet-4", label="FE-00039 sheet 4", key="FE-00039 sheet 4",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=4, coverage=Coverage.COVERED,
+    quote="15.0, 3/8\", 1/2\"",
 )
 
 # Out-of-scope numbered rules and reasons
@@ -563,24 +589,24 @@ ADDS_YELLOW_PLAYOFF = AddsUp(
 # =====================================================================================================================
 # PASS 5 — Named things, zones, pieces, dimensions, supplies, routes, holders
 # =====================================================================================================================
-FIELD = thing("thing.field", "FIELD", SRC_SEC_2_2, ThingKind.FIELD, term="FIELD")
+FIELD = thing("thing.field", "FIELD", (SRC_SEC_2_2, FE_3), ThingKind.FIELD, term="FIELD")
 DIM_FIELD_WIDTH = dim("dim.field-width", "FIELD width", SRC_SEC_2_2, FIELD, Measure.WIDTH,
                       band(L(Fraction(26 * 12 + 7, 12), "ft")))
 DIM_FIELD_DEPTH = dim("dim.field-depth", "FIELD length", SRC_SEC_2_2, FIELD, Measure.DEPTH,
                       band(L(Fraction(54 * 12 + 1, 12), "ft")))
 
-GUARDRAIL = thing("thing.guardrail", "GUARDRAIL", SRC_SEC_2_2_1, ThingKind.FIXED_STRUCTURE, term="GUARDRAIL")
-OUTER_WORKS = thing("thing.outer-works", "OUTER WORKS", SRC_SEC_2_2_2, ThingKind.FIXED_STRUCTURE,
+GUARDRAIL = thing("thing.guardrail", "GUARDRAIL", (SRC_SEC_2_2_1, FE_2), ThingKind.FIXED_STRUCTURE, term="GUARDRAIL")
+OUTER_WORKS = thing("thing.outer-works", "OUTER WORKS", (SRC_SEC_2_2_2, FE_2), ThingKind.FIXED_STRUCTURE,
                     belongs=Belonging.EACH_ALLIANCE, term="OUTER WORKS")
 DEFENSE = thing("thing.defense", "DEFENSE", SRC_SEC_2_2_2, ThingKind.MOVING_STRUCTURE,
                 belongs=Belonging.EACH_ALLIANCE, copies=C(5), part_of=(OUTER_WORKS,), term="DEFENSE")
-LOW_BAR = thing("thing.low-bar", "Low Bar", SRC_SEC_2_2_2, ThingKind.MOVING_STRUCTURE,
+LOW_BAR = thing("thing.low-bar", "Low Bar", (SRC_SEC_2_2_2, FE_4), ThingKind.MOVING_STRUCTURE,
                 belongs=Belonging.EACH_ALLIANCE, part_of=(OUTER_WORKS,), term=NS)
 PLATFORM = thing("thing.platform", "PLATFORM", SRC_SEC_2_2_2, ThingKind.FIXED_STRUCTURE,
                  belongs=Belonging.EACH_ALLIANCE, copies=C(5), part_of=(OUTER_WORKS,), term="PLATFORM")
 SHIELD = thing("thing.shield", "SHIELD", SRC_SEC_2_2_2, ThingKind.FIXED_STRUCTURE,
                belongs=Belonging.EACH_ALLIANCE, copies=C(5), part_of=(OUTER_WORKS,), term="SHIELD")
-BERM = thing("thing.berm", "BERM", SRC_SEC_2_1, ThingKind.FIXED_STRUCTURE,
+BERM = thing("thing.berm", "BERM", (SRC_SEC_2_1, FE_2), ThingKind.FIXED_STRUCTURE,
              belongs=Belonging.EACH_ALLIANCE, term="BERM")
 CASTLE_WALL = thing("thing.castle-wall", "CASTLE WALL", SRC_SEC_2_2_3_1, ThingKind.FIXED_STRUCTURE,
                     belongs=Belonging.EACH_ALLIANCE, term="CASTLE WALL")
@@ -632,7 +658,7 @@ ZONE_SECRET_PASSAGE = zone("zone.secret-passage", "SECRET PASSAGE", SRC_SEC_2_1,
                            belongs=Belonging.EACH_ALLIANCE, term="SECRET PASSAGE")
 ZONE_CASTLE = zone("zone.castle", "CASTLE", SRC_SEC_2_1, ZoneForm.VOLUME,
                    belongs=Belonging.EACH_ALLIANCE, tape=Tape.INCLUDED, term="CASTLE")
-ZONE_SPY_BOX = zone("zone.spy-box", "SPY BOX", SRC_SEC_2_1, ZoneForm.VOLUME,
+ZONE_SPY_BOX = zone("zone.spy-box", "SPY BOX", (SRC_SEC_2_1, FE_3), ZoneForm.VOLUME,
                     belongs=Belonging.EACH_ALLIANCE, tape=Tape.INCLUDED, term="SPY BOX")
 ZONE_BUMPER_ZONE = zone("zone.bumper-zone", "BUMPER ZONE", SOURCES["R22"], ZoneForm.VOLUME,
                         belongs=Belonging.EACH_ROBOT, top=L(12, "in"), term="BUMPER ZONE")
@@ -1057,7 +1083,7 @@ REQ_G28 = req(
 # Exported rows for game_model loader
 # =====================================================================================================================
 ROWS = [
-    DOC_MANUAL, *SOURCES.values(),
+    DOC_MANUAL, DOC_DRAWING, FE_2, FE_3, FE_4, *SOURCES.values(),
     GAME, PERIOD_AUTO, PERIOD_TELEOP, PERIOD_ENDGAME,
     EV_OTHER, EV_DIST_CHAMP, EV_FIRST_CHAMP,
     PEN_FOUL, PEN_TECH_FOUL, PEN_YELLOW, PEN_RED, PEN_DISABLED, PEN_MATCH_HELD, PEN_BARRED,
@@ -1566,6 +1592,8 @@ def _build_statements():
         for s in getattr(r, "sources", ()):
             all_sources.setdefault(s.key, s)
     for key, src in sorted(all_sources.items()):
+        if src.document is DOC_DRAWING:
+            continue
         if src.coverage is not Coverage.COVERED:
             ST.append(st(_next(key), key, _trim_quote(src.quote), "IS", src.id,
                          "be outside scope", scope=src.coverage.name, rows=[]))
@@ -1613,6 +1641,14 @@ def _build_statements():
 
 
 _build_statements()
+
+# Drawing sources (read_from IMAGE: numbers and short BOM labels only, FE-00039 rev A)
+S("st.fe-00039-sheet-2-1", "FE-00039 sheet 2", FE_2.quote, "IS", GUARDRAIL,
+  "drawn field assembly BOM labels", read_from="IMAGE", rows=[GUARDRAIL, OUTER_WORKS, BERM])
+S("st.fe-00039-sheet-3-1", "FE-00039 sheet 3", FE_3.quote, "IS", FIELD,
+  "drawn field layout and tape dimensions", read_from="IMAGE", rows=[FIELD, ZONE_SPY_BOX])
+S("st.fe-00039-sheet-4-1", "FE-00039 sheet 4", FE_4.quote, "IS", LOW_BAR,
+  "drawn low bar brace height dimensions", read_from="IMAGE", rows=[LOW_BAR])
 
 # Section paragraph coverage (every cited section paragraph quoted verbatim)
 SEC_PARAS: dict[str, str] = {

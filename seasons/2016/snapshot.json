@@ -19,6 +19,78 @@
    "sha256": "1e32a87d7094908eea56a3bcd966feb2a1f9fd752d94b4dbc2a13dd8ec132ec9"
   },
   {
+   "type": "Document",
+   "id": "doc.fe-00039",
+   "label": "2016 FRC Field Assembly (FE-00039 rev A)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-00039 rev A",
+   "issued": {
+    "date": "2016-03-01"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2016manuals/2016FieldAssembly.pdf",
+   "sha256": "ab5e406198dbae70d487267b5b03f252044f14ccb8679788c9b51214002e089e"
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00039-sheet-2",
+   "label": "FE-00039 sheet 2",
+   "key": "FE-00039 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00039"
+   },
+   "page": 2,
+   "quote": "FE-00039-01 (3) Midline; FE-00039-02 (2) spy box; FE-00039-03 (2) starting line; FE-00039-04 (2) starting line 2; FE-00039-05 (2) alignment line; GE-16002 (1) 2016 field border assembly; GE-16085 (2) berm assembly; GE-16148 (1) Outer Works 1; GE-16149 (1) Outer Works 2; GE-16180 (6) boulder",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00039-sheet-3",
+   "label": "FE-00039 sheet 3",
+   "key": "FE-00039 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00039"
+   },
+   "page": 3,
+   "quote": "650.22+3.00/-.00, 319.72+3.00/-.00, 30.00±.50, 132.00±.50, 191.50±1.00, 12.00±.50, 24.00±.50, 72.00±.50, 45.50±.50, 22.75±.50, 1.25",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00039-sheet-4",
+   "label": "FE-00039 sheet 4",
+   "key": "FE-00039 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00039"
+   },
+   "page": 4,
+   "quote": "15.0, 3/8\", 1/2\"",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
    "type": "Source",
    "id": "src.g1",
    "label": "Rule G1",
@@ -4134,6 +4206,9 @@
    "sources": [
     {
      "ref": "src.sec-2.2"
+    },
+    {
+     "ref": "src.fe-00039-sheet-3"
     }
    ],
    "term": "FIELD",
@@ -4166,6 +4241,9 @@
    "sources": [
     {
      "ref": "src.sec-2.2.1"
+    },
+    {
+     "ref": "src.fe-00039-sheet-2"
     }
    ],
    "term": "GUARDRAIL",
@@ -4198,6 +4276,9 @@
    "sources": [
     {
      "ref": "src.sec-2.2.2"
+    },
+    {
+     "ref": "src.fe-00039-sheet-2"
     }
    ],
    "term": "OUTER WORKS",
@@ -4266,6 +4347,9 @@
    "sources": [
     {
      "ref": "src.sec-2.2.2"
+    },
+    {
+     "ref": "src.fe-00039-sheet-4"
     }
    ],
    "term": {
@@ -4377,6 +4461,9 @@
    "sources": [
     {
      "ref": "src.sec-2.1"
+    },
+    {
+     "ref": "src.fe-00039-sheet-2"
     }
    ],
    "term": "BERM",
@@ -6652,6 +6739,9 @@
    "sources": [
     {
      "ref": "src.sec-2.1"
+    },
+    {
+     "ref": "src.fe-00039-sheet-3"
     }
    ],
    "term": "SPY BOX",
