@@ -7,6 +7,7 @@ from math import cos, hypot, sin
 
 from .ai_targets import _compatible_output
 from .concept_endgame import (
+    _target_z,
     compute_climb_stage_progress,
     effective_climb_duration_s,
     normalize_climb_period,
@@ -553,7 +554,7 @@ def _step_ports(
         st["replan"][rid] = True
     elif spec.endgame.enabled and enabled and dec.action == "climb" and st["latched"][rid] is None:
         eg = st["meta"].get(rid, {}).get("endgame_target")
-        if eg is not None and float(eg.target_xyz[2]) <= 0.30:
+        if eg is not None and _target_z(eg) <= 0.30:
             return flags
         st["climb_start"][rid] = t if st["climb_start"][rid] is None else st["climb_start"][rid]
         if eg is not None:

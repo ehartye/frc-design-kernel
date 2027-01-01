@@ -10,6 +10,7 @@ from math import atan2, cos, hypot, log, sin, sqrt, tan
 import random
 
 from .ai_targets import _compatible_output
+from .concept_endgame import _target_z
 from .concept_endgame_dock import elevated_lift_for_target, find_post_climb_place_target
 from .concept_field import PlacementLedger, launch_zone_allows
 from .concept_hopper import compute_concept_hopper_bounds, hopper_slots
@@ -560,6 +561,6 @@ class ConceptPortDriver:
         unlatch_3d_climber_driver(self, now, model, data, WHEEL_RADIUS)
 
     def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None, all_targets=(), phase_ctrl: str = "DRIVER_OPERATED") -> None:
-        if endgame_target is not None and float(endgame_target.target_xyz[2]) <= 0.30:
+        if endgame_target is not None and _target_z(endgame_target) <= 0.30:
             return
         step_3d_climber_driver(self, now, model, data, enabled, climbing, WHEEL_RADIUS, endgame_target, all_targets, phase_ctrl)
