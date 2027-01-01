@@ -137,13 +137,23 @@ def intuit_after_score_by_opening(
         to_p = unwrap(rt.to_place)
         for thr in rt.through:
             struct_dest[unwrap(thr).id] = to_p
-    for th in season.of_type(Thing):
-        if th.id not in struct_dest:
-            for par in getattr(th, "part_of", ()):
-                pid = unwrap(par).id
-                if pid in struct_dest:
-                    struct_dest[th.id] = struct_dest[pid]
-                    break
+        from_p = unwrap(rt.from_place)
+        mover = unwrap(rt.moved_by)
+        if (
+            isinstance(from_p, Thing)
+            and from_p.kind in (ThingKind.FIXED_STRUCTURE, ThingKind.MOVING_STRUCTURE)
+            and getattr(mover, "kind", None) in (ThingKind.FIXED_STRUCTURE, ThingKind.MOVING_STRUCTURE)
+            and from_p.id not in struct_dest
+        ):
+            struct_dest[from_p.id] = to_p
+    for _ in range(2):
+        for th in season.of_type(Thing):
+            if th.id not in struct_dest:
+                for par in getattr(th, "part_of", ()):
+                    pid = unwrap(par).id
+                    if pid in struct_dest:
+                        struct_dest[th.id] = struct_dest[pid]
+                        break
     out: dict[tuple[str, str], str] = {}
     for tid, to_p in struct_dest.items():
         if _place_is_on_field(to_p, field, boundary):
