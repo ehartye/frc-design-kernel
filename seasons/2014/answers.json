@@ -13,6 +13,28 @@
     "game_name": "AERIAL ASSIST",
     "documents": [
       {
+        "kind": "DRAWING",
+        "edition": "FE-00037 Rev B",
+        "issued": "2014-02-18",
+        "location": "https://web.archive.org/web/20140910152420id_/http://www.usfirst.org/sites/default/files/uploadedFiles/Robotics_Programs/FRC/Game_and_Season__Info/2014/fe-00037_RevB.pdf",
+        "sha256": "9bee914a083188e802f7108d792b1e5159562f2c575bab0fc8cfae7b725d9c30",
+        "trace": {
+          "rows": [
+            "doc.fe-00037"
+          ],
+          "labels": [
+            "2014 - Arena Layout and Marking (FE-00037 Rev B)"
+          ],
+          "sources": []
+        },
+        "manual": [
+          {
+            "source": "doc.fe-00037",
+            "printed": "FE-00037 Rev B, 2/18/2014"
+          }
+        ]
+      },
+      {
         "kind": "MANUAL",
         "edition": "not printed",
         "issued": {
@@ -2437,7 +2459,8 @@
               "FIELD length"
             ],
             "sources": [
-              "2.2.1"
+              "2.2.1",
+              "FE-00037 sheet 3"
             ]
           },
           "manual": [
@@ -2661,7 +2684,8 @@
           ],
           "sources": [
             "2.2.3",
-            "6.1"
+            "6.1",
+            "FE-00037 sheet 4"
           ]
         },
         "manual": [
@@ -2704,7 +2728,8 @@
           ],
           "sources": [
             "2.2.3",
-            "6.1"
+            "6.1",
+            "FE-00037 sheet 4"
           ]
         },
         "manual": [
@@ -2742,7 +2767,8 @@
           ],
           "sources": [
             "2.2.4",
-            "6.1"
+            "6.1",
+            "FE-00037 sheet 4"
           ]
         },
         "manual": [
@@ -2813,7 +2839,8 @@
                 "FIELD length"
               ],
               "sources": [
-                "2.2.1"
+                "2.2.1",
+                "FE-00037 sheet 3"
               ]
             },
             "manual": [
@@ -3001,7 +3028,8 @@
                 "TRUSS bottom height"
               ],
               "sources": [
-                "2.2.5"
+                "2.2.5",
+                "FE-00037 sheet 4"
               ]
             },
             "manual": [
@@ -3053,7 +3081,8 @@
                 "TRUSS top height"
               ],
               "sources": [
-                "2.2.5"
+                "2.2.5",
+                "FE-00037 sheet 4"
               ]
             },
             "manual": [
@@ -3154,6 +3183,7 @@
           ],
           "sources": [
             "2.2.1",
+            "FE-00037 sheet 2",
             "G10"
           ]
         },
@@ -3321,7 +3351,8 @@
           ],
           "sources": [
             "2.2.2",
-            "6.1"
+            "6.1",
+            "FE-00037 sheet 5"
           ]
         },
         "manual": [
@@ -3573,6 +3604,47 @@
         ]
       },
       {
+        "term": "HIGH GOAL Openings",
+        "form": "PLANE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 2.0,
+          "num": 2,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": "INCLUDED",
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.high-goal-opening"
+          ],
+          "labels": [
+            "HIGH GOAL opening"
+          ],
+          "sources": [
+            "2.2.3",
+            "3.1.4"
+          ]
+        },
+        "manual": [
+          {
+            "page": 9,
+            "lines": "163"
+          },
+          {
+            "page": 21,
+            "lines": "532"
+          }
+        ]
+      },
+      {
         "term": "HUMAN PLAYER AREA",
         "form": "PLANE",
         "belongs": "EACH_ALLIANCE",
@@ -3599,7 +3671,8 @@
           ],
           "sources": [
             "2.2.7",
-            "6.1"
+            "6.1",
+            "FE-00037 sheet 5"
           ]
         },
         "manual": [
@@ -3657,49 +3730,6 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "form": "PLANE",
-        "belongs": "EACH_ALLIANCE",
-        "copies": {
-          "q": "Count",
-          "si": 2.0,
-          "num": 2,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "top": {
-          "unbounded": true
-        },
-        "tape": "INCLUDED",
-        "part_of": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "zone.high-goal-opening"
-          ],
-          "labels": [
-            "HIGH GOAL opening"
-          ],
-          "sources": [
-            "2.2.3",
-            "3.1.4"
-          ]
-        },
-        "manual": [
-          {
-            "page": 9,
-            "lines": "163"
-          },
-          {
-            "page": 21,
-            "lines": "532"
-          }
-        ]
-      },
-      {
         "term": "PLAYER STATION",
         "form": "PLANE",
         "belongs": "EACH_TEAM",
@@ -3745,123 +3775,7 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "form": "PLANE",
-        "belongs": "SHARED",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "top": {
-          "unbounded": true
-        },
-        "tape": "INCLUDED",
-        "part_of": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "zone.blue"
-          ],
-          "labels": [
-            "Blue ZONE"
-          ],
-          "sources": [
-            "2.2.2"
-          ]
-        },
-        "manual": [
-          {
-            "page": 8,
-            "lines": "147"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "form": "PLANE",
-        "belongs": "SHARED",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "top": {
-          "unbounded": true
-        },
-        "tape": "INCLUDED",
-        "part_of": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "zone.white"
-          ],
-          "labels": [
-            "white ZONE"
-          ],
-          "sources": [
-            "2.2.2"
-          ]
-        },
-        "manual": [
-          {
-            "page": 8,
-            "lines": "147"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "form": "PLANE",
-        "belongs": "SHARED",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "top": {
-          "unbounded": true
-        },
-        "tape": "INCLUDED",
-        "part_of": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "zone.red"
-          ],
-          "labels": [
-            "Red ZONE"
-          ],
-          "sources": [
-            "2.2.2"
-          ]
-        },
-        "manual": [
-          {
-            "page": 8,
-            "lines": "147"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
+        "term": "TRUSS Scoring Plane",
         "form": "PLANE",
         "belongs": "SHARED",
         "copies": {
@@ -3893,6 +3807,117 @@
           {
             "page": 21,
             "lines": "532"
+          }
+        ]
+      },
+      {
+        "term": "blue ZONE",
+        "form": "PLANE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": "INCLUDED",
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.blue"
+          ],
+          "labels": [
+            "Blue ZONE"
+          ],
+          "sources": [
+            "2.2.2",
+            "FE-00037 sheet 5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 8,
+            "lines": "147"
+          }
+        ]
+      },
+      {
+        "term": "red ZONE",
+        "form": "PLANE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": "INCLUDED",
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.red"
+          ],
+          "labels": [
+            "Red ZONE"
+          ],
+          "sources": [
+            "2.2.2",
+            "FE-00037 sheet 5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 8,
+            "lines": "147"
+          }
+        ]
+      },
+      {
+        "term": "white ZONE",
+        "form": "PLANE",
+        "belongs": "SHARED",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "top": {
+          "unbounded": true
+        },
+        "tape": "INCLUDED",
+        "part_of": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "zone.white"
+          ],
+          "labels": [
+            "white ZONE"
+          ],
+          "sources": [
+            "2.2.2",
+            "FE-00037 sheet 5"
+          ]
+        },
+        "manual": [
+          {
+            "page": 8,
+            "lines": "147"
           }
         ]
       },
