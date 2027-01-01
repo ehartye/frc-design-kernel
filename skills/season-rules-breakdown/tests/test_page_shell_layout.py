@@ -10,7 +10,7 @@ from types import SimpleNamespace
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
 
-from manualpdf import furniture, pagelayout, structure  # noqa: E402
+from manualpdf import furniture, layoutsplit, pagelayout, structure  # noqa: E402
 from manualpdf.structure import Node  # noqa: E402
 
 
@@ -109,6 +109,79 @@ class FurnitureAndRulePrefix(unittest.TestCase):
         # control: uniform light text returns 0
         light_gs = [g("G", "ABC+Sans-Light"), g("1", "ABC+Sans-Light"), g(" ", "ABC+Sans-Light"), g("R", "ABC+Sans-Light")]
         self.assertEqual(pagelayout._bold_prefix_len(light_gs), 0)
+
+
+class LayoutColumnSplits(unittest.TestCase):
+    @staticmethod
+    def _glyph(ch, x0, x1, top=10.0, bottom=20.0, size=10.0):
+        return SimpleNamespace(text=ch, x0=x0, x1=x1, top=top, bottom=bottom,
+                               cx=(x0 + x1) / 2, cy=(top + bottom) / 2, size=size, owner=None)
+
+    @staticmethod
+    def _span_cell(row, col, rowspan, colspan, x_edges, y0=0.0, y1=30.0):
+        return {
+            "row": row, "col": col, "rowspan": rowspan, "colspan": colspan,
+            "boxes": {"1": [x_edges[col], y0, x_edges[col + colspan], y1]},
+            "pages": [1], "text": "", "glyphs": {}, "figures": [], "_gs": [],
+        }
+
+    def test_unruled_banded_row_splits_and_partial_merge_stays_merged(self):
+        """Catches unruled alternating rows merging separate columns, and verifies genuine spanning text stays merged."""
+        x_edges = [0.0, 100.0, 200.0, 300.0]
+        # unruled 3-column row with wide gaps across both interior edges
+        row_split = self._span_cell(1, 0, 1, 3, x_edges, 0.0, 25.0)
+        # unruled 3-column row where text crosses edge 100.0 but leaves a wide gap at 200.0 (colspan=2 + colspan=1)
+        row_partial = self._span_cell(2, 0, 1, 3, x_edges, 30.0, 55.0)
+        glyphs = [
+            self._glyph("A", 10.0, 20.0, 8.0, 18.0),
+            self._glyph("B", 110.0, 120.0, 8.0, 18.0),
+            self._glyph("C", 220.0, 230.0, 8.0, 18.0),
+            self._glyph("L", 10.0, 95.0, 38.0, 48.0),
+            self._glyph("M", 96.0, 140.0, 38.0, 48.0),
+            self._glyph("R", 220.0, 235.0, 38.0, 48.0),
+        ]
+        page = SimpleNamespace(glyphs=glyphs)
+        out = layoutsplit.split_unruled_cells([row_split, row_partial], x_edges, page)
+        self.assertEqual([(c["row"], c["col"], c["colspan"]) for c in out],
+                         [(1, 0, 1), (1, 1, 1), (1, 2, 1), (2, 0, 2), (2, 2, 1)])
+
+    def test_controls_preserve_crossing_one_sided_word_space_and_rowspan_merges(self):
+        """Controls: crossing glyphs, one-sided text, narrow word spaces, and multi-row merges are not split wrongly."""
+        x_edges = [0.0, 100.0, 200.0]
+        crossing = self._span_cell(0, 0, 1, 2, x_edges, 0.0, 25.0)
+        one_sided = self._span_cell(1, 0, 1, 2, x_edges, 30.0, 55.0)
+        word_space = self._span_cell(2, 0, 1, 2, x_edges, 60.0, 85.0)
+        rowspan_merged = self._span_cell(3, 0, 2, 2, x_edges, 90.0, 145.0)
+        rowspan_split = self._span_cell(5, 0, 2, 2, x_edges, 150.0, 205.0)
+        glyphs = [
+            # crosses x=100.0
+            self._glyph("X", 92.0, 108.0, 8.0, 18.0),
+            # only on left side of x=100.0
+            self._glyph("L", 10.0, 30.0, 38.0, 48.0),
+            self._glyph("O", 32.0, 50.0, 38.0, 48.0),
+            # narrow word space (3 pt total for 10 pt font) centered over x=100.0
+            self._glyph("a", 90.0, 98.5, 68.0, 78.0),
+            self._glyph("b", 101.5, 110.0, 68.0, 78.0),
+            # rowspan=2 cell where row 3 has clean gap but row 4 crosses x=100.0 -> must stay merged
+            self._glyph("P", 10.0, 20.0, 98.0, 108.0),
+            self._glyph("Q", 120.0, 130.0, 98.0, 108.0),
+            self._glyph("Z", 95.0, 105.0, 125.0, 135.0),
+            # rowspan=2 cell with clean gap on both rows -> splits while preserving rowspan=2
+            self._glyph("U", 10.0, 20.0, 158.0, 168.0),
+            self._glyph("V", 120.0, 130.0, 182.0, 192.0),
+        ]
+        page = SimpleNamespace(glyphs=glyphs)
+        out = layoutsplit.split_unruled_cells(
+            [crossing, one_sided, word_space, rowspan_merged, rowspan_split], x_edges, page
+        )
+        self.assertEqual([(c["row"], c["col"], c["rowspan"], c["colspan"]) for c in out], [
+            (0, 0, 1, 2),
+            (1, 0, 1, 2),
+            (2, 0, 1, 2),
+            (3, 0, 2, 2),
+            (5, 0, 2, 1),
+            (5, 1, 2, 1),
+        ])
 
 
 if __name__ == "__main__":
