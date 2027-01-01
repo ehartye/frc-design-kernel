@@ -13,6 +13,28 @@
     "game_name": "FIRST STEAMWORKS",
     "documents": [
       {
+        "kind": "DRAWING",
+        "edition": "FE-00040 rev A (plus FE-00040-01, FE-00040-02, FE-00040-04, FE-00040-10)",
+        "issued": "2017-02-24",
+        "location": "https://firstfrc.blob.core.windows.net/frc2017/Drawings/2017FieldAssembly.pdf",
+        "sha256": "5b1852871e236788418cdd69a67106618f33f8cb5cc6eeaa9ecb7617e746d32f",
+        "trace": {
+          "rows": [
+            "doc.fe-00040"
+          ],
+          "labels": [
+            "2017 Field Assembly And Marking (FE-00040 rev A)"
+          ],
+          "sources": []
+        },
+        "manual": [
+          {
+            "page": 1,
+            "lines": "title block and revision table (REV A, 2/24/2017)"
+          }
+        ]
+      },
+      {
         "kind": "MANUAL",
         "edition": "not printed (isolated marks: p.21 V12, p.49 V6, p.135 V4)",
         "issued": {
@@ -3847,94 +3869,6 @@
         ]
       },
       {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-          "term": "LOADING STATION",
-          "of": 2
-        },
-        "kind": "FIXED_STRUCTURE",
-        "belongs": "EACH_ALLIANCE",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "part_of": [
-          {
-            "term": "ALLIANCE WALL",
-            "roles": []
-          }
-        ],
-        "members": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "thing.overflow-loading-station"
-          ],
-          "labels": [
-            "Overflow LOADING STATION"
-          ],
-          "sources": [
-            "3.11.2"
-          ]
-        },
-        "manual": [
-          {
-            "page": 15,
-            "lines": "447"
-          }
-        ]
-      },
-      {
-        "term": {
-          "not_stated": "the manual prints no name for it"
-        },
-        "group": {
-          "term": "LOADING STATION",
-          "of": 2
-        },
-        "kind": "FIXED_STRUCTURE",
-        "belongs": "EACH_ALLIANCE",
-        "copies": {
-          "q": "Count",
-          "si": 1.0,
-          "num": 1,
-          "den": 1,
-          "base": "items",
-          "shown": "items"
-        },
-        "part_of": [
-          {
-            "term": "ALLIANCE WALL",
-            "roles": []
-          }
-        ],
-        "members": [],
-        "sizes": [],
-        "trace": {
-          "rows": [
-            "thing.return-loading-station"
-          ],
-          "labels": [
-            "Return LOADING STATION"
-          ],
-          "sources": [
-            "3.11.3"
-          ]
-        },
-        "manual": [
-          {
-            "page": 15,
-            "lines": "447"
-          }
-        ]
-      },
-      {
         "term": "AXLE",
         "kind": "FIXED_STRUCTURE",
         "belongs": "EACH_ALLIANCE",
@@ -4001,6 +3935,82 @@
           ],
           "sources": [
             "3.6"
+          ]
+        },
+        "manual": [
+          {
+            "page": 15,
+            "lines": "447"
+          }
+        ]
+      },
+      {
+        "term": "Overflow LOADING STATION",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ALLIANCE WALL",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.overflow-loading-station"
+          ],
+          "labels": [
+            "Overflow LOADING STATION"
+          ],
+          "sources": [
+            "3.11.2"
+          ]
+        },
+        "manual": [
+          {
+            "page": 15,
+            "lines": "447"
+          }
+        ]
+      },
+      {
+        "term": "Return LOADING STATION",
+        "kind": "FIXED_STRUCTURE",
+        "belongs": "EACH_ALLIANCE",
+        "copies": {
+          "q": "Count",
+          "si": 1.0,
+          "num": 1,
+          "den": 1,
+          "base": "items",
+          "shown": "items"
+        },
+        "part_of": [
+          {
+            "term": "ALLIANCE WALL",
+            "roles": []
+          }
+        ],
+        "members": [],
+        "sizes": [],
+        "trace": {
+          "rows": [
+            "thing.return-loading-station"
+          ],
+          "labels": [
+            "Return LOADING STATION"
+          ],
+          "sources": [
+            "3.11.3"
           ]
         },
         "manual": [
@@ -4350,23 +4360,11 @@
         "part_of": [],
         "members": [
           {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "group": {
-              "term": "LOADING STATION",
-              "of": 2
-            },
+            "term": "Overflow LOADING STATION",
             "roles": []
           },
           {
-            "term": {
-              "not_stated": "the manual prints no name for it"
-            },
-            "group": {
-              "term": "LOADING STATION",
-              "of": 2
-            },
+            "term": "Return LOADING STATION",
             "roles": []
           }
         ],

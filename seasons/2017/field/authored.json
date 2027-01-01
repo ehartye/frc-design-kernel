@@ -1,0 +1,349 @@
+{
+ "schema": "game_model/field-authored@1",
+ "identity": {
+  "year": 2017,
+  "manuals": [
+   "80042839c16f60b405a4b686fb8d4823c79f8558c4565337cac729dee9ca6105"
+  ]
+ },
+ "boundary": [
+  [-8.2804, -4.1148],
+  [8.2804, -4.1148],
+  [8.2804, 4.1148],
+  [-8.2804, 4.1148]
+ ],
+ "items": [
+  {
+   "of": "zone.field",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-2", "src.fe-00040-sheet-3"]},
+   "pieces": [
+    {
+     "plan": [[-8.2804, -4.1148], [8.2804, -4.1148], [8.2804, 4.1148], [-8.2804, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "54 ft 4 in. (16.5608 m) by 27 ft (8.2296 m) playing field inside the alliance walls and guardrails (section 3.2, FE-00040 sheet 3)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[8.2661, -3.52425], [10.95215, -3.52425], [10.95215, 3.52425], [8.2661, 3.52425]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue ALLIANCE STATION: 23 ft 1-1/2 in. (7.0485 m) wide by 8 ft 9-3/4 in. (2.68605 m) deep behind Blue ALLIANCE WALL diamond plate, including tape (section 3.1, FE-00040 sheet 4 prints 2X 277.4 and 2X 105.7)."
+  },
+  {
+   "of": "zone.alliance-station",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-10.95215, -3.52425], [-8.2661, -3.52425], [-8.2661, 3.52425], [-10.95215, 3.52425]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red ALLIANCE STATION: 23 ft 1-1/2 in. (7.0485 m) wide by 8 ft 9-3/4 in. (2.68605 m) deep behind Red ALLIANCE WALL diamond plate, including tape (section 3.1, FE-00040 sheet 4)."
+  },
+  {
+   "of": "zone.base-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "outline": [[5.8628, -4.1148, 0.0], [5.8628, 4.1148, 0.0], [5.8628, 4.1148, null], [5.8628, -4.1148, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue BASE LINE vertical plane at far edge of 2 in. green tape (FE-00040-05 [1.24], x = 5.8628 m; sheet 4 prints 2X 93.3, section 3.1 states 7 ft 9-1/4 in.)."
+  },
+  {
+   "of": "zone.base-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "outline": [[-5.8561, -4.1148, 0.0], [-5.8561, 4.1148, 0.0], [-5.8561, 4.1148, null], [-5.8561, -4.1148, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red BASE LINE vertical plane at far edge of 2 in. green tape (FE-00040-05 [1.23], x = -5.8561 m; sheet 4 prints 2X 93.3, section 3.1 states 7 ft 9-1/4 in.)."
+  },
+  {
+   "of": "zone.launchpad-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "outline": [[3.5358, -4.1148, 0.0], [3.5358, 4.1148, 0.0], [3.5358, 4.1148, null], [3.5358, -4.1148, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue LAUNCHPAD LINE vertical plane at far edge of 2 in. white tape (FE-00040-05 [1.21], x = 3.5358 m; sheet 4 prints 2X 185.3)."
+  },
+  {
+   "of": "zone.launchpad-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "outline": [[-3.531, -4.1148, 0.0], [-3.531, 4.1148, 0.0], [-3.531, 4.1148, null], [-3.531, -4.1148, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red LAUNCHPAD LINE vertical plane at far edge of 2 in. white tape (FE-00040-05 [1.22], x = -3.5310 m; sheet 4 prints 2X 185.3)."
+  },
+  {
+   "of": "zone.launchpad",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[3.5358, -4.1148], [8.2661, -4.1148], [8.2661, 4.1148], [3.5358, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue LAUNCHPAD bounded by guardrails, Blue ALLIANCE WALL, and Blue LAUNCHPAD LINE including tape (section 3.1, FE-00040 sheet 4)."
+  },
+  {
+   "of": "zone.launchpad",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-8.2661, -4.1148], [-3.531, -4.1148], [-3.531, 4.1148], [-8.2661, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red LAUNCHPAD bounded by guardrails, Red ALLIANCE WALL, and Red LAUNCHPAD LINE including tape (section 3.1, FE-00040 sheet 4)."
+  },
+  {
+   "of": "zone.neutral-zone",
+   "alliance": "none",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-3.531, -4.1148], [3.5358, -4.1148], [3.5358, 4.1148], [-3.531, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "NEUTRAL ZONE between the two LAUNCHPAD LINES and guardrails, excluding tape (section 3.1, FE-00040 sheet 4)."
+  },
+  {
+   "of": "zone.key",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[5.109, -4.1148], [8.2661, -4.1148], [8.2661, -1.0894]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue KEY volume in +x, -y corner in front of Blue BOILER, bounded by Blue ALLIANCE WALL, guardrail, and angled 2 in. blue tape (FE-00040-07_2_Blue, sheet 4)."
+  },
+  {
+   "of": "zone.key",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-8.2661, -4.1148], [-5.1087, -4.1148], [-8.2661, -1.0894]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red KEY volume in -x, -y corner in front of Red BOILER, bounded by Red ALLIANCE WALL, guardrail, and angled 2 in. red tape (FE-00040-07_2_Red, sheet 4)."
+  },
+  {
+   "of": "zone.retrieval-zone",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-8.2661, 1.996], [-4.1019, 4.1148], [-8.2661, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue RETRIEVAL ZONE in -x, +y corner in front of Blue Return LOADING STATION (GE-17298), bounded by Red ALLIANCE WALL, guardrail, and angled 2 in. blue tape (FE-00040-06 [1.26], sheet 4)."
+  },
+  {
+   "of": "zone.retrieval-zone",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[8.2661, 1.9593], [8.2661, 4.1148], [4.0704, 4.1148]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red RETRIEVAL ZONE in +x, +y corner in front of Red Return LOADING STATION (GE-17303), bounded by Blue ALLIANCE WALL, guardrail, and angled 2 in. red tape (FE-00040-06 [1.25], sheet 4)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "outline": [[9.0408, -4.572, 0.0], [9.0408, 4.572, 0.0], [9.0408, 4.572, null], [9.0408, -4.572, null]],
+   "through": [-1.0, 0.0, 0.0],
+   "note": "Blue STARTING LINE vertical plane: 2 ft 6 in. (30.0 in.) behind Blue ALLIANCE WALL (FE-00040-09 [1.27], x = 9.0408 m, sheet 4)."
+  },
+  {
+   "of": "zone.starting-line",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "opening",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "outline": [[-9.0408, -4.572, 0.0], [-9.0408, 4.572, 0.0], [-9.0408, 4.572, null], [-9.0408, -4.572, null]],
+   "through": [1.0, 0.0, 0.0],
+   "note": "Red STARTING LINE vertical plane: 2 ft 6 in. (30.0 in.) behind Red ALLIANCE WALL (FE-00040-09 [1.28], x = -9.0408 m, sheet 4)."
+  },
+  {
+   "of": "zone.loading-lane",
+   "alliance": "blue",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[-10.95215, 3.19], [-8.2661, 3.19], [-8.2661, 4.572], [-10.95215, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Blue LOADING LANE behind Red ALLIANCE WALL on +y side beside Blue Return LOADING STATION (GE-17298), including tape (section 3.1, FE-00040 sheet 4)."
+  },
+  {
+   "of": "zone.loading-lane",
+   "alliance": "red",
+   "copy": 1,
+   "kind": "shape",
+   "source": {"cited": ["src.sec-3-1", "src.fe-00040-sheet-4"]},
+   "pieces": [
+    {
+     "plan": [[8.2661, 3.19], [10.95215, 3.19], [10.95215, 4.572], [8.2661, 4.572]],
+     "band": [0.0, null]
+    }
+   ],
+   "note": "Red LOADING LANE behind Blue ALLIANCE WALL on +y side beside Red Return LOADING STATION (GE-17303), including tape (section 3.1, FE-00040 sheet 4)."
+  }
+ ],
+ "reasons": [
+  {"of": "thing.arena", "reason": "Union of the mapped field, airship, hopper, and scoring structures (section 3)."},
+  {"of": "thing.field", "reason": "Authored as zone.field; physical boundary is union of thing.carpet, thing.guardrail, and thing.alliance-wall (section 3.2)."},
+  {"of": "thing.port", "reason": "Cutout opening in the mapped thing.airship wall beside each LIFT (section 3.4)."},
+  {"of": "thing.player-station", "reason": "Part of the mapped thing.alliance-wall assembly (FE-00040-01 / FE-00040-04)."},
+  {"of": "thing.player-station-shelf", "reason": "Part of the mapped thing.alliance-wall assembly (FE-00004-06_1)."},
+  {"of": "thing.hook-and-loop", "reason": "Tape strip on the mapped thing.alliance-wall shelf; not modeled as a separate solid in CAD."},
+  {"of": "thing.power-outlet", "reason": "Electrical outlet on the mapped thing.alliance-wall; not modeled as a separate obstacle."},
+  {"of": "thing.ethernet-cable", "reason": "Flexible cable at the mapped thing.alliance-wall; not modeled in CAD."},
+  {"of": "thing.estop", "reason": "Button on the mapped thing.alliance-wall; not modeled as a separate obstacle."},
+  {"of": "thing.high-goal", "reason": "Circular top opening inside the mapped thing.boiler assembly (GE-17379 / PART_56_1)."},
+  {"of": "thing.low-goal", "reason": "Rectangular lower opening inside the mapped thing.boiler assembly."},
+  {"of": "zone.outside-field", "reason": "Complement of zone.field outside the playing perimeter (S05)."},
+  {"of": "zone.loading-chute", "reason": "Interior chute volume behind the mapped thing.overflow-loading-station and thing.return-loading-station walls (S08)."},
+  {"of": "zone.bumper-zone", "reason": "Robot-carried volume defined relative to each ROBOT standing on a flat floor (R23)."}
+ ],
+ "landmarks": [
+  {
+   "of": "thing.boiler",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [8.1886, -4.0313],
+   "cited": ["src.fe-00040-sheet-3"]
+  },
+  {
+   "of": "thing.boiler",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-8.1828, -4.0296],
+   "cited": ["src.fe-00040-sheet-3"]
+  },
+  {
+   "of": "thing.hopper",
+   "alliance": "none",
+   "copy": 4,
+   "at": [-0.0111, -4.3195],
+   "cited": ["src.fe-00040-sheet-3"]
+  },
+  {
+   "of": "thing.steam-tank",
+   "alliance": "blue",
+   "copy": 1,
+   "at": [4.4894, -0.0032],
+   "cited": ["src.fe-00040-sheet-3"]
+  },
+  {
+   "of": "thing.steam-tank",
+   "alliance": "red",
+   "copy": 1,
+   "at": [-4.4846, -0.0032],
+   "cited": ["src.fe-00040-sheet-3"]
+  }
+ ],
+ "numbered": [],
+ "comparisons": [
+  {
+   "dimension": "dim.gate-width",
+   "skip": "Closed gate assemblies in CAD (FE-00029/FE-00051/FE-00052 + FE-00047) run along x with y-thickness 0.083-0.110 m; manual 38 in. (0.9652 m) is the clear passthrough opening width when open.",
+   "cited": ["src.sec-3-3", "src.fe-00040-02", "src.fe-00040-10"]
+  },
+  {
+   "dimension": "dim.boiler-width",
+   "skip": "Both BOILERS sit rotated 45 degrees in the -y field corners; the axis-aligned bounding box spans 1.535 m (Blue) and 1.672 m (Red) across the diagonal of the 42 in. (1.0668 m) base (1.509 m theoretical diagonal plus corner brackets/trim).",
+   "cited": ["src.sec-3-11-4", "src.fe-00040-sheet-3"]
+  },
+  {
+   "dimension": "dim.boiler-depth",
+   "skip": "Both BOILERS sit rotated 45 degrees in the -y field corners; the axis-aligned bounding box spans 1.535 m (Blue) and 1.672 m (Red) across the diagonal of the 42 in. (1.0668 m) base (1.509 m theoretical diagonal plus corner brackets/trim).",
+   "cited": ["src.sec-3-11-4", "src.fe-00040-sheet-3"]
+  },
+  {
+   "dimension": "dim.hopper-width",
+   "along": "x",
+   "pieces": [1],
+   "cited": ["src.sec-3-10", "src.fe-00040-sheet-3"]
+  },
+  {
+   "dimension": "dim.hopper-depth",
+   "along": "y",
+   "pieces": [1],
+   "cited": ["src.sec-3-10", "src.fe-00040-sheet-3"]
+  }
+ ],
+ "nominal_differences": [
+  {
+   "dimension": "dim.hopper-width",
+   "nominal": 0.6731,
+   "drawn": 0.7906,
+   "drawn_from": "Single GE-17254 hopper container frame is 26.5 in. (0.6731 m) wide along x, plus the overhanging GE-17262 top deflector/flange extending the extracted container piece to 0.7906 m.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  },
+  {
+   "dimension": "dim.hopper-depth",
+   "nominal": 0.59055,
+   "drawn": 0.6847,
+   "drawn_from": "Single GE-17254 hopper container frame is 23.25 in. (0.59055 m) deep along y, plus the overhanging GE-17262 lip extending toward the guardrail to 0.6847 m.",
+   "reason": "the manual calls its dimensions nominal and defers to the official drawings"
+  }
+ ],
+ "notes": [
+  "2017 FIRST STEAMWORKS field frame: origin at carpet center on carpet top (z = 0), +x toward Blue ALLIANCE WALL (FE-00040-04, Blue Boiler, Blue Airship, Blue Key tape), +y left of +x from above (Scoring Table side: FE-00040-10, 2 hoppers, 2 Return Loading Stations), -y opposite Scoring Table (FE-00040-02, 3 hoppers, 2 Boilers), +z up.",
+  "Blue Return LOADING STATION (GE-17298) and Blue RETRIEVAL ZONE sit in the -x, +y corner at the Red end; Red Return LOADING STATION (GE-17303) and Red RETRIEVAL ZONE sit in the +x, +y corner at the Blue end.",
+  "Asymmetric landmarks (both boilers at y ~ -4.03 m and center hopper copy 4 at y ~ -4.32 m) break 180-degree rotational symmetry so half_turn_fails holds."
+ ]
+}
