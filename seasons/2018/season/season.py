@@ -687,6 +687,13 @@ T_EXCHANGE = thing("thing.exchange", "EXCHANGE", [SEC_3_6], ThingKind.FIXED_STRU
 T_EXCHANGE_LOWER = thing("thing.exchange-lower", "EXCHANGE lower opening", [SEC_3_6], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_EXCHANGE], term=NS)
 T_RETURN = thing("thing.return", "RETURN", [SEC_3_6], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_EXCHANGE], term="RETURN")
 T_VAULT = thing("thing.vault", "VAULT", [SEC_3_6], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ARCADE], term="VAULT")
+T_VAULT_FORCE = thing("thing.vault-force", "VAULT FORCE column", [SEC_3_6, SEC_4_3], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_VAULT], term=NS)
+T_VAULT_BOOST = thing("thing.vault-boost", "VAULT BOOST column", [SEC_3_6, SEC_4_3], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_VAULT], term=NS)
+T_VAULT_LEVITATE = thing("thing.vault-levitate", "VAULT LEVITATE column", [SEC_3_6, SEC_4_3], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_VAULT], term=NS)
+T_SWITCH_EST = thing("thing.switch-est", "SWITCH OWNERSHIP established", [SEC_4_2, TBL_4_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_SWITCH], term=NS)
+T_SWITCH_SEC = thing("thing.switch-sec", "SWITCH OWNERSHIP per second", [SEC_4_2, TBL_4_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_SWITCH], term=NS)
+T_SCALE_EST = thing("thing.scale-est", "SCALE OWNERSHIP established", [SEC_4_2, TBL_4_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.SHARED, part_of=[T_SCALE], term=NS)
+T_SCALE_SEC = thing("thing.scale-sec", "SCALE OWNERSHIP per second", [SEC_4_2, TBL_4_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.SHARED, part_of=[T_SCALE], term=NS)
 T_PORTAL_WALL = thing("thing.portal-wall", "PORTAL wall", [SEC_3_7], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(2), part_of=[T_FIELD], term=NS)
 
 D_SHELF_W = dim("dim.shelf-width", "PLAYER STATION shelf width", [SEC_3_6], T_PS_SHELF, Measure.WIDTH, band(L(69)))
@@ -823,17 +830,17 @@ NS_PLAY_HEIGHT = NotStated(
 # 1. Power Up Vault Cubes & Power Up Activations (Section 4.3, Table 4-2)
 ACH_VAULT_FORCE_CUBE = ach(
     "ach.vault-force-cube", "POWER CUBE placed in FORCE VAULT column", [SEC_4_3, TBL_4_1], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(PC_CUBE, own(T_VAULT)), when=(P_TELEOP,)),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(PC_CUBE, own(T_VAULT_FORCE)), when=(P_TELEOP,)),
     term=NS,
 )
 ACH_VAULT_BOOST_CUBE = ach(
     "ach.vault-boost-cube", "POWER CUBE placed in BOOST VAULT column", [SEC_4_3, TBL_4_1], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(PC_CUBE, own(T_VAULT)), when=(P_TELEOP,)),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(PC_CUBE, own(T_VAULT_BOOST)), when=(P_TELEOP,)),
     term=NS,
 )
 ACH_VAULT_LEV_CUBE = ach(
     "ach.vault-levitate-cube", "POWER CUBE placed in LEVITATE VAULT column", [SEC_4_3, TBL_4_1], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(PC_CUBE, own(T_VAULT)), when=(P_TELEOP,)),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(PC_CUBE, own(T_VAULT_LEVITATE)), when=(P_TELEOP,)),
     term=NS,
 )
 
@@ -928,50 +935,50 @@ ACH_SWITCH_OWNED_AUTO_END = ach(
 )
 ACH_SWITCH_EST_NORMAL = ach(
     "ach.switch-ownership-est", "SWITCH OWNERSHIP established (unboosted)", [SEC_4_2, TBL_4_1], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH),),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH_EST),),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SWITCH, holds=False),)),
     term=NS,
 )
 ACH_SWITCH_EST_BOOST = ach(
     "ach.switch-ownership-est-boost", "SWITCH OWNERSHIP established (BOOST active)", [SEC_4_2, SEC_4_3, TBL_4_1, TBL_4_2], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH),), when=(P_TELEOP,),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH_EST),), when=(P_TELEOP,),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SWITCH, holds=True),)),
     term=NS,
 )
 ACH_SWITCH_SEC_NORMAL = ach(
     "ach.switch-ownership-sec", "SWITCH OWNERSHIP per second (unboosted)", [SEC_4_2, TBL_4_1], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH),),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH_SEC),),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SWITCH, holds=False),)),
     term=NS,
 )
 ACH_SWITCH_SEC_BOOST = ach(
     "ach.switch-ownership-sec-boost", "SWITCH OWNERSHIP per second (BOOST active)", [SEC_4_2, SEC_4_3, TBL_4_1, TBL_4_2], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH),), when=(P_TELEOP,),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(own(T_SWITCH_SEC),), when=(P_TELEOP,),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SWITCH, holds=True),)),
     term=NS,
 )
 
 ACH_SCALE_EST_NORMAL = ach(
     "ach.scale-ownership-est", "SCALE OWNERSHIP established (unboosted)", [SEC_4_2, TBL_4_1], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE,),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE_EST,),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SCALE, holds=False),)),
     term=NS,
 )
 ACH_SCALE_EST_BOOST = ach(
     "ach.scale-ownership-est-boost", "SCALE OWNERSHIP established (BOOST active)", [SEC_4_2, SEC_4_3, TBL_4_1, TBL_4_2], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE,), when=(P_TELEOP,),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE_EST,), when=(P_TELEOP,),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SCALE, holds=True),)),
     term=NS,
 )
 ACH_SCALE_SEC_NORMAL = ach(
     "ach.scale-ownership-sec", "SCALE OWNERSHIP per second (unboosted)", [SEC_4_2, TBL_4_1], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE,),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE_SEC,),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SCALE, holds=False),)),
     term=NS,
 )
 ACH_SCALE_SEC_BOOST = ach(
     "ach.scale-ownership-sec-boost", "SCALE OWNERSHIP per second (BOOST active)", [SEC_4_2, SEC_4_3, TBL_4_1, TBL_4_2], Actor.ALLIANCE,
-    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE,), when=(P_TELEOP,),
+    Observed(nature=EVENT, judged_by=FSYS, involves=(T_SCALE_SEC,), when=(P_TELEOP,),
              conditions=(InState(robot=ACT, state=ACH_BOOST_SCALE, holds=True),)),
     term=NS,
 )

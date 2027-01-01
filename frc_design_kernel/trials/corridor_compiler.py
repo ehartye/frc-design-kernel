@@ -263,9 +263,21 @@ def compile_field_graph(
                 continue
             if any(hypot(pt[0] - n.x_m, pt[1] - n.y_m) < 0.20 for n in nodes.values()):
                 continue
-            if _point_clear(pt, grid_polys, boundary, node_clear, z_high=1.15):
-                reg = "west" if pt[0] < cx - 0.18 * half_x else ("east" if pt[0] > cx + 0.18 * half_x else "center")
-                nodes[f"g_{ix}_{iy}"] = NavNode(f"g_{ix}_{iy}", pt[0], pt[1], region=reg)
+            chosen: tuple[float, float] | None = pt if _point_clear(pt, grid_polys, boundary, node_clear, z_high=1.15) else None
+            if chosen is None:
+                nudged, _ = push_out_of_polygons_and_boundary(pt, node_clear, 0.02, 1.15, grid_polys, boundary)
+                nudged = (round(nudged[0], 3), round(nudged[1], 3))
+                if (
+                    hypot(nudged[0] - pt[0], nudged[1] - pt[1]) <= 0.55
+                    and not any(z.x_min_m - 0.25 <= nudged[0] <= z.x_max_m + 0.25 and z.y_min_m - 0.25 <= nudged[1] <= z.y_max_m + 0.25 for z in ceiling_zones)
+                    and not any(rx0 - 0.25 <= nudged[0] <= rx1 + 0.25 and ry0 - 0.25 <= nudged[1] <= ry1 + 0.25 for rx0, rx1, ry0, ry1 in ramp_boxes)
+                    and all(hypot(nudged[0] - n.x_m, nudged[1] - n.y_m) >= 0.35 for n in nodes.values())
+                    and _point_clear(nudged, grid_polys, boundary, node_clear, z_high=1.15)
+                ):
+                    chosen = nudged
+            if chosen is not None:
+                reg = "west" if chosen[0] < cx - 0.18 * half_x else ("east" if chosen[0] > cx + 0.18 * half_x else "center")
+                nodes[f"g_{ix}_{iy}"] = NavNode(f"g_{ix}_{iy}", chosen[0], chosen[1], region=reg)
                 grid_ids[(ix, iy)] = f"g_{ix}_{iy}"
 
     for (ix, iy), u in grid_ids.items():

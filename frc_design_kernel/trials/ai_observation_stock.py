@@ -234,7 +234,7 @@ def _append_target_coords(
     partner_xys: Sequence[tuple[float, float]], cooling_keys: Collection[str],
     prepared_obs: Sequence, climbing_active: bool, busy_partner_xys: Sequence[tuple[float, float]],
     phase_ctrl: str, latched_period: str | None, latched_key: str | None, buffer_pool,
-    ferry_tgt, coords: dict, planned: dict,
+    ferry_tgt, coords: dict, planned: dict, park_platforms: Mapping | None = None,
 ):
     ferry_opp = None
     if ferry_tgt is not None and ferry_tgt.ferry_xy is not None:
@@ -246,6 +246,7 @@ def _append_target_coords(
         entry, scenario, pos, yaw, env, edge_pen, pos_band, latched, partner_xys,
         cooling_keys=cooling_keys, prepared_obs=prepared_obs, climbing_active=climbing_active,
         busy_partner_xys=busy_partner_xys, phase=phase_ctrl, latched_period=latched_period, latched_key=latched_key,
+        park_platforms=park_platforms,
     )
     if eg_opp is not None and eg_pose is not None and pr_e is not None:
         coords[eg_opp.target_id], planned[eg_opp.target_id] = eg_pose, pr_e

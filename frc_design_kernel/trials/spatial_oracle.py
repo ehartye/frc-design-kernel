@@ -372,7 +372,7 @@ def compute_feasible_scoring_footprint(
 
 def _collect_piece_scoring_rules(season: Any) -> dict[str, tuple[float, tuple[str, ...]]]:
     if season is None or not hasattr(season, "of_type"):
-        return {}
+        return {}, set()
     rules: dict[str, tuple[float, set[str]]] = {}
 
     def _walk(obj: Any, t_ids: set[str], p_ids: set[str], seen: set[int]) -> bool:
@@ -415,7 +415,13 @@ def _collect_piece_scoring_rules(season: Any) -> dict[str, tuple[float, tuple[st
             for tid in t_ids:
                 prev = rules.get(tid, (0.0, set()))
                 rules[tid] = (max(prev[0], max(0.5, pts)), prev[1] | p_ids)
-    return {k: (v[0], tuple(sorted(v[1]))) for k, v in rules.items()}
+    from .balance_ownership import discover_balance_and_route_rules
+
+    extra, route_ids = discover_balance_and_route_rules(season)
+    for k, (pts, pset) in extra.items():
+        prev = rules.get(k, (0.0, set()))
+        rules[k] = (max(prev[0], pts), prev[1] | pset)
+    return {k: (v[0], tuple(sorted(v[1]))) for k, v in rules.items()}, route_ids
 
 
 def _item_center_xyz(it: Any) -> tuple[float, float, float] | None:
@@ -480,7 +486,7 @@ def discover_scoring_targets_from_field(
     """Discover season-neutral ranged and placement ``ScoringTargetSpec``s from native rules and geometry."""
     if field_geometry is None:
         return []
-    rules, supply_things = _collect_piece_scoring_rules(season), _collect_supply_things(season)
+    (rules, route_ids), supply_things = _collect_piece_scoring_rules(season), _collect_supply_things(season)
     ref_bot = bot_spec or ConceptRobotSpec(
         "ref", "Ref", 0.68, 0.68, 0.08, 0.55, 2.0, 0.35, 45.0, 4.5, 4.5, 5.0, 4, 0.1,
         (IntakePortSpec("in", "front", 0.50, 0.15, 0.6, 0.3),),
@@ -491,11 +497,30 @@ def discover_scoring_targets_from_field(
     intuited = intuit_after_score_by_opening(season, field_geometry, ()) if season is not None else {}
     placements = PlacementLedger(season, field_geometry) if (season is not None and hasattr(season, "of_type")) else None
     guards = extract_launch_zone_guards(season, field_geometry) if (season is not None and hasattr(season, "of_type")) else {}
-    cx = 0.5 * sum(derive_field_bounds_xy(field_geometry)[:2])
+    bounds_xy = derive_field_bounds_xy(field_geometry)
+    bx0, bx1, by0, by1 = bounds_xy
+    cx = 0.5 * (bx0 + bx1)
     blue_sign = _infer_blue_sign(items, cx)
     claimed, targets = set(), []
     row_fn = (lambda tid: season.rows.get(tid)) if (season is not None and hasattr(season, "rows")) else (lambda _t: None)
-    rule_for = lambda tid: ((*rules[tid], {tid}) if tid in rules else next(((*rules[pid], {pid}) for par in getattr(row_fn(tid), "part_of", ()) or () if (pid := unwrap(par).id) in rules), None))
+    children_of: dict[str, set[str]] = {}
+    if season is not None and hasattr(season, "of_type"):
+        for th in season.of_type(Thing):
+            for par in getattr(th, "part_of", ()) or ():
+                children_of.setdefault(unwrap(par).id, set()).add(th.id)
+
+    def _rule_for(tid: str):
+        if tid in rules:
+            return (*rules[tid], {tid})
+        for par in getattr(row_fn(tid), "part_of", ()) or ():
+            pid = unwrap(par).id
+            if pid in rules:
+                return (*rules[pid], {pid})
+        return None
+
+    def _inside_pad(ox: float, oy: float, pad: float = 0.60) -> bool:
+        return (bx0 - pad) <= ox <= (bx1 + pad) and (by0 - pad) <= oy <= (by1 + pad)
+
     ctx_r = _prepare_field_ctx(field_geometry, ref_bot, ScoringTargetSpec("BLUE", "", (0, 0, 1), (0, 0), mode="ranged"))
     ctx_p = (*ctx_r[:5], _select_out_port(ref_bot, ScoringTargetSpec("BLUE", "", (0, 0, 1), (0, 0), mode="place")), ctx_r[6])
     for it in items:
@@ -505,9 +530,9 @@ def discover_scoring_targets_from_field(
         is_alliance = isinstance(raw_al, Alliance)
         emit_als = (raw_al.name,) if is_alliance else ("BLUE", "RED")
         key_al = raw_al.name.lower() if is_alliance else "none"
-        if (center := _item_center_xyz(it)) is None:
+        if (center := _item_center_xyz(it)) is None or not _inside_pad(center[0], center[1]):
             continue
-        match = rule_for(it.of)
+        match = _rule_for(it.of)
         if rules:
             if match is None:
                 continue
@@ -542,17 +567,31 @@ def discover_scoring_targets_from_field(
     for it in items:
         if getattr(it, "kind", None) != GeometryKind.SHAPE or not str(getattr(it, "of", "")).startswith("thing.") or not rules or it.of in claimed:
             continue
-        match = rule_for(it.of)
-        if match is None or bool(match[2] & claimed) or (center := _item_center_xyz(it)) is None:
+        match = _rule_for(it.of)
+        if match is None or bool(match[2] & claimed) or (center := _item_center_xyz(it)) is None or not _inside_pad(center[0], center[1]):
             continue
-        prio, p_kinds, (ox, oy, oz) = match[0], match[1], center
-        for al in ((it.alliance.name,) if isinstance(getattr(it, "alliance", None), Alliance) else ("BLUE", "RED")):
-            sup_key = f"{it.of} {al.lower()} {it.copy}"
-            if not _validate_support_ok(placements, sup_key):
-                continue
-            if bot_spec is not None and not any(o.kind == "place" and o.place_height_min_m - 0.03 <= oz <= o.place_height_max_m + 0.03 and oz <= bot_spec.max_height_m + 0.10 for o in bot_spec.outputs):
-                continue
-            cand = ScoringTargetSpec(al, "", (round(ox, 3), round(oy, 3), round(max(0.20, oz), 3)), (round(ox, 3), round(oy, 3)), mode="place", support_key=sup_key, piece_kinds=p_kinds, after_score="rest", priority=round(prio, 2))
+        raw_al = getattr(it, "alliance", None)
+        is_al = isinstance(raw_al, Alliance)
+        key_al = raw_al.name.lower() if is_al else "none"
+        th_row = row_fn(it.of)
+        is_two_copy_plate = (
+            getattr(th_row, "kind", None) is ThingKind.MOVING_STRUCTURE
+            and hasattr(getattr(th_row, "copies", None), "si")
+            and int(th_row.copies.si) == 2
+        )
+        emit_als = ((("BLUE" if it.copy == 1 else "RED"),) if is_two_copy_plate else ((raw_al.name,) if is_al else ("BLUE", "RED")))
+        ox, oy, oz = center
+        is_route_bank = it.of in route_ids
+        if is_route_bank:
+            oz = min(oz, 0.25)
+        prio, p_kinds = match[0], match[1]
+        sup_key = f"{it.of} {key_al} {it.copy}"
+        if not _validate_support_ok(placements, sup_key):
+            continue
+        if bot_spec is not None and not any(o.kind == "place" and o.place_height_min_m - 0.03 <= oz <= o.place_height_max_m + 0.03 and oz <= bot_spec.max_height_m + 0.10 for o in bot_spec.outputs):
+            continue
+        for al in emit_als:
+            cand = ScoringTargetSpec(al, "", (round(ox, 3), round(oy, 3), round(max(0.20, oz), 3)), (round(ox, 3), round(oy, 3)), mode="place", support_key=sup_key, piece_kinds=p_kinds, after_score=("leave" if is_route_bank else "rest"), priority=round(prio, 2))
             poses = sample_feasible_launch_poses(cand, ref_bot, field_geometry, graph, max_poses=3, _ctx=ctx_p)
             s_xys = tuple((p[0], p[1]) for p in poses) if poses else ((round(ox + (0.72 if ox < cx else -0.72), 3), round(oy, 3)),)
             targets.append(replace(cand, shoot_xy=s_xys[0], shoot_poses_xy=s_xys))

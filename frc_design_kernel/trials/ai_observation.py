@@ -251,6 +251,7 @@ def build_tactical_observation(
     prev_goal_id: str | None = None, force_graph_route: bool = False,
     forbidden_zones: Mapping | None = None,
     ballistic_cache: dict | None = None,
+    park_platforms: Mapping | None = None,
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
@@ -305,7 +306,7 @@ def build_tactical_observation(
     ferry_opp, eg_opp, sel_eg, eg_pose, eg_yaw, bank_opp, sel_bank, bank_yaw = _append_target_coords(
         entry, scenario, pos, yaw, env, edge_pen, pos_band, latched, partner_xys, cooling_keys,
         prepared_obs, climbing_active, busy_partner_xys, phase_ctrl, latched_period, latched_key,
-        buffer_pool, ferry_tgt, coords, planned,
+        buffer_pool, ferry_tgt, coords, planned, park_platforms=park_platforms,
     )
 
     opp_a = "RED" if entry.alliance == "BLUE" else "BLUE"

@@ -7,8 +7,9 @@ from math import degrees
 import random
 from xml.etree.ElementTree import Element, SubElement, tostring
 
+from .balance_ownership import BalanceOwnershipTracker
 from .concept_drive import append_drivetrain_xml, exclude_drivetrain_contacts
-from .concept_endgame import apply_endgame_rung_collision_masks
+from .concept_endgame import apply_endgame_rung_collision_masks, discover_park_platforms
 from .concept_field import FmsStoreTracker, PlacementLedger, cached_area_classifier, cached_static_field_geometry, resolve_piece_specs
 from .concept_geometry import add_field_and_stock_xml
 from .concept_hopper import DEFAULT_PIECE_RADIUS_M, climber_mast_box_m, compute_concept_hopper_bounds, hopper_panel_specs
@@ -290,7 +291,9 @@ def init_3d_context(
         "supply_queues": supply_queues, "supply_next": {s.supply_id: 0.0 for s in scenario.staffed_supplies},
         "bid_to_idx": bid_to_idx, "obstacles": obstacles, "placements": placements, "launch_guards": launch_guards,
         "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
-        "fms_tracker": FmsStoreTracker(season, scenario.match_level), "rng": random.Random(scenario.field_seed),
+        "fms_tracker": FmsStoreTracker(season, scenario.match_level, excluded_store_ids=(bt := BalanceOwnershipTracker(season, field)).managed_store_ids),
+        "balance_tracker": bt, "park_platforms": discover_park_platforms(season, field),
+        "rng": random.Random(scenario.field_seed),
     }
     init_3d_human_context(season, field, scenario, ctx)
     apply_endgame_rung_collision_masks(model, field, scenario)

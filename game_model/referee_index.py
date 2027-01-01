@@ -3,10 +3,12 @@ across matches: wholes and kinds, the states in the order they depend on each ot
 state, the zones' geometry and the rules a match can break."""
 
 from fractions import Fraction
+import math
 
 from . import plane
 from .ceilings import Cap
 from .field import Game, Period, Piece, Thing, Zone
+from .geometry_types import GeometryKind, PlanPiece
 from .quantities import Count, Duration, Instant, Length, Quantity
 from .rules import Causes, Limit, Requirement
 from .scoring import Achievement, Award, CountAtLeast, InState, Measured, Observed, WeightedCount, unwrap
@@ -178,6 +180,38 @@ class Index:
         if self.geometry is None:
             return "the season's field geometry (it has none yet)"
         if zone.form is ZoneForm.PLANE:
+            items = [i for i in self.zone_items.get(zone.id, []) if sees(side, alliance, zone.belongs, i.alliance)]
+            out = []
+            for item in items:
+                if item.kind is GeometryKind.OPENING and len(item.outline) >= 2 and len(item.through) >= 2:
+                    nx, ny = float(item.through[0]), float(item.through[1])
+                    norm = math.hypot(nx, ny)
+                    if norm > 1e-6:
+                        ux, uy = nx / norm, ny / norm
+                        tx, ty = -uy, ux
+                        pts_xy = [(float(p[0]), float(p[1])) for p in item.outline]
+                        ts = [p[0] * tx + p[1] * ty for p in pts_xy]
+                        ss = [p[0] * ux + p[1] * uy for p in pts_xy]
+                        t_lo, t_hi = min(ts), max(ts)
+                        s0 = sum(ss) / len(ss)
+                        if t_hi - t_lo > 1e-6:
+                            zs = [float(p[2]) for p in item.outline if len(p) >= 3 and math.isfinite(float(p[2]))]
+                            has_inf = any(len(p) >= 3 and not math.isfinite(float(p[2])) for p in item.outline)
+                            z0 = min(zs) if zs else 0.0
+                            z1 = float("inf") if has_inf else (max(zs) if zs else 0.0)
+                            if math.isfinite(z1) and z1 - z0 <= 1e-6:
+                                z0, z1 = 0.0, max(3.0, z1)
+                            depth = 100.0
+                            plan = (
+                                (round(s0 * ux + t_lo * tx, 6), round(s0 * uy + t_lo * ty, 6)),
+                                (round(s0 * ux + t_hi * tx, 6), round(s0 * uy + t_hi * ty, 6)),
+                                (round((s0 + depth) * ux + t_hi * tx, 6), round((s0 + depth) * uy + t_hi * ty, 6)),
+                                (round((s0 + depth) * ux + t_lo * tx, 6), round((s0 + depth) * uy + t_lo * ty, 6)),
+                            )
+                            pc = PlanPiece(plan=plan, band=(z0, z1))
+                            out.append((item, ((pc, plane.ready(plan)),), self.tall(zone, (pc,))))
+            if out:
+                return out
             return f"a place relative to plane {zone.id} (reaching past it is a Limit's EXTENSION)"
         items = [i for i in self.zone_items.get(zone.id, []) if sees(side, alliance, zone.belongs, i.alliance)]
         if not items:

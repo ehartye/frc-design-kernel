@@ -15,9 +15,10 @@ from game_model.vocab import Alliance
 
 from .ai_observation import build_tactical_observation, step_robot_decision, update_pin_timers
 from .ai_targets import desired_port_yaw, follow_waypoints_safe
+from .balance_ownership import BalanceOwnershipTracker
 from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
 from .concept_drive import step_drive_kinematic
-from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
+from .concept_endgame import active_partner_endgame_xys, discover_park_platforms, dock_steering_agents, park_platform_touch_for_pose
 from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
                             cached_static_field_geometry, initial_fms_assertions,
                             piece_belongs_each_alliance, resolve_piece_specs)
@@ -195,7 +196,8 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
         "default_radius": scenario.piece_radius_m, "floor_key": geo["floor_key"],
         "obstacles": obstacles, "launch_guards": geo["launch_guards"],
         "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
-        "fms_tracker": FmsStoreTracker(season, scenario.match_level), "placements": placements,
+        "fms_tracker": FmsStoreTracker(season, scenario.match_level, excluded_store_ids=(bt := BalanceOwnershipTracker(season, field)).managed_store_ids),
+        "balance_tracker": bt, "park_platforms": discover_park_platforms(season, field), "placements": placements,
         "pending_events": [], "pending_states": [], "last_snap_t": -1.0,
         "last_snap_pieces": {},
         "piece_visibility_dirty": False,
@@ -221,8 +223,11 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
         z_off = max(z_off, float(st.get("z_off", {}).get(e.id, 0.0)))
         rp, bp = _robot_snapshot_parts(st["pos"][e.id], st["yaw"][e.id], z_off, e.spec, st["intake_ext"][e.id], st["lift_ext"][e.id], held_count=len(st["held"][e.id]))
         eg_key = st["latched_key"][e.id] or st.get("climb_stage_key", {}).get(e.id) or (scenario.alliance_endgame_targets(e.alliance)[0].key if scenario.alliance_endgame_targets(e.alliance) else None)
-        if (st["latched"][e.id] is not None or z_off > 0.06) and eg_key is not None:
+        park_key = park_platform_touch_for_pose(st.get("park_platforms"), e.alliance, st["pos"][e.id], z_off) if st["latched"][e.id] is None else None
+        if (st["latched"][e.id] is not None or z_off > 0.06) and eg_key is not None and park_key is None:
             touches = [{"part": "ROBOT", "other": eg_key, "kind": "SUPPORT"}]
+        elif park_key is not None:
+            touches = [{"part": "ROBOT", "other": park_key, "kind": "SUPPORT"}]
         elif st["floor_key"] is not None:
             touches = [{"part": "ROBOT", "other": st["floor_key"], "kind": "SUPPORT"}]
         else:
@@ -316,6 +321,7 @@ def _replan_kinematic_robot(e, scenario, st, dec, claimed, agents, held_counts, 
         prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id),
         force_graph_route=(st["ai_state"][e.id].stall_count >= 1),
         forbidden_zones=st["forbidden_zones"], ballistic_cache=st["ballistic_cache"],
+        park_platforms=st.get("park_platforms"),
     )
     st["meta"][e.id] = meta
     st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
@@ -409,6 +415,7 @@ def _step_kinematic_robots(
             "modules": {r.id: (st["ai_dec"][r.id].module if st["ai_dec"][r.id] else "") for r in scenario.robots},
             "latched": {r.id: (st["latched"][r.id] is not None) for r in scenario.robots},
             "held": {r.id: len(st["held"][r.id]) for r in scenario.robots},
+            "liftExtM": {r.id: round(st["lift_ext"][r.id], 3) for r in scenario.robots},
             "pitchDeg": {r.id: round(st["cur_pitch"][r.id], 2) for r in scenario.robots},
             "active_stock": active_free,
         })
@@ -494,7 +501,7 @@ def run_kinematic_concept_match(
     credit_state, active_windows = (lead_states[0] if lead_states else None), []
     tracker = TimeBuckets([e.id for e in scenario.robots])
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
-    init_states = list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])
+    init_states = (list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])) + st["balance_tracker"].initial_state_assertions()
 
     def window_fn(alliance: str, now: float):
         if now < auto_end or not credit_state:
@@ -535,9 +542,10 @@ def run_kinematic_concept_match(
         events.extend(st["pending_events"])
         st["pending_events"] = []
         fms_ev, fms_st = st["fms_tracker"].step(t, phase["control"], events)
-        states_now = st["pending_states"] + fms_st
+        bal_ev, bal_st = st["balance_tracker"].step(t, phase["control"], {r.alliance: r.id for r in scenario.robots})
+        states_now = st["pending_states"] + fms_st + bal_st
         st["pending_states"] = []
-        events.extend(fms_ev)
+        events.extend(fms_ev + bal_ev)
         resting = rest_obs.observe_kinematic(t, dt, scenario, st) if step > 0 else None
         if step > 0:
             must_push = bool(step == steps or t in sched_times or events or states_now or st["cleared_pieces"] or st["piece_visibility_dirty"] or resting)

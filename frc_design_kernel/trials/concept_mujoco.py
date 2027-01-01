@@ -169,6 +169,7 @@ def _replan_3d_robot(e, drv, scenario, ctx, dec, claimed, agents, pos_map, yaw, 
         prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id),
         force_graph_route=(ctx["ai_states"][e.id].stall_count >= 1),
         forbidden_zones=ctx["forbidden_zones"], ballistic_cache=ctx["ballistic_cache"],
+        park_platforms=ctx.get("park_platforms"),
     )
     ctx["meta"][e.id], ctx["coords"][e.id] = meta, coords
     ctx["ai_states"][e.id], dec, ctx["paths"][e.id], d_counts = step_robot_decision(
@@ -250,6 +251,7 @@ def _step_3d_robots(
             mj, t, sample_dt, model, data, enabled, dec.action == "deliver", tgt, out_p,
             scenario.accuracy_scale, e.driver.aim_jitter_rad, ctx["inactive_idx"], ctx["bid_to_idx"],
             reserve_last_piece=bool(meta.get("reserve_post_climb_piece")),
+            balance_tracker=ctx.get("balance_tracker"), phase_ctrl=phase_ctrl,
         )
         if dec.action == "ferry_release" and ferry_tgt is not None:
             drv.try_ferry(mj, t, sample_dt, model, data, enabled, True, ferry_tgt.ferry_xy, out_p)
@@ -348,7 +350,7 @@ def run_mujoco_concept_match(
     duration_s = max(match_end, float(schedule["horizon"])) if seconds is None else float(seconds)
     rest_obs = RosterRestObserver(season, schedule, is_solo)
     floor_key = static_geo["floor_key"]
-    init_states = list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])
+    init_states = (list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])) + ctx["balance_tracker"].initial_state_assertions()
     drivers = ctx["drivers"]
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
     window_fn = lambda al, now: _window_state(referee, credit_state, active_windows, auto_end, match_end, al, now)
@@ -361,12 +363,20 @@ def run_mujoco_concept_match(
         phase = next((p for p in phases if p["start"]["si"] <= t < p["end"]["si"]), phases[-1])
         enabled = phase["control"] != "NO_CONTROL" and t < match_end
         fms_ev, fms_st = ctx["fms_tracker"].step(t, phase["control"], pending_events)
-        pending_events.extend(fms_ev)
-        pending_states.extend(fms_st)
+        bal_ev, bal_st = ctx["balance_tracker"].step(t, phase["control"], {r.alliance: r.id for r in scenario.robots})
+        pending_events.extend(fms_ev + bal_ev)
+        pending_states.extend(fms_st + bal_st)
         resting = rest_obs.observe_3d(t, sample_dt, scenario, data, drivers) if idx > 0 else None
         deliveries = prepare_3d_human_snapshot_updates(ctx, t, pending_events, watchers) if idx > 0 else []
         if idx in (0, total_samples) or t in sched_times or pending_events or pending_states or resting or placed_dirty or deliveries:
-            snap = build_3d_snapshot(scenario, data, ctx, stock_bodies, stock_bids, t, pending_events, pending_states, floor_key, deliveries=deliveries or None)
+            prev_t = float(ctx.get("last_snap_t", -1.0))
+            clean_ev = []
+            for ev in pending_events:
+                ce = {k: v for k, v in ev.items() if k != "alliance"}
+                if prev_t >= 0.0 and float(ce.get("at", t)) <= prev_t:
+                    ce["at"] = round(min(t, prev_t + 1e-4), 6)
+                clean_ev.append(ce)
+            snap = build_3d_snapshot(scenario, data, ctx, stock_bodies, stock_bids, t, clean_ev, pending_states, floor_key, deliveries=deliveries or None)
             if resting:
                 snap["resting_robots"] = resting
             if not native_frames and ctx.get("people_roster"):

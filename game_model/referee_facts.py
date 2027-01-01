@@ -344,8 +344,15 @@ class Facts(CopyCounts, RunningCounts):
             parts = body.split(" ", 2)
             of, alliance = parts[0], parts[1]
             al = Alliance.BLUE if alliance == "blue" else (Alliance.RED if alliance == "red" else NA)
+            of_row = self.ix.season.rows.get(of)
+            eff_belongs = (
+                of_row.belongs
+                if (side is None and row.belongs is Belonging.SHARED and al is not NA
+                    and of_row is not None and getattr(of_row, "belongs", None) is not Belonging.SHARED)
+                else row.belongs
+            )
             return V(bool(self.ix.places(row) & self.ix.wholes.get(of, frozenset()))
-                     and sees(side, who.alliance, row.belongs, al))
+                     and sees(side, who.alliance, eff_belongs, al))
         if type(row) is Zone:
             self.read(body)
             piece = self.world.pieces.get(body)
