@@ -78,7 +78,7 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
     if c is None or field is None:
         return None, None, (0.0, 0.0, -1.0), False, 0.84, 1
     feed_ids = _person_feed_thing_ids(season)
-    best_chute, best_d = None, 3.5
+    candidates: list[tuple[tuple[int, float, float], tuple[list[tuple[float, float]], float, float, tuple[float, float]]]] = []
     for cand in getattr(field, "items", ()):
         if cand.kind != GeometryKind.SHAPE or cand.alliance != al_enum or not getattr(cand, "pieces", ()):
             continue
@@ -91,14 +91,24 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
             pts = [(float(p[0]), float(p[1])) for p in pc.plan]
             mc = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
             d = hypot(mc[0] - c[0], mc[1] - c[1])
-            if d < best_d:
-                best_d, best_chute = d, (pts, z0, z1, mc)
-    if best_chute is None:
+            if d < 3.5:
+                xs = [p[0] for p in pts]
+                ys = [p[1] for p in pts]
+                span_x = max(xs) - min(xs)
+                span_y = max(ys) - min(ys)
+                max_span = max(span_x, span_y)
+                area_bbox = span_x * span_y
+                sort_key = (0 if max_span >= 0.45 else 1, round(d, 1), -area_bbox)
+                candidates.append((sort_key, (pts, z0, z1, mc)))
+    if not candidates:
         return None, None, (0.0, 0.0, -1.0), False, 0.84, 1
-    pts, z0, z1, mc = best_chute
+    _, (pts, z0, z1, mc) = min(candidates, key=lambda row: row[0])
     b_cx = sum(p[0] for p in boundary) / len(boundary) if boundary else 0.0
     b_cy = sum(p[1] for p in boundary) / len(boundary) if boundary else 0.0
-    # Compute chute inward normal perpendicular to its longest wall edge, pointing toward field interior.
+    # Compute chute inward axis toward field interior from its principal/longest-edge axes.
+    dx_f, dy_f = b_cx - mc[0], b_cy - mc[1]
+    fn = hypot(dx_f, dy_f) or 1.0
+    fx_u, fy_u = dx_f / fn, dy_f / fn
     best_edge = (0.0, 0.0, 0.0)
     for i in range(len(pts)):
         a, b = pts[i], pts[(i + 1) % len(pts)]
@@ -106,22 +116,31 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
         if elen > best_edge[0]:
             best_edge = (elen, b[0] - a[0], b[1] - a[1])
     if best_edge[0] > 0.15:
-        nx, ny = -best_edge[2] / best_edge[0], best_edge[1] / best_edge[0]
-        if (b_cx - mc[0]) * nx + (b_cy - mc[1]) * ny < 0.0:
-            nx, ny = -nx, -ny
-        ux, uy = nx, ny
+        tx_e, ty_e = best_edge[1] / best_edge[0], best_edge[2] / best_edge[0]
+        if fx_u * tx_e + fy_u * ty_e < 0.0:
+            tx_e, ty_e = -tx_e, -ty_e
+        nx_e, ny_e = -best_edge[2] / best_edge[0], best_edge[1] / best_edge[0]
+        if fx_u * nx_e + fy_u * ny_e < 0.0:
+            nx_e, ny_e = -nx_e, -ny_e
+        dot_t = fx_u * tx_e + fy_u * ty_e
+        dot_n = fx_u * nx_e + fy_u * ny_e
+        if max(dot_t, dot_n) < 0.50:
+            ux, uy = fx_u, fy_u
+        elif dot_t > dot_n:
+            ux, uy = tx_e, ty_e
+        else:
+            ux, uy = nx_e, ny_e
     else:
-        dx, dy = b_cx - mc[0], b_cy - mc[1]
-        hn = hypot(dx, dy) or 1.0
-        ux, uy = dx / hn, dy / hn
+        ux, uy = fx_u, fy_u
     tx, ty = -uy, ux
     projs = [(p[0] - mc[0]) * ux + (p[1] - mc[1]) * uy for p in pts]
     lat_projs = [(p[0] - mc[0]) * tx + (p[1] - mc[1]) * ty for p in pts]
     chute_width_m = round(max(0.55, max(lat_projs) - min(lat_projs)), 3)
     chute_slots = max(1, min(3, round(chute_width_m / 0.63)))
     s_out, s_in = min(projs), max(projs)
-    top_xy = (mc[0] + ux * (s_out + 0.06), mc[1] + uy * (s_out + 0.06))
-    exit_xy = (mc[0] + ux * s_in, mc[1] + uy * s_in)
+    s_span = max(0.25, s_in - s_out)
+    top_xy = (mc[0] + ux * s_out, mc[1] + uy * s_out)
+    exit_xy = (top_xy[0] + ux * s_span, top_xy[1] + uy * s_span)
     z_top = round(z1 + 0.04, 3)
     ddx, ddy, ddz = exit_xy[0] - top_xy[0], exit_xy[1] - top_xy[1], z0 - z_top
     dn = sqrt(ddx * ddx + ddy * ddy + ddz * ddz) or 1.0

@@ -6,7 +6,7 @@ Extracted from ``concept_geometry.py`` to keep both modules concise and strictly
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from math import atan2, ceil, degrees, hypot, sqrt
+from math import atan2, ceil, cos, degrees, hypot, pi, sin, sqrt
 from xml.etree.ElementTree import Element, SubElement
 
 from game_model.field import Piece, Thing, Zone
@@ -254,9 +254,17 @@ def pack_zone_stock(
                 ))
 
 
-def collect_top_openings(field) -> list[tuple[tuple[float, float, float], tuple[tuple[float, float, float], ...]]]:
-    """Return ``((cx, cy, cz), outline)`` for every horizontal top opening on ``field``."""
-    out: list[tuple[tuple[float, float, float], tuple[tuple[float, float, float], ...]]] = []
+TopOpeningInfo = tuple[
+    tuple[float, float, float],
+    tuple[tuple[float, float, float], ...],
+    tuple[tuple[float, float], ...],
+    float,
+]
+
+
+def collect_top_openings(field) -> list[TopOpeningInfo]:
+    """Return ``((cx, cy, cz), outline, op_poly_2d, op_radius_m)`` for every horizontal top opening on ``field``."""
+    out: list[TopOpeningInfo] = []
     if field is None:
         return out
     for it in getattr(field, "items", ()):
@@ -269,9 +277,212 @@ def collect_top_openings(field) -> list[tuple[tuple[float, float, float], tuple[
         if len(pts) < 3:
             continue
         n = len(pts)
-        centroid = (sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n, sum(p[2] for p in pts) / n)
-        out.append((centroid, pts))
+        cx = sum(p[0] for p in pts) / n
+        cy = sum(p[1] for p in pts) / n
+        cz = sum(p[2] for p in pts) / n
+        poly2 = tuple((p[0], p[1]) for p in pts)
+        op_radius = max(hypot(p[0] - cx, p[1] - cy) for p in pts)
+        out.append(((cx, cy, cz), pts, poly2, op_radius))
     return out
+
+
+def _point_to_seg_dist(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    l2 = dx * dx + dy * dy
+    t = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+    return hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+
+
+def _segments_intersect(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    c: tuple[float, float],
+    d: tuple[float, float],
+) -> bool:
+    def _orient(p, q, r) -> float:
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    o1, o2 = _orient(a, b, c), _orient(a, b, d)
+    o3, o4 = _orient(c, d, a), _orient(c, d, b)
+    return (o1 * o2 < 0.0) and (o3 * o4 < 0.0)
+
+
+def _min_poly_edge_dist(poly_a: Sequence[tuple[float, float]], poly_b: Sequence[tuple[float, float]]) -> float:
+    best = float("inf")
+    na, nb = len(poly_a), len(poly_b)
+    for i in range(na):
+        a0, a1 = poly_a[i], poly_a[(i + 1) % na]
+        for j in range(nb):
+            b0, b1 = poly_b[j], poly_b[(j + 1) % nb]
+            if _segments_intersect(a0, a1, b0, b1):
+                return 0.0
+            d = min(
+                _point_to_seg_dist(a0, b0, b1),
+                _point_to_seg_dist(a1, b0, b1),
+                _point_to_seg_dist(b0, a0, a1),
+                _point_to_seg_dist(b1, a0, a1),
+            )
+            if d < best:
+                best = d
+    return best
+
+
+def classify_top_opening_piece(
+    plan: Sequence[tuple[float, float]],
+    z0: float,
+    z1: float,
+    top_openings: Sequence[TopOpeningInfo],
+) -> tuple[str, TopOpeningInfo | None]:
+    """Classify a field shape piece relative to horizontal top openings: ``throat``, ``rim``, ``collar``, or ``solid``."""
+    if not top_openings or len(plan) < 3:
+        return "solid", None
+    n = len(plan)
+    pcx = sum(p[0] for p in plan) / n
+    pcy = sum(p[1] for p in plan) / n
+    # Case A: internal throat webbing below the rim blocks falling pieces.
+    for op in top_openings:
+        oc, _, op_poly_2d, _ = op
+        if z1 <= oc[2] - 0.08 and z1 >= 0.40:
+            inside_cnt = sum(1 for p in plan if _point_in_poly(p, op_poly_2d))
+            if inside_cnt >= 0.75 * n or _point_in_poly((pcx, pcy), op_poly_2d):
+                return "throat", op
+    # Case B: top-opening rim panel (single enclosing cap or multi-panel quadrant).
+    for op in top_openings:
+        oc, _, op_poly_2d, _ = op
+        if z1 >= oc[2] - 0.15 and z0 <= oc[2] + 0.05:
+            if (
+                _point_in_poly((oc[0], oc[1]), plan)
+                or any(_point_in_poly(p, plan) for p in op_poly_2d)
+                or any(_point_in_poly(p, op_poly_2d) for p in plan)
+                or _min_poly_edge_dist(plan, op_poly_2d) <= 0.06
+            ):
+                return "rim", op
+    # Case C: elevated collar / exit-chute / upper-bracket prisms surrounding a top opening.
+    if z0 >= 0.45:
+        for op in top_openings:
+            oc, _, _, op_radius_m = op
+            if hypot(pcx - oc[0], pcy - oc[1]) <= op_radius_m + 1.25:
+                return "collar", op
+    return "solid", None
+
+
+def append_sloped_collar_xml(
+    asset: Element,
+    world: Element,
+    idx: int,
+    p_idx: int,
+    plan: Sequence[tuple[float, float]],
+    z1: float,
+    oc: tuple[float, float, float],
+    triangulate_fn: Callable[[Sequence[Sequence[float]]], list],
+) -> None:
+    """Emit piece-only radially-sloped convex wedges over ``plan`` sloping outward away from ``oc`` at >= 30 deg."""
+    r_min = min(hypot(vx - oc[0], vy - oc[1]) for vx, vy in plan)
+    r_ref = max(0.05, r_min - 0.05)
+
+    def _z_top(vx: float, vy: float) -> float:
+        return max(0.20, z1 + 0.04 - 0.62 * max(0.0, hypot(vx - oc[0], vy - oc[1]) - r_ref))
+
+    tris = triangulate_fn(plan)
+    for t_idx, (a, b, c) in enumerate(tris):
+        verts = []
+        for vx, vy in (a, b, c):
+            zt = _z_top(vx, vy)
+            verts.append(f"{vx:.5f} {vy:.5f} {max(0.01, zt - 0.04):.5f}")
+        for vx, vy in (a, b, c):
+            zt = _z_top(vx, vy)
+            verts.append(f"{vx:.5f} {vy:.5f} {zt:.5f}")
+        m_name = f"collar_slope_{idx}_{p_idx}_{t_idx}"
+        SubElement(asset, "mesh", name=m_name, vertex=" ".join(verts))
+        SubElement(
+            world,
+            "geom",
+            name=f"field_collar_{idx}_{p_idx}_{t_idx}",
+            type="mesh",
+            mesh=m_name,
+            friction="0.08 0.002 0.001",
+            contype="0",
+            conaffinity="1",
+        )
+
+
+def _has_floor_tunnel_near(field, cx: float, cy: float, op_radius_m: float) -> bool:
+    for it in getattr(field, "items", ()):
+        if it.kind != GeometryKind.OPENING or not getattr(it, "outline", ()):
+            continue
+        thr = getattr(it, "through", (0.0, 0.0, 0.0))
+        if len(thr) < 3 or abs(float(thr[2])) > 0.5:
+            continue
+        pts = [(float(p[0]), float(p[1]), float(p[2])) for p in it.outline]
+        if not pts or min(p[2] for p in pts) > 0.45:
+            continue
+        ox = sum(p[0] for p in pts) / len(pts)
+        oy = sum(p[1] for p in pts) / len(pts)
+        if hypot(ox - cx, oy - cy) <= op_radius_m + 0.55:
+            return True
+    return False
+
+
+def append_base_pocket_deflectors_xml(
+    asset: Element,
+    world: Element,
+    field,
+    top_openings: Sequence[TopOpeningInfo],
+) -> None:
+    """Emit a piece-only 8-sided cone skirt under horizontal top openings that sit on solid ground-level bases."""
+    if field is None or not top_openings:
+        return
+    emitted: set[tuple[int, int]] = set()
+    for o_idx, (oc, _, _, op_radius_m) in enumerate(top_openings):
+        key = (round(oc[0] * 100), round(oc[1] * 100))
+        if key in emitted or _has_floor_tunnel_near(field, oc[0], oc[1], op_radius_m):
+            continue
+        base_outer_r = 0.0
+        for it in getattr(field, "items", ()):
+            if it.kind != GeometryKind.SHAPE or not it.of.startswith("thing."):
+                continue
+            if it.of.endswith("carpet") or "tape" in it.of or "mark" in it.of:
+                continue
+            for pc in getattr(it, "pieces", ()):
+                z0, z1 = float(pc.band[0]), float(pc.band[1])
+                if not (z0 <= 0.15 and z1 >= 0.35) or len(pc.plan) < 3:
+                    continue
+                pts = [(float(p[0]), float(p[1])) for p in pc.plan]
+                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                if (max(xs) - min(xs)) > 12.0 and (max(ys) - min(ys)) > 5.0:
+                    continue
+                pcx = sum(xs) / len(xs)
+                pcy = sum(ys) / len(ys)
+                if hypot(pcx - oc[0], pcy - oc[1]) <= op_radius_m + 1.05:
+                    rmax = max(hypot(vx - oc[0], vy - oc[1]) for vx, vy in pts)
+                    if rmax > base_outer_r:
+                        base_outer_r = rmax
+        if base_outer_r <= 0.0:
+            continue
+        emitted.add(key)
+        r_in = 0.15
+        r_out = max(0.35, base_outer_r + 0.04)
+        z_in, z_out = 0.34, 0.005
+        slope = (z_in - z_out) / max(0.15, r_out - r_in)
+        z_apex = z_in + r_in * slope
+        verts = [f"{oc[0]:.5f} {oc[1]:.5f} {z_apex:.5f}"]
+        for k in range(8):
+            ang = 2.0 * pi * k / 8.0
+            ca, sa = cos(ang), sin(ang)
+            verts.append(f"{oc[0] + r_in * ca:.5f} {oc[1] + r_in * sa:.5f} {z_in:.5f}")
+            verts.append(f"{oc[0] + r_out * ca:.5f} {oc[1] + r_out * sa:.5f} {z_out:.5f}")
+        m_name = f"base_skirt_{o_idx}"
+        SubElement(asset, "mesh", name=m_name, vertex=" ".join(verts))
+        SubElement(
+            world,
+            "geom",
+            name=f"field_base_skirt_{o_idx}",
+            type="mesh",
+            mesh=m_name,
+            friction="0.08 0.002 0.001",
+            contype="0",
+            conaffinity="1",
+        )
 
 
 def _clip_segment_to_poly(
