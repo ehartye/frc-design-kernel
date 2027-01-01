@@ -515,6 +515,21 @@ def extract_season_supplies(
             continue
 
         if len(matched) >= count_per or (sup.whose is Belonging.EACH_ALLIANCE and len(matched) >= 2 * count_per):
+            shared_ring_al: dict[int, str] = {}
+            if (
+                owned_piece
+                and sup.whose is Belonging.EACH_ALLIANCE
+                and len(matched) >= 2 * count_per
+                and count_per > 0
+                and all(not isinstance(it.alliance, Alliance) for it in matched)
+            ):
+                valid_ring = [(idx, c) for idx, it in enumerate(matched) if (c := _item_centroid(it)) is not None]
+                if valid_ring:
+                    mx = sum(c[0] for _, c in valid_ring) / len(valid_ring)
+                    my = sum(c[1] for _, c in valid_ring) / len(valid_ring)
+                    valid_ring.sort(key=lambda pair: atan2(pair[1][1] - my, pair[1][0] - mx))
+                    for rank, (orig_idx, _) in enumerate(valid_ring):
+                        shared_ring_al[orig_idx] = ("BLUE", "RED")[(rank + (rank // count_per if count_per % 2 == 0 else 0)) % 2]
             for idx, it in enumerate(matched):
                 c = _item_centroid(it)
                 if c is None:
@@ -523,7 +538,7 @@ def extract_season_supplies(
                 stack_n = occupied_xy.get(bucket, 0)
                 occupied_xy[bucket] = stack_n + 1
                 z = 0.08 + 0.18 * stack_n
-                al_tag = it.alliance.name if (owned_piece and isinstance(it.alliance, Alliance)) else None
+                al_tag = it.alliance.name if (owned_piece and isinstance(it.alliance, Alliance)) else shared_ring_al.get(idx)
                 stock.append(StockSeed(f"st-{sup.id.split('.', 1)[-1]}-{idx + 1}", pid, (round(c[0], 4), round(c[1], 4), round(z, 3)), _enclosing_zone_key(field, c), alliance=al_tag))
         else:
             pack_zone_stock(season, matched, sup, pid, count_per, max_zone_pieces, field, stock, warnings, _enclosing_zone_key, owned_piece=owned_piece)
