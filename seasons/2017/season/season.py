@@ -4,6 +4,7 @@ Written pass by pass (skills/season-rules-breakdown/SKILL.md). Reading log: `# R
 Uses MODEL_VERSION = 34 (`WeightedCount` + `CountAtLeast(repeats=True)`) for fractional kPa boiler pressure.
 """
 
+import datetime
 import json
 import re
 import sys
@@ -228,6 +229,51 @@ DOC_MANUAL = Document(
     issued=NS,
     location="https://firstfrc.blob.core.windows.net/frc2017/Manual/2017FRCGameSeasonManual.pdf",
     sha256="80042839c16f60b405a4b686fb8d4823c79f8558c4565337cac729dee9ca6105",
+)
+
+DOC_DRAWING = Document(
+    id="doc.fe-00040",
+    label="2017 Field Assembly And Marking (FE-00040 rev A)",
+    kind=DocKind.DRAWING,
+    version="FE-00040 rev A (plus FE-00040-01, FE-00040-02, FE-00040-04, FE-00040-10)",
+    issued=datetime.date(2017, 2, 24),
+    location="https://firstfrc.blob.core.windows.net/frc2017/Drawings/2017FieldAssembly.pdf",
+    sha256="5b1852871e236788418cdd69a67106618f33f8cb5cc6eeaa9ecb7617e746d32f",
+)
+FE_2 = Source(
+    id="src.fe-00040-sheet-2", label="FE-00040 sheet 2", key="FE-00040 sheet 2",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=2, coverage=Coverage.COVERED,
+    quote="FE-00003 (4), FE-00040-01 (1), FE-00040-02 (1), FE-00040-04 (1), FE-00040-10 (1), GE-17025 (2), GE-17241 (1), GE-17242 (1), GE-17261 (5), GE-17298 (1), GE-17303 (1)",
+)
+FE_3 = Source(
+    id="src.fe-00040-sheet-3", label="FE-00040 sheet 3", key="FE-00040 sheet 3",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=3, coverage=Coverage.COVERED,
+    quote="2X 165.5, 114.3, 49.0, 78.5, 284.8",
+)
+FE_4 = Source(
+    id="src.fe-00040-sheet-4", label="FE-00040 sheet 4", key="FE-00040 sheet 4",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=4, coverage=Coverage.COVERED,
+    quote="2X 105.7, 30.0, 2X 277.4, 2X 385.0, 2X 93.3, 2X 185.3, 2X 42.0, 2X 52.0",
+)
+FE_01 = Source(
+    id="src.fe-00040-01", label="FE-00040-01", key="FE-00040-01",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=5, coverage=Coverage.COVERED,
+    quote="FE-00040-01 End Wall: FE-00001 (3), FE-00004 (3), FE-00012 (3), GE-17307 (1)",
+)
+FE_02 = Source(
+    id="src.fe-00040-02", label="FE-00040-02", key="FE-00040-02",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=6, coverage=Coverage.COVERED,
+    quote="FE-00040-02 Side Border: FE-00029 (2), FE-00047 (2), FE-00050 (7)",
+)
+FE_04 = Source(
+    id="src.fe-00040-04", label="FE-00040-04", key="FE-00040-04",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=7, coverage=Coverage.COVERED,
+    quote="FE-00040-04 End Wall: FE-00001 (3), FE-00004 (3), FE-00012 (3), GE-17270 (3), GE-17307 (1)",
+)
+FE_10 = Source(
+    id="src.fe-00040-10", label="FE-00040-10", key="FE-00040-10",
+    kind=SourceKind.FIGURE, document=DOC_DRAWING, page=8, coverage=Coverage.COVERED,
+    quote="FE-00040-10 Side Border: FE-00047 (2), FE-00050 (6), FE-00051 (1), FE-00052 (1)",
 )
 
 # Out-of-scope numbered rules with reasons (event/tournament/conduct/bag-and-tag/inspection-process/safety dress code).
@@ -544,17 +590,17 @@ ADD_ALLIANCE = AddsUp(id="addup.yellow-to-red-alliance", label="Two YELLOW CARDS
 # PASS 5: Named Things, Zones, and Pieces
 # =====================================================================================================================
 T_ARENA = thing("thing.arena", "ARENA", [SEC_3], ThingKind.FIELD, term="ARENA")
-T_FIELD = thing("thing.field", "FIELD", [SEC_3_2], ThingKind.FIELD, part_of=[T_ARENA], term="FIELD")
+T_FIELD = thing("thing.field", "FIELD", [SEC_3_2, FE_3], ThingKind.FIELD, part_of=[T_ARENA], term="FIELD")
 T_CARPET = thing("thing.carpet", "FIELD carpet", [SEC_3_2], ThingKind.FIXED_STRUCTURE, part_of=[T_FIELD], term=NS)
-T_GUARDRAIL = thing("thing.guardrail", "GUARDRAIL", [SEC_3_3], ThingKind.FIXED_STRUCTURE, part_of=[T_FIELD], term="GUARDRAIL")
-T_GATE = thing("thing.gate", "GUARDRAIL gate", [SEC_3_3], ThingKind.MOVING_STRUCTURE, copies=C(4), part_of=[T_GUARDRAIL], term=NS)
+T_GUARDRAIL = thing("thing.guardrail", "GUARDRAIL", [SEC_3_3, FE_02, FE_10], ThingKind.FIXED_STRUCTURE, part_of=[T_FIELD], term="GUARDRAIL")
+T_GATE = thing("thing.gate", "GUARDRAIL gate", [SEC_3_3, FE_02, FE_10], ThingKind.MOVING_STRUCTURE, copies=C(4), part_of=[T_GUARDRAIL], term=NS)
 
 D_FIELD_W = dim("dim.field-width", "FIELD width", [SEC_3_2], T_FIELD, Measure.WIDTH, band(L(27, "ft")))
 D_FIELD_D = dim("dim.field-depth", "FIELD depth", [SEC_3_2], T_FIELD, Measure.DEPTH, band(L(Fraction(163, 3), "ft")))
 D_GATE_W = dim("dim.gate-width", "Gate width", [SEC_3_3], T_GATE, Measure.WIDTH, band(L(38)))
 
 # AIRSHIP and its elements
-T_AIRSHIP = thing("thing.airship", "AIRSHIP", [SEC_3_4], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ARENA], term="AIRSHIP")
+T_AIRSHIP = thing("thing.airship", "AIRSHIP", [SEC_3_4, FE_2, FE_3], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ARENA], term="AIRSHIP")
 T_PORT = thing("thing.port", "PORT", [SEC_3_4], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(3), part_of=[T_AIRSHIP], term="PORT")
 T_ROTOR = thing("thing.rotor", "ROTOR", [SEC_3_4_1], ThingKind.MOVING_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(4), part_of=[T_AIRSHIP], term="ROTOR")
 T_LIFT = thing("thing.lift", "LIFT", [SEC_3_5], ThingKind.MOVING_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(3), part_of=[T_AIRSHIP], term="LIFT")
@@ -564,7 +610,7 @@ T_ROPE = thing("thing.rope", "ROPE", [SEC_3_8], ThingKind.MOVING_STRUCTURE, belo
 T_TOUCHPAD = thing("thing.touchpad", "TOUCHPAD", [SEC_3_9], ThingKind.MOVING_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(3), part_of=[T_AIRSHIP], term="TOUCHPAD")
 T_CRANK = thing("thing.crank", "CRANK", [SEC_3_4_2], ThingKind.MOVING_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, copies=C(3), part_of=[T_AIRSHIP], term="CRANK")
 T_AXLE = thing("thing.axle", "AXLE", [SEC_3_4_2], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_AIRSHIP], term="AXLE")
-T_HOPPER = thing("thing.hopper", "HOPPER", [SEC_3_10], ThingKind.MOVING_STRUCTURE, belongs=Belonging.SHARED, copies=C(5), part_of=[T_ARENA], term="HOPPER")
+T_HOPPER = thing("thing.hopper", "HOPPER", [SEC_3_10, FE_2, FE_3], ThingKind.MOVING_STRUCTURE, belongs=Belonging.SHARED, copies=C(5), part_of=[T_ARENA], term="HOPPER")
 
 D_PORT_W = dim("dim.port-width", "PORT width", [SEC_3_4], T_PORT, Measure.WIDTH, band(L(13)))
 D_PORT_H = dim("dim.port-height", "PORT height", [SEC_3_4], T_PORT, Measure.HEIGHT, band(L(Fraction(39, 2))))
@@ -574,7 +620,7 @@ D_HOP_D = dim("dim.hopper-depth", "HOPPER container depth", [SEC_3_10], T_HOPPER
 D_HOP_H = dim("dim.hopper-height", "HOPPER container height", [SEC_3_10], T_HOPPER, Measure.HEIGHT, band(L(46)))
 
 # ALLIANCE WALL, PLAYER STATION, LOADING STATIONS, BOILER
-T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", [SEC_3_11], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_FIELD], term="ALLIANCE WALL")
+T_ALLIANCE_WALL = thing("thing.alliance-wall", "ALLIANCE WALL", [SEC_3_11, FE_01, FE_04], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_FIELD], term="ALLIANCE WALL")
 T_PLAYER_STATION = thing("thing.player-station", "PLAYER STATION", [SEC_3_11_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_TEAM, part_of=[T_ALLIANCE_WALL], term="PLAYER STATION")
 T_PS_SHELF = thing("thing.player-station-shelf", "PLAYER STATION shelf", [SEC_3_11_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_TEAM, part_of=[T_PLAYER_STATION], term=NS)
 T_HOOK_LOOP = thing("thing.hook-and-loop", "PLAYER STATION hook-and-loop tape", [SEC_3_11_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_TEAM, part_of=[T_PS_SHELF], term=NS)
@@ -583,11 +629,11 @@ T_ETHERNET = thing("thing.ethernet-cable", "PLAYER STATION Ethernet cable", [SEC
 T_ESTOP = thing("thing.estop", "Emergency Stop (E-Stop) button", [SEC_3_11_1], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_TEAM, part_of=[T_PLAYER_STATION], term=NS)
 T_BANNER = thing("thing.banner", "Team BANNER", [RULES["C10"], RULES["C11"]], ThingKind.TEAM_EQUIPMENT, belongs=Belonging.EACH_TEAM, term="BANNER")
 
-T_OVERFLOW_LS = thing("thing.overflow-loading-station", "Overflow LOADING STATION", [SEC_3_11_2], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ALLIANCE_WALL], term=NS)
-T_RETURN_LS = thing("thing.return-loading-station", "Return LOADING STATION", [SEC_3_11_3], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ALLIANCE_WALL], term=NS)
+T_OVERFLOW_LS = thing("thing.overflow-loading-station", "Overflow LOADING STATION", [SEC_3_11_2], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ALLIANCE_WALL], term="Overflow LOADING STATION")
+T_RETURN_LS = thing("thing.return-loading-station", "Return LOADING STATION", [SEC_3_11_3], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ALLIANCE_WALL], term="Return LOADING STATION")
 T_LOADING_STATION = thing("thing.loading-station", "LOADING STATION", [SEC_3_11_2, SEC_3_11_3], ThingKind.GROUPING, belongs=Belonging.EACH_ALLIANCE, members=[T_OVERFLOW_LS, T_RETURN_LS], term="LOADING STATION")
 
-T_BOILER = thing("thing.boiler", "BOILER", [SEC_3_11_4], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ALLIANCE_WALL], term="BOILER")
+T_BOILER = thing("thing.boiler", "BOILER", [SEC_3_11_4, FE_2, FE_3], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_ALLIANCE_WALL], term="BOILER")
 T_HIGH_GOAL = thing("thing.high-goal", "High Efficiency GOAL", [SEC_3_11_4], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_BOILER], term=NS)
 T_LOW_GOAL = thing("thing.low-goal", "Low Efficiency GOAL", [SEC_3_11_4], ThingKind.FIXED_STRUCTURE, belongs=Belonging.EACH_ALLIANCE, part_of=[T_BOILER], term=NS)
 T_GOAL = thing("thing.goal", "GOAL", [SEC_3_11_4], ThingKind.GROUPING, belongs=Belonging.EACH_ALLIANCE, members=[T_HIGH_GOAL, T_LOW_GOAL], term="GOAL")
@@ -606,7 +652,7 @@ D_LG_BOT = dim("dim.low-goal-bottom", "Low Efficiency GOAL bottom height", [SEC_
 # Zones (Section 3.1)
 Z_FIELD = zone("zone.field", "FIELD", [SEC_3_2], belongs=Belonging.SHARED, term="FIELD")
 Z_OUTSIDE_FIELD = zone("zone.outside-field", "Outside the FIELD", [RULES["S05"]], belongs=Belonging.SHARED, term=NS)
-Z_ALLIANCE_STATION = zone("zone.alliance-station", "ALLIANCE STATION", [SEC_3_1], tape=Tape.INCLUDED, term="ALLIANCE STATION")
+Z_ALLIANCE_STATION = zone("zone.alliance-station", "ALLIANCE STATION", [SEC_3_1, FE_4], tape=Tape.INCLUDED, term="ALLIANCE STATION")
 Z_BASE_LINE = zone("zone.base-line", "BASE LINE", [SEC_3_1], form=ZoneForm.PLANE, tape=Tape.INCLUDED, term="BASE LINE")
 Z_KEY = zone("zone.key", "KEY", [SEC_3_1], tape=Tape.INCLUDED, term="KEY")
 Z_LAUNCHPAD = zone("zone.launchpad", "LAUNCHPAD", [SEC_3_1], tape=Tape.INCLUDED, term="LAUNCHPAD")
@@ -1987,3 +2033,19 @@ for _sec, _snippet in (
     ("10.7", "In addition to rule violations explicitly listed ... As noted in Section 4.4 Rule Violations and C"),
 ):
     S(f"st.{_sec}-bg-1", _sec, _snippet, "IS", "", "section description, examples, or background prose", scope="OUT_NOT_A_RULE")
+
+# Drawing sources (read_from IMAGE: numbers and short BOM labels only, FE-00040 rev A)
+S("st.fe-00040-sheet-2-1", "FE-00040 sheet 2", FE_2.quote, "IS", T_AIRSHIP, "drawn field assembly BOM quantities",
+  read_from="IMAGE", rows=[T_AIRSHIP, T_HOPPER, T_BOILER])
+S("st.fe-00040-sheet-3-1", "FE-00040 sheet 3", FE_3.quote, "IS", T_FIELD, "drawn structure placement dimensions",
+  read_from="IMAGE", rows=[T_FIELD, T_AIRSHIP, T_HOPPER, T_BOILER])
+S("st.fe-00040-sheet-4-1", "FE-00040 sheet 4", FE_4.quote, "IS", Z_ALLIANCE_STATION, "drawn zone and tape line dimensions",
+  read_from="IMAGE", rows=[Z_ALLIANCE_STATION])
+S("st.fe-00040-01-1", "FE-00040-01", FE_01.quote, "IS", T_ALLIANCE_WALL, "drawn end wall BOM",
+  read_from="IMAGE", rows=[T_ALLIANCE_WALL])
+S("st.fe-00040-02-1", "FE-00040-02", FE_02.quote, "IS", T_GUARDRAIL, "drawn side border and gate BOM",
+  read_from="IMAGE", rows=[T_GUARDRAIL, T_GATE])
+S("st.fe-00040-04-1", "FE-00040-04", FE_04.quote, "IS", T_ALLIANCE_WALL, "drawn end wall BOM",
+  read_from="IMAGE", rows=[T_ALLIANCE_WALL])
+S("st.fe-00040-10-1", "FE-00040-10", FE_10.quote, "IS", T_GUARDRAIL, "drawn side border and gate BOM",
+  read_from="IMAGE", rows=[T_GUARDRAIL, T_GATE])

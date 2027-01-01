@@ -19,6 +19,154 @@
    "sha256": "80042839c16f60b405a4b686fb8d4823c79f8558c4565337cac729dee9ca6105"
   },
   {
+   "type": "Document",
+   "id": "doc.fe-00040",
+   "label": "2017 Field Assembly And Marking (FE-00040 rev A)",
+   "kind": {
+    "word": "DocKind",
+    "name": "DRAWING"
+   },
+   "version": "FE-00040 rev A (plus FE-00040-01, FE-00040-02, FE-00040-04, FE-00040-10)",
+   "issued": {
+    "date": "2017-02-24"
+   },
+   "location": "https://firstfrc.blob.core.windows.net/frc2017/Drawings/2017FieldAssembly.pdf",
+   "sha256": "5b1852871e236788418cdd69a67106618f33f8cb5cc6eeaa9ecb7617e746d32f"
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00040-sheet-2",
+   "label": "FE-00040 sheet 2",
+   "key": "FE-00040 sheet 2",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00040"
+   },
+   "page": 2,
+   "quote": "FE-00003 (4), FE-00040-01 (1), FE-00040-02 (1), FE-00040-04 (1), FE-00040-10 (1), GE-17025 (2), GE-17241 (1), GE-17242 (1), GE-17261 (5), GE-17298 (1), GE-17303 (1)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00040-sheet-3",
+   "label": "FE-00040 sheet 3",
+   "key": "FE-00040 sheet 3",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00040"
+   },
+   "page": 3,
+   "quote": "2X 165.5, 114.3, 49.0, 78.5, 284.8",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00040-sheet-4",
+   "label": "FE-00040 sheet 4",
+   "key": "FE-00040 sheet 4",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00040"
+   },
+   "page": 4,
+   "quote": "2X 105.7, 30.0, 2X 277.4, 2X 385.0, 2X 93.3, 2X 185.3, 2X 42.0, 2X 52.0",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00040-01",
+   "label": "FE-00040-01",
+   "key": "FE-00040-01",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00040"
+   },
+   "page": 5,
+   "quote": "FE-00040-01 End Wall: FE-00001 (3), FE-00004 (3), FE-00012 (3), GE-17307 (1)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00040-02",
+   "label": "FE-00040-02",
+   "key": "FE-00040-02",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00040"
+   },
+   "page": 6,
+   "quote": "FE-00040-02 Side Border: FE-00029 (2), FE-00047 (2), FE-00050 (7)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00040-04",
+   "label": "FE-00040-04",
+   "key": "FE-00040-04",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00040"
+   },
+   "page": 7,
+   "quote": "FE-00040-04 End Wall: FE-00001 (3), FE-00004 (3), FE-00012 (3), GE-17270 (3), GE-17307 (1)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
+   "type": "Source",
+   "id": "src.fe-00040-10",
+   "label": "FE-00040-10",
+   "key": "FE-00040-10",
+   "kind": {
+    "word": "SourceKind",
+    "name": "FIGURE"
+   },
+   "document": {
+    "ref": "doc.fe-00040"
+   },
+   "page": 8,
+   "quote": "FE-00040-10 Side Border: FE-00047 (2), FE-00050 (6), FE-00051 (1), FE-00052 (1)",
+   "coverage": {
+    "word": "Coverage",
+    "name": "COVERED"
+   }
+  },
+  {
    "type": "Source",
    "id": "src.s01",
    "label": "S01",
@@ -4919,6 +5067,9 @@
    "sources": [
     {
      "ref": "src.sec-3-2"
+    },
+    {
+     "ref": "src.fe-00040-sheet-3"
     }
    ],
    "term": "FIELD",
@@ -4994,6 +5145,12 @@
    "sources": [
     {
      "ref": "src.sec-3-3"
+    },
+    {
+     "ref": "src.fe-00040-02"
+    },
+    {
+     "ref": "src.fe-00040-10"
     }
    ],
    "term": "GUARDRAIL",
@@ -5030,6 +5187,12 @@
    "sources": [
     {
      "ref": "src.sec-3-3"
+    },
+    {
+     "ref": "src.fe-00040-02"
+    },
+    {
+     "ref": "src.fe-00040-10"
     }
    ],
    "term": {
@@ -5069,6 +5232,12 @@
    "sources": [
     {
      "ref": "src.sec-3-4"
+    },
+    {
+     "ref": "src.fe-00040-sheet-2"
+    },
+    {
+     "ref": "src.fe-00040-sheet-3"
     }
    ],
    "term": "AIRSHIP",
@@ -5429,6 +5598,12 @@
    "sources": [
     {
      "ref": "src.sec-3-10"
+    },
+    {
+     "ref": "src.fe-00040-sheet-2"
+    },
+    {
+     "ref": "src.fe-00040-sheet-3"
     }
    ],
    "term": "HOPPER",
@@ -5465,6 +5640,12 @@
    "sources": [
     {
      "ref": "src.sec-3-11"
+    },
+    {
+     "ref": "src.fe-00040-01"
+    },
+    {
+     "ref": "src.fe-00040-04"
     }
    ],
    "term": "ALLIANCE WALL",
@@ -5769,10 +5950,7 @@
      "ref": "src.sec-3-11-2"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "Overflow LOADING STATION",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -5808,10 +5986,7 @@
      "ref": "src.sec-3-11-3"
     }
    ],
-   "term": {
-    "word": "Blank",
-    "name": "NOT_STATED"
-   },
+   "term": "Return LOADING STATION",
    "kind": {
     "word": "ThingKind",
     "name": "FIXED_STRUCTURE"
@@ -5887,6 +6062,12 @@
    "sources": [
     {
      "ref": "src.sec-3-11-4"
+    },
+    {
+     "ref": "src.fe-00040-sheet-2"
+    },
+    {
+     "ref": "src.fe-00040-sheet-3"
     }
    ],
    "term": "BOILER",
@@ -8337,6 +8518,9 @@
    "sources": [
     {
      "ref": "src.sec-3-1"
+    },
+    {
+     "ref": "src.fe-00040-sheet-4"
     }
    ],
    "term": "ALLIANCE STATION",
