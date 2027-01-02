@@ -290,7 +290,14 @@ def step_3d_climber_driver(
         data.ctrl[drv.lift_act] = pre_u
     reach_tgt = float(mast_info["reachTravelM"]) if mast_info else 0.35
     data.ctrl[drv.reach_act] = drv._snap_reach if drv._snap_reach is not None else reach_tgt * float(np.clip(local_u / 0.30, 0.0, 1.0))
-    if not drv.snapped and local_u >= 0.28 and ends is not None:
+    if not drv.snapped and local_u >= 0.28 and ends is None and goal_z >= 0.04 and endgame_target is not None and isinstance(endgame_target.target_xyz[0], (int, float)):
+        z_plat = wheel_radius + goal_z
+        data.qpos[qadr], data.qpos[qadr + 1], data.qpos[qadr + 2] = float(endgame_target.target_xyz[0]), float(endgame_target.target_xyz[1]), z_plat
+        data.qvel[drv.root_dof:drv.root_dof + 6] = 0.0
+        drv.snapped, drv._snap_reach, drv._snap_rz = True, 0.0, z_plat
+        if keys[s_idx]:
+            drv.latched_key = keys[s_idx]
+    elif not drv.snapped and local_u >= 0.28 and ends is not None:
         ax, ay, az = float(ends[0][0]), float(ends[0][1]), float(ends[0][2])
         bx, by, bz = float(ends[1][0]), float(ends[1][1]), float(ends[1][2])
         htip = data.xpos[drv.hook_body] + data.xmat[drv.hook_body].reshape(3, 3) @ np.array([0.025, 0.0, 0.0])
@@ -317,7 +324,7 @@ def step_3d_climber_driver(
         data.qpos[qadr + 3:qadr + 7], data.qvel[drv.root_dof:drv.root_dof + 6] = uq, 0.0
         if drv._snap_rz is not None:
             data.ctrl[drv.lift_act] = max(-0.44, min(0.0, drv._snap_rz - mast_z - z_fin))
-        model.eq_data[drv.hold_eq, 0:3], model.eq_data[drv.hold_eq, 3:6], model.eq_data[drv.hold_eq, 6:10] = 0.0, data.xpos[drv.root], uq
+        model.eq_data[drv.hold_eq, 0:3], model.eq_data[drv.hold_eq, 3:6], model.eq_data[drv.hold_eq, 6:10] = 0.0, [float(data.qpos[qadr]), float(data.qpos[qadr + 1]), z_fin], uq
         data.eq_active[drv.hold_eq], drv.latched_s = 1, now
         cur_p = normalize_climb_period(phase_ctrl)
         drv.latched_period = cur_p

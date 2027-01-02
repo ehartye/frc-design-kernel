@@ -47,6 +47,23 @@ from .concept_mujoco_snapshot import (
     hold_resting_and_parked, step_3d_staffed_supplies,
 )
 
+def _record_rest_place(driver, tgt, out_p, bid: int, inactive_idx, bid_to_idx) -> list[dict]:
+    seed = driver.stock_seeds.get(bid)
+    seed_kind = seed.kind if seed is not None else ""
+    sup_tid = tgt.support_key.split(" ", 1)[0] if tgt.support_key else ""
+    rest_z = float(tgt.center_xyz[2])
+    if driver.placements is not None and tgt.support_key and sup_tid in driver.placements.rules.stackable_things:
+        rest_z = driver.placements.next_stack_z(tgt.support_key, rest_z, 2.0 * driver.half_height, max_height_m=out_p.place_height_max_m)
+    driver.resting_poses[bid] = (float(tgt.center_xyz[0]), float(tgt.center_xyz[1]), rest_z)
+    out = driver.placements.record_placement(
+        tgt.resolved_id, driver.entry.alliance, driver.stock[bid], tgt.support_key,
+        piece_kind=seed_kind, release_height_max_m=out_p.place_height_max_m, piece_height_m=2.0 * driver.half_height,
+    ) if (driver.placements is not None and tgt.support_key) else []
+    if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
+        inactive_idx.add(bid_to_idx[bid])
+    return out
+
+
 class ConceptPortDriver:
     """Newton-3rd-law intake, hopper weight reaction, shooter/placer, and climber driver."""
 
@@ -343,11 +360,7 @@ class ConceptPortDriver:
             gid = model.body_geomadr[bid]
             model.geom_contype[gid] = model.geom_conaffinity[gid] = 0
             if tgt.resolved_after_score == "rest":
-                self.resting_poses[bid] = (float(tgt.center_xyz[0]), float(tgt.center_xyz[1]), float(tgt.center_xyz[2]))
-                if self.placements is not None and tgt.support_key:
-                    flags["states"].extend(self.placements.record_placement(tgt.resolved_id, self.entry.alliance, self.stock[bid], tgt.support_key))
-                if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
-                    inactive_idx.add(bid_to_idx[bid])
+                flags["states"].extend(_record_rest_place(self, tgt, out, bid, inactive_idx, bid_to_idx))
             elif tgt.opening_key:
                 flags["events"].append({"key": tgt.opening_key, "at": round(now, 4), "piece": self.stock[bid], "robot": self.name, "direction": "FORWARD"})
                 if inactive_idx is not None and bid_to_idx is not None and bid in bid_to_idx:
@@ -561,6 +574,6 @@ class ConceptPortDriver:
         unlatch_3d_climber_driver(self, now, model, data, WHEEL_RADIUS)
 
     def step_climber(self, now: float, model, data, enabled: bool, climbing: bool, endgame_target=None, all_targets=(), phase_ctrl: str = "DRIVER_OPERATED") -> None:
-        if endgame_target is not None and _target_z(endgame_target) <= 0.30:
+        if endgame_target is not None and _target_z(endgame_target) <= 0.04 and float(getattr(endgame_target, "lift_body_bottom_m", 0.0)) < 0.04:
             return
         step_3d_climber_driver(self, now, model, data, enabled, climbing, WHEEL_RADIUS, endgame_target, all_targets, phase_ctrl)

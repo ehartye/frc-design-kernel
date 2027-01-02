@@ -205,8 +205,10 @@ def _repair_connectivity(
             break
         pairs = sorted(
             (hypot(nodes[u].x_m - nodes[v].x_m, nodes[u].y_m - nodes[v].y_m), u, v)
-            for comp in comps[1:] for u in comp if u not in protected_nodes
-            for v in comps[0] if v not in protected_nodes
+            for a_i in range(len(comps))
+            for b_i in range(a_i + 1, len(comps))
+            for u in comps[a_i] if u not in protected_nodes
+            for v in comps[b_i] if v not in protected_nodes
         )
         added = False
         for _, u, v in pairs:
@@ -304,7 +306,7 @@ def compile_field_graph(
                 linked += 1
                 if linked >= 3:
                     break
-    _repair_connectivity(nodes, edges, seen_edges, protected, ground_polys, ceiling_zones, ramp_boxes, boundary, edge_clear)
+    _repair_connectivity(nodes, edges, seen_edges, protected, ground_polys, ceiling_zones, ramp_boxes, boundary, min(edge_clear, 0.26 * bot_width_m + clearance_m))
     return CorridorGraph(nodes, edges, ceiling_zones=ceiling_zones, solid_polygons=polygons)
 
 
@@ -346,25 +348,73 @@ def validate_corridor_graph(graph: CorridorGraph, env: BotEnvelope, *, margin_m:
             if v in undir:
                 undir[u].add(v)
                 undir[v].add(u)
-    vis, comps = set(), []
-    for start in allowed:
-        if start in vis:
-            continue
-        comp, stack = [], [start]
-        vis.add(start)
-        while stack:
-            cur = stack.pop()
-            comp.append(cur)
-            for nxt in undir[cur]:
-                if nxt not in vis:
-                    vis.add(nxt)
-                    stack.append(nxt)
-        comps.append(comp)
-    comps.sort(key=lambda c: (-len(c), c[0]))
-    connected_pairs = sum(len(c) * (len(c) - 1) // 2 for c in comps)
-    disconnected = tuple(sorted(nid for c in comps[1:] for nid in c)) if len(comps) > 1 else ()
+
+    def _find_comps(subset: Sequence[str]) -> list[list[str]]:
+        ss, vis, out = set(subset), set(), []
+        for start in subset:
+            if start in vis:
+                continue
+            comp, stack = [], [start]
+            vis.add(start)
+            while stack:
+                cur = stack.pop()
+                comp.append(cur)
+                for nxt in undir[cur]:
+                    if nxt in ss and nxt not in vis:
+                        vis.add(nxt)
+                        stack.append(nxt)
+            out.append(comp)
+        out.sort(key=lambda c: (-len(c), c[0]))
+        return out
+
+    split_cx = _full_width_divider_x(graph, env)
+    if split_cx is not None:
+        halves = [
+            [n for n in allowed if graph.points[n].x_m < split_cx],
+            [n for n in allowed if graph.points[n].x_m > split_cx],
+        ]
+        disconnected_list: list[str] = []
+        connected_pairs = 0
+        total_pairs = 0
+        for half in halves:
+            if not half:
+                continue
+            h_comps = _find_comps(half)
+            connected_pairs += sum(len(c) * (len(c) - 1) // 2 for c in h_comps)
+            total_pairs += len(half) * (len(half) - 1) // 2
+            if len(h_comps) > 1:
+                disconnected_list.extend(nid for c in h_comps[1:] for nid in c)
+        disconnected = tuple(sorted(disconnected_list))
+    else:
+        comps = _find_comps(allowed)
+        connected_pairs = sum(len(c) * (len(c) - 1) // 2 for c in comps)
+        total_pairs = len(allowed) * (len(allowed) - 1) // 2
+        disconnected = tuple(sorted(nid for c in comps[1:] for nid in c)) if len(comps) > 1 else ()
     valid = len(allowed) > 0 and len(disconnected) == 0 and not any(r == "obstacle_blocked" for _, _, r in blocked_edges) and not ramp_issues
-    return GraphValidationReport(valid, len(graph.points), len(graph.edges), connected_pairs, len(allowed) * (len(allowed) - 1) // 2, disconnected, tuple(blocked_edges), tuple(ramp_issues))
+    return GraphValidationReport(valid, len(graph.points), len(graph.edges), connected_pairs, total_pairs, disconnected, tuple(blocked_edges), tuple(ramp_issues))
+
+
+def _full_width_divider_x(graph: CorridorGraph, env: BotEnvelope) -> float | None:
+    """Return divider X coordinate when a solid central barrier spans >= 88% of field width."""
+    if not graph.solid_polygons or not graph.points:
+        return None
+    xs = [n.x_m for n in graph.points.values()]
+    ys = [n.y_m for n in graph.points.values()]
+    if len(xs) < 2 or len(ys) < 2:
+        return None
+    cx = 0.5 * (min(xs) + max(xs))
+    span_x = max(1.0, max(xs) - min(xs))
+    span_y = max(1.0, max(ys) - min(ys))
+    for obs in graph.solid_polygons:
+        if obs.z0 > 0.05 or obs.z1 < env.clearance_m + 0.02:
+            continue
+        ox0, ox1, oy0, oy1 = obs.bbox
+        obs_span_x, obs_span_y = ox1 - ox0, oy1 - oy0
+        if obs_span_x >= 0.35 * span_x:
+            continue
+        if ox0 <= cx <= ox1 and obs_span_y >= 0.88 * span_y and oy0 <= min(ys) + 0.25 and oy1 >= max(ys) - 0.25:
+            return 0.5 * (ox0 + ox1)
+    return None
 
 
 def corridor_graph_to_dict(graph: CorridorGraph) -> dict[str, Any]:

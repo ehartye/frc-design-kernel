@@ -99,7 +99,11 @@ def resolve_piece_specs(
         parsed.append((pid, diameters, lengths, heights, mass))
     for grp in season.of_type(Thing):
         if grp.kind is ThingKind.GROUPING and grp.members:
-            member_ids = {m.id for m in grp.members if isinstance(m, Piece)}
+            member_objs = [m for m in grp.members if isinstance(m, Piece)]
+            shapes = {getattr(m, "shape", None) for m in member_objs}
+            if len(member_objs) < 2 or len(shapes) != 1:
+                continue
+            member_ids = {m.id for m in member_objs}
             found_m = next((m for pid, _, _, _, m in parsed if pid in member_ids and m is not None), None)
             if found_m is not None:
                 for mid in member_ids:
@@ -115,7 +119,8 @@ def resolve_piece_specs(
             radius = 0.5 * max(extents) if extents else None
             height = max(heights) if heights else None
         r_m = radius if radius is not None else float(default_radius_m)
-        m_kg = mass if mass is not None else group_mass.get(pid, float(default_mass_kg))
+        raw_m = mass if mass is not None else group_mass.get(pid, float(default_mass_kg))
+        m_kg = raw_m if (raw_m is not None and raw_m > 0.0) else float(default_mass_kg)
         if overrides and pid in overrides:
             r_m, m_kg = float(overrides[pid][0]), float(overrides[pid][1])
         h_m = height if height is not None else (0.05 if shape_name == "ring" else 2.0 * r_m)
@@ -345,6 +350,8 @@ class PlacementLedger:
     """Tracks placed pieces on modeled field solids and emits matching native Referee state facts."""
 
     def __init__(self, season, field):
+        from .placement_rules import discover_placement_rule_graph
+
         self.season = season
         self.field = field
         self.shape_keys: set[str] = set()
@@ -352,44 +359,41 @@ class PlacementLedger:
             if item.kind == GeometryKind.SHAPE:
                 side = item.alliance.name.lower() if isinstance(item.alliance, Alliance) else "none"
                 self.shape_keys.add(f"{item.of} {side} {item.copy}")
-        self.element_states: dict[str, str] = {}
-        self.alliance_states: dict[str, str] = {}
-        for ach in season.of_type(Achievement):
-            if not isinstance(ach.test, Observed) or ach.test.nature is not Nature.STATE or ach.test.defining:
-                continue
-            things = [unwrap(x).id for x in ach.test.involves if isinstance(unwrap(x), Thing)]
-            piece_states = [unwrap(x).id for x in ach.test.involves if isinstance(unwrap(x), (Achievement, Piece))]
-            if not things or not piece_states:
-                continue
-            if ach.actor is Actor.ELEMENT:
-                self.element_states.setdefault(things[0], ach.id)
-            elif ach.actor is Actor.ALLIANCE:
-                self.alliance_states.setdefault(things[0], ach.id)
+        self.rules = discover_placement_rule_graph(season, field)
+        self.element_states: dict[str, str] = dict(self.rules.element_states)
+        self.alliance_states: dict[str, str] = dict(self.rules.alliance_states)
         self.occupied: dict[str, int] = {}
         self.alliance_counts: dict[tuple[str, str], int] = {}
         self.piece_support: dict[str, str] = {}
+        self.support_piece_counts: dict[tuple[str, str], int] = {}
+        self.stack_heights: dict[str, float] = {}
+        self.stack_counts: dict[str, int] = {}
+        self.max_release_by_support: dict[str, float] = {}
+        self.completed_supports: set[str] = set()
+        self.scored_primary_by_alliance: dict[tuple[str, str], int] = {}
+        self.bonus_used_by_alliance: dict[tuple[str, str], int] = {}
 
     def validate_support(self, support_key: str) -> None:
         """Raise ValueError when a placement target names a support solid missing from ``field``."""
         if support_key and self.field is not None and support_key not in self.shape_keys:
             raise ValueError(f"placement target support '{support_key}' has no SHAPE solid in field geometry")
 
-    def record_placement(self, target_id: str, alliance: str, piece_id: str, support_key: str) -> list[dict]:
-        """Record a placed piece and return any judged element/alliance state assertions for Referee."""
-        self.occupied[target_id] = self.occupied.get(target_id, 0) + 1
-        assertions: list[dict] = []
-        if not support_key:
-            return assertions
-        self.piece_support[piece_id] = support_key
-        thing_id = support_key.split(" ", 1)[0]
-        if thing_id in self.element_states:
-            assertions.append({"state": self.element_states[thing_id], "holder": support_key, "holds": True})
-        if thing_id in self.alliance_states:
-            st_id = self.alliance_states[thing_id]
-            key = (st_id, alliance.upper())
-            self.alliance_counts[key] = self.alliance_counts.get(key, 0) + 1
-            assertions.append({"state": st_id, "holder": alliance.upper(), "holds": True, "count": self.alliance_counts[key]})
-        return assertions
+    def next_stack_z(self, support_key: str, base_z_m: float, piece_height_m: float = 0.30, *, max_height_m: float | None = None) -> float:
+        """Return vertical placement center for the next piece stacked on ``support_key``."""
+        z = float(base_z_m) + self.stack_counts.get(support_key, 0) * max(0.05, float(piece_height_m))
+        return round(min(z, max(float(base_z_m), float(max_height_m))) if max_height_m is not None else z, 4)
+
+    def record_placement(
+        self, target_id: str, alliance: str, piece_id: str, support_key: str, *,
+        piece_kind: str = "", release_height_max_m: float | None = None, piece_height_m: float | None = None,
+    ) -> list[dict]:
+        """Record a placed piece and return non-defining element/alliance state assertions for Referee."""
+        from .placement_rules import apply_ledger_placement
+
+        return apply_ledger_placement(
+            self, target_id, alliance, piece_id, support_key,
+            piece_kind=piece_kind, release_height_max_m=release_height_max_m, piece_height_m=piece_height_m,
+        )
 
 
 def _zone_poly_area(poly: Sequence[tuple[float, float]]) -> float:
