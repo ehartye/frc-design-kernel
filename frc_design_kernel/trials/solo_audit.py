@@ -218,9 +218,10 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
     moving_fire = bool(out.fires_while_moving and out.kind == "ranged")
     pile_gap_s = (0.06 if moving_fire else 0.18) if (prim_cap >= 10 and len(elig_stock) > 20) else (0.38 + (0.30 if len(elig_stock) <= 30 else 0.0))
     acq_s = eff_in_s + pile_gap_s
+    is_nonhol = str(getattr(spec, "drive_type", "")).lower() in ("differential", "tank")
     single_moving_fire = bool(moving_fire and prim_cap <= 3)
-    shuttle_overhead = (1.0 if single_moving_fire else 2.0) if prim_cap <= 3 else (2.2 if moving_fire else 3.6)
-    rt_mult = 1.22 if single_moving_fire else 1.35
+    shuttle_overhead = ((1.0 if single_moving_fire else 2.0) if prim_cap <= 3 else (2.2 if moving_fire else 3.6)) + (1.35 if is_nonhol else 0.0)
+    rt_mult = (1.22 if single_moving_fire else 1.35) * (1.18 if is_nonhol else 1.0)
     fire_stall_s = eff_out_s * (0.45 if (moving_fire and not out.requires_stop and (prim_cap <= 3 or out.has_turret)) else 1.0)
     eff_fire_s, eff_rt_s = fire_stall_s + 0.05, rt_mult * rt_travel_s + shuttle_overhead
     auto_rt_s = _auto_round_trip_s(scenario, entry, tgt, out, elig_stock, rt_travel_s)
@@ -275,7 +276,10 @@ def estimate_expected_solo_score(scenario, bot_id: str = "B1", *, seconds: float
     if not recirculates:
         raw_tele = min(raw_tele, max(0.0, finite_pool - auto_shots))
 
-    auto_piece_pts, tele_piece_pts, _, primary_pts = allocate_scored_points(targets, auto_shots, raw_tele, eff_acc, season, spec)
+    auto_piece_pts, tele_piece_pts, _, primary_pts = allocate_scored_points(
+        targets, auto_shots, raw_tele, eff_acc, season, spec,
+        initial_placements=getattr(scenario, "initial_placements", ()), alliance=al,
+    )
     tele_piece_pts = round(tele_piece_pts + sec_pts_total, 1)
     human_direct_pts = round(
         sum(min(int(s.count), int((auto_s + open_tele_s) / max(0.8, float(s.interval_s)))) * float(s.throw_success) * primary_pts for s in direct_sups),
@@ -339,6 +343,7 @@ def evaluate_solo_expectation(
     other_six = serial_ok and path_ok and lane_ok and climb_ok and route_ok and human_ok
     explained_ok = _check_expected_explained(
         scenario, entry, alliance, expected_total, expected_range, actual_total, delta_pts, captured, shots, placed, banked, other_six,
+        season=season,
     )
     checks = (
         ("serial_intake_violation", serial_ok), ("path_smoothness_violation", path_ok),

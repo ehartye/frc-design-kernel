@@ -10,6 +10,7 @@ from math import atan2, cos, hypot, isfinite, pi, sin, sqrt, tan
 from ..source.concept_geometry_spec import GRAVITY
 from .concept_endgame import EndgameTargetSpec
 from .concept_metrics import StaffedSupplySpec
+from .concept_preloads import InitialPlacementSpec
 from .corridor_nav import CorridorGraph
 from .driver_profile import PRESET_DRIVERS, DriverProfile
 from .role_types import RolePolicy
@@ -151,6 +152,7 @@ class ConceptMatchScenario:
     rate_limits: RateLimits | None = None
     use_field_obstacles: bool = True
     banking_targets: Mapping[str, object] = field(default_factory=dict)
+    initial_placements: tuple[InitialPlacementSpec, ...] = ()
 
     def alliance_scoring_targets(self, alliance: str) -> tuple[ScoringTargetSpec, ...]:
         raw = self.scoring_targets.get(alliance.upper())

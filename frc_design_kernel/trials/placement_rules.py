@@ -490,15 +490,20 @@ def apply_ledger_placement(
     piece_height_m: float | None = None,
 ) -> list[dict]:
     """Update ``PlacementLedger`` counters and emit non-defining Referee state assertions."""
+    rules: PlacementRuleGraph = ledger.rules
+    thing_id = support_key.split(" ", 1)[0] if support_key else ""
+    canon_pk = canonical_piece_id(piece_kind, rules.piece_aliases)
+    caps = getattr(ledger, "support_piece_capacities", None)
+    if support_key and canon_pk and caps:
+        bay_cap = caps.get((thing_id, canon_pk))
+        if bay_cap is not None and ledger.support_piece_counts.get((support_key, canon_pk), 0) >= bay_cap:
+            return []
     ledger.occupied[target_id] = ledger.occupied.get(target_id, 0) + 1
     assertions: list[dict] = []
     if not support_key:
         return assertions
     al = alliance.upper()
     ledger.piece_support[piece_id] = support_key
-    thing_id = support_key.split(" ", 1)[0]
-    rules: PlacementRuleGraph = ledger.rules
-    canon_pk = canonical_piece_id(piece_kind, rules.piece_aliases)
     if canon_pk:
         ledger.support_piece_counts[(support_key, canon_pk)] = ledger.support_piece_counts.get((support_key, canon_pk), 0) + 1
         ledger.scored_primary_by_alliance[(al, canon_pk)] = ledger.scored_primary_by_alliance.get((al, canon_pk), 0) + 1

@@ -252,6 +252,7 @@ def build_tactical_observation(
     forbidden_zones: Mapping | None = None,
     ballistic_cache: dict | None = None,
     park_platforms: Mapping | None = None,
+    bay_saturated_fn: Callable[..., bool] | None = None,
 ) -> tuple[WorldObservation, dict[str, tuple[float, float]], dict[str, PlannedRoute], bool, dict[str, Any]]:
     """Build a complete ``WorldObservation`` including peers, corridors and alliance signals."""
     rid, spec, pol = entry.id, entry.spec, entry.policy
@@ -290,7 +291,7 @@ def build_tactical_observation(
         occupied_targets or {}, other_xys, launch_guards or {}, w_open, w_next,
         cooling_keys=cooling_keys, partner_goal_ids=partner_goals, prepared_obs=prepared_obs,
         store_priority_fn=store_priority_fn, w_rem=w_rem, prev_goal_id=prev_goal_id,
-        ballistic_cache=ballistic_cache,
+        ballistic_cache=ballistic_cache, bay_saturated_fn=bay_saturated_fn,
     )
     if score_opp is not None and sel_pose is not None and pr_s is not None:
         coords[score_opp.target_id], planned[score_opp.target_id] = sel_pose, pr_s

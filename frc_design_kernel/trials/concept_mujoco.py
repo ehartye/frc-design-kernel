@@ -177,7 +177,7 @@ def _replan_3d_robot(e, drv, scenario, ctx, dec, claimed, agents, pos_map, yaw, 
         prev_goal_id=(ctx["ai_states"][e.id].pursuit_id or ctx["ai_states"][e.id].goal_anchor_id),
         force_graph_route=(ctx["ai_states"][e.id].stall_count >= 1),
         forbidden_zones=ctx["forbidden_zones"], ballistic_cache=ctx["ballistic_cache"],
-        park_platforms=ctx.get("park_platforms"),
+        park_platforms=ctx.get("park_platforms"), bay_saturated_fn=ctx["placements"].is_target_saturated,
     )
     ctx["meta"][e.id], ctx["coords"][e.id] = meta, coords
     ctx["ai_states"][e.id], dec, ctx["paths"][e.id], d_counts = step_robot_decision(
@@ -358,7 +358,7 @@ def run_mujoco_concept_match(
     duration_s = max(match_end, float(schedule["horizon"])) if seconds is None else float(seconds)
     rest_obs = RosterRestObserver(season, schedule, is_solo)
     floor_key = static_geo["floor_key"]
-    init_states = (list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])) + ctx["balance_tracker"].initial_state_assertions()
+    init_states = (list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])) + ctx["balance_tracker"].initial_state_assertions() + ctx["placements"].initial_assertions
     drivers = ctx["drivers"]
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
     window_fn = lambda al, now: _window_state(referee, credit_state, active_windows, auto_end, match_end, al, now)

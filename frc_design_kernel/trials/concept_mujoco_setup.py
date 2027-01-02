@@ -237,7 +237,7 @@ def init_3d_context(
     if polygons and not scenario.graph.solid_polygons:
         scenario.graph.solid_polygons = polygons
     obstacles = scenario.static_obstacles or geo["obstacles"]
-    placements = PlacementLedger(season, field)
+    placements = PlacementLedger(season, field, scenario=scenario)
     for al in ("BLUE", "RED"):
         for tgt in scenario.alliance_scoring_targets(al):
             if tgt.mode == "place":

@@ -448,6 +448,7 @@ def extract_season_supplies(
 ) -> dict:
     """Derive staged stock, staffed human-player feeds and preload cap from native ``Supply``/``Route`` rows."""
     from .concept_human_routes import extract_season_human_routes
+    from .concept_preloads import finalize_season_supplies
     from .concept_season_env import build_parent_grouped_stock, build_staffed_station_specs, resolve_person_route_through_items
 
     boundary = _normalize_ccw(getattr(field, "boundary", ())) if field is not None else ()
@@ -556,7 +557,4 @@ def extract_season_supplies(
             if (es.alliance, getattr(es, "route_kind", "chute")) not in seen_kinds:
                 staffed.append(es)
         banking_targets = tuple(extra_bank)
-    out = {"stock": tuple(stock), "staffed_supplies": tuple(staffed), "preload": preload, "stock_warnings": tuple(warnings)}
-    if banking_targets:
-        out["banking_targets"] = banking_targets
-    return out
+    return finalize_season_supplies(season, field, stock, staffed, preload, warnings, banking_targets)

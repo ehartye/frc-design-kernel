@@ -6,6 +6,22 @@ from collections.abc import Mapping, Sequence
 from math import hypot
 
 DEFENSE_MODULES = frozenset({"defend_zone", "corridor_warden", "source_denier", "pin_and_release", "shot_blocker"})
+EXEMPT_WAIT_ACTIONS = frozenset({"stop", "idle", "wait", "stage_for_window"})
+EXEMPT_WAIT_REASONS = frozenset({
+    "scoring_window_closed",
+    "window_closed_hold",
+    "all_bays_saturated",
+    "bays_saturated",
+    "no_compatible_target",
+    "stock_exhausted",
+    "no_reachable_stock",
+    "waiting_for_endgame",
+    "idle_endgame_wait",
+    "endgame_latched",
+    "waiting_active_window",
+    "waiting_patrol",
+    "no_eligible_behavior",
+})
 
 
 def active_sample(sample: Mapping, rid: str, alliance: str, *, is_offensive: bool = True) -> bool:
@@ -19,13 +35,15 @@ def active_sample(sample: Mapping, rid: str, alliance: str, *, is_offensive: boo
     if not is_offensive and mod in DEFENSE_MODULES:
         return False
     act = sample.get("actions", {}).get(rid, "")
-    if act == "stop":
-        if (sample.get("reasons") or {}).get(rid) in ("scoring_window_closed", "window_closed_hold"):
+    if act in EXEMPT_WAIT_ACTIONS:
+        reason = str((sample.get("reasons") or {}).get(rid, "") or "")
+        if reason in EXEMPT_WAIT_REASONS:
             return False
-        active_stock = sample.get("active_stock")
-        held_map = sample.get("held")
-        if active_stock is None or (active_stock <= 0 and (held_map is None or held_map.get(rid, 0) <= 0)):
-            return False
+        if act == "stop":
+            active_stock = sample.get("active_stock")
+            held_map = sample.get("held")
+            if active_stock is None or (active_stock <= 0 and (held_map is None or held_map.get(rid, 0) <= 0)):
+                return False
     return True
 
 

@@ -149,7 +149,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
                 held_since[idx] = -10.0
                 inactive_stock.discard(idx)
                 stock_pos[idx] = [e.start_xy[0], e.start_xy[1], 0.25]
-    placements = PlacementLedger(season, field)
+    placements = PlacementLedger(season, field, scenario=scenario)
     for al in ("BLUE", "RED"):
         for tgt in scenario.alliance_scoring_targets(al):
             if tgt.mode == "place":
@@ -331,7 +331,7 @@ def _replan_kinematic_robot(e, scenario, st, dec, claimed, agents, held_counts, 
         prev_goal_id=(st["ai_state"][e.id].pursuit_id or st["ai_state"][e.id].goal_anchor_id),
         force_graph_route=(st["ai_state"][e.id].stall_count >= 1),
         forbidden_zones=st["forbidden_zones"], ballistic_cache=st["ballistic_cache"],
-        park_platforms=st.get("park_platforms"),
+        park_platforms=st.get("park_platforms"), bay_saturated_fn=st["placements"].is_target_saturated,
     )
     st["meta"][e.id] = meta
     st["ai_state"][e.id], dec, st["paths"][e.id], d_counts = step_robot_decision(
@@ -511,7 +511,7 @@ def run_kinematic_concept_match(
     credit_state, active_windows = (lead_states[0] if lead_states else None), []
     tracker = TimeBuckets([e.id for e in scenario.robots])
     native_frames, live_violations, visual_frames, ai_frames = [], [], [], []
-    init_states = (list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])) + st["balance_tracker"].initial_state_assertions()
+    init_states = (list(initial_fms_assertions(season, field, scenario=scenario)) if (season is not None and scenario.endgame_targets) else list(static_geo["init_states"])) + st["balance_tracker"].initial_state_assertions() + st["placements"].initial_assertions
 
     def window_fn(alliance: str, now: float):
         if now < auto_end or not credit_state:

@@ -225,18 +225,25 @@ def follow_waypoints_safe(
         nx, ny = cos(dock_yaw), sin(dock_yaw)
         gx, gy = waypoints[-1]
         dx_g, dy_g = gx - self_agent.x_m, gy - self_agent.y_m
+        d_goal = hypot(dx_g, dy_g)
         along = nx * dx_g + ny * dy_g
         cross = abs(-ny * dx_g + nx * dy_g)
-        yaw_aligned = abs(heading_error(current_yaw, dock_yaw)) <= 0.18
-        need_stage = (cross > 0.26 if yaw_aligned else cross > 0.12) and along > -0.30
+        sx, sy = gx - nx * nonholonomic_stage_m, gy - ny * nonholonomic_stage_m
+        stage_in_bounds = (
+            bounds_xy[0] + 0.45 <= sx <= bounds_xy[1] - 0.45
+            and bounds_xy[2] + 0.45 <= sy <= bounds_xy[3] - 0.45
+        )
+        d_stage = hypot(sx - self_agent.x_m, sy - self_agent.y_m)
+        at_stage = d_stage <= 0.34 or (0.05 < along <= nonholonomic_stage_m + 0.25 and cross <= 0.34)
+        yaw_aligned = abs(heading_error(current_yaw, dock_yaw)) <= 0.22
+        need_stage = stage_in_bounds and not at_stage and (cross > 0.26 if yaw_aligned else cross > 0.12) and along > -0.30
         if need_stage:
-            sx, sy = gx - nx * nonholonomic_stage_m, gy - ny * nonholonomic_stage_m
-            if bounds_xy[0] + 0.45 <= sx <= bounds_xy[1] - 0.45 and bounds_xy[2] + 0.45 <= sy <= bounds_xy[3] - 0.45:
-                tx, ty = sx, sy
-                desired_yaw = None
-        elif cross <= 0.26 and along > 0.05 and not yaw_aligned and hypot(dx_g, dy_g) > 0.20 and hypot(dx_g, dy_g) <= nonholonomic_stage_m + 0.35:
-            return (0.0, 0.0), dock_yaw, hypot(dx_g, dy_g), StuckState(self_agent.x_m, self_agent.y_m, now_s), False
-        elif hypot(dx_g, dy_g) > 0.20:
+            tx, ty = sx, sy
+            desired_yaw = None
+        elif at_stage and cross <= 0.34 and along > 0.05 and not yaw_aligned and d_goal > 0.20:
+            return (0.0, 0.0), dock_yaw, d_goal, StuckState(self_agent.x_m, self_agent.y_m, now_s), False
+        elif d_goal > 0.20:
+            tx, ty = gx, gy
             desired_yaw = None
     dx, dy = tx - self_agent.x_m, ty - self_agent.y_m
     dist = hypot(dx, dy)
