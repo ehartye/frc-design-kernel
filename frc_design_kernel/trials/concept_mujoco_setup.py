@@ -9,7 +9,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 
 from .balance_ownership import BalanceOwnershipTracker
 from .concept_drive import append_drivetrain_xml, exclude_drivetrain_contacts
-from .concept_endgame import apply_endgame_rung_collision_masks, discover_park_platforms
+from .concept_endgame import apply_endgame_rung_collision_masks, discover_park_platforms, resolve_start_platform_for_pose
 from .concept_field import FmsStoreTracker, PlacementLedger, cached_area_classifier, cached_static_field_geometry, resolve_piece_specs
 from .concept_geometry import add_field_and_stock_xml
 from .concept_hopper import DEFAULT_PIECE_RADIUS_M, climber_mast_box_m, compute_concept_hopper_bounds, hopper_panel_specs
@@ -134,11 +134,12 @@ def add_concept_bot_xml(
     world, motors, xml, entry: RobotEntry, *,
     piece_radius_m: float = DEFAULT_PIECE_RADIUS_M,
     piece_half_height_m: float | None = None,
+    start_z_m: float = 0.0,
 ) -> None:
     """Append 3D chassis, bumpers, hopper, ports, climber, drivetrain modules and contact exclusions."""
     name, spec = entry.id, entry.spec
     fx, fy, bm = spec.frame_x_m, spec.frame_y_m, spec.bumper_m
-    unit = SubElement(world, "body", name=name, pos=_vec((entry.start_xy[0], entry.start_xy[1], WHEEL_RADIUS + 0.0005)), euler=_vec((0.0, 0.0, degrees(entry.start_yaw_rad))))
+    unit = SubElement(world, "body", name=name, pos=_vec((entry.start_xy[0], entry.start_xy[1], WHEEL_RADIUS + 0.0005 + float(start_z_m))), euler=_vec((0.0, 0.0, degrees(entry.start_yaw_rad))))
     SubElement(unit, "freejoint", name=f"{name}_free")
     clr_local = max(0.008, min(0.10, getattr(spec, "ground_clearance_m", 0.085) - WHEEL_RADIUS))
     chas_z = max(0.120, clr_local + 0.058)
@@ -183,11 +184,13 @@ def build_concept_match_xml(field, scenario: ConceptMatchScenario, step_dt: floa
     world, motors = SubElement(xml, "worldbody"), SubElement(xml, "actuator")
     p_specs = resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs) if season is not None else {}
     add_field_and_stock_xml(xml, world, field, scenario, p_specs, all_stock=all_stock)
+    park_platforms = discover_park_platforms(season, field) if (season is not None and field is not None) else None
     for entry in scenario.robots:
         eff_r, eff_hz = _resolved_piece_extents(
             p_specs, scenario.piece_radius_m, piece_kinds=_robot_piece_kinds(entry), all_stock=all_stock or scenario.stock,
         )
-        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=eff_r, piece_half_height_m=eff_hz)
+        sp_hit = resolve_start_platform_for_pose(park_platforms, entry.alliance, entry.start_xy)
+        add_concept_bot_xml(world, motors, xml, entry, piece_radius_m=eff_r, piece_half_height_m=eff_hz, start_z_m=(sp_hit[1] if sp_hit is not None else 0.0))
     return tostring(xml, encoding="unicode")
 
 

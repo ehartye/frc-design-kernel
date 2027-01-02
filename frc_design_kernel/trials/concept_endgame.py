@@ -14,13 +14,20 @@ from game_model.scoring import Achievement, Award, InState, InZone, Measured, Ob
 from game_model.vocab import Actor, Alliance, Control, ThingKind, ZoneTest
 
 from .concept_prematch_states import detect_prematch_configurable_things, item_pieces
+from .placement_rules import (
+    expand_descendant_thing_ids as _expand_descendants,
+    expand_thing_ids as _expand_thing_ids,
+    is_opening_period_award,
+    is_perimeter_wall_id,
+)
 
 
 from .concept_endgame_dock import (
     EndgameTargetSpec, normalize_climb_period,
-    active_partner_endgame_xys, apply_endgame_rung_collision_masks, dock_corridor_clear,
-    dock_steering_agents, endgame_rung_thing_ids, endgame_target_rank,
-    resolve_award_id_for_climb, resolve_endgame_dock_clear, rung_servo_delta,
+    active_partner_endgame_xys, apply_endgame_rung_collision_masks, build_stepped_platform_spec,
+    dock_corridor_clear, dock_steering_agents, endgame_rung_thing_ids, endgame_target_rank,
+    primary_item_pieces, resolve_award_id_for_climb, resolve_endgame_dock_clear,
+    resolve_start_platform_for_pose, rung_servo_delta, stepped_platform_geom,
 )
 
 @dataclass(frozen=True, slots=True)
@@ -70,55 +77,11 @@ def endgame_port_from_si(eg: Mapping | None) -> EndgamePortSpec:
     )
 
 
-def _expand_thing_ids(row, seen: set[str] | None = None) -> set[str]:
-    out = set() if seen is None else seen
-    row = unwrap(row)
-    if not isinstance(row, Thing) or row.id in out:
-        return out
-    out.add(row.id)
-    if row.kind is ThingKind.GROUPING:
-        for mem in getattr(row, "members", ()) or ():
-            _expand_thing_ids(mem, out)
-    return out
-
-
-def _expand_descendants(season, seed_ids: set[str]) -> set[str]:
-    """Expand ``Thing`` IDs downward across transitive ``part_of`` descendants in ``season``."""
-    if season is None or not seed_ids or not hasattr(season, "of_type"):
-        return set(seed_ids)
-    children: dict[str, list[str]] = {}
-    for th in season.of_type(Thing):
-        for par in getattr(th, "part_of", ()) or ():
-            pu = unwrap(par)
-            if isinstance(pu, Thing):
-                children.setdefault(pu.id, []).append(th.id)
-    out = set(seed_ids)
-    stack = list(seed_ids)
-    while stack:
-        cur = stack.pop()
-        for ch in children.get(cur, ()):
-            if ch not in out:
-                out.add(ch)
-                stack.append(ch)
-    return out
-
-
-def _award_periods(aw: Award, obs: Observed) -> tuple[str, ...]:
-    found: list[str] = []
-    for p in tuple(getattr(aw, "during", ()) or ()) + tuple(getattr(obs, "when", ()) or ()):
-        ctrl = getattr(p, "control", None)
-        pid = getattr(p, "id", "").lower()
-        tag = "AUTO" if (ctrl is Control.AUTONOMOUS or "auto" in pid) else "TELEOP"
-        if tag not in found:
-            found.append(tag)
-    return tuple(found) or ("TELEOP",)
-
-
 def _shape_item_bounds(item) -> tuple[tuple[float, float, float], tuple[tuple[float, float, float], tuple[float, float, float]], tuple[float, float], bool, tuple[tuple[float, float], ...]] | None:
     pts: list[tuple[float, float]] = []
     z_los: list[float] = []
     z_his: list[float] = []
-    for pc in item_pieces(item):
+    for pc in primary_item_pieces(item, item_pieces):
         if not getattr(pc, "plan", None):
             continue
         for p in pc.plan:
@@ -221,9 +184,22 @@ def _walk_climb_conds(obs, support_ids: set[str], excl_ids: set[str], req_zones:
                 _walk_climb_conds(subj.test, support_ids, excl_ids, req_zones, state_ids, seen)
 
 
+def _award_periods(aw: Award, obs: Observed) -> tuple[str, ...]:
+    found: list[str] = []
+    for p in tuple(getattr(aw, "during", ()) or ()) + tuple(getattr(obs, "when", ()) or ()):
+        ctrl = getattr(p, "control", None)
+        pid = getattr(p, "id", "").lower()
+        tag = "AUTO" if (ctrl is Control.AUTONOMOUS or "auto" in pid) else "TELEOP"
+        if tag not in found:
+            found.append(tag)
+    return tuple(found) or ("TELEOP",)
+
+
 def _collect_climb_awards(season) -> list[tuple[Award, Observed, set[str], set[str], list[str], tuple[str, ...], float]]:
     climb_awards: list[tuple[Award, Observed, set[str], set[str], list[str], tuple[str, ...], float]] = []
     for aw in season.of_type(Award):
+        if is_opening_period_award(aw):
+            continue
         ach = unwrap(getattr(aw, "achievement", None))
         obs = getattr(ach, "test", None)
         val = getattr(aw, "value", None)
@@ -431,11 +407,19 @@ def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec
     if not climb_awards:
         return {"BLUE": (), "RED": ()}
     prematch_by_tid = {c["thing_id"]: c for c in detect_prematch_configurable_things(season, field)}
+    expanded_awards = [
+        (aw, obs, _expand_descendants(season, sids) - _expand_descendants(season, excl_ids), _expand_descendants(season, excl_ids), req_zones, periods, pts)
+        for aw, obs, sids, excl_ids, req_zones, periods, pts in climb_awards
+    ]
+    wall_ids = {th.id for th in season.of_type(Thing) if is_perimeter_wall_id(th.id)}
+    wall_ids = _expand_descendants(season, wall_ids)
+    all_support_ids = set().union(*(_expand_descendants(season, sids) for _, _, sids, _, _, _, _ in climb_awards))
+    all_support_ids -= wall_ids
 
     out: dict[str, tuple[EndgameTargetSpec, ...]] = {}
-    all_support_ids = set().union(*(_expand_descendants(season, sids) for _, _, sids, _, _, _, _ in climb_awards))
     for al_name, al_enum in (("BLUE", Alliance.BLUE), ("RED", Alliance.RED)):
         rungs: list[tuple[float, str, tuple[float, float, float], tuple, tuple[float, float], tuple[tuple[float, float], ...]]] = []
+        platforms: list[EndgameTargetSpec] = []
         seen_keys: set[str] = set()
         for item in getattr(field, "items", ()) or ():
             if item.kind != GeometryKind.SHAPE or item.of not in all_support_ids or item.alliance is not al_enum:
@@ -443,19 +427,24 @@ def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec
             key = f"{item.of} {item.alliance.name.lower()} {item.copy}"
             if key in seen_keys:
                 continue
+            plat_g = stepped_platform_geom(item, item_pieces)
+            if plat_g is not None:
+                plat_spec = build_stepped_platform_spec(field, al_name, al_enum, key, item.of, plat_g, expanded_awards, _zone_min_z)
+                if plat_spec is not None:
+                    seen_keys.add(key)
+                    platforms.append(plat_spec)
+                    continue
             geom = _shape_item_bounds(item)
             if geom is None or geom[0][2] <= 0.20 or not geom[3]:
                 continue
             seen_keys.add(key)
             rungs.append((geom[0][2], key, geom[0], geom[1], geom[2], geom[4]))
-        if not rungs:
-            out[al_name] = ()
-            continue
-        specs: list[EndgameTargetSpec] = []
-        for station in _cluster_rung_stations(rungs):
-            merged = _merge_station_awards(field, al_enum, station, climb_awards, prematch_by_tid, season=season)
-            for r_idx in sorted(merged):
-                specs.append(_build_ladder_chain_spec(al_name, station, r_idx, merged[r_idx], rungs))
+        specs: list[EndgameTargetSpec] = list(platforms)
+        if rungs:
+            for station in _cluster_rung_stations(rungs):
+                merged = _merge_station_awards(field, al_enum, station, climb_awards, prematch_by_tid, season=season)
+                for r_idx in sorted(merged):
+                    specs.append(_build_ladder_chain_spec(al_name, station, r_idx, merged[r_idx], rungs))
         specs.sort(key=lambda sp: (sp.level_rank, sp.target_xyz[2], sp.key))
         out[al_name] = tuple(specs)
     return out

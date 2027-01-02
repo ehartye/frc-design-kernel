@@ -448,9 +448,12 @@ def _step_deliver(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, d
             if hit:
                 st["scores"][entry.alliance] += 1.0
                 if tgt.resolved_after_score == "rest":
-                    st["stock_pos"][idx] = [float(tgt.center_xyz[0]), float(tgt.center_xyz[1]), float(tgt.center_xyz[2])]
+                    sk, p_dim = st["all_stock"][idx].kind, st["piece_specs"].get(st["all_stock"][idx].kind)
+                    p_h = p_dim.height_m if p_dim is not None else 0.307
+                    rz = st["placements"].next_stack_z(tgt.support_key, float(tgt.center_xyz[2]), p_h, max_height_m=out_p.place_height_max_m) if (tgt.support_key and tgt.support_key.split(" ", 1)[0] in st["placements"].rules.stackable_things) else float(tgt.center_xyz[2])
+                    st["stock_pos"][idx] = [float(tgt.center_xyz[0]), float(tgt.center_xyz[1]), rz]
                     st["inactive_stock"].add(idx)
-                    st["pending_states"].extend(st["placements"].record_placement(tgt.resolved_id, entry.alliance, pid, tgt.support_key))
+                    st["pending_states"].extend(st["placements"].record_placement(tgt.resolved_id, entry.alliance, pid, tgt.support_key, piece_kind=sk, release_height_max_m=out_p.place_height_max_m, piece_height_m=p_h))
                 else:
                     if tgt.opening_key:
                         st["pending_events"].append({"key": tgt.opening_key, "at": round(t_rel, 4), "piece": pid, "robot": rid, "direction": "FORWARD", "alliance": entry.alliance})
@@ -554,7 +557,7 @@ def _step_ports(
         st["replan"][rid] = True
     elif spec.endgame.enabled and enabled and dec.action == "climb" and st["latched"][rid] is None:
         eg = st["meta"].get(rid, {}).get("endgame_target")
-        if eg is not None and _target_z(eg) <= 0.30:
+        if eg is not None and _target_z(eg) <= 0.04 and float(getattr(eg, "lift_body_bottom_m", 0.0)) < 0.04:
             return flags
         st["climb_start"][rid] = t if st["climb_start"][rid] is None else st["climb_start"][rid]
         if eg is not None:
@@ -578,6 +581,8 @@ def _step_ports(
             st["latched"][rid] = t
             st["lift_ext"][rid] = 0.0
             st["z_off"][rid] = hoist_zs[-1]
+            if eg is not None and eg.ends_xyz is None and float(getattr(eg, "lift_body_bottom_m", 0.0)) >= 0.04 and isinstance(eg.target_xyz[0], (int, float)) and isinstance(eg.target_xyz[1], (int, float)):
+                st["pos"][rid] = (float(eg.target_xyz[0]), float(eg.target_xyz[1]))
             st.setdefault("latched_period", {})[rid] = cur_period
             st["piece_visibility_dirty"] = True
             if keys[-1]:

@@ -40,8 +40,9 @@ def _check_nonneg(value: float, name: str) -> float:
 
 @lru_cache(maxsize=256)
 def normalize_piece_token(name: str) -> str:
-    """Normalize a piece kind or shorthand token (e.g. ``'piece.item'`` -> ``'item'``)."""
-    return str(name).strip().lower().removeprefix("piece.")
+    """Normalize a piece id, term, or shorthand token into a lowercase hyphenated slug."""
+    raw = str(name).strip().lower().removeprefix("piece.")
+    return "-".join(raw.replace("_", " ").split())
 
 
 @lru_cache(maxsize=512)

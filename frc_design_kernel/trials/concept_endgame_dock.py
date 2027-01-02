@@ -277,3 +277,119 @@ def find_post_climb_place_target(
         if best is None or key < best[0]:
             best = (key, tgt, out)
     return (best[1], best[2]) if best is not None else None
+
+
+def _pt_in_poly_xy_dock(xy: tuple[float, float], poly: Sequence[tuple[float, float]]) -> bool:
+    x, y, inside, n = float(xy[0]), float(xy[1]), False, len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]
+        x1, y1 = poly[(i + 1) % n]
+        if ((y0 > y) != (y1 > y)) and (x < (x1 - x0) * (y - y0) / (y1 - y0 + 1e-18) + x0):
+            inside = not inside
+    return inside
+
+
+def primary_item_pieces(item, item_pieces_fn) -> tuple:
+    """Return the largest-plan-area piece when a multi-piece ``SHAPE`` includes thin fascia trim."""
+    pcs = list(item_pieces_fn(item))
+    if len(pcs) <= 1:
+        return tuple(pcs)
+    best, best_area = None, -1.0
+    for pc in pcs:
+        plan = getattr(pc, "plan", None)
+        if not plan or len(plan) < 3:
+            continue
+        xs, ys = [float(p[0]) for p in plan], [float(p[1]) for p in plan]
+        area = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if area > best_area:
+            best, best_area = pc, area
+    return (best,) if best is not None else tuple(pcs)
+
+
+def stepped_platform_geom(item, item_pieces_fn) -> tuple[tuple[float, float, float], tuple[float, float], tuple[tuple[float, float], ...], float] | None:
+    """Return ``(center_xyz, approach_xy, approach_poses, z_top)`` for a horizontal floor-step platform."""
+    pcs = primary_item_pieces(item, item_pieces_fn)
+    if not pcs:
+        return None
+    pc = pcs[0]
+    plan = tuple((float(p[0]), float(p[1])) for p in getattr(pc, "plan", ()) or ())
+    if len(plan) < 3:
+        return None
+    z0, z1 = float(pc.band[0]), float(pc.band[1])
+    xs, ys = [p[0] for p in plan], [p[1] for p in plan]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    sx, sy = x1 - x0, y1 - y0
+    if z0 > 0.025 or not (0.04 <= z1 <= 0.75) or min(sx, sy) < 0.45 or max(sx, sy) > 4.5:
+        return None
+    cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+    nx = -1.0 if cx >= 0.0 else 1.0
+    app_xy = (round((x0 + nx * 0.45) if nx < 0.0 else (x1 + nx * 0.45), 4), round(cy, 4))
+    return (round(cx, 4), round(cy, 4), round(z1, 4)), app_xy, (app_xy,), round(z1, 4)
+
+
+def zone_contains_xy(field, zone_id: str, alliance: Alliance, xy: tuple[float, float]) -> bool:
+    """Return True when ``xy`` lies inside any planar piece of ``zone_id`` for ``alliance``."""
+    if field is None:
+        return False
+    for item in getattr(field, "items", ()) or ():
+        if item.of != zone_id:
+            continue
+        if isinstance(item.alliance, Alliance) and item.alliance is not alliance:
+            continue
+        for pc in getattr(item, "pieces", ()) or ():
+            plan = tuple((float(p[0]), float(p[1])) for p in getattr(pc, "plan", ()) or ())
+            if len(plan) >= 3 and _pt_in_poly_xy_dock(xy, plan):
+                return True
+    return False
+
+
+def resolve_start_platform_for_pose(
+    park_platforms: Mapping[str, Sequence[dict]] | None,
+    alliance: str,
+    pos_xy: tuple[float, float],
+) -> tuple[str, float] | None:
+    """Return ``(platform_key, z_top_m)`` when ``pos_xy`` starts on an elevated platform."""
+    if not park_platforms:
+        return None
+    hits = [
+        (float(p["z_top"]), str(p["key"]))
+        for p in park_platforms.get(str(alliance).upper(), ())
+        if float(p["z_top"]) >= 0.03 and _pt_in_poly_xy_dock(pos_xy, p["plan"])
+    ]
+    if not hits:
+        return None
+    hits.sort(reverse=True)
+    return hits[0][1], hits[0][0]
+
+
+def build_stepped_platform_spec(field, al_name: str, al_enum: Alliance, key: str, item_of: str, plat_g, expanded_awards, zone_min_z_fn) -> EndgameTargetSpec | None:
+    """Build an ``EndgameTargetSpec`` for a zoned stepped platform, or None if no award zone matches."""
+    c_xyz, app_xy, app_poses, z_top = plat_g
+    z_matches = [
+        (aw, periods, pts, req_zones)
+        for aw, _obs, allowed_sids, _excl, req_zones, periods, pts in expanded_awards
+        if item_of in allowed_sids and req_zones
+        and all(zone_contains_xy(field, zid, al_enum, (c_xyz[0], c_xyz[1])) for zid in req_zones)
+    ]
+    if not z_matches:
+        return None
+    z_matches.sort(key=lambda m: (-m[2], m[0].id))
+    aw_ids = tuple(dict.fromkeys(m[0].id for m in z_matches))
+    p_list = tuple(dict.fromkeys(p for m in z_matches for p in m[1]))
+    pts_map: dict[str, float] = {}
+    req_bb = z_top + 0.056
+    for _, pers, pts, rzs in z_matches:
+        for p in pers:
+            pts_map[p] = max(float(pts_map.get(p, 0.0)), pts)
+        for zid in rzs:
+            mz = zone_min_z_fn(field, zid, al_enum)
+            if mz is not None:
+                req_bb = max(req_bb, mz)
+    return EndgameTargetSpec(
+        alliance=al_name, key=key, approach_xy=app_xy, target_xyz=c_xyz,
+        ends_xyz=None, approach_poses_xy=app_poses, award_ids=aw_ids,
+        periods=p_list, points_by_period=pts_map,
+        min_reach_height_m=round(z_top, 4), step_reach_m=round(z_top, 4),
+        ladder_keys=(key,), required_bumper_bottom_m=round(req_bb, 4),
+        lift_body_bottom_m=round(z_top, 4), level_rank=1,
+    )

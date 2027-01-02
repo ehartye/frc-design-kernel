@@ -25,6 +25,7 @@ from .concept_season_env import _hydrate_one_target_opening, compute_muzzle_xyz,
 from .concept_spec import GRAVITY, ConceptRobotSpec, IntakePortSpec, OutputPortSpec, ScoringTargetSpec, face_angle, heading_error, piece_matches, solve_ballistic_lead
 from .corridor_cache import _obs_bbox, _pt_in_poly, min_distance_to_solid_polygons
 from .corridor_nav import BotEnvelope, CorridorGraph, point_allowed_in_zones
+from .placement_rules import collect_piece_scoring_rules, shape_tier_templates
 
 @dataclass(frozen=True, slots=True)
 class BallisticClearanceResult:
@@ -293,23 +294,31 @@ def sample_feasible_launch_poses(
     ctx = _ctx or _prepare_field_ctx(field_geometry, bot_spec, target_spec)
     out_port, env = ctx[5], ctx[6]
     tx, ty, _ = target_spec.center_xyz
-    radii = (0.65, 0.80, 0.95, 1.15) if out_port.kind == "place" else (1.25, 1.75, 2.25, 2.75, 3.35, 4.05, 4.85)
+    radii = (0.65, 0.80, 0.95, 1.15, 1.30, 1.45) if out_port.kind == "place" else (1.25, 1.75, 2.25, 2.75, 3.35, 4.05, 4.85)
     n_vec = target_spec.opening_normal
     angles = ([atan2(-n_vec[1], -n_vec[0]) + (k - 4) * (pi / 12.0) for k in range(9)]
               if (n_vec is not None and hypot(n_vec[0], n_vec[1]) > 0.35) else [k * (pi / 6.0) for k in range(12)])
     cand_pts = [*target_spec.resolved_poses, *((tx + r * cos(a), ty + r * sin(a)) for r in radii for a in angles)]
-    ref_node = next(iter(graph.points.values()), None) if graph is not None else None
+    cx = 0.5 * (ctx[0][0] + ctx[0][1])
+    blue_sign = _infer_blue_sign(getattr(field_geometry, "items", ()), cx) if field_geometry is not None else -1.0
+    al_up = str(target_spec.alliance or "").upper()
+    al_sign = blue_sign if al_up == "BLUE" else (-blue_sign if al_up == "RED" else 0.0)
+    if graph is not None and al_sign != 0.0:
+        ref_node = next((n for n in graph.points.values() if (n.x_m - cx) * al_sign > 0.0), None) or next(iter(graph.points.values()), None)
+    else:
+        ref_node = next(iter(graph.points.values()), None) if graph is not None else None
     feasible = []
     for pt in cand_pts:
         ok, yaw_rad, clr = _pose_is_feasible(pt, target_spec, bot_spec, ctx, graph, allowed_launch_zones, clearance_margin_m, dispersion_sigma_m, piece_radius_m)
         if ok:
             reach = 0 if (graph is None or ref_node is None or graph.plan_route((ref_node.x_m, ref_node.y_m), pt, env, margin_m=clearance_margin_m).status == "reachable") else 1
-            feasible.append((reach, -min(clr, 2.5), abs(hypot(pt[0] - tx, pt[1] - ty) - (0.80 if out_port.kind == "place" else 2.40)), round(pt[0], 3), round(pt[1], 3), round(yaw_rad, 4)))
+            side_pen = 0 if (al_sign == 0.0 or (pt[0] - cx) * al_sign >= -0.05) else 1
+            feasible.append((reach, side_pen, -min(clr, 2.5), abs(hypot(pt[0] - tx, pt[1] - ty) - (0.80 if out_port.kind == "place" else 2.40)), round(pt[0], 3), round(pt[1], 3), round(yaw_rad, 4)))
     feasible.sort()
     picked: list[tuple[float, float, float]] = []
     # Stratify across lateral Y bands so outer underpass-aligned launch poses are represented alongside center poses.
     y_bands: dict[int, list[tuple[float, float, float]]] = {}
-    for _, _, _, px, py, pyaw in feasible:
+    for _, _, _, _, px, py, pyaw in feasible:
         dy = py - ty
         band = (0 if abs(dy) < 1.0 else (1 if dy >= 1.0 and dy < 2.1 else (2 if dy <= -1.0 and dy > -2.1 else (3 if dy >= 2.1 else 4))))
         y_bands.setdefault(band, []).append((px, py, pyaw))
@@ -320,12 +329,12 @@ def sample_feasible_launch_poses(
                 break
         if len(picked) >= max_poses:
             return picked
-    for _, _, _, px, py, pyaw in feasible:
+    for _, _, _, _, px, py, pyaw in feasible:
         if all(hypot(px - qx, py - qy) >= 0.72 for qx, qy, _ in picked):
             picked.append((px, py, pyaw))
             if len(picked) >= max_poses:
                 return picked
-    for _, _, _, px, py, pyaw in feasible:
+    for _, _, _, _, px, py, pyaw in feasible:
         if (px, py, pyaw) not in picked and len(picked) < max_poses:
             picked.append((px, py, pyaw))
     return picked
@@ -370,58 +379,8 @@ def compute_feasible_scoring_footprint(
     return rings
 
 
-def _collect_piece_scoring_rules(season: Any) -> dict[str, tuple[float, tuple[str, ...]]]:
-    if season is None or not hasattr(season, "of_type"):
-        return {}, set()
-    rules: dict[str, tuple[float, set[str]]] = {}
-
-    def _walk(obj: Any, t_ids: set[str], p_ids: set[str], seen: set[int]) -> bool:
-        if obj is None or id(obj) in seen:
-            return False
-        seen.add(id(obj))
-        if isinstance(obj, Achievement):
-            if obj.actor is Actor.ROBOT:
-                return True
-            if obj.actor is Actor.PIECE:
-                p_ids.update(unwrap(x).id for x in getattr(obj.test, "involves", ()) if isinstance(unwrap(x), Piece))
-            return _walk(getattr(obj, "test", None), t_ids, p_ids, seen)
-        if isinstance(obj, Observed):
-            if isinstance(getattr(obj, "passage", None), PiecePassage):
-                t_ids.add(unwrap(obj.passage.entry).id)
-            has_r = False
-            for x in getattr(obj, "involves", ()):
-                u = unwrap(x)
-                if isinstance(u, Piece):
-                    p_ids.add(u.id)
-                elif isinstance(u, Thing) and u.id.startswith("thing."):
-                    t_ids.add(u.id)
-                elif isinstance(u, Achievement):
-                    has_r |= _walk(u, t_ids, p_ids, seen)
-            return has_r or any(_walk(c, t_ids, p_ids, seen) for c in getattr(obj, "conditions", ()))
-        if isinstance(obj, Measured):
-            return _walk(unwrap(getattr(obj, "subject", None)), t_ids, p_ids, seen)
-        if isinstance(obj, Touches):
-            return any((isinstance(unwrap(x), Thing) and unwrap(x).id.startswith("thing.") and bool(t_ids.add(unwrap(x).id)))
-                       or (isinstance(unwrap(x), Achievement) and _walk(unwrap(x), t_ids, p_ids, seen)) for x in getattr(obj, "things", ()))
-        return False
-
-    for aw in season.of_type(Award):
-        ach = unwrap(aw.achievement)
-        if getattr(ach, "actor", None) is not Actor.ALLIANCE:
-            continue
-        pts = float(aw.value.si) if hasattr(getattr(aw, "value", None), "si") else 1.0
-        t_ids, p_ids = set(), set()
-        if not _walk(ach, t_ids, p_ids, set()) and p_ids:
-            for tid in t_ids:
-                prev = rules.get(tid, (0.0, set()))
-                rules[tid] = (max(prev[0], max(0.5, pts)), prev[1] | p_ids)
-    from .balance_ownership import discover_balance_and_route_rules
-
-    extra, route_ids = discover_balance_and_route_rules(season)
-    for k, (pts, pset) in extra.items():
-        prev = rules.get(k, (0.0, set()))
-        rules[k] = (max(prev[0], pts), prev[1] | pset)
-    return {k: (v[0], tuple(sorted(v[1]))) for k, v in rules.items()}, route_ids
+def _collect_piece_scoring_rules(season: Any):
+    return collect_piece_scoring_rules(season)
 
 
 def _item_center_xyz(it: Any) -> tuple[float, float, float] | None:
@@ -480,6 +439,62 @@ def _infer_blue_sign(items: Sequence[Any], cx: float) -> float:
     return -1.0 if (sum(xs) / len(xs)) <= cx else 1.0
 
 
+def _emit_shape_targets(
+    items: Sequence[Any], season: Any, field_geometry: Any, ref_bot: ConceptRobotSpec,
+    bot_spec: ConceptRobotSpec | None, graph: CorridorGraph | None, placements: PlacementLedger | None,
+    route_ids: set[str], claimed: set[str], rule_for, inside_pad, row_fn, ctx_p: tuple,
+    cx: float, blue_sign: float,
+) -> list[ScoringTargetSpec]:
+    out: list[ScoringTargetSpec] = []
+    for it in items:
+        if getattr(it, "kind", None) != GeometryKind.SHAPE or not str(getattr(it, "of", "")).startswith("thing.") or it.of in claimed:
+            continue
+        match = rule_for(it.of)
+        if match is None or bool(match[2] & claimed) or (center := _item_center_xyz(it)) is None or not inside_pad(center[0], center[1]):
+            continue
+        raw_al = getattr(it, "alliance", None)
+        is_al = isinstance(raw_al, Alliance)
+        key_al = raw_al.name.lower() if is_al else "none"
+        th_row = row_fn(it.of)
+        is_two_copy_plate = (
+            getattr(th_row, "kind", None) is ThingKind.MOVING_STRUCTURE
+            and hasattr(getattr(th_row, "copies", None), "si")
+            and int(th_row.copies.si) == 2
+        )
+        emit_als = ((("BLUE" if it.copy == 1 else "RED"),) if is_two_copy_plate else ((raw_al.name,) if is_al else ("BLUE", "RED")))
+        ox, oy, oz = center
+        is_route_bank = it.of in route_ids
+        prio, p_kinds = match[0], match[1]
+        sup_key = f"{it.of} {key_al} {it.copy}"
+        if not _validate_support_ok(placements, sup_key):
+            continue
+        pcs = list(getattr(it, "pieces", ()))
+        z0 = min((float(pc.band[0]) for pc in pcs), default=0.0)
+        z1 = max((float(pc.band[1]) for pc in pcs), default=oz)
+        tiers = [(min(oz, 0.25), p_kinds, None)] if is_route_bank else shape_tier_templates(season, it.of, z0, z1, p_kinds)
+        is_central = abs(ox - cx) < 0.5
+        for tier_z, tier_pk, tier_cap in tiers:
+            if bot_spec is not None and not any(
+                o.kind == "place"
+                and o.place_height_min_m - 0.03 <= tier_z <= o.place_height_max_m + 0.03
+                and (not tier_pk or not o.pieces or any(piece_matches(o.pieces, pk) for pk in tier_pk))
+                for o in bot_spec.outputs
+            ):
+                continue
+            tid_suf = f"#{tier_pk[0].removeprefix('piece.')}@{round(tier_z, 2):.2f}" if len(tiers) > 1 else ""
+            for al in emit_als:
+                al_sign = blue_sign if al == "BLUE" else -blue_sign
+                cand = ScoringTargetSpec(al, "", (round(ox, 3), round(oy, 3), round(max(0.20, tier_z), 3)), (round(ox, 3), round(oy, 3)), mode="place", support_key=sup_key, piece_kinds=tier_pk, after_score=("leave" if is_route_bank else "rest"), max_pieces=tier_cap, priority=round(prio, 2), target_id=(f"{sup_key}{tid_suf}" if tid_suf else ""))
+                poses = sample_feasible_launch_poses(cand, ref_bot, field_geometry, graph, max_poses=(8 if is_central else 3), _ctx=ctx_p)
+                if poses and is_central:
+                    poses.sort(key=lambda p: 0 if (p[0] - cx) * al_sign > 0.1 else (1 if (p[0] - cx) * al_sign >= -0.1 else 2))
+                    poses = poses[:3]
+                fb_dx = (0.72 * al_sign) if is_central else (0.72 if ox < cx else -0.72)
+                s_xys = tuple((p[0], p[1]) for p in poses) if poses else ((round(ox + fb_dx, 3), round(oy, 3)),)
+                out.append(replace(cand, shoot_xy=s_xys[0], shoot_poses_xy=s_xys))
+    return out
+
+
 def discover_scoring_targets_from_field(
     season: Any, field_geometry: Any, bot_spec: ConceptRobotSpec | None = None, graph: CorridorGraph | None = None,
 ) -> list[ScoringTargetSpec]:
@@ -491,7 +506,7 @@ def discover_scoring_targets_from_field(
         "ref", "Ref", 0.68, 0.68, 0.08, 0.55, 2.0, 0.35, 45.0, 4.5, 4.5, 5.0, 4, 0.1,
         (IntakePortSpec("in", "front", 0.50, 0.15, 0.6, 0.3),),
         (OutputPortSpec("out_r", "front", "ranged", 0.3, release_height_m=0.50, launch_speed_min_mps=4.5, launch_speed_max_mps=12.5, elev_min_rad=0.45, elev_max_rad=1.28),
-         OutputPortSpec("out_p", "front", "place", 0.4, place_height_min_m=0.20, place_height_max_m=1.95)),
+         OutputPortSpec("out_p", "front", "place", 0.4, place_height_min_m=0.20, place_height_max_m=2.20)),
     )
     items = list(getattr(field_geometry, "items", ()))
     intuited = intuit_after_score_by_opening(season, field_geometry, ()) if season is not None else {}
@@ -503,18 +518,14 @@ def discover_scoring_targets_from_field(
     blue_sign = _infer_blue_sign(items, cx)
     claimed, targets = set(), []
     row_fn = (lambda tid: season.rows.get(tid)) if (season is not None and hasattr(season, "rows")) else (lambda _t: None)
-    children_of: dict[str, set[str]] = {}
-    if season is not None and hasattr(season, "of_type"):
-        for th in season.of_type(Thing):
-            for par in getattr(th, "part_of", ()) or ():
-                children_of.setdefault(unwrap(par).id, set()).add(th.id)
+    shape_ofs = {str(getattr(it, "of", "")) for it in items if getattr(it, "kind", None) == GeometryKind.SHAPE}
 
     def _rule_for(tid: str):
         if tid in rules:
             return (*rules[tid], {tid})
         for par in getattr(row_fn(tid), "part_of", ()) or ():
             pid = unwrap(par).id
-            if pid in rules:
+            if pid in rules and pid not in shape_ofs:
                 return (*rules[pid], {pid})
         return None
 
@@ -564,36 +575,7 @@ def discover_scoring_targets_from_field(
             fb_dx = (1.8 * al_sign) if is_central else (1.8 if ox < cx else -1.8)
             s_xys = tuple((p[0], p[1]) for p in poses) if poses else ((round(ox + fb_dx, 3), round(oy, 3)),)
             targets.append(replace(hydrated, shoot_xy=s_xys[0], shoot_poses_xy=s_xys))
-    for it in items:
-        if getattr(it, "kind", None) != GeometryKind.SHAPE or not str(getattr(it, "of", "")).startswith("thing.") or not rules or it.of in claimed:
-            continue
-        match = _rule_for(it.of)
-        if match is None or bool(match[2] & claimed) or (center := _item_center_xyz(it)) is None or not _inside_pad(center[0], center[1]):
-            continue
-        raw_al = getattr(it, "alliance", None)
-        is_al = isinstance(raw_al, Alliance)
-        key_al = raw_al.name.lower() if is_al else "none"
-        th_row = row_fn(it.of)
-        is_two_copy_plate = (
-            getattr(th_row, "kind", None) is ThingKind.MOVING_STRUCTURE
-            and hasattr(getattr(th_row, "copies", None), "si")
-            and int(th_row.copies.si) == 2
-        )
-        emit_als = ((("BLUE" if it.copy == 1 else "RED"),) if is_two_copy_plate else ((raw_al.name,) if is_al else ("BLUE", "RED")))
-        ox, oy, oz = center
-        is_route_bank = it.of in route_ids
-        if is_route_bank:
-            oz = min(oz, 0.25)
-        prio, p_kinds = match[0], match[1]
-        sup_key = f"{it.of} {key_al} {it.copy}"
-        if not _validate_support_ok(placements, sup_key):
-            continue
-        if bot_spec is not None and not any(o.kind == "place" and o.place_height_min_m - 0.03 <= oz <= o.place_height_max_m + 0.03 and oz <= bot_spec.max_height_m + 0.10 for o in bot_spec.outputs):
-            continue
-        for al in emit_als:
-            cand = ScoringTargetSpec(al, "", (round(ox, 3), round(oy, 3), round(max(0.20, oz), 3)), (round(ox, 3), round(oy, 3)), mode="place", support_key=sup_key, piece_kinds=p_kinds, after_score=("leave" if is_route_bank else "rest"), priority=round(prio, 2))
-            poses = sample_feasible_launch_poses(cand, ref_bot, field_geometry, graph, max_poses=3, _ctx=ctx_p)
-            s_xys = tuple((p[0], p[1]) for p in poses) if poses else ((round(ox + (0.72 if ox < cx else -0.72), 3), round(oy, 3)),)
-            targets.append(replace(cand, shoot_xy=s_xys[0], shoot_poses_xy=s_xys))
+    if rules:
+        targets.extend(_emit_shape_targets(items, season, field_geometry, ref_bot, bot_spec, graph, placements, route_ids, claimed, _rule_for, _inside_pad, row_fn, ctx_p, cx, blue_sign))
     targets.sort(key=lambda t: (-t.priority, t.alliance, t.resolved_id))
     return targets

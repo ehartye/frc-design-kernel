@@ -18,7 +18,7 @@ from .ai_targets import desired_port_yaw, follow_waypoints_safe
 from .balance_ownership import BalanceOwnershipTracker
 from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
 from .concept_drive import step_drive_kinematic
-from .concept_endgame import active_partner_endgame_xys, discover_park_platforms, dock_steering_agents, park_platform_touch_for_pose
+from .concept_endgame import active_partner_endgame_xys, discover_park_platforms, dock_steering_agents, park_platform_touch_for_pose, resolve_start_platform_for_pose
 from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
                             cached_static_field_geometry, initial_fms_assertions,
                             piece_belongs_each_alliance, resolve_piece_specs)
@@ -167,6 +167,8 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
                 opening_outlines[f"{it.of} {side} {it.copy}"] = tuple(it.outline)
     bank_targets = [bt for al in ("BLUE", "RED") for bt in scenario.alliance_banking_targets(al)]
     buffer_pool = OffFieldBufferPool(bank_targets)
+    park_platforms = discover_park_platforms(season, field)
+    start_z_off = {e.id: (h[1] if (h := resolve_start_platform_for_pose(park_platforms, e.alliance, e.start_xy)) else 0.0) for e in scenario.robots}
     return {
         "pos": {e.id: e.start_xy for e in scenario.robots}, "vel": {e.id: (0.0, 0.0) for e in scenario.robots},
         "yaw": {e.id: e.start_yaw_rad for e in scenario.robots}, "envelopes": {e.id: e.spec.to_envelope(held_count=len(held[e.id])) for e in scenario.robots},
@@ -182,32 +184,25 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
         "latched_key": {e.id: None for e in scenario.robots}, "latched_period": {e.id: None for e in scenario.robots},
         "climb_stage_idx": {e.id: 0 for e in scenario.robots}, "climb_stage_key": {e.id: None for e in scenario.robots},
         "climbs": {e.id: [] for e in scenario.robots}, "intake_ext": {e.id: 0.0 for e in scenario.robots},
-        "lift_ext": {e.id: 0.0 for e in scenario.robots}, "z_off": {e.id: 0.0 for e in scenario.robots},
-        "captured": {e.id: [] for e in scenario.robots},
-        "released": {e.id: [] for e in scenario.robots}, "banked": {e.id: 0 for e in scenario.robots},
-        "peak_pitch": {e.id: 0.0 for e in scenario.robots},
+        "lift_ext": {e.id: 0.0 for e in scenario.robots}, "z_off": start_z_off,
+        "captured": {e.id: [] for e in scenario.robots}, "released": {e.id: [] for e in scenario.robots},
+        "banked": {e.id: 0 for e in scenario.robots}, "peak_pitch": {e.id: 0.0 for e in scenario.robots},
         "cur_pitch": {e.id: 0.0 for e in scenario.robots}, "sustained_pitch_s": {e.id: 0.0 for e in scenario.robots},
         "missed_shots": {e.id: {"total": 0, "accuracyRollMiss": 0, "rimOrWallCollision": 0} for e in scenario.robots},
         "polygons": polygons, "prepared_obs": geo["prepared_obs"], "ramps": ramps, "boundary_xy": boundary_xy,
         "peak_height": {e.id: e.spec.stowed_height_m for e in scenario.robots}, "peak_ext": {e.id: 0.0 for e in scenario.robots},
-        "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {},
-        "signals": {"BLUE": {}, "RED": {}}, "rng": random.Random(scenario.field_seed),
-        "piece_specs": resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs),
-        "default_radius": scenario.piece_radius_m, "floor_key": geo["floor_key"],
-        "obstacles": obstacles, "launch_guards": geo["launch_guards"],
-        "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
+        "driver_rt": {e.id: DriverRuntime() for e in scenario.robots}, "pin_timers": {}, "signals": {"BLUE": {}, "RED": {}},
+        "rng": random.Random(scenario.field_seed), "piece_specs": resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs),
+        "default_radius": scenario.piece_radius_m, "floor_key": geo["floor_key"], "obstacles": obstacles,
+        "launch_guards": geo["launch_guards"], "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
         "fms_tracker": FmsStoreTracker(season, scenario.match_level, excluded_store_ids=(bt := BalanceOwnershipTracker(season, field)).managed_store_ids),
-        "balance_tracker": bt, "park_platforms": discover_park_platforms(season, field), "placements": placements,
-        "pending_events": [], "pending_states": [], "last_snap_t": -1.0,
-        "last_snap_pieces": {},
-        "piece_visibility_dirty": False,
-        "tag_frames": {e.id: {} for e in scenario.robots},
-        "opening_passages": {e.id: 0 for e in scenario.robots},
-        "qc_samples": [], "last_qc_t": -1.0,
+        "balance_tracker": bt, "park_platforms": park_platforms, "placements": placements,
+        "pending_events": [], "pending_states": [], "last_snap_t": -1.0, "last_snap_pieces": {},
+        "piece_visibility_dirty": False, "tag_frames": {e.id: {} for e in scenario.robots},
+        "opening_passages": {e.id: 0 for e in scenario.robots}, "qc_samples": [], "last_qc_t": -1.0,
         "mannequins": mannequins, "people_roster": people_roster, "opening_outlines": opening_outlines,
         "buffer_pool": buffer_pool, "pending_human_events": [], "pending_human_deliveries": [],
-        "crossing_piece_overrides": {}, "arrival_piece_overrides": {},
-        "human_shots": 0, "human_scored": 0, "replay_events": [],
+        "crossing_piece_overrides": {}, "arrival_piece_overrides": {}, "human_shots": 0, "human_scored": 0, "replay_events": [],
     }
 
 
@@ -224,6 +219,11 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
         rp, bp = _robot_snapshot_parts(st["pos"][e.id], st["yaw"][e.id], z_off, e.spec, st["intake_ext"][e.id], st["lift_ext"][e.id], held_count=len(st["held"][e.id]))
         eg_key = st["latched_key"][e.id] or st.get("climb_stage_key", {}).get(e.id) or (scenario.alliance_endgame_targets(e.alliance)[0].key if scenario.alliance_endgame_targets(e.alliance) else None)
         park_key = park_platform_touch_for_pose(st.get("park_platforms"), e.alliance, st["pos"][e.id], z_off) if st["latched"][e.id] is None else None
+        if st["latched"][e.id] is None:
+            if park_key is None and z_off > 0.0 and st.get("climb_start", {}).get(e.id) is None:
+                z_off = st["z_off"][e.id] = 0.0
+            elif park_key is not None and (sp_hit := resolve_start_platform_for_pose(st.get("park_platforms"), e.alliance, st["pos"][e.id])) and sp_hit[0] == park_key:
+                z_off = max(z_off, sp_hit[1])
         if (st["latched"][e.id] is not None or z_off > 0.06) and eg_key is not None and park_key is None:
             touches = [{"part": "ROBOT", "other": eg_key, "kind": "SUPPORT"}]
         elif park_key is not None:
