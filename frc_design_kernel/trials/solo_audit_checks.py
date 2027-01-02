@@ -14,6 +14,7 @@ from .solo_audit_scoring import (
     allocate_scored_points,
     compatible_scoring_targets,
     effective_pool_and_supplies,
+    effective_target_capacity,
     estimate_secondary_track,
     partition_primary_and_secondary_tracks,
     resolve_phase_windows,
@@ -225,6 +226,7 @@ def _check_route_exercised(scenario, entry, summary: Mapping, captured: int, ban
 def _check_expected_explained(
     scenario, entry, alliance: str, expected_total: float, expected_range: list[float],
     actual_total: float, delta_pts: float, captured: int, shots: int, placed: int, banked: int, other_six: bool,
+    *, season=None,
 ) -> bool:
     if expected_range[0] <= actual_total <= expected_range[1]:
         return True
@@ -241,8 +243,13 @@ def _check_expected_explained(
     finite_pool = int(pool["finite_pool"])
     if (not recirculates) and finite_pool > 0 and max(captured + int(pool["preload_n"]), shots, placed + banked) >= max(0, finite_pool - 2):
         return True
-    if tgts and all(getattr(t, "max_pieces", None) is not None for t in tgts):
-        total_tgt_cap = sum(int(t.max_pieces) for t in tgts)
+    init_p = tuple(getattr(scenario, "initial_placements", ()) or ())
+    eff_caps = [
+        effective_target_capacity(t, season, entry.spec, init_p, alliance=alliance)
+        for t in tgts
+    ]
+    if tgts and all(c is not None for c in eff_caps):
+        total_tgt_cap = sum(int(c) for c in eff_caps if c is not None)
         if total_tgt_cap > 0 and max(shots, placed) >= max(0, total_tgt_cap - 1):
             return True
     return False

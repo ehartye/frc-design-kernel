@@ -349,7 +349,8 @@ from .fms_store import FmsStoreTracker  # noqa: F401
 class PlacementLedger:
     """Tracks placed pieces on modeled field solids and emits matching native Referee state facts."""
 
-    def __init__(self, season, field):
+    def __init__(self, season, field, *, scenario=None):
+        from .concept_preloads import apply_initial_placements, compute_thing_piece_capacities
         from .placement_rules import discover_placement_rule_graph
 
         self.season = season
@@ -366,12 +367,27 @@ class PlacementLedger:
         self.alliance_counts: dict[tuple[str, str], int] = {}
         self.piece_support: dict[str, str] = {}
         self.support_piece_counts: dict[tuple[str, str], int] = {}
+        self.blocker_piece_counts: dict[tuple[str, str], int] = {}
+        self.support_piece_capacities: dict[tuple[str, str], int] = compute_thing_piece_capacities(season)
         self.stack_heights: dict[str, float] = {}
         self.stack_counts: dict[str, int] = {}
         self.max_release_by_support: dict[str, float] = {}
         self.completed_supports: set[str] = set()
         self.scored_primary_by_alliance: dict[tuple[str, str], int] = {}
         self.bonus_used_by_alliance: dict[tuple[str, str], int] = {}
+        self.initial_assertions: list[dict] = apply_initial_placements(self, scenario) if scenario is not None else []
+
+    def is_target_saturated(self, tgt, held_kinds: Sequence[str] = ()) -> bool:
+        """Return True when ``tgt`` has reached ``max_pieces`` or native ``(support, piece)`` capacity."""
+        from .concept_preloads import target_bay_saturated
+
+        return target_bay_saturated(tgt, self, held_kinds)
+
+    def remaining_bay_capacity(self, support_key: str, piece_kinds: Sequence[str] = ()) -> int | None:
+        """Return remaining native bay slots for ``(support_key, piece_kinds)``, or ``None`` if unbounded."""
+        from .concept_preloads import support_bay_remaining
+
+        return support_bay_remaining(self, support_key, piece_kinds)
 
     def validate_support(self, support_key: str) -> None:
         """Raise ValueError when a placement target names a support solid missing from ``field``."""

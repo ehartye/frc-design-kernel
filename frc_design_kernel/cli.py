@@ -322,6 +322,21 @@ def field_assets_cmd(args):
         print(f"Hydrated {count(len(res['items']), 'field mesh item')} from {src} into {args.out}.")
 
 
+def season_compat(args):
+    from .trials.season_compatibility import run_cli as run_season_compat
+
+    argv = [args.season]
+    if args.field_dir:
+        argv.extend(["--field-dir", args.field_dir])
+    if args.no_smoke:
+        argv.append("--no-smoke")
+    if args.as_json:
+        argv.append("--json")
+    if args.strict:
+        argv.append("--strict")
+    return run_season_compat(argv)
+
+
 def _add_pack_and_asset_commands(commands):
     packs = commands.add_parser("season-pack", help="build, install, verify or list decoupled season packs")
     psub = packs.add_subparsers(dest="pack_cmd", required=True)
@@ -345,6 +360,14 @@ def _add_pack_and_asset_commands(commands):
     pl = psub.add_parser("list", help="list installed season packs")
     pl.add_argument("--json", action="store_true", help="print JSON output")
     pl.set_defaults(run=season_pack_cmd)
+
+    compat = commands.add_parser("season-compat", help="audit season compatibility across simulation capabilities")
+    compat.add_argument("season", help="installed season name, season directory, or snapshot.json path")
+    compat.add_argument("--field-dir", metavar="DIR", help="override field geometry directory")
+    compat.add_argument("--no-smoke", action="store_true", help="skip kinematic micro-rehearsal smoke check")
+    compat.add_argument("--json", action="store_true", dest="as_json", help="print JSON report")
+    compat.add_argument("--strict", action="store_true", help="exit 1 on warnings as well as failures")
+    compat.set_defaults(run=season_compat)
 
     assets = commands.add_parser("field-assets", help="hydrate local 3D visual field meshes from publisher STEP CAD")
     asub = assets.add_subparsers(dest="asset_cmd", required=True)

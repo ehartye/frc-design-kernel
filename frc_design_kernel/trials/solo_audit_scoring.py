@@ -9,8 +9,49 @@ from game_model.answers import answers
 from game_model.field import Piece, Thing
 from game_model.vocab import ThingKind
 
+from .concept_preloads import compute_thing_piece_capacities, initial_placement_count_for
 from .concept_spec import normalize_piece_token, piece_matches
+from .placement_rules import build_piece_alias_map, canonical_piece_id
 from .role_types import match_policy_area
+
+
+def effective_target_capacity(
+    tgt: Any,
+    season: Any = None,
+    spec: Any = None,
+    initial_placements: Sequence = (),
+    *,
+    alliance: str = "",
+    bay_caps: Mapping[tuple[str, str], int] | None = None,
+    aliases: Mapping[str, str] | None = None,
+) -> int | None:
+    """Return effective piece capacity for ``tgt`` using native bays, ``place_height_max_m``, and ``initial_placements``."""
+    if tgt is None:
+        return None
+    if spec is not None and getattr(tgt, "mode", "") == "place":
+        max_h = max(
+            (float(getattr(out, "place_height_max_m", 99.0)) for out in getattr(spec, "outputs", ()) if getattr(out, "kind", "") == "place"),
+            default=None,
+        )
+        if max_h is not None and float(tgt.center_xyz[2]) > max_h + 0.03:
+            return 0
+    raw_cap = getattr(tgt, "max_pieces", None)
+    al = str(alliance or getattr(tgt, "alliance", "") or "").upper()
+    sup_key = str(getattr(tgt, "support_key", "") or "")
+    pks = tuple(getattr(tgt, "piece_kinds", ()) or ())
+    eff_aliases = aliases if aliases is not None else (build_piece_alias_map(season) if season is not None else {})
+    if raw_cap is None and season is not None and sup_key:
+        eff_caps = bay_caps if bay_caps is not None else compute_thing_piece_capacities(season)
+        thing_id = sup_key.split(" ", 1)[0]
+        if eff_caps:
+            canon_pks = [canonical_piece_id(pk, eff_aliases) for pk in pks if pk] or [pk for (tid, pk) in eff_caps if tid == thing_id]
+            matched = [eff_caps[(thing_id, pk)] for pk in canon_pks if (thing_id, pk) in eff_caps]
+            if matched:
+                raw_cap = sum(matched)
+    if raw_cap is None:
+        return None
+    used_init = initial_placement_count_for(initial_placements, al, sup_key, pks, aliases=eff_aliases) if initial_placements else 0
+    return max(0, int(raw_cap) - used_init)
 
 
 def resolve_phase_windows(season, seconds: float) -> tuple[float, float, float]:
@@ -368,7 +409,8 @@ def estimate_secondary_track(
         sec_out_s += max(0.0, float(sec_tgt.center_xyz[2]) - float(spec.stowed_height_m)) / float(sec_out.lift_rate_mps)
     sec_acc = min(1.0, (0.5 * (float(sec_out.success_fraction) + float(sec_out.moving_success_fraction)) if sec_out.fires_while_moving else float(sec_out.success_fraction)) * float(getattr(scenario, "accuracy_scale", 1.0)))
     _, sec_rt_s = lane_travel_fn(scenario, entry, sec_tgt.shoot_xy, tgt_stock, tgt_feed, tgt=sec_tgt, out=sec_out)
-    travel_term = 0.40 * sec_rt_s if int(spec.capacity) > prim_cap else 1.35 * sec_rt_s + 2.0
+    is_nonhol = str(getattr(spec, "drive_type", "")).lower() in ("differential", "tank")
+    travel_term = (0.55 if is_nonhol else 0.40) * sec_rt_s if int(spec.capacity) > prim_cap else (1.35 * (1.18 if is_nonhol else 1.0) * sec_rt_s + (3.35 if is_nonhol else 2.0))
     sec_cyc_s = travel_term + sec_in_s + 0.25 + sec_out_s + 0.05
     sec_budget_s = (
         max(0.35 * avail_open_s, avail_open_s - float(primary_time_used_s))
@@ -377,26 +419,48 @@ def estimate_secondary_track(
     )
     sec_pool = len(tgt_stock) + sum(int(getattr(s, "count", 0)) for s in tgt_feed)
     n_sec = min(sec_pool, int(sec_budget_s / max(1.5, sec_cyc_s)))
-    if getattr(sec_tgt, "max_pieces", None) is not None:
-        n_sec = min(n_sec, int(sec_tgt.max_pieces))
+    sec_cap = effective_target_capacity(
+        sec_tgt, season, spec, tuple(getattr(scenario, "initial_placements", ()) or ()), alliance=entry.alliance,
+    )
+    if sec_cap is not None:
+        n_sec = min(n_sec, int(sec_cap))
     if n_sec <= 0:
         return 0.0, 0.0
     _, sec_tpts, _ = target_piece_points(season, sec_tgt, spec)
     return round(n_sec * sec_acc * sec_tpts, 1), min(avail_open_s, n_sec * sec_cyc_s)
 
 
-def allocate_scored_points(targets: Sequence, auto_shots: float, tele_shots: float, eff_acc: float, season, spec) -> tuple[float, float, int | None, float]:
+def allocate_scored_points(
+    targets: Sequence, auto_shots: float, tele_shots: float, eff_acc: float, season, spec,
+    *, initial_placements: Sequence = (), alliance: str = "",
+) -> tuple[float, float, int | None, float]:
     """Allocate expected shots across multi-value/finite-capacity targets in priority order."""
     if not targets:
         return round(auto_shots * eff_acc, 1), round(tele_shots * eff_acc, 1), None, 1.0
+    bay_caps = compute_thing_piece_capacities(season) if season is not None else {}
+    aliases = build_piece_alias_map(season) if season is not None else {}
     rows = []
     for idx, tgt in enumerate(targets):
         a_pts, t_pts, _ = target_piece_points(season, tgt, spec)
-        cap = getattr(tgt, "max_pieces", None)
+        cap = effective_target_capacity(
+            tgt, season, spec, initial_placements, alliance=alliance, bay_caps=bay_caps, aliases=aliases,
+        )
         rows.append(((-float(getattr(tgt, "priority", 1.0)), -t_pts, idx), tgt, a_pts, t_pts, cap))
     rows.sort(key=lambda r: r[0])
 
     rem_caps: list[float] = [float(r[4]) if r[4] is not None else float("inf") for r in rows]
+    rem_support: dict[tuple[str, str], float] = {}
+    for _, tgt, _, _, _ in rows:
+        sup_key = str(getattr(tgt, "support_key", "") or "")
+        if not sup_key or not bay_caps:
+            continue
+        thing_id = sup_key.split(" ", 1)[0]
+        al = str(alliance or getattr(tgt, "alliance", "") or "").upper()
+        for pk in getattr(tgt, "piece_kinds", ()) or ():
+            canon = canonical_piece_id(pk, aliases)
+            if (thing_id, canon) in bay_caps and (sup_key, canon) not in rem_support:
+                used = initial_placement_count_for(initial_placements, al, sup_key, (canon,), aliases=aliases)
+                rem_support[(sup_key, canon)] = float(max(0, bay_caps[(thing_id, canon)] - used))
     total_cap = sum(int(r[4]) for r in rows if r[4] is not None) if all(r[4] is not None for r in rows) else None
 
     def _consume(n_shots: float, period_idx: int) -> float:
@@ -405,10 +469,20 @@ def allocate_scored_points(targets: Sequence, auto_shots: float, tele_shots: flo
         for i, row in enumerate(rows):
             if left <= 1e-9:
                 break
-            take = min(left, rem_caps[i])
+            tgt = row[1]
+            sup_key = str(getattr(tgt, "support_key", "") or "")
+            canon_keys = [
+                (sup_key, canonical_piece_id(pk, aliases))
+                for pk in (getattr(tgt, "piece_kinds", ()) or ())
+                if sup_key and (sup_key, canonical_piece_id(pk, aliases)) in rem_support
+            ]
+            sup_avail = min((rem_support[ck] for ck in canon_keys), default=float("inf"))
+            take = min(left, rem_caps[i], sup_avail)
             if take <= 0.0:
                 continue
             rem_caps[i] -= take
+            for ck in canon_keys:
+                rem_support[ck] -= take
             left -= take
             pts += take * eff_acc * row[period_idx]
         return pts

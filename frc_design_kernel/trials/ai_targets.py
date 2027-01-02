@@ -354,12 +354,15 @@ def _select_scoring_target(
     w_rem: float | None = None,
     prev_goal_id: str | None = None,
     ballistic_cache: dict | None = None,
+    bay_saturated_fn=None,
 ) -> tuple[ScoreOpportunity | None, ScoringTargetSpec | None, OutputPortSpec | None, tuple[float, float] | None, PlannedRoute | None]:
     targets = scenario.alliance_scoring_targets(entry.alliance)
     best = None
     for tgt in targets:
         tid = tgt.resolved_id
         if tgt.max_pieces is not None and occupied_targets.get(tid, 0) >= tgt.max_pieces:
+            continue
+        if bay_saturated_fn is not None and bay_saturated_fn(tgt, held_kinds):
             continue
         if held_kinds and tgt.piece_kinds and not any(piece_matches((pk,), held_kinds[0]) for pk in tgt.piece_kinds):
             continue

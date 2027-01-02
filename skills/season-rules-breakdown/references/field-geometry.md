@@ -17,8 +17,8 @@ ids, and the checks read its `Location` and `Dimension` rows.
 | 4 | Write `cad.json` | every structure and moving structure the CAD draws has an item |
 | 5 | Run the extraction | `extracted.json` written; a second run gives the same bytes |
 | 6 | Write `authored.json` | every structure and zone has an item or a reason |
-| 7 | Run the checks | `geometry` passes, from the file and from an installed copy |
-| 8 | Keep the season clean | `check` and the statement check pass; `answers` equal, but for the DRAWING document |
+| 7 | Run the checks | `geometry` passes, from the file and from an installed copy; `season_compatibility` passes |
+| 8 | Keep the season clean | `check`, statement check, and `season_compatibility --strict` pass; `answers` equal, but for the DRAWING document |
 
 ## 1. The official CAD and drawings
 
@@ -173,6 +173,7 @@ the dimension used:
 ```
 python -m game_model geometry seasons/NAME/snapshot.json            # the checkout's field folder
 python -m game_model geometry --season NAME --json                  # from an installed copy of the kernel
+python -m frc_design_kernel.trials.season_compatibility seasons/NAME/snapshot.json --strict
 ```
 
 `--season` reads the installed data package, so run it from a copy installed with `pip install --target`, as the

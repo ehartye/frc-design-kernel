@@ -75,7 +75,7 @@ and say which pass and which provision.
 | 7 | Rules, in manual order: statements, then rows | the statement check shows NO_STATEMENTS and NO_ROWS 0; `check` clean |
 | 8 | Cross-references and costs on many rules | every "see", "per", "any rule" has a place |
 | 9 | Behaviour checks | every scenario's answer matches your hand answer |
-| 10 | Finish | `check` clean; `todo` NOT_ENTERED, NAMED_ONLY, NO_SOURCE 0; the statement check clean |
+| 10 | Finish | `check` clean; `todo` NOT_ENTERED, NAMED_ONLY, NO_SOURCE 0; the statement check clean; simulation compatibility checked |
 
 Detailed step-by-step instructions live in the companion references:
 
