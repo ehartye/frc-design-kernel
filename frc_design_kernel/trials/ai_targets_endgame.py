@@ -214,14 +214,33 @@ def follow_waypoints_safe(
     env: BotEnvelope | None = None,
     clearance_margin_m: float = 0.02,
     terminal_deadband_m: float = 0.05,
+    nonholonomic_stage_m: float = 0.0,
+    dock_yaw: float | None = None,
 ) -> tuple[tuple[float, float], float, float, StuckState, bool]:
-    """Steer toward the active waypoint with ramp approach deceleration and solid-polygon escape."""
+    """Steer toward the active waypoint with ramp approach deceleration, staging, and escape."""
     if not waypoints:
         return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False
     tx, ty = waypoints[0]
+    if nonholonomic_stage_m > 0.0 and dock_yaw is not None and len(waypoints) == 1:
+        nx, ny = cos(dock_yaw), sin(dock_yaw)
+        gx, gy = waypoints[-1]
+        dx_g, dy_g = gx - self_agent.x_m, gy - self_agent.y_m
+        along = nx * dx_g + ny * dy_g
+        cross = abs(-ny * dx_g + nx * dy_g)
+        yaw_aligned = abs(heading_error(current_yaw, dock_yaw)) <= 0.18
+        need_stage = (cross > 0.26 if yaw_aligned else cross > 0.12) and along > -0.30
+        if need_stage:
+            sx, sy = gx - nx * nonholonomic_stage_m, gy - ny * nonholonomic_stage_m
+            if bounds_xy[0] + 0.45 <= sx <= bounds_xy[1] - 0.45 and bounds_xy[2] + 0.45 <= sy <= bounds_xy[3] - 0.45:
+                tx, ty = sx, sy
+                desired_yaw = None
+        elif cross <= 0.26 and along > 0.05 and not yaw_aligned and hypot(dx_g, dy_g) > 0.20 and hypot(dx_g, dy_g) <= nonholonomic_stage_m + 0.35:
+            return (0.0, 0.0), dock_yaw, hypot(dx_g, dy_g), StuckState(self_agent.x_m, self_agent.y_m, now_s), False
+        elif hypot(dx_g, dy_g) > 0.20:
+            desired_yaw = None
     dx, dy = tx - self_agent.x_m, ty - self_agent.y_m
     dist = hypot(dx, dy)
-    if len(waypoints) == 1 and dist < terminal_deadband_m:
+    if len(waypoints) == 1 and (tx, ty) == waypoints[0] and dist < terminal_deadband_m:
         return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), dist, StuckState(self_agent.x_m, self_agent.y_m, now_s), False
     if dist < 1e-4:
         return (0.0, 0.0), (current_yaw if desired_yaw is None else desired_yaw), 0.0, stuck, False

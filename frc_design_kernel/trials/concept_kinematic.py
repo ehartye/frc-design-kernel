@@ -19,7 +19,7 @@ from .balance_ownership import BalanceOwnershipTracker
 from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
 from .concept_drive import step_drive_kinematic
 from .concept_endgame import active_partner_endgame_xys, discover_park_platforms, dock_steering_agents, park_platform_touch_for_pose, resolve_start_platform_for_pose
-from .concept_endgame_dock import elevated_start_exit_xy
+from .concept_endgame_dock import consume_start_exit_xy
 from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
                             cached_static_field_geometry, initial_fms_assertions,
                             piece_belongs_each_alliance, resolve_piece_specs)
@@ -78,7 +78,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         st["stuck"][rid] = StuckState(pos[0], pos[1], t)
         tgt_yaw = des_yaw if des_yaw is not None else yaw
         return (0.0, 0.0), tgt_yaw, False
-    if enabled and st["latched"][rid] is None and (ex_xy := elevated_start_exit_xy(st.get("park_platforms"), entry.alliance, entry.start_xy, pos)) is not None:
+    if enabled and st["latched"][rid] is None and (ex_xy := consume_start_exit_xy(st.setdefault("start_exit_done", set()), rid, st.get("park_platforms"), entry.alliance, entry.start_xy, pos, exit_margin_m=max(0.50, 0.5 * spec.bumper_x_m + 0.10), action=dec.action)) is not None:
         dx, dy = ex_xy[0] - pos[0], ex_xy[1] - pos[1]
         dn = hypot(dx, dy) or 1.0
         return (dx / dn * min(2.6, spec.top_speed_mps), dy / dn * min(2.6, spec.top_speed_mps)), atan2(dy, dx), False
@@ -89,6 +89,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         t, st["stuck"][rid], st["obstacles"], scenario.bounds_xy,
         graph=scenario.graph, env=st["envelopes"][rid], clearance_margin_m=scenario.clearance_margin_m,
         terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
+        nonholonomic_stage_m=(1.15 if (dec.action == "drive_to_endgame" and not spec.is_holonomic and (meta.get("endgame_target") is not None and meta["endgame_target"].ends_xyz is None and eg_yaw is not None)) else 0.0), dock_yaw=eg_yaw,
     )
     st["replan"][rid] |= esc
     return vel_cmd, tgt_yaw, esc

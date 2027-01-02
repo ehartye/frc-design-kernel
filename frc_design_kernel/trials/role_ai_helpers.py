@@ -239,7 +239,9 @@ def apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserva
         return state
     moved = hypot(obs.pose_xy[0] - state.goal_anchor_xy[0], obs.pose_xy[1] - state.goal_anchor_xy[1])
     net_moved = hypot(obs.pose_xy[0] - state.goal_start_xy[0], obs.pose_xy[1] - state.goal_start_xy[1])
-    oscillating = (obs.now_s - state.goal_started_s) >= max(4.5, policy.confirm_s * 3.0) and net_moved < 1.50
+    osc_net_min = 0.65 if state.active_module == "endgame_climb" else 1.50
+    osc_dur_min = max(8.5, policy.confirm_s * 5.0) if state.active_module == "endgame_climb" else max(4.5, policy.confirm_s * 3.0)
+    oscillating = (obs.now_s - state.goal_started_s) >= osc_dur_min and net_moved < osc_net_min
     if not oscillating and moved >= 0.35:
         return replace(
             state,
@@ -247,7 +249,8 @@ def apply_stall_watchdog(policy: RolePolicy, state: RoleState, obs: WorldObserva
             goal_anchor_s=obs.now_s,
             stall_count=(0 if moved >= 0.75 else state.stall_count),
         )
-    if not oscillating and obs.now_s - state.goal_anchor_s < max(1.8, policy.confirm_s * 1.4):
+    stall_wait_s = max(6.0, policy.confirm_s * 4.0) if state.active_module == "endgame_climb" else max(1.8, policy.confirm_s * 1.4)
+    if not oscillating and obs.now_s - state.goal_anchor_s < stall_wait_s:
         return state
     if (
         state.active_module == "score_target"

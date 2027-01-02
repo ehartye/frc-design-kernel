@@ -92,6 +92,17 @@ def desired_port_yaw(
     if dec.target_yaw is not None:
         return dec.target_yaw
     if dec.action in ("drive_to_endgame", "climb") and endgame_yaw is not None:
+        if (
+            dec.action == "drive_to_endgame"
+            and not entry.spec.is_holonomic
+            and dec.goal_id in coords
+        ):
+            gx, gy = coords[dec.goal_id]
+            dx, dy = gx - pos[0], gy - pos[1]
+            dist = hypot(dx, dy)
+            cross = abs(-sin(endgame_yaw) * dx + cos(endgame_yaw) * dy)
+            if dist > 0.22 and cross > 0.12:
+                return None
         return endgame_yaw
     if dec.action in ("drive_to_bank", "bank_release") and bank_yaw is not None:
         return bank_yaw

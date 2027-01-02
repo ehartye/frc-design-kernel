@@ -243,9 +243,9 @@ class StackingAndSplitFieldTests(unittest.TestCase):
             endgame=EndgamePortSpec(enabled=True, climb_s=2.0, reach_height_m=0.80, climb_periods=("TELEOP",)),
         )
         stock19 = tuple(
-            [StockSeed(f"hp-b{i}", "piece.hatch-panel", (4.5, -2.5 + i * 0.6, 0.10), "zone.field none 1") for i in range(4)]
+            [StockSeed(f"hp-b{i}", "piece.hatch-panel", (4.5, 2.5 - i * 0.6, 0.10), "zone.field none 1") for i in range(4)]
             + [StockSeed(f"cg-b{i}", "piece.cargo", (3.8, -2.5 + i * 0.6, 0.16), "zone.field none 1") for i in range(4)]
-            + [StockSeed(f"hp-r{i}", "piece.hatch-panel", (-4.5, -2.5 + i * 0.6, 0.10), "zone.field none 1") for i in range(4)]
+            + [StockSeed(f"hp-r{i}", "piece.hatch-panel", (-4.5, 2.5 - i * 0.6, 0.10), "zone.field none 1") for i in range(4)]
             + [StockSeed(f"cg-r{i}", "piece.cargo", (-3.8, -2.5 + i * 0.6, 0.16), "zone.field none 1") for i in range(4)]
         )
         sc19 = ConceptMatchScenario(

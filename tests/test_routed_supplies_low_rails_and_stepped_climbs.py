@@ -192,15 +192,96 @@ class SteppedPlatformRankDockAndCreditTests(unittest.TestCase):
         self.assertFalse(blocked_ok)
 
     def test_elevated_start_exit_steers_straight_off_deck(self) -> None:
-        """Catches robots starting on a raised deck (>= 0.10 m) turning sideways off a corner
-        instead of driving straight off the field-facing edge. Control: floor starts return None."""
+        """Catches robots starting on a raised deck (>= 0.10 m) turning sideways over either the
+        upper deck or a connected lower stepped apron before clearing it with bumper margin.
+        Controls: cleared poses past the apron + margin, floor starts, and disconnected decks return None."""
         pk = discover_park_platforms(self.season, self.field)
         exit_xy = elevated_start_exit_xy(pk, "BLUE", (7.65, 1.09), (7.65, 1.09))
         self.assertIsNotNone(exit_xy)
-        self.assertLess(exit_xy[0], 6.5)
+        self.assertLess(exit_xy[0], 5.45)
         self.assertAlmostEqual(exit_xy[1], 1.0874, delta=0.05)
-        self.assertIsNone(elevated_start_exit_xy(pk, "BLUE", (7.65, 1.09), (5.5, 1.09)))
+        # Still on connected lower apron (hab-level-1: x=[5.91, 7.04]) and inside 0.55 m margin must stay straight.
+        self.assertIsNotNone(elevated_start_exit_xy(pk, "BLUE", (7.65, 1.09), (6.40, 1.09)))
+        self.assertIsNotNone(elevated_start_exit_xy(pk, "BLUE", (7.65, 1.09), (5.50, 1.09)))
+        # Controls: past lower apron + margin, or starting on the lower deck itself, returns None.
+        self.assertIsNone(elevated_start_exit_xy(pk, "BLUE", (7.65, 1.09), (5.20, 1.09)))
         self.assertIsNone(elevated_start_exit_xy(pk, "BLUE", (6.47, 0.0), (6.47, 0.0)))
+
+        # Control: a disconnected lower deck beyond the gap does not extend the exit span.
+        synth_pk = {
+            "BLUE": (
+                {"key": "upper", "z_top": 0.25, "plan": _rect(7.0, 8.2, -0.6, 0.6), "center_xy": (7.6, 0.0)},
+                {"key": "far-lower", "z_top": 0.06, "plan": _rect(4.5, 5.5, -1.0, 1.0), "center_xy": (5.0, 0.0)},
+            )
+        }
+        self.assertIsNone(elevated_start_exit_xy(synth_pk, "BLUE", (7.6, 0.0), (6.2, 0.0)))
+
+        # One-shot guard: once a robot clears the apron once, re-entering does not push it back out.
+        from frc_design_kernel.trials.concept_endgame_dock import consume_start_exit_xy
+        done: set[str] = set()
+        self.assertIsNotNone(consume_start_exit_xy(done, "b1", pk, "BLUE", (7.65, 1.09), (6.40, 1.09)))
+        self.assertIsNone(consume_start_exit_xy(done, "b1", pk, "BLUE", (7.65, 1.09), (5.20, 1.09)))
+        self.assertIsNone(consume_start_exit_xy(done, "b1", pk, "BLUE", (7.65, 1.09), (6.40, 1.09)))
+
+    def test_differential_endgame_approach_staging_and_cross_track_gate(self) -> None:
+        """Catches non-holonomic differential robots locking onto endgame_yaw while laterally
+        off-axis (causing parallel ping-pong across the platform face) or prematurely triggering
+        the stall watchdog while pivoting/staging. Controls: holonomic swerve keeps immediate
+        endgame_yaw and bypasses staging; non-endgame score_target keeps normal stall timeout."""
+        from frc_design_kernel.trials.ai_targets import desired_port_yaw
+        from frc_design_kernel.trials.ai_targets_endgame import follow_waypoints_safe
+        from frc_design_kernel.trials.role_ai_helpers import apply_stall_watchdog
+        from frc_design_kernel.trials.role_types import EndgameOpportunity, RoleDecision, RoleState, Route, WorldObservation
+        from frc_design_kernel.trials.traffic import AgentState, StuckState
+
+        def _mk_entry(dtype: str) -> RobotEntry:
+            sp = ConceptRobotSpec(
+                dtype, dtype, 0.80, 0.76, 0.08, 0.045, 2.0, 0.35, 50.0, 4.0, 4.5, 5.0, 1, 0.1,
+                (IntakePortSpec("in", "front", 0.60, 0.12, 0.8, 0.25, acquire_max_m=0.60, pieces=("piece.cargo",)),),
+                (OutputPortSpec("out", "front", "place", 0.35, success_fraction=1.0, place_height_min_m=0.20, place_height_max_m=2.10, pieces=("piece.cargo",)),),
+                drive_type=dtype,
+                endgame=EndgamePortSpec(enabled=True, climb_s=2.0, reach_height_m=0.80, climb_periods=("TELEOP",)),
+            )
+            pol = RolePolicy("climber", "nearest", {}, (BehaviorSpec("endgame_climb", 95, {}),), 0.3, 1.0, 0.2, 0.5, 1.0)
+            return RobotEntry("b1", "BLUE", 1, sp, pol, (5.5, 0.6), 0.0)
+
+        diff_e, swerve_e = _mk_entry("differential"), _mk_entry("swerve")
+        dec = RoleDecision("plat", "drive_to_endgame", "running", "endgame_approach", 1.0, False, "endgame_climb")
+        coords = {"plat": (6.589, 0.0)}
+        # Off-axis differential returns None instead of locking yaw=0 parallel to the face.
+        self.assertIsNone(desired_port_yaw(diff_e, (6.40, 0.55), 0.0, dec, coords, None, diff_e.spec.output, endgame_yaw=0.0))
+        # Control: aligned differential and off-axis swerve both retain endgame_yaw=0.0.
+        self.assertEqual(desired_port_yaw(diff_e, (6.10, 0.05), 0.0, dec, coords, None, diff_e.spec.output, endgame_yaw=0.0), 0.0)
+        self.assertEqual(desired_port_yaw(swerve_e, (6.40, 0.55), 0.0, dec, coords, None, swerve_e.spec.output, endgame_yaw=0.0), 0.0)
+
+        # Off-axis differential near the face steers back (-x) to the staging point instead of forward (+x).
+        ag_off = AgentState("b1", 6.40, 0.55, 0.0, 0.0, 0.45)
+        vel_stage, _, _, _, _ = follow_waypoints_safe(
+            ag_off, 0.0, [(6.589, 0.0)], 0.0, 3.0, (), 1.0, StuckState(6.40, 0.55, 0.0),
+            nonholonomic_stage_m=1.15, dock_yaw=0.0,
+        )
+        self.assertLess(vel_stage[0], -0.2)
+        self.assertLess(vel_stage[1], -0.1)
+        # Control: holonomic swerve (nonholonomic_stage_m=0.0) steers directly toward dock_xy (+x).
+        vel_holo, _, _, _, _ = follow_waypoints_safe(
+            ag_off, 0.0, [(6.589, 0.0)], 0.0, 3.0, (), 1.0, StuckState(6.40, 0.55, 0.0),
+            nonholonomic_stage_m=0.0, dock_yaw=0.0,
+        )
+        self.assertGreater(vel_holo[0], 0.0)
+
+        # Stall watchdog grants extended pivot/staging window to endgame_climb (2.5 s does not cool down).
+        pol = diff_e.policy
+        eg_st = RoleState(active_module="endgame_climb", goal_anchor_id="plat", goal_anchor_xy=(5.45, 0.0), goal_anchor_s=10.0, goal_start_xy=(5.45, 0.0), goal_started_s=10.0)
+        obs = WorldObservation(
+            now_s=12.5, remaining_s=20.0, phase="TELEOP", enabled=True, pose_xy=(5.45, 0.02),
+            distance_m=0.0, safe=True, jammed=False,
+            held=(), capacity=1, stock=(), score_target=None,
+            endgame_target=EndgameOpportunity("plat", Route("reachable", 1.1, 0.5), False, False, 2.0),
+        )
+        self.assertEqual(apply_stall_watchdog(pol, eg_st, obs).cooldowns, ())
+        # Control: score_target at the same 2.5 s elapsed stall cools down immediately.
+        sc_st = RoleState(active_module="score_target", goal_anchor_id="tgt", goal_anchor_xy=(5.45, 0.0), goal_anchor_s=10.0, goal_start_xy=(5.45, 0.0), goal_started_s=10.0)
+        self.assertTrue(apply_stall_watchdog(pol, sc_st, obs).cooldowns)
 
     def test_2019_l1_l2_l3_climb_and_docking_rp_credit_natively(self) -> None:
         """Catches stepped-platform climbs failing to credit L1/L2/L3 points or docking RP

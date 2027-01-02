@@ -369,25 +369,94 @@ def resolve_start_platform_for_pose(
     return hits[0][1], hits[0][0]
 
 
+def _contiguous_exit_span_x(
+    plats: Sequence[dict],
+    start_plat: dict,
+    dir_x: float,
+) -> tuple[float, float, float, float]:
+    """Expand ``start_plat`` along ``dir_x`` across connected lower stepped aprons."""
+    s_xs = [float(p[0]) for p in start_plat["plan"]]
+    s_ys = [float(p[1]) for p in start_plat["plan"]]
+    x_lo, x_hi = min(s_xs), max(s_xs)
+    sy0, sy1 = min(s_ys), max(s_ys)
+    ap_y0, ap_y1 = sy0, sy1
+    s_top = float(start_plat["z_top"])
+    used = {str(start_plat.get("key", ""))}
+    changed = True
+    while changed:
+        changed = False
+        for other in plats:
+            ok = str(other.get("key", ""))
+            if ok in used:
+                continue
+            oz = float(other["z_top"])
+            if not (0.02 <= oz <= s_top + 0.01):
+                continue
+            oxs = [float(p[0]) for p in other["plan"]]
+            oys = [float(p[1]) for p in other["plan"]]
+            ox0, ox1, oy0, oy1 = min(oxs), max(oxs), min(oys), max(oys)
+            if oy0 > sy1 + 0.02 or oy1 < sy0 - 0.02:
+                continue
+            if ox0 <= x_hi + 0.15 and ox1 >= x_lo - 0.15:
+                x_lo, x_hi = min(x_lo, ox0), max(x_hi, ox1)
+                ap_y0, ap_y1 = min(ap_y0, oy0), max(ap_y1, oy1)
+                used.add(ok)
+                changed = True
+    return (x_lo, x_hi, ap_y0, ap_y1) if dir_x < 0.0 else (x_hi, x_lo, ap_y0, ap_y1)
+
+
 def elevated_start_exit_xy(
     park_platforms: Mapping[str, Sequence[dict]] | None,
     alliance: str,
     start_xy: tuple[float, float],
     pos_xy: tuple[float, float],
+    *,
+    exit_margin_m: float = 0.55,
 ) -> tuple[float, float] | None:
-    """Return a straight-ahead exit point while a robot is still descending an elevated start deck."""
+    """Return a straight-ahead exit point until a robot clears an elevated start deck and any connected lower apron."""
     if not park_platforms:
         return None
-    for plat in park_platforms.get(str(alliance).upper(), ()):
-        if float(plat["z_top"]) < 0.10 or not _pt_in_poly_xy_dock(start_xy, plat["plan"]):
-            continue
-        xs = [float(p[0]) for p in plat["plan"]]
-        ys = [float(p[1]) for p in plat["plan"]]
-        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-        cx = 0.5 * (x0 + x1)
-        if x0 - 0.15 <= pos_xy[0] <= x1 + 0.15 and y0 - 0.05 <= pos_xy[1] <= y1 + 0.05:
-            return (x0 - 0.90 if cx >= 0.0 else x1 + 0.90, float(plat["center_xy"][1]))
+    plats = park_platforms.get(str(alliance).upper(), ())
+    starts = [
+        p for p in plats
+        if float(p["z_top"]) >= 0.10 and _pt_in_poly_xy_dock(start_xy, p["plan"])
+    ]
+    if not starts:
+        return None
+    plat = max(starts, key=lambda p: float(p["z_top"]))
+    xs = [float(p[0]) for p in plat["plan"]]
+    cx = 0.5 * (min(xs) + max(xs))
+    dir_x = -1.0 if cx >= 0.0 else 1.0
+    x_front, x_back, ap_y0, ap_y1 = _contiguous_exit_span_x(plats, plat, dir_x)
+    margin = max(0.15, float(exit_margin_m))
+    in_y = ap_y0 - 0.05 <= pos_xy[1] <= ap_y1 + 0.05
+    if dir_x < 0.0:
+        if x_front - margin <= pos_xy[0] <= x_back + 0.15 and in_y:
+            return (x_front - margin - 0.35, float(plat["center_xy"][1]))
+    elif x_back - 0.15 <= pos_xy[0] <= x_front + margin and in_y:
+        return (x_front + margin + 0.35, float(plat["center_xy"][1]))
     return None
+
+
+def consume_start_exit_xy(
+    done_ids: set[str],
+    rid: str,
+    park_platforms: Mapping[str, Sequence[dict]] | None,
+    alliance: str,
+    start_xy: tuple[float, float],
+    pos_xy: tuple[float, float],
+    *,
+    exit_margin_m: float = 0.55,
+    action: str = "",
+) -> tuple[float, float] | None:
+    """Return one-shot straight-ahead elevated-start exit guidance until cleared once."""
+    if rid in done_ids or action in ("drive_to_endgame", "climb"):
+        done_ids.add(rid)
+        return None
+    ex_xy = elevated_start_exit_xy(park_platforms, alliance, start_xy, pos_xy, exit_margin_m=exit_margin_m)
+    if ex_xy is None:
+        done_ids.add(rid)
+    return ex_xy
 
 
 def build_stepped_platform_spec(field, al_name: str, al_enum: Alliance, key: str, item_of: str, plat_g, expanded_awards, zone_min_z_fn) -> EndgameTargetSpec | None:
