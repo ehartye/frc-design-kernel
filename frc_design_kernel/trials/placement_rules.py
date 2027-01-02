@@ -516,8 +516,8 @@ def apply_ledger_placement(
     lvl_seq = rules.level_states_by_piece.get((thing_id, canon_pk))
     if lvl_seq:
         max_idx = len(lvl_seq)
-        tote_h = float(piece_height_m or 0.307)
-        cap_lvl = max_idx if release_height_max_m is None else max(1, min(max_idx, int(float(release_height_max_m) / max(0.18, tote_h)) + 1))
+        step_h = float(piece_height_m or 0.307)
+        cap_lvl = max_idx if release_height_max_m is None else max(1, min(max_idx, int(float(release_height_max_m) / max(0.18, step_h)) + 1))
         lvl = max(1, min(cap_lvl, ledger.stack_counts.get(support_key, 0) + 1))
         st_id = next((sid for lv, sid in lvl_seq if lv == lvl), lvl_seq[0][1])
         assertions.append(_bump(st_id))

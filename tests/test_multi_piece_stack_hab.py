@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 import unittest
 
+from game_model import Award
 from game_model.geometry import read_geometry
 from game_model.referee import Referee
 from game_model.snapshots import read_snapshot
@@ -139,7 +140,7 @@ class MultiTierStructureTests(unittest.TestCase):
         self.assertEqual(resolve_start_platform_for_pose(pk, "BLUE", (7.65, 1.1)), ("thing.hab-level-2 blue 1", 0.2286))
         self.assertIsNone(resolve_start_platform_for_pose(pk, "BLUE", (4.0, 0.0)))  # control: floor start
 
-        for aw in self.season.of_type(type(next(iter(self.season.of_type(__import__("game_model").Award))))):
+        for aw in self.season.of_type(Award):
             if "sandstorm-bonus" in aw.id:
                 self.assertTrue(is_opening_period_award(aw))
             elif "hab-climb" in aw.id:
@@ -227,8 +228,8 @@ class StackingAndSplitFieldTests(unittest.TestCase):
 
     def test_kinematic_match_scores_auto_and_opening_bonuses(self) -> None:
         """Catches end-to-end kinematic Referee scoring regressing on elevated prematch starts
-        (opening bonuses) and auto-zone set scoring. Control: verifies both BLUE and RED get
-        clean native Referee readings with zero violations."""
+        (opening bonuses) and auto-zone set scoring, or failing to keep both alliances clean.
+        Control: floor-starting robots earn zero opening-platform start bonuses."""
         s19 = read_snapshot(S_2019 / "snapshot.json")
         f19 = read_geometry(S_2019 / "field")
         gr19 = compile_field_graph(f19)
@@ -242,8 +243,10 @@ class StackingAndSplitFieldTests(unittest.TestCase):
             endgame=EndgamePortSpec(enabled=True, climb_s=2.0, reach_height_m=0.80, climb_periods=("TELEOP",)),
         )
         stock19 = tuple(
-            [StockSeed(f"hp-{i}", "piece.hatch-panel", (4.5, -2.5 + i * 0.6, 0.10), "zone.field none 1") for i in range(4)]
-            + [StockSeed(f"cg-{i}", "piece.cargo", (3.8, -2.5 + i * 0.6, 0.16), "zone.field none 1") for i in range(4)]
+            [StockSeed(f"hp-b{i}", "piece.hatch-panel", (4.5, -2.5 + i * 0.6, 0.10), "zone.field none 1") for i in range(4)]
+            + [StockSeed(f"cg-b{i}", "piece.cargo", (3.8, -2.5 + i * 0.6, 0.16), "zone.field none 1") for i in range(4)]
+            + [StockSeed(f"hp-r{i}", "piece.hatch-panel", (-4.5, -2.5 + i * 0.6, 0.10), "zone.field none 1") for i in range(4)]
+            + [StockSeed(f"cg-r{i}", "piece.cargo", (-3.8, -2.5 + i * 0.6, 0.16), "zone.field none 1") for i in range(4)]
         )
         sc19 = ConceptMatchScenario(
             "t19-unit", "Test", "concept",
@@ -259,9 +262,57 @@ class StackingAndSplitFieldTests(unittest.TestCase):
         )
         res = run_kinematic_concept_match(s19, f19, sc19, save_frames=False)
         al = res["nativeOutcome"]["readings"][0]["score"]["alliances"]
-        rows = {ln["row"] for ln in al["BLUE"]["lines"]}
+        blue_rows = {ln["row"] for ln in al["BLUE"]["lines"]}
+        red_rows = {ln["row"] for ln in al["RED"]["lines"]}
         self.assertGreater(al["BLUE"]["match_points"]["si"], 0.0)
-        self.assertTrue("award.sandstorm-bonus-1" in rows or "award.sandstorm-bonus-2" in rows)
+        self.assertGreater(al["RED"]["match_points"]["si"], 0.0)
+        self.assertTrue("award.sandstorm-bonus-1" in blue_rows and "award.sandstorm-bonus-2" in blue_rows)
+        self.assertTrue("award.sandstorm-bonus-1" in red_rows and "award.sandstorm-bonus-2" in red_rows)
+        self.assertEqual(res["summary"]["matchQc"]["failures"], [])
+
+        # Control: floor-starting robots earn zero opening-platform start bonuses.
+        sc_floor = ConceptMatchScenario(
+            "t19-floor", "Floor Control", "concept",
+            (
+                RobotEntry("b1", "BLUE", 1, bot19, _scorer_policy(["zone.field none 1"], endgame=False), (4.0, 0.0), 3.1416),
+                RobotEntry("b2", "BLUE", 2, bot19, _scorer_policy(["zone.field none 1"], endgame=False), (4.0, 1.1), 3.1416),
+                RobotEntry("b3", "BLUE", 3, bot19, _scorer_policy(["zone.field none 1"], endgame=False), (4.0, -1.1), 3.1416),
+                RobotEntry("r1", "RED", 1, bot19, _scorer_policy(["zone.field none 1"], endgame=False), (-4.0, 0.0), 0.0),
+                RobotEntry("r2", "RED", 2, bot19, _scorer_policy(["zone.field none 1"], endgame=False), (-4.0, 1.1), 0.0),
+                RobotEntry("r3", "RED", 3, bot19, _scorer_policy(["zone.field none 1"], endgame=False), (-4.0, -1.1), 0.0),
+            ),
+            (), 0.18, 0.22, gr19, t19_map, eg19,
+        )
+        res_floor = run_kinematic_concept_match(s19, f19, sc_floor, seconds=20.0, save_frames=False)
+        floor_al = res_floor["nativeOutcome"]["readings"][0]["score"]["alliances"]
+        self.assertFalse(any("sandstorm-bonus" in ln["row"] for ln in floor_al["BLUE"]["lines"]))
+        self.assertFalse(any("sandstorm-bonus" in ln["row"] for ln in floor_al["RED"]["lines"]))
+
+        # Verify 2015 auto-zone set scoring for both alliances.
+        gr15 = compile_field_graph(self.field)
+        t15 = discover_scoring_targets_from_field(self.season, self.field, graph=gr15)
+        t15_map = {"BLUE": tuple(t for t in t15 if t.alliance == "BLUE"), "RED": tuple(t for t in t15 if t.alliance == "RED")}
+        bot15 = ConceptRobotSpec(
+            "b15", "Stacker", 0.70, 0.70, 0.08, 0.65, 2.0, 0.35, 50.0, 4.0, 4.5, 5.0, 3, 0.1,
+            (IntakePortSpec("in", "front", 0.65, 0.12, 0.8, 0.25, acquire_max_m=0.80, pieces=("piece.gray-tote", "piece.yellow-tote", "piece.rc", "piece.litter")),),
+            (OutputPortSpec("out", "front", "place", 0.35, success_fraction=1.0, place_height_min_m=0.15, place_height_max_m=1.95, pieces=("piece.gray-tote", "piece.yellow-tote", "piece.rc", "piece.litter")),),
+        )
+        sc15 = ConceptMatchScenario(
+            "t15-auto", "Auto Set", "concept",
+            (
+                RobotEntry("b1", "BLUE", 1, bot15, _scorer_policy(["zone.auto blue 1", "zone.field none 1"]), (4.0, 0.0), 3.1416),
+                RobotEntry("b2", "BLUE", 2, bot15, _scorer_policy(["zone.auto blue 1", "zone.field none 1"]), (4.0, 1.5), 3.1416),
+                RobotEntry("b3", "BLUE", 3, bot15, _scorer_policy(["zone.auto blue 1", "zone.field none 1"]), (4.0, -1.5), 3.1416),
+                RobotEntry("r1", "RED", 1, bot15, _scorer_policy(["zone.auto red 1", "zone.field none 1"]), (-4.0, 0.0), 0.0),
+                RobotEntry("r2", "RED", 2, bot15, _scorer_policy(["zone.auto red 1", "zone.field none 1"]), (-4.0, 1.5), 0.0),
+                RobotEntry("r3", "RED", 3, bot15, _scorer_policy(["zone.auto red 1", "zone.field none 1"]), (-4.0, -1.5), 0.0),
+            ),
+            (), 0.25, 0.22, gr15, t15_map,
+        )
+        res15 = run_kinematic_concept_match(self.season, self.field, sc15, seconds=20.0, save_frames=False)
+        al15 = res15["nativeOutcome"]["readings"][0]["score"]["alliances"]
+        self.assertIn("award.robot-set", {ln["row"] for ln in al15["BLUE"]["lines"]})
+        self.assertIn("award.robot-set", {ln["row"] for ln in al15["RED"]["lines"]})
 
 
 if __name__ == "__main__":
