@@ -78,7 +78,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         st["stuck"][rid] = StuckState(pos[0], pos[1], t)
         tgt_yaw = des_yaw if des_yaw is not None else yaw
         return (0.0, 0.0), tgt_yaw, False
-    if enabled and st["latched"][rid] is None and (ex_xy := elevated_start_exit_xy(st.get("park_platforms"), entry.alliance, entry.start_xy, pos)) is not None:
+    if enabled and t < 6.0 and dec.action not in ("drive_to_endgame", "climb") and st["latched"][rid] is None and (ex_xy := elevated_start_exit_xy(st.get("park_platforms"), entry.alliance, entry.start_xy, pos, exit_margin_m=max(0.50, 0.5 * spec.bumper_x_m + 0.10))) is not None:
         dx, dy = ex_xy[0] - pos[0], ex_xy[1] - pos[1]
         dn = hypot(dx, dy) or 1.0
         return (dx / dn * min(2.6, spec.top_speed_mps), dy / dn * min(2.6, spec.top_speed_mps)), atan2(dy, dx), False
@@ -89,6 +89,7 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         t, st["stuck"][rid], st["obstacles"], scenario.bounds_xy,
         graph=scenario.graph, env=st["envelopes"][rid], clearance_margin_m=scenario.clearance_margin_m,
         terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
+        nonholonomic_stage_m=(1.15 if (dec.action == "drive_to_endgame" and not spec.is_holonomic and (meta.get("endgame_target") is not None and meta["endgame_target"].ends_xyz is None and eg_yaw is not None)) else 0.0), dock_yaw=eg_yaw,
     )
     st["replan"][rid] |= esc
     return vel_cmd, tgt_yaw, esc

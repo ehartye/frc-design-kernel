@@ -125,17 +125,20 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
     if stop_here:
         ctx["stucks"][e.id] = StuckState(pos_map[e.id][0], pos_map[e.id][1], t)
         return (0.0, 0.0), (des_yaw if des_yaw is not None else yaw), False
-    if enabled and ctx["drivers"][e.id].latched_s is None and (ex_xy := elevated_start_exit_xy(ctx.get("park_platforms"), e.alliance, e.start_xy, pos_map[e.id])) is not None:
+    if enabled and t < 6.0 and dec.action not in ("drive_to_endgame", "climb") and ctx["drivers"][e.id].latched_s is None and (ex_xy := elevated_start_exit_xy(ctx.get("park_platforms"), e.alliance, e.start_xy, pos_map[e.id], exit_margin_m=max(0.50, 0.5 * e.spec.bumper_x_m + 0.10))) is not None:
         dx, dy = ex_xy[0] - pos_map[e.id][0], ex_xy[1] - pos_map[e.id][1]
         dn = hypot(dx, dy) or 1.0
-        return (dx / dn * min(2.6, e.spec.top_speed_mps), dy / dn * min(2.6, e.spec.top_speed_mps)), atan2(dy, dx), False
+        return (dx / dn * min(3.5, e.spec.top_speed_mps), dy / dn * min(3.5, e.spec.top_speed_mps)), atan2(dy, dx), False
     cap_v = min(e.spec.top_speed_mps, max(0.6, out_p.moving_max_speed_mps * 0.85)) if (dec.action == "deliver" and out_p.fires_while_moving) else e.spec.top_speed_mps
     me_ag, other_ags = dock_steering_agents(e.id, pos_map[e.id], dec, ctx["coords"].get(e.id, {}), agents)
+    eg_tgt = meta.get("endgame_target")
+    nh_stage = 1.15 if (dec.action == "drive_to_endgame" and not e.spec.is_holonomic and eg_tgt is not None and eg_tgt.ends_xyz is None and meta.get("endgame_yaw") is not None) else 0.0
     vel_cmd, tgt_yaw, _, ctx["stucks"][e.id], esc = follow_waypoints_safe(
         me_ag, yaw, ctx["paths"][e.id], des_yaw, cap_v,
         other_ags, t, ctx["stucks"][e.id], ctx["obstacles"], scenario.bounds_xy,
         graph=scenario.graph, env=env, clearance_margin_m=scenario.clearance_margin_m,
         terminal_deadband_m=(0.01 if dec.action == "drive_to_endgame" else 0.05),
+        nonholonomic_stage_m=nh_stage, dock_yaw=meta.get("endgame_yaw"),
     )
     active_fz = active_forbidden_rules(ctx.get("forbidden_zones"), e.alliance, phase_ctrl)
     if active_fz and enabled:
