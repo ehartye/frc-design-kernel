@@ -143,6 +143,27 @@ class SeasonCompatibilityTests(unittest.TestCase):
         rc_missing = run_cli([str(SEASONS_DIR / "does-not-exist" / "snapshot.json")])
         self.assertEqual(rc_missing, 2)
 
+    def test_installed_season_resolves_field_outside_checkout_cwd(self) -> None:
+        """Catches _load_season_and_field ignoring season.field when invoked outside the repo checkout."""
+        import os
+        import tempfile
+
+        old_cwd = os.getcwd()
+        buf = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                os.chdir(tmp)
+                with redirect_stdout(buf):
+                    rc = run_cli(["2019", "--no-smoke", "--json", "--strict"])
+            finally:
+                os.chdir(old_cwd)
+        self.assertEqual(rc, 0, buf.getvalue())
+        payload = json.loads(buf.getvalue())
+        self.assertTrue(payload["compatible"])
+        self.assertTrue(payload["strictReady"])
+        self.assertEqual(payload["warnings"], [])
+        self.assertGreater(payload["domains"]["scoringAndRankingPoints"]["details"]["targetsBlue"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

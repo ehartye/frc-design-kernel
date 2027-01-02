@@ -501,11 +501,17 @@ def check_season_simulation_compatibility(season: Any, field: Any = None, *, run
     }
 
 
+def _has_field_files(fdir: Any) -> bool:
+    if fdir is None or not hasattr(fdir, "is_dir") or not fdir.is_dir():
+        return False
+    return any(fdir.joinpath(name).is_file() for name in ("extracted.json", "authored.json"))
+
+
 def _load_season_and_field(target: str, field_dir: str | None) -> tuple[Any, Any, str]:
     p = Path(target)
     if p.is_file():
         season = read_snapshot(p)
-        fdir = Path(field_dir) if field_dir else (p.parent / "field")
+        fdir: Any = Path(field_dir) if field_dir else (p.parent / "field")
         label = p.parent.name if p.name == "snapshot.json" else p.stem
     elif p.is_dir() and (p / "snapshot.json").is_file():
         season = read_snapshot(p / "snapshot.json")
@@ -513,9 +519,15 @@ def _load_season_and_field(target: str, field_dir: str | None) -> tuple[Any, Any
         label = p.name
     else:
         season = load_installed(target)
-        fdir = Path(field_dir) if field_dir else (Path("seasons") / target / "field")
+        installed_field = getattr(season, "field", None)
+        if field_dir:
+            fdir = Path(field_dir)
+        elif _has_field_files(installed_field):
+            fdir = installed_field
+        else:
+            fdir = Path("seasons") / target / "field"
         label = target
-    field = read_geometry(fdir) if fdir.is_dir() and ((fdir / "extracted.json").is_file() or (fdir / "authored.json").is_file()) else None
+    field = read_geometry(fdir) if _has_field_files(fdir) else None
     return season, field, label
 
 
