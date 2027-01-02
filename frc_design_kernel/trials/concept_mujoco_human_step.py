@@ -93,6 +93,7 @@ def step_pending_banks(model, data, ctx: dict, t: float) -> None:
             )
             pose = pool.storage_pose(item["alliance"], item["buffer_key"]) if ok else item["drop_xyz"]
             ctx["inactive_idx"].add(idx)
+            ctx["piece_visibility_dirty"] = True
             if pose is not None:
                 ctx.setdefault("rack_poses", {})[idx] = pose
             gid = model.body_geomadr[bid]

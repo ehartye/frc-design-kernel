@@ -119,33 +119,53 @@ def build_3d_snapshot(scenario: ConceptMatchScenario, data, ctx: dict, stock_bod
             touches = [{"part": "ROBOT", "other": floor_key, "kind": "SUPPORT"}]
         else:
             touches = []
+        if abs(t_now) <= 1e-9 and ctx.get("start_wall_targets"):
+            from .start_wall import robot_start_wall_touches
+            touches.extend(robot_start_wall_touches(ctx["start_wall_targets"], e.alliance, (px, py), yaw, hx, hy))
         r_dict[e.id] = {"alliance": e.alliance, "slot": e.slot, "parts": {"ROBOT": rp, "BUMPERS": bp}, "touches": touches}
         for bid in drv.held:
             held_owner[stock_bodies[bid]] = e.id
-    pieces: dict[str, dict] = {}
+    cur_pieces: dict[str, dict] = {}
+    forced_pieces: dict[str, dict] = {}
     placed_sup = ctx["placements"].piece_support
     cross_ov, arr_ov = ctx.get("crossing_piece_overrides") or {}, ctx.get("arrival_piece_overrides") or {}
     for i, (s, bid) in enumerate(zip(ctx["all_stock"], stock_bids)):
         if s.piece_id in cross_ov:
-            pieces[s.piece_id] = snapshot_piece_dict(s, [round(float(v), 6) for v in cross_ov[s.piece_id]])
+            val = snapshot_piece_dict(s, [round(float(v), 6) for v in cross_ov[s.piece_id]])
+            cur_pieces[s.piece_id] = val
+            forced_pieces[s.piece_id] = val
             continue
         if s.piece_id in arr_ov:
-            pieces[s.piece_id] = snapshot_piece_dict(s, [round(float(v), 4) for v in arr_ov[s.piece_id]])
+            val = snapshot_piece_dict(s, [round(float(v), 4) for v in arr_ov[s.piece_id]])
+            cur_pieces[s.piece_id] = val
+            forced_pieces[s.piece_id] = val
             continue
         if i in ctx["inactive_idx"]:
             if s.piece_id in placed_sup:
-                pieces[s.piece_id] = snapshot_piece_dict(
+                cur_pieces[s.piece_id] = snapshot_piece_dict(
                     s, [round(float(v), 4) for v in data.xpos[bid]],
                     touches=[{"other": placed_sup[s.piece_id], "kind": "SUPPORT"}],
                 )
             continue
         if s.piece_id in held_owner:
-            pieces[s.piece_id] = snapshot_piece_dict(
+            cur_pieces[s.piece_id] = snapshot_piece_dict(
                 s, [round(float(v), 4) for v in data.xpos[bid]],
                 holder=held_owner[s.piece_id], borne_by=held_owner[s.piece_id],
             )
         else:
-            pieces[s.piece_id] = snapshot_piece_dict(s, [round(float(v), 4) for v in data.xpos[bid]])
+            cur_pieces[s.piece_id] = snapshot_piece_dict(s, [round(float(v), 4) for v in data.xpos[bid]])
+    prev_pieces = ctx.setdefault("last_snap_pieces", {})
+    first_snap = not bool(ctx.get("first_snap_sent", False))
+    if first_snap:
+        pieces: dict[str, dict | None] = dict(cur_pieces)
+    else:
+        pieces = {pid: val for pid, val in cur_pieces.items() if prev_pieces.get(pid) != val}
+        pieces.update(forced_pieces)
+        for pid in set(prev_pieces) - set(cur_pieces):
+            pieces[pid] = None
+    ctx["last_snap_pieces"] = cur_pieces
+    ctx["first_snap_sent"] = True
+    ctx["piece_visibility_dirty"] = False
     snap: dict = {"t": round(t_now, 9), "robots": r_dict, "pieces": pieces}
     if events:
         snap["events"] = events
