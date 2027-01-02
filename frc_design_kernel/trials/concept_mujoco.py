@@ -368,7 +368,7 @@ def run_mujoco_concept_match(
         pending_states.extend(fms_st + bal_st)
         resting = rest_obs.observe_3d(t, sample_dt, scenario, data, drivers) if idx > 0 else None
         deliveries = prepare_3d_human_snapshot_updates(ctx, t, pending_events, watchers) if idx > 0 else []
-        if idx in (0, total_samples) or t in sched_times or pending_events or pending_states or resting or placed_dirty or deliveries:
+        if idx in (0, total_samples) or t in sched_times or pending_events or pending_states or resting or placed_dirty or deliveries or ctx.get("piece_visibility_dirty"):
             prev_t = float(ctx.get("last_snap_t", -1.0))
             clean_ev = []
             for ev in pending_events:

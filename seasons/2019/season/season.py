@@ -1092,7 +1092,8 @@ RS("G3", "MUST_NOT", T_ROBOT, "cross opponent's CARGO SHIP LINE in SANDSTORM", [
 # ---- Section 8.2.2: GAME PIECE Interaction (G4-G8)
 ACH_CONTROLLED_GP = ach("ach.controlled-game-piece", "GAME PIECE controlled by ROBOT", (SRC["G4"],), Actor.PIECE,
                         Observed(nature=STATE, judged_by=OFF, involves=(T_GAME_PIECES,),
-                                 conditions=(touches(T_GAME_PIECES, (own(T_SCORING_STRUCT), opp(T_SCORING_STRUCT)),
+                                 conditions=(touches(T_GAME_PIECES, (T_ROBOT,)),
+                                             touches(T_GAME_PIECES, (own(T_SCORING_STRUCT), opp(T_SCORING_STRUCT)),
                                                      touching=False, support=Support.SOME),)))
 G4_LIM = lim("limit.g4", "One GAME PIECE at a time", (SRC["G4"],), ACH_CONTROLLED_GP, Measure.COUNT,
              most=C(1), when=MATCH_WHEN, judged_by=OFF, allowance=(Allowance.MOMENTARY,),

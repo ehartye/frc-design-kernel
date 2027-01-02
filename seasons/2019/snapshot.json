@@ -15182,6 +15182,29 @@
       },
       "things": [
        {
+        "ref": "thing.robot"
+       }
+      ],
+      "excludes": [],
+      "via": [],
+      "within": [],
+      "touching": true,
+      "support": {
+       "word": "Support",
+       "name": "CONTACT"
+      }
+     },
+     {
+      "value": "Touches",
+      "robot": {
+       "word": "Tested",
+       "name": "ACTOR"
+      },
+      "part": {
+       "ref": "thing.game-pieces"
+      },
+      "things": [
+       {
         "value": "Copy",
         "of": {
          "ref": "thing.rocket-or-cargo-ship"

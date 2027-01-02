@@ -294,6 +294,8 @@ def init_3d_context(
         "supply_queues": supply_queues, "supply_next": {s.supply_id: 0.0 for s in scenario.staffed_supplies},
         "bid_to_idx": bid_to_idx, "obstacles": obstacles, "placements": placements, "launch_guards": launch_guards,
         "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
+        "start_wall_targets": geo.get("start_wall_targets", {}),
+        "last_snap_pieces": {}, "first_snap_sent": False, "piece_visibility_dirty": False,
         "fms_tracker": FmsStoreTracker(season, scenario.match_level, excluded_store_ids=(bt := BalanceOwnershipTracker(season, field)).managed_store_ids),
         "balance_tracker": bt, "park_platforms": discover_park_platforms(season, field),
         "rng": random.Random(scenario.field_seed),

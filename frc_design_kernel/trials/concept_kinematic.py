@@ -195,6 +195,7 @@ def _init_state(season, field, scenario: ConceptMatchScenario, static_geo: dict 
         "rng": random.Random(scenario.field_seed), "piece_specs": resolve_piece_specs(season, scenario.piece_radius_m, scenario.piece_mass_kg, scenario.piece_specs),
         "default_radius": scenario.piece_radius_m, "floor_key": geo["floor_key"], "obstacles": obstacles,
         "launch_guards": geo["launch_guards"], "forbidden_zones": geo["forbidden_zones"], "ballistic_cache": {},
+        "start_wall_targets": geo.get("start_wall_targets", {}),
         "fms_tracker": FmsStoreTracker(season, scenario.match_level, excluded_store_ids=(bt := BalanceOwnershipTracker(season, field)).managed_store_ids),
         "balance_tracker": bt, "park_platforms": park_platforms, "placements": placements,
         "pending_events": [], "pending_states": [], "last_snap_t": -1.0, "last_snap_pieces": {},
@@ -232,6 +233,9 @@ def _build_snapshot(scenario: ConceptMatchScenario, st: dict, t_now: float, even
             touches = [{"part": "ROBOT", "other": st["floor_key"], "kind": "SUPPORT"}]
         else:
             touches = []
+        if abs(t_now) <= 1e-9 and st.get("start_wall_targets"):
+            from .start_wall import robot_start_wall_touches
+            touches.extend(robot_start_wall_touches(st["start_wall_targets"], e.alliance, st["pos"][e.id], st["yaw"][e.id], e.spec.frame_x_m / 2.0 + e.spec.bumper_m, e.spec.frame_y_m / 2.0 + e.spec.bumper_m))
         r_dict[e.id] = {"alliance": e.alliance, "slot": e.slot, "parts": {"ROBOT": rp, "BUMPERS": bp}, "touches": touches}
         for idx in st["held"][e.id]:
             held_owner[st["all_stock"][idx].piece_id] = e.id
