@@ -216,6 +216,13 @@ class SteppedPlatformRankDockAndCreditTests(unittest.TestCase):
         }
         self.assertIsNone(elevated_start_exit_xy(synth_pk, "BLUE", (7.6, 0.0), (6.2, 0.0)))
 
+        # One-shot guard: once a robot clears the apron once, re-entering does not push it back out.
+        from frc_design_kernel.trials.concept_endgame_dock import consume_start_exit_xy
+        done: set[str] = set()
+        self.assertIsNotNone(consume_start_exit_xy(done, "b1", pk, "BLUE", (7.65, 1.09), (6.40, 1.09)))
+        self.assertIsNone(consume_start_exit_xy(done, "b1", pk, "BLUE", (7.65, 1.09), (5.20, 1.09)))
+        self.assertIsNone(consume_start_exit_xy(done, "b1", pk, "BLUE", (7.65, 1.09), (6.40, 1.09)))
+
     def test_differential_endgame_approach_staging_and_cross_track_gate(self) -> None:
         """Catches non-holonomic differential robots locking onto endgame_yaw while laterally
         off-axis (causing parallel ping-pong across the platform face) or prematurely triggering

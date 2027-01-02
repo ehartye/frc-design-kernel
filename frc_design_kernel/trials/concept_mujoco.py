@@ -15,7 +15,7 @@ from .ai_observation import build_tactical_observation, step_robot_decision, upd
 from .ai_targets import desired_port_yaw, follow_waypoints_safe
 from .concept_drive import differential_drive_3d, drive_3d_robot, mecanum_drive_3d, swerve_drive_3d
 from .concept_endgame import active_partner_endgame_xys, dock_steering_agents
-from .concept_endgame_dock import elevated_start_exit_xy
+from .concept_endgame_dock import consume_start_exit_xy
 from .concept_field import initial_fms_assertions, resolve_piece_specs
 from .concept_geometry import build_world_viewer_meshes
 from .concept_mujoco_contacts import expel_beaching_pieces, extract_mujoco_contacts
@@ -125,7 +125,7 @@ def _steer_3d_robot(e: RobotEntry, scenario: ConceptMatchScenario, ctx: dict, ag
     if stop_here:
         ctx["stucks"][e.id] = StuckState(pos_map[e.id][0], pos_map[e.id][1], t)
         return (0.0, 0.0), (des_yaw if des_yaw is not None else yaw), False
-    if enabled and t < 6.0 and dec.action not in ("drive_to_endgame", "climb") and ctx["drivers"][e.id].latched_s is None and (ex_xy := elevated_start_exit_xy(ctx.get("park_platforms"), e.alliance, e.start_xy, pos_map[e.id], exit_margin_m=max(0.50, 0.5 * e.spec.bumper_x_m + 0.10))) is not None:
+    if enabled and ctx["drivers"][e.id].latched_s is None and (ex_xy := consume_start_exit_xy(ctx.setdefault("start_exit_done", set()), e.id, ctx.get("park_platforms"), e.alliance, e.start_xy, pos_map[e.id], exit_margin_m=max(0.50, 0.5 * e.spec.bumper_x_m + 0.10), action=dec.action)) is not None:
         dx, dy = ex_xy[0] - pos_map[e.id][0], ex_xy[1] - pos_map[e.id][1]
         dn = hypot(dx, dy) or 1.0
         return (dx / dn * min(3.5, e.spec.top_speed_mps), dy / dn * min(3.5, e.spec.top_speed_mps)), atan2(dy, dx), False

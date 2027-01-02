@@ -438,6 +438,27 @@ def elevated_start_exit_xy(
     return None
 
 
+def consume_start_exit_xy(
+    done_ids: set[str],
+    rid: str,
+    park_platforms: Mapping[str, Sequence[dict]] | None,
+    alliance: str,
+    start_xy: tuple[float, float],
+    pos_xy: tuple[float, float],
+    *,
+    exit_margin_m: float = 0.55,
+    action: str = "",
+) -> tuple[float, float] | None:
+    """Return one-shot straight-ahead elevated-start exit guidance until cleared once."""
+    if rid in done_ids or action in ("drive_to_endgame", "climb"):
+        done_ids.add(rid)
+        return None
+    ex_xy = elevated_start_exit_xy(park_platforms, alliance, start_xy, pos_xy, exit_margin_m=exit_margin_m)
+    if ex_xy is None:
+        done_ids.add(rid)
+    return ex_xy
+
+
 def build_stepped_platform_spec(field, al_name: str, al_enum: Alliance, key: str, item_of: str, plat_g, expanded_awards, zone_min_z_fn) -> EndgameTargetSpec | None:
     """Build an ``EndgameTargetSpec`` for a zoned stepped platform, or None if no award zone matches."""
     c_xyz, app_xy, app_poses, z_top = plat_g
