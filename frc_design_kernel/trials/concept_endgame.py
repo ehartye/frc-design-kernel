@@ -439,6 +439,10 @@ def discover_endgame_targets(season, field) -> dict[str, tuple[EndgameTargetSpec
                 continue
             seen_keys.add(key)
             rungs.append((geom[0][2], key, geom[0], geom[1], geom[2], geom[4]))
+        if platforms:
+            distinct = sorted({(round(max(sp.points_by_period.values(), default=0.0), 4), round(sp.target_xyz[2], 4)) for sp in platforms})
+            rank_map = {k: i + 1 for i, k in enumerate(distinct)}
+            platforms = [replace(sp, level_rank=rank_map[(round(max(sp.points_by_period.values(), default=0.0), 4), round(sp.target_xyz[2], 4))]) for sp in platforms]
         specs: list[EndgameTargetSpec] = list(platforms)
         if rungs:
             for station in _cluster_rung_stations(rungs):

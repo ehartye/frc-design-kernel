@@ -580,9 +580,10 @@ def _step_ports(
             cur_period = normalize_climb_period(phase_ctrl)
             st["latched"][rid] = t
             st["lift_ext"][rid] = 0.0
-            st["z_off"][rid] = hoist_zs[-1]
-            if eg is not None and eg.ends_xyz is None and float(getattr(eg, "lift_body_bottom_m", 0.0)) >= 0.04 and isinstance(eg.target_xyz[0], (int, float)) and isinstance(eg.target_xyz[1], (int, float)):
-                st["pos"][rid] = (float(eg.target_xyz[0]), float(eg.target_xyz[1]))
+            tz = eg.target_xyz if (eg is not None and eg.ends_xyz is None and float(getattr(eg, "lift_body_bottom_m", 0.0)) >= 0.04) else ()
+            st["z_off"][rid] = max(hoist_zs[-1], float(tz[2])) if (len(tz) >= 3 and isinstance(tz[2], (int, float))) else hoist_zs[-1]
+            if len(tz) >= 2 and isinstance(tz[0], (int, float)) and isinstance(tz[1], (int, float)):
+                st["pos"][rid] = (float(tz[0]), float(tz[1]))
             st.setdefault("latched_period", {})[rid] = cur_period
             st["piece_visibility_dirty"] = True
             if keys[-1]:

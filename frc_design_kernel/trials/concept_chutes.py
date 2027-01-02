@@ -78,7 +78,12 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
     if c is None or field is None:
         return None, None, (0.0, 0.0, -1.0), False, 0.84, 1
     feed_ids = _person_feed_thing_ids(season)
-    candidates: list[tuple[tuple[int, float, float], tuple[list[tuple[float, float]], float, float, tuple[float, float]]]] = []
+    it_pcs = getattr(it, "pieces", ()) if getattr(it, "kind", None) == GeometryKind.SHAPE and str(getattr(it, "of", "")).startswith("thing.") else ()
+    it_has_tall = any(float(p.band[0]) < 0.45 and float(p.band[1]) >= 1.2 for p in it_pcs)
+    it_has_elev = any(0.45 <= float(p.band[0]) < float(p.band[1]) <= 2.40 and (float(p.band[1]) - float(p.band[0])) >= 0.12 for p in it_pcs)
+    if it_has_tall and not it_has_elev:
+        return None, None, (0.0, 0.0, -1.0), False, 0.84, 1
+    candidates: list[tuple[tuple[int, int, float, float], tuple[list[tuple[float, float]], float, float, tuple[float, float]]]] = []
     for cand in getattr(field, "items", ()):
         if cand.kind != GeometryKind.SHAPE or cand.alliance != al_enum or not getattr(cand, "pieces", ()):
             continue
@@ -98,7 +103,7 @@ def find_chute_and_auto_lock(field, it, al_enum, boundary, centroid_fn, season=N
                 span_y = max(ys) - min(ys)
                 max_span = max(span_x, span_y)
                 area_bbox = span_x * span_y
-                sort_key = (0 if max_span >= 0.45 else 1, round(d, 1), -area_bbox)
+                sort_key = (0 if cand.of == it.of else 1, 0 if max_span >= 0.45 else 1, round(d, 1), -area_bbox)
                 candidates.append((sort_key, (pts, z0, z1, mc)))
     if not candidates:
         return None, None, (0.0, 0.0, -1.0), False, 0.84, 1

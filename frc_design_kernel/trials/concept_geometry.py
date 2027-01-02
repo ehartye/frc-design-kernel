@@ -140,7 +140,7 @@ def extract_polygon_obstacles(field) -> tuple[PolygonObstacle, ...]:
     """Extract every solid ``thing.*`` piece from ``field`` preserving its exact plan polygon."""
     if field is None:
         return ()
-    from .concept_season_env import is_traversable_ramp_piece
+    from .concept_season_env import LOW_FLOOR_RAIL_MAX_Z_M, is_platform_fascia_piece, is_traversable_ramp_piece
 
     boundary = _normalize_ccw(getattr(field, "boundary", ()))
     out: list[PolygonObstacle] = []
@@ -153,7 +153,7 @@ def extract_polygon_obstacles(field) -> tuple[PolygonObstacle, ...]:
         key = f"{item.of} {side} {item.copy}"
         for piece in item.pieces:
             z0, z1 = float(piece.band[0]), float(piece.band[1])
-            if z1 <= 0.03 or (z1 - z0) <= 0.01:
+            if z1 <= LOW_FLOOR_RAIL_MAX_Z_M or (z1 - z0) <= 0.01 or is_platform_fascia_piece(item, piece):
                 continue
             plan = _normalize_ccw(piece.plan)
             if len(plan) < 3:
@@ -294,7 +294,7 @@ def _is_axis_aligned_rect(plan: Sequence[tuple[float, float]]) -> bool:
 
 def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece_specs: dict, all_stock=None) -> None:
     """Append true polygon field fixtures, sloped ramps, windowed perimeter walls, and typed piece geoms to MJCF XML."""
-    from .concept_season_env import build_ramp_mjcf_vertices, is_traversable_ramp_piece
+    from .concept_season_env import LOW_FLOOR_RAIL_MAX_Z_M, build_ramp_mjcf_vertices, is_platform_fascia_piece, is_traversable_ramp_piece
     from .concept_station_physics import append_windowed_perimeter_walls, detect_and_append_sloped_aprons
     from .concept_stations import build_station_and_chute_mjcf
 
@@ -324,7 +324,7 @@ def add_field_and_stock_xml(xml: Element, world: Element, field, scenario, piece
                 continue
             for p_idx, piece in enumerate(item.pieces):
                 z0, z1 = float(piece.band[0]), float(piece.band[1])
-                if z1 <= 0.015 or (z1 - z0) <= 0.005:
+                if z1 <= LOW_FLOOR_RAIL_MAX_Z_M or (z1 - z0) <= 0.005 or is_platform_fascia_piece(item, piece):
                     continue
                 plan = _normalize_ccw(piece.plan)
                 if len(plan) < 3:
@@ -448,7 +448,7 @@ def extract_season_supplies(
 ) -> dict:
     """Derive staged stock, staffed human-player feeds and preload cap from native ``Supply``/``Route`` rows."""
     from .concept_human_routes import extract_season_human_routes
-    from .concept_season_env import build_parent_grouped_stock, build_staffed_station_specs
+    from .concept_season_env import build_parent_grouped_stock, build_staffed_station_specs, resolve_person_route_through_items
 
     boundary = _normalize_ccw(getattr(field, "boundary", ())) if field is not None else ()
     polygons = extract_polygon_obstacles(field) if field is not None else ()
@@ -495,7 +495,8 @@ def extract_season_supplies(
         if isinstance(sup.piece, Thing) and sup.piece.kind is ThingKind.GROUPING and at.id in default_parents:
             continue
 
-        matched = child_points.get(at.id) or (find_staging_subzone_items(at, sup, items_by_of) if isinstance(at, Zone) else []) or items_by_of.get(at.id) or []
+        routed = resolve_person_route_through_items(season, at.id, pid, items_by_of) if at.id in person_places else []
+        matched = routed or child_points.get(at.id) or (find_staging_subzone_items(at, sup, items_by_of) if isinstance(at, Zone) else []) or items_by_of.get(at.id) or []
         if not matched and isinstance(at, Zone):
             matched = [it for k, lst in items_by_of.items() if k.startswith(f"{at.id}-") for it in lst if it.kind == GeometryKind.SHAPE]
         piece_row = season.rows.get(pid) if getattr(season, "rows", None) else None

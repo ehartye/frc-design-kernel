@@ -291,13 +291,15 @@ def step_3d_climber_driver(
         data.ctrl[drv.lift_act] = pre_u
     reach_tgt = float(mast_info["reachTravelM"]) if mast_info else 0.35
     data.ctrl[drv.reach_act] = drv._snap_reach if drv._snap_reach is not None else reach_tgt * float(np.clip(local_u / 0.30, 0.0, 1.0))
-    if not drv.snapped and local_u >= 0.28 and ends is None and goal_z >= 0.04 and endgame_target is not None and isinstance(endgame_target.target_xyz[0], (int, float)):
-        z_plat = wheel_radius + goal_z
-        data.qpos[qadr], data.qpos[qadr + 1], data.qpos[qadr + 2] = float(endgame_target.target_xyz[0]), float(endgame_target.target_xyz[1]), z_plat
-        data.qvel[drv.root_dof:drv.root_dof + 6] = 0.0
-        drv.snapped, drv._snap_reach, drv._snap_rz = True, 0.0, z_plat
-        if keys[s_idx]:
-            drv.latched_key = keys[s_idx]
+    if not drv.snapped and local_u >= 0.28 and ends is None and endgame_target is not None and len(endgame_target.target_xyz) >= 2 and isinstance(endgame_target.target_xyz[0], (int, float)):
+        plat_z = max(goal_z, float(endgame_target.target_xyz[2])) if (len(endgame_target.target_xyz) >= 3 and isinstance(endgame_target.target_xyz[2], (int, float))) else goal_z
+        if plat_z >= 0.04:
+            z_plat = wheel_radius + plat_z
+            data.qpos[qadr], data.qpos[qadr + 1], data.qpos[qadr + 2] = float(endgame_target.target_xyz[0]), float(endgame_target.target_xyz[1]), z_plat
+            data.qvel[drv.root_dof:drv.root_dof + 6] = 0.0
+            drv.snapped, drv._snap_reach, drv._snap_rz = True, 0.0, z_plat
+            if keys[s_idx]:
+                drv.latched_key = keys[s_idx]
     elif not drv.snapped and local_u >= 0.28 and ends is not None:
         ax, ay, az = float(ends[0][0]), float(ends[0][1]), float(ends[0][2])
         bx, by, bz = float(ends[1][0]), float(ends[1][1]), float(ends[1][2])
@@ -317,7 +319,11 @@ def step_3d_climber_driver(
             if keys[s_idx]:
                 drv.latched_key = keys[s_idx]
     if at >= total_dur and drv.snapped:
-        z_fin = wheel_radius + goal_z
+        plat_fin = max(goal_z, float(endgame_target.target_xyz[2])) if (ends is None and endgame_target is not None and len(endgame_target.target_xyz) >= 3 and isinstance(endgame_target.target_xyz[2], (int, float))) else goal_z
+        z_fin = wheel_radius + plat_fin
+        if ends is None and endgame_target is not None and len(endgame_target.target_xyz) >= 2 and isinstance(endgame_target.target_xyz[0], (int, float)) and isinstance(endgame_target.target_xyz[1], (int, float)):
+            data.qpos[qadr], data.qpos[qadr + 1] = float(endgame_target.target_xyz[0]), float(endgame_target.target_xyz[1])
+            data.xpos[drv.root][0], data.xpos[drv.root][1] = data.qpos[qadr], data.qpos[qadr + 1]
         data.qpos[qadr + 2] = data.xpos[drv.root][2] = z_fin
         rot = data.xmat[drv.root].reshape(3, 3)
         yaw = atan2(float(rot[1, 0]), float(rot[0, 0]))
