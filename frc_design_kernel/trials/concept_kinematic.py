@@ -19,6 +19,7 @@ from .balance_ownership import BalanceOwnershipTracker
 from .concept_collision import ramp_pose_3d, resolve_kinematic_collisions
 from .concept_drive import step_drive_kinematic
 from .concept_endgame import active_partner_endgame_xys, discover_park_platforms, dock_steering_agents, park_platform_touch_for_pose, resolve_start_platform_for_pose
+from .concept_endgame_dock import elevated_start_exit_xy
 from .concept_field import (FmsStoreTracker, PlacementLedger, cached_area_classifier,
                             cached_static_field_geometry, initial_fms_assertions,
                             piece_belongs_each_alliance, resolve_piece_specs)
@@ -77,6 +78,10 @@ def _steer_robot(entry: RobotEntry, scenario: ConceptMatchScenario, st: dict, de
         st["stuck"][rid] = StuckState(pos[0], pos[1], t)
         tgt_yaw = des_yaw if des_yaw is not None else yaw
         return (0.0, 0.0), tgt_yaw, False
+    if enabled and st["latched"][rid] is None and (ex_xy := elevated_start_exit_xy(st.get("park_platforms"), entry.alliance, entry.start_xy, pos)) is not None:
+        dx, dy = ex_xy[0] - pos[0], ex_xy[1] - pos[1]
+        dn = hypot(dx, dy) or 1.0
+        return (dx / dn * min(2.6, spec.top_speed_mps), dy / dn * min(2.6, spec.top_speed_mps)), atan2(dy, dx), False
     cap_v = min(spec.top_speed_mps, max(0.6, out_p.moving_max_speed_mps * 0.85)) if (dec.action == "deliver" and out_p.fires_while_moving) else spec.top_speed_mps
     me_ag, other_ags = dock_steering_agents(rid, pos, dec, coords, agents_now)
     vel_cmd, tgt_yaw, _, st["stuck"][rid], esc = follow_waypoints_safe(

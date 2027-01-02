@@ -144,7 +144,8 @@ def dock_corridor_clear(cand_xy: tuple[float, float], dock_yaw: float, anchor_xy
     dist = hypot(anchor_xy[0] - cand_xy[0], anchor_xy[1] - cand_xy[1])
     if dist > 0.06:
         mid = (0.5 * (cand_xy[0] + anchor_xy[0]), 0.5 * (cand_xy[1] + anchor_xy[1]))
-        if overlap_fn(mid, dock_yaw, max(0.08, 0.45 * dist), min(hy + 0.04, 0.28), 0.08, 0.45, prepared_obs, tol_m=0.002):
+        corridor_obs = tuple(o for o in prepared_obs if getattr(o, "key", "") != eg.key) if eg.ends_xyz is None else prepared_obs
+        if corridor_obs and overlap_fn(mid, dock_yaw, max(0.08, 0.45 * dist), min(hy + 0.04, 0.28), 0.08, 0.45, corridor_obs, tol_m=0.002):
             return False
     return True
 
@@ -168,6 +169,12 @@ def resolve_endgame_dock_clear(pose_xy: tuple[float, float], eg: EndgameTargetSp
     dock_yaw, hx, raw_xy = atan2(-uy, -ux), 0.5 * spec.bumper_x_m, (float(pose_xy[0]), float(pose_xy[1]))
     if (eg.ends_xyz is None or hypot(raw_xy[0] - anchor_xy[0], raw_xy[1] - anchor_xy[1]) <= hx + 0.30) and dock_corridor_clear(raw_xy, dock_yaw, anchor_xy, eg, spec, prepared_obs, overlap_fn):
         return raw_xy, dock_yaw, True
+    if eg.ends_xyz is None:
+        for step in range(1, 20):
+            cand = (raw_xy[0] + ux * (step * 0.02), raw_xy[1] + uy * (step * 0.02))
+            if dock_corridor_clear(cand, dock_yaw, anchor_xy, eg, spec, prepared_obs, overlap_fn):
+                return cand, dock_yaw, True
+        return raw_xy, dock_yaw, False
     anchors = [anchor_xy] + ([(ax + t * dx, ay + t * dy) for t in (0.50, 0.35, 0.65, 0.25, 0.75)] if eg.ends_xyz is not None else [])
     for sgn in (1.0, -1.0):
         dux, duy = ux * sgn, uy * sgn
@@ -360,6 +367,27 @@ def resolve_start_platform_for_pose(
         return None
     hits.sort(reverse=True)
     return hits[0][1], hits[0][0]
+
+
+def elevated_start_exit_xy(
+    park_platforms: Mapping[str, Sequence[dict]] | None,
+    alliance: str,
+    start_xy: tuple[float, float],
+    pos_xy: tuple[float, float],
+) -> tuple[float, float] | None:
+    """Return a straight-ahead exit point while a robot is still descending an elevated start deck."""
+    if not park_platforms:
+        return None
+    for plat in park_platforms.get(str(alliance).upper(), ()):
+        if float(plat["z_top"]) < 0.10 or not _pt_in_poly_xy_dock(start_xy, plat["plan"]):
+            continue
+        xs = [float(p[0]) for p in plat["plan"]]
+        ys = [float(p[1]) for p in plat["plan"]]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        cx = 0.5 * (x0 + x1)
+        if x0 - 0.15 <= pos_xy[0] <= x1 + 0.15 and y0 - 0.05 <= pos_xy[1] <= y1 + 0.05:
+            return (x0 - 0.90 if cx >= 0.0 else x1 + 0.90, float(plat["center_xy"][1]))
+    return None
 
 
 def build_stepped_platform_spec(field, al_name: str, al_enum: Alliance, key: str, item_of: str, plat_g, expanded_awards, zone_min_z_fn) -> EndgameTargetSpec | None:

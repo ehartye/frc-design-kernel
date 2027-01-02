@@ -6,8 +6,86 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from math import atan2, ceil, cos, hypot, pi, sin, sqrt
 
+from game_model.field import Piece
 from game_model.geometry_types import GeometryKind
-from game_model.vocab import Alliance, Blank
+from game_model.pieces import Route
+from game_model.scoring import unwrap
+from game_model.vocab import Alliance, Belonging, Blank, ThingKind
+
+LOW_FLOOR_RAIL_MAX_Z_M = 0.038
+
+
+def is_platform_fascia_piece(item, piece) -> bool:
+    """Return True for thin vertical trim/fascia strips attached to a horizontal stepped platform."""
+    pcs = getattr(item, "pieces", ())
+    if len(pcs) <= 1 or not getattr(piece, "plan", ()):
+        return False
+    p_xs = [float(p[0]) for p in piece.plan]
+    p_ys = [float(p[1]) for p in piece.plan]
+    if min(max(p_xs) - min(p_xs), max(p_ys) - min(p_ys)) > 0.025:
+        return False
+    best_area = -1.0
+    best_pc = None
+    for other in pcs:
+        plan = getattr(other, "plan", ())
+        if len(plan) < 3:
+            continue
+        xs = [float(p[0]) for p in plan]
+        ys = [float(p[1]) for p in plan]
+        area = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if area > best_area:
+            best_area, best_pc = area, other
+    if best_pc is None or best_pc is piece:
+        return False
+    z0, z1 = float(best_pc.band[0]), float(best_pc.band[1])
+    bxs = [float(p[0]) for p in best_pc.plan]
+    bys = [float(p[1]) for p in best_pc.plan]
+    return (
+        z0 <= 0.025
+        and 0.04 <= z1 <= 0.75
+        and min(max(bxs) - min(bxs), max(bys) - min(bys)) >= 0.45
+        and max(max(bxs) - min(bxs), max(bys) - min(bys)) <= 4.5
+    )
+
+
+def resolve_person_route_through_items(season, at_id: str, pid: str, items_by_of: dict[str, list]) -> list:
+    """Resolve an off-field/station Supply to field ``Route.through`` items when a person route carries ``pid``."""
+    found: list = []
+    seen: set[tuple[str, str, int]] = set()
+    for rt in season.of_type(Route):
+        mover = rt.moved_by
+        is_person = mover.kind is ThingKind.PERSON or (
+            mover.kind is ThingKind.GROUPING and any(getattr(m, "kind", None) is ThingKind.PERSON for m in getattr(mover, "members", ()))
+        )
+        if not is_person or unwrap(rt.from_place).id != at_id:
+            continue
+        to_row = unwrap(rt.to_place)
+        if getattr(to_row, "kind", None) is not ThingKind.FIELD and "field" not in getattr(to_row, "id", ""):
+            continue
+        carries = False
+        for pr in rt.pieces:
+            up = unwrap(pr)
+            if isinstance(up, Piece) and up.id == pid:
+                carries = True
+                break
+            if getattr(up, "kind", None) is ThingKind.GROUPING and any(getattr(m, "id", None) == pid for m in getattr(up, "members", ())):
+                carries = True
+                break
+        if not carries or not rt.through:
+            continue
+        for thr in rt.through:
+            tid = unwrap(thr).id
+            if tid == at_id:
+                continue
+            for it in items_by_of.get(tid, ()):
+                if it.kind != GeometryKind.SHAPE or it.of.startswith("zone."):
+                    continue
+                side = it.alliance.name if isinstance(it.alliance, Alliance) else "NONE"
+                key = (it.of, side, int(it.copy))
+                if key not in seen:
+                    seen.add(key)
+                    found.append(it)
+    return found
 
 from .concept_human_transport import intuit_after_score_by_opening
 from .concept_metrics import StaffedSupplySpec, chute_slot_lateral_offsets
@@ -253,7 +331,28 @@ def build_staffed_station_specs(
                     slot_pts.append((round(pushed_s[0], 3), round(pushed_s[1], 3)))
                 slot_drops_xy = tuple(slot_pts)
             else:
-                dx, dy = -c[0], -c[1]
+                if len(boundary) >= 3:
+                    best_d, nx, ny = float("inf"), 0.0, 0.0
+                    n_b = len(boundary)
+                    for i_b in range(n_b):
+                        ax, ay = boundary[i_b]
+                        bx, by = boundary[(i_b + 1) % n_b]
+                        ex, ey = bx - ax, by - ay
+                        el2 = ex * ex + ey * ey
+                        t_b = 0.0 if el2 < 1e-12 else max(0.0, min(1.0, ((c[0] - ax) * ex + (c[1] - ay) * ey) / el2))
+                        qx, qy = ax + t_b * ex, ay + t_b * ey
+                        d_b = hypot(c[0] - qx, c[1] - qy)
+                        if d_b < best_d:
+                            best_d = d_b
+                            if d_b > 1e-4:
+                                sgn = 1.0 if _point_in_poly(c, boundary) else -1.0
+                                nx, ny = sgn * (c[0] - qx) / d_b, sgn * (c[1] - qy) / d_b
+                    if hypot(nx, ny) > 0.5:
+                        dx, dy = nx, ny
+                    else:
+                        dx, dy = -c[0], -c[1]
+                else:
+                    dx, dy = -c[0], -c[1]
                 d = hypot(dx, dy) or 1.0
                 drop_xy = (c[0] + (dx / d) * 0.55, c[1] + (dy / d) * 0.55)
                 drop_xy, _ = push_out_fn(drop_xy, 0.54, 0.05, 0.75, polygons, boundary)
